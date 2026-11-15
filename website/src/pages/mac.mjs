@@ -1,3 +1,4 @@
+import { softwareApp } from "../seo.mjs";
 import { icons } from "../icons.mjs";
 import { shot, pageHead } from "../layout.mjs";
 import { esc, inline } from "../markdown.mjs";
@@ -179,7 +180,9 @@ ${pageHead("Kodiak Cleaner for Mac", `The Mac edition of Kodiak Cleaner: clean c
     path: "/mac/",
     out: "mac/index.html",
     title: "Kodiak Cleaner for Mac",
-    description: "Kodiak Cleaner for Mac: a free, open source cleaner for caches, logs and browser data on macOS 26 or newer, with Triggers to see everything that starts by itself. DMG and ZIP downloads.",
+    jsonld: [softwareApp(ctx, "mac")],
+    seoTitle: "Kodiak Cleaner for Mac: Free, Open Source Mac Cleaner",
+    description: "A free, open source Mac cleaner for caches, logs and browser data on macOS 26 or newer, with Triggers to see what starts by itself. DMG and ZIP.",
     body,
   };
 }

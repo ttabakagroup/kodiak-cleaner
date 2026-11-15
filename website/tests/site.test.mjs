@@ -84,7 +84,8 @@ test("no third-party scripts, styles or fonts (Turnstile only, loaded by contact
 test("no inline styles or inline scripts (keeps the security policy strict)", () => {
   for (const p of pages) {
     assert.ok(!/\sstyle="/.test(p.html), `${p.file} has an inline style`);
-    assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(p.html), `${p.file} has an inline script`);
+    // JSON-LD is data that browsers never run, so it isn't an inline script.
+    assert.ok(!/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>/.test(p.html), `${p.file} has an inline script`);
   }
 });
 
@@ -195,7 +196,7 @@ test("the changelog shows the Beta, and the Dev history has its own quiet page",
   const others = pages.filter((p) => !["/changelog/index.html", "/changelog/history/index.html"].includes(p.file));
   for (const p of others) assert.ok(!p.html.includes('href="/changelog/history/"'), `${p.file} shouldn't link the history`);
   assert.ok(!readFileSync(join(root, "sitemap.xml"), "utf8").includes("/changelog/history/"), "not in the sitemap");
-  for (const p of pages.filter((x) => x !== hist)) assert.ok(!p.html.includes('name="robots"'), `${p.file} stays indexable`);
+  for (const p of pages.filter((x) => x !== hist && x.file !== "/404.html")) assert.ok(!p.html.includes('name="robots"'), `${p.file} stays indexable`);
 });
 
 test("launch video: homepage only, muted, never autoplays from markup, can be closed, small enough for Pages", () => {
@@ -298,4 +299,39 @@ test("the Accessibility page states the WCAG 2.1 and ADA commitment and is linke
   const contact = pages.find((p) => p.file === "/contact/index.html").html;
   assert.match(contact, /value="Accessibility"/);
   assert.match(contact, /value="General Feedback" checked/);
+});
+
+test("SEO: titles and descriptions fit search results, and are unique", () => {
+  const titles = new Set(), descs = new Set();
+  for (const p of pages) {
+    const t = p.html.match(/<title>([^<]+)<\/title>/)[1];
+    const d = p.html.match(/<meta name="description" content="([^"]+)"/)[1];
+    assert.ok(t.length <= 70, `${p.file} title is ${t.length} characters`);
+    assert.ok(d.replace(/&[a-z#0-9]+;/g, "x").length <= 160, `${p.file} description is ${d.length} characters`);
+    assert.ok(!titles.has(t), `${p.file} repeats a title`);
+    assert.ok(!descs.has(d), `${p.file} repeats a description`);
+    titles.add(t); descs.add(d);
+  }
+});
+
+test("SEO: structured data is valid JSON on the home, Linux, Mac and FAQ pages", () => {
+  const want = { "index.html": ["WebSite", "SoftwareApplication"], "linux/index.html": ["SoftwareApplication"], "mac/index.html": ["SoftwareApplication"], "faq/index.html": ["FAQPage"] };
+  for (const [file, types] of Object.entries(want)) {
+    const html = readFileSync(join(root, file), "utf8");
+    const found = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])["@type"]);
+    assert.deepEqual(found, types, file);
+  }
+  const faq = JSON.parse(readFileSync(join(root, "faq", "index.html"), "utf8").match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.ok(faq.mainEntity.length > 10);
+  for (const q of faq.mainEntity) assert.doesNotMatch(q.acceptedAnswer.text, /<[a-z]/i);
+});
+
+test("SEO: the 404 page is noindex with no canonical, and social tags are complete", () => {
+  const nf = readFileSync(join(root, "404.html"), "utf8");
+  assert.match(nf, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(nf, /rel="canonical"/);
+  const home = readFileSync(join(root, "index.html"), "utf8");
+  for (const tag of ["og:image:width", "og:image:alt", "og:locale"]) assert.ok(home.includes(`property="${tag}"`), tag);
+  for (const tag of ["twitter:title", "twitter:description", "twitter:image"]) assert.ok(home.includes(`name="${tag}"`), tag);
+  assert.doesNotMatch(readFileSync(join(root, "sitemap.xml"), "utf8"), /404|changelog\/history/);
 });

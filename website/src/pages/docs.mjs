@@ -66,5 +66,5 @@ ${pageHead("Refund Policy", "Changed your mind about supporting Kodiak Cleaner? 
 
 export function notFound() {
   const body = `<section class="lost"><div class="wrap narrow"><img src="/images/logo.svg" alt="" width="160" height="160"><h1>Page Not Found</h1><p class="lead">This page seems to have been cleaned up. Try one of these instead.</p><div class="btn-row"><a class="btn primary" href="/">Home</a><a class="btn" href="/download/">Download</a><a class="btn" href="/features/">Features</a></div></div></section>`;
-  return { id: "404", path: "/404.html", out: "404.html", title: "Page Not Found", description: "This page couldn't be found on the Kodiak Cleaner website.", body };
+  return { id: "404", path: "/404.html", out: "404.html", title: "Page Not Found", description: "This page couldn't be found on the Kodiak Cleaner website.", noindex: true, body };
 }

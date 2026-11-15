@@ -36,7 +36,7 @@ ${pageHead("Support Kodiak Cleaner", "Kodiak Cleaner is free and always will be.
     path: "/donate/",
     out: "donate/index.html",
     title: "Support",
-    description: "Kodiak Cleaner is free, with no ads or upsells. If it helps you, you can support it on Ko-fi and get a supporter code for the Classic, Glacier and Lagoon color schemes.",
+    description: "Kodiak Cleaner is free with no ads or upsells. If it helps you, support it on Ko-fi and get a code for the Classic, Glacier and Lagoon color schemes.",
     body,
   };
 }

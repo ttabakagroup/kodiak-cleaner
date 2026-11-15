@@ -27,6 +27,10 @@ No trackers, ads, cookies or outside fonts. The only outside script is Cloudflar
 
 Every page links to GitHub and to tedtabaka.com.
 
+### Search engines
+
+Every page gets a title, a description of 160 characters or fewer, a canonical link, Open Graph and X (Twitter) card tags and the social card image (`src/assets/images/social-card.png`, 1200 x 630). A page can set `seoTitle` for a full title that leads with the words people search for. `src/seo.mjs` adds structured data (schema.org JSON-LD): WebSite and SoftwareApplication on the home page, SoftwareApplication on the Linux and Mac pages and FAQPage on the FAQ. It only states facts from the site, never ratings or reviews. `build.mjs` writes `sitemap.xml` and `robots.txt`; pages marked `noindex` (the 404 page and All Changes Since the Start) stay out of the sitemap. `tests/site.test.mjs` checks all of this.
+
 ## Deploy to Cloudflare Pages (first time)
 
 The site's main address is **https://www.kodiakcleaner.app**. The bare `kodiakcleaner.app`, `kodiakcleaner.pages.dev` and every preview link such as `3c0fc5da.kodiakcleaner.pages.dev` send visitors to the same page there automatically, and `/downloads` goes to the Download page (`functions/_middleware.js`). To look at a deploy before it's live, use `npm run preview` on your PC, since preview links now redirect too.

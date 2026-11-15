@@ -1,3 +1,4 @@
+import { softwareApp } from "../seo.mjs";
 import { icons } from "../icons.mjs";
 import { shot, pageHead } from "../layout.mjs";
 import { esc, inline } from "../markdown.mjs";
@@ -172,7 +173,9 @@ ${pageHead("Kodiak Cleaner for Linux", `The Linux edition of Kodiak Cleaner: cle
     path: "/linux/",
     out: "linux/index.html",
     title: "Kodiak Cleaner for Linux",
-    description: "Kodiak Cleaner for Linux: a free, open source cleaner for junk files, caches and package downloads, with Triggers to see everything that starts automatically. DEB and AppImage downloads.",
+    jsonld: [softwareApp(ctx, "linux")],
+    seoTitle: "Kodiak Cleaner for Linux: Free, Open Source Linux Cleaner",
+    description: "A free, open source Linux cleaner for junk files, caches and package downloads, with Triggers to see what starts automatically. DEB and AppImage.",
     body,
   };
 }

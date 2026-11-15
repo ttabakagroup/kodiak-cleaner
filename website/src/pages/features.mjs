@@ -229,7 +229,8 @@ ${pageHead("Features", `Everything Kodiak Cleaner can do, from everyday cleaning
     path: "/features/",
     out: "features/index.html",
     title: "Features",
-    description: "Every Kodiak Cleaner feature: Cleaner, Advanced Cleaning, Registry with fifteen checks, Startup, Programs, Scheduled Cleaning, fourteen built-in tools including Boot Timer, Driver Cleaner, Hash Checker, Integrity Check and Mass Rename, settings, safety and privacy. Free and open source.",
+    seoTitle: "Features: Cleaner, Registry, Startup and 14 Tools | Kodiak Cleaner",
+    description: "Every Kodiak Cleaner feature: Cleaner, Registry, Startup, Programs, Scheduled Cleaning and fourteen tools like Disk Analyzer and Driver Cleaner. All free.",
     body,
   };
 }

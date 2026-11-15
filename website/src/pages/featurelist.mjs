@@ -122,7 +122,7 @@ ${pageHead("Full Feature List", `Every feature in Kodiak Cleaner, and which edit
     path: "/features/list/",
     out: "features/list/index.html",
     title: "Full Feature List",
-    description: "Every Kodiak Cleaner feature for Windows, Mac and Linux, each marked Free or Supporter. There is no paid version: supporter codes only unlock color schemes and a badge.",
+    description: "Every Kodiak Cleaner feature for Windows, Mac and Linux, marked Free or Supporter. No paid version: supporter codes only unlock color schemes and a badge.",
     body,
   };
 }

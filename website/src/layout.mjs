@@ -1,5 +1,6 @@
 import { icons } from "./icons.mjs";
 import { esc } from "./markdown.mjs";
+import { jsonLdTags } from "./seo.mjs";
 
 // Main menu. Home leads; the rest follow the order people usually look for them.
 export const NAV = [
@@ -33,7 +34,10 @@ export function pageHead(title, lead) {
 export function layout(page, ctx) {
   const { cfg, latest, linuxLatest, macLatest } = ctx;
   const url = cfg.siteUrl.replace(/\/$/, "") + page.path;
-  const fullTitle = page.id === "home" ? "Kodiak Cleaner: A Free, Private Cleaner for Windows, Mac and Linux" : `${page.title} | Kodiak Cleaner`;
+  // A page can give its own full title (seoTitle) so the words people search for come first.
+  const fullTitle = page.id === "home" ? "Kodiak Cleaner: Free, Private PC Cleaner for Windows, Mac and Linux" : page.seoTitle || `${page.title} | Kodiak Cleaner`;
+  const site = cfg.siteUrl.replace(/\/$/, "");
+  const is404 = page.id === "404";
   const nav = NAV.map((n) => `<a href="${n.href}"${n.cls ? ` class="${n.cls}"` : ""}${n.id === page.id ? ' aria-current="page"' : ""}>${n.label}</a>`).join("");
   return `<!doctype html>
 <html lang="en">
@@ -42,7 +46,7 @@ export function layout(page, ctx) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(page.description)}">
-${page.noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical" href="${url}">
+${page.noindex ? '<meta name="robots" content="noindex">\n' : ""}${is404 ? "" : `<link rel="canonical" href="${url}">\n`}<meta name="author" content="Ted Tabaka">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F5EFE6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1E1815" media="(prefers-color-scheme: dark)">
@@ -50,9 +54,16 @@ ${page.noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="cano
 <meta property="og:site_name" content="Kodiak Cleaner">
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(page.description)}">
-<meta property="og:url" content="${url}">
-<meta property="og:image" content="${cfg.siteUrl.replace(/\/$/, "")}/images/social-card.png">
+${is404 ? "" : `<meta property="og:url" content="${url}">\n`}<meta property="og:locale" content="en_US">
+<meta property="og:image" content="${site}/images/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kodiak Cleaner logo beside the app's Cleaner page">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(fullTitle)}">
+<meta name="twitter:description" content="${esc(page.description)}">
+<meta name="twitter:image" content="${site}/images/social-card.png">
+<meta name="twitter:image:alt" content="Kodiak Cleaner logo beside the app's Cleaner page">
 <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/images/logo-512.png">
@@ -60,7 +71,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="cano
 <link rel="stylesheet" href="/css/theme.css?v=${ctx.buildId}">
 <link rel="stylesheet" href="/css/site.css?v=${ctx.buildId}">
 <script src="/js/theme-init.js?v=${ctx.buildId}"></script>
-</head>
+${page.jsonld ? jsonLdTags(page.jsonld) + "\n" : ""}</head>
 <body>
 <a class="skip" href="#main">Skip to Content</a>
 <header class="site-header"><div class="wrap">

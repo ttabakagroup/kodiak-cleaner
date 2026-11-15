@@ -1,3 +1,4 @@
+import { faqPage } from "../seo.mjs";
 import { icons } from "../icons.mjs";
 import { pageHead } from "../layout.mjs";
 import { esc } from "../markdown.mjs";
@@ -79,7 +80,8 @@ ${pageHead("Frequently Asked Questions", "Quick answers about Kodiak Cleaner: wh
     path: "/faq/",
     out: "faq/index.html",
     title: "Frequently Asked Questions",
-    description: "Answers to common questions about Kodiak Cleaner: whether it's free, the Beta, safety and backups, privacy, SmartScreen, installer or portable, updates, supporter codes, Mac and Linux, and the command line.",
+    jsonld: [faqPage(groups)],
+    description: "Answers about Kodiak Cleaner: is it free, is it safe, privacy, SmartScreen, installer or portable, updates, supporter codes, Mac, Linux and the command line.",
     body,
   };
 }

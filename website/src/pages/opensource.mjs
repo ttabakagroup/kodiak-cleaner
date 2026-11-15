@@ -65,7 +65,7 @@ ${pageHead("Open Source", "Kodiak Cleaner is free and open source software under
     path: "/open-source/",
     out: "open-source/index.html",
     title: "Open Source",
-    description: "Kodiak Cleaner is free and open source under the MIT License: read, change and share the code for the Windows, Mac and Linux editions, with the full license text.",
+    description: "Kodiak Cleaner is free and open source under the MIT License: read, change and share the code for Windows, Mac and Linux, with the full license text.",
     body,
   };
 }

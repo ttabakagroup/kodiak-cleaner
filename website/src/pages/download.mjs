@@ -128,7 +128,8 @@ ${pageHead("Download", "Kodiak Cleaner for Windows, Mac and Linux. Free for ever
     path: "/download/",
     out: "download/index.html",
     title: "Download",
-    description: `Download Kodiak Cleaner for Windows 10 and 11 (MSI installer or portable ZIP), for Mac (DMG or ZIP) or for Linux (DEB or AppImage). Free and open source.`,
+    seoTitle: "Download Kodiak Cleaner for Windows, Mac and Linux",
+    description: `Download Kodiak Cleaner for Windows 10 and 11 (MSI or portable ZIP), Mac (DMG or ZIP) or Linux (DEB or AppImage). Free and open source.`,
     body,
   };
 }

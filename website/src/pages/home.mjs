@@ -1,3 +1,4 @@
+import { website, softwareApp } from "../seo.mjs";
 import { icons } from "../icons.mjs";
 import { shot, betaNotice, wordmark } from "../layout.mjs";
 import { esc } from "../markdown.mjs";
@@ -305,7 +306,8 @@ export default function home(ctx) {
     path: "/",
     out: "index.html",
     title: "Home",
-    description: "Kodiak Cleaner is a free, open source cleaner for Windows, Mac and Linux with no telemetry, no ads and no upsells. Clean junk files, fix the registry, manage start-up programs and uninstall software cleanly.",
+    description: "A free, open source PC cleaner for Windows, Mac and Linux with no telemetry, ads or upsells. Clean junk files, fix the registry and manage startup programs.",
+    jsonld: [website(ctx), softwareApp(ctx, "windows")],
     body: body + intro,
     scripts: lv ? `<script src="/js/intro.js?v=${ctx.buildId}" defer></script>` : "",
   };
