@@ -7,7 +7,7 @@
         Icon="pack://application:,,,/Assets/app.ico"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
-        FontFamily="{DynamicResource FontBody}" FontSize="14"
+        FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
         <!-- Which view renders which page -->

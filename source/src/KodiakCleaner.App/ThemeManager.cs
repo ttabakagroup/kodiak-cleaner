@@ -46,6 +46,7 @@ public static partial class ThemeManager
         SchemeAccent = theme["Accent"] as System.Windows.Media.Brush;
         SchemeColors = new ResourceDictionary { Source = theme.Source };
         if (AccentColors.Effective(s.Accent, ActivePalette) is { Length: > 0 } accent) AccentColors.ApplyTo(theme, accent, IsDark);
+        AddConcentricRadii(theme);
         Application.Current.Resources.MergedDictionaries[0] = theme;
 
         foreach (Window w in Application.Current.Windows) ApplyTitleBar(w);
@@ -61,6 +62,20 @@ public static partial class ThemeManager
                     Application.Current.Dispatcher.BeginInvoke(Apply);
             };
         }
+    }
+
+    /// <summary>
+    /// Adds the radii worked out from the scheme's own Radius (`Concentric`): RadiusInner for a segment's highlight inside its
+    /// host, RadiusRing for the keyboard focus ring around a control and RadiusRingNav for the sidebar's ring, so nested and
+    /// surrounding corners stay evenly spaced in every scheme.
+    /// </summary>
+    public static void AddConcentricRadii(ResourceDictionary theme)
+    {
+        if (theme["Radius"] is not CornerRadius r) return;
+        double outer = r.TopLeft;
+        theme["RadiusInner"] = new CornerRadius(KodiakCleaner.Core.Appearance.Concentric.Inner(outer, KodiakCleaner.Core.Appearance.Concentric.SegmentInset));
+        theme["RadiusRing"] = new CornerRadius(KodiakCleaner.Core.Appearance.Concentric.Outer(outer, KodiakCleaner.Core.Appearance.Concentric.FocusOutset));
+        theme["RadiusRingNav"] = new CornerRadius(KodiakCleaner.Core.Appearance.Concentric.Outer(outer, KodiakCleaner.Core.Appearance.Concentric.NavFocusOutset));
     }
 
     /// <summary>

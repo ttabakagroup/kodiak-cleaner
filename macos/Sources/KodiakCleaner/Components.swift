@@ -173,8 +173,11 @@ struct Card<Content: View>: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
-        .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.line, lineWidth: 1))
+        // Hairline (UI details round): a faint edge from the text color and two soft shadows under the card, not a solid line.
+        .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface)
+            .shadow(color: theme.text.opacity(0.06), radius: 1, x: 0, y: 1)
+            .shadow(color: theme.text.opacity(0.12), radius: 8, x: 0, y: 4))
+        .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.text.opacity(0.10), lineWidth: 1))
     }
 }
 

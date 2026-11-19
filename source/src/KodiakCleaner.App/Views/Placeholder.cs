@@ -11,6 +11,9 @@ namespace KodiakCleaner.App.Views;
 /// (Ted, 2026-10-23: an empty card looked barren, as if something was missing). Set <c>views:Placeholder.Text</c> on a DataGrid
 /// or ItemsControl; PlaceholderTests makes every table and list that can be empty have one. The text is drawn over the list (an
 /// adorner), so it takes no room and needs no change to the list's template; it hides as soon as an entry arrives.
+/// An empty state says three things (Ted, 0.9.9 Beta, the UI details video): what's missing (<c>Placeholder.Title</c>, Title Case,
+/// e.g. "No Duplicates Yet"), what goes here (<c>Text</c>) and the one step that fills it (<c>Action</c> + <c>Command</c>, a plain
+/// button, so the page's own primary button stays the only accent one). Title and Action are optional.
 /// </summary>
 public static class Placeholder
 {
@@ -20,6 +23,30 @@ public static class Placeholder
     public static string GetText(DependencyObject d) => (string)d.GetValue(TextProperty);
     public static void SetText(DependencyObject d, string value) => d.SetValue(TextProperty, value);
 
+    public static readonly DependencyProperty TitleProperty = DependencyProperty.RegisterAttached(
+        "Title", typeof(string), typeof(Placeholder), new PropertyMetadata("", OnPartChanged));
+
+    public static string GetTitle(DependencyObject d) => (string)d.GetValue(TitleProperty);
+    public static void SetTitle(DependencyObject d, string value) => d.SetValue(TitleProperty, value);
+
+    /// <summary>The label of the button that fills the list (Title Case, the same words as the page's own button).</summary>
+    public static readonly DependencyProperty ActionProperty = DependencyProperty.RegisterAttached(
+        "Action", typeof(string), typeof(Placeholder), new PropertyMetadata("", OnPartChanged));
+
+    public static string GetAction(DependencyObject d) => (string)d.GetValue(ActionProperty);
+    public static void SetAction(DependencyObject d, string value) => d.SetValue(ActionProperty, value);
+
+    public static readonly DependencyProperty CommandProperty = DependencyProperty.RegisterAttached(
+        "Command", typeof(System.Windows.Input.ICommand), typeof(Placeholder), new PropertyMetadata(null, OnPartChanged));
+
+    public static System.Windows.Input.ICommand? GetCommand(DependencyObject d) => (System.Windows.Input.ICommand?)d.GetValue(CommandProperty);
+    public static void SetCommand(DependencyObject d, System.Windows.Input.ICommand? value) => d.SetValue(CommandProperty, value);
+
+    private static void OnPartChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is ItemsControl list && list.GetValue(AdornerProperty) is TextAdorner adorner) adorner.SetParts(GetTitle(list), GetAction(list), GetCommand(list));
+    }
+
     private static readonly DependencyProperty AdornerProperty = DependencyProperty.RegisterAttached(
         "Adorner", typeof(TextAdorner), typeof(Placeholder), new PropertyMetadata(null));
 
@@ -28,7 +55,7 @@ public static class Placeholder
         "SavedMinHeight", typeof(double?), typeof(Placeholder), new PropertyMetadata(null));
 
     /// <summary>Room for a line or two of text, below the column headers in a table.</summary>
-    private const double ListRoom = 48, TableRoom = 96;
+    private const double ListRoom = 48, TableRoom = 96, TitleRoom = 26, ActionRoom = 46;
 
     private static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -55,13 +82,15 @@ public static class Placeholder
             list.SetValue(AdornerProperty, adorner);
         }
         adorner.Text = text;
+        adorner.SetParts(GetTitle(list), GetAction(list), GetCommand(list));
         adorner.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 
         var saved = (double?)list.GetValue(SavedMinHeightProperty);
         if (show && saved is null)
         {
             list.SetValue(SavedMinHeightProperty, list.MinHeight);
-            list.MinHeight = Math.Max(list.MinHeight, list is DataGrid ? TableRoom : ListRoom);
+            var room = (list is DataGrid ? TableRoom : ListRoom) + (GetTitle(list).Length > 0 ? TitleRoom : 0) + (GetAction(list).Length > 0 ? ActionRoom : 0);
+            list.MinHeight = Math.Max(list.MinHeight, room);
         }
         else if (!show && saved is { } own)
         {
@@ -70,7 +99,7 @@ public static class Placeholder
         }
     }
 
-    /// <summary>The text, centred in the list with a little room at the sides; clicks go through to the list.</summary>
+    /// <summary>The text, centred in the list with a little room at the sides; clicks go through to the list (except on the button).</summary>
     private sealed class TextAdorner : Adorner
     {
         private readonly TextBlock _text = new()
@@ -91,21 +120,55 @@ public static class Placeholder
             Opacity = 0.6,
         };
 
+        private readonly TextBlock _title = new()
+        {
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            FontWeight = FontWeights.SemiBold,
+            FontSize = 15,
+            MaxWidth = 460,
+            Margin = new Thickness(0, 0, 0, 4),
+            Visibility = Visibility.Collapsed,
+        };
+
+        private readonly Button _action = new()
+        {
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 12, 0, 0),
+            Visibility = Visibility.Collapsed,
+        };
+
         private readonly StackPanel _panel = new();
 
         public TextAdorner(UIElement list) : base(list)
         {
+            // Hit testing stays on for the button; the panel has no background, so clicks anywhere else reach the list.
             IsHitTestVisible = false;
             _icon.SetResourceReference(StyleProperty, "Icon");
             _icon.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
             _text.SetResourceReference(StyleProperty, "Caption");
             _text.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+            _title.SetResourceReference(TextBlock.ForegroundProperty, "Text");
             _panel.Children.Add(_icon);
+            _panel.Children.Add(_title);
             _panel.Children.Add(_text);
+            _panel.Children.Add(_action);
             AddVisualChild(_panel);
         }
 
         public string Text { set => _text.Text = value; }
+
+        public void SetParts(string title, string action, System.Windows.Input.ICommand? command)
+        {
+            _title.Text = title;
+            _title.Visibility = title.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            _action.Content = action;
+            _action.Command = command;
+            var hasAction = action.Length > 0 && command is not null;
+            _action.Visibility = hasAction ? Visibility.Visible : Visibility.Collapsed;
+            IsHitTestVisible = hasAction;
+        }
 
         private static double HeaderHeight(DependencyObject grid)
         {

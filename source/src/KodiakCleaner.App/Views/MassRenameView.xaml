@@ -169,7 +169,7 @@
                             </Button>
                         </StackPanel>
                     </DockPanel>
-                    <DataGrid views:Placeholder.Text="Files you load with Load Files show here, with their new names beside them." x:Name="Grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended"
+                    <DataGrid views:Placeholder.Title="No Files Loaded" views:Placeholder.Action="Load Files" views:Placeholder.Command="{Binding LoadCommand}" views:Placeholder.Text="Files you load with Load Files show here, with their new names beside them." x:Name="Grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" SelectionMode="Extended"
                               SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
                         <DataGrid.ContextMenu>
                             <ContextMenu>

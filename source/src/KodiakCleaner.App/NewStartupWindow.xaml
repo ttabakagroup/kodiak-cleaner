@@ -4,7 +4,7 @@
         Title="New Startup Programs" Width="760" Height="480" MinWidth="520" MinHeight="320"
         Icon="pack://application:,,,/Assets/app.ico" WindowStartupLocation="CenterScreen" Topmost="True"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
-        FontFamily="{DynamicResource FontBody}" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+        FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Pops up when programs have added themselves to startup: keep, disable or delete each one. -->
     <DockPanel Margin="28,24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">

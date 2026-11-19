@@ -46,7 +46,7 @@ ${pageHead("Open Source", "Kodiak Cleaner is free and open source software under
   <div class="wrap narrow">
     <div class="section-head center reveal"><span class="eyebrow">Help Improve It</span><h2>Ideas, Bugs and Fixes Welcome</h2><p class="lead">Found a bug, want a feature or spotted something in the code? Send it through Contact Us. Security problems have their own topic, so they reach Ted first.</p></div>
     <div class="btn-row centered">
-      <a class="btn primary" href="/contact/?topic=Bug%20Report">${icons.mail}Report a Bug</a>
+      <a class="btn" href="/contact/?topic=Bug%20Report">${icons.mail}Report a Bug</a>
       <a class="btn" href="/contact/?topic=Feature%20Request">${icons.sparkle}Request a Feature</a>
       <a class="btn" href="/contact/?topic=Security">${icons.shield}Report a Security Problem</a>
     </div>

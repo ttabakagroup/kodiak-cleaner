@@ -64,13 +64,14 @@ struct Theme {
     var brand2: Color { self["brand_2"] }
 
     /// Headings and text use the bundled Fredoka in every color scheme (Ted, 0.8.16), so switching never changes sizes.
-    /// Bold text uses the real SemiBold face rather than a made-up bold.
+    /// Bold text uses the real SemiBold face rather than a made-up bold. Digits are tabular (Fredoka's tnum, added in the UI
+    /// details round), so counters, sizes and times keep one width per digit.
     func display(_ size: CGFloat) -> Font {
-        .custom("Fredoka-SemiBold", size: size)
+        .custom("Fredoka-SemiBold", size: size).monospacedDigit()
     }
 
     func body(_ size: CGFloat = 13, weight: Font.Weight = .regular) -> Font {
-        .custom([.semibold, .bold, .heavy, .black].contains(weight) ? "Fredoka-SemiBold" : "Fredoka-Regular", size: size)
+        .custom([.semibold, .bold, .heavy, .black].contains(weight) ? "Fredoka-SemiBold" : "Fredoka-Regular", size: size).monospacedDigit()
     }
 
     /// Registers the bundled Fredoka faces for this app only (nothing is installed on the Mac).

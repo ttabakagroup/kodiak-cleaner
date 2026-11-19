@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 
 namespace KodiakCleaner.App;
 
@@ -25,6 +26,7 @@ public static class TextPrompt
         window.SetResourceReference(Window.ForegroundProperty, "Text");
         window.SetResourceReference(Window.FontFamilyProperty, "FontBody");
         window.FontSize = 14;
+        Typography.SetNumeralAlignment(window, FontNumeralAlignment.Tabular);
         ok.Click += (_, _) => window.DialogResult = true;
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
         buttons.Children.Add(cancel);

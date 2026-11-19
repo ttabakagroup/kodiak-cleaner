@@ -61,7 +61,7 @@
         </Border>
 
         <Border Style="{StaticResource Card}" Padding="8">
-            <DataGrid views:Placeholder.Text="Registry issues show here after you click Scan for Issues." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Issues}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
+            <DataGrid views:Placeholder.Title="Nothing Scanned Yet" views:Placeholder.Action="Scan for Issues" views:Placeholder.Command="{Binding ScanCommand}" views:Placeholder.Text="Registry issues show here after you click Scan for Issues." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Issues}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
                 <DataGrid.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="{Binding FixRowLabel}" Command="{Binding FixRowCommand}">

@@ -5,7 +5,7 @@
         Width="720" Height="560" MinWidth="480" MinHeight="360"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
-        FontFamily="{DynamicResource FontBody}" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+        FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Shown after a successful uninstall from Programs: pick which leftovers to remove. -->
     <DockPanel Margin="28,24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
@@ -34,7 +34,7 @@
 
         <Border Style="{StaticResource Card}" Padding="8">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ItemsControl views:Placeholder.Text="Leftover files, folders and registry keys show here." x:Name="List" Padding="8,4">
+                <ItemsControl views:Placeholder.Title="No Leftovers Found" views:Placeholder.Text="Leftover files, folders and registry keys show here." x:Name="List" Padding="8,4">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="0,4">

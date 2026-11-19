@@ -76,7 +76,7 @@
                 <Border Style="{StaticResource Card}" Padding="8">
                     <!-- Tick boxes, Ctrl-click and Shift-click, and right-click Delete, as on Startup and Programs (Ted, 0.8.88). The newest
                          point is greyed out and can't be ticked or deleted: Windows always keeps it. -->
-                    <DataGrid views:Placeholder.Text="Restore points show here. Create Restore Point makes one." ItemsSource="{Binding Points}" IsReadOnly="True" IsSynchronizedWithCurrentItem="False" SelectionMode="Extended"
+                    <DataGrid views:Placeholder.Title="No Restore Points" views:Placeholder.Text="Restore points show here. Create Restore Point makes one." ItemsSource="{Binding Points}" IsReadOnly="True" IsSynchronizedWithCurrentItem="False" SelectionMode="Extended"
                               SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
                         <DataGrid.RowStyle>
                             <Style TargetType="DataGridRow" BasedOn="{StaticResource DetailsRow}">
@@ -199,7 +199,7 @@
                 </Border>
 
                 <Border Style="{StaticResource Card}" Padding="8" Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVis}}">
-                    <DataGrid views:Placeholder.Text="Snapshots show here. Snapshot Now takes one." ItemsSource="{Binding Snapshots}" IsReadOnly="True">
+                    <DataGrid views:Placeholder.Title="No Snapshots" views:Placeholder.Text="Snapshots show here. Snapshot Now takes one." ItemsSource="{Binding Snapshots}" IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Created" Binding="{Binding Created, StringFormat=g, TargetNullValue=Unknown}" Width="180" />
                             <DataGridTextColumn Header="Kept Until" Binding="{Binding KeptUntil, StringFormat=g, TargetNullValue=Unknown}" Width="180" />

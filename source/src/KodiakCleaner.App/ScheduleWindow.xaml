@@ -4,7 +4,7 @@
         Title="Scheduled Cleaning" Width="1060" Height="560" MinWidth="720" MinHeight="380"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
-        FontFamily="{DynamicResource FontBody}" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+        FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Cleaner > Schedule: named cleanings that Windows Task Scheduler starts on chosen days (Ted, 0.8.21). -->
     <DockPanel Margin="28,24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">

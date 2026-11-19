@@ -554,7 +554,7 @@
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
-                        <Button DockPanel.Dock="Right" Command="{Binding BackUpRegistryCommand}" Style="{StaticResource AccentButton}" Margin="0" VerticalAlignment="Center">
+                        <Button DockPanel.Dock="Right" Command="{Binding BackUpRegistryCommand}" Margin="0" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                 <TextBlock Text="Back Up Now" />

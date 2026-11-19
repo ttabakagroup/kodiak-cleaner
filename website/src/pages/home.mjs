@@ -138,7 +138,7 @@ export default function home(ctx) {
           <li><strong>Yours to share.</strong> Keep the copyright and license notice, and pass it on.</li>
         </ul>
         <div class="btn-row">
-          <a class="btn primary" href="/open-source/">${icons.code}About Open Source</a>
+          <a class="btn" href="/open-source/">${icons.code}About Open Source</a>
           <a class="btn" href="${cfg.repo}" rel="noopener">${icons.github}View on GitHub</a>
         </div>
       </div>

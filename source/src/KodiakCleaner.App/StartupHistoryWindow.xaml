@@ -5,7 +5,7 @@
         Title="Startup History" Width="1120" Height="640" MinWidth="640" MinHeight="400"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
-        FontFamily="{DynamicResource FontBody}" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+        FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Startup > History: every startup entry Kodiak Cleaner has seen; removed ones can be put back. -->
     <DockPanel Margin="28,24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
@@ -38,7 +38,7 @@
         <views:SearchBox x:Name="Search" DockPanel.Dock="Top" Margin="0,0,0,16" Placeholder="Search by name, command or location" />
 
         <Border Style="{StaticResource Card}" Padding="8">
-            <DataGrid views:Placeholder.Text="Startup entries Kodiak Cleaner has seen show here. If you searched, none match." x:Name="Grid" IsSynchronizedWithCurrentItem="False" CanUserAddRows="False">
+            <DataGrid views:Placeholder.Title="No Entries Yet" views:Placeholder.Text="Startup entries Kodiak Cleaner has seen show here. If you searched, none match." x:Name="Grid" IsSynchronizedWithCurrentItem="False" CanUserAddRows="False">
                 <DataGrid.Columns>
                     <DataGridTemplateColumn Width="48" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">
                         <DataGridTemplateColumn.Header>

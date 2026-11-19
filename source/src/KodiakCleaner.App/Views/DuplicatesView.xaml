@@ -99,7 +99,7 @@
                         <TextBlock Text="{Binding DrivesNote}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
 
                         <TextBlock Text="Folders" Style="{StaticResource SectionTitle}" Margin="0,20,0,0" />
-                        <ItemsControl views:Placeholder.Text="Folders you add with Add Folder show here." ItemsSource="{Binding Folders}" Margin="0,8,0,0" Padding="8,0">
+                        <ItemsControl views:Placeholder.Title="No Folders Added" views:Placeholder.Action="Add Folder" views:Placeholder.Command="{Binding AddFolderCommand}" views:Placeholder.Text="Folders you add with Add Folder show here." ItemsSource="{Binding Folders}" Margin="0,8,0,0" Padding="8,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <CheckBox IsChecked="{Binding IsChecked}" Margin="0,4" ToolTip="{Binding Name}">
@@ -249,7 +249,7 @@
                         </DockPanel>
                         <!-- A table (Ted, 2026-10-24): one row per file under a heading per set, the likely original first. Virtualized while
                              grouped, as a whole-drive search can list tens of thousands of files. -->
-                        <DataGrid views:Placeholder.Text="Sets of duplicate files show here after you click Search." ItemsSource="{Binding ShownFiles}"
+                        <DataGrid views:Placeholder.Title="No Duplicates Yet" views:Placeholder.Action="Search" views:Placeholder.Command="{Binding SearchCommand}" views:Placeholder.Text="Sets of duplicate files show here after you click Search." ItemsSource="{Binding ShownFiles}"
                                   IsReadOnly="True" IsSynchronizedWithCurrentItem="False" CanUserSortColumns="False"
                                   VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.VirtualizationMode="Recycling"
                                   VirtualizingPanel.ScrollUnit="Pixel" MouseDoubleClick="Grid_MouseDoubleClick">

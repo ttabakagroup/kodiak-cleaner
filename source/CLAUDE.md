@@ -157,6 +157,14 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Empty lists (Ted, 2026-10-23): every DataGrid and ItemsControl sets `views:Placeholder.Text` (Views/Placeholder.cs), a full sentence saying
   what shows there and how to fill it ("… show here after you click Search."), drawn faintly in the middle while the list is empty.
   `PlaceholderTests.NeverEmpty` lists the exceptions (fixed choices, lists hidden or explained when empty) with a reason; new lists need one or the other.
+  Since 0.9.9 Beta (UI details round, Ted 2026-11-19) a list can also set `Placeholder.Title` (Title Case: what's missing, "No Duplicates Yet")
+  and `Placeholder.Action` + `Placeholder.Command` (the one step that fills it, a plain button with the page button's own words).
+- UI details (Ted, 2026-11-19, from a video of nine details): digits are tabular everywhere (`Typography.NumeralAlignment="Tabular"` on every
+  Window, ContextMenu and ToolTip; Fredoka gets a 'tnum' feature from `tools/design/add_tabular_digits.py`; rerun it if the fonts are ever
+  replaced). Nested corners are concentric: ThemeManager adds RadiusInner (segment highlight), RadiusRing (focus ring) and RadiusRingNav from
+  the scheme's Radius (`Core/Appearance/Concentric`); use them instead of Radius for a shape drawn a few pixels inside or around another.
+  One filled (AccentButton) button per page or decision; the rest plain (Contact & Feedback's four accent buttons are Ted's own choice).
+  Cards keep their 1px Line edge without a drop shadow: a WPF Effect on a card holding a table slows scrolling. `UiDetailsTests` checks these.
 - Icons (0.8.16): only from files already on the PC (`ProgramIcons`, `FileIcons`: exe icons via ExtractIconEx, others via SHGetFileInfo), never bundled brand logos;
   a plain Segoe glyph when nothing is found. Cleaner groups take the icon from `CleanTarget.AppFiles`, then App Paths.
 - Cleaner Advanced Cleaning (Ted, 0.8.16): `CleanTarget.Advanced` items sit in one group, hidden behind the Advanced Cleaning button, never ticked

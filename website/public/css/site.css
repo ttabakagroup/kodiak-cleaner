@@ -426,3 +426,33 @@ pre { margin: 0 0 1em; padding: .6em .8em; background: var(--surface-alt); borde
 pre code { background: none; border: 0; padding: 0; }
 .exit-codes { list-style: none; padding: 0; margin: 0 0 1.2em; display: grid; gap: 8px; }
 .exit-codes code { display: inline-block; min-width: 1.8em; text-align: center; margin-right: .4em; }
+
+/* UI details (Ted, 2026-11-19, from a video of nine small details that make a page feel finished). */
+/* Concentric corners: a shape set inside another gets the outer radius minus the gap, so the gap stays even at the corners. */
+.tabs { border-radius: var(--radius-card); }
+.tabs button { border-radius: max(2px, calc(var(--radius-card) - 6px)); } /* 5px padding + 1px border */
+.log-nav a { border-radius: max(4px, calc(var(--radius-card) - 16px)); }
+dialog.intro video { border-radius: max(4px, calc(var(--radius-card) - 20px)); }
+@media (max-width: 560px) { dialog.intro video { border-radius: max(2px, calc(var(--radius-card) - 14px)); } }
+/* Tabular digits: numbers that line up in columns or change in place keep one width per digit. */
+table, .counter, .hero-meta, .release header, .log-nav, .dl-card .file, .smartscreen-note .hash, .exit-codes, .step::before { font-variant-numeric: tabular-nums; }
+/* Balanced text: headings and short leads break into even lines instead of leaving one word alone. */
+h1, h2, h3, h4, .lead, .slogan, .quote, .eyebrow, figcaption, dialog h2 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+/* Hairlines: a faint 1px edge made from the text color plus two soft shadows (a tight one for the edge, a wide one for depth),
+   instead of a solid line. Controls keep their stronger ControlBorder edge (3:1), and High Contrast mode still draws the borders. */
+:root {
+  --hairline: color-mix(in srgb, var(--text) 10%, transparent);
+  --shadow-soft: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent), 0 6px 16px -8px color-mix(in srgb, var(--text) 16%, transparent);
+}
+.card, .table-wrap, .log-nav, .more-apps, .smartscreen-note, .tabs { border: 1px solid var(--hairline); box-shadow: var(--shadow-soft); }
+.smartscreen-note { border-left: 4px solid var(--accent); }
+.frame, dialog.intro, dialog.thanks { border: 1px solid var(--hairline); }
+.card.hover:hover { border-color: var(--control-border); }
+@media (forced-colors: active) { .card, .table-wrap, .log-nav, .more-apps, .smartscreen-note, .tabs, .frame { border-color: CanvasText; } }
+/* Icon strokes: every line icon draws a 1.75px stroke on screen whatever size it's shown at, so small and large icons match. */
+svg[stroke="currentColor"] { stroke-width: 1.75px; }
+svg[stroke="currentColor"] * { vector-effect: non-scaling-stroke; }
+/* Visible focus: a screenshot's zoom button sits inside a frame that clips, so its ring goes just inside the edge instead. */
+button.zoom:focus-visible { outline-offset: -4px; }
+.tabs button:focus-visible { outline-offset: 1px; }

@@ -4,7 +4,7 @@
         Title="Add to Startup" Width="620" SizeToContent="Height" ResizeMode="NoResize"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
-        FontFamily="{DynamicResource FontBody}" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+        FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Startup > Add: pick a program or a shortcut; a shortcut to it goes in the Startup folder. -->
     <StackPanel Margin="28,24">
         <StackPanel Orientation="Horizontal">

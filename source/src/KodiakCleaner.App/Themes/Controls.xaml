@@ -12,12 +12,13 @@
     <app:TileColumnsConverter x:Key="TileColumns" />
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
-    <!-- Keyboard focus ring: 2px FocusRing (the accent where it is strong enough, else the text-safe accent), 2px away from the control, on everything that can take focus. -->
+    <!-- Keyboard focus ring: 2px FocusRing (the accent where it is strong enough, else the text-safe accent), 2px away from the control, on everything that can take focus.
+         Its corners are RadiusRing (the control's Radius + 4, added by ThemeManager), so the gap stays even around the corners. -->
     <Style x:Key="FocusVisual">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Margin="-4" BorderThickness="2" BorderBrush="{DynamicResource FocusRing}" CornerRadius="{DynamicResource Radius}"
+                    <Border Margin="-4" BorderThickness="2" BorderBrush="{DynamicResource FocusRing}" CornerRadius="{DynamicResource RadiusRing}"
                             SnapsToDevicePixels="True" />
                 </ControlTemplate>
             </Setter.Value>
@@ -29,7 +30,7 @@
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Margin="8,0" BorderThickness="2" BorderBrush="{DynamicResource FocusRing}" CornerRadius="{DynamicResource Radius}"
+                    <Border Margin="8,0" BorderThickness="2" BorderBrush="{DynamicResource FocusRing}" CornerRadius="{DynamicResource RadiusRingNav}"
                             SnapsToDevicePixels="True" />
                 </ControlTemplate>
             </Setter.Value>
@@ -517,7 +518,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" CornerRadius="{DynamicResource Radius}" Padding="14,6" Margin="2" Background="Transparent"
+                    <Border x:Name="Bd" CornerRadius="{DynamicResource RadiusInner}" Padding="14,6" Margin="2" Background="Transparent"
                             BorderThickness="1" BorderBrush="Transparent">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -543,7 +544,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Bd" CornerRadius="{DynamicResource Radius}" Padding="6,6" Margin="2" Background="Transparent"
+                    <Border x:Name="Bd" CornerRadius="{DynamicResource RadiusInner}" Padding="6,6" Margin="2" Background="Transparent"
                             BorderThickness="1" BorderBrush="Transparent" MinWidth="40">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -756,6 +757,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="FontFamily" Value="{DynamicResource FontBody}" />
         <Setter Property="FontSize" Value="14" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
         <Setter Property="HasDropShadow" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
@@ -807,6 +809,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="FontFamily" Value="{DynamicResource FontBody}" />
         <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="MaxWidth" Value="640" />
         <Style.Resources>
