@@ -163,7 +163,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   Window, ContextMenu and ToolTip; Fredoka gets a 'tnum' feature from `tools/design/add_tabular_digits.py`; rerun it if the fonts are ever
   replaced). Nested corners are concentric: ThemeManager adds RadiusInner (segment highlight), RadiusRing (focus ring) and RadiusRingNav from
   the scheme's Radius (`Core/Appearance/Concentric`); use them instead of Radius for a shape drawn a few pixels inside or around another.
-  One filled (AccentButton) button per page or decision; the rest plain (Contact & Feedback's four accent buttons are Ted's own choice).
+  One filled (AccentButton) button per page or decision; the rest plain.
   Cards keep their 1px Line edge without a drop shadow: a WPF Effect on a card holding a table slows scrolling. `UiDetailsTests` checks these.
 - Icons (0.8.16): only from files already on the PC (`ProgramIcons`, `FileIcons`: exe icons via ExtractIconEx, others via SHGetFileInfo), never bundled brand logos;
   a plain Segoe glyph when nothing is found. Cleaner groups take the icon from `CleanTarget.AppFiles`, then App Paths.
@@ -402,8 +402,9 @@ privacy first, local first, security paramount, convenient, practical and useful
   `&version=`. Nothing is sent automatically, no hidden data in links, and Copy Details never includes files, folders or user names.
 - Web links always open through `Shell.OpenUrl`: run as administrator it hands http(s) links to explorer.exe (the running shell opens them as the
   signed-in user), so the browser never starts elevated (pre-Beta review, 2026-10-25).
-- Security issues are reported privately, never in public issues. Contact & Feedback has four accent buttons (Ted, 0.8.24):
-  Send Feedback, Report a Bug, Request a Feature and Security (the security form); no separate security link.
+- Security issues are reported privately, never in public issues. Contact & Feedback has four buttons (Ted, 0.8.24):
+  Send Feedback, Report a Bug, Request a Feature and Security (the security form); no separate security link. Only Send Feedback is
+  filled (AccentButton); the other three and Star on GitHub are plain (one primary per page, 0.9.9 Beta, Ted left it to us 2026-11-19).
 - Website: https://www.kodiakcleaner.app/ (Ted, 0.8.28; `AppInfo.HomepageUrl`): About > Learn More Website, HOMEPAGE.url and the MSI support/help/update links. Updates come from the website since 0.8.40; release files also go on GitHub releases; source and Star on GitHub stay on the repo.
 - The repository (ttabakagroup/kodiak-cleaner) was private 2026-10-06 to 0.9.0 Beta; Ted chose to make it public at 0.9.0 (2026-10-25), so "repositoryPublic" is true. version.json's
   `"repositoryPublic"` (false, and false when missing; `DocsFolder.RepositoryIsPublic(json)`, `AppInfo.RepositoryIsPublic` from the build's

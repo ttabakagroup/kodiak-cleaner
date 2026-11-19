@@ -12,7 +12,7 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - Numbers now line up: every digit takes the same width in tables, counters, sizes, percentages and times, so columns stay straight and a counting number no longer jumps sideways.
 - Rounded corners nest evenly. The highlight inside segmented buttons and the keyboard focus ring around buttons follow the corner they sit in, so the gap between them is the same all the way round, in every color scheme.
 - An empty list now says what's missing in a short title, what goes there, and, where one step fills it, offers that step as a button (for example No Duplicates Yet with a Search button).
-- Each page keeps one main (filled) button: Getting Started on About and Back Up Now in Settings > Advanced are now plain buttons, so Check for Updates and each page's own main action stand out.
+- Each page keeps one main (filled) button: Getting Started on About, Back Up Now in Settings > Advanced, and Report a Bug, Request a Feature, Security and Star on GitHub in Contact & Feedback are now plain buttons, so Check for Updates, Send Feedback and each page's own main action stand out.
 
 ## [0.9.8 Beta] - 2026-10-26
 

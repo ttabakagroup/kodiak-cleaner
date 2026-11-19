@@ -23,20 +23,20 @@
                             <TextBlock Text="Send Feedback" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding ReportBugCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8">
+                    <Button Command="{Binding ReportBugCommand}" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEBE8;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Report a Bug" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding RequestFeatureCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8">
+                    <Button Command="{Binding RequestFeatureCommand}" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE82F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Request a Feature" />
                         </StackPanel>
                     </Button>
                     <!-- Security (Ted, 0.8.24): replaces the small "report a security problem privately" link. Goes privately to Ted through the form. -->
-                    <Button Command="{Binding ReportSecurityCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8"
+                    <Button Command="{Binding ReportSecurityCommand}" Margin="0,0,8,8"
                             ToolTip="Report a security problem privately through the Contact Us form. Please don't post security problems in public issues.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -71,7 +71,7 @@
                 <TextBlock Text="&#xE735;&#xE735;&#xE735;&#xE735;&#xE735;" Style="{StaticResource Icon}" Foreground="{DynamicResource Accent}" FontSize="20" Margin="0,8,0,0" HorizontalAlignment="Left" />
                 <TextBlock Text="{Binding RateText}" TextWrapping="Wrap" Margin="0,4,0,0" />
                 <DockPanel Margin="0,12,0,0">
-                    <Button DockPanel.Dock="Left" Command="{Binding StarCommand}" Style="{StaticResource AccentButton}" VerticalAlignment="Top" Margin="0,0,8,0"
+                    <Button DockPanel.Dock="Left" Command="{Binding StarCommand}" VerticalAlignment="Top" Margin="0,0,8,0"
                             Visibility="{Binding ShowStar, Converter={StaticResource BoolToVis}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE734;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
