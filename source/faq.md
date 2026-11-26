@@ -1,5 +1,9 @@
 # Frequently Asked Questions
 
+## Can I Open ZIP, 7Z, RAR or ISO Files?
+
+Yes. Open Archives and Discs under Tools, click Open (or drop the file on the page) and browse it like a folder. Extract copies everything, or only what you pick, to a folder you choose, and double-clicking a file opens it without extracting first. Kodiak Cleaner also opens TAR, GZ, BZ2, XZ, CAB, BIN/CUE, MDF, IMG, VHD and VHDX files. It can make and change ZIP, TAR, TAR.GZ and ISO files, and Save As converts one format to another, for example a ZIP or BIN/CUE file to an ISO. 7Z and RAR files open and extract but can't be changed. To use an ISO, VHD or VHDX file like a disc or drive, click Mount, or use the Virtual Drives tab; Windows does the mounting and nothing is installed.
+
 ## Can I Run Kodiak Cleaner From the Command Line?
 
 Yes, with no window, so it fits in a batch file or a script. KodiakCleaner.exe /clean cleans what's ticked on the Cleaner page (add /items: with item IDs from /list-items to clean only those), /registry scans the registry and fixes what it finds (each fix backed up first; /scan-only changes nothing), and /uninstall: with a program's name or product code backs up its entries and runs its uninstaller. /list-programs lists names and product codes, and /help shows everything. Items with a caution never run from the command line. Run Command Prompt or PowerShell as administrator for items shared by all users, and use start /wait (or Start-Process -Wait in PowerShell) to read the exit code: 0 done, 1 some failures, 2 a wrong switch or nothing found, 3 the uninstall didn't finish. KodiakCleaner.exe --page= with a page's key, such as --page=rename, opens Kodiak Cleaner on that page. Settings, Command Line lists every switch, exit code and page key, with a Copy button for each example.

@@ -22,6 +22,7 @@ public partial class WelcomeWindow : Window
     private static readonly Feature[] Features =
     {
         new("Advanced Cleaning", ": deeper temporary files and Windows tasks, each with its caution"),
+        new("Archives and Discs", ": open, extract, create and convert ZIP, 7Z, RAR, ISO and more, and mount disc images as drives"),
         new("Boot Timer", ": restart and time startup, then see what slows it down"),
         new("Browser Extensions", ": every browser's add-ons; turn them off or remove them"),
         new("Cleaner", ": temporary files, browser caches, logs and the Recycle Bin"),

@@ -16,6 +16,7 @@
   <ItemGroup>
     <None Include="..\..\CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures\*.img.gz" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\Archives\*" LinkBase="Fixtures\Archives" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

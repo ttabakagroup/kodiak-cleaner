@@ -254,22 +254,21 @@ Run Command Prompt or PowerShell as administrator to clean, fix or uninstall any
 
 #### Open a Page
 
-`KodiakCleaner.exe --page=KEY` opens Kodiak Cleaner on a page, or brings the open window there. This is what the jump list, Restart as Administrator and the Safe Mode and Boot Timer restarts use. A tool hidden in **Settings > Tools** still opens, and hiding a tool never stops the command line, scheduled cleanings or Clean When Windows Starts.
+`KodiakCleaner.exe --page=KEY` opens Kodiak Cleaner on a page, or brings the open window there. This is what the jump list, Restart as Administrator and the Safe Mode and Boot Timer restarts use. `KodiakCleaner.exe "C:\path\file.zip"` (or Open With in File Explorer) opens an archive or disc image in Archives and Discs. A tool hidden in **Settings > Tools** still opens, and hiding a tool never stops the command line, scheduled cleanings or Clean When Windows Starts.
 
 | Key | Page | Key | Page |
 |---|---|---|---|
-| `about` | About | `largefiles` | Large Files |
-| `boottimer` | Boot Timer | `rename` | Mass Rename |
-| `extensions` | Browser Extensions | `programs` | Programs |
-| `cleaner` | Cleaner | `registry` | Registry |
-| `optimize` | Defrag and TRIM | `tasks` | Scheduled Tasks |
-| `disk` | Disk Analyzer | `settings` | Settings |
-| `wiper` | Drive Wiper | `startup` | Startup |
-| `drivers` | Driver Cleaner | `sysinfo` | System Information |
-| `duplicates` | Duplicate Finder | `restore` | System Restore |
-| `emptyfolders` | Empty Folders | | |
-| `hash` | Hash Checker | | |
-| `integrity` | Integrity Check | | |
+| `about` | About | `hash` | Hash Checker |
+| `archives` | Archives and Discs | `integrity` | Integrity Check |
+| `boottimer` | Boot Timer | `largefiles` | Large Files |
+| `extensions` | Browser Extensions | `rename` | Mass Rename |
+| `cleaner` | Cleaner | `programs` | Programs |
+| `optimize` | Defrag and TRIM | `registry` | Registry |
+| `disk` | Disk Analyzer | `tasks` | Scheduled Tasks |
+| `wiper` | Drive Wiper | `settings` | Settings |
+| `drivers` | Driver Cleaner | `startup` | Startup |
+| `duplicates` | Duplicate Finder | `sysinfo` | System Information |
+| `emptyfolders` | Empty Folders | `restore` | System Restore |
 
 Settings pages open the same way:
 
@@ -323,6 +322,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 
 | Tool | What it does |
 |------|--------------|
+| **Archives and Discs** | Opens ZIP, 7Z, RAR, TAR (plain, GZ, BZ2, XZ), GZ, BZ2, XZ and CAB archives, ISO disc images (UDF too, as on DVD and Blu-ray images), BIN/CUE, MDF and IMG images, and VHD and VHDX virtual disks, in a File Explorer style view with a folder tree. Extract everything or just what you pick; double-click a file to open it without extracting. Creates and edits ZIP, TAR, TAR.GZ and ISO files (add files and folders, new folders, delete), and Save As converts between them, keeping a bootable ISO bootable for BIOS and UEFI. 7Z and RAR are open and extract only. A Total bar shows how much of a CD, DVD or Blu-ray the files fill. Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting (VHD and VHDX need administrator rights) and unmounts them. Files only change when you click Save, and saving builds a new file before replacing the old one. |
 | **Boot Timer** | Restarts the PC and times it: shutting down, Windows starting, and the desktop settling after sign-in. Then lists what slowed the start, slowest first (startup programs with their processor time and disk use, plus drivers, services and devices Windows itself found slow when run as administrator), with Show in Startup and Turn Off at Startup. Keeps the last 10 timings as a chart. |
 | **Browser Extensions** | Lists the extensions in Ablaze Floorp, Brave, Google Chrome, Helium, Microsoft Edge, Mozilla Firefox, Mullvad Browser and Vivaldi, with their icons, versions and on or off state. Right-click to turn one off or on, or remove it, or use its On switch. Chrome, Edge and Brave are changed through their own extension policies (needs administrator); Firefox-based add-ons can be removed while the browser is closed. |
 | **Defrag and TRIM** | Lists your drives with their type (Hard Drive, SSD, NVMe SSD, Flash Drive) and gives each the right step with Windows' own optimizer: hard drives are defragmented (Analyze shows how fragmented they are first), SSDs are trimmed, flash drives are left alone. Tick one drive or all of them. Needs administrator rights. |

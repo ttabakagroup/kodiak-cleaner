@@ -6,6 +6,17 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
+## [0.9.10 Beta] - 2026-11-26
+
+### Archives and Discs (new tool)
+- Open ZIP, 7Z, RAR, TAR, TAR.GZ, TAR.BZ2, TAR.XZ, GZ, BZ2, XZ and CAB archives, ISO disc images (including DVD and Blu-ray images that use UDF), BIN/CUE, MDF and IMG images, and VHD and VHDX virtual disks. Browse them like File Explorer, with a folder tree, sizes, types and dates.
+- Extract everything, or only what you pick, to any folder. Double-click a file to open it without extracting first. Files already in the folder are kept unless you choose to replace them.
+- Make new ZIP, TAR, TAR.GZ and ISO files, and add files and folders, make folders or delete items in them. Nothing changes until you click Save, and the original stays safe until the new file is finished.
+- Save As converts from any format it opens to ZIP, TAR, TAR.GZ or ISO, for example a BIN/CUE or ZIP to an ISO. A bootable ISO stays bootable (BIOS and UEFI). 7Z and RAR files open and extract, but can't be changed.
+- The Total bar shows how much of a CD, DVD or Blu-ray the files would fill, and a Bootable Image tag shows when a disc image can start a PC.
+- Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting, lists every mounted image, and unmounts them. Nothing is installed. VHD and VHDX need administrator rights.
+- Password-protected archives ask for the password, which is never saved.
+
 ## [0.9.9 Beta] - 2026-11-19
 
 ### Look and Feel

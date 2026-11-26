@@ -113,6 +113,33 @@ public static partial class Shell
         Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
 
+    /// <summary>
+    /// Opens a file with its usual program (Archives and Discs: a file looked at inside an archive). Run as administrator it goes
+    /// through explorer.exe like <see cref="OpenUrl"/>, so the program never starts with Kodiak Cleaner's elevated rights.
+    /// </summary>
+    public static void OpenFile(string path)
+    {
+        if (!File.Exists(path)) return;
+        if (Elevation.IsAdministrator && GetShellWindow() != IntPtr.Zero)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"\"{path}\"")
+                {
+                    UseShellExecute = false,
+                })?.Dispose();
+                return;
+            }
+            catch (System.ComponentModel.Win32Exception) { }
+        }
+        try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // No program is set to open this kind of file: Windows' Open With asks which one to use.
+            Process.Start(new ProcessStartInfo("rundll32.exe", $"shell32.dll,OpenAs_RunDLL \"{path}\"") { UseShellExecute = false })?.Dispose();
+        }
+    }
+
     /// <summary>The desktop window of Windows' shell (Explorer); zero when no shell is running.</summary>
     [System.Runtime.InteropServices.LibraryImport("user32.dll")]
     private static partial IntPtr GetShellWindow();

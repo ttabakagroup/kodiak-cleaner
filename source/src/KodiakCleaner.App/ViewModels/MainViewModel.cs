@@ -9,6 +9,7 @@ public sealed class MainViewModel : ObservableObject
     public MainViewModel()
     {
         Cleaner = new CleanerViewModel();
+        Archives = new ArchivesViewModel();
         Registry = new RegistryViewModel();
         Startup = new StartupViewModel();
         Programs = new ProgramsViewModel();
@@ -42,6 +43,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Registry", "\uE943", Registry, OnNavigated, key: "registry"));
         Pinnable.Add(new NavPage("Startup", "\uE7E8", Startup, OnNavigated, key: "startup"));
         Pinnable.Add(new NavPage("Programs", "\uE71D", Programs, OnNavigated, key: "programs"));
+        Pinnable.Add(new NavPage("Archives and Discs", "\uF012", Archives, OnNavigated, key: "archives"));
         Pinnable.Add(new NavPage("Boot Timer", "\uE916", BootTimer, OnNavigated, key: "boottimer"));
         Pinnable.Add(new NavPage("Browser Extensions", "\uEA86", Extensions, OnNavigated, key: "extensions"));
         Pinnable.Add(new NavPage("Defrag and TRIM", "\uEC4A", Optimize, OnNavigated, key: "optimize"));
@@ -103,6 +105,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public CleanerViewModel Cleaner { get; }
+    public ArchivesViewModel Archives { get; }
     public RegistryViewModel Registry { get; }
     public StartupViewModel Startup { get; }
     public ProgramsViewModel Programs { get; }
@@ -467,6 +470,7 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Each page's short name for --page= (jump lists, the Safe Mode and Boot Timer restarts, Restart as Administrator).</summary>
     private Dictionary<string, object> PageByKey => _pageByKey ??= new()
     {
+        ["archives"] = Archives,
         ["cleaner"] = Cleaner,
         ["registry"] = Registry,
         ["startup"] = Startup,

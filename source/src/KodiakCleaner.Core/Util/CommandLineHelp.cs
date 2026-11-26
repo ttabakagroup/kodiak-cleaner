@@ -92,6 +92,7 @@ public static class CommandLineHelp
     public static readonly IReadOnlyList<CliPage> Pages = new CliPage[]
     {
         new("about", "About"),
+        new("archives", "Archives and Discs"),
         new("boottimer", "Boot Timer"),
         new("extensions", "Browser Extensions"),
         new("cleaner", "Cleaner"),

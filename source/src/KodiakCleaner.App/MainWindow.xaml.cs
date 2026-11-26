@@ -338,6 +338,12 @@ public partial class MainWindow : Window
                 var id = a[ScheduledCleaning.Arg.Length..];
                 Task.Run(() => ScheduledCleaning.Run(id));
             }
+            // A file's path (Open With, or dropped on the exe): an archive or disc image opens in Archives and Discs.
+            else if (!a.StartsWith('-') && !a.StartsWith('/') && Path.IsPathFullyQualified(a) && File.Exists(a))
+            {
+                _vm.Navigate("archives");
+                _ = _vm.Archives.OpenPathAsync(a);
+            }
         }
     }
 

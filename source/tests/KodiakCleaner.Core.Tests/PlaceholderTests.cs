@@ -97,7 +97,7 @@ public class PlaceholderTests
     public void Placeholder_text_is_a_full_sentence()
     {
         foreach (var (key, list) in Lists())
-            if (list.Attributes().FirstOrDefault(a => a.Name.LocalName == "Placeholder.Text") is { } text)
+            if (list.Attributes().FirstOrDefault(a => a.Name.LocalName == "Placeholder.Text") is { } text && !text.Value.StartsWith('{'))
                 Assert.True(text.Value.EndsWith('.') && char.IsUpper(text.Value[0]), $"{key}: \"{text.Value}\" should be a sentence.");
     }
 }

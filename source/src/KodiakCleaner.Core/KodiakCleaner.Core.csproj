@@ -6,6 +6,14 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
+    <!-- Archives and Discs (MIT): reading ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ; ISO 9660, UDF, VHD, VHDX, NTFS and FAT inside images. -->
+    <PackageReference Include="SharpCompress" Version="0.50.8" />
+    <PackageReference Include="DiscUtils.Fat" Version="0.16.13" />
+    <PackageReference Include="DiscUtils.Iso9660" Version="0.16.13" />
+    <PackageReference Include="DiscUtils.Ntfs" Version="0.16.13" />
+    <PackageReference Include="DiscUtils.Udf" Version="0.16.13" />
+    <PackageReference Include="DiscUtils.Vhd" Version="0.16.13" />
+    <PackageReference Include="DiscUtils.Vhdx" Version="0.16.13" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="KodiakCleaner.Core.Tests" />

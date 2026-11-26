@@ -1,0 +1,711 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Input;
+using KodiakCleaner.Core.Tools.Archives;
+using KodiakCleaner.Core.Util;
+
+namespace KodiakCleaner.App.ViewModels;
+
+/// <summary>
+/// Tools › Archives and Discs (Ted, 2026-11-26): open, browse, extract, create, edit and convert archives and disc images, and mount
+/// disc and disk images as virtual drives with Windows' own mounting. Everything is local; files are only changed on Save.
+/// Later phases add disc burning and USB drives as more tabs.
+/// </summary>
+public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoadOnFirstVisit, IDisposable
+{
+    private ArchiveSession? _session;
+    private CancellationTokenSource? _cts;
+    private readonly HashSet<string> _expanded = new(StringComparer.OrdinalIgnoreCase) { "" };
+
+    public ArchivesViewModel()
+    {
+        // Temporary copies made to open files from archives last time.
+        Task.Run(ArchiveReader.TidyTemp);
+        foreach (var f in ArchiveFormats.Writable)
+            NewFormats.Add(new FormatChoice(ArchiveFormats.Name(f), f));
+        foreach (var size in DiscSizes.All) FitTargets.Add(size);
+        _fitTarget = DiscSizes.All[1];
+
+        NewCommand = new RelayCommand<FormatChoice>(f => NewArchive(f.Format));
+        OpenCommand = new RelayCommand(OpenWithDialog, () => !IsBusy);
+        SaveCommand = new RelayCommand(SaveAsync, () => !IsBusy && _session is { CanEdit: true } s && (s.IsDirty || s.FilePath is null));
+        SaveAsCommand = new RelayCommand<FormatChoice>(f => _ = SaveAsAsync(f.Format));
+        CloseCommand = new RelayCommand(() => { if (ConfirmLoseChanges()) CloseSession(); }, () => !IsBusy && _session is not null);
+        AddFilesCommand = new RelayCommand(AddFiles, () => !IsBusy && CanEdit);
+        AddFolderCommand = new RelayCommand(AddFolder, () => !IsBusy && CanEdit);
+        NewFolderCommand = new RelayCommand(NewFolder, () => !IsBusy && CanEdit);
+        DeleteCommand = new RelayCommand(Delete, () => !IsBusy && CanEdit && Highlighted.Count > 0);
+        ExtractCommand = new RelayCommand(() => ExtractAsync(all: false), () => !IsBusy && _session is not null && HasExtractable(all: false));
+        ExtractAllCommand = new RelayCommand(() => ExtractAsync(all: true), () => !IsBusy && _session is not null && HasExtractable(all: true));
+        OpenItemCommand = new RelayCommand(() => OpenRowAsync(Highlighted.FirstOrDefault()), () => !IsBusy && Highlighted.Count == 1);
+        UpCommand = new RelayCommand(() => ShowFolder(Parent(CurrentFolder)), () => CurrentFolder.Length > 0);
+        MountOpenCommand = new RelayCommand(MountOpenAsync, () => !IsBusy && _session is { FilePath: not null, IsDirty: false } s && ArchiveFormats.CanMount(s.Format));
+        CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
+        ToggleFolderCommand = new RelayCommand<FolderRow>(ToggleFolder);
+        ShowOpenTabCommand = new RelayCommand(() => ShowDrives = false);
+
+        MountImageCommand = new RelayCommand(MountWithDialog, () => !IsBusy);
+        RefreshDrivesCommand = new RelayCommand(RefreshDrivesAsync, () => !IsBusy);
+        UnmountCommand = new RelayCommand(() => UnmountAsync(HighlightedDrives.ToList()), () => !IsBusy && HighlightedDrives.Count > 0);
+        UnmountAllCommand = new RelayCommand(() => UnmountAsync(Mounted.ToList()), () => !IsBusy && Mounted.Count > 0);
+        OpenDriveCommand = new RelayCommand(() => OpenDrive(HighlightedDrives.FirstOrDefault()), () => HighlightedDrives.Count == 1 && HighlightedDrives[0].Letter.Length > 0);
+        ShowImageCommand = new RelayCommand(() => { if (HighlightedDrives.FirstOrDefault() is { } d && File.Exists(d.ImagePath)) Elevation.ShowInExplorer(d.ImagePath); },
+            () => HighlightedDrives.Count == 1);
+        BrowseImageCommand = new RelayCommand(() => { if (HighlightedDrives.FirstOrDefault() is { } d) OpenPath(d.ImagePath); },
+            () => !IsBusy && HighlightedDrives.Count == 1);
+    }
+
+    // ------------------------------------------------------------------ tabs
+
+    private bool _showDrives;
+    /// <summary>Archives and Images | Virtual Drives.</summary>
+    public bool ShowDrives
+    {
+        get => _showDrives;
+        set
+        {
+            if (!Set(ref _showDrives, value)) return;
+            OnPropertyChanged(nameof(ShowOpen));
+            if (value && !_drivesRead) _ = RefreshDrivesAsync();
+        }
+    }
+    public bool ShowOpen { get => !_showDrives; set => ShowDrives = !value; }
+
+    public void EnsureLoaded() { } // nothing is read until something is opened
+
+    // ------------------------------------------------------------------ the open archive
+
+    public ObservableCollection<FormatChoice> NewFormats { get; } = new();
+    public ObservableCollection<FolderRow> Folders { get; } = new();
+    public ObservableCollection<ArchiveRow> Rows { get; } = new();
+    public ObservableCollection<DiscSize> FitTargets { get; } = new();
+
+    public ICommand NewCommand { get; }
+    public ICommand OpenCommand { get; }
+    public ICommand SaveCommand { get; }
+    public ICommand SaveAsCommand { get; }
+    public ICommand CloseCommand { get; }
+    public ICommand AddFilesCommand { get; }
+    public ICommand AddFolderCommand { get; }
+    public ICommand NewFolderCommand { get; }
+    public ICommand DeleteCommand { get; }
+    public ICommand ExtractCommand { get; }
+    public ICommand ExtractAllCommand { get; }
+    public ICommand OpenItemCommand { get; }
+    public ICommand UpCommand { get; }
+    public ICommand MountOpenCommand { get; }
+    public ICommand CancelCommand { get; }
+    public ICommand ToggleFolderCommand { get; }
+    public ICommand ShowOpenTabCommand { get; }
+
+    public bool HasSession => _session is not null;
+    public bool NoSession => _session is null;
+    public bool CanEdit => _session?.CanEdit == true;
+    public bool IsReadOnly => _session is { CanEdit: false };
+
+    // The file list's empty message: nothing open yet, or an open folder with nothing in it.
+    public string EmptyTitle => HasSession ? "Empty Folder" : "Nothing Open";
+    public string EmptyText => !HasSession
+        ? "Open an archive or disc image, or drop one here, to see what's inside. New makes an empty one to add files to."
+        : CanEdit ? "Add files or folders, or drop them here, then click Save." : "This folder has nothing in it.";
+    public string EmptyAction => !HasSession ? "Open" : CanEdit ? "Add Files" : "";
+    public ICommand? EmptyCommand => !HasSession ? OpenCommand : CanEdit ? AddFilesCommand : null;
+    public bool IsBootable => _session?.IsBootable == true;
+    public bool IsDiscImage => _session is not null && (ArchiveFormats.IsDiscImage(_session.Format) || IsBootable);
+
+    public string FileTitle => _session is null ? "Nothing Open" : _session.DisplayName + (_session.IsDirty ? " (Not Saved)" : "");
+    public string FormatText => _session is null ? "" : ArchiveFormats.Name(_session.Format)
+        + (_session.Reader?.IsEncrypted == true ? ", password protected" : "")
+        + (IsReadOnly ? ". Open and extract only: Save As makes a copy you can change." : "");
+
+    private string _currentFolder = "";
+    public string CurrentFolder { get => _currentFolder; private set { if (Set(ref _currentFolder, value)) OnPropertyChanged(nameof(PathText)); } }
+    /// <summary>The address bar: \ for the top, \sources\boot below it.</summary>
+    public string PathText => "\\" + CurrentFolder.Replace('/', '\\');
+
+    private List<ArchiveRow> _highlighted = new();
+    /// <summary>The rows picked in the file list (Ctrl-click, Shift-click, drag); buttons and the right-click menu act on them.</summary>
+    public List<ArchiveRow> Highlighted
+    {
+        get => _highlighted;
+        set { _highlighted = value; OnPropertyChanged(nameof(SelectionText)); }
+    }
+
+    private FolderRow? _selectedFolder;
+    public FolderRow? SelectedFolder
+    {
+        get => _selectedFolder;
+        set { if (Set(ref _selectedFolder, value) && value is not null && value.Path != CurrentFolder) ShowFolder(value.Path); }
+    }
+
+    public string TotalText => _session is null ? "" :
+        $"Total {_session.FileCount:N0} file(s), {ByteSize.Format(_session.TotalSize)} ({_session.TotalSize:N0} bytes)";
+
+    public string SelectionText
+    {
+        get
+        {
+            if (_session is null) return "";
+            if (Highlighted.Count == 0) return $"{Rows.Count:N0} item(s) in this folder";
+            long bytes = Highlighted.Sum(r => r.Item.Size);
+            return $"Selected {Highlighted.Count:N0} item(s), {ByteSize.Format(bytes)}";
+        }
+    }
+
+    private DiscSize _fitTarget;
+    /// <summary>The disc the Total bar measures against (Ted's screenshot: "DVD 4.7G").</summary>
+    public DiscSize FitTarget
+    {
+        get => _fitTarget;
+        set { if (Set(ref _fitTarget, value)) OnFitChanged(); }
+    }
+    public double FitPercent => _session is null ? 0 : Math.Min(100, 100.0 * _session.TotalSize / FitTarget.Bytes);
+    public bool FitsOnDisc => _session is null || _session.TotalSize <= FitTarget.Bytes;
+    public bool TooBigForDisc => !FitsOnDisc;
+    public string FitText => _session is null ? "" :
+        $"{ByteSize.Format(_session.TotalSize)} of {FitTarget.Label}, {(_session.TotalSize * 100.0 / FitTarget.Bytes):0}%"
+        + (FitsOnDisc ? "" : ". Too big for this disc.");
+
+    private void OnFitChanged()
+    {
+        OnPropertyChanged(nameof(FitPercent));
+        OnPropertyChanged(nameof(FitsOnDisc));
+        OnPropertyChanged(nameof(TooBigForDisc));
+        OnPropertyChanged(nameof(FitText));
+    }
+
+    private void SessionChanged()
+    {
+        foreach (var n in new[] { nameof(HasSession), nameof(NoSession), nameof(CanEdit), nameof(IsReadOnly), nameof(IsBootable), nameof(IsDiscImage),
+                     nameof(FileTitle), nameof(FormatText), nameof(TotalText), nameof(SelectionText),
+                     nameof(EmptyTitle), nameof(EmptyText), nameof(EmptyAction), nameof(EmptyCommand) })
+            OnPropertyChanged(n);
+        OnFitChanged();
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    // ------------------------------------------------------------------ busy and progress
+
+    private bool _isBusy;
+    public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) CommandManager.InvalidateRequerySuggested(); } }
+
+    private double _progress;
+    public double Progress { get => _progress; private set => Set(ref _progress, value); }
+
+    private string _busyText = "";
+    public string BusyText { get => _busyText; private set => Set(ref _busyText, value); }
+
+    /// <summary>Runs a long step off the main thread with the page's progress bar, the corner card and Cancel.</summary>
+    private async Task<bool> RunAsync(string title, Func<RunningTask, CancellationToken, Task> work)
+    {
+        _cts = new CancellationTokenSource();
+        IsBusy = true; BusyText = title; Progress = 0;
+        using var task = BackgroundTasks.Start(this, title);
+        try
+        {
+            await work(task, _cts.Token);
+            return true;
+        }
+        catch (OperationCanceledException) { Notice = "Stopped. Nothing was left half-written."; return false; }
+        catch (PasswordNeededException) { throw; }
+        catch (Exception ex) when (ex is ArchiveException or IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Dialogs.Error(ex.Message);
+            return false;
+        }
+        finally
+        {
+            IsBusy = false; BusyText = ""; Progress = 0;
+            _cts.Dispose(); _cts = null;
+        }
+    }
+
+    private void Report(RunningTask task, double fraction)
+    {
+        var pct = Math.Clamp(fraction * 100, 0, 100);
+        task.Percent = pct;
+        App.Current.Dispatcher.BeginInvoke(() => Progress = pct);
+    }
+
+    private string _notice = "";
+    /// <summary>One line under the list about what just happened ("Extracted 12 files to ...").</summary>
+    public string Notice { get => _notice; private set { if (Set(ref _notice, value)) OnPropertyChanged(nameof(HasNotice)); } }
+    public bool HasNotice => _notice.Length > 0;
+
+    // ------------------------------------------------------------------ open, new, close
+
+    private void NewArchive(ArchiveFormat format)
+    {
+        if (!ConfirmLoseChanges()) return;
+        CloseSession();
+        _session = ArchiveSession.New(format);
+        ShowDrives = false;
+        Notice = format == ArchiveFormat.Iso
+            ? "Add files and folders, then Save. A disc image can hold up to the size picked at the bottom right."
+            : "Add files and folders, then Save.";
+        Reload("");
+    }
+
+    private void OpenWithDialog()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Open an Archive or Disc Image", Filter = ArchiveFormats.OpenFilter };
+        if (dialog.ShowDialog() == true) _ = OpenPathAsync(dialog.FileName);
+    }
+
+    private void OpenPath(string path) => _ = OpenPathAsync(path);
+
+    /// <summary>Opens a file, asking for a password when it has one. Reading the list happens off the main thread.</summary>
+    public async Task OpenPathAsync(string path, string? password = null)
+    {
+        if (!ConfirmLoseChanges()) return;
+        ArchiveSession? opened = null;
+        try
+        {
+            await RunAsync("Opening " + Path.GetFileName(path), async (_, _) =>
+                opened = await Task.Run(() => ArchiveSession.Open(path, password)));
+        }
+        catch (PasswordNeededException ex)
+        {
+            var given = TextPrompt.Ask("Password Needed", $"{ex.Message} Type the password for '{Path.GetFileName(path)}'.");
+            if (!string.IsNullOrEmpty(given)) await OpenPathAsync(path, given);
+            return;
+        }
+        if (opened is null) return;
+        CloseSession();
+        _session = opened;
+        ShowDrives = false;
+        _expanded.Clear(); _expanded.Add("");
+        Notice = _session.IsBootable ? "This disc image can start a PC. Saving it as an ISO keeps it bootable." : "";
+        Reload("");
+    }
+
+    private void CloseSession()
+    {
+        _session?.Dispose();
+        _session = null;
+        Folders.Clear(); Rows.Clear();
+        Highlighted = new();
+        CurrentFolder = "";
+        Notice = "";
+        SessionChanged();
+    }
+
+    /// <summary>Asks before throwing away changes that weren't saved: Save, Don't Save (No) or Cancel.</summary>
+    private bool ConfirmLoseChanges()
+    {
+        if (_session is not { IsDirty: true } s) return true;
+        var answer = Dialogs.YesNoCancel($"Save the changes to {s.DisplayName} first?", "Save Changes");
+        if (answer is null) return false;
+        if (answer == false) return true;
+        _ = SaveAsync();
+        return false;
+    }
+
+    // ------------------------------------------------------------------ browsing
+
+    private void Reload(string folder)
+    {
+        if (_session is null) return;
+        if (!_session.FolderExists(folder)) folder = "";
+        BuildFolders();
+        ShowFolder(folder);
+        SessionChanged();
+    }
+
+    private void BuildFolders()
+    {
+        Folders.Clear();
+        if (_session is null) return;
+        var top = new FolderRow("", _session.DisplayName, 0, _session.Items.Any(i => i.IsFolder && i.Parent.Length == 0), true);
+        Folders.Add(top);
+        void AddChildren(string parent, int depth)
+        {
+            foreach (var f in _session.Children(parent).Where(i => i.IsFolder))
+            {
+                bool open = _expanded.Contains(f.Path);
+                Folders.Add(new FolderRow(f.Path, f.Name, depth, _session.Items.Any(i => i.IsFolder && string.Equals(i.Parent, f.Path, StringComparison.OrdinalIgnoreCase)), open));
+                if (open) AddChildren(f.Path, depth + 1);
+            }
+        }
+        AddChildren("", 1);
+    }
+
+    private void ToggleFolder(FolderRow row)
+    {
+        if (row.Path.Length == 0 || !row.HasChildren) return;
+        if (!_expanded.Add(row.Path)) _expanded.Remove(row.Path);
+        BuildFolders();
+        _selectedFolder = Folders.FirstOrDefault(f => f.Path == CurrentFolder);
+        OnPropertyChanged(nameof(SelectedFolder));
+    }
+
+    private void ShowFolder(string folder)
+    {
+        if (_session is null) return;
+        // Opening a folder unfolds its parents in the tree.
+        for (var p = folder; p.Length > 0; p = Parent(p)) _expanded.Add(p);
+        if (!Folders.Any(f => f.Path == folder)) BuildFolders();
+        CurrentFolder = folder;
+        Rows.Clear();
+        foreach (var item in _session.Children(folder)) Rows.Add(new ArchiveRow(item));
+        Highlighted = new();
+        _selectedFolder = Folders.FirstOrDefault(f => string.Equals(f.Path, folder, StringComparison.OrdinalIgnoreCase));
+        OnPropertyChanged(nameof(SelectedFolder));
+        OnPropertyChanged(nameof(SelectionText));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private static string Parent(string path) => path.Contains('/') ? path[..path.LastIndexOf('/')] : "";
+
+    /// <summary>Double-click: a folder opens; a file is copied to a temporary folder and opened with its usual program (read only).</summary>
+    public async Task OpenRowAsync(ArchiveRow? row)
+    {
+        if (row is null || _session is null) return;
+        if (row.Item.IsFolder) { ShowFolder(row.Item.Path); return; }
+        if (row.Item.DiskPath is { } disk) { Shell.OpenFile(disk); return; }
+        var reader = _session.Reader;
+        if (reader is null) return;
+        string? temp = null;
+        await RunAsync("Opening " + row.Name, async (_, ct) => temp = await Task.Run(() => reader.ExtractToTemp(row.Item, ct), ct));
+        if (temp is not null) Shell.OpenFile(temp);
+    }
+
+    // ------------------------------------------------------------------ editing
+
+    private void AddFiles()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Add Files", Multiselect = true, Filter = "All Files (*.*)|*.*" };
+        if (dialog.ShowDialog() == true) AddPaths(dialog.FileNames);
+    }
+
+    private void AddFolder()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Add a Folder", Multiselect = true };
+        if (dialog.ShowDialog() == true) AddPaths(dialog.FolderNames);
+    }
+
+    private void AddPaths(IReadOnlyList<string> paths)
+    {
+        if (_session is null) return;
+        if (_session.FilePath is { } own && paths.Any(p => string.Equals(Path.GetFullPath(p), Path.GetFullPath(own), StringComparison.OrdinalIgnoreCase)))
+        {
+            Dialogs.Error("An archive can't contain itself.");
+            return;
+        }
+        int n = _session.Add(paths, CurrentFolder);
+        Notice = $"Added {n:N0} file(s). They're copied in when you click Save.";
+        Reload(CurrentFolder);
+    }
+
+    private void NewFolder()
+    {
+        if (_session is null) return;
+        var name = TextPrompt.Ask("New Folder", "Name the new folder.", "New Folder");
+        if (string.IsNullOrWhiteSpace(name)) return;
+        if (_session.NewFolder(CurrentFolder, name.Trim()) is null)
+        {
+            Dialogs.Error("A folder can't have that name here (it's taken, or has characters Windows doesn't allow).");
+            return;
+        }
+        Reload(CurrentFolder);
+    }
+
+    private void Delete()
+    {
+        if (_session is null || Highlighted.Count == 0) return;
+        var what = Highlighted.Count == 1 ? $"'{Highlighted[0].Name}'" : $"{Highlighted.Count} items";
+        if (!Dialogs.Confirm($"Take {what} out of {_session.DisplayName}? Nothing changes in the file until you click Save.", "Delete from Archive")) return;
+        _session.Delete(Highlighted.Select(r => r.Item).ToList());
+        Notice = $"Deleted {what}. Click Save to write the change, or close without saving to keep the file as it was.";
+        Reload(CurrentFolder);
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_session is null) return;
+        if (_session.FilePath is null) { await SaveAsAsync(_session.Format); return; }
+        await SaveToAsync(_session.FilePath, _session.Format);
+    }
+
+    /// <summary>Save As and Convert: a copy in another format (or the same one under a new name).</summary>
+    private async Task SaveAsAsync(ArchiveFormat format)
+    {
+        if (_session is null) return;
+        var baseName = _session.FilePath is null ? "New Archive" : StripExtensions(Path.GetFileName(_session.FilePath));
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = $"Save As {ArchiveFormats.Name(format)}",
+            Filter = ArchiveFormats.SaveFilter(format),
+            FileName = baseName + ArchiveFormats.Extension(format),
+            AddExtension = true,
+            OverwritePrompt = true,
+        };
+        if (_session.FilePath is { } own) dialog.InitialDirectory = Path.GetDirectoryName(own);
+        if (dialog.ShowDialog() != true) return;
+        await SaveToAsync(dialog.FileName, format);
+    }
+
+    private static string StripExtensions(string name)
+    {
+        foreach (var two in new[] { ".tar.gz", ".tar.bz2", ".tar.xz" })
+            if (name.EndsWith(two, StringComparison.OrdinalIgnoreCase)) return name[..^two.Length];
+        return Path.GetFileNameWithoutExtension(name);
+    }
+
+    private async Task SaveToAsync(string target, ArchiveFormat format)
+    {
+        var session = _session;
+        if (session is null) return;
+        if (format == ArchiveFormat.Iso && session.TotalSize > FitTarget.Bytes && FitTarget != DiscSizes.All[^1])
+            Notice = $"Note: this is bigger than {FitTarget.Label}, so it won't fit on that disc. It's fine as an image file.";
+        var folder = CurrentFolder;
+        bool ok = await RunAsync($"Saving {Path.GetFileName(target)}", (task, ct) =>
+            Task.Run(() => session.SaveAs(target, format, keepBoot: true, new Progress<double>(p => Report(task, p)), ct), ct));
+        if (!ok) { Reload(folder); return; }
+        ActivityLog.Write("Archives and Discs", $"saved {Path.GetFileName(target)} ({ArchiveFormats.Name(format)}, {session.FileCount} files, {ByteSize.Format(new FileInfo(target).Length)})");
+        Notice = format == session.Format && string.Equals(session.FilePath, target, StringComparison.OrdinalIgnoreCase)
+            ? $"Saved {Path.GetFileName(target)}."
+            : $"Saved a copy as {Path.GetFileName(target)}.";
+        Reload(folder);
+    }
+
+    // ------------------------------------------------------------------ extracting
+
+    private bool HasExtractable(bool all) => all ? _session?.FileCount > 0 : Highlighted.Count > 0 || Rows.Count > 0;
+
+    /// <summary>Extract: the highlighted items (or this folder's contents when nothing is highlighted); Extract All: everything.</summary>
+    private async Task ExtractAsync(bool all)
+    {
+        if (_session is null) return;
+        var reader = _session.Reader;
+        var picked = all ? _session.Items.Where(i => i.Parent.Length == 0).ToList()
+            : (Highlighted.Count > 0 ? Highlighted.Select(r => r.Item) : Rows.Select(r => r.Item)).ToList();
+        var files = ArchiveTree.FilesUnder(_session.Items, picked).Where(f => !f.IsAdded).ToList();
+        if (reader is null || files.Count == 0)
+        {
+            Dialogs.Info("Those files were added since the archive was opened, so they're already on this PC. Save first to extract from the archive.");
+            return;
+        }
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Choose Where to Extract To" };
+        if (_session.FilePath is { } own) dialog.InitialDirectory = Path.GetDirectoryName(own);
+        if (dialog.ShowDialog() != true) return;
+        var target = dialog.FolderName;
+        var from = all ? "" : CurrentFolder;
+
+        // Ask once about files that are already there.
+        int clashes = files.Count(f => ArchiveTree.SafeTarget(target, from.Length > 0 && f.Path.StartsWith(from + "/", StringComparison.OrdinalIgnoreCase) ? f.Path[(from.Length + 1)..] : f.Path) is { } t && File.Exists(t));
+        bool overwrite = false;
+        if (clashes > 0)
+        {
+            var answer = Dialogs.YesNoCancel($"{clashes:N0} of these file(s) are already in that folder. Replace them? (No keeps the files that are there and extracts the rest.)", "Files Already There");
+            if (answer is null) return;
+            overwrite = answer == true;
+        }
+        long total = Math.Max(1, files.Sum(f => f.Size));
+        List<string>? written = null;
+        bool ok = await RunAsync($"Extracting {files.Count:N0} File(s)", (task, ct) => Task.Run(() =>
+            written = reader.Extract(files, target, from, overwrite, new Progress<long>(n => Report(task, (double)n / total)), ct), ct));
+        if (!ok || written is null) return;
+        ActivityLog.Write("Archives and Discs", $"extracted {written.Count} file(s) from {_session.DisplayName} to {target}");
+        Notice = $"Extracted {written.Count:N0} file(s) to {target}." + (written.Count < files.Count ? $" {files.Count - written.Count:N0} already there were kept." : "");
+        if (written.Count > 0) Elevation.OpenFolder(target);
+    }
+
+    // ------------------------------------------------------------------ dropping files on the page
+
+    public async Task DropAsync(IReadOnlyList<string> paths)
+    {
+        if (paths.Count == 0) return;
+        // One archive dropped with nothing editable open: open it. Otherwise the drop adds to the open archive.
+        bool oneArchive = paths.Count == 1 && File.Exists(paths[0]) && SafeDetect(paths[0]) != ArchiveFormat.Unknown;
+        if (ShowDrives && oneArchive && ArchiveFormats.CanMount(SafeDetect(paths[0]))) { await MountAsync(paths[0]); return; }
+        if (oneArchive && (_session is null || !_session.CanEdit || !_session.IsDirty && _session.FileCount == 0 && _session.FilePath is not null))
+        {
+            await OpenPathAsync(paths[0]);
+            return;
+        }
+        if (_session is null) _session = ArchiveSession.New(ArchiveFormat.Zip);
+        if (!_session.CanEdit)
+        {
+            Dialogs.Error($"{ArchiveFormats.Name(_session.Format)} files can't be changed. Use Save As to make a ZIP or ISO copy first.");
+            return;
+        }
+        ShowDrives = false;
+        AddPaths(paths);
+    }
+
+    private static ArchiveFormat SafeDetect(string path)
+    {
+        try { return ArchiveFormats.Detect(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ArchiveFormat.Unknown; }
+    }
+
+    // ------------------------------------------------------------------ virtual drives
+
+    public ObservableCollection<MountedRow> Mounted { get; } = new();
+    private bool _drivesRead;
+
+    private List<MountedRow> _highlightedDrives = new();
+    public List<MountedRow> HighlightedDrives
+    {
+        get => _highlightedDrives;
+        set { _highlightedDrives = value; CommandManager.InvalidateRequerySuggested(); }
+    }
+
+    public ICommand MountImageCommand { get; }
+    public ICommand RefreshDrivesCommand { get; }
+    public ICommand UnmountCommand { get; }
+    public ICommand UnmountAllCommand { get; }
+    public ICommand OpenDriveCommand { get; }
+    public ICommand ShowImageCommand { get; }
+    public ICommand BrowseImageCommand { get; }
+
+    private string _drivesSummary = "Mount an ISO, VHD or VHDX file to use it like a disc or drive. Windows does the mounting; nothing is installed.";
+    public string DrivesSummary { get => _drivesSummary; private set => Set(ref _drivesSummary, value); }
+
+    private async Task RefreshDrivesAsync()
+    {
+        List<MountedImage>? list = null;
+        await RunAsync("Reading Virtual Drives", async (_, ct) => list = await VirtualDrives.ListAsync(ct));
+        _drivesRead = true;
+        if (list is null) return;
+        Mounted.Clear();
+        foreach (var m in list) Mounted.Add(new MountedRow(m));
+        DrivesSummary = Mounted.Count == 0
+            ? "No disc or disk images are mounted. Mount Image adds one; Windows removes them all when the PC restarts."
+            : $"{Mounted.Count} image(s) mounted. Unmount takes a drive away; the image file itself isn't changed.";
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void MountWithDialog()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Mount a Disc or Disk Image",
+            Filter = "Disc and Disk Images (*.iso;*.vhd;*.vhdx)|*.iso;*.vhd;*.vhdx|All Files (*.*)|*.*",
+        };
+        if (dialog.ShowDialog() == true) _ = MountAsync(dialog.FileName);
+    }
+
+    private Task MountOpenAsync() => _session?.FilePath is { } p ? MountAsync(p) : Task.CompletedTask;
+
+    private async Task MountAsync(string path)
+    {
+        if (VirtualDrives.NeedsAdministrator(path) && !Elevation.IsAdministrator)
+        {
+            Elevation.OfferRestart("Windows only lets administrators mount VHD and VHDX files. ISO files mount without it.");
+            return;
+        }
+        if (SafeDetect(path) is var f && !ArchiveFormats.CanMount(f))
+        {
+            Dialogs.Error("Windows can only mount ISO, VHD and VHDX files. Open this one and use Save As ISO to make a copy Windows can mount.");
+            return;
+        }
+        string? letters = null;
+        bool ok = await RunAsync("Mounting " + Path.GetFileName(path), async (_, ct) => letters = await VirtualDrives.MountAsync(path, readOnly: true, ct));
+        if (!ok) return;
+        ActivityLog.Write("Archives and Discs", $"mounted {Path.GetFileName(path)} as {(string.IsNullOrEmpty(letters) ? "a drive" : letters)}");
+        Notice = string.IsNullOrEmpty(letters) ? $"Mounted {Path.GetFileName(path)}." : $"Mounted {Path.GetFileName(path)} as {letters}";
+        ShowDrives = true;
+        await RefreshDrivesAsync();
+        if (!string.IsNullOrEmpty(letters)) DrivesSummary = $"Mounted {Path.GetFileName(path)} as {letters}. Open Drive shows its files in File Explorer.";
+    }
+
+    private async Task UnmountAsync(IReadOnlyList<MountedRow> rows)
+    {
+        if (rows.Count == 0) return;
+        var names = string.Join(", ", rows.Select(r => r.Letter.Length > 0 ? r.Letter : r.Name));
+        bool ok = await RunAsync("Unmounting " + names, async (_, ct) =>
+        {
+            foreach (var r in rows) await VirtualDrives.UnmountAsync(r.ImagePath, ct);
+        });
+        if (ok) ActivityLog.Write("Archives and Discs", $"unmounted {names}");
+        await RefreshDrivesAsync();
+    }
+
+    private static void OpenDrive(MountedRow? row)
+    {
+        if (row is null || row.Letter.Length == 0) return;
+        Elevation.OpenFolder(row.Letter + "\\");
+    }
+
+    public void Dispose()
+    {
+        _session?.Dispose();
+        ArchiveReader.TidyTemp();
+    }
+}
+
+/// <summary>A writable format, for the New and Save As menus.</summary>
+public sealed record FormatChoice(string Label, ArchiveFormat Format);
+
+/// <summary>A disc size for the Total bar (decimal sizes, as discs are sold).</summary>
+public sealed record DiscSize(string Label, long Bytes)
+{
+    public override string ToString() => Label;
+}
+
+public static class DiscSizes
+{
+    public static readonly IReadOnlyList<DiscSize> All = new DiscSize[]
+    {
+        new("CD 700 MB", 737_280_000),
+        new("DVD 4.7 GB", 4_700_372_992),
+        new("DVD Dual Layer 8.5 GB", 8_543_666_176),
+        new("Blu-ray 25 GB", 25_025_314_816),
+        new("Blu-ray Dual Layer 50 GB", 50_050_629_632),
+        new("Blu-ray XL 100 GB", 100_103_356_416),
+    };
+}
+
+/// <summary>One line of the folder tree (a flat, indented list so it takes the theme like every table).</summary>
+public sealed class FolderRow(string path, string name, int depth, bool hasChildren, bool isExpanded)
+{
+    public string Path { get; } = path;
+    public string Name { get; } = name;
+    public int Depth { get; } = depth;
+    public bool HasChildren { get; } = hasChildren;
+    public bool IsExpanded { get; } = isExpanded;
+    public System.Windows.Thickness Indent => new(Depth * 16, 0, 0, 0);
+    /// <summary>The fold arrow: chevron down when open, right when closed, nothing without subfolders.</summary>
+    public string Arrow => !HasChildren || Path.Length == 0 ? "" : IsExpanded ? "" : "";
+    public string Glyph => Path.Length == 0 ? "" : "";
+}
+
+/// <summary>One file or folder in the file list.</summary>
+public sealed class ArchiveRow(ArchiveItem item)
+{
+    public ArchiveItem Item { get; } = item;
+    public string Name => Item.Name;
+    public long Bytes => Item.Size;
+    public string Size => ByteSize.Format(Item.Size);
+    public string Packed => Item.IsFolder || Item.IsAdded || Item.PackedSize == Item.Size ? "" : ByteSize.Format(Item.PackedSize);
+    public string Type => Item.IsFolder ? "Folder" : TypeName(Item.Name);
+    public string Modified => Item.Modified is { } t ? t.ToString("g") : "";
+    public DateTime SortTime => Item.Modified ?? DateTime.MinValue;
+    public string Glyph => Item.IsFolder ? "" : "";
+    /// <summary>Added since opening: shown with a note until Save.</summary>
+    public string Status => Item.IsAdded ? "Added, Not Saved" : "";
+    /// <summary>Folders sort before files whatever the column.</summary>
+    public int Order => Item.IsFolder ? 0 : 1;
+
+    private static string TypeName(string name)
+    {
+        var ext = System.IO.Path.GetExtension(name).TrimStart('.').ToUpperInvariant();
+        return ext.Length == 0 ? "File" : ext + " File";
+    }
+}
+
+/// <summary>One mounted image on the Virtual Drives tab.</summary>
+public sealed class MountedRow(MountedImage image)
+{
+    public string ImagePath { get; } = image.ImagePath;
+    public string Name { get; } = image.Name;
+    public string Letter { get; } = image.FirstLetter;
+    public string Letters { get; } = image.Letters.Length == 0 ? "No Letter" : image.Letters;
+    public string Kind { get; } = image.Kind;
+    public string Size { get; } = ByteSize.Format(image.Size);
+    public long Bytes { get; } = image.Size;
+    public string Folder { get; } = System.IO.Path.GetDirectoryName(image.ImagePath) ?? "";
+}

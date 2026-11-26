@@ -23,6 +23,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
     /// <summary>Pages A to Z by their view model.</summary>
     private static readonly Dictionary<Type, AdminNeed> Pages = new()
     {
+        [typeof(ArchivesViewModel)] = Need("Mounting VHD and VHDX files as drives (ISO files mount without it)."),
         [typeof(BootTimerViewModel)] = Need("Windows' own boot measurement and the slowdowns it noticed."),
         [typeof(CleanerViewModel)] = Need("Windows temporary files, memory dumps, the Windows Update and Delivery Optimization caches, and Advanced Cleaning's Windows tasks."),
         [typeof(DiskAnalyzerViewModel)] = new(

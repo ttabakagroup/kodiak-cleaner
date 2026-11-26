@@ -232,6 +232,22 @@ privacy first, local first, security paramount, convenient, practical and useful
   (path, size, dates, all five hashes). Create Hash File writes name.<kind> beside each file (`HashChecker.WriteHashFile`, one
   "hash *name" line), asks before replacing, and offers a Save dialog when the folder can't be written. Buttons inside the table's row
   details are Focusable="False" (the table pulls focus back on the first click, which cancelled it).
+- Archives and Discs (Ted, 2026-11-26, Core `Tools/Archives`, `ArchivesViewModel`, key `archives`): phase 1 of a phased plan (2 burning with
+  IMAPI2, 3 USB drives, then audio CD tools, a DISM tool, a sector viewer and Install Windows to USB; Ted chose all extras). Never name
+  the third-party program it was modeled on. Reads with SharpCompress (ZIP 7Z RAR TAR GZ BZ2 XZ) and DiscUtils (ISO, UDF first, VHD, VHDX,
+  NTFS/FAT disk images), both MIT (notices in THIRD-PARTY-NOTICES.txt, appended to Docs\License.txt; Credits lists them); CAB through
+  Windows' expand.exe into a private temp folder; BIN/CUE/MDF raw 2352-byte sectors through `RawSectors` (a cue only names a file beside
+  it). `ArchiveFormats.Detect` trusts contents over names. Every entry name goes through `ArchiveTree.CleanPath` and every write through
+  `SafeTarget` (no "..", drive letters, streams or links: zip slip). Writes only ZIP (System.IO.Compression), TAR/TAR.GZ (System.Formats.Tar)
+  and ISO (Windows' IMAPI2FS: ISO 9660 + Joliet + UDF, BIOS + UEFI boot entries from `ElTorito`; DiscUtils CDBuilder fallback, one boot
+  entry, under 4 GB); 7Z/RAR are open and extract only (no writer under a fitting licence). `ArchiveSession` keeps adds, new folders and
+  deletes until Save; Save/Save As extract kept entries to a temp folder, write `<target>.kodiak-part`, then move it over, so the original
+  is never harmed. Extract skips existing files unless replacing is chosen. Passwords are asked (`PasswordNeededException`) and never saved.
+  Opening a file from an archive copies it to %TEMP%\Kodiak Cleaner Archives (tidied at start) and opens it with `Shell.OpenFile`
+  (unelevated through explorer.exe). Virtual Drives use Windows PowerShell's Storage module (Mount-DiskImage read-only, Dismount-DiskImage,
+  Get-DiskImage per volume), script sent -EncodedCommand with paths single-quoted; VHD/VHDX need admin (AdminNeeds + OfferRestart).
+  The folder tree is a one-column DataGrid (theme and ListSelect for free), not a TreeView. Untested on real Windows so far: IMAPI2FS ISOs
+  (UDF, >4 GB, two boot entries), mounting, CAB, RAR.
 - Integrity Check (Ted, 2026-10-12, `IntegrityCheck` in Core, `IntegrityCheckViewModel`): cards A to Z, each with Check (read-only)
   and, where Windows can fix it, Repair. Only Windows' own tools from System32: sfc /verifyonly and /scannow (UTF-16 output, English
   messages only, else "Finished, see Details"), DISM /Online /Cleanup-Image /ScanHealth and /RestoreHealth with /English, chkdsk (NTFS /scan

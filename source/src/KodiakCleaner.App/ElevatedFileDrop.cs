@@ -5,7 +5,7 @@ using System.Windows.Interop;
 
 namespace KodiakCleaner.App;
 
-/// <summary>A page that takes files dropped on Kodiak Cleaner's window (Hash Checker).</summary>
+/// <summary>A page that takes files dropped on Kodiak Cleaner's window (Archives and Discs, Hash Checker).</summary>
 public interface IFileDropTarget
 {
     Task DropAsync(IReadOnlyList<string> paths);

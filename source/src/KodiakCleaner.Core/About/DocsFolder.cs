@@ -55,7 +55,8 @@ public static class DocsFolder
         Save("Changelog.txt", FromMarkdown(Read("CHANGELOG.md")));
         Save("Download.url", Shortcut(DownloadUrl(channel, repositoryPublic)));
         Save("Homepage.url", Shortcut(Homepage));
-        Save("License.txt", Read("LICENSE").TrimEnd() + "\n");
+        // The libraries' own MIT notices travel with every copy, after Kodiak Cleaner's licence.
+        Save("License.txt", Read("LICENSE").TrimEnd() + "\n\n\n" + Read("THIRD-PARTY-NOTICES.txt").TrimEnd() + "\n");
         Save("Privacy.txt", FromMarkdown(Read("PRIVACY.md")));
         Save("ReadMe.txt", FromMarkdown(Read("dist-files", "ReadMe.md")));
         Save("TermsOfUse.txt", FromMarkdown(Read("terms-of-use.md")));
