@@ -9,6 +9,8 @@ public sealed class ArchiveSession : IDisposable
     private readonly List<ArchiveItem> _added = new();
     private readonly HashSet<string> _deleted = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _newFolders = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Renames in the order they were made, applied to the original entries' paths.</summary>
+    private readonly List<(string From, string To)> _renames = new();
 
     private ArchiveSession(ArchiveReader? reader, ArchiveFormat format, string? path)
     {
@@ -34,7 +36,7 @@ public sealed class ArchiveSession : IDisposable
     public string? FilePath { get; private set; }
     public string? VolumeName { get; set; }
     public IReadOnlyList<ArchiveItem> Items { get; private set; } = Array.Empty<ArchiveItem>();
-    public bool IsDirty => _added.Count > 0 || _deleted.Count > 0 || _newFolders.Count > 0;
+    public bool IsDirty => _added.Count > 0 || _deleted.Count > 0 || _newFolders.Count > 0 || _renames.Count > 0;
     /// <summary>Only formats Kodiak Cleaner can write can be changed in place; others can still be saved as one of those.</summary>
     public bool CanEdit => ArchiveFormats.CanWrite(Format);
     public bool IsBootable => Reader?.IsBootable == true;
@@ -95,6 +97,43 @@ public sealed class ArchiveSession : IDisposable
         Rebuild();
     }
 
+    /// <summary>
+    /// Renames a file or folder (a folder takes everything inside along). Returns the new path, or null when the name can't be
+    /// used: empty, with a slash or characters Windows doesn't allow, or already taken in that folder.
+    /// </summary>
+    public string? Rename(ArchiveItem item, string newName)
+    {
+        RequireEditable();
+        newName = newName.Trim();
+        if (newName.Length == 0 || newName.Contains('/') || newName.Contains('\\')) return null;
+        var parent = item.Parent;
+        var to = ArchiveTree.CleanPath((parent.Length == 0 ? "" : parent + "/") + newName);
+        if (to is null || !string.Equals(to[(to.LastIndexOf('/') + 1)..], newName, StringComparison.Ordinal)) return null;
+        var from = item.Path;
+        if (string.Equals(from, to, StringComparison.Ordinal)) return to;
+        if (!string.Equals(from, to, StringComparison.OrdinalIgnoreCase) && Items.Any(i => string.Equals(i.Path, to, StringComparison.OrdinalIgnoreCase))) return null;
+
+        string Move(string p) => Under(p, from) ? to + p[from.Length..] : p;
+        _renames.Add((from, to));
+        for (int i = 0; i < _added.Count; i++)
+            if (Under(_added[i].Path, from)) _added[i] = _added[i] with { Path = Move(_added[i].Path) };
+        foreach (var f in _newFolders.Where(f => Under(f, from)).ToList()) { _newFolders.Remove(f); _newFolders.Add(Move(f)); }
+        foreach (var d in _deleted.Where(d => Under(d, from)).ToList()) { _deleted.Remove(d); _deleted.Add(Move(d)); }
+        Rebuild();
+        return to;
+    }
+
+    private static bool Under(string path, string folder) =>
+        string.Equals(path, folder, StringComparison.OrdinalIgnoreCase) || path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>An original entry's path after every rename so far.</summary>
+    private string Renamed(string path)
+    {
+        foreach (var (from, to) in _renames)
+            if (Under(path, from)) path = to + path[from.Length..];
+        return path;
+    }
+
     private void RequireEditable()
     {
         if (!CanEdit) throw new ArchiveException($"{ArchiveFormats.Name(Format)} files can be opened and extracted, but not changed. Use Save As to make a ZIP or ISO copy you can change.");
@@ -111,6 +150,7 @@ public sealed class ArchiveSession : IDisposable
     {
         var addedPaths = new HashSet<string>(_added.Select(a => a.Path), StringComparer.OrdinalIgnoreCase);
         var kept = (Reader?.Items ?? Array.Empty<ArchiveItem>())
+            .Select(i => Renamed(i.Path) is var p && p != i.Path ? i with { Path = p, IsRenamed = true } : i)
             .Where(i => !IsDeleted(i.Path) && !(addedPaths.Contains(i.Path) && !i.IsFolder))
             .Where(i => !i.IsFolder || !_deleted.Contains(i.Path))
             .Select(i => i.IsFolder ? i with { Size = 0, PackedSize = 0 } : i);
@@ -120,60 +160,104 @@ public sealed class ArchiveSession : IDisposable
 
     /// <summary>
     /// Writes the archive as it now looks to <paramref name="target"/> in <paramref name="format"/> (Save, Save As, Convert).
-    /// Kept entries are first copied to a private temporary folder, so the source can be replaced safely. Afterwards the session
-    /// shows the saved file. <paramref name="keepBoot"/> carries an ISO's boot images over when saving as ISO.
+    /// A disc or disk image hands its files' bytes straight to the new file; other archives are first copied to a private
+    /// temporary folder. The new file is built beside the target and only replaces it once it's finished and checked, so the
+    /// original is never harmed. Afterwards the session shows the saved file. <paramref name="keepBoot"/> carries an ISO's boot
+    /// images and file systems over when saving as ISO.
     /// </summary>
-    public void SaveAs(string target, ArchiveFormat format, bool keepBoot, IProgress<double>? progress, CancellationToken ct)
+    public void SaveAs(string target, ArchiveFormat format, bool keepBoot, IProgress<double>? progress, CancellationToken ct, ArchiveLog? log = null)
     {
+        log ??= ArchiveLog.None;
         var work = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "save-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {
+            log.Line($"Source: {FilePath ?? "(new, not saved yet)"} ({ArchiveFormats.Name(Format)}), {(IsDirty ? "with changes" : "no changes")}");
+            log.Line($"Target: {target} ({ArchiveFormats.Name(format)})");
+            if (Reader is { } r)
+                log.Line($"Original disc: name '{r.VolumeName}', file systems {r.FileSystems}, boot entries {string.Join(", ", r.BootImages.Select(b => $"{b.Platform} {b.Data.Length:N0} bytes"))}");
             var files = Items.Where(i => !i.IsFolder).ToList();
-            var fromArchive = files.Where(i => !i.IsAdded).ToList();
+            log.Line($"{files.Count:N0} files ({files.Count(f => f.IsAdded):N0} added, {files.Count(f => f.IsRenamed):N0} renamed), {_deleted.Count:N0} deletions");
+            var streamed = files.Where(i => !i.IsAdded && Reader?.StreamOf(i) is not null).ToList();
+            var fromArchive = files.Where(i => !i.IsAdded && !streamed.Contains(i)).ToList();
             long readBytes = fromArchive.Sum(i => i.Size), writeBytes = files.Sum(i => i.Size);
             double total = Math.Max(1, readBytes + writeBytes);
             long read = 0;
             if (fromArchive.Count > 0 && Reader is not null)
+            {
+                log.Line($"Copying {fromArchive.Count:N0} files ({readBytes:N0} bytes) out to {work} first");
+                ArchiveWriter.RequireSpace(Path.GetTempPath(), readBytes + (16L << 20), "the temporary copy", log);
                 Reader.Extract(fromArchive, work, "", overwrite: true, new Progress<long>(n => progress?.Report((read = n) / total)), ct);
+            }
+            else if (streamed.Count > 0) log.Line($"Copying {streamed.Count:N0} files straight from the original image");
             // The extraction progress is reported on a thread-pool thread; take the final figure directly.
             read = readBytes;
 
             var content = new ArchiveContent { VolumeName = VolumeName ?? ArchiveWriter.VolumeNameFromFile(target) };
             foreach (var f in files)
             {
+                if (!f.IsAdded && Reader?.StreamOf(f) is { } open)
+                {
+                    content.Files.Add(new SourceFile(f.Path, "") { Open = open, Length = f.Size, Modified = f.Modified });
+                    continue;
+                }
                 var disk = f.DiskPath ?? ArchiveTree.SafeTarget(work, f.Path);
-                if (disk is not null && File.Exists(disk)) content.Files.Add(new SourceFile(f.Path, disk));
+                if (disk is not null && File.Exists(disk))
+                    content.Files.Add(new SourceFile(f.Path, disk) { Modified = f.IsAdded ? null : f.Modified });
+                else log.Line($"Skipped '{f.Path}': its copy wasn't found");
             }
             content.Folders.AddRange(Items.Where(i => i.IsFolder).Select(i => i.Path));
-            if (keepBoot && format == ArchiveFormat.Iso && Reader is not null) content.BootImages.AddRange(Reader.BootImages);
+            if (keepBoot && format == ArchiveFormat.Iso && Reader is not null)
+            {
+                content.BootImages.AddRange(Reader.BootImages);
+                content.FileSystems = Reader.FileSystems;
+            }
 
-            // The open file may be the target: let it go before it's replaced.
+            // The open file may be the target: it stays open (its files are read from it) until the new one is finished.
             bool sameFile = FilePath is not null && string.Equals(Path.GetFullPath(FilePath), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase);
-            if (sameFile) { Reader?.Dispose(); Reader = null; }
-            try
+            var options = new WriteOptions
             {
-                ArchiveWriter.Write(format, target, content, new Progress<long>(n => progress?.Report((read + n) / total)), ct);
-            }
-            catch when (sameFile && FilePath is not null)
-            {
-                // The original was never touched (the writer swaps in a finished temp file): open it again as it was.
-                Reader = ArchiveReader.Open(FilePath);
-                throw;
-            }
+                Log = log,
+                Verify = format == ArchiveFormat.Iso ? temp => VerifyIso(temp, content, log) : null,
+                BeforeReplace = () => { if (sameFile) { Reader?.Dispose(); Reader = null; } },
+                ReplaceFailed = () => { if (sameFile && Reader is null && FilePath is not null) Reader = ArchiveReader.Open(FilePath); },
+            };
+            ArchiveWriter.Write(format, target, content, new Progress<long>(n => progress?.Report((read + n) / total)), ct, options);
             if (format == Format)
             {
                 Reader?.Dispose();
                 Reader = ArchiveReader.Open(target);
                 FilePath = target;
-                _added.Clear(); _deleted.Clear(); _newFolders.Clear();
+                _added.Clear(); _deleted.Clear(); _newFolders.Clear(); _renames.Clear();
                 Rebuild();
             }
+            log.Line("Saved");
+        }
+        catch (Exception ex)
+        {
+            log.Error(ex);
+            throw;
         }
         finally
         {
             try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+    }
+
+    /// <summary>
+    /// Opens the finished ISO before it replaces anything: every file must be there, and a bootable disc must still have each of
+    /// its boot entries (BIOS and UEFI). Otherwise the save stops and the original stays as it was.
+    /// </summary>
+    private static void VerifyIso(string temp, ArchiveContent content, ArchiveLog log)
+    {
+        using var check = ArchiveReader.Open(temp);
+        int want = content.Files.Select(f => f.EntryPath).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        log.Line($"Check: {check.FileCount:N0} of {want:N0} files, file systems {check.FileSystems}, name '{check.VolumeName}', boot entries {string.Join(", ", check.BootImages.Select(b => $"{b.Platform} {b.Data.Length:N0} bytes"))}");
+        if (check.FileCount < want)
+            throw new ArchiveException($"The new ISO came out with {check.FileCount:N0} of its {want:N0} files, so it wasn't kept. The original wasn't changed.");
+        foreach (var platform in content.BootImages.Select(b => b.Platform).Distinct())
+            if (!check.BootImages.Any(b => b.Platform == platform))
+                throw new ArchiveException($"The new ISO lost its {(platform == BootPlatform.Uefi ? "UEFI" : "BIOS")} boot entry, so it wasn't kept. The original wasn't changed.");
     }
 
     public void Dispose() { Reader?.Dispose(); Reader = null; }

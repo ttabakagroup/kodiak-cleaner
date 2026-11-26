@@ -46,6 +46,7 @@ public partial class ArchivesView : UserControl
         }
         else if (e.Key == Key.Back && vm.UpCommand.CanExecute(null)) { e.Handled = true; vm.UpCommand.Execute(null); }
         else if (e.Key == Key.Delete && vm.DeleteCommand.CanExecute(null)) { e.Handled = true; vm.DeleteCommand.Execute(null); }
+        else if (e.Key == Key.F2 && vm.RenameCommand.CanExecute(null)) { e.Handled = true; vm.RenameCommand.Execute(null); }
     }
 
     /// <summary>Left and right arrows fold and unfold the folder tree, as in File Explorer.</summary>

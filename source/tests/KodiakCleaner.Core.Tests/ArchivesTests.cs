@@ -244,6 +244,103 @@ public sealed class ArchivesTests : IDisposable
     }
 
     [Fact]
+    public void Saving_an_edited_bootable_iso_in_place_keeps_boot_name_dates_and_streams_from_the_original()
+    {
+        var builder = new CDBuilder { UseJoliet = true, VolumeIdentifier = "SETUP_DISC" };
+        builder.AddFile(@"sources\install.wim", Encoding.ASCII.GetBytes("pretend wim"));
+        builder.AddFile("setup.exe", Encoding.ASCII.GetBytes("pretend exe"));
+        var boot = Enumerable.Range(0, 2048).Select(i => (byte)(i * 3)).ToArray();
+        builder.SetBootImage(new MemoryStream(boot), BootDeviceEmulation.NoEmulation, 0x7C0);
+        var iso = P("setup.iso");
+        builder.Build(iso);
+        var extra = P("autounattend.xml");
+        File.WriteAllText(extra, "<unattend/>");
+
+        using (var reader = ArchiveReader.Open(iso))
+        {
+            Assert.Equal(IsoFileSystems.Iso9660 | IsoFileSystems.Joliet, reader.FileSystems);
+            Assert.NotNull(reader.StreamOf(reader.Items.First(i => !i.IsFolder)));
+        }
+        var logFolder = P("logs");
+        ArchiveLog.Folder = logFolder;
+        try
+        {
+            using var session = ArchiveSession.Open(iso);
+            session.Add(new[] { extra }, "");
+            using (var log = ArchiveLog.Start("Save setup.iso"))
+                session.SaveAs(iso, ArchiveFormat.Iso, keepBoot: true, null, CancellationToken.None, log);
+            Assert.False(session.IsDirty);
+            Assert.Contains(session.Items, i => i.Path == "autounattend.xml");
+        }
+        finally { ArchiveLog.Folder = null; }
+        Assert.False(File.Exists(iso + ".kodiak-part"));
+        var logText = File.ReadAllText(Assert.Single(Directory.GetFiles(logFolder, "*.log")));
+        Assert.Contains("straight from the original image", logText);
+        Assert.Contains("Saved", logText);
+
+        using var saved = ArchiveReader.Open(iso);
+        Assert.True(saved.IsBootable);
+        Assert.Equal(boot, saved.BootImages.Single().Data.Take(2048));
+        Assert.Equal("SETUP_DISC", saved.VolumeName);
+        Assert.Equal(3, saved.FileCount);
+        var outFolder = P("saved");
+        saved.Extract(saved.Items, outFolder, "", true, null, CancellationToken.None);
+        Assert.Equal("pretend wim", File.ReadAllText(Path.Combine(outFolder, "sources", "install.wim")));
+    }
+
+    [Fact]
+    public void A_file_over_4_gb_or_deep_folders_make_the_iso_udf_only_like_windows_setup_discs()
+    {
+        var small = new[] { new SourceFile("a.txt", "") { Length = 10 } };
+        var all = IsoFileSystems.Iso9660 | IsoFileSystems.Joliet | IsoFileSystems.Udf;
+        Assert.Equal(all, ImapiImage.Choose(IsoFileSystems.None, small, Array.Empty<string>(), out _));
+        Assert.Equal(IsoFileSystems.Iso9660 | IsoFileSystems.Udf, ImapiImage.Choose(IsoFileSystems.Iso9660 | IsoFileSystems.Udf, small, Array.Empty<string>(), out _));
+        Assert.Equal(IsoFileSystems.Iso9660 | IsoFileSystems.Joliet, ImapiImage.Choose(IsoFileSystems.Joliet, small, Array.Empty<string>(), out _));
+
+        var wim = new[] { new SourceFile("sources/install.wim", "") { Length = 5_100_000_000 } };
+        Assert.Equal(IsoFileSystems.Udf, ImapiImage.Choose(all, wim, Array.Empty<string>(), out var why));
+        Assert.Contains("install.wim", why);
+        Assert.Equal(IsoFileSystems.Udf, ImapiImage.Choose(all, small, new[] { "1/2/3/4/5/6/7/8/9" }, out _));
+        Assert.Equal(all, ImapiImage.Choose(all, small, new[] { "1/2/3/4/5/6/7/8" }, out _));
+    }
+
+    [Fact]
+    public void Rename_moves_a_file_or_a_whole_folder_and_saves()
+    {
+        var tree = MakeTree();
+        var zip = P("ren.zip");
+        ArchiveWriter.Write(ArchiveFormat.Zip, zip, ContentOf(tree), null, CancellationToken.None);
+        using var session = ArchiveSession.Open(zip);
+        Assert.Null(session.Rename(session.Items.Single(i => i.Path == "tree/a.txt"), "docs"));      // taken
+        Assert.Null(session.Rename(session.Items.Single(i => i.Path == "tree/a.txt"), "x/y.txt"));   // a slash
+        Assert.Null(session.Rename(session.Items.Single(i => i.Path == "tree/a.txt"), "  "));
+        Assert.Equal("tree/alpha.txt", session.Rename(session.Items.Single(i => i.Path == "tree/a.txt"), "alpha.txt"));
+        Assert.Equal("tree/papers", session.Rename(session.Items.Single(i => i.Path == "tree/docs"), "papers"));
+        // A file in the renamed folder can be renamed again, and deleted things stay deleted.
+        Assert.Equal("tree/papers/bee.txt", session.Rename(session.Items.Single(i => i.Path == "tree/papers/b.txt"), "bee.txt"));
+        session.Delete(new[] { session.Items.Single(i => i.Path == "tree/papers/deep") });
+        Assert.Equal("tree/stuff", session.Rename(session.Items.Single(i => i.Path == "tree/papers"), "stuff"));
+        Assert.True(session.Items.Single(i => i.Path == "tree/stuff/bee.txt").IsRenamed);
+        Assert.True(session.IsDirty);
+
+        session.SaveAs(zip, ArchiveFormat.Zip, keepBoot: false, null, CancellationToken.None);
+        using var reader = ArchiveReader.Open(zip);
+        var paths = reader.Items.Where(i => !i.IsFolder).Select(i => i.Path).OrderBy(p => p, StringComparer.Ordinal).ToList();
+        Assert.Equal(new[] { "tree/alpha.txt", "tree/stuff/bee.txt" }, paths);
+        var outFolder = P("ren");
+        reader.Extract(reader.Items, outFolder, "", true, null, CancellationToken.None);
+        Assert.Equal("bravo bravo", File.ReadAllText(Path.Combine(outFolder, "tree", "stuff", "bee.txt")));
+    }
+
+    [Fact]
+    public void Too_little_free_space_stops_before_anything_is_written()
+    {
+        var ex = Assert.Throws<ArchiveException>(() => ArchiveWriter.RequireSpace(_dir, long.MaxValue / 2, "the new file", ArchiveLog.None));
+        Assert.Contains("free space", ex.Message);
+        ArchiveWriter.RequireSpace(_dir, 1, "the new file", ArchiveLog.None);
+    }
+
+    [Fact]
     public void Raw_2352_byte_sector_images_with_a_cue_read_as_iso()
     {
         // Build a plain ISO, then wrap every 2048-byte sector into a MODE1/2352 raw sector (sync, header, data, EDC/ECC space).

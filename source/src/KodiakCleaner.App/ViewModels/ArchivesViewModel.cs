@@ -22,6 +22,8 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     {
         // Temporary copies made to open files from archives last time.
         Task.Run(ArchiveReader.TidyTemp);
+        // Every save writes a step-by-step log here (Ted, 2026-11-26), so a failure can be traced.
+        ArchiveLog.Folder = Path.Combine(Settings.Data.Reports, "Archives and Discs");
         foreach (var f in ArchiveFormats.Writable)
             NewFormats.Add(new FormatChoice(ArchiveFormats.Name(f), f));
         foreach (var size in DiscSizes.All) FitTargets.Add(size);
@@ -36,6 +38,9 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         AddFolderCommand = new RelayCommand(AddFolder, () => !IsBusy && CanEdit);
         NewFolderCommand = new RelayCommand(NewFolder, () => !IsBusy && CanEdit);
         DeleteCommand = new RelayCommand(Delete, () => !IsBusy && CanEdit && Highlighted.Count > 0);
+        RenameCommand = new RelayCommand(Rename, () => !IsBusy && CanEdit && Highlighted.Count == 1);
+        CompressCommand = new RelayCommand(CompressAsync, () => !IsBusy);
+        OpenLogsCommand = new RelayCommand(() => Elevation.OpenFolder(ArchiveLog.Folder!));
         ExtractCommand = new RelayCommand(() => ExtractAsync(all: false), () => !IsBusy && _session is not null && HasExtractable(all: false));
         ExtractAllCommand = new RelayCommand(() => ExtractAsync(all: true), () => !IsBusy && _session is not null && HasExtractable(all: true));
         OpenItemCommand = new RelayCommand(() => OpenRowAsync(Highlighted.FirstOrDefault()), () => !IsBusy && Highlighted.Count == 1);
@@ -90,6 +95,9 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public ICommand AddFolderCommand { get; }
     public ICommand NewFolderCommand { get; }
     public ICommand DeleteCommand { get; }
+    public ICommand RenameCommand { get; }
+    public ICommand CompressCommand { get; }
+    public ICommand OpenLogsCommand { get; }
     public ICommand ExtractCommand { get; }
     public ICommand ExtractAllCommand { get; }
     public ICommand OpenItemCommand { get; }
@@ -163,9 +171,16 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public double FitPercent => _session is null ? 0 : Math.Min(100, 100.0 * _session.TotalSize / FitTarget.Bytes);
     public bool FitsOnDisc => _session is null || _session.TotalSize <= FitTarget.Bytes;
     public bool TooBigForDisc => !FitsOnDisc;
-    public string FitText => _session is null ? "" :
-        $"{ByteSize.Format(_session.TotalSize)} of {FitTarget.Label}, {(_session.TotalSize * 100.0 / FitTarget.Bytes):0}%"
-        + (FitsOnDisc ? "" : ". Too big for this disc.");
+    public string FitText => _session is null ? "" : FitsOnDisc
+        ? $"{ByteSize.Format(_session.TotalSize)} of {FitTarget.Label}, {(_session.TotalSize * 100.0 / FitTarget.Bytes):0}%. {ByteSize.Format(FitTarget.Bytes - _session.TotalSize)} free."
+        : $"{ByteSize.Format(_session.TotalSize)}: {ByteSize.Format(_session.TotalSize - FitTarget.Bytes)} over {FitTarget.Label} ({(_session.TotalSize * 100.0 / FitTarget.Bytes):0}%)";
+
+    // The bar is drawn as three parts: what fits, what's left, and (in red) how far over the disc it goes. When it's over,
+    // the whole bar stands for the total, so the red part shows the share that won't fit.
+    public System.Windows.GridLength FitUsedWidth => Star(_session is null ? 0 : Math.Min(_session.TotalSize, FitTarget.Bytes));
+    public System.Windows.GridLength FitFreeWidth => Star(_session is null ? 1 : Math.Max(0, FitTarget.Bytes - _session.TotalSize));
+    public System.Windows.GridLength FitOverWidth => Star(_session is null ? 0 : Math.Max(0, _session.TotalSize - FitTarget.Bytes));
+    private static System.Windows.GridLength Star(long v) => new(v, System.Windows.GridUnitType.Star);
 
     private void OnFitChanged()
     {
@@ -173,6 +188,9 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         OnPropertyChanged(nameof(FitsOnDisc));
         OnPropertyChanged(nameof(TooBigForDisc));
         OnPropertyChanged(nameof(FitText));
+        OnPropertyChanged(nameof(FitUsedWidth));
+        OnPropertyChanged(nameof(FitFreeWidth));
+        OnPropertyChanged(nameof(FitOverWidth));
     }
 
     private void SessionChanged()
@@ -197,7 +215,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public string BusyText { get => _busyText; private set => Set(ref _busyText, value); }
 
     /// <summary>Runs a long step off the main thread with the page's progress bar, the corner card and Cancel.</summary>
-    private async Task<bool> RunAsync(string title, Func<RunningTask, CancellationToken, Task> work)
+    private async Task<bool> RunAsync(string title, Func<RunningTask, CancellationToken, Task> work, ArchiveLog? log = null)
     {
         _cts = new CancellationTokenSource();
         IsBusy = true; BusyText = title; Progress = 0;
@@ -207,11 +225,22 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
             await work(task, _cts.Token);
             return true;
         }
-        catch (OperationCanceledException) { Notice = "Stopped. Nothing was left half-written."; return false; }
+        catch (OperationCanceledException) { log?.Line("Cancelled"); Notice = "Stopped. Nothing was left half-written."; return false; }
         catch (PasswordNeededException) { throw; }
-        catch (Exception ex) when (ex is ArchiveException or IOException or UnauthorizedAccessException or InvalidDataException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            Dialogs.Error(ex.Message);
+            // Windows' image builder gives only a code (0xC0AAB132); say it in words. The log keeps the code and every step.
+            log?.Error(ex);
+            var message = ex is System.Runtime.InteropServices.COMException com ? ImapiImage.Explain(com.HResult, com.Message)
+                : ex is ArchiveException or IOException or UnauthorizedAccessException or InvalidDataException ? ex.Message
+                : $"Something unexpected went wrong: {ex.Message}";
+            if (log?.FilePath is { } logFile && File.Exists(logFile))
+            {
+                var choice = Dialogs.Choose(MessageKind.Problem, "Something Needs Attention",
+                    message + "\n\nThe log has every step and the exact error. The original file wasn't changed.", null, ["Open Log", "OK"], 1, 1);
+                if (choice == 0) Shell.OpenFile(logFile);
+            }
+            else Dialogs.Error(message);
             return false;
         }
         finally
@@ -421,6 +450,37 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         Reload(CurrentFolder);
     }
 
+    /// <summary>Right-click › Rename or F2: a new name for the highlighted file or folder, written on Save.</summary>
+    private void Rename()
+    {
+        if (_session is null || Highlighted.Count != 1) return;
+        var item = Highlighted[0].Item;
+        var name = TextPrompt.Ask("Rename", $"Type a new name for '{item.Name}'.", item.Name);
+        if (name is null || name.Trim() == item.Name) return;
+        if (_session.Rename(item, name) is null)
+        {
+            Dialogs.Error("That name can't be used here: it's empty, already taken in this folder, or has characters Windows doesn't allow (\\ / : * ? \" < > |).");
+            return;
+        }
+        Notice = $"Renamed '{item.Name}' to '{name.Trim()}'. Click Save to write the change.";
+        Reload(CurrentFolder);
+    }
+
+    /// <summary>
+    /// Compress: makes a ZIP. With something open it saves a compressed ZIP copy of it; with nothing open it asks for files and
+    /// puts them in a new ZIP.
+    /// </summary>
+    private async Task CompressAsync()
+    {
+        if (_session is not null) { await SaveAsAsync(ArchiveFormat.Zip); return; }
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Pick Files to Compress", Multiselect = true, Filter = "All Files (*.*)|*.*" };
+        if (dialog.ShowDialog() != true) return;
+        _session = ArchiveSession.New(ArchiveFormat.Zip);
+        ShowDrives = false;
+        AddPaths(dialog.FileNames);
+        await SaveAsAsync(ArchiveFormat.Zip);
+    }
+
     private async Task SaveAsync()
     {
         if (_session is null) return;
@@ -460,8 +520,9 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         if (format == ArchiveFormat.Iso && session.TotalSize > FitTarget.Bytes && FitTarget != DiscSizes.All[^1])
             Notice = $"Note: this is bigger than {FitTarget.Label}, so it won't fit on that disc. It's fine as an image file.";
         var folder = CurrentFolder;
+        using var log = ArchiveLog.Start("Save " + Path.GetFileName(target));
         bool ok = await RunAsync($"Saving {Path.GetFileName(target)}", (task, ct) =>
-            Task.Run(() => session.SaveAs(target, format, keepBoot: true, new Progress<double>(p => Report(task, p)), ct), ct));
+            Task.Run(() => session.SaveAs(target, format, keepBoot: true, new Progress<double>(p => Report(task, p)), ct, log), ct), log);
         if (!ok) { Reload(folder); return; }
         ActivityLog.Write("Archives and Discs", $"saved {Path.GetFileName(target)} ({ArchiveFormats.Name(format)}, {session.FileCount} files, {ByteSize.Format(new FileInfo(target).Length)})");
         Notice = format == session.Format && string.Equals(session.FilePath, target, StringComparison.OrdinalIgnoreCase)
@@ -504,8 +565,11 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         }
         long total = Math.Max(1, files.Sum(f => f.Size));
         List<string>? written = null;
+        using var log = ArchiveLog.Start("Extract from " + _session.DisplayName);
+        log.Line($"Extracting {files.Count:N0} files ({total:N0} bytes) from {_session.FilePath} to {target}, replace existing: {overwrite}");
         bool ok = await RunAsync($"Extracting {files.Count:N0} File(s)", (task, ct) => Task.Run(() =>
-            written = reader.Extract(files, target, from, overwrite, new Progress<long>(n => Report(task, (double)n / total)), ct), ct));
+            written = reader.Extract(files, target, from, overwrite, new Progress<long>(n => Report(task, (double)n / total)), ct), ct), log);
+        if (ok) log.Line($"Extracted {written?.Count ?? 0:N0} files");
         if (!ok || written is null) return;
         ActivityLog.Write("Archives and Discs", $"extracted {written.Count} file(s) from {_session.DisplayName} to {target}");
         Notice = $"Extracted {written.Count:N0} file(s) to {target}." + (written.Count < files.Count ? $" {files.Count - written.Count:N0} already there were kept." : "");
@@ -686,7 +750,7 @@ public sealed class ArchiveRow(ArchiveItem item)
     public DateTime SortTime => Item.Modified ?? DateTime.MinValue;
     public string Glyph => Item.IsFolder ? "" : "";
     /// <summary>Added since opening: shown with a note until Save.</summary>
-    public string Status => Item.IsAdded ? "Added, Not Saved" : "";
+    public string Status => Item.IsAdded ? "Added, Not Saved" : Item.IsRenamed ? "Renamed, Not Saved" : "";
     /// <summary>Folders sort before files whatever the column.</summary>
     public int Order => Item.IsFolder ? 0 : 1;
 

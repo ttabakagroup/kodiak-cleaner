@@ -32,6 +32,15 @@ public abstract class ArchiveReader : IDisposable
     public IReadOnlyList<BootImage> BootImages { get; protected init; } = Array.Empty<BootImage>();
     /// <summary>The disc's name (ISO volume label), used as the default name of a rebuilt ISO.</summary>
     public string? VolumeName { get; protected init; }
+    /// <summary>Disc images: the file systems the disc carries (ISO 9660, Joliet, UDF), so a rebuilt ISO keeps the same set.</summary>
+    public IsoFileSystems FileSystems { get; protected init; }
+
+    /// <summary>
+    /// Disc and disk images can hand out a file's bytes directly, so Save copies them straight from the original into the new
+    /// image (no temporary copy, nothing re-encoded). Null for archives, which are extracted to a temporary folder instead.
+    /// </summary>
+    public virtual Func<Stream>? StreamOf(ArchiveItem file) => null;
+
     /// <summary>Encrypted entries need a password (7Z, RAR, ZIP).</summary>
     public bool IsEncrypted { get; protected init; }
 
@@ -351,6 +360,7 @@ public abstract class ArchiveReader : IDisposable
                     _fs = new CDReader(_stream, joliet: true);
                 }
                 VolumeName = string.IsNullOrWhiteSpace(_fs.VolumeLabel) ? null : _fs.VolumeLabel.Trim();
+                FileSystems = ElTorito.FileSystems(_stream);
                 var boot = ElTorito.ReadBootImages(_stream);
                 BootImages = boot;
                 IsBootable = boot.Count > 0;
@@ -361,6 +371,9 @@ public abstract class ArchiveReader : IDisposable
 
         protected override void WriteOut(Dictionary<string, string> wanted, Action<string, string, Action<Stream>> each, CancellationToken ct) =>
             WriteFromFileSystem(_fs, wanted, each);
+
+        public override Func<Stream>? StreamOf(ArchiveItem file) => file.IsFolder || file.IsAdded ? null
+            : () => _fs.OpenFile(file.Key, FileMode.Open, FileAccess.Read);
 
         public override void Dispose() { _fs.Dispose(); _stream.Dispose(); }
     }

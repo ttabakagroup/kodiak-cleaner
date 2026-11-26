@@ -3,6 +3,10 @@ namespace KodiakCleaner.Core.Tools.Archives;
 /// <summary>Which firmware a boot image starts on.</summary>
 public enum BootPlatform { Bios = 0, Uefi = 0xEF }
 
+/// <summary>The file systems on a disc image (same numbers as Windows' image builder uses).</summary>
+[Flags]
+public enum IsoFileSystems { None = 0, Iso9660 = 1, Joliet = 2, Udf = 4 }
+
 /// <summary>One boot image from a disc's El Torito boot catalog (no emulation or floppy/hard disk emulation).</summary>
 public sealed record BootImage(BootPlatform Platform, byte[] Data, byte Emulation, ushort LoadSegment);
 
@@ -73,6 +77,30 @@ public static class ElTorito
         long sectors = BitConverter.ToUInt16(bpb, 19);
         if (sectors == 0) sectors = BitConverter.ToUInt32(bpb, 32);
         return bytesPerSector is 512 or 1024 or 2048 or 4096 ? sectors * bytesPerSector : 0;
+    }
+
+    /// <summary>
+    /// Which file systems a disc image carries: ISO 9660 (a primary volume descriptor), Joliet (a supplementary one with a UCS-2
+    /// escape sequence) and UDF (a BEA01/NSR02/NSR03 sequence after the ISO descriptors). A rebuilt ISO uses the same set.
+    /// </summary>
+    public static IsoFileSystems FileSystems(Stream iso)
+    {
+        var found = IsoFileSystems.None;
+        var vd = new byte[Sector];
+        for (int sector = 16; sector < 64 && (sector + 1) * (long)Sector <= iso.Length; sector++)
+        {
+            iso.Position = sector * (long)Sector;
+            if (ArchiveFormats.ReadAll(iso, vd) < Sector) break;
+            var id = System.Text.Encoding.ASCII.GetString(vd, 1, 5);
+            if (id == "CD001")
+            {
+                if (vd[0] == 1) found |= IsoFileSystems.Iso9660;
+                if (vd[0] == 2 && vd[88] == 0x25 && vd[89] == 0x2F && vd[90] is 0x40 or 0x43 or 0x45) found |= IsoFileSystems.Joliet;
+            }
+            else if (id is "NSR02" or "NSR03") found |= IsoFileSystems.Udf;
+            else if (id is not ("BEA01" or "TEA01" or "BOOT2" or "CDW02")) break;
+        }
+        return found;
     }
 
     /// <summary>The boot catalog's sector from the Boot Record volume descriptor, or null when the disc can't start a PC.</summary>

@@ -10,6 +10,8 @@ public sealed record ArchiveItem(string Path, bool IsFolder, long Size, long Pac
     /// <summary>Set for a file added since the archive was opened: the file on disk it will be copied from on Save.</summary>
     public string? DiskPath { get; init; }
     public bool IsAdded => DiskPath is not null;
+    /// <summary>Renamed (or moved with a renamed folder) since the archive was opened; the new name is written on Save.</summary>
+    public bool IsRenamed { get; init; }
 }
 
 /// <summary>Turns a flat list of entries into folders: missing parent folders are filled in and folder sizes add up.</summary>
