@@ -1,8 +1,20 @@
 # Frequently Asked Questions
 
+## Can I Burn a CD, DVD or Blu-ray?
+
+Yes. In Archives and Discs, open the Burn tab, pick the burner and an ISO file (or click Burn on the toolbar with an ISO open) and click Burn. Windows' own disc burning writes it, and Check the Disc Afterwards reads it back to make sure. The tab also erases rewritable discs and copies a data disc to an ISO file. To burn music for a CD player, use the Audio CD tab.
+
+## Can I Make a Bootable USB Drive?
+
+Yes. In Archives and Discs, open the USB Drives tab. Bootable USB sets a drive up from a Windows or Linux ISO, with the partition scheme, file system and Windows Setup choices (such as removing the TPM check or not requiring a Microsoft account) picked there; Windows To Go installs Windows itself on the drive. Flash an Image writes any .img or .iso as it is and reads it back to check it. Everything on the drive is replaced, Kodiak Cleaner asks first, and the Windows drive is never offered. Writing a drive needs administrator rights. Download Windows opens Microsoft's own download page.
+
 ## Can I Open ZIP, 7Z, RAR or ISO Files?
 
 Yes. Open Archives and Discs under Tools, click Open (or drop the file on the page) and browse it like a folder. Extract copies everything, or only what you pick, to a folder you choose, and double-clicking a file opens it without extracting first. Kodiak Cleaner also opens TAR, GZ, BZ2, XZ, CAB, BIN/CUE, MDF, IMG, VHD and VHDX files. It can make and change ZIP, TAR, TAR.GZ and ISO files, and Save As converts one format to another, for example a ZIP or BIN/CUE file to an ISO. 7Z and RAR files open and extract but can't be changed. To use an ISO, VHD or VHDX file like a disc or drive, click Mount, or use the Virtual Drives tab; Windows does the mounting and nothing is installed.
+
+## Can I Rip or Burn an Audio CD?
+
+Yes. In Archives and Discs, open the Audio CD tab. Read the CD lists its tracks; Rip Tracks saves the ticked ones as WAV, MP3, AAC or WMA. Convert Audio Files changes files from one of those formats to another, and Burn an Audio CD makes a CD that plays in any CD player. Windows' own codecs and disc burning do the work, so nothing is installed.
 
 ## Can I Run Kodiak Cleaner From the Command Line?
 

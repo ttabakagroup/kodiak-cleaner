@@ -1,0 +1,119 @@
+<UserControl x:Class="KodiakCleaner.App.Views.BurnTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:KodiakCleaner.App.Views">
+    <UserControl.Resources>
+        <ResourceDictionary Source="DiscTabStyles.xaml" />
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+        <StackPanel>
+            <local:DiscTabStatus />
+
+            <!-- 1: the burner and the disc in it. -->
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" VerticalAlignment="Top" Margin="12,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Refresh" />
+                            </StackPanel>
+                        </Button>
+                        <Border Style="{StaticResource StepBadge}"><TextBlock Text="1" Style="{StaticResource StepNumber}" AutomationProperties.Name="Step 1" /></Border>
+                        <StackPanel>
+                            <TextBlock Text="Pick the Burner" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="42,14,0,0">
+                        <Button DockPanel.Dock="Right" Command="{Binding EjectCommand}" Margin="12,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xF847;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Eject" />
+                            </StackPanel>
+                        </Button>
+                        <ComboBox ItemsSource="{Binding Recorders}" SelectedItem="{Binding Recorder}" DisplayMemberPath="Display" AutomationProperties.Name="Burner" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding Media}" Margin="42,8,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- 2: the image. -->
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <Border Style="{StaticResource StepBadge}"><TextBlock Text="2" Style="{StaticResource StepNumber}" AutomationProperties.Name="Step 2" /></Border>
+                        <StackPanel>
+                            <TextBlock Text="Pick the Disc Image" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="An ISO file burns as it is, so a bootable one stays bootable. Make one from files on the Archives and Images tab (New, then ISO)."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="42,14,0,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                            <Button Content="Use the Open Image" Command="{Binding UseOpenCommand}" ToolTip="The ISO open on the Archives and Images tab (saved first)." />
+                            <Button Content="Browse…" Command="{Binding BrowseCommand}" Margin="0" />
+                        </StackPanel>
+                        <TextBox Text="{Binding ImagePath, UpdateSourceTrigger=LostFocus}" VerticalContentAlignment="Center" AutomationProperties.Name="Disc Image" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding ImageText}" Style="{StaticResource Caption}" Margin="42,6,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- 3: options and Burn. -->
+            <Border Style="{StaticResource StepCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <Border Style="{StaticResource StepBadge}"><TextBlock Text="3" Style="{StaticResource StepNumber}" AutomationProperties.Name="Step 3" /></Border>
+                        <StackPanel>
+                            <TextBlock Text="Burn" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="The disc is closed when it's done, so every drive and player can read it." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel Margin="42,0,0,0">
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding EjectAfter}" AutomationProperties.Name="Eject When Done" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Eject When Done" Style="{StaticResource SettingTitle}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding EraseFirst}" AutomationProperties.Name="Erase a Rewritable Disc First" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Erase a Rewritable Disc First" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="A CD-RW, DVD±RW or BD-RE with data on it is quick-erased before burning." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Verify}" AutomationProperties.Name="Check the Disc Afterwards" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Check the Disc Afterwards" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Reads the whole disc back and compares it with the image. Takes about as long again." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <WrapPanel Margin="0,18,0,0">
+                            <Button Command="{Binding BurnCommand}" Style="{StaticResource AccentButton}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Burn" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding EraseCommand}" ToolTip="Erases a rewritable disc (quick or full).">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE75C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Erase Disc…" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding CopyCommand}" ToolTip="Saves the data disc in the drive as an ISO file, sector by sector.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Copy Disc to ISO…" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

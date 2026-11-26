@@ -16,6 +16,32 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - The Total bar shows how much of a CD, DVD or Blu-ray the files would fill, and a Bootable Image tag shows when a disc image can start a PC.
 - Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting, lists every mounted image, and unmounts them. Nothing is installed. VHD and VHDX need administrator rights.
 - Password-protected archives ask for the password, which is never saved.
+- Big, touch-friendly toolbar buttons in labelled groups (File, Edit, Extract, Tools), a wider Name column, and Rename (F2 or right-click).
+- Saving an edited Windows ISO keeps it bootable and as close to the original as possible: the same file systems, both boot entries, and files copied straight from the original. A file over 4 GB (like Windows' install.wim) is saved with UDF, so it no longer fails. The new image is checked before it replaces the old one.
+- Every save, burn, extraction and USB drive writes a step-by-step log (Tools > Logs, or Open Log when something goes wrong), and errors are explained in plain words.
+- The Total bar turns red for the part that won't fit and says how much it's over.
+
+### Burn
+- Burn ISO images to CDs, DVDs and Blu-ray discs with Windows' own disc burning, and check the disc afterwards by reading it back.
+- Erase rewritable discs (quick or full), copy a data disc to an ISO file, and eject.
+
+### USB Drives
+- Bootable USB: make a Windows or Linux setup drive from an ISO, with the partition scheme (GPT or MBR), target system (UEFI, BIOS or both), file system, cluster size, volume label, quick format and an optional bad-block check. A Windows install.wim over 4 GB is split so FAT32 drives start UEFI PCs.
+- Windows Setup Choices: remove the TPM, Secure Boot and memory checks, don't require a Microsoft account, skip the privacy questions, create a local account, and use this PC's region and keyboard.
+- Windows To Go: install Windows itself on a USB drive (pick the edition) so it runs from the drive.
+- Linux live drives can keep files and settings between starts (persistent storage, up to 4 GB).
+- Flash an Image: write any .img or .iso, even compressed (.gz, .xz, .bz2, .zip), byte for byte, then read the drive back to check it. Calculate Hash shows the image's SHA-256.
+- Save Drive as Image copies a whole drive into an .img file. Download Windows opens Microsoft's own download page.
+- Only USB drives and memory cards are listed unless you ask for more, and the Windows drive is never offered.
+
+### Audio CD
+- Rip audio CDs to WAV, MP3, AAC or WMA, convert audio files between those formats, and burn audio CDs that play in any CD player. Windows' own codecs do the work.
+
+### Windows Image
+- List the editions in an install.wim, install.esd or Windows ISO, export an edition (an ESD becomes a WIM you can change), remove one, add drivers to one, or split a WIM for FAT32 drives, using Windows' own DISM.
+
+### Sector Viewer
+- Look at the raw sectors of an image file or a whole disk in hex, read-only, with boot records, partition tables (MBR and GPT), FAT, NTFS, exFAT and ISO volume descriptors explained.
 
 ## [0.9.9 Beta] - 2026-11-19
 

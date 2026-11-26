@@ -71,4 +71,9 @@
   <ItemGroup>
     <ProjectReference Include="..\KodiakCleaner.Core\KodiakCleaner.Core.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Audio CD tools: Windows' own Media Foundation codecs through NAudio (MIT). Nothing else of NAudio is used. -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
 </Project>

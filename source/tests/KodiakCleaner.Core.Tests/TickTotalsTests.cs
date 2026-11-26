@@ -13,6 +13,7 @@ public class TickTotalsTests
     /// <summary>Select All boxes over short lists, keyed "Class.Property", with the reason they may count directly.</summary>
     private static readonly Dictionary<string, string> ShortLists = new()
     {
+        ["AudioCdViewModel.AllChecked"] = "An audio CD's tracks: 99 at most.",
         ["CleanerViewModel.AllChecked"] = "The Cleaner's fixed items (about a hundred), and its Select All already ticks in bulk.",
         ["DriverCleanerViewModel.AllChecked"] = "One driver maker's packages, folders and keys: a few dozen at most.",
         ["IntegrityCheckViewModel.AllDrivesChecked"] = "The computer's drives.",

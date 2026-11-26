@@ -248,6 +248,17 @@ privacy first, local first, security paramount, convenient, practical and useful
   Get-DiskImage per volume), script sent -EncodedCommand with paths single-quoted; VHD/VHDX need admin (AdminNeeds + OfferRestart).
   The folder tree is a one-column DataGrid (theme and ListSelect for free), not a TreeView. Untested on real Windows so far: IMAPI2FS ISOs
   (UDF, >4 GB, two boot entries), mounting, CAB, RAR.
+  Round 2 (Ted, 2026-11-26, review 0.9.10.3): ISO saves keep the original's file systems (`ElTorito.FileSystems`), go UDF-only when a file is
+  4 GB+ or folders are deeper than 8 (IMAPI 0xC0AAB132/131), stream files from the original (`ArchiveReader.StreamOf`) and verify file count and
+  boot entries before replacing. Every save, burn and USB job writes `ArchiveLog` (Reports\Archives and Discs, newest 30). Tabs (archive first, then
+  A to Z): Audio CD, Burn, Sector Viewer, USB Drives, Virtual Drives, Windows Image; each tab after Virtual Drives is its own `DiscTabViewModel`
+  (owner for BackgroundTasks is the page) and view (`*Tab.xaml`, `DiscTabStatus`). Core `Tools/Discs`: `DiscBurner` (IMAPI2 data + audio TAO,
+  erase, copy disc, verify), `UsbWriter` (flash with read-back, save drive, bootable USB, Windows To Go; refuses anything `DriveWiper.ListDisks`
+  refuses and re-checks the disk right before writing), `UsbPlans` (diskpart scripts, autounattend.xml, Linux persistence lines; tested),
+  `Ext2Image` (persistence file; e2fsck-clean), `Dism` (System32 dism.exe /English; editions read from the WIM header), `AudioCd`
+  (IOCTL TOC/raw read, WAV), `SectorView` (read-only). Audio conversion uses NAudio.Wasapi (MIT, Media Foundation) in the app only.
+  Never name the third-party programs these tabs were modeled on. Download Windows only opens Microsoft's page. Never test USB writes,
+  burning or erasing against real hardware from a build session.
 - Integrity Check (Ted, 2026-10-12, `IntegrityCheck` in Core, `IntegrityCheckViewModel`): cards A to Z, each with Check (read-only)
   and, where Windows can fix it, Repair. Only Windows' own tools from System32: sfc /verifyonly and /scannow (UTF-16 output, English
   messages only, else "Finished, see Details"), DISM /Online /Cleanup-Image /ScanHealth and /RestoreHealth with /English, chkdsk (NTFS /scan

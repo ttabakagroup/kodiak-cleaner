@@ -49,6 +49,14 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         ToggleFolderCommand = new RelayCommand<FolderRow>(ToggleFolder);
         ShowOpenTabCommand = new RelayCommand(() => ShowDrives = false);
+        Burn = new BurnViewModel(this, OpenImageFile);
+        Usb = new UsbDrivesViewModel(this, OpenImageFile);
+        Audio = new AudioCdViewModel(this);
+        WindowsImage = new WindowsImageViewModel(this);
+        Sectors = new SectorViewerViewModel(this);
+        // The toolbar's Burn and Write to USB: the open image goes straight to that tab (a changed one is saved first).
+        BurnOpenCommand = new RelayCommand(() => { if (OpenImageFile() is { } f) Burn.ImagePath = f; Tab = "burn"; }, () => !IsBusy);
+        UsbOpenCommand = new RelayCommand(() => { if (OpenImageFile() is { } f) { Usb.IsBootable = Usb.IsBootable || _session?.IsBootable == true; Usb.ImagePath = f; } Tab = "usb"; }, () => !IsBusy);
 
         MountImageCommand = new RelayCommand(MountWithDialog, () => !IsBusy);
         RefreshDrivesCommand = new RelayCommand(RefreshDrivesAsync, () => !IsBusy);
@@ -63,19 +71,45 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
 
     // ------------------------------------------------------------------ tabs
 
-    private bool _showDrives;
-    /// <summary>Archives and Images | Virtual Drives.</summary>
-    public bool ShowDrives
+    private string _tab = "open";
+    /// <summary>The tabs, A to Z after Archives and Images: Audio CD, Burn, Sector Viewer, USB Drives, Virtual Drives, Windows Image.</summary>
+    public string Tab
     {
-        get => _showDrives;
+        get => _tab;
         set
         {
-            if (!Set(ref _showDrives, value)) return;
-            OnPropertyChanged(nameof(ShowOpen));
-            if (value && !_drivesRead) _ = RefreshDrivesAsync();
+            if (!Set(ref _tab, value)) return;
+            foreach (var n in new[] { nameof(ShowArchiveBusy), nameof(ShowOpen), nameof(ShowAudio), nameof(ShowBurn), nameof(ShowSectors), nameof(ShowUsb), nameof(ShowDrives), nameof(ShowImage) })
+                OnPropertyChanged(n);
+            switch (value)
+            {
+                case "drives" when !_drivesRead: _ = RefreshDrivesAsync(); break;
+                case "audio": Audio.EnsureLoaded(); break;
+                case "burn": Burn.EnsureLoaded(); break;
+                case "sectors": Sectors.EnsureLoaded(); break;
+                case "usb": Usb.EnsureLoaded(); break;
+            }
         }
     }
-    public bool ShowOpen { get => !_showDrives; set => ShowDrives = !value; }
+    public bool ShowOpen { get => _tab == "open"; set { if (value) Tab = "open"; } }
+    public bool ShowAudio { get => _tab == "audio"; set { if (value) Tab = "audio"; } }
+    public bool ShowBurn { get => _tab == "burn"; set { if (value) Tab = "burn"; } }
+    public bool ShowSectors { get => _tab == "sectors"; set { if (value) Tab = "sectors"; } }
+    public bool ShowUsb { get => _tab == "usb"; set { if (value) Tab = "usb"; } }
+    public bool ShowDrives { get => _tab == "drives"; set => Tab = value ? "drives" : "open"; }
+    public bool ShowImage { get => _tab == "image"; set { if (value) Tab = "image"; } }
+
+    public BurnViewModel Burn { get; }
+    public UsbDrivesViewModel Usb { get; }
+    public AudioCdViewModel Audio { get; }
+    public WindowsImageViewModel WindowsImage { get; }
+    public SectorViewerViewModel Sectors { get; }
+
+    /// <summary>The open file, when it's saved and is a disc image the Burn and USB tabs can use as it is.</summary>
+    private string? OpenImageFile() => _session is { FilePath: { } f, IsDirty: false } s && (ArchiveFormats.IsDiscImage(s.Format) || s.IsBootable) && File.Exists(f) ? f : null;
+
+    public ICommand BurnOpenCommand { get; }
+    public ICommand UsbOpenCommand { get; }
 
     public void EnsureLoaded() { } // nothing is read until something is opened
 
@@ -206,7 +240,10 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     // ------------------------------------------------------------------ busy and progress
 
     private bool _isBusy;
-    public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) CommandManager.InvalidateRequerySuggested(); } }
+    public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) { OnPropertyChanged(nameof(ShowArchiveBusy)); CommandManager.InvalidateRequerySuggested(); } } }
+
+    /// <summary>The archive's own progress card shows on its two tabs; the other tabs show their own.</summary>
+    public bool ShowArchiveBusy => _isBusy && (ShowOpen || ShowDrives);
 
     private double _progress;
     public double Progress { get => _progress; private set => Set(ref _progress, value); }
@@ -697,6 +734,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public void Dispose()
     {
         _session?.Dispose();
+        Sectors.Dispose();
         ArchiveReader.TidyTemp();
     }
 }

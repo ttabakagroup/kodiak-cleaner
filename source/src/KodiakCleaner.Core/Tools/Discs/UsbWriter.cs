@@ -1,0 +1,466 @@
+using KodiakCleaner.Core.Util;
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
+using KodiakCleaner.Core.Tools.Archives;
+using Microsoft.Win32.SafeHandles;
+
+namespace KodiakCleaner.Core.Tools.Discs;
+
+/// <summary>What the USB tools report while they run: a step in words and, when it can tell, how far along (0 to 1).</summary>
+public sealed record UsbProgress(string Step, double? Fraction);
+
+/// <summary>
+/// Writes to and reads from whole USB drives: flash an image byte for byte (with read-back), save a drive as an image, make a
+/// Windows or Linux USB drive from an ISO, and install Windows onto a USB drive. Every drive goes through Drive Wiper's guard
+/// (<see cref="DriveWiper.ListDisks"/>: never the Windows disk or anything Kodiak Cleaner, your files or programs live on) and is
+/// checked again right before it's written. Needs administrator rights.
+/// </summary>
+[SupportedOSPlatform("windows")]
+public static unsafe class UsbWriter
+{
+    private const int Chunk = 4 * 1024 * 1024;
+
+    /// <summary>Disks the USB tools may write: allowed by the guard and on USB, SD or removable media (all allowed disks when <paramref name="anyDisk"/>).</summary>
+    public static List<WipeDisk> ListTargets(bool anyDisk = false) =>
+        DriveWiper.ListDisks().Where(d => d.CanWipe && (anyDisk || d.Removable || DriveMedia.ReadDisk(d.Number)?.IsUsb == true)).ToList();
+
+    /// <summary>Looks again right before writing: the same disk (number, model, serial, size) must still be there and allowed.</summary>
+    private static void Recheck(WipeDisk disk)
+    {
+        var now = DriveWiper.ListDisks().FirstOrDefault(d => d.Number == disk.Number);
+        if (now is null || !now.CanWipe || now.Size != disk.Size || now.Serial != disk.Serial || now.Model != disk.Model)
+            throw new InvalidOperationException(now is { CanWipe: false } ? now.Reason : "The drive changed since it was listed. Refresh the list and choose it again.");
+    }
+
+    // ---------------------------------------------------------------------------------------------- flash an image
+
+    /// <summary>
+    /// Opens an image for flashing: a plain .img/.iso/.bin/.raw, or one inside .gz, .xz, .bz2 or a ZIP (its biggest file). Returns
+    /// the stream of the image's bytes, its size when known, and the source file's position (for progress on compressed images).
+    /// </summary>
+    public static (Stream Data, long? Size, Func<double> Progress, IDisposable Owner) OpenImage(string path)
+    {
+        var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20);
+        double Pos() => fs.Length == 0 ? 1 : fs.Position / (double)fs.Length;
+        try
+        {
+            switch (ArchiveFormats.Detect(fs, path))
+            {
+                case ArchiveFormat.GZip:
+                {
+                    // gzip keeps the size (mod 4 GB) in its last four bytes: trust it only for images under 4 GB.
+                    fs.Position = fs.Length - 4;
+                    var tail = new byte[4];
+                    fs.ReadExactly(tail);
+                    long isize = BitConverter.ToUInt32(tail);
+                    fs.Position = 0;
+                    return (new GZipStream(fs, CompressionMode.Decompress), fs.Length < (4L << 30) && isize >= fs.Length / 4 ? isize : null, Pos, fs);
+                }
+                case ArchiveFormat.Xz:
+                    fs.Position = 0;
+                    return (new SharpCompress.Compressors.Xz.XZStream(fs), null, Pos, fs);
+                case ArchiveFormat.BZip2:
+                    fs.Position = 0;
+                    return (SharpCompress.Compressors.BZip2.BZip2Stream.Create(fs, SharpCompress.Compressors.CompressionMode.Decompress, false, false, false), null, Pos, fs);
+                case ArchiveFormat.Zip:
+                {
+                    fs.Position = 0;
+                    var zip = new ZipArchive(fs, ZipArchiveMode.Read, leaveOpen: false);
+                    var entry = zip.Entries.Where(e => e.Length > 0).OrderByDescending(e => e.Length).FirstOrDefault()
+                        ?? throw new ArchiveException("This ZIP has no image in it.");
+                    return (entry.Open(), entry.Length, Pos, zip);
+                }
+                default:
+                    fs.Position = 0;
+                    return (fs, fs.Length, Pos, fs);
+            }
+        }
+        catch { fs.Dispose(); throw; }
+    }
+
+    /// <summary>
+    /// Writes an image to the whole drive, byte for byte, then (when <paramref name="verify"/>) reads it back and compares SHA-256.
+    /// Every volume on the drive is locked and dismounted first. Returns the image's SHA-256.
+    /// </summary>
+    public static string Flash(WipeDisk disk, string imagePath, bool verify, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog? log = null)
+    {
+        log ??= ArchiveLog.None;
+        Recheck(disk);
+        var (data, size, sourcePos, owner) = OpenImage(imagePath);
+        using var _ = owner;
+        if (size is { } known && known > disk.Size)
+            throw new ArchiveException($"The image ({ByteText(known)}) is bigger than the drive ({ByteText(disk.Size)}).");
+        log.Line($"Flashing {imagePath} ({(size is { } s ? $"{s:N0} bytes" : "size unknown, compressed")}) to {disk.Name} ({disk.Size:N0} bytes)");
+        progress?.Report(new UsbProgress($"Locking {disk.Drives}…", null));
+        var locks = DriveWiper.LockVolumes(disk.Number);
+        long written = 0;
+        string hash;
+        var buffer = (byte*)NativeMemory.AlignedAlloc(Chunk, 4096);
+        try
+        {
+            using var h = OpenDisk(disk.Number, write: true);
+            long length = DriveMedia.Native.Length(h);
+            using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var span = new Span<byte>(buffer, Chunk);
+            while (true)
+            {
+                ct.ThrowIfCancellationRequested();
+                int got = Fill(data, span);
+                if (got == 0) break;
+                sha.AppendData(span[..got]);
+                int write = (got + 511) & ~511; // whole sectors; the tail of the last one is zeros
+                if (write > got) span[got..write].Clear();
+                if (written + write > length) throw new ArchiveException($"The image is bigger than the drive ({ByteText(length)}).");
+                RandomAccess.Write(h, span[..write], written);
+                written += write;
+                progress?.Report(new UsbProgress($"Writing… {ByteText(written)}{(size is { } t ? $" of {ByteText(t)}" : "")}",
+                    size is { } total and > 0 ? Math.Min(1, written / (double)total) : sourcePos()));
+                if (got < Chunk) break;
+            }
+            DriveMedia.Native.Control(h, DriveMedia.Native.IoctlDiskUpdateProperties);
+            hash = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(buffer);
+            foreach (var l in locks) l.Dispose();
+        }
+        log.Line($"Wrote {written:N0} bytes, SHA-256 {hash}");
+        ActivityLog.Write("Archives and Discs", $"flashed {Path.GetFileName(imagePath)} to {disk.Name} ({ByteText(disk.Size)})");
+        if (verify)
+        {
+            progress?.Report(new UsbProgress("Reading the drive back to check it…", 0));
+            var (data2, _, _, owner2) = OpenImage(imagePath);
+            using (owner2)
+            using (var h = OpenDisk(disk.Number, write: false))
+            {
+                long mismatch = Compare(h, data2, written, p => progress?.Report(new UsbProgress($"Checking… {p:P0}", p)), ct);
+                if (mismatch >= 0)
+                {
+                    log.Line($"Read-back differs at byte {mismatch:N0}");
+                    throw new ArchiveException($"The drive didn't read back the same as the image (first difference at {ByteText(mismatch)}). The drive may be failing, or a fake-capacity drive.");
+                }
+            }
+            log.Line("Verified: the drive reads back the same as the image");
+        }
+        RefreshDisk(disk.Number);
+        return hash;
+    }
+
+    /// <summary>Saves a whole drive as an .img file (every byte, so it can be flashed back).</summary>
+    public static void SaveDriveAsImage(WipeDisk disk, string imagePath, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog? log = null)
+    {
+        log ??= ArchiveLog.None;
+        ArchiveWriter.RequireSpace(Path.GetDirectoryName(Path.GetFullPath(imagePath))!, disk.Size, "the drive image", log);
+        log.Line($"Saving {disk.Name} ({disk.Size:N0} bytes) to {imagePath}");
+        var temp = imagePath + ".kodiak-part";
+        var buffer = (byte*)NativeMemory.AlignedAlloc(Chunk, 4096);
+        try
+        {
+            using (var h = OpenDisk(disk.Number, write: false))
+            using (var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
+            {
+                long length = DriveMedia.Native.Length(h);
+                if (length <= 0) length = disk.Size;
+                var span = new Span<byte>(buffer, Chunk);
+                for (long at = 0; at < length; at += Chunk)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    int count = (int)Math.Min(Chunk, length - at);
+                    int got = RandomAccess.Read(h, span[..count], at);
+                    if (got <= 0) throw new ArchiveException($"The drive couldn't be read at {ByteText(at)}.");
+                    output.Write(span[..got]);
+                    progress?.Report(new UsbProgress($"Reading… {ByteText(at + got)} of {ByteText(length)}", (at + got) / (double)length));
+                }
+            }
+            File.Move(temp, imagePath, overwrite: true);
+            log.Line("Saved");
+        }
+        finally
+        {
+            NativeMemory.AlignedFree(buffer);
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+    }
+
+    private static int Fill(Stream s, Span<byte> buffer)
+    {
+        int total = 0;
+        while (total < buffer.Length)
+        {
+            int n = s.Read(buffer[total..]);
+            if (n <= 0) break;
+            total += n;
+        }
+        return total;
+    }
+
+    private static long Compare(SafeFileHandle h, Stream image, long length, Action<double> progress, CancellationToken ct)
+    {
+        var a = (byte*)NativeMemory.AlignedAlloc(Chunk, 4096);
+        var b = new byte[Chunk];
+        try
+        {
+            var disk = new Span<byte>(a, Chunk);
+            for (long at = 0; at < length; at += Chunk)
+            {
+                ct.ThrowIfCancellationRequested();
+                int count = (int)Math.Min(Chunk, length - at);
+                int got = Fill(image, b.AsSpan(0, count));
+                if (got < count) Array.Clear(b, got, count - got);
+                if (RandomAccess.Read(h, disk[..count], at) < count) return at;
+                if (!disk[..count].SequenceEqual(b.AsSpan(0, count)))
+                    for (int i = 0; i < count; i++) if (disk[i] != b[i]) return at + i;
+                progress(Math.Min(1, (at + count) / (double)length));
+            }
+            return -1;
+        }
+        finally { NativeMemory.AlignedFree(a); }
+    }
+
+    private static SafeFileHandle OpenDisk(int number, bool write)
+    {
+        var h = DriveMedia.Native.Open($@"\\.\PhysicalDrive{number}",
+            DriveMedia.Native.GenericRead | (write ? DriveMedia.Native.GenericWrite : 0), 0x80000000 | 0x20000000); // write through, no buffering
+        if (h.IsInvalid)
+        {
+            h.Dispose();
+            throw new UnauthorizedAccessException("Windows wouldn't open the drive. Kodiak Cleaner needs administrator rights for this.");
+        }
+        return h;
+    }
+
+    private static void RefreshDisk(int number)
+    {
+        try
+        {
+            using var h = DriveMedia.Native.Open($@"\\.\PhysicalDrive{number}", DriveMedia.Native.GenericRead);
+            if (!h.IsInvalid) DriveMedia.Native.Control(h, DriveMedia.Native.IoctlDiskUpdateProperties);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    // ---------------------------------------------------------------------------------------------- bootable USB from an ISO
+
+    /// <summary>
+    /// Makes a bootable USB drive from a Windows or Linux ISO by copying its files (what most PCs start from): the drive is
+    /// partitioned and formatted as chosen, every file is copied straight from the ISO, a Windows install.wim over 4 GB is split for
+    /// FAT32 with Windows' own DISM, BIOS start-up code is written with the ISO's own bootsect.exe, Windows Setup gets the answer
+    /// file for the picked setup steps, and Linux gets its persistence file. Windows To Go installs Windows itself instead.
+    /// Returns the new drive letter.
+    /// </summary>
+    public static string MakeBootable(WipeDisk disk, string isoPath, BootableUsbOptions o, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog? log = null)
+    {
+        log ??= ArchiveLog.None;
+        Recheck(disk);
+        using var iso = ArchiveReader.Open(isoPath);
+        var paths = iso.Items.Where(i => !i.IsFolder).Select(i => i.Path).ToList();
+        bool windows = UsbPlans.IsWindowsSetup(paths);
+        var linux = UsbPlans.DetectLinux(paths);
+        log.Line($"Bootable USB from {isoPath}: {(windows ? "Windows setup" : linux is { } l ? $"Linux ({l})" : "other")} image, {paths.Count:N0} files, " +
+                 $"{(o.Gpt ? "GPT" : "MBR")}, {o.Target}, {o.FileSystem}, cluster {o.ClusterSize}, label '{o.Label}', quick {o.QuickFormat}, bad-block passes {o.BadBlockPasses}");
+        if (windows && o.WindowsOption == WindowsImageOption.WindowsToGo) return InstallWindowsToGo(disk, isoPath, iso, o, progress, ct, log);
+
+        long total = iso.TotalSize;
+        if (total > disk.Size) throw new ArchiveException($"The ISO's files ({ByteText(total)}) don't fit on the drive ({ByteText(disk.Size)}).");
+        if (o.BadBlockPasses > 0) CheckBadBlocks(disk, o.BadBlockPasses, progress, ct, log);
+
+        progress?.Report(new UsbProgress("Partitioning and formatting the drive…", null));
+        var letter = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o), log);
+        var root = letter + "\\";
+        bool fat32 = o.FileSystem.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
+
+        // Copy every file except a too-big install.wim, which DISM splits below.
+        var big = fat32 ? iso.Items.Where(i => !i.IsFolder && i.Size >= 4L * 1024 * 1024 * 1024).ToList() : [];
+        foreach (var b in big.Where(b => !b.Path.EndsWith(".wim", StringComparison.OrdinalIgnoreCase) && !b.Path.EndsWith(".esd", StringComparison.OrdinalIgnoreCase)))
+            throw new ArchiveException($"'{b.Path}' is over 4 GB, which FAT32 can't hold. Pick NTFS (BIOS only) or flash the image instead.");
+        var copy = iso.Items.Where(i => !i.IsFolder && !big.Contains(i)).ToList();
+        long copied = 0;
+        var batch = new Progress<long>(n => progress?.Report(new UsbProgress($"Copying files… {ByteText(n)} of {ByteText(total)}", n / (double)Math.Max(1, total))));
+        iso.Extract(copy, root, "", overwrite: true, batch, ct);
+        copied = copy.Sum(i => i.Size);
+        log.Line($"Copied {copy.Count:N0} files ({copied:N0} bytes)");
+
+        foreach (var wim in big)
+        {
+            progress?.Report(new UsbProgress($"Splitting {wim.Name} into pieces FAT32 can hold (Windows' DISM)…", null));
+            var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "wim-" + Guid.NewGuid().ToString("N")[..8]);
+            try
+            {
+                ArchiveWriter.RequireSpace(Path.GetTempPath(), wim.Size + (64L << 20), "the temporary copy of " + wim.Name, log);
+                var local = iso.Extract([wim], temp, wim.Parent, overwrite: true, null, ct).Single();
+                var swm = Path.Combine(root, wim.Parent.Replace('/', '\\'), Path.GetFileNameWithoutExtension(wim.Name) + ".swm");
+                Dism.SplitImage(local, swm, 3800, log, ct);
+            }
+            finally { try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
+        }
+
+        if (windows)
+        {
+            if (!o.Gpt && o.Target != TargetSystem.Uefi) WriteBiosBootCode(root, letter, log);
+            if (o.Setup is { Any: true } setup)
+            {
+                File.WriteAllText(Path.Combine(root, "autounattend.xml"), UsbPlans.Autounattend(setup, UsbPlans.WindowsArchitecture(paths)), new System.Text.UTF8Encoding(false));
+                log.Line("Wrote autounattend.xml");
+            }
+        }
+        else if (linux is { } kind && o.PersistenceMb > 0)
+        {
+            progress?.Report(new UsbProgress($"Making {o.PersistenceMb:N0} MB of persistence…", null));
+            AddPersistence(root, kind, o.PersistenceMb, log);
+        }
+        if (!o.Gpt && o.Target != TargetSystem.Uefi && !windows)
+            log.Line("Note: BIOS start-up for a non-Windows image copied as files needs its own boot loader; flashing the image is the sure way.");
+        ActivityLog.Write("Archives and Discs", $"made a bootable USB drive from {Path.GetFileName(isoPath)} on {disk.Name}");
+        return letter;
+    }
+
+    /// <summary>Destructive bad-block check: writes each pass over the whole drive, the last one read back and compared.</summary>
+    private static void CheckBadBlocks(WipeDisk disk, int passes, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
+    {
+        var patterns = passes >= 2 ? new[] { new WipePass(0x55), new WipePass(0xAA) } : new[] { new WipePass(0xAA) };
+        log.Line($"Bad-block check: {patterns.Length} pass(es)");
+        var locks = DriveWiper.LockVolumes(disk.Number);
+        try
+        {
+            using var h = OpenDisk(disk.Number, write: true);
+            long length = DriveMedia.Native.Length(h);
+            var report = new Progress<OverwriteProgress>(p => progress?.Report(new UsbProgress(
+                $"Checking for bad blocks: pass {p.Pass} of {p.Passes}{(p.Verifying ? ", reading back" : "")}…", p.Total > 0 ? p.Done / (double)p.Total : null)));
+            long bad = Overwriter.Run(h, length, patterns, verifyLast: true, report, ct);
+            log.Line(bad == 0 ? "No bad blocks" : $"{bad:N0} bytes didn't read back");
+            if (bad > 0) throw new ArchiveException($"The drive has bad blocks: {ByteText(bad)} didn't read back as written. Don't trust it with a bootable system.");
+        }
+        finally { foreach (var l in locks) l.Dispose(); }
+    }
+
+    /// <summary>Runs a diskpart script and returns the letter of the (last) volume it made on the disk.</summary>
+    private static string Partition(WipeDisk disk, List<string> script, ArchiveLog log)
+    {
+        var locks = DriveWiper.LockVolumes(disk.Number);
+        foreach (var l in locks) l.Dispose(); // dismounted; diskpart takes it from here
+        log.Line("diskpart: " + string.Join(" | ", script));
+        (bool ok, string output) = (false, "");
+        for (int i = 0; i < 2 && !ok; i++)
+        {
+            if (i > 0) Thread.Sleep(3000); // a drive Windows is still looking at can refuse the first time
+            (ok, output) = DriveWiper.RunDiskpart(script);
+        }
+        if (!ok) throw new ArchiveException("diskpart couldn't set up the drive: " + (WipeMethods.DiskpartError(output) ?? "no reason given"));
+        for (int i = 0; i < 20; i++)
+        {
+            var letter = DriveMedia.ListVolumes().Where(v => v.Disks.Contains(disk.Number)).SelectMany(v => v.Paths).FirstOrDefault(p => p.Length == 3);
+            if (letter is not null) return letter.TrimEnd('\\');
+            Thread.Sleep(500);
+        }
+        throw new ArchiveException("The drive was formatted but Windows didn't give it a drive letter.");
+    }
+
+    /// <summary>Writes Windows' BIOS start-up code to the drive with the ISO's own bootsect.exe (boot\bootsect.exe).</summary>
+    private static void WriteBiosBootCode(string root, string letter, ArchiveLog log)
+    {
+        var bootsect = Path.Combine(root, "boot", "bootsect.exe");
+        if (!File.Exists(bootsect)) { log.Line("No boot\\bootsect.exe on the image: BIOS start-up code not written"); return; }
+        var (code, output) = Run(bootsect, $"/nt60 {letter} /force /mbr", log);
+        if (code != 0) throw new ArchiveException("Windows' bootsect couldn't write the BIOS start-up code: " + output.Trim().Split('\n').LastOrDefault());
+    }
+
+    private static void AddPersistence(string root, LinuxLive kind, int mb, ArchiveLog log)
+    {
+        var file = Path.Combine(root, UsbPlans.PersistenceFileName(kind));
+        long bytes = Math.Clamp(mb * (1L << 20), Ext2Image.MinBytes, Ext2Image.MaxBytes);
+        if (kind == LinuxLive.Casper) Ext2Image.Write(file, bytes, "casper-rw");
+        else Ext2Image.Write(file, bytes, "persistence", "persistence.conf", "/ union\n");
+        var option = UsbPlans.PersistenceBootOption(kind);
+        foreach (var menu in new[] { @"boot\grub\grub.cfg", @"EFI\BOOT\grub.cfg", @"isolinux\isolinux.cfg", @"isolinux\txt.cfg", @"isolinux\live.cfg", @"syslinux\syslinux.cfg" })
+        {
+            var path = Path.Combine(root, menu);
+            if (!File.Exists(path)) continue;
+            File.WriteAllText(path, UsbPlans.AddBootOption(File.ReadAllText(path), option));
+            log.Line($"Added '{option}' to {menu}");
+        }
+        log.Line($"Made {UsbPlans.PersistenceFileName(kind)} ({bytes:N0} bytes)");
+    }
+
+    // ---------------------------------------------------------------------------------------------- Windows To Go
+
+    /// <summary>
+    /// Installs Windows onto the USB drive so it starts and runs from it: start-up partition plus NTFS, the chosen edition applied
+    /// with DISM, start-up files made with bcdboot, the answer file for the picked setup steps, and Windows told to leave the PC's
+    /// own disks offline (SAN policy 4, as Windows To Go does).
+    /// </summary>
+    private static string InstallWindowsToGo(WipeDisk disk, string isoPath, ArchiveReader iso, BootableUsbOptions o, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
+    {
+        if (disk.Size < 32L * 1024 * 1024 * 1024) throw new ArchiveException("Windows needs a USB drive of at least 32 GB to run from.");
+        var image = iso.Items.FirstOrDefault(i => i.Path.Equals("sources/install.wim", StringComparison.OrdinalIgnoreCase))
+            ?? iso.Items.FirstOrDefault(i => i.Path.Equals("sources/install.esd", StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArchiveException("This ISO has no sources\\install.wim or install.esd to install from (split .swm images aren't supported here).");
+        if (o.BadBlockPasses > 0) CheckBadBlocks(disk, o.BadBlockPasses, progress, ct, log);
+        var (boot, win) = FreeLetters();
+        progress?.Report(new UsbProgress("Partitioning the drive…", null));
+        Partition(disk, UsbPlans.WindowsToGoScript(disk.Number, o.Gpt, boot, win, o.Label.Length > 0 ? o.Label : "Windows"), log);
+        var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "wtg-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            progress?.Report(new UsbProgress($"Copying {image.Name} out of the ISO…", null));
+            ArchiveWriter.RequireSpace(Path.GetTempPath(), image.Size + (64L << 20), "the temporary copy of " + image.Name, log);
+            var local = iso.Extract([image], temp, image.Parent, overwrite: true, null, ct).Single();
+            progress?.Report(new UsbProgress("Installing Windows onto the drive (Windows' DISM). This takes a while…", null));
+            Dism.ApplyImage(local, o.ImageIndex, $"{win}:\\", log, ct, p => progress?.Report(new UsbProgress($"Installing Windows… {p:0}%", p / 100)));
+        }
+        finally { try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
+
+        progress?.Report(new UsbProgress("Making the start-up files (bcdboot)…", null));
+        var (code, output) = Run(Path.Combine(Environment.SystemDirectory, "bcdboot.exe"), $"{win}:\\Windows /s {boot}: /f ALL", log);
+        if (code != 0) throw new ArchiveException("Windows' bcdboot couldn't make the start-up files: " + output.Trim().Split('\n').LastOrDefault());
+
+        // Keep the PC's own disks offline while Windows runs from the USB drive, as Windows To Go does.
+        File.WriteAllText($"{win}:\\san_policy.xml", SanPolicyXml(UsbPlans.WindowsArchitecture(iso.Items.Select(i => i.Path))));
+        Run(Path.Combine(Environment.SystemDirectory, "dism.exe"), $"/Image:{win}:\\ /Apply-Unattend:{win}:\\san_policy.xml /English", log);
+        if (o.Setup is { Any: true } setup)
+        {
+            var panther = $"{win}:\\Windows\\Panther";
+            Directory.CreateDirectory(panther);
+            File.WriteAllText(Path.Combine(panther, "unattend.xml"), UsbPlans.Autounattend(setup with { SkipHardwareChecks = false }, UsbPlans.WindowsArchitecture(iso.Items.Select(i => i.Path))));
+        }
+        ActivityLog.Write("Archives and Discs", $"installed Windows from {Path.GetFileName(isoPath)} to {disk.Name} (Windows To Go)");
+        return $"{win}:";
+    }
+
+    private static string SanPolicyXml(string arch) =>
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<unattend xmlns=\"urn:schemas-microsoft-com:unattend\">\n  <settings pass=\"offlineServicing\">\n" +
+        $"    <component name=\"Microsoft-Windows-PartitionManager\" processorArchitecture=\"{arch}\" publicKeyToken=\"31bf3856ad364e35\" language=\"neutral\" versionScope=\"nonSxS\">\n" +
+        "      <SanPolicy>4</SanPolicy>\n    </component>\n  </settings>\n</unattend>\n";
+
+    /// <summary>Two drive letters nothing uses, from the end of the alphabet.</summary>
+    private static (char Boot, char Windows) FreeLetters()
+    {
+        var used = DriveInfo.GetDrives().Select(d => char.ToUpperInvariant(d.Name[0])).ToHashSet();
+        var free = Enumerable.Range('G', 'Z' - 'G' + 1).Select(c => (char)c).Where(c => !used.Contains(c)).Reverse().Take(2).ToList();
+        if (free.Count < 2) throw new ArchiveException("Two free drive letters are needed and there aren't any.");
+        return (free[0], free[1]);
+    }
+
+    internal static (int Code, string Output) Run(string exe, string args, ArchiveLog log, Action<string>? line = null, CancellationToken ct = default)
+    {
+        log.Line($"Running {Path.GetFileName(exe)} {args}");
+        var psi = new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        using var p = Process.Start(psi) ?? throw new ArchiveException($"{Path.GetFileName(exe)} didn't start.");
+        using var kill = ct.Register(() => { try { p.Kill(true); } catch (InvalidOperationException) { } });
+        var output = new System.Text.StringBuilder();
+        p.OutputDataReceived += (_, e) => { if (e.Data is null) return; lock (output) output.AppendLine(e.Data); line?.Invoke(e.Data); };
+        p.ErrorDataReceived += (_, e) => { if (e.Data is null) return; lock (output) output.AppendLine(e.Data); };
+        p.BeginOutputReadLine(); p.BeginErrorReadLine();
+        p.WaitForExit();
+        ct.ThrowIfCancellationRequested();
+        var text = output.ToString();
+        log.Line($"{Path.GetFileName(exe)} exit code {p.ExitCode}");
+        foreach (var l in text.Split('\n').Select(x => x.TrimEnd()).Where(x => x.Length > 0 && !x.Contains('%')).TakeLast(40)) log.Line("  " + l);
+        return (p.ExitCode, text);
+    }
+
+    private static string ByteText(long b) => b >= 1L << 30 ? $"{b / (double)(1L << 30):0.0} GB" : $"{b / (double)(1L << 20):0} MB";
+}

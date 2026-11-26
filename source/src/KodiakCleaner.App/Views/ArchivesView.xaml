@@ -62,22 +62,26 @@
     </UserControl.Resources>
 
     <DockPanel Background="Transparent">
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Top">
-                <StackPanel Orientation="Horizontal">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="Archives and Discs" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Open, extract, create and convert archives and disc images, burn discs, make USB drives and rip audio CDs. Files only change when you click Save." />
+            <!-- The archive first, then the other tools A to Z. -->
+            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,12,0,0">
+                <WrapPanel>
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Archives and Images" IsChecked="{Binding ShowOpen}" />
+                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Audio CD" IsChecked="{Binding ShowAudio}" />
+                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Burn" IsChecked="{Binding ShowBurn}" />
+                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Sector Viewer" IsChecked="{Binding ShowSectors}" />
+                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="USB Drives" IsChecked="{Binding ShowUsb}" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Virtual Drives" IsChecked="{Binding ShowDrives}" />
-                </StackPanel>
+                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Windows Image" IsChecked="{Binding ShowImage}" />
+                </WrapPanel>
             </Border>
-            <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="Archives and Discs" Style="{StaticResource PageTitle}" />
-                <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Open, extract, create and convert archives and disc images, and mount them as drives. Files only change when you click Save." />
-            </StackPanel>
-        </DockPanel>
+        </StackPanel>
 
         <!-- Busy: what is happening, how far along, Cancel. -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding ShowArchiveBusy, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
                 <StackPanel>
@@ -126,9 +130,11 @@
                         <Border Width="1" Background="{DynamicResource Line}" Margin="6,6,16,14" />
                         <StackPanel Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource ToolTile}" Content="Burn" Tag="&#xE958;" Command="{Binding BurnOpenCommand}" ToolTip="Burns this disc image to a CD, DVD or Blu-ray (the Burn tab)."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Compress" Tag="&#xF012;" Command="{Binding CompressCommand}" ToolTip="Makes a compressed ZIP: of what's open, or of files you pick when nothing is."/>
+                                <Button Style="{StaticResource ToolTile}" Content="Logs" Tag="&#xE9F9;" Command="{Binding OpenLogsCommand}" ToolTip="Opens the folder with a log of every save, burn, extraction and USB drive, step by step."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Mount" Tag="&#xEDA2;" Command="{Binding MountOpenCommand}" ToolTip="Mounts this ISO, VHD or VHDX file as a drive, using Windows' own mounting. Save changes first."/>
-                                <Button Style="{StaticResource ToolTile}" Content="Logs" Tag="&#xE9F9;" Command="{Binding OpenLogsCommand}" ToolTip="Opens the folder with a log of every save and extraction, step by step."/>
+                                <Button Style="{StaticResource ToolTile}" Content="Write to USB" Tag="&#xE88E;" Command="{Binding UsbOpenCommand}" ToolTip="Makes a bootable USB drive from this image, or flashes it as it is (the USB Drives tab)."/>
                             </StackPanel>
                             <TextBlock Text="Tools" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0" />
                         </StackPanel>
@@ -262,6 +268,13 @@
                     </Border>
                 </Grid>
             </DockPanel>
+
+            <!-- ============================================================ the other tools: each tab is its own view and view model -->
+            <Grid Visibility="{Binding ShowAudio, Converter={StaticResource BoolToVis}}"><local:AudioCdTab DataContext="{Binding Audio}" /></Grid>
+            <Grid Visibility="{Binding ShowBurn, Converter={StaticResource BoolToVis}}"><local:BurnTab DataContext="{Binding Burn}" /></Grid>
+            <Grid Visibility="{Binding ShowSectors, Converter={StaticResource BoolToVis}}"><local:SectorViewerTab DataContext="{Binding Sectors}" /></Grid>
+            <Grid Visibility="{Binding ShowUsb, Converter={StaticResource BoolToVis}}"><local:UsbDrivesTab DataContext="{Binding Usb}" /></Grid>
+            <Grid Visibility="{Binding ShowImage, Converter={StaticResource BoolToVis}}"><local:WindowsImageTab DataContext="{Binding WindowsImage}" /></Grid>
 
             <!-- ============================================================ Virtual Drives -->
             <DockPanel Visibility="{Binding ShowDrives, Converter={StaticResource BoolToVis}}">

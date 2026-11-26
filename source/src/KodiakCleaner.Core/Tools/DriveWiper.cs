@@ -292,7 +292,7 @@ public static class DriveWiper
     }
 
     /// <summary>Locks and dismounts every volume on the disk so nothing else writes while it's erased; disposing unlocks.</summary>
-    private static List<Microsoft.Win32.SafeHandles.SafeFileHandle> LockVolumes(int number)
+    internal static List<Microsoft.Win32.SafeHandles.SafeFileHandle> LockVolumes(int number)
     {
         var handles = new List<Microsoft.Win32.SafeHandles.SafeFileHandle>();
         try
@@ -369,7 +369,7 @@ public static class DriveWiper
         return (false, null, format, error);
     }
 
-    private static (bool Ok, string Output) RunDiskpart(IEnumerable<string> lines)
+    internal static (bool Ok, string Output) RunDiskpart(IEnumerable<string> lines)
     {
         var script = Path.Combine(Path.GetTempPath(), $"KodiakCleaner-Wipe-{Environment.ProcessId}.txt");
         try
