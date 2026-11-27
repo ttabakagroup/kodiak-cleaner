@@ -40,7 +40,7 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 # The seven Docs files (Changelog.txt, Download.url, ...) go in publish\Docs: the MSI installs them and both ZIPs carry them.
 # publish\Portable gets the Portable ZIP's own top-level files (Ted, 2026-11-27): Download Kodiak Cleaner.url, Kodiak Cleaner
-# Homepage.url and Version.txt (exact version + every change). The MSI doesn't install them.
+# Homepage.url and <version>.txt, e.g. 0.9.13.txt (exact version + every change). The MSI doesn't install them.
 Remove-Item publish\Portable -Recurse -Force -ErrorAction SilentlyContinue
 dotnet run --project tools/MakeDocs -- publish\Docs $channel publish\Portable
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -55,7 +55,7 @@ if (-not $msi) { Write-Error "The MSI wasn't built." }
 Copy-Item $msi.FullName "dist\$product-$branch-Setup.msi" -Force
 Remove-Item "dist\$product-$branch-Setup.zip" -ErrorAction SilentlyContinue # left over from builds before 0.8.37
 
-# Portable ZIP: the app, its shortcuts and Version.txt, plus the Docs folder. Never tests, tools, keys or store assets.
+# Portable ZIP: the app, its shortcuts and <version>.txt, plus the Docs folder. Never tests, tools, keys or store assets.
 $files = @("publish\KodiakCleaner.exe", "publish\Docs") + (Get-ChildItem publish\Portable | ForEach-Object FullName)
 Compress-Archive -Path $files -DestinationPath "dist\$product-$branch-Portable.zip" -Force
 

@@ -85,15 +85,15 @@ Leave Cloudflare Web Analytics off so the site stays tracker-free.
 ## Downloads Served From kodiakcleaner.app
 
 While `hostedDownloads` is in `site.config.json`, the Download page's buttons point at
-`https://www.kodiakcleaner.app/download/KodiakCleaner-Installer.msi` (a bare MSI, Ted's choice on 2026-10-05) and `.../KodiakCleaner-Portable.zip`
-instead of GitHub. The Linux buttons (from `linux` in `site.config.json`) point at `.../KodiakCleanerLinux-DEB.zip` and
+`https://www.kodiakcleaner.app/download/KodiakCleaner-Installer.msi` (a bare MSI, Ted's choice on 2026-10-05) and `.../KodiakCleanerPortable.zip`
+(Ted's name, 2026-11-27; the old `KodiakCleaner-Portable.zip` redirects to it) instead of GitHub. The Linux buttons (from `linux` in `site.config.json`) point at `.../KodiakCleanerLinux-DEB.zip` and
 `.../KodiakCleanerLinux-AppImage.zip` the same way, and the Mac buttons (from `mac`) at `.../KodiakCleanerMac.dmg` and `.../KodiakCleanerMac.zip`. The Windows files are about 70 MB, and Cloudflare Pages only takes files up to 25 MB, so they
 live in Cloudflare R2 (free up to 10 GB, with no charge for downloads). `functions/download/[file].js` serves them.
 
 One-time setup:
 1. Cloudflare dashboard > R2 Object Storage. Turn on R2 if asked (Cloudflare asks for a payment method even on the free tier).
 2. Create bucket, named `kodiakcleaner-downloads`.
-3. Open the bucket > Upload, and add the six files under exactly these names: `KodiakCleaner-Installer.msi`, `KodiakCleaner-Portable.zip`, `KodiakCleanerLinux-AppImage.zip`, `KodiakCleanerLinux-DEB.zip`, `KodiakCleanerMac.dmg` and `KodiakCleanerMac.zip`.
+3. Open the bucket > Upload, and add the six files under exactly these names: `KodiakCleaner-Installer.msi`, `KodiakCleanerPortable.zip`, `KodiakCleanerLinux-AppImage.zip`, `KodiakCleanerLinux-DEB.zip`, `KodiakCleanerMac.dmg` and `KodiakCleanerMac.zip`.
 4. Workers & Pages > kodiakcleaner > Settings > Bindings > Add > R2 bucket. Variable name `DOWNLOADS`, bucket `kodiakcleaner-downloads`.
 5. `npm run deploy`.
 

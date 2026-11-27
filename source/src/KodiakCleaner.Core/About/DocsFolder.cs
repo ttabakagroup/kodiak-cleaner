@@ -63,44 +63,53 @@ public static class DocsFolder
     }
 
     /// <summary>
-    /// The files the Portable ZIP carries beside KodiakCleaner.exe (Ted, 2026-11-27), A to Z: a shortcut that downloads the newest
-    /// Portable ZIP directly, a shortcut to the homepage, and Version.txt with the exact version and every change since 0.8.0 Dev.
+    /// The shortcuts the Portable ZIP carries beside KodiakCleaner.exe (Ted, 2026-11-27), A to Z: one that downloads the newest
+    /// Portable ZIP directly and one to the homepage. The version file (<see cref="VersionFileName"/>) goes beside them.
     /// </summary>
-    public static readonly string[] PortableFiles = ["Download Kodiak Cleaner.url", "Kodiak Cleaner Homepage.url", "Version.txt"];
+    public static readonly string[] PortableShortcuts = ["Download Kodiak Cleaner.url", "Kodiak Cleaner Homepage.url"];
 
-    /// <summary>The website's direct download of the newest Windows Portable ZIP (served from the downloads bucket, same name every release).</summary>
-    public const string PortableDownload = Homepage + "download/KodiakCleaner-Portable.zip";
+    /// <summary>The website's direct download of the newest Windows Portable ZIP (Ted's name, 2026-11-27; the old KodiakCleaner-Portable.zip redirects to it).</summary>
+    public const string PortableDownload = Homepage + "download/KodiakCleanerPortable.zip";
 
-    /// <summary>Writes <see cref="PortableFiles"/> into <paramref name="outDir"/> (the Portable ZIP's top folder).</summary>
+    /// <summary>version.json's exact version (a review build's fourth number included).</summary>
+    public static string ExactVersion(string versionJson) => Version.Parse(JsonField(versionJson, "version")).ToString();
+
+    /// <summary>The version file's name is the exact version itself (Ted, 2026-11-27): 0.9.13.txt, or 0.9.13.1.txt for a review build.</summary>
+    public static string VersionFileName(string versionJson) => ExactVersion(versionJson) + ".txt";
+
+    /// <summary>Every file <see cref="WritePortable"/> writes, A to Z.</summary>
+    public static string[] PortableFiles(string versionJson) =>
+        [.. PortableShortcuts.Append(VersionFileName(versionJson)).Order(StringComparer.Ordinal)];
+
+    static string JsonField(string json, string key) => Regex.Match(json, $"\"{key}\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+
+    /// <summary>Writes the shortcuts and the version file into <paramref name="outDir"/> (the Portable ZIP's top folder).</summary>
     public static void WritePortable(string repo, string outDir, ReleaseChannel channel)
     {
         Directory.CreateDirectory(outDir);
         string Read(params string[] parts) => File.ReadAllText(Path.Combine([repo, .. parts]));
         void Save(string name, string text) => File.WriteAllText(Path.Combine(outDir, name), text.Replace("\r\n", "\n").Replace("\n", "\r\n"), new UTF8Encoding(false));
+        var json = Read("version.json");
         Save("Download Kodiak Cleaner.url", Shortcut(PortableDownload));
         Save("Kodiak Cleaner Homepage.url", Shortcut(Homepage));
-        Save("Version.txt", VersionText(Read("version.json"), channel, Read("CHANGELOG.md"), Read("docs", "history", "dev-changelog.md")));
+        Save(VersionFileName(json), VersionText(json, channel, Read("CHANGELOG.md")));
     }
 
     /// <summary>
-    /// Version.txt: the exact version (with a review build's fourth number), its date, the links, then every change: the Beta and
-    /// later changelog first, then the Dev build history under its own heading.
+    /// The version file: the exact version (with a review build's fourth number), its date, the links, then every change in
+    /// CHANGELOG.md, newest first. Only the changelog's own entries: no intro and nothing about the builds before the Beta (Ted, 2026-11-27).
     /// </summary>
-    public static string VersionText(string versionJson, ReleaseChannel channel, string changelog, string devHistory)
+    public static string VersionText(string versionJson, ReleaseChannel channel, string changelog)
     {
-        string Field(string key) => Regex.Match(versionJson, $"\"{key}\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
-        var version = Version.Parse(Field("version"));
-        Version.TryParse(Field("targetStable"), out var target);
+        var version = Version.Parse(JsonField(versionJson, "version"));
+        Version.TryParse(JsonField(versionJson, "targetStable"), out var target);
         var name = ReleaseChannels.VersionName(version, channel, target, Math.Max(0, version.Revision));
         var date = Regex.Match(changelog, $@"(?m)^## \[{Regex.Escape(ReleaseChannels.VersionName(version, channel, target))}\] - (\d{{4}}-\d{{2}}-\d{{2}})").Groups[1].Value;
-        static string Entries(string md) { var i = Regex.Match(md, "(?m)^## ").Index; return i > 0 ? md[i..] : md; }
+        var first = Regex.Match(changelog, "(?m)^## ").Index;
         var md = $"# Kodiak Cleaner {name}\n\n" +
                  $"- Version: {name}\n" + (date.Length > 0 ? $"- Released: {date}\n" : "") +
                  $"- Homepage: {Homepage}\n- Download: {PortableDownload}\n\n" +
-                 "# All Changes\n\nNewest first. The Beta started a fresh changelog; the Dev builds before it follow below.\n\n" +
-                 Entries(changelog).TrimEnd() + "\n\n" +
-                 "# Dev Builds Before the Beta\n\nEvery change from 0.8.0 Dev to 0.8.121 Dev, kept as it was written.\n\n" +
-                 Entries(devHistory).TrimEnd() + "\n";
+                 "# All Changes\n\nNewest first.\n\n" + (first > 0 ? changelog[first..] : changelog).TrimEnd() + "\n";
         return FromMarkdown(md);
     }
 

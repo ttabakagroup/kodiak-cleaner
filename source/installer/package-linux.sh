@@ -24,7 +24,7 @@ trap 'rm -rf "${STAGE:?}"' EXIT
 
 # The seven Docs files (Changelog.txt, Download.url, ...): the MSI installs them and both ZIPs carry them.
 # The third folder gets the Portable ZIP's own top-level files (Ted, 2026-11-27): Download Kodiak Cleaner.url (direct download of
-# the newest Portable ZIP), Kodiak Cleaner Homepage.url and Version.txt (exact version + every change). The MSI doesn't install them.
+# the newest Portable ZIP), Kodiak Cleaner Homepage.url and <version>.txt, e.g. 0.9.13.txt (exact version + every change). The MSI doesn't install them.
 dotnet run --project tools/MakeDocs -- "$STAGE/portable/Docs" "$CHANNEL" "$STAGE/portable" >/dev/null
 
 # The installer is the bare MSI (Docs/Download.url links it; the MSI installs the Docs folder itself). No Setup ZIP since
@@ -34,7 +34,7 @@ bash installer/build-msi-wine.sh "$PUBLISH" "$STAGE/setup/$PRODUCT-$BRANCH-Setup
 rm -f "$OUTDIR/$PRODUCT-$BRANCH-Setup.msi" "$OUTDIR/$PRODUCT-$BRANCH-Portable.zip"
 cp "$STAGE/setup/$PRODUCT-$BRANCH-Setup.msi" "$OUTDIR/$PRODUCT-$BRANCH-Setup.msi"
 
-# Portable ZIP: the app, its shortcuts and Version.txt, plus the Docs folder. Never tests, tools, keys or store assets.
+# Portable ZIP: the app, its shortcuts and <version>.txt, plus the Docs folder. Never tests, tools, keys or store assets.
 cp "$PUBLISH/KodiakCleaner.exe" "$STAGE/portable/"
 (cd "$STAGE/portable" && zip -qr "$OUTDIR/$PRODUCT-$BRANCH-Portable.zip" ./*)
 echo "Output: $OUTDIR/$PRODUCT-$BRANCH-Setup.msi"

@@ -7,10 +7,14 @@
   "hostedDownloads": {
     "installer": "KodiakCleaner-Installer.msi",
     "installerSize": "75.1 MB",
-    "portable": "KodiakCleaner-Portable.zip",
+    "portable": "KodiakCleanerPortable.zip",
     "portableSize": "67.8 MB"
   },
   "releases": {
+    "0.9.13": {
+      "installerSize": "75.1 MB",
+      "portableSize": "67.8 MB"
+    },
     "0.9.12": {
       "installerSize": "75.1 MB",
       "portableSize": "67.8 MB"

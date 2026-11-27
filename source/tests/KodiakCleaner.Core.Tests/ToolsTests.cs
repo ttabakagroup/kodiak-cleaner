@@ -657,7 +657,7 @@ public class UpdateManifestTests
     [InlineData("https://evil.example/KodiakCleaner-Installer.msi")]                 // another host
     [InlineData("https://www.kodiakcleaner.app.evil.example/x.msi")]
     [InlineData("https://www.kodiakcleaner.app:8443/download/x.msi")]                 // another port
-    [InlineData("https://www.kodiakcleaner.app/download/KodiakCleaner-Portable.zip")] // not an installer
+    [InlineData("https://www.kodiakcleaner.app/download/KodiakCleanerPortable.zip")] // not an installer
     [InlineData("download/KodiakCleaner-Installer.msi")]
     public void Only_accepts_an_installer_on_the_website(string url) =>
         Assert.Null(UpdateManifest.Parse(File(url: url), ReleaseChannel.Dev));

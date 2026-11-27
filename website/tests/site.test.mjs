@@ -128,7 +128,7 @@ test("Linux downloads are linked from the Download and Linux pages, and the Wind
     assert.ok(dl.includes(`href="/download/${f}"`), `Download page should link ${f}`);
     assert.ok(lx.includes(`href="/download/${f}"`), `Linux page should link ${f}`);
   }
-  for (const f of ["KodiakCleaner-Installer.msi", "KodiakCleaner-Portable.zip"]) assert.ok(dl.includes(`href="/download/${f}"`), f);
+  for (const f of ["KodiakCleaner-Installer.msi", "KodiakCleanerPortable.zip"]) assert.ok(dl.includes(`href="/download/${f}"`), f);
   assert.match(pages.find((p) => p.file === "/index.html").html, /href="\/linux\/"/);
   const mac = pages.find((p) => p.file === "/mac/index.html").html;
   for (const f of ["KodiakCleanerMac.dmg", "KodiakCleanerMac.zip"]) {

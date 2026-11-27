@@ -553,8 +553,10 @@ After each completed, tested change:
    makes both; on Linux publish the exe, then run `installer/package-linux.sh publish dist` (WiX under Wine; the same files as
    build.ps1, a test checks it). Both take the channel from version.json (KodiakCleaner-Beta-Setup.msi, MakeDocs `beta`). Test the MSI installs before shipping.
    The Portable ZIP also carries, beside the exe (Ted, 2026-11-27, `DocsFolder.PortableFiles`, MakeDocs' third folder): Download Kodiak
-   Cleaner.url (direct download of the newest Portable ZIP, `DocsFolder.PortableDownload`), Kodiak Cleaner Homepage.url and Version.txt
-   (exact version incl. a review build's fourth number, date, links, then CHANGELOG.md and the Dev history). The MSI doesn't install them.
+   Cleaner.url (direct download of the newest Portable ZIP, `DocsFolder.PortableDownload`), Kodiak Cleaner Homepage.url and `<exact version>.txt`
+   (`DocsFolder.VersionFileName`, e.g. 0.9.13.txt or 0.9.13.1.txt for a review build: version, date, links, then CHANGELOG.md's entries only;
+   never the Dev history or any mention of it, Ted 2026-11-27). The website's portable download is KodiakCleanerPortable.zip (Ted, 2026-11-27);
+   the old KodiakCleaner-Portable.zip redirects to it. The MSI doesn't install them.
 8. Docs (standard): `tools/MakeDocs` writes Changelog.txt, Download.url, Homepage.url, License.txt, Privacy.txt, ReadMe.txt
    (from `dist-files/ReadMe.md`, the user-facing read me) and TermsOfUse.txt as plain text with CRLF. Both ZIPs have a `Docs\` folder and the
    MSI installs it to `Program Files\Kodiak Cleaner\Docs`. Download.url: the website's /download/ page while "repositoryPublic" is false (and

@@ -4,9 +4,18 @@
 
 const TYPES = { dmg: "application/x-apple-diskimage", msi: "application/x-msi", zip: "application/zip" };
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(dmg|msi|zip)$/;
+// Old download names that moved (Ted, 2026-11-27: the portable download is KodiakCleanerPortable.zip). Links people saved,
+// and the shortcut inside Portable ZIPs up to 0.9.12, keep working: they redirect to the new name.
+export const RENAMED = { "KodiakCleaner-Portable.zip": "KodiakCleanerPortable.zip" };
+function moved(request, name) {
+  const to = RENAMED[name];
+  return to ? Response.redirect(new URL(`/download/${to}`, request.url).toString(), 301) : null;
+}
 
 export async function onRequestGet({ request, env, params }) {
   const name = String(params.file || "");
+  const redirect = moved(request, name);
+  if (redirect) return redirect;
   if (!NAME_RE.test(name)) return notFound();
   if (!env.DOWNLOADS) return notFound();
 
@@ -49,6 +58,8 @@ export async function onRequestGet({ request, env, params }) {
 // HEAD answers from the object's metadata, without reading the file from R2.
 export async function onRequestHead({ request, env, params }) {
   const name = String(params.file || "");
+  const redirect = moved(request, name);
+  if (redirect) return redirect;
   if (!NAME_RE.test(name)) return notFound();
   if (!env.DOWNLOADS) return notFound();
   const meta = await env.DOWNLOADS.head(name);

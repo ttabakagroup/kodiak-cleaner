@@ -6,10 +6,16 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
+## [0.9.13 Beta] - 2026-11-27
+
+### Portable
+- The portable download is now called KodiakCleanerPortable.zip. The old link still works and leads to it.
+- The version file in the Portable ZIP is named after the exact version, for example 0.9.13.txt, and lists the Beta changes.
+
 ## [0.9.12 Beta] - 2026-11-27
 
 ### Portable
-- The Portable ZIP now has a Kodiak Cleaner Homepage shortcut, a Download Kodiak Cleaner shortcut that downloads the newest Portable ZIP directly, and Version.txt with the exact version and every change since the first Dev build.
+- The Portable ZIP now has a Kodiak Cleaner Homepage shortcut, a Download Kodiak Cleaner shortcut that downloads the newest Portable ZIP directly, and a version file with the exact version and every change.
 
 ## [0.9.11 Beta] - 2026-11-27
 

@@ -341,7 +341,8 @@ public class DocumentTests
     [Fact]
     public void The_portable_zip_carries_shortcuts_and_a_version_file_with_every_change()
     {
-        // Ted, 2026-11-27: the Portable ZIP has the homepage, a direct download and Version.txt (exact version + all changes).
+        // Ted, 2026-11-27: the Portable ZIP has the homepage, a direct download (KodiakCleanerPortable.zip) and a file named after
+        // the exact version (0.9.13.txt) with every Beta change and nothing about the Dev builds.
         Assert.Contains(@"""$STAGE/portable/Docs"" ""$CHANNEL"" ""$STAGE/portable""", Repo.Read("installer", "package-linux.sh"));
         var build = Repo.Read("build.ps1");
         Assert.Contains(@"tools/MakeDocs -- publish\Docs $channel publish\Portable", build);
@@ -351,28 +352,32 @@ public class DocumentTests
         {
             var json = Repo.Read("version.json");
             var channel = ReleaseChannels.Parse(Regex.Match(json, "\"channel\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value);
+            var version = Regex.Match(json, "\"version\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
             DocsFolder.WritePortable(Repo.Root, dir, channel);
-            Assert.Equal(DocsFolder.PortableFiles, Directory.GetFiles(dir).Select(Path.GetFileName).Order(StringComparer.Ordinal));
-            Assert.Equal("[InternetShortcut]\r\nURL=https://www.kodiakcleaner.app/download/KodiakCleaner-Portable.zip\r\n",
+            Assert.Equal(DocsFolder.PortableFiles(json), Directory.GetFiles(dir).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+            Assert.Contains($"{version}.txt", DocsFolder.PortableFiles(json));
+            Assert.Equal("[InternetShortcut]\r\nURL=https://www.kodiakcleaner.app/download/KodiakCleanerPortable.zip\r\n",
                 File.ReadAllText(Path.Combine(dir, "Download Kodiak Cleaner.url")));
             Assert.Equal("[InternetShortcut]\r\nURL=https://www.kodiakcleaner.app/\r\n", File.ReadAllText(Path.Combine(dir, "Kodiak Cleaner Homepage.url")));
-            var text = File.ReadAllText(Path.Combine(dir, "Version.txt"));
-            var version = Regex.Match(json, "\"version\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+            var text = File.ReadAllText(Path.Combine(dir, $"{version}.txt"));
             Assert.StartsWith($"Kodiak Cleaner {version} {channel}\r\n", text);
             Assert.Contains($"- Version: {version} {channel}\r\n", text);
-            Assert.Contains("0.8.0 Dev - ", text); // the first Dev build is in there too
+            Assert.Contains("0.9.0 Beta - ", text);
+            Assert.DoesNotMatch(@"\bDev\b|dev-changelog|Since the Start", text);
             Assert.DoesNotMatch(@"(?m)^#|\*\*|\]\(|<!--", text);
             Assert.DoesNotContain("\n", text.Replace("\r\n", ""));
         }
         finally { Directory.Delete(dir, true); }
 
-        var review = DocsFolder.VersionText("""{ "channel": "beta", "version": "0.9.11.3" }""", ReleaseChannel.Beta,
-            "# Changelog\n\nIntro.\n\n## [0.9.11 Beta] - 2026-11-27\n\n### Cleaner\n- New\n", "# Dev Build History\n\nIntro.\n\n## [0.8.0 Dev] - 2026-10-01\n\n### Start\n- First\n");
-        Assert.StartsWith("Kodiak Cleaner 0.9.11.3 Beta\n", review);
-        Assert.Contains("- Released: 2026-11-27\n", review);
-        Assert.True(review.IndexOf("0.9.11 Beta - 2026-11-27") < review.IndexOf("Dev Builds Before the Beta"));
-        Assert.Contains("0.8.0 Dev - 2026-10-01", review);
-        Assert.DoesNotContain("Intro.", review);
+        var review = """{ "channel": "beta", "version": "0.9.11.3" }""";
+        Assert.Equal("0.9.11.3.txt", DocsFolder.VersionFileName(review));
+        Assert.Equal("0.9.11.txt", DocsFolder.VersionFileName("""{ "channel": "beta", "version": "0.9.11" }"""));
+        var text2 = DocsFolder.VersionText(review, ReleaseChannel.Beta,
+            "# Changelog\n\nIntro about Dev builds.\n\n## [0.9.11 Beta] - 2026-11-27\n\n### Cleaner\n- New\n");
+        Assert.StartsWith("Kodiak Cleaner 0.9.11.3 Beta\n", text2);
+        Assert.Contains("- Released: 2026-11-27\n", text2);
+        Assert.Contains("0.9.11 Beta - 2026-11-27", text2);
+        Assert.DoesNotContain("Intro", text2);
     }
 
     [Fact]
