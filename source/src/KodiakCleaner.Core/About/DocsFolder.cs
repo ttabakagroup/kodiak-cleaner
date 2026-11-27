@@ -62,6 +62,48 @@ public static class DocsFolder
         Save("TermsOfUse.txt", FromMarkdown(Read("terms-of-use.md")));
     }
 
+    /// <summary>
+    /// The files the Portable ZIP carries beside KodiakCleaner.exe (Ted, 2026-11-27), A to Z: a shortcut that downloads the newest
+    /// Portable ZIP directly, a shortcut to the homepage, and Version.txt with the exact version and every change since 0.8.0 Dev.
+    /// </summary>
+    public static readonly string[] PortableFiles = ["Download Kodiak Cleaner.url", "Kodiak Cleaner Homepage.url", "Version.txt"];
+
+    /// <summary>The website's direct download of the newest Windows Portable ZIP (served from the downloads bucket, same name every release).</summary>
+    public const string PortableDownload = Homepage + "download/KodiakCleaner-Portable.zip";
+
+    /// <summary>Writes <see cref="PortableFiles"/> into <paramref name="outDir"/> (the Portable ZIP's top folder).</summary>
+    public static void WritePortable(string repo, string outDir, ReleaseChannel channel)
+    {
+        Directory.CreateDirectory(outDir);
+        string Read(params string[] parts) => File.ReadAllText(Path.Combine([repo, .. parts]));
+        void Save(string name, string text) => File.WriteAllText(Path.Combine(outDir, name), text.Replace("\r\n", "\n").Replace("\n", "\r\n"), new UTF8Encoding(false));
+        Save("Download Kodiak Cleaner.url", Shortcut(PortableDownload));
+        Save("Kodiak Cleaner Homepage.url", Shortcut(Homepage));
+        Save("Version.txt", VersionText(Read("version.json"), channel, Read("CHANGELOG.md"), Read("docs", "history", "dev-changelog.md")));
+    }
+
+    /// <summary>
+    /// Version.txt: the exact version (with a review build's fourth number), its date, the links, then every change: the Beta and
+    /// later changelog first, then the Dev build history under its own heading.
+    /// </summary>
+    public static string VersionText(string versionJson, ReleaseChannel channel, string changelog, string devHistory)
+    {
+        string Field(string key) => Regex.Match(versionJson, $"\"{key}\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+        var version = Version.Parse(Field("version"));
+        Version.TryParse(Field("targetStable"), out var target);
+        var name = ReleaseChannels.VersionName(version, channel, target, Math.Max(0, version.Revision));
+        var date = Regex.Match(changelog, $@"(?m)^## \[{Regex.Escape(ReleaseChannels.VersionName(version, channel, target))}\] - (\d{{4}}-\d{{2}}-\d{{2}})").Groups[1].Value;
+        static string Entries(string md) { var i = Regex.Match(md, "(?m)^## ").Index; return i > 0 ? md[i..] : md; }
+        var md = $"# Kodiak Cleaner {name}\n\n" +
+                 $"- Version: {name}\n" + (date.Length > 0 ? $"- Released: {date}\n" : "") +
+                 $"- Homepage: {Homepage}\n- Download: {PortableDownload}\n\n" +
+                 "# All Changes\n\nNewest first. The Beta started a fresh changelog; the Dev builds before it follow below.\n\n" +
+                 Entries(changelog).TrimEnd() + "\n\n" +
+                 "# Dev Builds Before the Beta\n\nEvery change from 0.8.0 Dev to 0.8.121 Dev, kept as it was written.\n\n" +
+                 Entries(devHistory).TrimEnd() + "\n";
+        return FromMarkdown(md);
+    }
+
     /// <summary>A Windows Internet shortcut.</summary>
     public static string Shortcut(string url) => $"[InternetShortcut]\nURL={url}\n";
 

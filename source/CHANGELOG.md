@@ -6,6 +6,11 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
+## [0.9.12 Beta] - 2026-11-27
+
+### Portable
+- The Portable ZIP now has a Kodiak Cleaner Homepage shortcut, a Download Kodiak Cleaner shortcut that downloads the newest Portable ZIP directly, and Version.txt with the exact version and every change since the first Dev build.
+
 ## [0.9.11 Beta] - 2026-11-27
 
 ### Archives and Discs

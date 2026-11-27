@@ -79,7 +79,7 @@ Get the newest build from the **[download page](https://www.kodiakcleaner.app/do
 | **Installer** | `KodiakCleaner-<Channel>-Setup.msi`, for example `KodiakCleaner-Beta-Setup.msi` | Most people. Adds Start menu shortcuts, installs updates for you, and can skip the administrator prompt. |
 | **Portable** | `KodiakCleaner-<Channel>-Portable.zip`, for example `KodiakCleaner-Beta-Portable.zip` | Running without installing, from any folder or a USB drive. Leaves no trace outside its own folder. |
 
-Both are a single self-contained program, so there's nothing else to install. The file names stay the same every release (the version is in the release name), and the Portable ZIP has a `Docs` folder with the changelog, read me, license, privacy policy, Terms of Use and links to the website and the newest download, as plain text. The installer puts the same folder in `Program Files\Kodiak Cleaner\Docs`.
+Both are a single self-contained program, so there's nothing else to install. The file names stay the same every release (the version is in the release name), and the Portable ZIP has a `Docs` folder with the changelog, read me, license, privacy policy, Terms of Use and links to the website and the newest download, as plain text. Beside the program it also has `Version.txt` (the exact version and every change), a `Kodiak Cleaner Homepage` shortcut and a `Download Kodiak Cleaner` shortcut that downloads the newest Portable ZIP. The installer puts the same Docs folder in `Program Files\Kodiak Cleaner\Docs`.
 
 ### System Requirements
 
@@ -111,7 +111,7 @@ The installer isn't code-signed yet, so Windows SmartScreen may warn you the fir
 ### Update
 
 - **Installed:** click **Check for Updates** on the **About** page or **Check Now** under **Settings > Updates**, or turn on Check for Updates Automatically there (it tells you when a new version is out) and, if you like, Download and Install Updates Automatically. You can also run a newer MSI over the old one. Your settings and backups are kept either way.
-- **Portable:** replace `KodiakCleaner.exe` and the `Docs` folder with the new ones, and keep `KodiakCleaner.ini` and the `Backups` and `Logs` folders next to it.
+- **Portable:** replace `KodiakCleaner.exe`, `Version.txt`, the two shortcuts and the `Docs` folder with the new ones, and keep `KodiakCleaner.ini` and the `Backups` and `Logs` folders next to it.
 
 To be extra safe, use **Settings > Application > Back Up Settings** before updating.
 
