@@ -6,6 +6,102 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
+## [0.9.10 Beta] - 2026-11-27
+
+### Archives and Discs (new tool)
+- Clearer tab names: Burn is now Disc Burner and USB Drives is now USB Writer, and every tab has a short line under the tabs saying what it does.
+- With nothing open, the page shows one centered card with Open and New and what the tool opens, saves and keeps safe.
+- The buttons of steps 1, 2 and 3 line up at the same height on Disc Burner, USB Writer and Audio CD.
+- The mouse wheel scrolls a list or box inside the page first, and the page once it reaches the end.
+- Drive lists show the drive letter first, then its name, then the disk number, type, size and serial number.
+- Drive Info, next to Refresh, opens a small card with the drive's letters, what it is, its disk number (and whether it's disk 0), make, model, serial number and connection, with More Details and Copy.
+- USB Writer Simple shows Windows Setup choices (no Microsoft account, which is now on by default, and no TPM, Secure Boot and memory checks) for a Windows ISO, and Keep My Changes Between Starts for a Linux ISO.
+- Multi-Boot USB (USB Writer > Advanced) puts several ISOs on one drive with a menu to pick from when the PC starts. ISOs can be added later by copying them into the drive's ISOs folder. It starts on UEFI PCs; with Secure Boot on, Ubuntu and the systems built on it start. Windows installers still need Bootable USB.
+- Open ZIP, 7Z, RAR, TAR, TAR.GZ, TAR.BZ2, TAR.XZ, GZ, BZ2, XZ and CAB archives, ISO disc images (including DVD and Blu-ray images that use UDF), BIN/CUE, MDF and IMG images, and VHD and VHDX virtual disks. Browse them like File Explorer, with a folder tree, sizes, types and dates.
+- Extract everything, or only what you pick, to any folder. Double-click a file to open it without extracting first. Files already in the folder are kept unless you choose to replace them.
+- Make new ZIP, TAR, TAR.GZ and ISO files, and add files and folders, make folders or delete items in them. Nothing changes until you click Save, and the original stays safe until the new file is finished.
+- Save As converts from any format it opens to ZIP, TAR, TAR.GZ or ISO, for example a BIN/CUE or ZIP to an ISO. A bootable ISO stays bootable (BIOS and UEFI). 7Z and RAR files open and extract, but can't be changed.
+- The Total bar shows how much of a CD, DVD or Blu-ray the files would fill, and a Bootable Image tag shows when a disc image can start a PC.
+- Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting, lists every mounted image when you click Refresh, and unmounts them. Nothing is installed. VHD and VHDX need administrator rights.
+- The row of tabs stays on one line; in a narrow window it gets a little smaller instead of wrapping.
+- With nothing open, the bar at the bottom says what it will show instead of staying empty.
+- Password-protected archives ask for the password, which is never saved.
+- Big, touch-friendly toolbar: four group buttons (File, Edit, Extract, Tools), one group open at a time, and Close as its own button next to Tools. A wider Name column, and Rename (F2 or right-click).
+- Edit a file inside an archive: right-click it and pick Edit (or Edit File in the Edit group). Text files open in Notepad, other files in their usual editor. Save it there and the archive shows it as Changed; click Save to put it in. Works for ZIP, TAR, TAR.GZ and ISO.
+- The toolbar never wraps or runs off the edge in a narrow window. Pick how it fits by right-clicking it, or under Settings, Appearance, Toolbars: Pop-Out Panels (a group's commands open in a panel under its button), More Button, Shrink to Icons, Scrolling Row or Side Rail. Pop-Out Panels and Icons (the default) also shrinks the group buttons to icons when even they don't fit.
+- Saving an edited Windows ISO keeps it bootable and as close to the original as possible: the same file systems, both boot entries, and files copied straight from the original. A file over 4 GB (like Windows' install.wim) is saved with UDF, so it no longer fails. The new image is checked before it replaces the old one.
+- Every save, burn, extraction and USB drive writes a step-by-step log (Tools > Logs, or Open Log when something goes wrong), and errors are explained in plain words.
+- The Total bar turns red for the part that won't fit and says how much it's over.
+
+### Burn
+- Simple 1-2-3: Select Image, Select Burner, Burn, as three big steps that light up one after another. Eject, erase-first, read-back check, Erase Disc and Copy Disc to ISO are under Advanced Settings.
+- The burner list shows the drive letter, name and what it writes ("E:  ATAPI iHBS212  (Blu-ray)").
+- Burn ISO images to CDs, DVDs and Blu-ray discs with Windows' own disc burning, and check the disc afterwards by reading it back.
+- Erase rewritable discs (quick or full), copy a data disc to an ISO file, and eject.
+
+### USB Drives
+- Simple and Advanced views. Simple is three big steps (Select Image, Select Target, Flash) that light up one after another; Kodiak Cleaner looks at the image and picks everything else: a Windows ISO becomes a Windows Setup drive for UEFI PCs, a Linux ISO made to be written as it is and drive images are flashed byte for byte, and other ISOs are set up for BIOS and UEFI. Advanced has every setting in Drive Properties, Format Options and Status, starting from the same choices.
+- Wipe the Drive First (on by default) removes every partition and both partition tables before writing, so drives left with dozens of partitions (like after ChromeOS) start clean. Thorough also overwrites the whole drive. Flashing also clears an old backup partition table at the end of the drive.
+- Factory Defaults sets a drive back to how it came: one partition (MBR, FAT32 up to 32 GB, else exFAT) for USB drives and memory cards, blank for internal drives.
+- Clone Drive copies one drive onto another, sector by sector, and reads it back. The target gets the same safety checks as the Drive Wiper; the source can be the Windows drive (read from a snapshot).
+- Flash from a Link downloads an image from its web address (https only, only when you click Download), then flashes it.
+- Download Linux: pick Arch Linux, Debian, Fedora Workstation, Kubuntu, Linux Mint, openSUSE Tumbleweed, Ubuntu or Xubuntu and Kodiak Cleaner finds its newest release on the project's own website, downloads it and checks it against the SHA-256 published there before using it.
+- Every USB write formats the drive and says so plainly: every partition is always removed first, and the drive is checked afterwards by reading it back (every file, for a bootable USB).
+- Bootable USB can use NTFS or exFAT for UEFI PCs with a Windows image: a small FAT32 start-up partition is added, so nothing is split. Linux keeps FAT32 for UEFI, and the page says why.
+- Bootable USB: make a Windows or Linux setup drive from an ISO, with the partition scheme (GPT or MBR), target system (UEFI, BIOS or both), file system, cluster size, volume label, quick format and an optional bad-block check. A Windows install.wim over 4 GB is split so FAT32 drives start UEFI PCs.
+- Windows Setup Choices: remove the TPM, Secure Boot and memory checks, don't require a Microsoft account, skip the privacy questions, create a local account, and use this PC's region and keyboard.
+- Windows To Go: install Windows itself on a USB drive (pick the edition) so it runs from the drive.
+- Linux live drives can keep files and settings between starts (persistent storage, up to 4 GB).
+- Flash an Image: write any .img or .iso, even compressed (.gz, .xz, .bz2, .zip), byte for byte, then read the drive back to check it. Calculate Hash shows the image's SHA-256.
+- Save Drive as Image copies a whole drive into an .img file, or a VHD or VHDX virtual disk for Hyper-V and Disk Management. The drive is only read, and NTFS drives are copied from a snapshot Windows takes, so even the running Windows drive can be saved. Copy Only Used Space leaves out free space. Download Windows opens Microsoft's own download page.
+- Only USB drives and memory cards are listed unless you ask for more, and the Windows drive is never offered for writing.
+
+### Audio CD
+- Simple 1-2-3 for both jobs: Rip a CD (Select CD Drive, Read the CD, Rip) and Burn an Audio CD (Add Tracks, Select Burner, Burn). Audio format and converting are under Advanced Settings.
+- Rip audio CDs to WAV, MP3, AAC or WMA, convert audio files between those formats, and burn audio CDs that play in any CD player. Windows' own codecs do the work.
+
+### Windows Image
+- List the editions in an install.wim, install.esd or Windows ISO, export an edition (an ESD becomes a WIM you can change), remove one, add drivers to one, or split a WIM for FAT32 drives, using Windows' own DISM.
+
+### Sector Viewer
+- Look at the raw sectors of an image file or a whole disk in hex, read-only, with boot records, partition tables (MBR and GPT), FAT, NTFS, exFAT and ISO volume descriptors explained.
+
+
+### Small Windows
+- Nothing overlaps in a small window any more. The window can't be made smaller than 960 by 640, and a page that needs more height than the window has scrolls instead of squeezing its lists together.
+- Near the smallest width the sidebar folds to icons on its own and opens again when the window is wider. Opening it by hand keeps it open.
+- The mouse wheel scrolls the page from anywhere on it, including over an empty list.
+- The page's scroll bar sits in the middle of the space on the right, away from the cards.
+- Closing Kodiak Cleaner while something isn't finished (a scan or other task running, an archive with changes not saved, a file from an archive still open in an editor) asks first and lists it all; Keep Open is the default.
+- Archives and Discs: the Folders and file lists never get shorter than their empty message and Open button; in a narrow page Folders goes above the file list, and the name of what's open moves under the folder path so it's never cut off.
+
+### Resource Watch (new tool)
+- See which programs use the processor, memory, disk and GPU, how much and when: Last Hour, Today, 7 Days or 30 Days, with a chart for any program and a Busiest Hour of Writes column, so a program writing tens of gigabytes an hour stands out.
+- The drives' own write counts are shown too, so writes Windows can't put on a program (such as a driver's) still show up.
+- Flags programs that go over limits you can change (10 GB of disk writes in an hour, 50% of the processor for 10 minutes, 4 GB of memory, the GPU 60% busy for 10 minutes). New programs (installed and first seen in the last 7 days) and unsigned ones are held to half the limits and flagged the first time.
+- A Windows notification when a flagged program starts, at most once an hour per program. Trust a program to stop flagging it; Open File Location and End Program are a right-click away.
+- Records only while Kodiak Cleaner is open or in the system tray, off until you turn it on. The history stays on your PC, in Documents\Kodiak Cleaner\Resource Watch (minute details for 3 days, hourly totals for 30 days by default).
+- New: Start Kodiak Cleaner When Windows Starts, hidden in the system tray or minimized on the taskbar (Settings > General, and on the Resource Watch page). Off by default.
+
+### Task Manager (new tool)
+- See every running process in a tree under the program that started it, or as a flat list, with processor, memory, disk, GPU and network use, description, publisher and status. Sort by any column and search by name, number, publisher or command line (Ctrl+F).
+- Live graphs for the whole PC (processor, memory, disk, graphics, network), and for the picked process, plus its last 6 hours from Resource Watch when Resource Watch is recording.
+- Details for each process: file location, command line, publisher and signature, start time, user, administrator or not, the Windows services running inside it, and whether it starts with Windows (with its startup impact from Boot Timer).
+- End Process, End Process Tree (children first), Suspend and Resume, Open File Location and Search Online. Windows' own critical processes, the display and Kodiak Cleaner itself are never ended or paused.
+- Set a process's priority and processor cores, and optionally remember them for that program so they're put back each time it starts while Kodiak Cleaner is open. Realtime is never set.
+- Network shows every open connection per process, with addresses described as This PC, Local network or Internet (never looked up online). As administrator it also shows how much each process sends and receives.
+- Locked Files: drop or pick a file or folder to see which programs have it open, then ask them to close it, show them, or end them.
+- Options: open Kodiak Cleaner's Task Manager with Ctrl+Shift+Esc instead of Windows' (installed copy only, off by default, undone by turning it off, uninstalling or Remove Windows Changes), and a small processor readout in the system tray (off by default).
+- Nothing samples in the background: the numbers come from Resource Watch's sampler, every 5 seconds, only while the page is open (or a remembered rule or the tray readout needs them).
+
+## [0.9.9 Beta] - 2026-11-19
+
+### Look and Feel
+- Numbers now line up: every digit takes the same width in tables, counters, sizes, percentages and times, so columns stay straight and a counting number no longer jumps sideways.
+- Rounded corners nest evenly. The highlight inside segmented buttons and the keyboard focus ring around buttons follow the corner they sit in, so the gap between them is the same all the way round, in every color scheme.
+- An empty list now says what's missing in a short title, what goes there, and, where one step fills it, offers that step as a button (for example No Duplicates Yet with a Search button).
+- Each page keeps one main (filled) button: Getting Started on About, Back Up Now in Settings > Advanced, and Report a Bug, Request a Feature, Security and Star on GitHub in Contact & Feedback are now plain buttons, so Check for Updates, Send Feedback and each page's own main action stand out.
+
 ## [0.9.8 Beta] - 2026-10-26
 
 ### Duplicate Finder

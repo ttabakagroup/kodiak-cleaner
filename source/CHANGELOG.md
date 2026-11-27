@@ -6,7 +6,7 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
-## [0.9.10 Beta] - 2026-11-26
+## [0.9.10 Beta] - 2026-11-27
 
 ### Archives and Discs (new tool)
 - Clearer tab names: Burn is now Disc Burner and USB Drives is now USB Writer, and every tab has a short line under the tabs saying what it does.

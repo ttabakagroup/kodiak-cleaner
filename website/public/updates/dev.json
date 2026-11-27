@@ -1,8 +1,8 @@
 {
   "channel": "dev",
-  "version": "0.9.8",
+  "version": "0.9.10",
   "msi": {
     "url": "https://www.kodiakcleaner.app/download/KodiakCleaner-Installer.msi",
-    "sha256": "293b37d5140ccc5d7785e920a761e6014e2cefb587d77700b0ea0bd3bd50d10e"
+    "sha256": "08316a0b0343efcc0f8a2293e6beb4cf47e248faa020729e4fb471fed48761e6"
   }
 }
