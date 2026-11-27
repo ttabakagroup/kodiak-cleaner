@@ -1,3 +1,4 @@
+using System.IO;
 using System.Collections.ObjectModel;
 using System.Windows;
 using KodiakCleaner.App.ViewModels;
@@ -129,21 +130,48 @@ public static class BackgroundTasks
     /// <summary>The newest task a page is running, for the time line under its own progress bar.</summary>
     public static RunningTask? For(object? owner) => owner is null ? null : Running.LastOrDefault(t => t.Owner == owner);
 
+    /// <summary>Pages that can hold work not finished yet besides a running task (an archive not saved, a file open to edit).</summary>
+    private static readonly List<Func<IEnumerable<string>>> PendingSources = new();
+
     /// <summary>
-    /// Asks before Kodiak Cleaner closes (or restarts) while something is still running. Keep Open is the default and what
-    /// Esc or closing the question means, so nothing is stopped by accident.
+    /// A page names its unfinished work here, one short line each ("Changes to photos.zip aren't saved"); asked only when
+    /// Kodiak Cleaner is about to close (Ted, 2026-11-27).
+    /// </summary>
+    public static void AddPendingSource(Func<IEnumerable<string>> source) => PendingSources.Add(source);
+
+    public static List<string> Pending()
+    {
+        var all = new List<string>();
+        foreach (var source in PendingSources)
+        {
+            try { all.AddRange(source()); }
+            catch (Exception e) when (e is InvalidOperationException or IOException or System.ComponentModel.Win32Exception) { }
+        }
+        return all;
+    }
+
+    /// <summary>
+    /// Asks before Kodiak Cleaner closes (or restarts) while something is still running, or there's work that isn't finished
+    /// (changes not saved, a file still open to edit). The question lists all of it. Keep Open is the default and what Esc or
+    /// closing the question means, so nothing is stopped or lost by accident.
     /// </summary>
     /// <returns>true to go ahead and close.</returns>
     public static bool ConfirmStop(string action = "Close")
     {
-        if (!Any) return true;
-        var titles = Running.Select(t => t.Title).Distinct().ToList();
-        var list = titles.Count == 1 ? titles[0] : string.Join(", ", titles.Take(titles.Count - 1)) + " and " + titles[^1];
-        var noun = titles.Count == 1 ? "A task is" : "Some tasks are";
-        int choice = Dialogs.Choose(MessageKind.Warning, titles.Count == 1 ? "A Task Is Still Running" : "Tasks Are Still Running",
-            $"{noun} still running: {list}. {action} {AppInfo.Name} anyway?",
-            $"{action} Anyway stops {(titles.Count == 1 ? "it" : "them")} part way. Keep Open lets {(titles.Count == 1 ? "it" : "them")} finish first.",
-            new[] { $"{action} Anyway", "Keep Open" }, defaultButton: 1, cancelButton: 1);
+        var running = Running.Select(t => t.Title).Distinct().ToList();
+        var pending = Pending();
+        if (running.Count == 0 && pending.Count == 0) return true;
+        var lines = running.Select(t => "• Still running: " + t).Concat(pending.Select(p => "• " + p)).ToList();
+        int total = lines.Count;
+        var heading = pending.Count == 0
+            ? (running.Count == 1 ? "A Task Is Still Running" : "Tasks Are Still Running")
+            : running.Count == 0 ? "Some Work Isn't Finished" : "Work Is Still Going On";
+        var caution = (running.Count > 0 ? $"{action} Anyway stops what's running part way" : $"{action} Anyway")
+            + (pending.Count > 0 ? (running.Count > 0 ? " and loses" : " loses") + " changes that aren't saved." : ".")
+            + " Keep Open lets you finish first.";
+        int choice = Dialogs.Choose(MessageKind.Warning, heading,
+            $"{(total == 1 ? "This isn't" : "These aren't")} finished yet:\n{string.Join("\n", lines)}\n\n{action} {AppInfo.Name} anyway?",
+            caution, new[] { $"{action} Anyway", "Keep Open" }, defaultButton: 1, cancelButton: 1);
         return choice == 0;
     }
 

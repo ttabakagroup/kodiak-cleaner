@@ -29,6 +29,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         foreach (var size in DiscSizes.All) FitTargets.Add(size);
         _fitTarget = DiscSizes.All[1];
 
+        BackgroundTasks.AddPendingSource(PendingWork);
         NewCommand = new RelayCommand<FormatChoice>(f => NewArchive(f.Format));
         OpenCommand = new RelayCommand(OpenWithDialog, () => !IsBusy);
         SaveCommand = new RelayCommand(SaveAsync, () => !IsBusy && _session is { CanEdit: true } s && (s.IsDirty || s.FilePath is null));
@@ -521,6 +522,57 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         _edits.Add(watch);
         Notice = $"'{item.Name}' is open to edit. Save it there, then click Save here to put the change into {session.DisplayName}.";
         Shell.EditFile(temp);
+    }
+
+    /// <summary>
+    /// Asked when Kodiak Cleaner is closing (Ted, 2026-11-27): an archive with changes not saved, and files from it still open in an
+    /// editor (a window whose title names the file), or saved there but not taken in yet.
+    /// </summary>
+    private IEnumerable<string> PendingWork()
+    {
+        if (_session is null) yield break;
+        // A save in the editor that hasn't been noticed yet (the half second of quiet) goes in now, so it's counted.
+        foreach (var e in _edits.ToList()) TakeEdit(e);
+        if (_session.IsDirty) yield return $"Changes to {_session.DisplayName} aren't saved";
+        var names = _edits.Where(e => e.Session == _session && File.Exists(e.Temp)).Select(e => Path.GetFileName(e.Temp)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (names.Count == 0) yield break;
+        foreach (var (name, program) in EditorsOpen(names))
+            yield return $"'{name}' is still open to edit in {program}";
+    }
+
+    /// <summary>The files (by name) that still have a window open in another program, with that program's name.</summary>
+    private static List<(string Name, string Program)> EditorsOpen(List<string> names)
+    {
+        var open = new List<(string, string)>();
+        int me = Environment.ProcessId;
+        foreach (var p in Process.GetProcesses())
+        {
+            using (p)
+            {
+                try
+                {
+                    if (p.Id == me || p.MainWindowHandle == IntPtr.Zero) continue;
+                    var title = p.MainWindowTitle;
+                    if (string.IsNullOrEmpty(title)) continue;
+                    foreach (var n in names)
+                        if (title.Contains(n, StringComparison.OrdinalIgnoreCase) && !open.Any(o => string.Equals(o.Item1, n, StringComparison.OrdinalIgnoreCase)))
+                            open.Add((n, ProgramName(p)));
+                }
+                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            }
+        }
+        return open;
+    }
+
+    private static string ProgramName(Process p)
+    {
+        try
+        {
+            var desc = p.MainModule?.FileVersionInfo.FileDescription;
+            if (!string.IsNullOrWhiteSpace(desc)) return desc.Trim();
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        return p.ProcessName.Length > 0 ? char.ToUpperInvariant(p.ProcessName[0]) + p.ProcessName[1..] : p.ProcessName;
     }
 
     /// <summary>The path the edited copy goes to inside the archive.</summary>

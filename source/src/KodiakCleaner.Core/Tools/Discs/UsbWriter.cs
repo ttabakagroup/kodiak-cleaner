@@ -310,10 +310,62 @@ public static unsafe class UsbWriter
             progress?.Report(new UsbProgress($"Making {o.PersistenceMb:N0} MB of persistence…", null));
             AddPersistence(root, kind, o.PersistenceMb, log);
         }
+        if (o.Verify)
+        {
+            // Check the drive afterwards (Ted, 2026-11-27): every copied file is read back from the drive and compared with the image.
+            var checks = copy.Select(i => (i, root)).Concat(startRoot is null ? [] : startFiles.Select(i => (i, startRoot))).ToList();
+            VerifyFiles(iso, checks, progress, ct, log);
+        }
         if (!o.Gpt && o.Target != TargetSystem.Uefi && !windows)
             log.Line("Note: BIOS start-up for a non-Windows image copied as files needs its own boot loader; flashing the image is the sure way.");
         ActivityLog.Write("Archives and Discs", $"made a bootable USB drive from {Path.GetFileName(isoPath)} on {disk.Name}");
         return letter;
+    }
+
+    /// <summary>
+    /// Reads each file back from the drive and compares its SHA-256 with the image's copy. A missing, short or different file stops with
+    /// its name: the drive (or a fake-capacity one) didn't keep what was written.
+    /// </summary>
+    public static void VerifyFiles(ArchiveReader iso, IReadOnlyList<(ArchiveItem Item, string Root)> files, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
+    {
+        long total = Math.Max(1, files.Sum(f => f.Item.Size)), done = 0;
+        int checkedCount = 0;
+        var buffer = new byte[1 << 20];
+        foreach (var (item, root) in files)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (iso.StreamOf(item) is not { } open) continue; // a reader that can't hand out one file's bytes: nothing to compare with
+            var onDrive = ArchiveTree.SafeTarget(root, item.Path) ?? throw new ArchiveException($"'{item.Path}' has a name that can't be checked.");
+            if (!File.Exists(onDrive)) throw new ArchiveException($"'{item.Path}' is missing from the drive after copying. The drive may be failing.");
+            string a, b;
+            using (var src = open()) a = HashOf(src, buffer, ct, null);
+            using (var dst = new FileStream(onDrive, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan))
+                b = HashOf(dst, buffer, ct, n =>
+                {
+                    done += n;
+                    progress?.Report(new UsbProgress($"Checking the drive: reading each file back… {done * 100 / total}%", done / (double)total));
+                });
+            if (a != b)
+            {
+                log.Line($"Read-back of {item.Path} differs (image {a}, drive {b})");
+                throw new ArchiveException($"'{item.Path}' doesn't read back the same as in the image. The drive may be failing, or a fake-capacity drive.");
+            }
+            checkedCount++;
+        }
+        log.Line($"Verified {checkedCount:N0} files: each reads back the same as in the image");
+    }
+
+    private static string HashOf(Stream s, byte[] buffer, CancellationToken ct, Action<long>? read)
+    {
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        int n;
+        while ((n = s.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            ct.ThrowIfCancellationRequested();
+            sha.AppendData(buffer, 0, n);
+            read?.Invoke(n);
+        }
+        return Convert.ToHexString(sha.GetHashAndReset());
     }
 
     /// <summary>Destructive bad-block check: writes each pass over the whole drive, the last one read back and compared.</summary>

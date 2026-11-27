@@ -6,7 +6,7 @@ privacy first, local first, security paramount, convenient, practical and useful
 
 ## Privacy and Safety
 - No telemetry, analytics, crash reporting, ads, upsells or background services. Nothing is sent automatically.
-- The only network uses are Flash from a Link (Archives and Discs, a download the person starts) and the update check on the website (`UpdateManifest`, https://www.kodiakcleaner.app/updates/<channel>.json, beta.json for the Beta, since 0.8.40
+- The only network uses are Flash from a Link and Download Linux (Archives and Discs, downloads the person starts; `LinuxImages` reads only the project's own listing and checksum list, https, and deletes a download whose SHA-256 doesn't match) and the update check on the website (`UpdateManifest`, https://www.kodiakcleaner.app/updates/<channel>.json, beta.json for the Beta, since 0.8.40
   because the GitHub repo went private; Ted), off by default and only on request. Any new online feature
   must be off until turned on, explained where it's turned on, and added to PRIVACY.md and store-assets/privacy-policy.html.
 - No remote resources (CDNs, web fonts). Fredoka Regular + SemiBold and its OFL are bundled (`Assets/Fonts`); icons are Segoe Fluent Icons from Windows.
@@ -389,6 +389,14 @@ privacy first, local first, security paramount, convenient, practical and useful
   the person's own file is never changed), opens it with `Shell.EditFile` (text kinds in Notepad, else the shell's edit verb, else Open
   With; never runs it) and watches the copy; each save there is `ArchiveSession.Add`ed into the same folder (shown "Changed, Not Saved",
   `ArchiveItem.IsReplacement`). Watchers stop on Close. Virtual Drives reads the mounted list only on Refresh (Ted: no auto-load).
+- Close prompt (Ted, 2026-11-27): `BackgroundTasks.ConfirmStop` lists running tasks and every page's `AddPendingSource` lines (Archives: an
+  archive not saved, a file still open in an editor, found by a window title naming it). A page with unfinished work registers a source.
+- USB Drives (Ted, 2026-11-27): every write (flash, bootable USB, clone) always removes every partition first (`WipeFirst` is always
+  true; Quick or Thorough), says up front the drive will be formatted and everything deleted, and Check the Drive Afterwards (default on)
+  reads it back: flash and clone compare sectors, a bootable USB compares every copied file's SHA-256 (`UsbWriter.VerifyFiles`).
+  Write mode by image: drive images and hybrid ISOs byte for byte; Windows and other ISOs copied file by file onto a fresh partition;
+  .gz/.xz/.bz2/.zip unpacked while flashing (`UsbWriter.OpenImage`).
+- PageHost centres the page scroll bar in the 32 px gap right of the page (`BarReach`).
 - Review builds show the fourth version number (`AppInfo.Revision`, e.g. 0.9.10.8 Beta); releases (revision 0) show three.
 - GroupToolbar pop-outs: the window's PreviewMouseDown also sees clicks inside the open panel (it's in this window's logical tree), so
   those are let through; Deactivated ignores a panel under the pointer (Wine activates the panel's window on click).

@@ -36,15 +36,19 @@ public sealed class PageHost : Grid
         ScrollViewer? shown = null;
         if (page is not null && !_built.TryGetValue(page, out shown))
         {
-            var presenter = new ContentPresenter { Content = page, Margin = new Thickness(4, 4, 0, 0) }; // focus rings inside the clip
+            var presenter = new ContentPresenter { Content = page, Margin = new Thickness(4, 4, BarReach, 0) }; // focus rings inside the clip
             shown = new ScrollViewer
             {
-                Content = presenter, Focusable = false, Margin = new Thickness(-4, -4, 0, 0),
+                // The scroll bar sits in the middle of the gap right of the page (Ted, 2026-11-27): the viewer reaches past the
+                // page's right edge by BarReach, and the page keeps its usual right edge whether the bar shows or not.
+                Content = presenter, Focusable = false, Margin = new Thickness(-4, -4, -BarReach, 0),
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             };
             var sv = shown;
             sv.SizeChanged += (_, _) => Fit(sv, presenter);
             sv.PreviewMouseWheel += (_, e) => WheelPage(sv, e);
+            sv.ScrollChanged += (_, _) => PlaceBar(sv, presenter);
+            sv.Loaded += (_, _) => PlaceBar(sv, presenter);
             presenter.Loaded += (_, _) =>
             {
                 if (View(presenter) is { } view) MinHeightWatch.AddValueChanged(view, (_, _) => Fit(sv, presenter));
@@ -66,6 +70,16 @@ public sealed class PageHost : Grid
     /// The wheel scrolls the page wherever the mouse is (Ted, 2026-11-27: over an empty list nothing moved): a list or scroll
     /// area under the mouse that can still scroll that way gets it; otherwise the page scrolls.
     /// </summary>
+    /// <summary>How far the page viewer reaches into the 32 px gap right of the page: the 10 px bar ends up centered in it.</summary>
+    internal const double BarReach = 21;
+    private const double BarWidth = 10;
+
+    private static void PlaceBar(ScrollViewer sv, ContentPresenter presenter)
+    {
+        var right = sv.ComputedVerticalScrollBarVisibility == Visibility.Visible ? BarReach - BarWidth : BarReach;
+        if (presenter.Margin.Right != right) presenter.Margin = new Thickness(4, 4, right, 0);
+    }
+
     private static void WheelPage(ScrollViewer page, MouseWheelEventArgs e)
     {
         if (e.Handled || page.ScrollableHeight <= 0) return;

@@ -27,6 +27,8 @@ public sealed record BootableUsbOptions
     /// <summary>Linux live images: room for files that last between starts (MB, 0 = none).</summary>
     public int PersistenceMb { get; init; }
     public WindowsSetupChoices? Setup { get; init; }
+    /// <summary>Read every copied file back from the drive and compare it with the image (Check the Drive Afterwards).</summary>
+    public bool Verify { get; init; } = true;
 }
 
 /// <summary>Choices written into Windows Setup's answer file (autounattend.xml) so setup skips those steps.</summary>

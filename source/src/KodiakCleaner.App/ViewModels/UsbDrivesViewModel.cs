@@ -45,6 +45,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         ToggleLinkCommand = new RelayCommand(() => ShowLinkBox = !ShowLinkBox);
         FactoryDefaultsCommand = new RelayCommand(FactoryDefaultsAsync, () => IsIdle && Drive is not null);
         DownloadWindowsCommand = new RelayCommand(() => Shell.OpenUrl(DownloadWindowsUrl));
+        DownloadLinuxCommand = new RelayCommand<LinuxDistro>(d => { if (IsIdle) _ = DownloadLinuxAsync(d); });
         UseMyNameCommand = new RelayCommand(() => AccountName = UsbPlans.SafeAccountName(Environment.UserName));
 
         foreach (var t in new[] { TargetSystem.BiosAndUefi, TargetSystem.Bios, TargetSystem.Uefi })
@@ -117,7 +118,9 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         CommandManager.InvalidateRequerySuggested();
     }
 
-    public string EraseText => Drive is { } d ? $"Everything on {d.Name} ({ByteText(d.Size)}) is erased." : "Everything on the drive is erased.";
+    public string EraseText => Drive is { } d
+        ? $"{d.Name} ({ByteText(d.Size)}) will be formatted: every partition is removed and everything on it is deleted."
+        : "The drive will be formatted: every partition is removed and everything on it is deleted.";
 
     // ------------------------------------------------------------------ flash from a link
 
@@ -153,11 +156,55 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         }
     }
 
+    // ------------------------------------------------------------------ download Linux (Ted, 2026-11-27)
+
+    /// <summary>The Linux systems Download Linux offers, A to Z.</summary>
+    public IReadOnlyList<LinuxDistro> LinuxDistros => LinuxImages.All;
+    public ICommand DownloadLinuxCommand { get; }
+
+    /// <summary>
+    /// Finds the newest release on the project's own server, downloads it where the person picks and checks it against the SHA-256 the
+    /// project publishes, then picks it as the image. Only on click; nothing else is sent.
+    /// </summary>
+    private async Task DownloadLinuxAsync(LinuxDistro? distro)
+    {
+        if (distro is null) return;
+        LinuxRelease? release = null;
+        if (!await RunAsync("Find " + distro.Name, async (log, p, ct) =>
+            {
+                p.Report(new UsbProgress($"Looking up the newest {distro.Name} on {new Uri(distro.Root).Host}…", null));
+                release = await LinuxImages.FindAsync(distro, ct, log);
+                return $"Found {release.FileName}.";
+            }) || release is null)
+            return;
+        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save " + distro.Name, FileName = release.FileName,
+            InitialDirectory = Directory.Exists(downloads) ? downloads : null,
+            Filter = "Disc Images (*.iso)|*.iso|All Files (*.*)|*.*",
+        };
+        if (dialog.ShowDialog() != true) return;
+        var target = dialog.FileName;
+        var r = release;
+        if (await RunAsync("Download " + distro.Name, async (log, p, ct) =>
+            {
+                await LinuxImages.DownloadAsync(r, target, (done, total) => p.Report(new UsbProgress(
+                        $"Downloading {r.FileName}… {ByteText(done)}{(total is { } t ? $" of {ByteText(t)}" : "")}", total is { } all and > 0 ? done / (double)all : null)),
+                    () => p.Report(new UsbProgress($"Checking it against the SHA-256 {distro.Name} publishes…", null)), ct, log);
+                ActivityLog.Write("Archives and Discs", $"downloaded {r.FileName} from {r.Iso.Host}");
+                return $"Downloaded {r.FileName} from {r.Iso.Host} and checked it: the SHA-256 matches the one {distro.Name} publishes.";
+            }))
+            ImagePath = target;
+    }
+
     // ------------------------------------------------------------------ wipe first and factory defaults (Ted, 2026-11-27)
 
-    private bool _wipeFirst = true;
-    /// <summary>Remove every partition (MBR and GPT, the backup at the end too) before flashing or setting the drive up.</summary>
-    public bool WipeFirst { get => _wipeFirst; set => Set(ref _wipeFirst, value); }
+    /// <summary>
+    /// Every partition (MBR and GPT, the backup at the end too) is always removed before flashing, setting up or cloning onto a drive
+    /// (Ted, 2026-11-27: "every partition is removed first"); Thorough also overwrites the whole drive.
+    /// </summary>
+    public bool WipeFirst => true;
     private bool _wipeThorough;
     public bool WipeQuick { get => !_wipeThorough; set { if (value && Set(ref _wipeThorough, false)) OnPropertyChanged(nameof(WipeThorough)); } }
     public bool WipeThorough { get => _wipeThorough; set { if (value && Set(ref _wipeThorough, true)) OnPropertyChanged(nameof(WipeQuick)); } }
@@ -574,9 +621,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         var what = IsFlash ? $"{Path.GetFileName(ImagePath)} will be written over the whole drive."
             : IsToGo && IsWindows ? $"Windows ({Edition?.Name ?? "the first edition"}) will be installed on it."
             : $"It will be set up as a bootable drive from {Path.GetFileName(ImagePath)}.";
-        var first = WipeFirst ? (WipeThorough ? " Every partition is removed and the whole drive overwritten first." : " Every partition is removed first.") : "";
-        if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased.{first} {what}", "Erase This Drive?",
-                "Everything on the drive is lost. Check it's the right drive: unplug any you want to keep."))
+        var first = WipeThorough ? " Every partition is removed and the whole drive overwritten first." : " Every partition is removed first.";
+        var check = Verify ? " Afterwards the drive is read back and checked." : "";
+        if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be formatted and everything on it deleted.{first} {what}{check}", "Format and Erase This Drive?",
+                "All the information on this drive is deleted and can't be brought back. Check it's the right drive: unplug any you want to keep."))
             return;
         if (IsFlash) await FlashAsync(disk);
         else await BootableAsync(disk);
@@ -607,6 +655,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             WindowsOption = IsWindows && IsToGo ? WindowsImageOption.WindowsToGo : WindowsImageOption.StandardInstall,
             ImageIndex = Edition?.Index ?? 1,
             PersistenceMb = IsLinux ? (int)PersistenceMb : 0,
+            Verify = Verify,
             Setup = IsWindows ? new WindowsSetupChoices
             {
                 SkipHardwareChecks = SkipHardwareChecks, SkipOnlineAccount = SkipOnlineAccount, SkipPrivacyQuestions = SkipPrivacyQuestions,
@@ -622,14 +671,14 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             var letter = await Task.Run(() => UsbWriter.MakeBootable(disk, iso, o, p, ct, log), ct);
             return o.WindowsOption == WindowsImageOption.WindowsToGo
                 ? $"Windows is installed on {disk.Name}. Start a PC from it (its start-up menu key) to finish setting it up."
-                : $"{letter} is ready. Start a PC from it (its start-up menu key, often F12, F11, Esc or F8) to {(IsWindows ? "install Windows" : "run it")}.";
+                : $"{letter} is ready{(o.Verify ? " and checked: every file reads back the same as in the image" : "")}. Start a PC from it (its start-up menu key, often F12, F11, Esc or F8) to {(IsWindows ? "install Windows" : "run it")}.";
         });
     }
 
     private async Task CloneAsync(WipeDisk source, WipeDisk target)
     {
         bool usedOnly = CloneUsedOnly, verify = Verify;
-        WipeLevel? wipe = WipeFirst && WipeThorough ? WipeLevel.Thorough : null; // the clone writes every sector it copies anyway
+        WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
         await RunAsync("Clone Drive", async (log, p, ct) =>
         {
             if (wipe is { } level) await WipeAsync(target, level, null, log, p, ct);

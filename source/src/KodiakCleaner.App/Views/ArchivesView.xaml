@@ -263,7 +263,11 @@
                                 </Border>
                             </Grid>
                         </DockPanel>
-                        <DockPanel Margin="0,8,0,0">
+                        <!-- Nothing open: say what this bar shows, so it isn't an empty strip (Ted, 2026-11-27). -->
+                        <TextBlock Text="Nothing open. The total size, how much of a CD, DVD or Blu-ray it would fill, and what you pick show here."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Visibility="{Binding NoSession, Converter={StaticResource BoolToVis}}" />
+                        <DockPanel Margin="0,8,0,0" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}">
                             <TextBlock DockPanel.Dock="Right" Text="{Binding SelectionText}" Style="{StaticResource Caption}" Margin="12,0,0,0" />
                             <TextBlock Text="{Binding TotalText}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                         </DockPanel>

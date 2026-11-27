@@ -17,6 +17,27 @@
                         <TextBlock Text="Download Windows" />
                     </StackPanel>
                 </Button>
+                <!-- Download Linux (Ted, 2026-11-27): the newest release from the project's own server, checked against its SHA-256. -->
+                <Button DockPanel.Dock="Right" Click="DownloadLinux_Click" Margin="12,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}"
+                        ToolTip="Downloads the newest release of a popular Linux from its own website, checks it against the SHA-256 published there, then picks it as the image.">
+                    <Button.ContextMenu>
+                        <ContextMenu ItemsSource="{Binding LinuxDistros}">
+                            <ContextMenu.ItemContainerStyle>
+                                <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                    <Setter Property="Header" Value="{Binding Name}" />
+                                    <Setter Property="ToolTip" Value="{Binding About}" />
+                                    <Setter Property="Command" Value="{Binding PlacementTarget.DataContext.DownloadLinuxCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                    <Setter Property="CommandParameter" Value="{Binding}" />
+                                </Style>
+                            </ContextMenu.ItemContainerStyle>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Download Linux" />
+                        <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
                         <RadioButton GroupName="UsbView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
@@ -126,12 +147,15 @@
                                     <TextBlock Text="{Binding StartLabel}" FontSize="15" />
                                 </StackPanel>
                             </Button>
-                            <TextBlock Text="{Binding EraseText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
+                            <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource Radius}" Padding="10,8" Margin="0,10,0,0">
+                                <TextBlock Text="{Binding EraseText}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12" />
+                            </Border>
                         </StackPanel>
                     </Border>
                 </Grid>
                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                           Text="Every partition is removed first and the drive is checked afterwards. Advanced shows every setting, starting from these choices." />
+                           Text="The drive is formatted: every partition is removed first and everything on it is deleted. It's checked afterwards by reading it back. Advanced shows every setting, starting from these choices." />
             </StackPanel>
 
             <!-- ============================================================ Advanced -->
@@ -406,14 +430,11 @@
                 <Border Style="{StaticResource StepCard}" Visibility="{Binding ShowWipe, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Before Writing" Style="{StaticResource SectionTitle}" />
-                        <DockPanel Style="{StaticResource SettingRow}">
-                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WipeFirst}" AutomationProperties.Name="Wipe the Drive First" />
-                            <StackPanel Margin="0,0,24,0">
-                                <TextBlock Text="Wipe the Drive First" Style="{StaticResource SettingTitle}" />
-                                <TextBlock Text="Removes every partition and both partition tables (MBR and GPT, including the copy at the end of the drive) first, like the Drive Wiper. Drives left with many partitions, like after ChromeOS, start clean." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </DockPanel>
-                        <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,10,0,0" IsEnabled="{Binding WipeFirst}">
+                        <StackPanel Margin="0,10,0,2">
+                            <TextBlock Text="Every Partition Is Removed First" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Always: every partition and both partition tables (MBR and GPT, including the copy at the end of the drive) are removed before writing, like the Drive Wiper. Drives left with many partitions, like after ChromeOS, start clean." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,10,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton GroupName="WipeLevel" Style="{StaticResource Segment}" Content="Quick" IsChecked="{Binding WipeQuick}" />
                                 <RadioButton GroupName="WipeLevel" Style="{StaticResource Segment}" Content="Thorough" IsChecked="{Binding WipeThorough}" />
@@ -444,11 +465,15 @@
                     <StackPanel>
                         <TextBlock Text="Status" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
                         <local:DiscTabStatus />
+                        <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1" CornerRadius="{DynamicResource Radius}"
+                                Padding="12,10" Margin="0,0,0,12" Visibility="{Binding StartIsDanger, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding EraseText}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" />
+                        </Border>
                         <DockPanel Style="{StaticResource SettingRow}" Margin="0,0,0,14" Visibility="{Binding StartIsDanger, Converter={StaticResource BoolToVis}}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Verify}" AutomationProperties.Name="Check the Drive Afterwards" />
                             <StackPanel Margin="0,0,24,0">
                                 <TextBlock Text="Check the Drive Afterwards" Style="{StaticResource SettingTitle}" />
-                                <TextBlock Text="Reads the drive back and compares it with what was written, so a bad or fake drive shows up now and not when you need it (Flash an Image and Clone Drive)." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                <TextBlock Text="Reads the drive back and compares it with what was written (every file, for a bootable USB), so a bad or fake drive shows up now and not when you need it." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>
                         <DockPanel>

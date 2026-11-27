@@ -16,6 +16,7 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - The Total bar shows how much of a CD, DVD or Blu-ray the files would fill, and a Bootable Image tag shows when a disc image can start a PC.
 - Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting, lists every mounted image when you click Refresh, and unmounts them. Nothing is installed. VHD and VHDX need administrator rights.
 - The row of tabs stays on one line; in a narrow window it gets a little smaller instead of wrapping.
+- With nothing open, the bar at the bottom says what it will show instead of staying empty.
 - Password-protected archives ask for the password, which is never saved.
 - Big, touch-friendly toolbar: four group buttons (File, Edit, Extract, Tools), one group open at a time. A wider Name column, and Rename (F2 or right-click).
 - Edit a file inside an archive: right-click it and pick Edit (or Edit File in the Edit group). Text files open in Notepad, other files in their usual editor. Save it there and the archive shows it as Changed; click Save to put it in. Works for ZIP, TAR, TAR.GZ and ISO.
@@ -36,6 +37,8 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - Factory Defaults sets a drive back to how it came: one partition (MBR, FAT32 up to 32 GB, else exFAT) for USB drives and memory cards, blank for internal drives.
 - Clone Drive copies one drive onto another, sector by sector, and reads it back. The target gets the same safety checks as the Drive Wiper; the source can be the Windows drive (read from a snapshot).
 - Flash from a Link downloads an image from its web address (https only, only when you click Download), then flashes it.
+- Download Linux: pick Arch Linux, Debian, Fedora Workstation, Kubuntu, Linux Mint, openSUSE Tumbleweed, Ubuntu or Xubuntu and Kodiak Cleaner finds its newest release on the project's own website, downloads it and checks it against the SHA-256 published there before using it.
+- Every USB write formats the drive and says so plainly: every partition is always removed first, and the drive is checked afterwards by reading it back (every file, for a bootable USB).
 - Bootable USB can use NTFS or exFAT for UEFI PCs with a Windows image: a small FAT32 start-up partition is added, so nothing is split. Linux keeps FAT32 for UEFI, and the page says why.
 - Bootable USB: make a Windows or Linux setup drive from an ISO, with the partition scheme (GPT or MBR), target system (UEFI, BIOS or both), file system, cluster size, volume label, quick format and an optional bad-block check. A Windows install.wim over 4 GB is split so FAT32 drives start UEFI PCs.
 - Windows Setup Choices: remove the TPM, Secure Boot and memory checks, don't require a Microsoft account, skip the privacy questions, create a local account, and use this PC's region and keyboard.
@@ -60,6 +63,8 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - Nothing overlaps in a small window any more. The window can't be made smaller than 960 by 640, and a page that needs more height than the window has scrolls instead of squeezing its lists together.
 - Near the smallest width the sidebar folds to icons on its own and opens again when the window is wider. Opening it by hand keeps it open.
 - The mouse wheel scrolls the page from anywhere on it, including over an empty list.
+- The page's scroll bar sits in the middle of the space on the right, away from the cards.
+- Closing Kodiak Cleaner while something isn't finished (a scan or other task running, an archive with changes not saved, a file from an archive still open in an editor) asks first and lists it all; Keep Open is the default.
 - Archives and Discs: the Folders and file lists never get shorter than their empty message and Open button; in a narrow page Folders goes above the file list, and the name of what's open moves under the folder path so it's never cut off.
 
 ### Resource Watch (new tool)

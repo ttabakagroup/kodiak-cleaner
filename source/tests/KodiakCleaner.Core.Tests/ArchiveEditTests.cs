@@ -164,4 +164,16 @@ public class ArchivesRoundFourTests
         Assert.Contains("Verb = \"edit\"", shell);
         Assert.Contains("\".bat\"", shell); // scripts open in Notepad, never run
     }
+
+    [Fact]
+    public void Closing_asks_about_unsaved_archives_and_files_still_open_to_edit()
+    {
+        var tasks = Repo.Read("src", "KodiakCleaner.App", "BackgroundTasks.cs");
+        Assert.Contains("AddPendingSource", tasks);
+        Assert.Contains("defaultButton: 1, cancelButton: 1", tasks); // Keep Open is the default
+        var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "ArchivesViewModel.cs");
+        Assert.Contains("BackgroundTasks.AddPendingSource(PendingWork)", vm);
+        Assert.Contains("aren't saved", vm);
+        Assert.Contains("is still open to edit in", vm);
+    }
 }
