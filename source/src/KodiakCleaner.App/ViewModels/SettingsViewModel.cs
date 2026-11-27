@@ -610,6 +610,31 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    public sealed record ToolbarStyleOption(KodiakCleaner.Core.Util.ToolbarLayout Layout, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
+    public IReadOnlyList<ToolbarStyleOption> ToolbarStyles { get; } =
+        KodiakCleaner.Core.Util.ToolbarLayouts.All.Select(a => new ToolbarStyleOption(a.Layout, a.Name)).ToList();
+
+    /// <summary>Archives and Discs toolbar style (Ted, 2026-11-27); the toolbar reads it each time its page is shown.</summary>
+    public KodiakCleaner.Core.Util.ToolbarLayout ArchivesToolbar
+    {
+        get => S.ArchivesToolbar;
+        set
+        {
+            if (value == S.ArchivesToolbar) return;
+            S.ArchivesToolbar = value;
+            try { S.Save(); }
+            catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or InvalidOperationException or System.IO.IOException)
+            {
+                Dialogs.Error(e.Message);
+            }
+            OnPropertyChanged();
+        }
+    }
+
     public bool IsDefaultTextSize => S.TextSize == KodiakCleaner.Core.Util.TextSize.Default;
     public ICommand DefaultTextSizeCommand { get; }
 

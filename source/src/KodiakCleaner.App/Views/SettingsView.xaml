@@ -555,6 +555,17 @@
                         </DockPanel>
                     </StackPanel>
                 </Border>
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Toolbars" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Archives and Discs Toolbar" Style="{StaticResource SettingTitle}" Margin="0,10,0,0" />
+                        <TextBlock Text="How the toolbar fits when the window is narrow. Pop-Out Panels open a group's commands in a panel under its button; More Button puts what doesn't fit behind More; Shrink to Icons hides the names; Scrolling Row scrolls sideways; Side Rail lists the commands down the left. You can also right-click the toolbar to switch."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        <ComboBox ItemsSource="{Binding ToolbarStyles}" DisplayMemberPath="Name" SelectedValuePath="Layout"
+                                  SelectedValue="{Binding ArchivesToolbar}" HorizontalAlignment="Left" MinWidth="240" Margin="0,10,0,0"
+                                  AutomationProperties.Name="Archives and Discs Toolbar" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </DataTemplate>
 

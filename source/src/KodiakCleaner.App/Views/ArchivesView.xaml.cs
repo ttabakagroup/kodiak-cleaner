@@ -17,7 +17,7 @@ public partial class ArchivesView : UserControl
     {
         if (sender is not Button { ContextMenu: { } menu } button) return;
         menu.DataContext = DataContext;
-        menu.PlacementTarget = button;
+        menu.PlacementTarget = GroupToolbar.AnchorFor(button); // in a closed pop-out panel or behind More, under what stands in for it
         menu.Placement = PlacementMode.Bottom;
         menu.IsOpen = true;
     }

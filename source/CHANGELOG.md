@@ -16,7 +16,8 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - The Total bar shows how much of a CD, DVD or Blu-ray the files would fill, and a Bootable Image tag shows when a disc image can start a PC.
 - Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting, lists every mounted image, and unmounts them. Nothing is installed. VHD and VHDX need administrator rights.
 - Password-protected archives ask for the password, which is never saved.
-- Big, touch-friendly toolbar: four group buttons (File, Edit, Extract, Tools) that spring open sideways to show their commands, one group at a time. A wider Name column, and Rename (F2 or right-click).
+- Big, touch-friendly toolbar: four group buttons (File, Edit, Extract, Tools), one group open at a time. A wider Name column, and Rename (F2 or right-click).
+- The toolbar never wraps or runs off the edge in a narrow window. Pick how it fits by right-clicking it, or under Settings, Appearance, Toolbars: Pop-Out Panels (a group's commands open in a panel under its button), More Button, Shrink to Icons, Scrolling Row or Side Rail. Pop-Out Panels and Icons (the default) also shrinks the group buttons to icons when even they don't fit.
 - Saving an edited Windows ISO keeps it bootable and as close to the original as possible: the same file systems, both boot entries, and files copied straight from the original. A file over 4 GB (like Windows' install.wim) is saved with UDF, so it no longer fails. The new image is checked before it replaces the old one.
 - Every save, burn, extraction and USB drive writes a step-by-step log (Tools > Logs, or Open Log when something goes wrong), and errors are explained in plain words.
 - The Total bar turns red for the part that won't fit and says how much it's over.

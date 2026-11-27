@@ -139,6 +139,8 @@ public sealed class Settings
     public string Accent { get; set; } = "";
     /// <summary>Text Size in percent (Ted, 2026-10-24): every window scaled by it, on top of Windows' display scaling. See <see cref="TextScale"/>.</summary>
     public int TextSize { get; set; } = KodiakCleaner.Core.Util.TextSize.Default;
+    /// <summary>How the Archives and Discs toolbar fits a narrow window (Ted, 2026-11-27). See <see cref="Views.GroupToolbar"/>.</summary>
+    public KodiakCleaner.Core.Util.ToolbarLayout ArchivesToolbar { get; set; } = KodiakCleaner.Core.Util.ToolbarLayouts.Default;
 
     // [Cleaner]
     public List<string>? CheckedTargets { get; set; }
@@ -294,6 +296,7 @@ public sealed class Settings
         Accent = AccentColors.Migrate(ini.Get("Appearance", "Accent") ?? Accent);
         Animations = ini.GetBool("Appearance", "Animations", Animations);
         TextSize = KodiakCleaner.Core.Util.TextSize.Normalize(ini.GetInt("Appearance", "TextSize", TextSize));
+        ArchivesToolbar = KodiakCleaner.Core.Util.ToolbarLayouts.Parse(ini.Get("Appearance", "ArchivesToolbar"));
 
         RemovedExtensions = (ini.Get("Extensions", "Removed") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         var targets = ini.Get("Cleaner", "CheckedTargets");
@@ -381,6 +384,7 @@ public sealed class Settings
         ini.Set("Appearance", "Accent", Accent);
         ini.Set("Appearance", "Animations", Animations);
         ini.Set("Appearance", "TextSize", TextSize);
+        ini.Set("Appearance", "ArchivesToolbar", ArchivesToolbar.ToString());
 
         if (CheckedTargets is not null) ini.Set("Cleaner", "CheckedTargets", string.Join(",", CheckedTargets));
         if (RemovedExtensions.Count > 0) ini.Set("Extensions", "Removed", string.Join(",", RemovedExtensions));
