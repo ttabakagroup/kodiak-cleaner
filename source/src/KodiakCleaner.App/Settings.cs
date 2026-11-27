@@ -187,6 +187,20 @@ public sealed class Settings
     /// <summary>Writes the monthly activity log in Logs (0.8.36).</summary>
     public bool KeepActivityLog { get; set; } = true;
 
+    /// <summary>Start Kodiak Cleaner When Windows Starts (Ted, 2026-11-27, for Resource Watch): one HKCU Run entry, off by default.</summary>
+    public bool StartWithWindows { get; set; }
+    /// <summary>A start from that entry opens hidden in the system tray (on) or minimized on the taskbar (off).</summary>
+    public bool StartInTray { get; set; } = true;
+
+    // [Resource Watch] (Ted, 2026-11-27): records only while Kodiak Cleaner is open or in the tray (Ted's choice), off until turned on.
+    public bool ResourceWatch { get; set; }
+    public int ResourceKeepDays { get; set; } = 30;
+    public KodiakCleaner.Core.Tools.ResourceWatch.ResourceLimits ResourceLimits { get; set; } = KodiakCleaner.Core.Tools.ResourceWatch.ResourceLimits.Default;
+    /// <summary>A Windows notification when a flagged program starts.</summary>
+    public bool ResourceAlerts { get; set; } = true;
+    /// <summary>Program ids marked Trusted: never flagged or alerted.</summary>
+    public List<string> ResourceTrusted { get; set; } = new();
+
     // [Supporter]
     public string SupporterCode { get; set; } = "";
     public bool ShowSupporterBadge { get; set; } = true;
@@ -298,6 +312,23 @@ public sealed class Settings
         AlwaysAdmin = ini.GetBool("Advanced", "AlwaysAdmin", AlwaysAdmin);
         JumpList = ini.GetBool("Advanced", "JumpList", JumpList);
         KeepActivityLog = ini.GetBool("Advanced", "KeepActivityLog", KeepActivityLog);
+        StartWithWindows = ini.GetBool("General", "StartWithWindows", StartWithWindows);
+        StartInTray = ini.GetBool("General", "StartInTray", StartInTray);
+        ResourceWatch = ini.GetBool("Resource Watch", "Enabled", ResourceWatch);
+        ResourceKeepDays = Math.Clamp(ini.GetInt("Resource Watch", "KeepDays", ResourceKeepDays), 1, 365);
+        ResourceAlerts = ini.GetBool("Resource Watch", "Alerts", ResourceAlerts);
+        ResourceTrusted = (ini.Get("Resource Watch", "Trusted") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        var l = KodiakCleaner.Core.Tools.ResourceWatch.ResourceLimits.Default;
+        ResourceLimits = new KodiakCleaner.Core.Tools.ResourceWatch.ResourceLimits
+        {
+            WriteGbPerHour = ReadDouble(ini, "WriteGbPerHour", l.WriteGbPerHour),
+            CpuPercent = ReadDouble(ini, "CpuPercent", l.CpuPercent),
+            CpuMinutes = ini.GetInt("Resource Watch", "CpuMinutes", l.CpuMinutes),
+            MemoryGb = ReadDouble(ini, "MemoryGb", l.MemoryGb),
+            GpuPercent = ReadDouble(ini, "GpuPercent", l.GpuPercent),
+            GpuMinutes = ini.GetInt("Resource Watch", "GpuMinutes", l.GpuMinutes),
+            Stricter = ini.GetBool("Resource Watch", "StricterForNewOrUnsigned", l.Stricter),
+        }.Clamped();
 
         SupporterCode = ini.GetString("Supporter", "Code", SupporterCode);
         ShowSupporterBadge = ini.GetBool("Supporter", "ShowBadge", ShowSupporterBadge);
@@ -358,6 +389,20 @@ public sealed class Settings
         ini.Set("Advanced", "AlwaysAdmin", AlwaysAdmin);
         ini.Set("Advanced", "JumpList", JumpList);
         ini.Set("Advanced", "KeepActivityLog", KeepActivityLog);
+        ini.Set("General", "StartWithWindows", StartWithWindows);
+        ini.Set("General", "StartInTray", StartInTray);
+        ini.Set("Resource Watch", "Enabled", ResourceWatch);
+        ini.Set("Resource Watch", "KeepDays", ResourceKeepDays);
+        ini.Set("Resource Watch", "Alerts", ResourceAlerts);
+        ini.Set("Resource Watch", "Trusted", string.Join(",", ResourceTrusted));
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        ini.Set("Resource Watch", "WriteGbPerHour", ResourceLimits.WriteGbPerHour.ToString(inv));
+        ini.Set("Resource Watch", "CpuPercent", ResourceLimits.CpuPercent.ToString(inv));
+        ini.Set("Resource Watch", "CpuMinutes", ResourceLimits.CpuMinutes);
+        ini.Set("Resource Watch", "MemoryGb", ResourceLimits.MemoryGb.ToString(inv));
+        ini.Set("Resource Watch", "GpuPercent", ResourceLimits.GpuPercent.ToString(inv));
+        ini.Set("Resource Watch", "GpuMinutes", ResourceLimits.GpuMinutes);
+        ini.Set("Resource Watch", "StricterForNewOrUnsigned", ResourceLimits.Stricter);
 
         ini.Set("Supporter", "Code", SupporterCode);
         ini.Set("Supporter", "ShowBadge", ShowSupporterBadge);
@@ -366,6 +411,9 @@ public sealed class Settings
         foreach (var schedule in Schedules) schedule.Write(ini);
         return ini;
     }
+
+    private static double ReadDouble(IniFile ini, string key, double fallback) =>
+        double.TryParse(ini.Get("Resource Watch", key), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : fallback;
 
     private static KodiakCleaner.Core.Tools.RenameRules ReadMassRename(IniFile ini)
     {

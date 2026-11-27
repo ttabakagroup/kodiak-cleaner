@@ -22,6 +22,7 @@
         <DataTemplate DataType="{x:Type vm:ExtensionsViewModel}"><views:ExtensionsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LargeFilesViewModel}"><views:LargeFilesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:HashCheckerViewModel}"><views:HashCheckerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ResourceWatchViewModel}"><views:ResourceWatchView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ArchivesViewModel}"><views:ArchivesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MassRenameViewModel}"><views:MassRenameView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ScheduledTasksViewModel}"><views:ScheduledTasksView /></DataTemplate>

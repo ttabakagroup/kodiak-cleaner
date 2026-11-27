@@ -63,6 +63,20 @@ public static class Integration
         else key.DeleteValue(RunValue, throwOnMissingValue: false);
     }
 
+    // ---- Start Kodiak Cleaner when Windows starts (Ted, 2026-11-27, so Resource Watch can watch from sign-in) ----
+    private static string StartValue => StartValueFor(AppInfo.Channel);
+    private static string StartValueFor(KodiakCleaner.Core.About.ReleaseChannel channel) =>
+        KodiakCleaner.Core.About.ReleaseChannels.AppName(AppInfo.ShortName, channel);
+    /// <summary>Given by the sign-in entry: open hidden in the tray or minimized (Settings.StartInTray), and not counted as a start.</summary>
+    public const string StartupArg = "--startup";
+
+    public static void SetStartWithWindows(bool on)
+    {
+        using var key = Registry.CurrentUser.CreateSubKey(RunKey, writable: true);
+        if (on) key.SetValue(StartValue, $"\"{LaunchPath}\" {StartupArg}");
+        else key.DeleteValue(StartValue, throwOnMissingValue: false);
+    }
+
     // ---- Recycle Bin context menu ---------------------------------------------------------------
     // Per-user registration (HKCU\Software\Classes), so it needs no administrator rights.
     private static string RecycleBinShell => RecycleBinShellFor(AppInfo.Id);
@@ -202,6 +216,7 @@ public static class Integration
         var s = Settings.Current;
         TryQuietly(MoveFromOtherChannels);
         TryQuietly(() => SetCleanOnStartup(s.CleanOnStartup));
+        TryQuietly(() => SetStartWithWindows(s.StartWithWindows));
         TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu));
         TryQuietly(() => ApplyJumpList(s.JumpList));
         TryQuietly(ScheduledCleaning.SyncTasks);
@@ -238,7 +253,11 @@ public static class Integration
     public static void RemoveOtherChannelEntries()
     {
         using (var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true))
-            foreach (var c in AppInfo.OtherChannels) run?.DeleteValue(RunValueFor(c), throwOnMissingValue: false);
+            foreach (var c in AppInfo.OtherChannels)
+            {
+                run?.DeleteValue(RunValueFor(c), throwOnMissingValue: false);
+                run?.DeleteValue(StartValueFor(c), throwOnMissingValue: false);
+            }
         foreach (var c in AppInfo.OtherChannels) Registry.CurrentUser.DeleteSubKeyTree(RecycleBinShellFor(AppInfo.IdFor(c)), throwOnMissingSubKey: false);
     }
 

@@ -274,6 +274,19 @@ privacy first, local first, security paramount, convenient, practical and useful
   (WPF ignored DisplayMemberPath for them; `DiscRecorder` shows "E:  Name  (Blu-ray)").
   Never name the third-party programs these tabs were modeled on. Download Windows only opens Microsoft's page. Never test USB writes,
   burning or erasing against real hardware from a build session.
+- Resource Watch (Ted, 2026-11-27, Core `Tools/ResourceWatch`, `ResourceWatchViewModel`, key `resources`): per-program processor, memory,
+  disk read/write and GPU history, flags and start alerts. Records ONLY while Kodiak Cleaner is open or in the tray (Ted's choice: no separate
+  watcher process or service), off until turned on (`[Resource Watch] Enabled`). `ResourceWatcher` is the app's one sampler (5 s timer, only while
+  recording or a page has `Subscribe`d; Task Manager-style pages must subscribe, never add a second NtQuerySystemInformation/PDH reader):
+  `ProcessSampler` (one NtQuerySystemInformation call, no handles, no admin), `GpuSampler` (PDH GPU Engine/GPU Process Memory), `DriveCounters`
+  (IOCTL_DISK_PERFORMANCE with zero access). Processes group by program path (`AppIds.For`). `UsageAccumulator` makes minute rows (kept 3 days) and
+  hour rows (Keep History 7/14/30/90 days), `LimitTracker` writes limits gone over to flags yyyy-MM.csv, all in `Settings.Data.ResourceWatch`
+  (only the watcher writes; the page reads). `ResourceFlags.Judge`: flagged after going over a limit in 2 different hours in 7 days; new (file created
+  and first seen within 7 days, never Windows' own) or unsigned programs get half the limits and are flagged the first time; Trusted never flagged.
+  Signatures: `FileSignature` (WinVerifyTrust with no revocation and cache-only retrieval, then Windows catalogs), never online. Alerts are tray
+  balloons (`TrayIcon.Notify`), at most once an hour per program. End Program asks first. Start Kodiak Cleaner When Windows Starts (HKCU Run value
+  named after the channel, `--startup`, Start in the System Tray or minimized; not counted as a launch) is off by default and removed on uninstall
+  and Remove Windows Changes. Never name third-party monitoring tools.
 - Integrity Check (Ted, 2026-10-12, `IntegrityCheck` in Core, `IntegrityCheckViewModel`): cards A to Z, each with Check (read-only)
   and, where Windows can fix it, Repair. Only Windows' own tools from System32: sfc /verifyonly and /scannow (UTF-16 output, English
   messages only, else "Finished, see Details"), DISM /Online /Cleanup-Image /ScanHealth and /RestoreHealth with /English, chkdsk (NTFS /scan

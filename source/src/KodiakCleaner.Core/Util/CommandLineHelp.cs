@@ -108,6 +108,7 @@ public static class CommandLineHelp
         new("rename", "Mass Rename"),
         new("programs", "Programs"),
         new("registry", "Registry"),
+        new("resources", "Resource Watch"),
         new("tasks", "Scheduled Tasks"),
         new("settings", "Settings"),
         new("startup", "Startup"),

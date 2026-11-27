@@ -86,6 +86,7 @@ public static class UninstallCleanup
     private static void RunForUser(int uiLevel, bool? delete)
     {
         Try(() => Integration.SetCleanOnStartup(false));
+        Try(() => Integration.SetStartWithWindows(false));
         Try(() => Integration.SetRecycleBinMenu(false));
         Try(() => BootProbe.SetReopen(false)); // a Boot Timer restart that never happened
         Try(Integration.RemoveOtherChannelEntries); // an earlier channel's entries (a Dev install updated to Beta) go too
@@ -120,10 +121,12 @@ public static class UninstallCleanup
     {
         var s = Settings.Current;
         Try(() => Integration.SetCleanOnStartup(false));
+        Try(() => Integration.SetStartWithWindows(false));
         Try(() => Integration.SetRecycleBinMenu(false));
         Try(() => BootProbe.SetReopen(false));
         Try(Integration.RemoveOtherChannelEntries);
         s.CleanOnStartup = false;
+        s.StartWithWindows = false;
         s.RecycleBinMenu = false;
         bool left = false;
         foreach (var schedule in s.Schedules.ToList())

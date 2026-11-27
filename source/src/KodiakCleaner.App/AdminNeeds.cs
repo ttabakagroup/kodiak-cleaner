@@ -44,6 +44,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(OptimizeViewModel)] = Need("Defragmenting, trimming and analyzing drives (Windows' own optimizer)."),
         [typeof(ProgramsViewModel)] = Need("Renaming, deleting the entry of, and removing leftovers of programs installed for all users."),
         [typeof(RegistryViewModel)] = Need("Fixing entries saved for all users (HKEY_LOCAL_MACHINE)."),
+        [typeof(ResourceWatchViewModel)] = Need("Ending programs that were started as administrator (watching works the same without it)."),
         [typeof(RestoreViewModel)] = Need("Listing, creating and deleting restore points, and Point-in-Time Restore."),
         [typeof(ScheduledTasksViewModel)] = Need("Turning on, turning off, deleting and restoring Windows' tasks and tasks that run for all users."),
         [typeof(StartupViewModel)] = Need("Changing or removing startup entries and tasks for all users."),

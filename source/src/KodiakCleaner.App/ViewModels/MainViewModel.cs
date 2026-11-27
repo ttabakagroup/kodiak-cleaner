@@ -21,6 +21,7 @@ public sealed class MainViewModel : ObservableObject
         Integrity = new IntegrityCheckViewModel();
         LargeFiles = new LargeFilesViewModel();
         MassRename = new MassRenameViewModel();
+        ResourceWatch = new ResourceWatchViewModel();
         ScheduledTasks = new ScheduledTasksViewModel();
         SystemInfo = new SystemInfoViewModel();
         Extensions = new ExtensionsViewModel();
@@ -56,6 +57,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Integrity Check", "\uE9D9", Integrity, OnNavigated, key: "integrity"));
         Pinnable.Add(new NavPage("Large Files", "\uE8A5", LargeFiles, OnNavigated, key: "largefiles"));
         Pinnable.Add(new NavPage("Mass Rename", "\uE8AC", MassRename, OnNavigated, key: "rename"));
+        Pinnable.Add(new NavPage("Resource Watch", "\uE9D2", ResourceWatch, OnNavigated, key: "resources"));
         Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", ScheduledTasks, OnNavigated, key: "tasks"));
         Pinnable.Add(new NavPage("System Restore", "\uE777", Restore, OnNavigated, key: "restore"));
         // Settings › Tools lists every one of them with a switch that hides it from the sidebar (Ted, 0.9.1 Beta).
@@ -117,6 +119,7 @@ public sealed class MainViewModel : ObservableObject
     public IntegrityCheckViewModel Integrity { get; }
     public LargeFilesViewModel LargeFiles { get; }
     public MassRenameViewModel MassRename { get; }
+    public ResourceWatchViewModel ResourceWatch { get; }
     public ScheduledTasksViewModel ScheduledTasks { get; }
     public SystemInfoViewModel SystemInfo { get; }
     public ExtensionsViewModel Extensions { get; }
@@ -483,6 +486,7 @@ public sealed class MainViewModel : ObservableObject
         ["integrity"] = Integrity,
         ["largefiles"] = LargeFiles,
         ["rename"] = MassRename,
+        ["resources"] = ResourceWatch,
         ["tasks"] = ScheduledTasks,
         ["sysinfo"] = SystemInfo,
         ["extensions"] = Extensions,

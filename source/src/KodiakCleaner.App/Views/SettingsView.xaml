@@ -195,7 +195,7 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Windows Integration" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Shortcuts that let you reach Kodiak Cleaner from other parts of Windows." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    <TextBlock Text="Shortcuts that let you reach Kodiak Cleaner from other parts of Windows, and starting it with Windows." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                     <DockPanel Margin="0,10,0,0" Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding JumpList}" />
                         <StackPanel Margin="0,0,24,0">
@@ -209,6 +209,22 @@
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Open Kodiak Cleaner From the Recycle Bin Menu" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Right-click the Recycle Bin to open Kodiak Cleaner. On Windows 11 it is under Show more options, or Shift + right-click to see it straight away." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding StartWithWindows}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartInTray}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Start in the System Tray" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When Kodiak Cleaner starts with Windows, it waits hidden next to the clock. Off: it starts minimized on the taskbar." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Start Kodiak Cleaner When Windows Starts" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Opens Kodiak Cleaner when you sign in, so Resource Watch records from the start. Off by default." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>

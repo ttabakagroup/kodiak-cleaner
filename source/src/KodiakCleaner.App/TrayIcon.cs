@@ -63,6 +63,40 @@ public sealed class TrayIcon : IDisposable
             Application.Current.Shutdown();
         });
         _icon.DoubleClick += (_, _) => Restore();
+        _icon.BalloonTipClicked += (_, _) => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
+        _icon.BalloonTipClosed += (_, _) => OnBalloonClosed();
+    }
+
+    /// <summary>Start Kodiak Cleaner When Windows Starts with Start in the System Tray: the window stays hidden until opened.</summary>
+    public void StartHidden()
+    {
+        _toldAboutTray = true; // the person chose this; no "still running" balloon
+        Show();
+    }
+
+    private Action? _onBalloonClick;
+    private bool _iconOnlyForBalloon;
+
+    /// <summary>
+    /// A Windows notification (Resource Watch alerts). Shown through the tray icon; when the icon isn't there (the window is open) it
+    /// appears just for the notification and goes again afterwards. Clicking the notification runs <paramref name="onClick"/>.
+    /// </summary>
+    public void Notify(string title, string text, Action? onClick)
+    {
+        if (_icon is null || !_icon.Visible)
+        {
+            Show();
+            _iconOnlyForBalloon = _window.IsVisible;
+        }
+        _onBalloonClick = onClick;
+        _icon!.ShowBalloonTip(10000, title, text, WinForms.ToolTipIcon.Warning);
+    }
+
+    private void OnBalloonClosed()
+    {
+        _onBalloonClick = null;
+        if (_iconOnlyForBalloon && _window.IsVisible && _icon is not null) _icon.Visible = false;
+        _iconOnlyForBalloon = false;
     }
 
     public void Restore()

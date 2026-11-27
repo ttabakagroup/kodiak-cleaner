@@ -90,13 +90,17 @@ public partial class App : Application
             return;
         }
         // Counted before the restart and update flags are taken off: a copy Kodiak Cleaner reopens itself isn't a new start.
-        bool countStart = LaunchCounter.CountsAsStart(args);
+        // Started by Start Kodiak Cleaner When Windows Starts: quietly, in the tray or minimized, and not counted as a start.
+        bool atSignIn = args.Contains(Integration.StartupArg, StringComparer.OrdinalIgnoreCase);
+        bool countStart = LaunchCounter.CountsAsStart(args) && !atSignIn;
         bool restarted = args.Contains(Elevation.RestartedArg);
         bool updated = args.Contains(UpdateService.UpdatedArg);
-        args = args.Where(a => a != Elevation.ElevatedArg && a != Elevation.RestartedArg && a != UpdateService.UpdatedArg).ToArray();
+        args = args.Where(a => a != Elevation.ElevatedArg && a != Elevation.RestartedArg && a != UpdateService.UpdatedArg &&
+                               !a.Equals(Integration.StartupArg, StringComparison.OrdinalIgnoreCase)).ToArray();
 
         if (!SingleInstance.Claim(waitForPrevious: restarted))
         {
+            if (atSignIn) { Shutdown(); return; } // already open: nothing to bring forward
             SingleInstance.SendToFirst(args.Length > 0 ? args : new[] { "--activate" });
             Shutdown();
             return;
@@ -113,7 +117,15 @@ public partial class App : Application
         MainWindow = window;
         _tray = new TrayIcon(window);
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
-        window.Show();
+        if (atSignIn && Settings.Current.StartInTray) _tray.StartHidden();
+        else
+        {
+            if (atSignIn) window.WindowState = WindowState.Minimized;
+            window.Show();
+        }
+        ResourceWatchService.Notifier = _tray;
+        // Resource Watch records only while Kodiak Cleaner runs (Ted, 2026-11-27); started once the window is drawn.
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, ResourceWatchService.StartIfOn);
 
         // Windows registrations (startup entry, Recycle Bin menu, jump list, scheduled cleanings) are checked once the
         // window is drawn, so they never hold up the first paint (0.8.47).
@@ -134,11 +146,19 @@ public partial class App : Application
         (MainWindow as MainWindow)?.OpenSettings(key);
     }
 
+    /// <summary>Opens Resource Watch on one program (a Resource Watch alert was clicked).</summary>
+    public void ShowPage(string key, string programId)
+    {
+        ShowPage(key);
+        (MainWindow as MainWindow)?.ShowProgram(programId);
+    }
+
     /// <summary>Startup entries changed outside the Startup page; it reads the list again.</summary>
     public void StartupChanged() => (MainWindow as MainWindow)?.RefreshStartup();
 
     protected override void OnExit(ExitEventArgs e)
     {
+        ResourceWatchService.Stop();
         _tray?.Dispose();
         UpdateService.InstallPendingOnExit();
         base.OnExit(e);

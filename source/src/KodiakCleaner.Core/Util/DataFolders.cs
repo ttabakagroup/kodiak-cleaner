@@ -16,6 +16,7 @@ namespace KodiakCleaner.Core.Util;
 ///   Backups\Startup History\   startup entries seen and removed, with copies of their shortcuts
 ///   Logs\                      one activity log per month
 ///   Reports\                   System Information reports you export (Ted, 0.8.46), Boot Timer and Integrity Check results
+///   Resource Watch\            Resource Watch's history of what each program used (Ted, 2026-11-27)
 /// </code>
 /// </summary>
 public sealed class DataFolders
@@ -47,6 +48,8 @@ public sealed class DataFolders
     public string Backups { get; }
     public string Logs { get; }
     public string Reports { get; }
+    /// <summary>Resource Watch's history (minute and hour files, programs seen, limits gone over).</summary>
+    public string ResourceWatch => Path.Combine(Root, "Resource Watch");
     public string Drivers => Path.Combine(Backups, DriversName);
     public string EventLogs => Path.Combine(Backups, EventLogsName);
     public string MassRename => Path.Combine(Backups, MassRenameName);
@@ -107,7 +110,7 @@ public sealed class DataFolders
     /// </summary>
     public void DeleteAll()
     {
-        foreach (var dir in new[] { Backups, Logs, Reports })
+        foreach (var dir in new[] { Backups, Logs, Reports, ResourceWatch })
             if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         TryDeleteEmpty(Root);
     }

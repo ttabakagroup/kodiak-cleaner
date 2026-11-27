@@ -52,6 +52,14 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 ### Sector Viewer
 - Look at the raw sectors of an image file or a whole disk in hex, read-only, with boot records, partition tables (MBR and GPT), FAT, NTFS, exFAT and ISO volume descriptors explained.
 
+
+### Resource Watch (new tool)
+- See which programs use the processor, memory, disk and GPU, how much and when: Last Hour, Today, 7 Days or 30 Days, with a chart for any program and a Busiest Hour of Writes column, so a program writing tens of gigabytes an hour stands out.
+- The drives' own write counts are shown too, so writes Windows can't put on a program (such as a driver's) still show up.
+- Flags programs that go over limits you can change (10 GB of disk writes in an hour, 50% of the processor for 10 minutes, 4 GB of memory, the GPU 60% busy for 10 minutes). New programs (installed and first seen in the last 7 days) and unsigned ones are held to half the limits and flagged the first time.
+- A Windows notification when a flagged program starts, at most once an hour per program. Trust a program to stop flagging it; Open File Location and End Program are a right-click away.
+- Records only while Kodiak Cleaner is open or in the system tray, off until you turn it on. The history stays on your PC, in Documents\Kodiak Cleaner\Resource Watch (minute details for 3 days, hourly totals for 30 days by default).
+- New: Start Kodiak Cleaner When Windows Starts, hidden in the system tray or minimized on the taskbar (Settings > General, and on the Resource Watch page). Off by default.
 ## [0.9.9 Beta] - 2026-11-19
 
 ### Look and Feel

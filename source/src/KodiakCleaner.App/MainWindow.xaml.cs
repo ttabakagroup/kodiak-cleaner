@@ -366,6 +366,9 @@ public partial class MainWindow : Window
         Activate();
     }
 
+    /// <summary>Resource Watch with one program picked (from an alert).</summary>
+    public void ShowProgram(string programId) => _vm.ResourceWatch.ShowProgram(programId);
+
     // Skipped when Kodiak Cleaner is closing or sitting in the tray.
     private void ShowDonationPrompt()
     {

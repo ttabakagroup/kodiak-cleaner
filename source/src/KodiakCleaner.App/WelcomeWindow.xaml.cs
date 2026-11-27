@@ -40,6 +40,7 @@ public partial class WelcomeWindow : Window
         new("Private", ": no ads, no tracking, nothing leaves your PC"),
         new("Programs", ": uninstall several at once, clear leftovers, restore from History"),
         new("Registry", ": finds leftovers and backs up before every fix"),
+        new("Resource Watch", ": see which programs use the processor, memory, disk and GPU, and when; flags and alerts for the ones that go too far"),
         new("Scheduled Cleaning", ": clean chosen items every week or month"),
         new("Scheduled Tasks", ": see each task's program, turn tasks off or on, back up, delete and restore"),
         new("Search and Sort", ": find any item, sort by last cleaned or space freed"),

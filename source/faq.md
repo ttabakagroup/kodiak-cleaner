@@ -32,6 +32,10 @@ No. Kodiak Cleaner sends no usage data, shows no ads and has no tracking. It onl
 
 Open Hash Checker under Tools and drop the file on the page (or click Add Files). Copy the hash the download page lists into Expected Hashes, or drop the .sha256, .md5 or SHA256SUMS file that came with the download. Each file then shows Verified when it matches, or Doesn't Match when it differs from the one listed, which means it is damaged, changed or a different version. Press Ctrl+F to find a file by its name or any part of a hash. To let someone check a file you send or export, click it and choose Create Hash File: a small .sha256 file is saved beside it, and dropping that file here later shows Verified if the file hasn't changed. Hash Checker only reads your files and never sends them anywhere.
 
+## How Do I Find a Program That Slows My PC Down?
+
+Open Resource Watch and click Start Watching. While Kodiak Cleaner is open or in the system tray, it notes every 5 seconds what each program uses (processor, memory, disk reads and writes, GPU) and keeps the history on your PC. Pick a period and a program to see when it was busy. Programs that go over the limits on the page are flagged, and Windows shows a notification when a flagged program starts. New and unsigned programs get half the limits. To watch from the moment you sign in, turn on Start Kodiak Cleaner When Windows Starts. Nothing is sent anywhere.
+
 ## How Do I Hide a Tool I Don't Use?
 
 Right-click it in the sidebar and pick Hide from Sidebar, or turn its switch off under Settings, Tools, which lists every tool A to Z. A hidden tool leaves Favorites and Tools in the sidebar and the jump list, and nothing else changes: turn its switch back on and it returns to the same place, and Show Every Tool brings them all back. A hidden tool still opens from a link, an older jump list or --page=, with a note saying it's hidden, and the command line, scheduled cleanings and Clean When Windows Starts keep working. If every tool is hidden, the sidebar says so and Choose Tools opens Settings, Tools. Reset to Default shows every tool again.
@@ -86,4 +90,4 @@ Kodiak Cleaner Beta (versions 0.9) is the last step before the first full releas
 
 ## Where Are My Backups, Logs and Reports?
 
-An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Settings, Application, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.
+An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Resource Watch's history is in the Resource Watch folder there. Settings, Application, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.

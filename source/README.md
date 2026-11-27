@@ -258,17 +258,18 @@ Run Command Prompt or PowerShell as administrator to clean, fix or uninstall any
 
 | Key | Page | Key | Page |
 |---|---|---|---|
-| `about` | About | `hash` | Hash Checker |
-| `archives` | Archives and Discs | `integrity` | Integrity Check |
-| `boottimer` | Boot Timer | `largefiles` | Large Files |
-| `extensions` | Browser Extensions | `rename` | Mass Rename |
-| `cleaner` | Cleaner | `programs` | Programs |
-| `optimize` | Defrag and TRIM | `registry` | Registry |
+| `about` | About | `integrity` | Integrity Check |
+| `archives` | Archives and Discs | `largefiles` | Large Files |
+| `boottimer` | Boot Timer | `rename` | Mass Rename |
+| `extensions` | Browser Extensions | `programs` | Programs |
+| `cleaner` | Cleaner | `registry` | Registry |
+| `optimize` | Defrag and TRIM | `resources` | Resource Watch |
 | `disk` | Disk Analyzer | `tasks` | Scheduled Tasks |
 | `wiper` | Drive Wiper | `settings` | Settings |
 | `drivers` | Driver Cleaner | `startup` | Startup |
 | `duplicates` | Duplicate Finder | `sysinfo` | System Information |
 | `emptyfolders` | Empty Folders | `restore` | System Restore |
+| `hash` | Hash Checker | | |
 
 Settings pages open the same way:
 
