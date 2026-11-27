@@ -140,6 +140,35 @@ public static partial class Shell
         }
     }
 
+    /// <summary>File types Edit opens in Notepad (plain text, settings, scripts and web pages), plus files with no extension.</summary>
+    private static readonly HashSet<string> TextKinds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "", ".bat", ".cfg", ".cmd", ".conf", ".css", ".csv", ".cue", ".htm", ".html", ".inf", ".ini", ".js", ".json", ".log", ".md",
+        ".nfo", ".properties", ".ps1", ".reg", ".sh", ".toml", ".txt", ".xml", ".yaml", ".yml",
+    };
+
+    public static bool IsTextKind(string path) => TextKinds.Contains(Path.GetExtension(path));
+
+    /// <summary>
+    /// Opens a file to change it (Archives and Discs › Edit): text kinds in Notepad, anything else with Windows' Edit action (an
+    /// image opens in Paint), or Open With when there's none. Never runs the file, so a script or program is only ever edited.
+    /// </summary>
+    public static void EditFile(string path)
+    {
+        if (!File.Exists(path)) return;
+        if (IsTextKind(path))
+        {
+            var notepad = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "notepad.exe");
+            Process.Start(new ProcessStartInfo(notepad, $"\"{path}\"") { UseShellExecute = false })?.Dispose();
+            return;
+        }
+        try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "edit" })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            Process.Start(new ProcessStartInfo("rundll32.exe", $"shell32.dll,OpenAs_RunDLL \"{path}\"") { UseShellExecute = false })?.Dispose();
+        }
+    }
+
     /// <summary>The desktop window of Windows' shell (Explorer); zero when no shell is running.</summary>
     [System.Runtime.InteropServices.LibraryImport("user32.dll")]
     private static partial IntPtr GetShellWindow();

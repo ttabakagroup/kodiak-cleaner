@@ -48,7 +48,9 @@ public static class AppInfo
     /// <summary>"Kodiak Cleaner Dev" etc. Only for Windows registrations made before 0.8.7, so they keep their names.</summary>
     public static string RegistrationName => ReleaseChannels.AppName(ShortName, Channel);
     /// <summary>"0.8.0 Dev". Use this wherever a version is shown or sent.</summary>
-    public static string VersionName => ReleaseChannels.VersionName(Version, Channel, TargetStable);
+    public static string VersionName => ReleaseChannels.VersionName(Version, Channel, TargetStable, Revision);
+    /// <summary>The fourth number of the build's version (review builds such as 0.9.10.7); 0 for releases.</summary>
+    public static int Revision { get; } = Math.Max(0, Me.GetName().Version?.Revision ?? 0);
     public static string ChannelLabel => ReleaseChannels.Label(Channel);
 
     /// <summary>Keeps the Dev, Beta and Stable copies from sharing Windows registrations ("KodiakCleaner", "KodiakCleaner.Dev").</summary>

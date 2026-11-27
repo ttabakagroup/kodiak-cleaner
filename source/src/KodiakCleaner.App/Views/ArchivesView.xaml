@@ -169,8 +169,10 @@
             <TextBlock Style="{StaticResource PageSubtitle}"
                        Text="Open, extract, create and convert archives and disc images, burn discs, make USB drives and rip audio CDs. Files only change when you click Save." />
             <!-- The archive first, then the other tools A to Z. -->
-            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,12,0,0">
-                <WrapPanel>
+            <!-- One line always (Ted, 2026-11-27): in a narrow window the row shrinks a little instead of wrapping. -->
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,12,0,0">
+            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Archives and Images" IsChecked="{Binding ShowOpen}" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Audio CD" IsChecked="{Binding ShowAudio}" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Burn" IsChecked="{Binding ShowBurn}" />
@@ -178,8 +180,9 @@
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="USB Drives" IsChecked="{Binding ShowUsb}" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Virtual Drives" IsChecked="{Binding ShowDrives}" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Windows Image" IsChecked="{Binding ShowImage}" />
-                </WrapPanel>
+                </StackPanel>
             </Border>
+            </Viewbox>
         </StackPanel>
 
         <!-- Busy: what is happening, how far along, Cancel. -->
@@ -214,6 +217,7 @@
                             <Button Style="{StaticResource ToolTile}" Content="Add Folder…" Tag="&#xE8B7;" Command="{Binding AddFolderCommand}"/>
                             <Button Style="{StaticResource ToolTile}" Content="New Folder" Tag="&#xE8F4;" Command="{Binding NewFolderCommand}"/>
                             <Button Style="{StaticResource ToolTile}" Content="Rename" Tag="&#xE8AC;" Command="{Binding RenameCommand}" ToolTip="Renames the highlighted file or folder (F2)."/>
+                            <Button Style="{StaticResource ToolTile}" Content="Edit File" Tag="&#xE70F;" Command="{Binding EditCommand}" ToolTip="Opens a copy of the highlighted file to change (text files in Notepad). Save it there, then click Save here to put it back into the archive."/>
                             <Button Style="{StaticResource ToolTile}" Content="Delete" Tag="&#xE74D;" Command="{Binding DeleteCommand}" ToolTip="Takes the highlighted items out of the archive when you click Save. Files on your PC aren't touched."/>
                         </local:ToolGroup>
                         <local:ToolGroup Key="extract" Header="Extract" Icon="&#xE896;" ToolTip="Copy files out of the archive.">
@@ -333,6 +337,9 @@
                                     <MenuItem Header="Delete" Command="{Binding DeleteCommand}">
                                         <MenuItem.Icon><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                     </MenuItem>
+                                    <MenuItem Header="Edit" Command="{Binding EditCommand}" ToolTip="Opens a copy to change (text files in Notepad). Save it there, then click Save here to put it back into the archive.">
+                                        <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
                                     <MenuItem Header="Extract…" Command="{Binding ExtractCommand}">
                                         <MenuItem.Icon><TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                     </MenuItem>
@@ -423,7 +430,7 @@
                             </StackPanel>
                             <TextBlock Text="Mounted Images" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
                         </DockPanel>
-                        <DataGrid x:Name="DriveGrid" local:Placeholder.Title="No Virtual Drives" local:Placeholder.Action="Mount Image" local:Placeholder.Command="{Binding MountImageCommand}" local:Placeholder.Text="Mounted ISO, VHD and VHDX files show here, whoever mounted them. Click Mount Image to add one."
+                        <DataGrid x:Name="DriveGrid" local:Placeholder.Title="No Virtual Drives" local:Placeholder.Action="Mount Image" local:Placeholder.Command="{Binding MountImageCommand}" local:Placeholder.Text="Mounted ISO, VHD and VHDX files show here, whoever mounted them, after you click Refresh. Click Mount Image to add one."
                                   ItemsSource="{Binding Mounted}" IsReadOnly="True"
                                   SelectionChanged="DriveGrid_SelectionChanged" MouseDoubleClick="DriveGrid_MouseDoubleClick"
                                   PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">

@@ -44,6 +44,7 @@ public sealed class PageHost : Grid
             };
             var sv = shown;
             sv.SizeChanged += (_, _) => Fit(sv, presenter);
+            sv.PreviewMouseWheel += (_, e) => WheelPage(sv, e);
             presenter.Loaded += (_, _) =>
             {
                 if (View(presenter) is { } view) MinHeightWatch.AddValueChanged(view, (_, _) => Fit(sv, presenter));
@@ -60,6 +61,26 @@ public sealed class PageHost : Grid
             child.Visibility = child == shown ? Visibility.Visible : Visibility.Collapsed;
         }
     }
+
+    /// <summary>
+    /// The wheel scrolls the page wherever the mouse is (Ted, 2026-11-27: over an empty list nothing moved): a list or scroll
+    /// area under the mouse that can still scroll that way gets it; otherwise the page scrolls.
+    /// </summary>
+    private static void WheelPage(ScrollViewer page, MouseWheelEventArgs e)
+    {
+        if (e.Handled || page.ScrollableHeight <= 0) return;
+        for (var o = e.OriginalSource as DependencyObject; o is not null && !ReferenceEquals(o, page); o = Parent(o))
+        {
+            if (o is ScrollViewer inner && inner.ComputedVerticalScrollBarVisibility == Visibility.Visible &&
+                (e.Delta > 0 ? inner.VerticalOffset > 0 : inner.VerticalOffset < inner.ScrollableHeight)) return;
+            if (o is ComboBox { IsDropDownOpen: true } or TextBox { AcceptsReturn: true }) return;
+        }
+        page.ScrollToVerticalOffset(page.VerticalOffset - e.Delta);
+        e.Handled = true;
+    }
+
+    private static DependencyObject? Parent(DependencyObject o) =>
+        o is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(o) ?? LogicalTreeHelper.GetParent(o) : LogicalTreeHelper.GetParent(o);
 
     private static FrameworkElement? View(ContentPresenter presenter) =>
         VisualTreeHelper.GetChildrenCount(presenter) > 0 ? VisualTreeHelper.GetChild(presenter, 0) as FrameworkElement : null;

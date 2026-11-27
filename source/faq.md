@@ -14,7 +14,7 @@ Yes. In Archives and Discs, open the USB Drives tab. Simple takes three steps: S
 
 ## Can I Open ZIP, 7Z, RAR or ISO Files?
 
-Yes. Open Archives and Discs under Tools, click Open (or drop the file on the page) and browse it like a folder. Extract copies everything, or only what you pick, to a folder you choose, and double-clicking a file opens it without extracting first. Kodiak Cleaner also opens TAR, GZ, BZ2, XZ, CAB, BIN/CUE, MDF, IMG, VHD and VHDX files. It can make and change ZIP, TAR, TAR.GZ and ISO files, and Save As converts one format to another, for example a ZIP or BIN/CUE file to an ISO. 7Z and RAR files open and extract but can't be changed. To use an ISO, VHD or VHDX file like a disc or drive, click Mount, or use the Virtual Drives tab; Windows does the mounting and nothing is installed.
+Yes. Open Archives and Discs under Tools, click Open (or drop the file on the page) and browse it like a folder. Extract copies everything, or only what you pick, to a folder you choose, and double-clicking a file opens it without extracting first. Kodiak Cleaner also opens TAR, GZ, BZ2, XZ, CAB, BIN/CUE, MDF, IMG, VHD and VHDX files. It can make and change ZIP, TAR, TAR.GZ and ISO files, and Save As converts one format to another, for example a ZIP or BIN/CUE file to an ISO. To change a file inside a ZIP, TAR, TAR.GZ or ISO, right-click it and pick Edit: text files open in Notepad, and once you save there, click Save in Kodiak Cleaner to put the change into the archive. 7Z and RAR files open and extract but can't be changed. To use an ISO, VHD or VHDX file like a disc or drive, click Mount, or use the Virtual Drives tab; Windows does the mounting and nothing is installed.
 
 ## Can I Rip or Burn an Audio CD?
 

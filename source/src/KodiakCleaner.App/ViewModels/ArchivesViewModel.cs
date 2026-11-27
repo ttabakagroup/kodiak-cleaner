@@ -39,6 +39,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         NewFolderCommand = new RelayCommand(NewFolder, () => !IsBusy && CanEdit);
         DeleteCommand = new RelayCommand(Delete, () => !IsBusy && CanEdit && Highlighted.Count > 0);
         RenameCommand = new RelayCommand(Rename, () => !IsBusy && CanEdit && Highlighted.Count == 1);
+        EditCommand = new RelayCommand(() => EditRowAsync(Highlighted.FirstOrDefault()), () => !IsBusy && CanEdit && Highlighted.Count == 1 && !Highlighted[0].Item.IsFolder);
         CompressCommand = new RelayCommand(CompressAsync, () => !IsBusy);
         OpenLogsCommand = new RelayCommand(() => Elevation.OpenFolder(ArchiveLog.Folder!));
         ExtractCommand = new RelayCommand(() => ExtractAsync(all: false), () => !IsBusy && _session is not null && HasExtractable(all: false));
@@ -83,7 +84,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
                 OnPropertyChanged(n);
             switch (value)
             {
-                case "drives" when !_drivesRead: _ = RefreshDrivesAsync(); break;
+                // Virtual Drives lists only when Refresh is clicked (Ted, 2026-11-27): opening the tab starts nothing.
                 case "audio": Audio.EnsureLoaded(); break;
                 case "burn": Burn.EnsureLoaded(); break;
                 case "sectors": Sectors.EnsureLoaded(); break;
@@ -130,6 +131,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public ICommand NewFolderCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand RenameCommand { get; }
+    public ICommand EditCommand { get; }
     public ICommand CompressCommand { get; }
     public ICommand OpenLogsCommand { get; }
     public ICommand ExtractCommand { get; }
@@ -355,6 +357,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
 
     private void CloseSession()
     {
+        StopEditing();
         _session?.Dispose();
         _session = null;
         Folders.Clear(); Rows.Clear();
@@ -442,6 +445,113 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         string? temp = null;
         await RunAsync("Opening " + row.Name, async (_, ct) => temp = await Task.Run(() => reader.ExtractToTemp(row.Item, ct), ct));
         if (temp is not null) Shell.OpenFile(temp);
+    }
+
+    // ------------------------------------------------------------------ edit a file in place
+
+    /// <summary>The copies being edited in other programs, each watched until the archive closes.</summary>
+    private readonly List<EditWatch> _edits = new();
+
+    private sealed class EditWatch(ArchiveSession session, string temp, string into, FileSystemWatcher watcher) : IDisposable
+    {
+        public ArchiveSession Session { get; } = session;
+        public string Temp { get; } = temp;
+        /// <summary>The archive folder the file sits in, so the changed copy replaces it there.</summary>
+        public string Into { get; set; } = into;
+        public DateTime Stamp { get; set; } = File.GetLastWriteTimeUtc(temp);
+        public long Length { get; set; } = new FileInfo(temp).Length;
+        public System.Windows.Threading.DispatcherTimer? Settle { get; set; }
+        public void Dispose() { watcher.Dispose(); Settle?.Stop(); }
+    }
+
+    /// <summary>
+    /// Right-click › Edit: copies the file out to a private temporary folder and opens it to change (text in Notepad). Each time
+    /// it's saved there, the new copy replaces the one in the archive, written on the archive's own Save. An added file is copied
+    /// first too, so the original on disk is never changed.
+    /// </summary>
+    public async Task EditRowAsync(ArchiveRow? row)
+    {
+        if (row is null || row.Item.IsFolder || _session is not { CanEdit: true } session) return;
+        var item = row.Item;
+        var existing = _edits.FirstOrDefault(e => e.Session == session && string.Equals(EntryOf(e), item.Path, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null && File.Exists(existing.Temp)) { Shell.EditFile(existing.Temp); return; }
+
+        string? temp = null;
+        if (item.DiskPath is { } disk)
+        {
+            try
+            {
+                var folder = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "edit-" + Guid.NewGuid().ToString("N")[..8]);
+                Directory.CreateDirectory(folder);
+                temp = Path.Combine(folder, item.Name);
+                File.Copy(disk, temp);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Dialogs.Error($"'{item.Name}' couldn't be copied to edit: {ex.Message}");
+                return;
+            }
+        }
+        else if (session.Reader is { } reader)
+            await RunAsync("Opening " + item.Name, async (_, ct) => temp = await Task.Run(() => reader.ExtractToTemp(item, ct), ct));
+        if (temp is null || _session != session) return;
+        // A copy out of the archive keeps its read-only mark; take it off so the editor can save.
+        try { File.SetAttributes(temp, File.GetAttributes(temp) & ~FileAttributes.ReadOnly); } catch (IOException) { }
+
+        var watcher = new FileSystemWatcher(Path.GetDirectoryName(temp)!, Path.GetFileName(temp))
+        {
+            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
+        };
+        var watch = new EditWatch(session, temp, item.Parent, watcher);
+        // Editors save in bursts (or write a new file and swap it in), so wait for half a second of quiet before reading it.
+        void Changed(object? _, FileSystemEventArgs __) => App.Current.Dispatcher.BeginInvoke(() =>
+        {
+            watch.Settle ??= new System.Windows.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(500), System.Windows.Threading.DispatcherPriority.Background, (t, _) =>
+            {
+                ((System.Windows.Threading.DispatcherTimer)t!).Stop();
+                TakeEdit(watch);
+            }, App.Current.Dispatcher);
+            watch.Settle.Stop();
+            watch.Settle.Start();
+        });
+        watcher.Changed += Changed;
+        watcher.Created += Changed;
+        watcher.Renamed += (s, e) => Changed(s, e);
+        watcher.EnableRaisingEvents = true;
+        _edits.Add(watch);
+        Notice = $"'{item.Name}' is open to edit. Save it there, then click Save here to put the change into {session.DisplayName}.";
+        Shell.EditFile(temp);
+    }
+
+    /// <summary>The path the edited copy goes to inside the archive.</summary>
+    private static string EntryOf(EditWatch e) => (e.Into.Length == 0 ? "" : e.Into + "/") + Path.GetFileName(e.Temp);
+
+    /// <summary>The edited copy was saved: when it really changed, it replaces the file in the archive.</summary>
+    private void TakeEdit(EditWatch watch)
+    {
+        if (_session != watch.Session || !_edits.Contains(watch) || !_session.CanEdit) return;
+        FileInfo info;
+        try { info = new FileInfo(watch.Temp); if (!info.Exists) return; }
+        catch (IOException) { return; }
+        if (info.LastWriteTimeUtc == watch.Stamp && info.Length == watch.Length) return;
+        watch.Stamp = info.LastWriteTimeUtc;
+        watch.Length = info.Length;
+        // The folder may have been renamed or deleted since; put it back where it was, or at the top when it's gone.
+        if (!_session.FolderExists(watch.Into)) watch.Into = "";
+        try { _session.Add(new[] { watch.Temp }, watch.Into); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Notice = $"'{info.Name}' changed, but couldn't be read yet ({ex.Message}). Save it again to retry.";
+            return;
+        }
+        Notice = $"'{info.Name}' changed. Click Save to put the change into {_session.DisplayName}.";
+        Reload(CurrentFolder);
+    }
+
+    private void StopEditing()
+    {
+        foreach (var e in _edits) e.Dispose();
+        _edits.Clear();
     }
 
     // ------------------------------------------------------------------ editing
@@ -652,7 +762,6 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     // ------------------------------------------------------------------ virtual drives
 
     public ObservableCollection<MountedRow> Mounted { get; } = new();
-    private bool _drivesRead;
 
     private List<MountedRow> _highlightedDrives = new();
     public List<MountedRow> HighlightedDrives
@@ -669,14 +778,13 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public ICommand ShowImageCommand { get; }
     public ICommand BrowseImageCommand { get; }
 
-    private string _drivesSummary = "Mount an ISO, VHD or VHDX file to use it like a disc or drive. Windows does the mounting; nothing is installed.";
+    private string _drivesSummary = "Mount an ISO, VHD or VHDX file to use it like a disc or drive. Windows does the mounting; nothing is installed. Click Refresh to list the images mounted now.";
     public string DrivesSummary { get => _drivesSummary; private set => Set(ref _drivesSummary, value); }
 
     private async Task RefreshDrivesAsync()
     {
         List<MountedImage>? list = null;
         await RunAsync("Reading Virtual Drives", async (_, ct) => list = await VirtualDrives.ListAsync(ct));
-        _drivesRead = true;
         if (list is null) return;
         Mounted.Clear();
         foreach (var m in list) Mounted.Add(new MountedRow(m));
@@ -740,6 +848,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
 
     public void Dispose()
     {
+        StopEditing();
         _session?.Dispose();
         Sectors.Dispose();
         ArchiveReader.TidyTemp();
@@ -795,7 +904,7 @@ public sealed class ArchiveRow(ArchiveItem item)
     public DateTime SortTime => Item.Modified ?? DateTime.MinValue;
     public string Glyph => Item.IsFolder ? "" : "";
     /// <summary>Added since opening: shown with a note until Save.</summary>
-    public string Status => Item.IsAdded ? "Added, Not Saved" : Item.IsRenamed ? "Renamed, Not Saved" : "";
+    public string Status => Item.IsReplacement ? "Changed, Not Saved" : Item.IsAdded ? "Added, Not Saved" : Item.IsRenamed ? "Renamed, Not Saved" : "";
     /// <summary>Folders sort before files whatever the column.</summary>
     public int Order => Item.IsFolder ? 0 : 1;
 

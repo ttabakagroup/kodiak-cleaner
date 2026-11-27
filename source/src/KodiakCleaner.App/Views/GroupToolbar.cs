@@ -105,9 +105,17 @@ public sealed class GroupToolbar : ContentControl
                 {
                     if (!ToolbarLayouts.OpensPopOut(Layout) || OpenGroup == "") return;
                     if (e.OriginalSource is DependencyObject o && Groups.Any(g => IsInside(o, g.Button))) return; // the header handles it
+                    // A click inside the open panel reaches here too (the panel belongs to this window): let its button run.
+                    if (e.OriginalSource is DependencyObject inner && Groups.Any(g => g.Popup?.Child is { } c && IsInside(inner, c))) return;
                     OpenGroup = "";
                 };
-                w.Deactivated += (_, _) => { if (ToolbarLayouts.OpensPopOut(Layout) && !Groups.Any(g => g.Popup?.IsKeyboardFocusWithin == true)) OpenGroup = ""; };
+                // Wine activates the panel's own window when it's clicked, which deactivates this one; a click on the panel itself
+                // must still reach its button, so the panel only closes when the pointer isn't over it.
+                w.Deactivated += (_, _) =>
+                {
+                    if (ToolbarLayouts.OpensPopOut(Layout) && !Groups.Any(g => g.Popup is { } p && (p.IsKeyboardFocusWithin || p.Child?.IsMouseOver == true)))
+                        OpenGroup = "";
+                };
                 w.LocationChanged += (_, _) => { if (ToolbarLayouts.OpensPopOut(Layout)) OpenGroup = ""; };
             }
         };

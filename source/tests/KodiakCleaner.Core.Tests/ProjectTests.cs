@@ -32,6 +32,7 @@ public class ReleaseChannelTests
         Assert.Equal("0.8.3 Dev", ReleaseChannels.VersionName(new Version(0, 8, 3), ReleaseChannel.Dev, new Version(1, 0, 0)));
         Assert.Equal("0.9.4 Beta", ReleaseChannels.VersionName(new Version(0, 9, 4), ReleaseChannel.Beta, null));
         Assert.Equal("1.0.2", ReleaseChannels.VersionName(new Version(1, 0, 2), ReleaseChannel.Stable, new Version(1, 2, 0)));
+        Assert.Equal("0.9.10.7 Beta", ReleaseChannels.VersionName(new Version(0, 9, 10), ReleaseChannel.Beta, null, 7)); // review builds (Ted 2026-11-27)
         // Once a stable release exists, dev and beta say which release they lead to.
         Assert.Equal("0.9.12 Beta (for 1.2.0)", ReleaseChannels.VersionName(new Version(0, 9, 12), ReleaseChannel.Beta, new Version(1, 2, 0)));
     }

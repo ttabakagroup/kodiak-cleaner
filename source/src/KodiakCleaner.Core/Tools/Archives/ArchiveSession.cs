@@ -149,13 +149,18 @@ public sealed class ArchiveSession : IDisposable
     private void Rebuild()
     {
         var addedPaths = new HashSet<string>(_added.Select(a => a.Path), StringComparer.OrdinalIgnoreCase);
-        var kept = (Reader?.Items ?? Array.Empty<ArchiveItem>())
+        var originals = (Reader?.Items ?? Array.Empty<ArchiveItem>())
             .Select(i => Renamed(i.Path) is var p && p != i.Path ? i with { Path = p, IsRenamed = true } : i)
-            .Where(i => !IsDeleted(i.Path) && !(addedPaths.Contains(i.Path) && !i.IsFolder))
+            .Where(i => !IsDeleted(i.Path))
+            .ToList();
+        var replaced = new HashSet<string>(originals.Where(i => !i.IsFolder && addedPaths.Contains(i.Path)).Select(i => i.Path), StringComparer.OrdinalIgnoreCase);
+        var kept = originals
+            .Where(i => !(replaced.Contains(i.Path) && !i.IsFolder))
             .Where(i => !i.IsFolder || !_deleted.Contains(i.Path))
             .Select(i => i.IsFolder ? i with { Size = 0, PackedSize = 0 } : i);
+        var added = _added.Select(a => replaced.Contains(a.Path) ? a with { IsReplacement = true } : a);
         var folders = _newFolders.Select(f => new ArchiveItem(f, true, 0, 0, null));
-        Items = ArchiveTree.Complete(kept.Concat(_added).Concat(folders));
+        Items = ArchiveTree.Complete(kept.Concat(added).Concat(folders));
     }
 
     /// <summary>

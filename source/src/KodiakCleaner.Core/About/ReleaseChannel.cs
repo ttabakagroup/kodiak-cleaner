@@ -31,9 +31,10 @@ public static class ReleaseChannels
     /// The version people see: "0.8.3 Dev", "0.9.4 Beta", "1.0.2". Once a stable release exists
     /// (the target is past 1.0.0), dev and beta builds also say which release they lead to: "0.9.12 Beta (for 1.2.0)".
     /// </summary>
-    public static string VersionName(Version version, ReleaseChannel channel, Version? targetStable)
+    /// <param name="revision">The build's fourth number (review and test builds, e.g. 0.9.10.7; Ted 2026-11-27): shown when it isn't 0.</param>
+    public static string VersionName(Version version, ReleaseChannel channel, Version? targetStable, int revision = 0)
     {
-        var v = version.ToString(3);
+        var v = revision > 0 ? $"{version.ToString(3)}.{revision}" : version.ToString(3);
         if (channel == ReleaseChannel.Stable) return v;
         var name = $"{v} {Label(channel)}";
         return targetStable is not null && targetStable > new Version(1, 0, 0) ? $"{name} (for {targetStable.ToString(3)})" : name;

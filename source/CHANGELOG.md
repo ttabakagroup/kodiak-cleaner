@@ -14,9 +14,11 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - Make new ZIP, TAR, TAR.GZ and ISO files, and add files and folders, make folders or delete items in them. Nothing changes until you click Save, and the original stays safe until the new file is finished.
 - Save As converts from any format it opens to ZIP, TAR, TAR.GZ or ISO, for example a BIN/CUE or ZIP to an ISO. A bootable ISO stays bootable (BIOS and UEFI). 7Z and RAR files open and extract, but can't be changed.
 - The Total bar shows how much of a CD, DVD or Blu-ray the files would fill, and a Bootable Image tag shows when a disc image can start a PC.
-- Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting, lists every mounted image, and unmounts them. Nothing is installed. VHD and VHDX need administrator rights.
+- Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting, lists every mounted image when you click Refresh, and unmounts them. Nothing is installed. VHD and VHDX need administrator rights.
+- The row of tabs stays on one line; in a narrow window it gets a little smaller instead of wrapping.
 - Password-protected archives ask for the password, which is never saved.
 - Big, touch-friendly toolbar: four group buttons (File, Edit, Extract, Tools), one group open at a time. A wider Name column, and Rename (F2 or right-click).
+- Edit a file inside an archive: right-click it and pick Edit (or Edit File in the Edit group). Text files open in Notepad, other files in their usual editor. Save it there and the archive shows it as Changed; click Save to put it in. Works for ZIP, TAR, TAR.GZ and ISO.
 - The toolbar never wraps or runs off the edge in a narrow window. Pick how it fits by right-clicking it, or under Settings, Appearance, Toolbars: Pop-Out Panels (a group's commands open in a panel under its button), More Button, Shrink to Icons, Scrolling Row or Side Rail. Pop-Out Panels and Icons (the default) also shrinks the group buttons to icons when even they don't fit.
 - Saving an edited Windows ISO keeps it bootable and as close to the original as possible: the same file systems, both boot entries, and files copied straight from the original. A file over 4 GB (like Windows' install.wim) is saved with UDF, so it no longer fails. The new image is checked before it replaces the old one.
 - Every save, burn, extraction and USB drive writes a step-by-step log (Tools > Logs, or Open Log when something goes wrong), and errors are explained in plain words.
@@ -57,6 +59,7 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 ### Small Windows
 - Nothing overlaps in a small window any more. The window can't be made smaller than 960 by 640, and a page that needs more height than the window has scrolls instead of squeezing its lists together.
 - Near the smallest width the sidebar folds to icons on its own and opens again when the window is wider. Opening it by hand keeps it open.
+- The mouse wheel scrolls the page from anywhere on it, including over an empty list.
 - Archives and Discs: the Folders and file lists never get shorter than their empty message and Open button; in a narrow page Folders goes above the file list, and the name of what's open moves under the folder path so it's never cut off.
 
 ### Resource Watch (new tool)

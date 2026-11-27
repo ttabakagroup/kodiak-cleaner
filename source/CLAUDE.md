@@ -383,6 +383,15 @@ privacy first, local first, security paramount, convenient, practical and useful
   860 with stacked panes). Near the minimum width (window content under 1040, back over 1100) the sidebar folds to icons
   (`MainViewModel.SetNarrow`, not saved); opening it by hand keeps it open until the window widens. Archives stacks Folders above the
   file list under 620 px (`ArchivesView.Panes_SizeChanged`) and moves the open file's name under the path.
+  `PageHost` also takes the mouse wheel for the page unless the pointer is over an inner ScrollViewer that can still scroll that way, an
+  open ComboBox or a multiline TextBox. Archives' tab strip is one StackPanel row in a DownOnly Viewbox (never wraps).
+- Archives Edit (Ted, 2026-11-27): `ArchivesViewModel.EditRowAsync` copies the file out (ExtractToTemp, or a copy of an added file so
+  the person's own file is never changed), opens it with `Shell.EditFile` (text kinds in Notepad, else the shell's edit verb, else Open
+  With; never runs it) and watches the copy; each save there is `ArchiveSession.Add`ed into the same folder (shown "Changed, Not Saved",
+  `ArchiveItem.IsReplacement`). Watchers stop on Close. Virtual Drives reads the mounted list only on Refresh (Ted: no auto-load).
+- Review builds show the fourth version number (`AppInfo.Revision`, e.g. 0.9.10.8 Beta); releases (revision 0) show three.
+- GroupToolbar pop-outs: the window's PreviewMouseDown also sees clicks inside the open panel (it's in this window's logical tree), so
+  those are let through; Deactivated ignores a panel under the pointer (Wine activates the panel's window on click).
 - Search boxes above tables use `Views/SearchBox`; Select All ticks only what the search shows.
 - Scroll areas (Ted, 0.9.1 Beta): a ScrollViewer clips what's drawn outside it, focus rings included, so its Padding never insets the left or top
   (Mass Rename's Examples were cut off); put the space on the content's Margin. Right Padding for the scroll bar is fine (a test checks).

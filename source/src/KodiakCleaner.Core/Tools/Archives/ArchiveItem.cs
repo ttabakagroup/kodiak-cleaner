@@ -12,6 +12,8 @@ public sealed record ArchiveItem(string Path, bool IsFolder, long Size, long Pac
     public bool IsAdded => DiskPath is not null;
     /// <summary>Renamed (or moved with a renamed folder) since the archive was opened; the new name is written on Save.</summary>
     public bool IsRenamed { get; init; }
+    /// <summary>An added file that takes the place of one already in the archive (Edit, or adding a file with the same name).</summary>
+    public bool IsReplacement { get; init; }
 }
 
 /// <summary>Turns a flat list of entries into folders: missing parent folders are filled in and folder sizes add up.</summary>
