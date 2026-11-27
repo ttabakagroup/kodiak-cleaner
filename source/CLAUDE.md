@@ -377,6 +377,12 @@ privacy first, local first, security paramount, convenient, practical and useful
   percentage last started over (a drop or a first value), counted down between updates. `RunningTask.TimeText` ticks once a second from one
   timer that runs only while a task does; `Rough` marks a guessed percentage (~42%, "rough guess"). Pages show it with `Views/TaskClock`
   under their own bar (follows the page's newest task, hides itself).
+- Small windows (Ted, 2026-11-27): MainWindow MinWidth 960, MinHeight 640 (TextScale scales them). `Views/PageHost` puts every page in a
+  vertical ScrollViewer and sizes it to the viewport but never below the page view's own MinHeight (else `PageHost.DefaultFloor`, 480), so
+  a short window scrolls the page instead of squeezing lists into each other; set MinHeight on a page whose lists need it (Archives 700,
+  860 with stacked panes). Near the minimum width (window content under 1040, back over 1100) the sidebar folds to icons
+  (`MainViewModel.SetNarrow`, not saved); opening it by hand keeps it open until the window widens. Archives stacks Folders above the
+  file list under 620 px (`ArchivesView.Panes_SizeChanged`) and moves the open file's name under the path.
 - Search boxes above tables use `Views/SearchBox`; Select All ticks only what the search shows.
 - Scroll areas (Ted, 0.9.1 Beta): a ScrollViewer clips what's drawn outside it, focus rings included, so its Padding never insets the left or top
   (Mass Rename's Examples were cut off); put the space on the content's Margin. Right Padding for the scroll bar is fine (a test checks).

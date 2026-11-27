@@ -54,6 +54,11 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - Look at the raw sectors of an image file or a whole disk in hex, read-only, with boot records, partition tables (MBR and GPT), FAT, NTFS, exFAT and ISO volume descriptors explained.
 
 
+### Small Windows
+- Nothing overlaps in a small window any more. The window can't be made smaller than 960 by 640, and a page that needs more height than the window has scrolls instead of squeezing its lists together.
+- Near the smallest width the sidebar folds to icons on its own and opens again when the window is wider. Opening it by hand keeps it open.
+- Archives and Discs: the Folders and file lists never get shorter than their empty message and Open button; in a narrow page Folders goes above the file list, and the name of what's open moves under the folder path so it's never cut off.
+
 ### Resource Watch (new tool)
 - See which programs use the processor, memory, disk and GPU, how much and when: Last Hour, Today, 7 Days or 30 Days, with a chart for any program and a Busiest Hour of Writes column, so a program writing tens of gigabytes an hour stands out.
 - The drives' own write counts are shown too, so writes Windows can't put on a program (such as a driver's) still show up.

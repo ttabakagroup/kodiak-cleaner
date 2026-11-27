@@ -346,22 +346,45 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>The collapsed sidebar shows every icon, so the tools show even when the group is folded.</summary>
     public bool ToolsVisible => ToolsExpanded || SidebarCollapsed;
 
-    /// <summary>Collapsed: just the logo and the icons. The button at the bottom right of the sidebar switches it.</summary>
+    /// <summary>Collapsed: just the logo and the icons. The button at the bottom right of the sidebar switches it. Near the
+    /// smallest window size it is also folded on its own (<see cref="SetNarrow"/>, not saved) until the person opens it again.</summary>
     public bool SidebarCollapsed
     {
-        get => Settings.Current.SidebarCollapsed;
+        get => Settings.Current.SidebarCollapsed || (_narrow && !_keptOpen);
         set
         {
-            if (Settings.Current.SidebarCollapsed == value) return;
-            Settings.Current.SidebarCollapsed = value;
-            Settings.Current.Save();
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(ToolsVisible));
-            OnPropertyChanged(nameof(ShowResetToolsOrder));
-            OnPropertyChanged(nameof(ShowPaperclip));
-            OnPropertyChanged(nameof(ShowFavoritesHint));
-            OnPropertyChanged(nameof(ShowResetToolsOrder));
+            if (SidebarCollapsed == value) return;
+            if (value && _narrow && _keptOpen) _keptOpen = false; // folding it again in a narrow window: nothing to save
+            else if (value) { Settings.Current.SidebarCollapsed = true; Settings.Current.Save(); }
+            else
+            {
+                if (Settings.Current.SidebarCollapsed) { Settings.Current.SidebarCollapsed = false; Settings.Current.Save(); }
+                if (_narrow) _keptOpen = true; // opened by hand in a narrow window: leave it open
+            }
+            SidebarCollapsedChanged();
         }
+    }
+
+    private bool _narrow, _keptOpen;
+
+    /// <summary>The window is near its smallest width (Ted, 2026-11-27): the sidebar folds to icons, and opens again once wider.</summary>
+    public void SetNarrow(bool narrow)
+    {
+        if (_narrow == narrow) return;
+        var was = SidebarCollapsed;
+        _narrow = narrow;
+        if (!narrow) _keptOpen = false;
+        if (SidebarCollapsed != was) SidebarCollapsedChanged();
+    }
+
+    private void SidebarCollapsedChanged()
+    {
+        OnPropertyChanged(nameof(SidebarCollapsed));
+        OnPropertyChanged(nameof(ToolsVisible));
+        OnPropertyChanged(nameof(ShowResetToolsOrder));
+        OnPropertyChanged(nameof(ShowPaperclip));
+        OnPropertyChanged(nameof(ShowFavoritesHint));
+        OnPropertyChanged(nameof(ShowNoToolsHint));
     }
 
     /// <summary>The paperclip: on its side (locked) the sidebar keeps the default width; upright, its edge can be dragged.</summary>

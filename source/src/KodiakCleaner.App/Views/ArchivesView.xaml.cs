@@ -12,6 +12,62 @@ public partial class ArchivesView : UserControl
 
     private ArchivesViewModel? Vm => DataContext as ArchivesViewModel;
 
+    /// <summary>Below this width the Folders pane goes above the file list (Ted, 2026-11-27), so neither is squeezed or cut off.</summary>
+    private const double StackBelow = 620, SideBySideFrom = 660;
+    private bool _stacked;
+    private GridLength _foldersWidth, _filesWidth;
+
+    /// <summary>Side by side when there's room, stacked (Folders above, the file list below) when the page is narrow; the page
+    /// grows taller to fit both and scrolls (PageHost).</summary>
+    private void Panes_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var w = Panes.ActualWidth;
+        if (w <= 0 || (_stacked ? w < SideBySideFrom : w >= StackBelow)) return;
+        _stacked = !_stacked;
+        if (_stacked)
+        {
+            _foldersWidth = FoldersColumn.Width;
+            _filesWidth = FilesColumn.Width;
+            FoldersColumn.Width = new GridLength(1, GridUnitType.Star);
+            FoldersColumn.MinWidth = 0;
+            GapColumn.Width = FilesColumn.Width = new GridLength(0);
+            FilesColumn.MinWidth = 0;
+            FoldersRow.Height = new GridLength(1, GridUnitType.Star);
+            FoldersRow.MinHeight = 140;
+            GapRow.Height = new GridLength(12);
+            FilesRow.Height = new GridLength(2, GridUnitType.Star);
+            FilesRow.MinHeight = 240;
+            Grid.SetColumn(FilePane, 0);
+            Grid.SetRow(FilePane, 2);
+            PaneSplit.Visibility = Visibility.Collapsed;
+            DockPanel.SetDock(OpenTitle, Dock.Bottom);
+            OpenTitle.Margin = new Thickness(0, 6, 0, 0);
+            OpenTitle.HorizontalAlignment = HorizontalAlignment.Left;
+            Panes.MinHeight = 392;
+            MinHeight = 860;
+        }
+        else
+        {
+            FoldersColumn.Width = _foldersWidth;
+            FoldersColumn.MinWidth = 200;
+            GapColumn.Width = new GridLength(16);
+            FilesColumn.Width = _filesWidth;
+            FilesColumn.MinWidth = 320;
+            FoldersRow.Height = new GridLength(1, GridUnitType.Star);
+            FoldersRow.MinHeight = 0;
+            GapRow.Height = FilesRow.Height = new GridLength(0);
+            FilesRow.MinHeight = 0;
+            Grid.SetColumn(FilePane, 2);
+            Grid.SetRow(FilePane, 0);
+            PaneSplit.Visibility = Visibility.Visible;
+            DockPanel.SetDock(OpenTitle, Dock.Right);
+            OpenTitle.Margin = new Thickness(12, 0, 0, 0);
+            OpenTitle.HorizontalAlignment = HorizontalAlignment.Stretch;
+            Panes.MinHeight = 240;
+            MinHeight = 700;
+        }
+    }
+
     /// <summary>New and Save As open their format list under the button.</summary>
     private void Menu_Click(object sender, RoutedEventArgs e)
     {

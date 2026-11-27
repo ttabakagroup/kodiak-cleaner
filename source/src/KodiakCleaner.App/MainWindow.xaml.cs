@@ -28,6 +28,14 @@ public partial class MainWindow : Window
             ElevatedFileDrop.Attach(this, () => _vm.CurrentContent as IFileDropTarget);
         };
         PreviewKeyDown += FindShortcut;
+        // Near the smallest window size the sidebar folds to icons on its own (Ted, 2026-11-27), and opens again when the
+        // window is made wider. Measured in the window's own units, so a bigger Text Size counts the same.
+        SizeChanged += (_, _) =>
+        {
+            if (Content is not FrameworkElement root || root.ActualWidth <= 0) return;
+            if (root.ActualWidth < NarrowWidth) _vm.SetNarrow(true);
+            else if (root.ActualWidth > WideAgainWidth) _vm.SetNarrow(false);
+        };
         // Everything that can wait (pop-ups, the update check) waits until the window has been drawn once (0.8.47), so a
         // first start, which is slower while Windows checks the new program, never shows a blank or frozen window.
         ContentRendered += async (_, _) =>
@@ -126,6 +134,7 @@ public partial class MainWindow : Window
     private void Logo_Click(object sender, RoutedEventArgs e) => LogoDance.Play(Logo);
 
     private const double CollapsedSidebarWidth = 84;
+    private const double NarrowWidth = 1040, WideAgainWidth = 1100;
 
     /// <summary>Sizes the sidebar: icons only when collapsed, the default width when the paperclip is locked or
     /// Adjustable Sidebar Width is off, otherwise the saved width with a draggable edge.</summary>
@@ -141,8 +150,9 @@ public partial class MainWindow : Window
     private void ApplySidebar()
     {
         var s = Settings.Current;
-        var adjustable = !s.SidebarCollapsed && !s.SidebarLocked && s.SidebarAdjustable;
-        double width = s.SidebarCollapsed ? CollapsedSidebarWidth : adjustable ? s.SidebarWidth : Settings.DefaultSidebarWidth;
+        var collapsed = _vm.SidebarCollapsed; // saved, or folded because the window is narrow
+        var adjustable = !collapsed && !s.SidebarLocked && s.SidebarAdjustable;
+        double width = collapsed ? CollapsedSidebarWidth : adjustable ? s.SidebarWidth : Settings.DefaultSidebarWidth;
         SidebarColumn.MinWidth = adjustable ? Settings.MinSidebarWidth : 0;
         SidebarColumn.MaxWidth = adjustable ? Settings.MaxSidebarWidth : double.PositiveInfinity;
         SidebarColumn.Width = new GridLength(width);

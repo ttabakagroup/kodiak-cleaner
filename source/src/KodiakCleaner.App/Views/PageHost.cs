@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.ComponentModel;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace KodiakCleaner.App.Views;
 
@@ -9,23 +11,44 @@ namespace KodiakCleaner.App.Views;
 /// lists, scroll position and sorting as they were. A ContentControl threw each page away and built it again from scratch
 /// on every visit, which was the short pause when switching pages (Ted, 2026-10-23). Hidden pages are Collapsed, so they
 /// take no layout or drawing, and the busy bars stop moving while hidden (they only move while visible).
+/// Each page sits in a vertical scroll area (Ted, 2026-11-27): it fills the window as before, but never gets shorter than its
+/// own MinHeight (or <see cref="DefaultFloor"/>); a shorter window scrolls the page instead of squeezing its lists until
+/// they overlap. A page's own lists and scroll areas keep a fixed height, so they still scroll and virtualize as before.
 /// </summary>
 public sealed class PageHost : Grid
 {
+    /// <summary>The shortest any page gets before it scrolls, when the page doesn't set a MinHeight of its own.</summary>
+    public const double DefaultFloor = 480;
+
     public static readonly DependencyProperty PageProperty = DependencyProperty.Register(nameof(Page), typeof(object), typeof(PageHost),
         new PropertyMetadata(null, (d, e) => ((PageHost)d).Show(e.NewValue)));
 
     /// <summary>The page's view model; its view comes from the DataTemplates in MainWindow.xaml.</summary>
     public object? Page { get => GetValue(PageProperty); set => SetValue(PageProperty, value); }
 
-    private readonly Dictionary<object, ContentPresenter> _built = new();
+    private readonly Dictionary<object, ScrollViewer> _built = new();
+
+    private static readonly DependencyPropertyDescriptor MinHeightWatch =
+        DependencyPropertyDescriptor.FromProperty(MinHeightProperty, typeof(FrameworkElement));
 
     private void Show(object? page)
     {
-        ContentPresenter? shown = null;
+        ScrollViewer? shown = null;
         if (page is not null && !_built.TryGetValue(page, out shown))
         {
-            shown = new ContentPresenter { Content = page };
+            var presenter = new ContentPresenter { Content = page, Margin = new Thickness(4, 4, 0, 0) }; // focus rings inside the clip
+            shown = new ScrollViewer
+            {
+                Content = presenter, Focusable = false, Margin = new Thickness(-4, -4, 0, 0),
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            };
+            var sv = shown;
+            sv.SizeChanged += (_, _) => Fit(sv, presenter);
+            presenter.Loaded += (_, _) =>
+            {
+                if (View(presenter) is { } view) MinHeightWatch.AddValueChanged(view, (_, _) => Fit(sv, presenter));
+                Fit(sv, presenter);
+            };
             _built[page] = shown;
             Children.Add(shown);
         }
@@ -36,5 +59,17 @@ public sealed class PageHost : Grid
             if (child != shown && child.IsKeyboardFocusWithin) Keyboard.ClearFocus();
             child.Visibility = child == shown ? Visibility.Visible : Visibility.Collapsed;
         }
+    }
+
+    private static FrameworkElement? View(ContentPresenter presenter) =>
+        VisualTreeHelper.GetChildrenCount(presenter) > 0 ? VisualTreeHelper.GetChild(presenter, 0) as FrameworkElement : null;
+
+    /// <summary>The page fills the scroll area's height, but never less than its floor; past that it scrolls.</summary>
+    private static void Fit(ScrollViewer sv, ContentPresenter presenter)
+    {
+        if (sv.ActualHeight <= 0) return;
+        var own = View(presenter)?.MinHeight ?? 0;
+        var floor = own > 0 ? own : DefaultFloor;
+        presenter.Height = Math.Max(sv.ActualHeight - presenter.Margin.Top, floor);
     }
 }
