@@ -24,9 +24,13 @@ Yes. In Archives and Discs, open the Audio CD tab. Read the CD lists its tracks;
 
 Yes, with no window, so it fits in a batch file or a script. KodiakCleaner.exe /clean cleans what's ticked on the Cleaner page (add /items: with item IDs from /list-items to clean only those), /registry scans the registry and fixes what it finds (each fix backed up first; /scan-only changes nothing), and /uninstall: with a program's name or product code backs up its entries and runs its uninstaller. /list-programs lists names and product codes, and /help shows everything. Items with a caution never run from the command line. Run Command Prompt or PowerShell as administrator for items shared by all users, and use start /wait (or Start-Process -Wait in PowerShell) to read the exit code: 0 done, 1 some failures, 2 a wrong switch or nothing found, 3 the uninstall didn't finish. KodiakCleaner.exe --page= with a page's key, such as --page=rename, opens Kodiak Cleaner on that page. Settings, Command Line lists every switch, exit code and page key, with a Copy button for each example.
 
+## Can I Use Kodiak Cleaner Instead of Windows Task Manager?
+
+Yes. Open Task Manager under Tools to see every running process in a tree under the program that started it, with live processor, memory, disk, GPU and network use. Click a process for its file location, command line, publisher, services and startup impact, and to end it, end it with everything it started, suspend it, or change its priority and processor cores (Remember for This Program puts them back whenever it starts while Kodiak Cleaner is open). Windows' own critical processes are never ended. On an installed copy, Task Manager's Options can make Ctrl+Shift+Esc open Kodiak Cleaner's Task Manager instead of Windows'; it's off until you turn it on, and turning it off, Remove Windows Changes or uninstalling puts Windows' back.
+
 ## Does Kodiak Cleaner Send Anything Online?
 
-No. Kodiak Cleaner sends no usage data, shows no ads and has no tracking. It only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
+No. Kodiak Cleaner sends no usage data, shows no ads and has no tracking. It only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
 
 ## How Do I Check That a Download Isn't Damaged?
 
@@ -35,6 +39,10 @@ Open Hash Checker under Tools and drop the file on the page (or click Add Files)
 ## How Do I Find a Program That Slows My PC Down?
 
 Open Resource Watch and click Start Watching. While Kodiak Cleaner is open or in the system tray, it notes every 5 seconds what each program uses (processor, memory, disk reads and writes, GPU) and keeps the history on your PC. Pick a period and a program to see when it was busy. Programs that go over the limits on the page are flagged, and Windows shows a notification when a flagged program starts. New and unsigned programs get half the limits. To watch from the moment you sign in, turn on Start Kodiak Cleaner When Windows Starts. Nothing is sent anywhere.
+
+## How Do I Find Which Program Has a File Open?
+
+Open Task Manager, choose Locked Files, and drop the file or folder on the page (or click Pick Files or Pick a Folder). Every program holding it open is listed, with Ask to Close, which asks the program to close the way Windows does before an update, and End Process. Kodiak Cleaner never closes a single open file inside a program, since that can damage the program's work.
 
 ## How Do I Hide a Tool I Don't Use?
 

@@ -287,6 +287,19 @@ privacy first, local first, security paramount, convenient, practical and useful
   balloons (`TrayIcon.Notify`), at most once an hour per program. End Program asks first. Start Kodiak Cleaner When Windows Starts (HKCU Run value
   named after the channel, `--startup`, Start in the System Tray or minimized; not counted as a launch) is off by default and removed on uninstall
   and Remove Windows Changes. Never name third-party monitoring tools.
+- Task Manager (Ted, 2026-11-27, Core `Tools/TaskManager`, `TaskManagerViewModel`, `TaskManagerTools`, key `taskmanager`, glyph E7C4): its own
+  tool fed by Resource Watch's sampler (`ResourceWatchService.Watcher.Subscribe`, only while the page is shown: `SetVisible`; never a second
+  NtQuerySystemInformation/PDH reader, a test checks). Tree by `ProcessTree.Build` (a parent only if it started before the child, so reused
+  numbers never adopt; siblings A to Z), rows updated with `ListSync` (no reset). Every action re-opens the process and checks its start time
+  first (`ProcessControl.With`). Never end `ProcessControl.WindowsCritical` or a critical process, never end Kodiak Cleaner, never suspend
+  `NeverSuspend` (dwm, LogonUI...), never set or remember Realtime. Remembered priority/cores are `[Task Manager] RuleN=path|priority|hexmask`,
+  applied once per new process while Kodiak Cleaner is open (no service). Network: GetExtendedTcpTable/UdpTable, addresses only described
+  (`ProcessNetwork.Describe`), never looked up; bytes per connection only as administrator (EStats). Locked Files uses Restart Manager
+  (Ask to Close = RmShutdown without force); never close single handles inside another process (it corrupts their work). Ctrl+Shift+Esc
+  (off by default, installed copy only, `CanReplaceTaskManager => Integration.IsInstalled`): the IFEO `Debugger` value on taskmgr.exe
+  (`TaskManagerKey`), backed up to .reg first; another program's value is kept in `[Task Manager] PreviousDebugger` and put back; removed by
+  `--uninstall-system` and Remove Windows Changes; `IsTaskManagerArg` drops Windows' extra arguments before the archive-open check. The tray
+  readout is a second NotifyIcon (`TaskManagerTray`), off by default. Never name the third-party process tools it resembles.
 - Integrity Check (Ted, 2026-10-12, `IntegrityCheck` in Core, `IntegrityCheckViewModel`): cards A to Z, each with Check (read-only)
   and, where Windows can fix it, Repair. Only Windows' own tools from System32: sfc /verifyonly and /scannow (UTF-16 output, English
   messages only, else "Finished, see Details"), DISM /Online /Cleanup-Image /ScanHealth and /RestoreHealth with /English, chkdsk (NTFS /scan

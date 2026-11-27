@@ -56,6 +56,7 @@ public static class UninstallCleanup
         {
             Try(DeleteScheduledTasks);
             Try(DriverTools.RemoveSafeModeStart); // the Driver Cleaner's one-time Safe Mode start, if it never ran
+            Try(TaskManagerTools.RemoveReplacement); // Ctrl+Shift+Esc goes back to Windows Task Manager
             return true;
         }
         var (uiLevel, delete) = Read(args);
@@ -139,6 +140,7 @@ public static class UninstallCleanup
         {
             Try(DeleteScheduledTasks); // also the Task Scheduler folders
             Try(DriverTools.RemoveSafeModeStart);
+            Try(TaskManagerTools.RemoveReplacement);
         }
         s.Save();
         ActivityLog.Write("Settings", "Removed Kodiak Cleaner's Windows changes before uninstalling" + (left ? " (administrator schedules kept)" : ""));

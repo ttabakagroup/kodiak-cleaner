@@ -29,6 +29,7 @@ public sealed class MainViewModel : ObservableObject
         Wiper = new WiperViewModel();
         BootTimer = new BootTimerViewModel(Startup, Navigate);
         Optimize = new OptimizeViewModel();
+        TaskManager = new TaskManagerViewModel(Navigate, id => { Navigate("resources"); ResourceWatch.ShowProgram(id); });
         SettingsPage = new SettingsViewModel(Cleaner.ReloadTargets);
         // Entering a Supporter code turns the donation reminder off and hides the banner.
         Supporter.Changed += () =>
@@ -60,6 +61,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Resource Watch", "\uE9D2", ResourceWatch, OnNavigated, key: "resources"));
         Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", ScheduledTasks, OnNavigated, key: "tasks"));
         Pinnable.Add(new NavPage("System Restore", "\uE777", Restore, OnNavigated, key: "restore"));
+        Pinnable.Add(new NavPage("Task Manager", "\uE7C4", TaskManager, OnNavigated, key: "taskmanager"));
         // Settings › Tools lists every one of them with a switch that hides it from the sidebar (Ted, 0.9.1 Beta).
         SettingsPage.SetTools(Pinnable.Select(p => new ToolChoice(p.Key, p.Title, p.Glyph, p.Badge)));
         ArrangeSidebar();
@@ -127,6 +129,7 @@ public sealed class MainViewModel : ObservableObject
     public WiperViewModel Wiper { get; }
     public BootTimerViewModel BootTimer { get; }
     public OptimizeViewModel Optimize { get; }
+    public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
 
     /// <summary>Every page that can sit in Favorites or Tools.</summary>
@@ -494,6 +497,7 @@ public sealed class MainViewModel : ObservableObject
         ["wiper"] = Wiper,
         ["boottimer"] = BootTimer,
         ["optimize"] = Optimize,
+        ["taskmanager"] = TaskManager,
         ["settings"] = SettingsPage,
         ["about"] = SettingsPage.About,
     };

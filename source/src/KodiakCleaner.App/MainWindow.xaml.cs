@@ -338,6 +338,9 @@ public partial class MainWindow : Window
                 var id = a[ScheduledCleaning.Arg.Length..];
                 Task.Run(() => ScheduledCleaning.Run(id));
             }
+            // Started in Windows Task Manager's place (Ctrl+Shift+Esc): Windows adds Task Manager's own path and switches.
+            else if (KodiakCleaner.Core.Tools.TaskManager.TaskManagerKey.IsTaskManagerArg(a))
+                _vm.Navigate(KodiakCleaner.Core.Tools.TaskManager.TaskManagerKey.PageKey);
             // A file's path (Open With, or dropped on the exe): an archive or disc image opens in Archives and Discs.
             else if (!a.StartsWith('-') && !a.StartsWith('/') && Path.IsPathFullyQualified(a) && File.Exists(a))
             {

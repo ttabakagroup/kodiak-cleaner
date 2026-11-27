@@ -817,6 +817,7 @@ public sealed class SettingsViewModel : ObservableObject
         if (!Dialogs.Confirm("Restore all settings to their defaults? Your cleaner selections are reset too.")) return;
         var wasSkipUac = S.SkipUac;
         Settings.Reset();
+        TaskManagerTools.UpdateListening(); // the CPU readout by the clock is off again and remembered programs are forgotten
         if (wasSkipUac && Elevation.IsAdministrator)
         {
             try { Integration.SetSkipUac(false); } catch (InvalidOperationException) { }

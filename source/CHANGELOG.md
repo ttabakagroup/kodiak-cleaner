@@ -60,6 +60,18 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - A Windows notification when a flagged program starts, at most once an hour per program. Trust a program to stop flagging it; Open File Location and End Program are a right-click away.
 - Records only while Kodiak Cleaner is open or in the system tray, off until you turn it on. The history stays on your PC, in Documents\Kodiak Cleaner\Resource Watch (minute details for 3 days, hourly totals for 30 days by default).
 - New: Start Kodiak Cleaner When Windows Starts, hidden in the system tray or minimized on the taskbar (Settings > General, and on the Resource Watch page). Off by default.
+
+### Task Manager (new tool)
+- See every running process in a tree under the program that started it, or as a flat list, with processor, memory, disk, GPU and network use, description, publisher and status. Sort by any column and search by name, number, publisher or command line (Ctrl+F).
+- Live graphs for the whole PC (processor, memory, disk, graphics, network), and for the picked process, plus its last 6 hours from Resource Watch when Resource Watch is recording.
+- Details for each process: file location, command line, publisher and signature, start time, user, administrator or not, the Windows services running inside it, and whether it starts with Windows (with its startup impact from Boot Timer).
+- End Process, End Process Tree (children first), Suspend and Resume, Open File Location and Search Online. Windows' own critical processes, the display and Kodiak Cleaner itself are never ended or paused.
+- Set a process's priority and processor cores, and optionally remember them for that program so they're put back each time it starts while Kodiak Cleaner is open. Realtime is never set.
+- Network shows every open connection per process, with addresses described as This PC, Local network or Internet (never looked up online). As administrator it also shows how much each process sends and receives.
+- Locked Files: drop or pick a file or folder to see which programs have it open, then ask them to close it, show them, or end them.
+- Options: open Kodiak Cleaner's Task Manager with Ctrl+Shift+Esc instead of Windows' (installed copy only, off by default, undone by turning it off, uninstalling or Remove Windows Changes), and a small processor readout in the system tray (off by default).
+- Nothing samples in the background: the numbers come from Resource Watch's sampler, every 5 seconds, only while the page is open (or a remembered rule or the tray readout needs them).
+
 ## [0.9.9 Beta] - 2026-11-19
 
 ### Look and Feel

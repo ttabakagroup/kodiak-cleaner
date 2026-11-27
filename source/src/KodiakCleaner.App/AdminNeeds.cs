@@ -49,6 +49,10 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(ScheduledTasksViewModel)] = Need("Turning on, turning off, deleting and restoring Windows' tasks and tasks that run for all users."),
         [typeof(StartupViewModel)] = Need("Changing or removing startup entries and tasks for all users."),
         [typeof(SystemInfoViewModel)] = Need("A few details Windows shows only to administrators, such as the TPM and temperatures."),
+        [typeof(TaskManagerViewModel)] = Need(
+            "Ending, pausing or changing the priority of other accounts' and Windows' processes, and their command lines.",
+            "How much each program sends and receives over the network.",
+            "Opening the Task Manager with Ctrl+Shift+Esc."),
         [typeof(WiperViewModel)] = Need("Wiping an entire drive, and checking a drive's health (reading every sector, and its error counts)."),
     };
 

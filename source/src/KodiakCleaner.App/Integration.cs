@@ -220,6 +220,8 @@ public static class Integration
         TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu));
         TryQuietly(() => ApplyJumpList(s.JumpList));
         TryQuietly(ScheduledCleaning.SyncTasks);
+        TryQuietly(TaskManagerTools.Sync); // Ctrl+Shift+Esc follows a moved installed copy
+        TryQuietly(TaskManagerTools.UpdateListening); // remembered priorities and the CPU readout by the clock
     }
 
     /// <summary>

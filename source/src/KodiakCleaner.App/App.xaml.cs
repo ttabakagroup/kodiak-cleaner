@@ -160,6 +160,7 @@ public partial class App : Application
     {
         ResourceWatchService.Stop();
         _tray?.Dispose();
+        TaskManagerTools.Stop();
         UpdateService.InstallPendingOnExit();
         base.OnExit(e);
     }

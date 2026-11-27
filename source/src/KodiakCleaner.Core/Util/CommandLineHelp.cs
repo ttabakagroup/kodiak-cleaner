@@ -114,6 +114,7 @@ public static class CommandLineHelp
         new("startup", "Startup"),
         new("sysinfo", "System Information"),
         new("restore", "System Restore"),
+        new("taskmanager", "Task Manager"),
     };
 
     /// <summary>Settings pages --page= opens, A to Z by name.</summary>
