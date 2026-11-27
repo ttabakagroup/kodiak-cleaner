@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "version": "0.9.11",
+  "version": "0.9.12",
   "msi": {
     "url": "https://www.kodiakcleaner.app/download/KodiakCleaner-Installer.msi",
-    "sha256": "e064d89b2a82492078cdae04f80598f803a42230798ec25b69fb4354dcbef5ae"
+    "sha256": "87869f16c4ebd6a6b1f5d1c822def64b9ee1f2e20f7f4a98f03a8fb908a2ec92"
   }
 }
