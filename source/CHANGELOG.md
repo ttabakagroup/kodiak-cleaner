@@ -18,7 +18,7 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 - The row of tabs stays on one line; in a narrow window it gets a little smaller instead of wrapping.
 - With nothing open, the bar at the bottom says what it will show instead of staying empty.
 - Password-protected archives ask for the password, which is never saved.
-- Big, touch-friendly toolbar: four group buttons (File, Edit, Extract, Tools), one group open at a time. A wider Name column, and Rename (F2 or right-click).
+- Big, touch-friendly toolbar: four group buttons (File, Edit, Extract, Tools), one group open at a time, and Close as its own button next to Tools. A wider Name column, and Rename (F2 or right-click).
 - Edit a file inside an archive: right-click it and pick Edit (or Edit File in the Edit group). Text files open in Notepad, other files in their usual editor. Save it there and the archive shows it as Changed; click Save to put it in. Works for ZIP, TAR, TAR.GZ and ISO.
 - The toolbar never wraps or runs off the edge in a narrow window. Pick how it fits by right-clicking it, or under Settings, Appearance, Toolbars: Pop-Out Panels (a group's commands open in a panel under its button), More Button, Shrink to Icons, Scrolling Row or Side Rail. Pop-Out Panels and Icons (the default) also shrinks the group buttons to icons when even they don't fit.
 - Saving an edited Windows ISO keeps it bootable and as close to the original as possible: the same file systems, both boot entries, and files copied straight from the original. A file over 4 GB (like Windows' install.wim) is saved with UDF, so it no longer fails. The new image is checked before it replaces the old one.

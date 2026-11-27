@@ -270,7 +270,8 @@ privacy first, local first, security paramount, convenient, practical and useful
   https only, on click; in PRIVACY.md and the store privacy policy), NTFS/exFAT for UEFI Windows drives via a FAT32 "UEFI START"
   partition (`UsbPlans.NeedsStartPartition`/`IsStartFile`; untested on real PCs). Flash clears the disk's last 1 MB past the image.
   The Archives toolbar (Ted, 2026-11-27) is four groups declared once in `Views/GroupToolbar` (`ToolGroup` Key/Header/Icon + its buttons;
-  `ArchivesViewModel.OpenGroup`, one open at a time). Toolbar Style (`Core/Util/ToolbarLayout`, `[Appearance] ArchivesToolbar`, right-click the
+  `ArchivesViewModel.OpenGroup`, one open at a time), plus Close as its own button after Tools (`ToolGroup IsCommand="True"`: the header takes
+  its one item's Command binding and runs it, no arrow via `GroupToolbar.Plain`, never opens). Toolbar Style (`Core/Util/ToolbarLayout`, `[Appearance] ArchivesToolbar`, right-click the
   toolbar or Settings > Appearance > Toolbars) lays them out so a narrow window never wraps it or pushes a group off the edge: Pop-Out Panels and
   Icons (default), Pop-Out Panels (panel under the button, kept inside the toolbar, Esc closes), More Button (`OverflowRow`, `FitCount`),
   Shrink to Icons (inherited `GroupToolbar.Compact`), Scrolling Row (arrows, wheel scrolls sideways) and Side Rail (`GroupToolbar.Rail`,

@@ -55,7 +55,11 @@ public class ToolbarLayoutTests
     {
         var xaml = Repo.Read("src", "KodiakCleaner.App", "Views", "ArchivesView.xaml");
         Assert.Contains("<local:GroupToolbar", xaml);
-        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(xaml, "<local:ToolGroup ").Count);
+        Assert.Equal(5, System.Text.RegularExpressions.Regex.Matches(xaml, "<local:ToolGroup ").Count);
+        // Close is its own button next to Tools (Ted, 2026-11-27), not in File.
+        Assert.Matches("Key=\"tools\"[\\s\\S]*</local:ToolGroup>\\s*(<!--[^>]*-->\\s*)?<local:ToolGroup Key=\"close\"[^>]*IsCommand=\"True\"", xaml);
+        var file = xaml[xaml.IndexOf("Key=\"file\"")..];
+        Assert.DoesNotContain("CloseCommand", file[..file.IndexOf("</local:ToolGroup>")]);
         Assert.DoesNotContain("Style=\"{StaticResource GroupTile}\"", xaml); // the group buttons are made by GroupToolbar
     }
 }

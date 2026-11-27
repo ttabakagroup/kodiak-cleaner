@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
@@ -20,6 +21,13 @@ public sealed class ToolGroup
     public string Icon { get; set; } = "";
     public string? ToolTip { get; set; }
     public List<UIElement> Items { get; } = [];
+
+    /// <summary>A single command shown as its own big button next to the groups (Close, Ted 2026-11-27), not a group that opens.
+    /// Its one item is never shown: the button takes that item's command (binding included) and runs it when clicked.</summary>
+    public bool IsCommand { get; set; }
+
+    /// <summary>The commands laid out under the group button (none for a command button).</summary>
+    internal IEnumerable<UIElement> Shown => IsCommand ? [] : Items;
 
     internal ToggleButton Button = null!;
     internal Panel? Panel;
@@ -59,6 +67,12 @@ public sealed class GroupToolbar : ContentControl
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
     public static bool GetRail(DependencyObject d) => (bool)d.GetValue(RailProperty);
     public static void SetRail(DependencyObject d, bool value) => d.SetValue(RailProperty, value);
+
+    /// <summary>Set on a group button that runs one command instead of opening a group; the tile style hides its arrow.</summary>
+    public static readonly DependencyProperty PlainProperty = DependencyProperty.RegisterAttached("Plain", typeof(bool), typeof(GroupToolbar),
+        new FrameworkPropertyMetadata(false));
+    public static bool GetPlain(DependencyObject d) => (bool)d.GetValue(PlainProperty);
+    public static void SetPlain(DependencyObject d, bool value) => d.SetValue(PlainProperty, value);
 
     /// <summary>Wine draws see-through pop-up windows badly (an X error closed the app in screenshot runs), so there the panel
     /// is a plain window. Real Windows always gets the rounded, see-through panel.</summary>
@@ -150,10 +164,19 @@ public sealed class GroupToolbar : ContentControl
         {
             var b = new ToggleButton { Content = g.Header, Tag = g.Icon, ToolTip = g.ToolTip is null ? g.Header : $"{g.Header}: {g.ToolTip}" };
             b.SetResourceReference(StyleProperty, "GroupTile");
-            AutomationProperties.SetName(b, g.Header + " Commands");
+            AutomationProperties.SetName(b, g.IsCommand ? g.Header : g.Header + " Commands");
             var group = g;
             b.Click += (_, _) => HeaderClicked(group);
             g.Button = b;
+            if (g.IsCommand && g.Items.FirstOrDefault() is ButtonBase source)
+            {
+                SetPlain(b, true);
+                if (BindingOperations.GetBindingBase(source, ButtonBase.CommandProperty) is { } binding) b.SetBinding(ButtonBase.CommandProperty, binding);
+                else b.Command = source.Command;
+                b.CommandParameter = source.CommandParameter;
+                if (source.ToolTip is { } tip) b.ToolTip = tip;
+                continue;
+            }
             foreach (var item in g.Items)
             {
                 Owners.AddOrUpdate(item, this);
@@ -207,6 +230,7 @@ public sealed class GroupToolbar : ContentControl
         {
             g.Button.Margin = new Thickness(0, 0, 8, 0);
             row.Children.Add(g.Button);
+            if (g.IsCommand) continue;
             var wrap = new WrapPanel();
             foreach (var item in g.Items) wrap.Children.Add(item);
             var card = new Border { Padding = new Thickness(10, 10, 4, 10), Child = wrap };
@@ -246,6 +270,7 @@ public sealed class GroupToolbar : ContentControl
         {
             var pair = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 10, 4) };
             pair.Children.Add(g.Button);
+            if (g.IsCommand) { row.Children.Add(pair); continue; }
             var cmds = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 0) };
             SlideOpen.SetEnabled(cmds, true);
             foreach (var item in g.Items) cmds.Children.Add(item);
@@ -264,7 +289,7 @@ public sealed class GroupToolbar : ContentControl
         {
             g.Button.Margin = new Thickness(0, 0, 6, 0);
             row.Children.Add(g.Button);
-            foreach (var item in g.Items) row.Children.Add(item);
+            foreach (var item in g.Shown) row.Children.Add(item);
         }
         var more = new Button { Content = "More", Tag = "", ToolTip = "Shows the commands that don't fit." };
         more.SetResourceReference(StyleProperty, "ToolTile");
@@ -320,6 +345,7 @@ public sealed class GroupToolbar : ContentControl
             g.Button.HorizontalAlignment = HorizontalAlignment.Stretch;
             g.Button.Margin = new Thickness(0, 0, 0, 6);
             col.Children.Add(g.Button);
+            if (g.IsCommand) continue;
             var cmds = new StackPanel { Margin = new Thickness(12, 0, 0, 8) };
             foreach (var item in g.Items) cmds.Children.Add(item);
             g.Panel = cmds;
@@ -336,6 +362,12 @@ public sealed class GroupToolbar : ContentControl
 
     private void HeaderClicked(ToolGroup g)
     {
+        if (g.IsCommand) // runs its command (ButtonBase does that); it never stays lit or opens anything
+        {
+            g.Button.IsChecked = false;
+            if (OpenGroup != "") OpenGroup = "";
+            return;
+        }
         // The pop-out panel closes itself as the mouse goes down outside it, its own button included: that click means "close".
         var justClosed = _closedKey == g.Key && Environment.TickCount64 - _closedAt < 300;
         OpenGroup = g.Button.IsChecked == true && !justClosed ? g.Key : "";
@@ -357,7 +389,7 @@ public sealed class GroupToolbar : ContentControl
                 p.IsOpen = isOpen && IsVisible;
             }
             else if (g.Panel is { } panel) panel.Visibility = isOpen ? Visibility.Visible : Visibility.Collapsed;
-            else foreach (var item in g.Items) item.Visibility = isOpen ? Visibility.Visible : Visibility.Collapsed;
+            else foreach (var item in g.Shown) item.Visibility = isOpen ? Visibility.Visible : Visibility.Collapsed;
         }
         if (_scroller is { } && Groups.FirstOrDefault(g => g.Key == open)?.Panel is { } shown) BringIntoViewLater(shown);
     }
@@ -374,7 +406,7 @@ public sealed class GroupToolbar : ContentControl
         var menu = new ContextMenu { PlacementTarget = _more, Placement = PlacementMode.Bottom };
         foreach (var el in _overflow.Hidden)
         {
-            if (Groups.FirstOrDefault(g => g.Button == el) is { } g)
+            if (Groups.FirstOrDefault(g => g.Button == el && !g.IsCommand) is { } g)
             {
                 if (menu.Items.Count > 0) menu.Items.Add(new Separator());
                 var mi = new MenuItem { Header = g.Header, IsCheckable = true, IsChecked = OpenGroup == g.Key, Icon = Glyph(g.Icon) };
@@ -383,6 +415,7 @@ public sealed class GroupToolbar : ContentControl
             }
             else if (el is ButtonBase b)
             {
+                if (menu.Items.Count > 0 && Groups.Any(g => g.Button == el)) menu.Items.Add(new Separator());
                 var mi = new MenuItem { Header = b.Content, IsEnabled = b.IsEnabled, Icon = Glyph(b.Tag as string), ToolTip = b.ToolTip };
                 mi.Click += (_, _) => Press(b);
                 menu.Items.Add(mi);
