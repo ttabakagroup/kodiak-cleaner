@@ -191,7 +191,7 @@ public sealed class ArchiveSession : IDisposable
             {
                 log.Line($"Copying {fromArchive.Count:N0} files ({readBytes:N0} bytes) out to {work} first");
                 ArchiveWriter.RequireSpace(Path.GetTempPath(), readBytes + (16L << 20), "the temporary copy", log);
-                Reader.Extract(fromArchive, work, "", overwrite: true, new Progress<long>(n => progress?.Report((read = n) / total)), ct);
+                Reader.Extract(fromArchive, work, "", overwrite: true, new Progress<long>(n => progress?.Report(Math.Min(1, (read = n) / total))), ct);
             }
             else if (streamed.Count > 0) log.Line($"Copying {streamed.Count:N0} files straight from the original image");
             // The extraction progress is reported on a thread-pool thread; take the final figure directly.
@@ -226,7 +226,7 @@ public sealed class ArchiveSession : IDisposable
                 BeforeReplace = () => { if (sameFile) { Reader?.Dispose(); Reader = null; } },
                 ReplaceFailed = () => { if (sameFile && Reader is null && FilePath is not null) Reader = ArchiveReader.Open(FilePath); },
             };
-            ArchiveWriter.Write(format, target, content, new Progress<long>(n => progress?.Report((read + n) / total)), ct, options);
+            ArchiveWriter.Write(format, target, content, new Progress<long>(n => progress?.Report(Math.Min(1, (read + n) / total))), ct, options);
             if (format == Format)
             {
                 Reader?.Dispose();

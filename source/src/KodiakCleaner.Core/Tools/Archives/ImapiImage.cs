@@ -116,7 +116,12 @@ public static class ImapiImage
 
                 dynamic result = image.CreateResultImage();
                 var stream = (IStream)result.ImageStream;
-                log.Line("Writing the image");
+                // The image is bigger than the files (folders, file system tables, boot entries): report the files' share of it,
+                // so progress stays in step with what the caller counts (the files' bytes).
+                long imageBytes = Math.Max(1, (long)result.TotalBlocks * (long)result.BlockSize);
+                double share = Math.Min(1.0, files.Sum(f => f.Size) / (double)imageBytes);
+                long counted = 0, written = 0;
+                log.Line($"Writing the image ({imageBytes:N0} bytes)");
                 using var output = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20);
                 var buf = new byte[1 << 20];
                 IntPtr readPtr = Marshal.AllocHGlobal(sizeof(int));
@@ -129,7 +134,9 @@ public static class ImapiImage
                         int n = Marshal.ReadInt32(readPtr);
                         if (n <= 0) break;
                         output.Write(buf, 0, n);
-                        wrote(n);
+                        written += n;
+                        long now = Math.Min((long)(written * share), (long)(imageBytes * share));
+                        if (now > counted) { wrote(now - counted); counted = now; }
                     }
                 }
                 finally { Marshal.FreeHGlobal(readPtr); Marshal.ReleaseComObject(stream); }
