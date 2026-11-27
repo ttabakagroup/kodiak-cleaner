@@ -10,7 +10,7 @@
             <local:DiscTabStatus />
 
             <!-- Simple 1-2-3 (Ted, 2026-11-27): pick the image, pick the burner, burn. -->
-            <Grid Margin="0,0,0,12">
+            <Grid Grid.IsSharedSizeScope="True" Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="56" />
@@ -19,68 +19,102 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource StepTile}" local:StepFlow.State="{Binding Step1State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <Grid>
-                                <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
-                                           Visibility="{Binding Step1Done, Converter={StaticResource NotVis}}" />
-                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="{Binding Step1Done, Converter={StaticResource BoolToVis}}" />
-                            </Grid>
-                        </Border>
-                        <TextBlock Text="Select Image" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="{Binding ImageName}" Style="{StaticResource StepTileText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="An ISO burns as it is, so a bootable one stays bootable." Style="{StaticResource StepTileText}" Margin="0,4,0,0" />
-                        <Button Command="{Binding BrowseCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="40">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <Grid>
+                                    <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
+                                               Visibility="{Binding Step1Done, Converter={StaticResource NotVis}}" />
+                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding Step1Done, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Select Image" Style="{StaticResource StepTileTitle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="{Binding ImageName}" Style="{StaticResource StepTileText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="The disc becomes an exact copy of the image, so a bootable ISO makes a bootable disc." Style="{StaticResource StepTileText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding BrowseCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="44">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
                                 <TextBlock Text="Select Image…" />
                             </StackPanel>
                         </Button>
-                        <Button Content="Use the Open Image" Command="{Binding UseOpenCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0"
-                                ToolTip="The ISO open on the Archives and Images tab (saved first)." />
-                    </StackPanel>
+                        <StackPanel Grid.Row="3">
+                            <Button Content="Use the Open Image" Command="{Binding UseOpenCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0"
+                                    ToolTip="The ISO open on the Archives and Images tab (saved first)." />
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource StepTrack}">
                     <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding Step1Done, Converter={StaticResource BoolToVis}}" />
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding Step2State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <Grid>
-                                <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
-                                           Visibility="{Binding Step2Done, Converter={StaticResource NotVis}}" />
-                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="{Binding Step2Done, Converter={StaticResource BoolToVis}}" />
-                            </Grid>
-                        </Border>
-                        <TextBlock Text="Select Burner" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="{Binding Summary}" Style="{StaticResource StepTileText}" />
-                        <ComboBox ItemsSource="{Binding Recorders}" SelectedItem="{Binding Recorder}" Margin="0,14,0,0" MinHeight="40" AutomationProperties.Name="Burner" />
-                        <TextBlock Text="{Binding Media}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
-                            <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" Margin="0,0,12,0" ToolTip="Look for burners and discs again." />
-                            <Button Content="Eject" Command="{Binding EjectCommand}" Style="{StaticResource LinkButton}" ToolTip="Open the tray." />
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <Grid>
+                                    <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
+                                               Visibility="{Binding Step2Done, Converter={StaticResource NotVis}}" />
+                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding Step2Done, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Select Disc Drive" Style="{StaticResource StepTileTitle}" />
                         </StackPanel>
-                    </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="{Binding Summary}" Style="{StaticResource StepTileText}" />
+                        </StackPanel>
+                        <ComboBox Grid.Row="2" VerticalAlignment="Top" ItemsSource="{Binding Recorders}" SelectedItem="{Binding Recorder}" Margin="0,14,0,0" MinHeight="44" AutomationProperties.Name="Disc Drive" />
+                        <StackPanel Grid.Row="3">
+                            <TextBlock Text="{Binding Media}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" Margin="0,0,12,0" ToolTip="Look for disc drives and discs again." />
+                                <Button Content="Eject" Command="{Binding EjectCommand}" Style="{StaticResource LinkButton}" ToolTip="Open the tray." />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <Border Grid.Column="3" Style="{StaticResource StepTrack}">
                     <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding Step2Done, Converter={StaticResource BoolToVis}}" />
                 </Border>
                 <Border Grid.Column="4" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding Step3State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
-                        </Border>
-                        <TextBlock Text="Burn" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="A rewritable disc is erased first, and the disc is read back to check it, then ejected." Style="{StaticResource StepTileText}" />
-                        <Button Command="{Binding BurnCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
+                            </Border>
+                            <TextBlock Text="Burn" Style="{StaticResource StepTileTitle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="A rewritable disc is erased first, and the disc is read back to check it, then ejected." Style="{StaticResource StepTileText}" />
+                        </StackPanel>
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding BurnCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
                                 <TextBlock Text="Burn" FontSize="15" />
                             </StackPanel>
                         </Button>
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </Grid>
 

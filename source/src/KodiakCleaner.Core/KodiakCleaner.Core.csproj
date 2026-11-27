@@ -16,6 +16,11 @@
     <PackageReference Include="DiscUtils.Vhdx" Version="0.16.13" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Multi-Boot USB's start-up files: Ubuntu 24.04's own signed shim (BSD-2-Clause) and GRUB 2 (GPL-3.0-or-later), unchanged.
+         Sources and licences: THIRD-PARTY-NOTICES.txt. -->
+    <EmbeddedResource Include="MultiBoot\*.efi" LogicalName="KodiakCleaner.Core.MultiBoot.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="KodiakCleaner.Core.Tests" />
   </ItemGroup>
 </Project>

@@ -22,6 +22,26 @@ public sealed record WipeDisk(int Number, string Model, string Serial, long Size
     public string KindName => MediaKindText.Name(Kind);
     public string Drives => Letters.Count == 0 ? "No Drive Letter" : string.Join(", ", Letters.Select(l => l.TrimEnd('\\')));
     public string Name => $"Disk {Number}: {Model}";
+
+    /// <summary>The drive letters, "E:" or "E:, F:", or "No Letter".</summary>
+    public string LetterText => Letters.Count == 0 ? "No Letter" : string.Join(", ", Letters.Select(l => l.TrimEnd('\\')));
+
+    /// <summary>A drive list's first line (Ted, 2026-11-27): the letter first, then the drive's own name.</summary>
+    public string PickerTitle => $"{LetterText}  ·  {(string.IsNullOrWhiteSpace(Model) ? "Unnamed Drive" : Model.Trim())}";
+
+    /// <summary>A drive list's second line: what else tells the drive apart (disk number, type, size, serial number).</summary>
+    public string PickerDetails
+    {
+        get
+        {
+            var parts = new List<string> { $"Disk {Number}", Removable && Kind != MediaKind.FlashDrive ? KindName + " (Removable)" : KindName, ByteSize.Format(Size) };
+            var serial = SerialText.Clean(Serial);
+            if (serial.Length > 0 && !SerialText.IsDriveId(serial)) parts.Add("Serial " + serial);
+            return string.Join("  ·  ", parts);
+        }
+    }
+
+    public override string ToString() => $"{PickerTitle} ({PickerDetails})";
 }
 
 public sealed record DiskEraseResult(WipeMethod Method, bool FirmwareFellBack, bool? Verified, long Mismatches, bool Reformatted, string? NewLetter)

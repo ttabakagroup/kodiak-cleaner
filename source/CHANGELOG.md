@@ -9,6 +9,14 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 ## [0.9.10 Beta] - 2026-11-26
 
 ### Archives and Discs (new tool)
+- Clearer tab names: Burn is now Disc Burner and USB Drives is now USB Writer, and every tab has a short line under the tabs saying what it does.
+- With nothing open, the page shows one centered card with Open and New and what the tool opens, saves and keeps safe.
+- The buttons of steps 1, 2 and 3 line up at the same height on Disc Burner, USB Writer and Audio CD.
+- The mouse wheel scrolls a list or box inside the page first, and the page once it reaches the end.
+- Drive lists show the drive letter first, then its name, then the disk number, type, size and serial number.
+- Drive Info, next to Refresh, opens a small card with the drive's letters, what it is, its disk number (and whether it's disk 0), make, model, serial number and connection, with More Details and Copy.
+- USB Writer Simple shows Windows Setup choices (no Microsoft account, which is now on by default, and no TPM, Secure Boot and memory checks) for a Windows ISO, and Keep My Changes Between Starts for a Linux ISO.
+- Multi-Boot USB (USB Writer > Advanced) puts several ISOs on one drive with a menu to pick from when the PC starts. ISOs can be added later by copying them into the drive's ISOs folder. It starts on UEFI PCs; with Secure Boot on, Ubuntu and the systems built on it start. Windows installers still need Bootable USB.
 - Open ZIP, 7Z, RAR, TAR, TAR.GZ, TAR.BZ2, TAR.XZ, GZ, BZ2, XZ and CAB archives, ISO disc images (including DVD and Blu-ray images that use UDF), BIN/CUE, MDF and IMG images, and VHD and VHDX virtual disks. Browse them like File Explorer, with a folder tree, sizes, types and dates.
 - Extract everything, or only what you pick, to any folder. Double-click a file to open it without extracting first. Files already in the folder are kept unless you choose to replace them.
 - Make new ZIP, TAR, TAR.GZ and ISO files, and add files and folders, make folders or delete items in them. Nothing changes until you click Save, and the original stays safe until the new file is finished.

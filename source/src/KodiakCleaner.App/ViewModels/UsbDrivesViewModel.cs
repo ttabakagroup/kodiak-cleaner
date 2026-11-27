@@ -40,7 +40,11 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         BrowseCommand = new RelayCommand(Browse, () => IsIdle);
         UseOpenCommand = new RelayCommand(() => { if (_openImage() is { } f) ImagePath = f; }, () => IsIdle && _openImage() is not null);
         HashCommand = new RelayCommand(HashAsync, () => IsIdle && File.Exists(ImagePath));
-        StartCommand = new RelayCommand(StartAsync, () => IsIdle && Drive is not null && (IsSave || (IsClone ? CloneSource is not null : ImagePath.Length > 0)));
+        StartCommand = new RelayCommand(StartAsync, () => IsIdle && Drive is not null && (IsSave || (IsClone ? CloneSource is not null : IsMulti ? MultiIsos.Count > 0 : ImagePath.Length > 0)));
+        AddIsosCommand = new RelayCommand(AddIsosAsync, () => IsIdle);
+        RemoveIsoCommand = new RelayCommand(() => { if (SelectedIso is { } row) MultiIsos.Remove(row); OnPropertyChanged(nameof(MultiText)); }, () => IsIdle && SelectedIso is not null);
+        AddToExistingCommand = new RelayCommand(AddToExistingAsync, () => IsIdle);
+        OpenIsoFolderCommand = new RelayCommand(() => { if (MultiBoot.FindIsoFolder() is { } f && Directory.Exists(f)) Elevation.OpenFolder(f); else Problem("No multi-boot drive (named KODIAK ISOS) is plugged in."); });
         DownloadCommand = new RelayCommand(DownloadAsync, () => IsIdle && Link.Trim().Length > 0);
         ToggleLinkCommand = new RelayCommand(() => ShowLinkBox = !ShowLinkBox);
         FactoryDefaultsCommand = new RelayCommand(FactoryDefaultsAsync, () => IsIdle && Drive is not null);
@@ -68,13 +72,14 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public bool IsBootable { get => _mode == "boot"; set { if (value) Mode("boot"); } }
     public bool IsSave { get => _mode == "save"; set { if (value) Mode("save"); } }
     public bool IsClone { get => _mode == "clone"; set { if (value) Mode("clone"); } }
+    public bool IsMulti { get => _mode == "multi"; set { if (value) Mode("multi"); } }
 
     private void Mode(string m)
     {
         if (_mode == m) return;
         bool wasSave = IsSave, wasClone = IsClone;
         _mode = m;
-        foreach (var n in new[] { nameof(IsFlash), nameof(IsBootable), nameof(IsSave), nameof(IsClone), nameof(StartLabel), nameof(StartCaption), nameof(DriveCaption), nameof(DriveTitle), nameof(DriveText), nameof(ShowImage), nameof(ShowWipe), nameof(ShowWindows), nameof(ShowLinux), nameof(ShowToGo), nameof(ShowSetup), nameof(CanPickFileSystem), nameof(ShowFormatChoices), nameof(StartIsSafe), nameof(StartIsDanger) })
+        foreach (var n in new[] { nameof(IsFlash), nameof(IsBootable), nameof(IsSave), nameof(IsClone), nameof(IsMulti), nameof(StartLabel), nameof(StartCaption), nameof(DriveCaption), nameof(DriveTitle), nameof(DriveText), nameof(ShowImage), nameof(ShowWipe), nameof(ShowWindows), nameof(ShowLinux), nameof(ShowToGo), nameof(ShowSetup), nameof(CanPickFileSystem), nameof(ShowFormatChoices), nameof(StartIsSafe), nameof(StartIsDanger) })
             OnPropertyChanged(n);
         CommandManager.InvalidateRequerySuggested();
         if ((wasSave != IsSave || wasClone != IsClone) && _read) _ = RefreshAsync(); // saving and cloning read drives that can't be written
@@ -98,6 +103,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
 
     private bool _autoFlash;
+    private string _autoWhy = "";
     private string _autoText = "Pick an image, and Kodiak Cleaner works out how to write it.";
     /// <summary>What the Simple view will do with this image, and why.</summary>
     public string AutoText { get => _autoText; private set => Set(ref _autoText, value); }
@@ -113,7 +119,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     private void NotifySteps()
     {
-        foreach (var n in new[] { nameof(HasImage), nameof(Step1State), nameof(Step2State), nameof(Step3State), nameof(Step1Done), nameof(Step2Done), nameof(ImageName), nameof(EraseText) })
+        foreach (var n in new[] { nameof(HasImage), nameof(Step1State), nameof(Step2State), nameof(Step3State), nameof(Step1Done), nameof(Step2Done), nameof(ImageName), nameof(EraseText), nameof(ShowSimpleWindows), nameof(ShowSimpleLinux) })
             OnPropertyChanged(n);
         CommandManager.InvalidateRequerySuggested();
     }
@@ -208,7 +214,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     private bool _wipeThorough;
     public bool WipeQuick { get => !_wipeThorough; set { if (value && Set(ref _wipeThorough, false)) OnPropertyChanged(nameof(WipeThorough)); } }
     public bool WipeThorough { get => _wipeThorough; set { if (value && Set(ref _wipeThorough, true)) OnPropertyChanged(nameof(WipeQuick)); } }
-    public bool ShowWipe => IsFlash || IsBootable || IsClone;
+    public bool ShowWipe => IsFlash || IsBootable || IsClone || IsMulti;
     public ICommand FactoryDefaultsCommand { get; }
 
     private async Task WipeAsync(WipeDisk disk, WipeLevel level, DiskFormat? format, ArchiveLog log, IProgress<UsbProgress> p, CancellationToken ct)
@@ -246,6 +252,91 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         await RefreshAsync();
     }
 
+    // ------------------------------------------------------------------ multi-boot USB (Ted, 2026-11-27)
+
+    /// <summary>The ISOs for a new multi-boot drive, A to Z.</summary>
+    public ObservableCollection<MultiIsoRow> MultiIsos { get; } = new();
+    private MultiIsoRow? _selectedIso;
+    public MultiIsoRow? SelectedIso { get => _selectedIso; set { if (Set(ref _selectedIso, value)) CommandManager.InvalidateRequerySuggested(); } }
+    public ICommand AddIsosCommand { get; }
+    public ICommand RemoveIsoCommand { get; }
+    public ICommand AddToExistingCommand { get; }
+    public ICommand OpenIsoFolderCommand { get; }
+
+    /// <summary>The total and how the drive will be laid out, for the picked drive.</summary>
+    public string MultiText
+    {
+        get
+        {
+            if (MultiIsos.Count == 0) return "Add the ISOs to put on the drive. More can be added later by copying them into its ISOs folder.";
+            long total = MultiIsos.Sum(r => r.Size);
+            var text = $"{MultiIsos.Count} ISO{(MultiIsos.Count == 1 ? "" : "s")}, {ByteText(total)}.";
+            if (Drive is { } d)
+            {
+                text += total + ((MultiBoot.BootMb + 64L) << 20) > d.Size ? $" That's more than {d.Name} holds ({ByteText(d.Size)})."
+                    : " The ISO partition will be " + MultiBoot.Plan(MultiIsos.Select(r => r.Size), d.Size).Why;
+            }
+            return text;
+        }
+    }
+
+    private async Task AddIsosAsync()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Add ISOs to the Multi-Boot Drive", Filter = "Disc Images (*.iso)|*.iso", Multiselect = true };
+        if (dialog.ShowDialog() != true) return;
+        foreach (var path in dialog.FileNames)
+        {
+            if (MultiIsos.Any(r => r.Path.Equals(path, StringComparison.OrdinalIgnoreCase))) continue;
+            var note = await Task.Run(() =>
+            {
+                try
+                {
+                    using var iso = ArchiveReader.Open(path);
+                    return MultiBoot.Note(iso.Items.Where(i => !i.IsFolder).Select(i => i.Path).ToList());
+                }
+                catch (Exception e) when (e is IOException or ArchiveException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    return "Couldn't look inside it, so it may not start from the menu.";
+                }
+            });
+            var row = new MultiIsoRow(path, new FileInfo(path).Length, note ?? "Ready");
+            int at = 0;
+            while (at < MultiIsos.Count && string.Compare(MultiIsos[at].Name, row.Name, StringComparison.CurrentCultureIgnoreCase) < 0) at++;
+            MultiIsos.Insert(at, row);
+        }
+        OnPropertyChanged(nameof(MultiText));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private async Task MultiAsync(WipeDisk disk)
+    {
+        var isos = MultiIsos.Select(r => r.Path).ToList();
+        bool verify = Verify;
+        WipeLevel? wipe = WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick;
+        await RunAsync("Make Multi-Boot USB", async (log, p, ct) =>
+        {
+            if (wipe is { } level) await WipeAsync(disk, level, null, log, p, ct);
+            var letter = await Task.Run(() => UsbWriter.MakeMultiBoot(disk, isos, verify, p, ct, log), ct);
+            return $"{disk.Name} is a multi-boot drive with {isos.Count} ISO{(isos.Count == 1 ? "" : "s")}{(verify ? ", each checked" : "")}. Start a PC from it (its start-up menu key, often F12, F11, Esc or F8) and pick one. "
+                   + $"To add or remove ISOs later, copy them into {letter}\\{MultiBoot.IsoFolder} or delete them there.";
+        });
+    }
+
+    /// <summary>Adds ISOs to a multi-boot drive made earlier (found by its KODIAK ISOS name); nothing else on it changes.</summary>
+    private async Task AddToExistingAsync()
+    {
+        if (MultiBoot.FindIsoFolder() is not { } folder) { Problem("No multi-boot drive (named KODIAK ISOS) is plugged in. Make one first, or plug it in and try again."); return; }
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Add ISOs to the Multi-Boot Drive", Filter = "Disc Images (*.iso)|*.iso", Multiselect = true };
+        if (dialog.ShowDialog() != true) return;
+        var isos = dialog.FileNames.ToList();
+        bool verify = Verify;
+        await RunAsync("Add ISOs to the Multi-Boot Drive", async (log, p, ct) =>
+        {
+            await Task.Run(() => UsbWriter.AddIsos(folder, isos, verify, p, ct, log), ct);
+            return $"Added {isos.Count} ISO{(isos.Count == 1 ? "" : "s")} to {folder}. They show in the menu the next time a PC starts from the drive.";
+        });
+    }
+
     // ------------------------------------------------------------------ clone drive (Ted, 2026-11-27)
 
     /// <summary>Drives that can be copied from (any drive with Show Other Drives on; it's only read).</summary>
@@ -256,7 +347,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     /// <summary>Copy only the used parts of NTFS drives on the source (quicker; free space on the copy keeps the target's old data).</summary>
     public bool CloneUsedOnly { get => _cloneUsedOnly; set => Set(ref _cloneUsedOnly, value); }
 
-    public string StartLabel => IsClone ? "Clone Drive" : IsFlash ? "Flash" : IsBootable ? (IsToGo && IsWindows ? "Install Windows" : "Make Bootable USB")
+    public string StartLabel => IsMulti ? "Make Multi-Boot USB" : IsClone ? "Clone Drive" : IsFlash ? "Flash" : IsBootable ? (IsToGo && IsWindows ? "Install Windows" : "Make Bootable USB")
         : SaveKind switch { VirtualDiskKind.Vhd => "Save Drive as VHD…", VirtualDiskKind.Vhdx => "Save Drive as VHDX…", _ => "Save Drive as Image…" };
     public bool StartIsSafe => IsSave;
     public bool StartIsDanger => !IsSave;
@@ -295,7 +386,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public ObservableCollection<WipeDisk> Drives { get; } = new();
 
     private WipeDisk? _drive;
-    public WipeDisk? Drive { get => _drive; set { if (Set(ref _drive, value)) { OnPropertyChanged(nameof(DriveText)); PickFileSystems(); NotifySteps(); } } }
+    public WipeDisk? Drive { get => _drive; set { if (Set(ref _drive, value)) { OnPropertyChanged(nameof(DriveText)); OnPropertyChanged(nameof(MultiText)); PickFileSystems(); NotifySteps(); } } }
     public string DriveText => _drive is null ? (Drives.Count == 0 && _read ? "No USB drive found. Plug one in and click Refresh." : "Pick a drive.")
         : $"{_drive.KindName}, {ByteText(_drive.Size)}, {_drive.Drives}. " + (IsSave ? "It's only read, never changed." : "Everything on it will be replaced.");
 
@@ -431,7 +522,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         // The Simple view's choices; Advanced starts from them too (Ted, 2026-11-27).
         var plan = UsbPlans.Auto(info.Kind, hybrid);
         _autoFlash = plan.Flash;
-        AutoText = plan.Why;
+        AutoText = _autoWhy = plan.Why;
         if (_simple) Mode(plan.Flash ? "flash" : "boot");
         if (!plan.Flash)
         {
@@ -442,6 +533,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         }
         Verify = true;
         _inspected = true;
+        ApplyKeepChanges();
         NotifySteps();
     }
 
@@ -566,13 +658,65 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     private double _persistence;
     /// <summary>Linux: room (MB) for files and settings that last between starts. 0 = none.</summary>
-    public double PersistenceMb { get => _persistence; set { if (Set(ref _persistence, Math.Round(value / 64) * 64)) OnPropertyChanged(nameof(PersistenceText)); } }
+    public double PersistenceMb
+    {
+        get => _persistence;
+        set
+        {
+            if (!Set(ref _persistence, Math.Round(value / 64) * 64)) return;
+            OnPropertyChanged(nameof(PersistenceText));
+            OnPropertyChanged(nameof(KeepChanges));
+        }
+    }
+
+    /// <summary>The size Keep My Changes starts at: the most one file on FAT32 can hold (4 GB less a little).</summary>
+    public const int DefaultPersistenceMb = 4032;
+
+    /// <summary>
+    /// Simple's Keep My Changes (Ted, 2026-11-27: persistent storage for Linux live USBs): on, the drive is set up from the ISO's files
+    /// (a byte-for-byte copy has nowhere to keep them) with a persistence file of <see cref="DefaultPersistenceMb"/>; off, Simple goes
+    /// back to its own pick. Advanced's Persistent Storage slider sets the size.
+    /// </summary>
+    public bool KeepChanges
+    {
+        get => _persistence >= 16;
+        set
+        {
+            if (value == KeepChanges) return;
+            PersistenceMb = value ? Math.Min(DefaultPersistenceMb, PersistenceMax) : 0;
+            ApplyKeepChanges();
+        }
+    }
+
+    private void ApplyKeepChanges()
+    {
+        if (!IsLinux || !_inspected) return;
+        if (KeepChanges)
+        {
+            if (_simple) Mode("boot");
+            IsToGo = false;
+            IsGpt = false;
+            Target = Targets.First(t => t.Value == TargetSystem.BiosAndUefi);
+            if (FileSystems.Contains("FAT32")) FileSystem = "FAT32";
+            AutoText = $"Set up from the ISO's files (MBR, FAT32, for BIOS and UEFI PCs), with {ByteText((long)_persistence << 20)} on the drive for changes kept between starts.";
+        }
+        else
+        {
+            AutoText = _autoWhy;
+            if (_simple) Mode(_autoFlash ? "flash" : "boot");
+        }
+    }
+
+    /// <summary>Simple shows the choices that matter for this image under the steps: Windows Setup's or Linux's.</summary>
+    public bool ShowSimpleWindows => _simple && HasImage && IsWindows;
+    public bool ShowSimpleLinux => _simple && HasImage && IsLinux;
     public double PersistenceMax => Ext2Image.MaxBytes >> 20;
     public string PersistenceText => _persistence < 16 ? "None: nothing is kept between starts." : $"{ByteText((long)_persistence << 20)} kept between starts.";
 
     // ------------------------------------------------------------------ Windows Setup choices
 
-    private bool _skipChecks = true, _skipAccount, _skipPrivacy, _makeAccount, _useLocale;
+    // Ted, 2026-11-27: Windows 11's requirement checks and online account are skipped unless turned back on.
+    private bool _skipChecks = true, _skipAccount = true, _skipPrivacy, _makeAccount, _useLocale;
     /// <summary>Remove the TPM 2.0, Secure Boot and 4 GB memory requirements.</summary>
     public bool SkipHardwareChecks { get => _skipChecks; set => Set(ref _skipChecks, value); }
     /// <summary>Let setup finish without a Microsoft account (and without the internet).</summary>
@@ -615,6 +759,16 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                     "Erase This Drive?", "Everything on the target drive is lost. Check it's the right drive: unplug any you want to keep."))
                 return;
             await CloneAsync(source, disk);
+            await RefreshAsync();
+            return;
+        }
+        if (IsMulti)
+        {
+            var multiFirst = WipeThorough ? " Every partition is removed and the whole drive overwritten first." : " Every partition is removed first.";
+            if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be formatted and everything on it deleted.{multiFirst} It becomes a multi-boot drive with {MultiIsos.Count} ISO{(MultiIsos.Count == 1 ? "" : "s")} and a menu to pick one.{(Verify ? " Afterwards each ISO is read back and checked." : "")}",
+                    "Format and Erase This Drive?", "All the information on this drive is deleted and can't be brought back. Check it's the right drive: unplug any you want to keep."))
+                return;
+            await MultiAsync(disk);
             await RefreshAsync();
             return;
         }
@@ -713,4 +867,11 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                 : $"Saved {disk.Name} as {Path.GetFileName(target)}. Open it in Hyper-V, or attach it in Disk Management (or Virtual Drives here) to look inside.";
         });
     }
+}
+
+/// <summary>An ISO waiting to go on a multi-boot drive, with what Kodiak Cleaner can tell about how it starts.</summary>
+public sealed record MultiIsoRow(string Path, long Size, string Note)
+{
+    public string Name => System.IO.Path.GetFileName(Path);
+    public string SizeText => DiscTabViewModel.ByteText(Size);
 }

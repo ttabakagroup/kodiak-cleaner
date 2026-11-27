@@ -81,7 +81,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         set
         {
             if (!Set(ref _tab, value)) return;
-            foreach (var n in new[] { nameof(ShowArchiveBusy), nameof(ShowOpen), nameof(ShowAudio), nameof(ShowBurn), nameof(ShowSectors), nameof(ShowUsb), nameof(ShowDrives), nameof(ShowImage) })
+            foreach (var n in new[] { nameof(ShowArchiveBusy), nameof(ShowOpen), nameof(ShowAudio), nameof(ShowBurn), nameof(ShowSectors), nameof(ShowUsb), nameof(ShowDrives), nameof(ShowImage), nameof(TabBlurb) })
                 OnPropertyChanged(n);
             switch (value)
             {
@@ -93,6 +93,21 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
             }
         }
     }
+    /// <summary>What the open tab does, in a sentence or two under the tabs (Ted, 2026-11-27: "a brief blurb that explains what the
+    /// tool or sub-tool will perform").</summary>
+    public string TabBlurb => TabBlurbs.TryGetValue(_tab, out var text) ? text : "";
+
+    internal static readonly IReadOnlyDictionary<string, string> TabBlurbs = new Dictionary<string, string>
+    {
+        ["open"] = "Look inside archives (ZIP, 7Z, RAR and more) and disc images (ISO, BIN/CUE, VHD and more): take files out, add, change or delete them, or save as another format.",
+        ["audio"] = "Make a music CD that plays in any CD player from your audio files, or copy the songs from a music CD to your PC as MP3, AAC, WMA or WAV files.",
+        ["burn"] = "Write a disc image (an ISO file) onto a blank CD, DVD or Blu-ray with your PC's disc drive. The disc becomes an exact copy, so a bootable image makes a bootable disc. It also erases rewritable discs and saves a disc as an ISO.",
+        ["sectors"] = "Look at the raw contents of a drive or image file, one sector at a time, with boot records and partition tables explained. It only reads; nothing is ever written.",
+        ["usb"] = "Turn a USB drive or memory card into a Windows or Linux installer or rescue drive from an ISO or IMG file, put several ISOs on one drive, copy a whole drive, or save one as an image file. The drive is erased first.",
+        ["drives"] = "Use an ISO, VHD or VHDX file as if it were a real disc or drive, without writing it to anything. Windows does the mounting, and Unmount takes it away again.",
+        ["image"] = "Change a Windows installer's own files: see the editions inside install.wim or install.esd, add drivers, export or remove editions, or split it to fit a FAT32 USB drive.",
+    };
+
     public bool ShowOpen { get => _tab == "open"; set { if (value) Tab = "open"; } }
     public bool ShowAudio { get => _tab == "audio"; set { if (value) Tab = "audio"; } }
     public bool ShowBurn { get => _tab == "burn"; set { if (value) Tab = "burn"; } }

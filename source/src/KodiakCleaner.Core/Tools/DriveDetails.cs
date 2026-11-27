@@ -208,6 +208,43 @@ public static class DriveDetails
         return sections;
     }
 
+    /// <summary>
+    /// The Drive Info pop-up's lines (Ted, 2026-11-27: "what the disk is, whether it is disk 0, the make, the model, the serial
+    /// number, the drive letter"), so you know exactly which drive you're picking.
+    /// </summary>
+    public static List<DriveDetailLine> QuickLines(DriveDetailsInfo info)
+    {
+        var d = info.Disk;
+        var lines = new List<DriveDetailLine>();
+        var lettered = info.Partitions.Where(p => p.Letter is not null).OrderBy(p => p.Letter, StringComparer.OrdinalIgnoreCase).ToList();
+        if (lettered.Count > 0)
+            foreach (var p in lettered)
+                lines.Add(new(lines.Count == 0 ? (lettered.Count == 1 ? "Drive Letter" : "Drive Letters") : "",
+                    p.Letter + (p.Label is { Length: > 0 } label ? $"  {label}" : "") + (p.FileSystem is { Length: > 0 } fs ? $"  ({fs})" : "")));
+        else lines.Add(new("Drive Letter", d.LetterText));
+        lines.Add(new("What It Is", (d.Kind == MediaKind.Unknown ? "Type not known" : d.KindName) + (d.Removable ? ", removable" : ", fixed") + $", {Size(d.Size)}"));
+        lines.Add(new("Disk Number", d.Number == 0
+            ? "0 (Disk 0 is usually the drive Windows starts from)"
+            : d.Number.ToString(CultureInfo.InvariantCulture)));
+        lines.Add(new("Make", info.Manufacturer is { Length: > 0 } maker ? maker : MakeFromModel(d.Model) ?? NotShared));
+        lines.Add(new("Model", string.IsNullOrWhiteSpace(d.Model) ? NotShared : d.Model.Trim()));
+        var serial = SerialText.Clean(d.Serial);
+        lines.Add(new("Serial Number", serial.Length == 0 ? NotShared : SerialText.IsDriveId(serial) ? serial + " (the ID Windows gives it)" : serial));
+        lines.Add(new("Connection", BusName(info.BusType)));
+        lines.Add(new("Partition Style", PartitionStyleName(info.PartitionStyle)));
+        if (info.Firmware is { Length: > 0 } fw) lines.Add(new("Firmware Version", fw));
+        if (d.Reason is { } reason) lines.Add(new("Can't Be Written", reason));
+        return lines;
+    }
+
+    /// <summary>The maker from the model name's first word when Windows doesn't share it ("SanDisk Ultra" → SanDisk); null for none.</summary>
+    public static string? MakeFromModel(string? model)
+    {
+        var first = (model ?? "").Trim().Split(' ', 2)[0];
+        return first.Length >= 2 && first.Any(char.IsLetter) && !first.Equals("USB", StringComparison.OrdinalIgnoreCase) &&
+               !first.Equals("Generic", StringComparison.OrdinalIgnoreCase) && !first.Equals("Unnamed", StringComparison.OrdinalIgnoreCase) ? first + " (from the model name)" : null;
+    }
+
     /// <summary>The summary as plain text, for Copy.</summary>
     public static string Text(DriveDetailsInfo info, IEnumerable<DriveDetailSection> sections)
     {
@@ -256,6 +293,21 @@ public static class DriveDetails
     [SupportedOSPlatform("windows")]
     public static DriveDetailsInfo Read(WipeDisk disk, bool administrator)
     {
+        var quick = ReadQuick(disk, administrator);
+        DriveHealthReport report;
+        try { report = DriveHealthCheck.ReadReport(disk.Number); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { report = new DriveHealthReport(); }
+        var xml = IntegrityCheck.QueryEvents(IntegrityCheck.DriveEventQueryArgs(DriveHealthCheck.EventDays));
+        return quick with { Report = report, Events = xml is null ? null : IntegrityCheck.ParseDriveEvents(xml, disk.Number) };
+    }
+
+    /// <summary>
+    /// The drive's own details without its health report or the event log (the Drive Info pop-up, Ted 2026-11-27): maker, firmware,
+    /// connection, partition style and each partition's letter, name and file system. Queries only; nothing is written to the disk.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    public static DriveDetailsInfo ReadQuick(WipeDisk disk, bool administrator)
+    {
         const string scope = @"root\Microsoft\Windows\Storage";
         var id = disk.Number.ToString(CultureInfo.InvariantCulture);
         var physical = SystemDetails.Query("SELECT DeviceId, Manufacturer, BusType, FirmwareVersion, LogicalSectorSize, PhysicalSectorSize, SpindleSpeed " +
@@ -263,11 +315,6 @@ public static class DriveDetails
         var msftDisk = SystemDetails.Query($"SELECT Number, PartitionStyle, IsOffline, IsReadOnly, FirmwareVersion FROM MSFT_Disk WHERE Number = {id}", scope).FirstOrDefault();
         var partitions = SystemDetails.Query($"SELECT DiskNumber, PartitionNumber, DriveLetter, Size, GptType, MbrType FROM MSFT_Partition WHERE DiskNumber = {id}", scope)
             .Select(ReadPartition).OfType<DrivePartition>().Select(WithVolume).ToList();
-
-        DriveHealthReport report;
-        try { report = DriveHealthCheck.ReadReport(disk.Number); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { report = new DriveHealthReport(); }
-        var xml = IntegrityCheck.QueryEvents(IntegrityCheck.DriveEventQueryArgs(DriveHealthCheck.EventDays));
 
         string? firmware = (physical is null ? null : SystemDetails.Clean(SystemDetails.Text(physical, "FirmwareVersion")))
                            ?? (msftDisk is null ? null : SystemDetails.Clean(SystemDetails.Text(msftDisk, "FirmwareVersion")));
@@ -283,8 +330,6 @@ public static class DriveDetails
             IsOffline = Flag(msftDisk, "IsOffline"),
             IsReadOnly = Flag(msftDisk, "IsReadOnly"),
             Partitions = partitions,
-            Report = report,
-            Events = xml is null ? null : IntegrityCheck.ParseDriveEvents(xml, disk.Number),
             Administrator = administrator,
         };
     }

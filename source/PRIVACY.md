@@ -38,9 +38,9 @@ The check reads one small update file from Kodiak Cleaner's own website (www.kod
 
 Buttons such as Support on Ko-fi, Star on GitHub, Website and Project Page open the website in your browser. Those websites have their own privacy policies.
 
-Archives and Discs' Flash from a Link (USB Drives) downloads a disc or drive image only when you paste its web address and click Download, from that address and nowhere else, into a file you pick. Only https links are accepted. Kodiak Cleaner sends no cookies and nothing about you or your PC; the site you download from sees your IP address, as with any download, and its own privacy policy covers that.
+Archives and Discs' Flash from a Link (USB Writer) downloads a disc or drive image only when you paste its web address and click Download, from that address and nowhere else, into a file you pick. Only https links are accepted. Kodiak Cleaner sends no cookies and nothing about you or your PC; the site you download from sees your IP address, as with any download, and its own privacy policy covers that.
 
-Download Linux (USB Drives) contacts a Linux project's own download server only when you pick that system from the list: it reads the server's folder listing and checksum list to find the newest release, then downloads the ISO into a file you pick and checks it against the SHA-256 the project publishes (a file that doesn't match is deleted). Only https is used. Kodiak Cleaner sends no cookies and nothing about you or your PC; the project's server sees your IP address, as with any download.
+Download Linux (USB Writer) contacts a Linux project's own download server only when you pick that system from the list: it reads the server's folder listing and checksum list to find the newest release, then downloads the ISO into a file you pick and checks it against the SHA-256 the project publishes (a file that doesn't match is deleted). Only https is used. Kodiak Cleaner sends no cookies and nothing about you or your PC; the project's server sees your IP address, as with any download.
 
 Integrity Check's Repair for the Windows Component Store asks Windows to repair itself, and Windows may download clean copies of its own files from Windows Update to do it, as it does for its own updates. Kodiak Cleaner sends nothing.
 

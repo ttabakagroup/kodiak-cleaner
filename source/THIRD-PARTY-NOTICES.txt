@@ -1,6 +1,7 @@
 Third-party notices
 
-Kodiak Cleaner includes the following libraries, each under the MIT License shown below.
+Kodiak Cleaner includes the following libraries, each under the MIT License shown below. The
+start-up files Multi-Boot USB writes to a drive are listed at the end, with their own licences.
 
 DiscUtils (https://github.com/DiscUtils/DiscUtils)
 Copyright (c) 2008-2011, Kenneth Bell
@@ -32,3 +33,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+Multi-Boot USB start-up files
+
+Archives and Discs > USB Writer > Multi-Boot USB writes these programs, unchanged, to the drive's
+KODIAK BOOT partition. They are separate programs that run when a PC starts from that drive; Kodiak
+Cleaner doesn't run them and isn't linked with them. They are the signed copies Ubuntu 24.04 ships
+(EFI/boot on its installer ISO).
+
+shim and MokManager (bootx64.efi, mmx64.efi)
+Copyright (c) 2012-2024 Red Hat, Inc. and the shim contributors
+BSD 2-Clause License. Source: https://github.com/rhboot/shim and
+https://launchpad.net/ubuntu/+source/shim-signed
+
+GRUB 2 (grubx64.efi)
+Copyright (C) Free Software Foundation, Inc. and the GRUB contributors
+GNU General Public License, version 3 or later: https://www.gnu.org/licenses/gpl-3.0.html
+Source: https://launchpad.net/ubuntu/+source/grub2-signed and
+https://launchpad.net/ubuntu/+source/grub2 (Ubuntu 24.04, "noble"). The complete corresponding
+source for this exact build is available from Ubuntu at those addresses.

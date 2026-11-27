@@ -76,7 +76,7 @@ public sealed class GroupToolbar : ContentControl
 
     /// <summary>Wine draws see-through pop-up windows badly (an X error closed the app in screenshot runs), so there the panel
     /// is a plain window. Real Windows always gets the rounded, see-through panel.</summary>
-    private static readonly bool WineCheck = RunsOnWine();
+    internal static readonly bool WineCheck = RunsOnWine();
 
     private static bool RunsOnWine()
     {

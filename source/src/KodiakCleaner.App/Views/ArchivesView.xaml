@@ -182,14 +182,19 @@
                 <StackPanel Orientation="Horizontal">
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Archives and Images" IsChecked="{Binding ShowOpen}" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Audio CD" IsChecked="{Binding ShowAudio}" />
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Burn" IsChecked="{Binding ShowBurn}" />
+                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Disc Burner" IsChecked="{Binding ShowBurn}" ToolTip="Writes disc images to CDs, DVDs and Blu-rays." />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Sector Viewer" IsChecked="{Binding ShowSectors}" />
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="USB Drives" IsChecked="{Binding ShowUsb}" />
+                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="USB Writer" IsChecked="{Binding ShowUsb}" ToolTip="Makes bootable USB drives and memory cards." />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Virtual Drives" IsChecked="{Binding ShowDrives}" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Windows Image" IsChecked="{Binding ShowImage}" />
                 </StackPanel>
             </Border>
             </Viewbox>
+            <!-- What this tab does (Ted, 2026-11-27). -->
+            <DockPanel Margin="2,10,0,0" MaxWidth="980" HorizontalAlignment="Left">
+                <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource Accent}" Margin="0,1,8,0" VerticalAlignment="Top" />
+                <TextBlock Text="{Binding TabBlurb}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" AutomationProperties.Name="What This Tab Does" />
+            </DockPanel>
         </StackPanel>
 
         <!-- Busy: what is happening, how far along, Cancel. -->
@@ -230,12 +235,12 @@
                             <Button Style="{StaticResource ToolTile}" Content="Extract…" Tag="&#xE896;" Command="{Binding ExtractCommand}" ToolTip="Copies the highlighted items (or everything in this folder) to a folder you pick."/>
                             <Button Style="{StaticResource ToolTile}" Content="Extract All…" Tag="&#xE8B5;" Command="{Binding ExtractAllCommand}"/>
                         </local:ToolGroup>
-                        <local:ToolGroup Key="tools" Header="Tools" Icon="&#xE90F;" ToolTip="Burn, compress, logs, mount and write to USB.">
-                            <Button Style="{StaticResource ToolTile}" Content="Burn" Tag="&#xE958;" Command="{Binding BurnOpenCommand}" ToolTip="Burns this disc image to a CD, DVD or Blu-ray (the Burn tab)."/>
+                        <local:ToolGroup Key="tools" Header="Tools" Icon="&#xE90F;" ToolTip="Burn to a disc, compress, logs, mount and write to USB.">
+                            <Button Style="{StaticResource ToolTile}" Content="Burn to Disc" Tag="&#xE958;" Command="{Binding BurnOpenCommand}" ToolTip="Writes this disc image to a CD, DVD or Blu-ray (the Disc Burner tab)."/>
                             <Button Style="{StaticResource ToolTile}" Content="Compress" Tag="&#xF012;" Command="{Binding CompressCommand}" ToolTip="Makes a compressed ZIP: of what's open, or of files you pick when nothing is."/>
                             <Button Style="{StaticResource ToolTile}" Content="Logs" Tag="&#xE9F9;" Command="{Binding OpenLogsCommand}" ToolTip="Opens the folder with a log of every save, burn, extraction and USB drive, step by step."/>
                             <Button Style="{StaticResource ToolTile}" Content="Mount" Tag="&#xEDA2;" Command="{Binding MountOpenCommand}" ToolTip="Mounts this ISO, VHD or VHDX file as a drive, using Windows' own mounting. Save changes first."/>
-                            <Button Style="{StaticResource ToolTile}" Content="Write to USB" Tag="&#xE88E;" Command="{Binding UsbOpenCommand}" ToolTip="Makes a bootable USB drive from this image, or flashes it as it is (the USB Drives tab)."/>
+                            <Button Style="{StaticResource ToolTile}" Content="Write to USB" Tag="&#xE88E;" Command="{Binding UsbOpenCommand}" ToolTip="Makes a bootable USB drive from this image, or flashes it as it is (the USB Writer tab)."/>
                         </local:ToolGroup>
                         <!-- Close is its own button next to Tools (Ted, 2026-11-27), not inside File. -->
                         <local:ToolGroup Key="close" Header="Close" Icon="&#xE711;" IsCommand="True">
@@ -287,7 +292,7 @@
                 </Border>
 
                 <!-- Address bar: Up, the folder shown, and what's open. -->
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}">
                     <Button DockPanel.Dock="Left" Command="{Binding UpCommand}" ToolTip="Up One Folder (Backspace)" Padding="10,6" Margin="0,0,8,0" VerticalAlignment="Top">
                         <TextBlock Text="&#xE74A;" Style="{StaticResource Icon}" FontSize="14" />
                     </Button>
@@ -301,7 +306,55 @@
 
                 <!-- Folders beside the file list, or above it when the page is narrow (Ted, 2026-11-27: ArchivesView.Panes_SizeChanged).
                      Never shorter than its empty message and button: the page scrolls instead. -->
-                <Grid x:Name="Panes" MinHeight="240" SizeChanged="Panes_SizeChanged">
+                <Grid>
+                <!-- Nothing open (Ted, 2026-11-27: "center the nothing open part, it feels uneven"): one card, centered, instead of two
+                     empty panes with a message each. Open, New and what it reads and writes. -->
+                <Border Style="{StaticResource Card}" Padding="24" MinHeight="240" Visibility="{Binding NoSession, Converter={StaticResource BoolToVis}}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
+                        <TextBlock Text="&#xE7B8;" Style="{StaticResource Icon}" FontSize="40" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Nothing Open" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,12,0,6" />
+                        <TextBlock Text="Open an archive or disc image to see what's inside, or drop one anywhere on this page. New makes an empty one to add files to."
+                                   TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Muted}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                            <Button Style="{StaticResource AccentButton}" Command="{Binding OpenCommand}" Padding="18,8" Margin="0,0,10,0" ToolTip="Opens an archive or disc image (Ctrl+O).">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Open…" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Click="Menu_Click" ContextMenu="{StaticResource NewMenu}" Padding="18,8" AutomationProperties.Name="New" ToolTip="Makes a new, empty archive or disc image.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="New" VerticalAlignment="Center" />
+                                    <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="9" Margin="8,1,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <Border Background="{DynamicResource SurfaceAlt}" CornerRadius="{DynamicResource Radius}" Padding="14,10" Margin="0,22,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Opens" FontWeight="SemiBold" Margin="0,0,14,6" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="ZIP, 7Z, RAR, TAR, TAR.GZ, TAR.BZ2, TAR.XZ, GZ, BZ2, XZ, CAB, ISO, BIN/CUE, MDF, IMG, VHD and VHDX" />
+                                <TextBlock Grid.Row="1" Text="Saves" FontWeight="SemiBold" Margin="0,0,14,6" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="ZIP, TAR, TAR.GZ and ISO (7Z and RAR open and extract only)" />
+                                <TextBlock Grid.Row="2" Text="Safe" FontWeight="SemiBold" Margin="0,0,14,0" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                           Text="Nothing changes until you click Save, and the original stays as it was until the new file is checked." />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <Grid x:Name="Panes" MinHeight="240" SizeChanged="Panes_SizeChanged" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition x:Name="FoldersColumn" Width="1*" MinWidth="200" />
                         <ColumnDefinition x:Name="GapColumn" Width="16" />
@@ -384,6 +437,7 @@
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
+                </Grid>
                 </Grid>
             </DockPanel>
 

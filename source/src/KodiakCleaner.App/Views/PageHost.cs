@@ -66,10 +66,6 @@ public sealed class PageHost : Grid
         }
     }
 
-    /// <summary>
-    /// The wheel scrolls the page wherever the mouse is (Ted, 2026-11-27: over an empty list nothing moved): a list or scroll
-    /// area under the mouse that can still scroll that way gets it; otherwise the page scrolls.
-    /// </summary>
     /// <summary>How far the page viewer reaches into the 32 px gap right of the page: the 10 px bar ends up centered in it.</summary>
     internal const double BarReach = 21;
     private const double BarWidth = 10;
@@ -80,13 +76,21 @@ public sealed class PageHost : Grid
         if (presenter.Margin.Right != right) presenter.Margin = new Thickness(4, 4, right, 0);
     }
 
+    /// <summary>
+    /// The wheel scrolls the page wherever the mouse is (Ted, 2026-11-27: over an empty list nothing moved): a list or scroll
+    /// area under the mouse that can still scroll that way gets it; otherwise the page scrolls.
+    /// </summary>
     private static void WheelPage(ScrollViewer page, MouseWheelEventArgs e)
     {
         if (e.Handled || page.ScrollableHeight <= 0) return;
         for (var o = e.OriginalSource as DependencyObject; o is not null && !ReferenceEquals(o, page); o = Parent(o))
         {
-            if (o is ScrollViewer inner && inner.ComputedVerticalScrollBarVisibility == Visibility.Visible &&
-                (e.Delta > 0 ? inner.VerticalOffset > 0 : inner.VerticalOffset < inner.ScrollableHeight)) return;
+            // Inner first (Ted, 2026-11-27): a list or scroll area under the mouse scrolls until it reaches its end, then the page
+            // takes over. A row that scrolls sideways (the toolbar's Scrolling Row) works the same way.
+            if (o is ScrollViewer inner && inner.ScrollableHeight > 0 &&
+                (e.Delta > 0 ? inner.VerticalOffset > 0 : inner.VerticalOffset < inner.ScrollableHeight - 0.5)) return;
+            if (o is ScrollViewer side && side.ScrollableHeight <= 0 && side.ScrollableWidth > 0 && side.VerticalScrollBarVisibility == ScrollBarVisibility.Disabled &&
+                (e.Delta > 0 ? side.HorizontalOffset > 0 : side.HorizontalOffset < side.ScrollableWidth - 0.5)) return;
             if (o is ComboBox { IsDropDownOpen: true } or TextBox { AcceptsReturn: true }) return;
         }
         page.ScrollToVerticalOffset(page.VerticalOffset - e.Delta);

@@ -251,7 +251,8 @@ privacy first, local first, security paramount, convenient, practical and useful
   Round 2 (Ted, 2026-11-26, review 0.9.10.3): ISO saves keep the original's file systems (`ElTorito.FileSystems`), go UDF-only when a file is
   4 GB+ or folders are deeper than 8 (IMAPI 0xC0AAB132/131), stream files from the original (`ArchiveReader.StreamOf`) and verify file count and
   boot entries before replacing. Every save, burn and USB job writes `ArchiveLog` (Reports\Archives and Discs, newest 30). Tabs (archive first, then
-  A to Z): Audio CD, Burn, Sector Viewer, USB Drives, Virtual Drives, Windows Image; each tab after Virtual Drives is its own `DiscTabViewModel`
+  A to Z): Audio CD, Disc Burner (key "burn"), Sector Viewer, USB Writer (key "usb"), Virtual Drives, Windows Image, each with a
+  blurb under the tabs (`ArchivesViewModel.TabBlurbs`); each tab after Virtual Drives is its own `DiscTabViewModel`
   (owner for BackgroundTasks is the page) and view (`*Tab.xaml`, `DiscTabStatus`). Core `Tools/Discs`: `DiscBurner` (IMAPI2 data + audio TAO,
   erase, copy disc, verify), `UsbWriter` (flash with read-back, save drive, bootable USB, Windows To Go; refuses anything `DriveWiper.ListDisks`
   refuses and re-checks the disk right before writing), `UsbPlans` (diskpart scripts, autounattend.xml, Linux persistence lines; tested),
@@ -263,7 +264,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   raw; zero blocks are never written. The file may go on the copied disk only on one of its snapshotted NTFS drives.
   Simple 1-2-3 (Ted, 2026-11-27, app-wide for task jobs: burn, flash, bootable USB, audio CD, clone): three big `StepTile` tiles side by
   side (DiscTabStyles; `Views/StepFlow` State done/now/wait springs the current one in; `StepTrack` fills across with SlideOpen), smart
-  defaults, details behind Advanced Settings (`DiscTabViewModel.ShowAdvanced`, `AdvancedToggle`) or, on USB Drives, a Simple | Advanced
+  defaults, details behind Advanced Settings (`DiscTabViewModel.ShowAdvanced`, `AdvancedToggle`) or, on USB Writer, a Simple | Advanced
   switch (Advanced = Drive Properties, Format Options, Before Writing, Status). Simple picks from the image (`UsbPlans.Auto`, hybrid ISOs
   and drive images flash). Wipe the Drive First (default on, Drive Wiper Quick/Thorough, left uninitialized), Factory Defaults
   (`UsbPlans.FactoryFormat`), Clone Drive (`DiskToVhd.Clone`, target via ListTargets + Recheck), Flash from a Link (`ImageDownload`,
@@ -397,6 +398,15 @@ privacy first, local first, security paramount, convenient, practical and useful
   reads it back: flash and clone compare sectors, a bootable USB compares every copied file's SHA-256 (`UsbWriter.VerifyFiles`).
   Write mode by image: drive images and hybrid ISOs byte for byte; Windows and other ISOs copied file by file onto a fresh partition;
   .gz/.xz/.bz2/.zip unpacked while flashing (`UsbWriter.OpenImage`).
+- Archives tidy (Ted, 2026-11-27, review 0.9.10.11): no archive open = one centered NoSession card. Step tiles are Grids with
+  SharedSizeGroup rows (StepHead/StepText/StepMain/StepMore) so the 1-2-3 buttons line up. `PageHost.WheelPage` gives the wheel to an
+  inner ScrollViewer while it can still move. Drive pickers use `WipeDisk.PickerTitle`/`PickerDetails` (DiscTabStyles `DrivePickerItem`);
+  `Views/DriveInfoButton` (Disk DP) opens a popup of `DriveDetails.QuickLines` (ReadQuick: no health/events) with More Details and Copy.
+- Multi-Boot USB (Ted, 2026-11-27): Core `Tools/Discs/MultiBoot` (MBR: FAT32 300 MB "KODIAK BOOT" active + "KODIAK ISOS" FAT32 or NTFS
+  with an ISOs folder; Ubuntu's signed shim/GRUB/MokManager embedded unchanged from Core/MultiBoot, hashes in its README and
+  MultiBootTests, licences in THIRD-PARTY-NOTICES). GRUB menu globs ISOs/*.iso each start (loopback.cfg, else casper/live/Fedora/openSUSE);
+  `grub-script-check` runs in tests when present. `UsbWriter.MakeMultiBoot`/`AddIsos`. UEFI only; Windows ISOs point to Bootable USB.
+  Never name other multi-boot tools.
 - PageHost centres the page scroll bar in the 32 px gap right of the page (`BarReach`).
 - Review builds show the fourth version number (`AppInfo.Revision`, e.g. 0.9.10.8 Beta); releases (revision 0) show three.
 - GroupToolbar pop-outs: the window's PreviewMouseDown also sees clicks inside the open panel (it's in this window's logical tree), so

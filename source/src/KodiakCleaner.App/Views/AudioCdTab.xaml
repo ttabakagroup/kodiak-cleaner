@@ -16,7 +16,7 @@
                     <RadioButton GroupName="AudioJob" Style="{StaticResource Segment}" Content="Rip a CD" IsChecked="{Binding IsRip}" />
                 </StackPanel>
             </Border>
-            <Grid Margin="0,0,0,12" Visibility="{Binding IsRip, Converter={StaticResource BoolToVis}}">
+            <Grid Grid.IsSharedSizeScope="True" Margin="0,0,0,12" Visibility="{Binding IsRip, Converter={StaticResource BoolToVis}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="56" />
@@ -25,65 +25,99 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding RipStep1State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <Grid>
-                                <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
-                                           Visibility="{Binding RipStep1Done, Converter={StaticResource NotVis}}" />
-                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="{Binding RipStep1Done, Converter={StaticResource BoolToVis}}" />
-                            </Grid>
-                        </Border>
-                        <TextBlock Text="Select CD Drive" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="Put the audio CD in." Style="{StaticResource StepTileText}" />
-                        <ComboBox ItemsSource="{Binding CdDrives}" SelectedItem="{Binding CdDrive}" Margin="0,14,0,0" MinHeight="40" AutomationProperties.Name="CD Drive" />
-                        <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" ToolTip="Look for drives again." />
-                    </StackPanel>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <Grid>
+                                    <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
+                                               Visibility="{Binding RipStep1Done, Converter={StaticResource NotVis}}" />
+                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding RipStep1Done, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Select CD Drive" Style="{StaticResource StepTileTitle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="Put the audio CD in." Style="{StaticResource StepTileText}" />
+                        </StackPanel>
+                        <ComboBox Grid.Row="2" VerticalAlignment="Top" ItemsSource="{Binding CdDrives}" SelectedItem="{Binding CdDrive}" Margin="0,14,0,0" MinHeight="44" AutomationProperties.Name="CD Drive" />
+                        <StackPanel Grid.Row="3">
+                            <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" ToolTip="Look for drives again." />
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource StepTrack}">
                     <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding RipStep1Done, Converter={StaticResource BoolToVis}}" />
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding RipStep2State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <Grid>
-                                <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
-                                           Visibility="{Binding RipStep2Done, Converter={StaticResource NotVis}}" />
-                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="{Binding RipStep2Done, Converter={StaticResource BoolToVis}}" />
-                            </Grid>
-                        </Border>
-                        <TextBlock Text="Read the CD" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="Lists its tracks below, all ticked." Style="{StaticResource StepTileText}" />
-                        <Button Command="{Binding ReadTracksCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="40">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <Grid>
+                                    <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
+                                               Visibility="{Binding RipStep2Done, Converter={StaticResource NotVis}}" />
+                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding RipStep2Done, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Read the CD" Style="{StaticResource StepTileTitle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="Lists its tracks below, all ticked." Style="{StaticResource StepTileText}" />
+                        </StackPanel>
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding ReadTracksCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="44">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
                                 <TextBlock Text="Read the CD" />
                             </StackPanel>
                         </Button>
-                        <TextBlock Text="{Binding TrackText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
-                    </StackPanel>
+                        <StackPanel Grid.Row="3">
+                            <TextBlock Text="{Binding TrackText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <Border Grid.Column="3" Style="{StaticResource StepTrack}">
                     <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding RipStep2Done, Converter={StaticResource BoolToVis}}" />
                 </Border>
                 <Border Grid.Column="4" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding RipStep3State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
-                        </Border>
-                        <TextBlock Text="Rip" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="Saves the ticked tracks in the format set under Advanced Settings (MP3 to start)." Style="{StaticResource StepTileText}" />
-                        <Button Command="{Binding RipCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
+                            </Border>
+                            <TextBlock Text="Rip" Style="{StaticResource StepTileTitle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="Saves the ticked tracks in the format set under Advanced Settings (MP3 to start)." Style="{StaticResource StepTileText}" />
+                        </StackPanel>
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding RipCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE93C;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
                                 <TextBlock Text="Rip Tracks…" FontSize="15" />
                             </StackPanel>
                         </Button>
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </Grid>
-            <Grid Margin="0,0,0,12" Visibility="{Binding IsBurn, Converter={StaticResource BoolToVis}}">
+            <Grid Grid.IsSharedSizeScope="True" Margin="0,0,0,12" Visibility="{Binding IsBurn, Converter={StaticResource BoolToVis}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="56" />
@@ -92,62 +126,96 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding BurnStep1State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <Grid>
-                                <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
-                                           Visibility="{Binding BurnStep1Done, Converter={StaticResource NotVis}}" />
-                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="{Binding BurnStep1Done, Converter={StaticResource BoolToVis}}" />
-                            </Grid>
-                        </Border>
-                        <TextBlock Text="Add Tracks" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="MP3, AAC, WMA, WAV or FLAC files, played in the order listed below. Up to 80 minutes." Style="{StaticResource StepTileText}" />
-                        <Button Command="{Binding AddFilesCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="40">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <Grid>
+                                    <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
+                                               Visibility="{Binding BurnStep1Done, Converter={StaticResource NotVis}}" />
+                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding BurnStep1Done, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Add Tracks" Style="{StaticResource StepTileTitle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="MP3, AAC, WMA, WAV or FLAC files, played in the order listed below. Up to 80 minutes." Style="{StaticResource StepTileText}" />
+                        </StackPanel>
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding AddFilesCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="44">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
                                 <TextBlock Text="Add Tracks…" />
                             </StackPanel>
                         </Button>
-                        <TextBlock Text="{Binding FilesText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
-                    </StackPanel>
+                        <StackPanel Grid.Row="3">
+                            <TextBlock Text="{Binding FilesText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource StepTrack}">
                     <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding BurnStep1Done, Converter={StaticResource BoolToVis}}" />
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding BurnStep2State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <Grid>
-                                <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
-                                           Visibility="{Binding BurnStep2Done, Converter={StaticResource NotVis}}" />
-                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="{Binding BurnStep2Done, Converter={StaticResource BoolToVis}}" />
-                            </Grid>
-                        </Border>
-                        <TextBlock Text="Select Burner" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="Put a blank CD-R in." Style="{StaticResource StepTileText}" />
-                        <ComboBox ItemsSource="{Binding Burners}" SelectedItem="{Binding Burner}" Margin="0,14,0,0" MinHeight="40" AutomationProperties.Name="Burner" />
-                        <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" ToolTip="Look for burners again." />
-                    </StackPanel>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <Grid>
+                                    <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
+                                               Visibility="{Binding BurnStep2Done, Converter={StaticResource NotVis}}" />
+                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="{Binding BurnStep2Done, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Select Burner" Style="{StaticResource StepTileTitle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="Put a blank CD-R in." Style="{StaticResource StepTileText}" />
+                        </StackPanel>
+                        <ComboBox Grid.Row="2" VerticalAlignment="Top" ItemsSource="{Binding Burners}" SelectedItem="{Binding Burner}" Margin="0,14,0,0" MinHeight="44" AutomationProperties.Name="Burner" />
+                        <StackPanel Grid.Row="3">
+                            <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" ToolTip="Look for burners again." />
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <Border Grid.Column="3" Style="{StaticResource StepTrack}">
                     <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding BurnStep2Done, Converter={StaticResource BoolToVis}}" />
                 </Border>
                 <Border Grid.Column="4" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding BurnStep3State}">
-                    <StackPanel>
-                        <Border Style="{StaticResource StepTileBadge}">
-                            <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
-                        </Border>
-                        <TextBlock Text="Burn" Style="{StaticResource StepTileTitle}" />
-                        <TextBlock Text="Makes a CD that plays in any CD player." Style="{StaticResource StepTileText}" />
-                        <Button Command="{Binding BurnCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                            <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <Border Style="{StaticResource StepTileBadge}">
+                                <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
+                            </Border>
+                            <TextBlock Text="Burn" Style="{StaticResource StepTileTitle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="Makes a CD that plays in any CD player." Style="{StaticResource StepTileText}" />
+                        </StackPanel>
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding BurnCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
                                 <TextBlock Text="Burn Audio CD" FontSize="15" />
                             </StackPanel>
                         </Button>
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </Grid>
 

@@ -49,7 +49,7 @@
             <!-- ============================================================ Simple: 1 2 3 -->
             <StackPanel Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
                 <local:DiscTabStatus />
-                <Grid Margin="0,0,0,12">
+                <Grid Grid.IsSharedSizeScope="True" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="56" />
@@ -60,35 +60,47 @@
 
                     <!-- 1: the image. -->
                     <Border Style="{StaticResource StepTile}" local:StepFlow.State="{Binding Step1State}">
-                        <StackPanel>
-                            <Border Style="{StaticResource StepTileBadge}">
-                                <Grid>
-                                    <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
-                                               Visibility="{Binding Step1Done, Converter={StaticResource NotVis}}" />
-                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               Visibility="{Binding Step1Done, Converter={StaticResource BoolToVis}}" />
-                                </Grid>
-                            </Border>
-                            <TextBlock Text="Select Image" Style="{StaticResource StepTileTitle}" />
-                            <TextBlock Text="{Binding ImageName}" Style="{StaticResource StepTileText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding ImageText}" Style="{StaticResource StepTileText}" Margin="0,4,0,0" MaxHeight="54" TextTrimming="WordEllipsis" />
-                            <Button Command="{Binding BrowseCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="40">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <Border Style="{StaticResource StepTileBadge}">
+                                    <Grid>
+                                        <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
+                                                   Visibility="{Binding Step1Done, Converter={StaticResource NotVis}}" />
+                                        <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Visibility="{Binding Step1Done, Converter={StaticResource BoolToVis}}" />
+                                    </Grid>
+                                </Border>
+                                <TextBlock Text="Select Image" Style="{StaticResource StepTileTitle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1">
+                                <TextBlock Text="{Binding ImageName}" Style="{StaticResource StepTileText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding ImageText}" Style="{StaticResource StepTileText}" Margin="0,4,0,0" MaxHeight="54" TextTrimming="WordEllipsis" />
+                            </StackPanel>
+                            <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding BrowseCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="44">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
                                     <TextBlock Text="Select Image…" />
                                 </StackPanel>
                             </Button>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
-                                <Button Content="From a Link" Command="{Binding ToggleLinkCommand}" Style="{StaticResource LinkButton}" Margin="0,0,12,0"
-                                        ToolTip="Download an image from its web address, then flash it." />
-                                <Button Content="Use the Open Image" Command="{Binding UseOpenCommand}" Style="{StaticResource LinkButton}"
-                                        ToolTip="The image open on the Archives and Images tab (saved first)." />
+                            <StackPanel Grid.Row="3">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                    <Button Content="From a Link" Command="{Binding ToggleLinkCommand}" Style="{StaticResource LinkButton}" Margin="0,0,12,0"
+                                            ToolTip="Download an image from its web address, then flash it." />
+                                    <Button Content="Use the Open Image" Command="{Binding UseOpenCommand}" Style="{StaticResource LinkButton}"
+                                            ToolTip="The image open on the Archives and Images tab (saved first)." />
+                                </StackPanel>
+                                <DockPanel Margin="0,8,0,0" Visibility="{Binding ShowLinkBox, Converter={StaticResource BoolToVis}}">
+                                    <Button DockPanel.Dock="Right" Content="Download" Command="{Binding DownloadCommand}" Margin="8,0,0,0" />
+                                    <TextBox Text="{Binding Link, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" AutomationProperties.Name="Web Address" />
+                                </DockPanel>
                             </StackPanel>
-                            <DockPanel Margin="0,8,0,0" Visibility="{Binding ShowLinkBox, Converter={StaticResource BoolToVis}}">
-                                <Button DockPanel.Dock="Right" Content="Download" Command="{Binding DownloadCommand}" Margin="8,0,0,0" />
-                                <TextBox Text="{Binding Link, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" AutomationProperties.Name="Web Address" />
-                            </DockPanel>
-                        </StackPanel>
+                        </Grid>
                     </Border>
 
                     <Border Grid.Column="1" Style="{StaticResource StepTrack}">
@@ -97,35 +109,38 @@
 
                     <!-- 2: the drive. -->
                     <Border Grid.Column="2" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding Step2State}">
-                        <StackPanel>
-                            <Border Style="{StaticResource StepTileBadge}">
-                                <Grid>
-                                    <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
-                                               Visibility="{Binding Step2Done, Converter={StaticResource NotVis}}" />
-                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               Visibility="{Binding Step2Done, Converter={StaticResource BoolToVis}}" />
-                                </Grid>
-                            </Border>
-                            <TextBlock Text="Select Target" Style="{StaticResource StepTileTitle}" />
-                            <TextBlock Text="The USB drive or memory card to write." Style="{StaticResource StepTileText}" />
-                            <ComboBox Margin="0,14,0,0" MinHeight="40" ItemsSource="{Binding Drives}" SelectedItem="{Binding Drive}" AutomationProperties.Name="Target Drive">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding KindName, StringFormat='  ·  {0}'}" />
-                                            <TextBlock Text="{Binding Drives, StringFormat='  ·  {0}'}" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <TextBlock Text="{Binding DriveText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
-                                <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" Margin="0,0,12,0" ToolTip="Look for drives again." />
-                                <Button Content="Factory Defaults…" Command="{Binding FactoryDefaultsCommand}" Style="{StaticResource LinkButton}"
-                                        ToolTip="Erase the drive and set it back to how it came: one partition for a USB drive, blank for an internal one. Clears drives left with many partitions." />
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <Border Style="{StaticResource StepTileBadge}">
+                                    <Grid>
+                                        <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
+                                                   Visibility="{Binding Step2Done, Converter={StaticResource NotVis}}" />
+                                        <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Visibility="{Binding Step2Done, Converter={StaticResource BoolToVis}}" />
+                                    </Grid>
+                                </Border>
+                                <TextBlock Text="Select Target" Style="{StaticResource StepTileTitle}" />
                             </StackPanel>
-                        </StackPanel>
+                            <StackPanel Grid.Row="1">
+                                <TextBlock Text="The USB drive or memory card to write." Style="{StaticResource StepTileText}" />
+                            </StackPanel>
+                            <ComboBox Grid.Row="2" VerticalAlignment="Top" Margin="0,14,0,0" MinHeight="44" ItemsSource="{Binding Drives}" SelectedItem="{Binding Drive}" AutomationProperties.Name="Target Drive" ItemTemplate="{StaticResource DrivePickerItem}" />
+                            <StackPanel Grid.Row="3">
+                                <TextBlock Text="{Binding DriveText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
+                                <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                    <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" Margin="0,0,12,0" ToolTip="Look for drives again." />
+                                    <local:DriveInfoButton Disk="{Binding Drive}" Style="{StaticResource LinkButton}" Margin="0,0,12,0" />
+                                    <Button Content="Factory Defaults…" Command="{Binding FactoryDefaultsCommand}" Style="{StaticResource LinkButton}"
+                                            ToolTip="Erase the drive and set it back to how it came: one partition for a USB drive, blank for an internal one. Clears drives left with many partitions." />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Grid>
                     </Border>
 
                     <Border Grid.Column="3" Style="{StaticResource StepTrack}">
@@ -134,26 +149,72 @@
 
                     <!-- 3: go. -->
                     <Border Grid.Column="4" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding Step3State}">
-                        <StackPanel>
-                            <Border Style="{StaticResource StepTileBadge}">
-                                <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
-                            </Border>
-                            <TextBlock Text="Flash" Style="{StaticResource StepTileTitle}" />
-                            <TextBlock Text="{Binding AutoText}" Style="{StaticResource StepTileText}" />
-                            <Button Command="{Binding StartCommand}" Style="{StaticResource DangerButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44"
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepHead" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepText" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepMain" />
+                                <RowDefinition Height="Auto" SharedSizeGroup="StepMore" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <Border Style="{StaticResource StepTileBadge}">
+                                    <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
+                                </Border>
+                                <TextBlock Text="Flash" Style="{StaticResource StepTileTitle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1">
+                                <TextBlock Text="{Binding AutoText}" Style="{StaticResource StepTileText}" />
+                            </StackPanel>
+                            <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding StartCommand}" Style="{StaticResource DangerButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44"
                                     AutomationProperties.Name="{Binding StartLabel}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
                                     <TextBlock Text="{Binding StartLabel}" FontSize="15" />
                                 </StackPanel>
                             </Button>
-                            <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource Radius}" Padding="10,8" Margin="0,10,0,0">
-                                <TextBlock Text="{Binding EraseText}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12" />
-                            </Border>
-                        </StackPanel>
+                            <StackPanel Grid.Row="3">
+                                <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
+                                        CornerRadius="{DynamicResource Radius}" Padding="10,8" Margin="0,10,0,0">
+                                    <TextBlock Text="{Binding EraseText}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
                     </Border>
                 </Grid>
+                <!-- What matters for this image, under the steps (Ted, 2026-11-27): Windows 11's requirement checks and account, or
+                     keeping a Linux live system's changes. Advanced has every choice. -->
+                <Border Style="{StaticResource StepCard}" Visibility="{Binding ShowSimpleWindows, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Windows Setup Choices" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Saved on the drive as setup's answer file, so setup skips these steps. Advanced has more (a local account, privacy questions, region)." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SkipOnlineAccount}" AutomationProperties.Name="Don't Require a Microsoft Account" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Don't Require a Microsoft Account" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Setup can finish offline with a local account, without signing in to Microsoft." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SkipHardwareChecks}" AutomationProperties.Name="Remove the TPM, Secure Boot and Memory Checks" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Remove the TPM, Secure Boot and Memory Checks" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Lets Windows 11 install on PCs without TPM 2.0, Secure Boot or 4 GB of memory. Microsoft may not update unsupported PCs." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StepCard}" Visibility="{Binding ShowSimpleLinux, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Linux Choices" Style="{StaticResource SectionTitle}" />
+                        <DockPanel Style="{StaticResource SettingRow}" Margin="0,8,0,0">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding KeepChanges}" AutomationProperties.Name="Keep My Changes Between Starts" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Keep My Changes Between Starts" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Files, settings and programs added while it runs are kept on the drive (persistent storage). Off, it starts fresh every time. Works with Ubuntu-style and Debian-style live systems; Advanced sets the size." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
                            Text="The drive is formatted: every partition is removed first and everything on it is deleted. It's checked afterwards by reading it back. Advanced shows every setting, starting from these choices." />
             </StackPanel>
@@ -165,6 +226,7 @@
                         <RadioButton GroupName="UsbMode" Style="{StaticResource Segment}" Content="Bootable USB" IsChecked="{Binding IsBootable}" />
                         <RadioButton GroupName="UsbMode" Style="{StaticResource Segment}" Content="Clone Drive" IsChecked="{Binding IsClone}" />
                         <RadioButton GroupName="UsbMode" Style="{StaticResource Segment}" Content="Flash an Image" IsChecked="{Binding IsFlash}" />
+                        <RadioButton GroupName="UsbMode" Style="{StaticResource Segment}" Content="Multi-Boot USB" IsChecked="{Binding IsMulti}" />
                         <RadioButton GroupName="UsbMode" Style="{StaticResource Segment}" Content="Save Drive as Image" IsChecked="{Binding IsSave}" />
                     </StackPanel>
                 </Border>
@@ -175,38 +237,22 @@
                         <TextBlock Text="Drive Properties" Style="{StaticResource SectionTitle}" />
                         <StackPanel Visibility="{Binding IsClone, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="Source" Style="{StaticResource SettingTitle}" Margin="0,14,0,6" />
-                            <ComboBox ItemsSource="{Binding CloneSources}" SelectedItem="{Binding CloneSource}" AutomationProperties.Name="Source Drive">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding KindName, StringFormat='  ·  {0}'}" />
-                                            <TextBlock Text="{Binding Drives, StringFormat='  ·  {0}'}" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
+                            <DockPanel>
+                                <local:DriveInfoButton DockPanel.Dock="Right" Disk="{Binding CloneSource}" Margin="8,0,0,0" />
+                                <ComboBox ItemsSource="{Binding CloneSources}" SelectedItem="{Binding CloneSource}" AutomationProperties.Name="Source Drive" ItemTemplate="{StaticResource DrivePickerItem}" />
+                            </DockPanel>
                             <TextBlock Text="The drive to copy. It's only read; the Windows drive can be picked with Show Other Drives on." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                         </StackPanel>
                         <TextBlock Text="{Binding DriveTitle}" Style="{StaticResource SettingTitle}" Margin="0,14,0,6" />
                         <DockPanel>
+                            <local:DriveInfoButton DockPanel.Dock="Right" Disk="{Binding Drive}" Margin="8,0,0,0" />
                             <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" Margin="8,0,0,0" ToolTip="Look for drives again.">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                     <TextBlock Text="Refresh" />
                                 </StackPanel>
                             </Button>
-                            <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding Drive}" AutomationProperties.Name="Drive">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding KindName, StringFormat='  ·  {0}'}" />
-                                                <TextBlock Text="{Binding Drives, StringFormat='  ·  {0}'}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
+                            <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding Drive}" AutomationProperties.Name="Drive" ItemTemplate="{StaticResource DrivePickerItem}" />
                         </DockPanel>
                         <TextBlock Text="{Binding DriveText}" Margin="0,6,0,0" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding DriveCaption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
@@ -422,6 +468,58 @@
                                 <TextBlock Text="Copy Only Used Space" Style="{StaticResource SettingTitle}" />
                                 <TextBlock Text="Leaves out free space on NTFS drives, so the copy is quicker and a VHD or VHDX file smaller. Deleted files can't be recovered from the copy." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Multi-Boot USB (Ted, 2026-11-27): several ISOs on one drive, with a menu to pick one when the PC starts. -->
+                <Border Style="{StaticResource StepCard}" Visibility="{Binding IsMulti, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                                <Button Command="{Binding AddIsosCommand}" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                        <TextBlock Text="Add ISOs…" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Command="{Binding RemoveIsoCommand}" Margin="0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                        <TextBlock Text="Remove" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="ISOs on the Drive" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Each ISO stays a whole file on the drive, and a menu lists them when a PC starts from it, so you pick which one to run. Made for Linux live and install ISOs and rescue tools; Windows installers need Bootable USB." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DataGrid ItemsSource="{Binding MultiIsos}" SelectedItem="{Binding SelectedIso}" IsReadOnly="True" HeadersVisibility="Column" Margin="0,12,0,0" MinHeight="140" MaxHeight="320"
+                                  local:Placeholder.Title="No ISOs Yet" local:Placeholder.Text="The ISOs to put on the drive show here after you click Add ISOs." local:Placeholder.Action="Add ISOs" local:Placeholder.Command="{Binding AddIsosCommand}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" Width="90" />
+                                <DataGridTextColumn Header="Starts From the Menu" Binding="{Binding Note}" Width="3*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Text="{Binding MultiText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Text="Starts on UEFI PCs (nearly every PC since 2012). With Secure Boot on, Ubuntu and the systems built on it start; others need Secure Boot turned off. The start-up files are Ubuntu's own, unchanged." />
+                        <DockPanel Margin="0,14,0,0">
+                            <Button DockPanel.Dock="Left" Command="{Binding AddToExistingCommand}" Margin="0,0,8,0" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8F4;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Add to a Drive Made Before…" />
+                                </StackPanel>
+                            </Button>
+                            <Button DockPanel.Dock="Left" Command="{Binding OpenIsoFolderCommand}" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Open Its ISOs Folder" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="A drive made here can take more ISOs any time, without erasing it: add them here, or copy them into its ISOs folder. Delete one there to take it off the menu." Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </DockPanel>
                     </StackPanel>
                 </Border>

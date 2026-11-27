@@ -27,18 +27,10 @@
                         <Button Command="{Binding RefreshDisksCommand}" ToolTip="Refresh">
                             <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" />
                         </Button>
+                        <local:DriveInfoButton Disk="{Binding Disk}" />
                         <Button Content="Open Disk" Command="{Binding OpenDiskCommand}" Margin="0" ToolTip="Opens the whole disk read-only. Nothing is ever written." />
                     </StackPanel>
-                    <ComboBox ItemsSource="{Binding Disks}" SelectedItem="{Binding Disk}" AutomationProperties.Name="Disk">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Drives, StringFormat='  ·  {0}'}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
+                    <ComboBox ItemsSource="{Binding Disks}" SelectedItem="{Binding Disk}" AutomationProperties.Name="Disk" ItemTemplate="{StaticResource DrivePickerItem}" />
                 </DockPanel>
             </StackPanel>
         </Border>

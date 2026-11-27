@@ -323,6 +323,97 @@ public static unsafe class UsbWriter
     }
 
     /// <summary>
+    /// Multi-Boot USB (Ted, 2026-11-27): partitions the drive (`MultiBoot.Script`), writes the start-up files and the menu to KODIAK BOOT,
+    /// then copies each ISO into KODIAK ISOS\ISOs (and, with Check the Drive Afterwards, reads each back and compares SHA-256).
+    /// Returns the ISO partition's letter.
+    /// </summary>
+    public static string MakeMultiBoot(WipeDisk disk, IReadOnlyList<string> isos, bool verify, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog? log = null)
+    {
+        log ??= ArchiveLog.None;
+        Recheck(disk);
+        var sizes = isos.Select(p => new FileInfo(p).Length).ToList();
+        long total = sizes.Sum();
+        if (total + ((MultiBoot.BootMb + 64L) << 20) > disk.Size)
+            throw new ArchiveException($"The ISOs ({ByteText(total)}) don't fit on the drive ({ByteText(disk.Size)}).");
+        var plan = MultiBoot.Plan(sizes, disk.Size);
+        log.Line($"Multi-boot USB on {disk.Name}: {isos.Count} ISOs, {total:N0} bytes, data {plan.DataFileSystem}");
+
+        progress?.Report(new UsbProgress("Partitioning and formatting the drive…", null));
+        Partition(disk, MultiBoot.Script(disk.Number, plan.DataFileSystem), log);
+        var roots = LettersOn(disk.Number, 2);
+        string Root(string label) => roots.FirstOrDefault(r => VolumeLabel(r).Equals(label, StringComparison.OrdinalIgnoreCase))
+                                      ?? throw new ArchiveException($"The {label} partition didn't get a drive letter.");
+        string boot = Root(MultiBoot.BootLabel), data = Root(MultiBoot.IsoLabel);
+        log.Line($"Start-up partition {boot}, ISO partition {data}");
+
+        progress?.Report(new UsbProgress("Writing the start-up files and the menu…", null));
+        foreach (var (resource, path) in MultiBoot.BootFiles)
+        {
+            var target = Path.Combine(boot, path);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            using var source = MultiBoot.OpenBootFile(resource);
+            using var output = File.Create(target);
+            source.CopyTo(output);
+        }
+        foreach (var path in MultiBoot.MenuPaths)
+        {
+            var target = Path.Combine(boot, path);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.WriteAllText(target, MultiBoot.Menu(), new System.Text.UTF8Encoding(false));
+        }
+        log.Line($"Wrote {MultiBoot.BootFiles.Count} start-up files and the menu");
+
+        AddIsos(Path.Combine(data, MultiBoot.IsoFolder), isos, verify, progress, ct, log);
+        ActivityLog.Write("Archives and Discs", $"made a multi-boot USB drive with {isos.Count} ISOs on {disk.Name}");
+        return data.TrimEnd('\\');
+    }
+
+    /// <summary>Copies ISOs into a multi-boot drive's ISOs folder (also used to add more later), optionally reading each back.</summary>
+    public static void AddIsos(string folder, IReadOnlyList<string> isos, bool verify, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog? log = null)
+    {
+        log ??= ArchiveLog.None;
+        Directory.CreateDirectory(folder);
+        long total = isos.Sum(p => new FileInfo(p).Length), done = 0;
+        var buffer = new byte[4 << 20];
+        foreach (var iso in isos)
+        {
+            ct.ThrowIfCancellationRequested();
+            var name = Path.GetFileName(iso);
+            var target = Path.Combine(folder, name);
+            string sourceHash;
+            using (var input = new FileStream(iso, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan))
+            using (var output = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, FileOptions.WriteThrough))
+            using (var sha = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256))
+            {
+                int n;
+                while ((n = input.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    output.Write(buffer, 0, n);
+                    sha.AppendData(buffer, 0, n);
+                    done += n;
+                    progress?.Report(new UsbProgress($"Copying {name}… {ByteText(done)} of {ByteText(total)}", done / (double)Math.Max(1, total)));
+                }
+                sourceHash = Convert.ToHexString(sha.GetHashAndReset());
+            }
+            log.Line($"Copied {name} ({new FileInfo(target).Length:N0} bytes), SHA-256 {sourceHash}");
+            if (!verify) continue;
+            progress?.Report(new UsbProgress($"Reading {name} back to check it…", null));
+            using var back = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan);
+            var readHash = HashOf(back, buffer, ct, null);
+            if (!readHash.Equals(sourceHash, StringComparison.OrdinalIgnoreCase))
+                throw new ArchiveException($"{name} didn't read back the same as the original. The drive may be failing or not as big as it says.");
+            log.Line($"Checked {name}: reads back the same");
+        }
+    }
+
+    private static string VolumeLabel(string root)
+    {
+        try { return new DriveInfo(root).VolumeLabel; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return ""; }
+    }
+
+    /// <summary>
     /// Reads each file back from the drive and compares its SHA-256 with the image's copy. A missing, short or different file stops with
     /// its name: the drive (or a fake-capacity one) didn't keep what was written.
     /// </summary>

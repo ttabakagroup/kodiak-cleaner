@@ -24,6 +24,14 @@
         <Setter Property="Margin" Value="0,14,0,0" />
     </Style>
 
+    <!-- A drive in a drive list (Ted, 2026-11-27): the letter, then the drive's own name, then what else tells it apart. -->
+    <DataTemplate x:Key="DrivePickerItem">
+        <StackPanel Margin="0,2">
+            <TextBlock Text="{Binding PickerTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding PickerDetails}" FontSize="12" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+    </DataTemplate>
+
     <!-- The Simple 1-2-3 view (Ted, 2026-11-27): three big step tiles side by side; the current one lights up (StepFlow.State). -->
     <Style x:Key="StepTile" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Surface}" />
