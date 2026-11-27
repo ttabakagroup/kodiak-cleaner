@@ -7,7 +7,21 @@ namespace KodiakCleaner.Core.Tools.Discs;
 /// <summary>A CD, DVD or Blu-ray drive that can write discs.</summary>
 public sealed record DiscRecorder(string Id, string Name, string Letter)
 {
-    public string Display => Letter.Length > 0 ? $"{Letter}  {Name}" : Name;
+    /// <summary>What it writes at best: "Blu-ray", "DVD" or "CD" (empty when Windows doesn't say).</summary>
+    public string Writes { get; init; } = "";
+
+    /// <summary>"E:  ATAPI iHBS212  (Blu-ray)": the letter, maker and model, never the device path in <see cref="Id"/>.</summary>
+    public string Display => (Letter.Length > 0 ? $"{Letter}  " : "") + Name + (Writes.Length > 0 ? $"  ({Writes})" : "");
+
+    // Drop-downs show this (records otherwise print every field, the device path included).
+    public override string ToString() => Display;
+
+    /// <summary>The best kind of disc in IMAPI's list of writable media types.</summary>
+    public static string WritesFrom(IEnumerable<int> mediaTypes)
+    {
+        var t = mediaTypes.ToHashSet();
+        return t.Overlaps([18, 19]) ? "Blu-ray" : t.Overlaps([5, 6, 7, 8, 9, 10, 11, 13]) ? "DVD" : t.Overlaps([2, 3]) ? "CD" : "";
+    }
 }
 
 /// <summary>What's in a recorder right now.</summary>
@@ -66,7 +80,19 @@ public static class DiscBurner
                     var name = $"{((string)rec.VendorId).Trim()} {((string)rec.ProductId).Trim()}".Trim();
                     string letter = "";
                     if (rec.VolumePathNames is object[] paths && paths.Length > 0) letter = ((string)paths[0]).TrimEnd('\\');
-                    list.Add(new DiscRecorder(id, name.Length == 0 ? "Disc Drive" : name, letter));
+                    string writes = "";
+                    try
+                    {
+                        dynamic data = Create("IMAPI2.MsftDiscFormat2Data");
+                        try
+                        {
+                            data.Recorder = rec;
+                            if (data.SupportedMediaTypes is object[] types) writes = DiscRecorder.WritesFrom(types.Select(Convert.ToInt32));
+                        }
+                        finally { Marshal.FinalReleaseComObject(data); }
+                    }
+                    catch (COMException) { }
+                    list.Add(new DiscRecorder(id, name.Length == 0 ? "Disc Drive" : name, letter) { Writes = writes });
                 }
                 catch (COMException) { }
                 finally { Marshal.FinalReleaseComObject(rec); }

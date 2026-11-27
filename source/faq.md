@@ -4,9 +4,13 @@
 
 Yes. In Archives and Discs, open the Burn tab, pick the burner and an ISO file (or click Burn on the toolbar with an ISO open) and click Burn. Windows' own disc burning writes it, and Check the Disc Afterwards reads it back to make sure. The tab also erases rewritable discs and copies a data disc to an ISO file. To burn music for a CD player, use the Audio CD tab.
 
+## Can I Copy a Drive to a VHD or VHDX File?
+
+Yes. Open Archives and Discs, go to USB Drives, pick Save Drive as Image and choose VHD or VHDX (or IMG for a plain byte-for-byte copy). Turn on Show Other Drives to list internal drives, including the Windows drive. The drive is only read, never changed. NTFS drives are copied from a snapshot Windows takes for the copy (and removes afterwards), so even the Windows drive you're running can be saved. Copy Only Used Space leaves out free space, so the file is about as large as the files on the drive. Open the result in Hyper-V, or attach it in Disk Management or Virtual Drives to look inside. It needs administrator rights.
+
 ## Can I Make a Bootable USB Drive?
 
-Yes. In Archives and Discs, open the USB Drives tab. Bootable USB sets a drive up from a Windows or Linux ISO, with the partition scheme, file system and Windows Setup choices (such as removing the TPM check or not requiring a Microsoft account) picked there; Windows To Go installs Windows itself on the drive. Flash an Image writes any .img or .iso as it is and reads it back to check it. Everything on the drive is replaced, Kodiak Cleaner asks first, and the Windows drive is never offered. Writing a drive needs administrator rights. Download Windows opens Microsoft's own download page.
+Yes. In Archives and Discs, open the USB Drives tab. Simple takes three steps: Select Image, Select Target, Flash. Kodiak Cleaner looks at the image and picks the rest, and removes every old partition first. Factory Defaults sets a drive back to how it came. Advanced has every setting: Bootable USB sets a drive up from a Windows or Linux ISO, with the partition scheme, file system and Windows Setup choices (such as removing the TPM check or not requiring a Microsoft account) picked there; Windows To Go installs Windows itself on the drive. Flash an Image writes any .img or .iso as it is (or one downloaded from a link) and reads it back to check it, and Clone Drive copies one drive onto another. Everything on the drive is replaced, Kodiak Cleaner asks first, and the Windows drive is never offered. Writing a drive needs administrator rights. Download Windows opens Microsoft's own download page.
 
 ## Can I Open ZIP, 7Z, RAR or ISO Files?
 

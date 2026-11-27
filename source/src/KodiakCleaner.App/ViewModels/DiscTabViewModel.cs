@@ -31,6 +31,15 @@ public abstract class DiscTabViewModel : ObservableObject
     public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) { OnPropertyChanged(nameof(IsIdle)); CommandManager.InvalidateRequerySuggested(); } } }
     public bool IsIdle => !_isBusy;
 
+    // ------------------------------------------------------------------ the Simple 1-2-3 view (Ted, 2026-11-27)
+
+    private bool _showAdvanced;
+    /// <summary>Advanced Settings opened below the three steps (closed by default: the defaults suit most jobs).</summary>
+    public bool ShowAdvanced { get => _showAdvanced; set => Set(ref _showAdvanced, value); }
+
+    /// <summary>A step tile's state: "done", "now" (the next thing to do) or "wait" (an earlier step comes first).</summary>
+    protected static string StepState(bool done, bool reachable) => done ? "done" : reachable ? "now" : "wait";
+
     /// <summary>Erasing a disc and a few DISM steps can't be stopped part way.</summary>
     private bool _canCancel = true;
     protected bool CanCancel { get => _canCancel; set { _canCancel = value; CommandManager.InvalidateRequerySuggested(); } }

@@ -6,6 +6,7 @@ using System.Windows.Input;
 using KodiakCleaner.Core.Tools;
 using KodiakCleaner.Core.Tools.Archives;
 using KodiakCleaner.Core.Tools.Discs;
+using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App.ViewModels;
 
@@ -20,8 +21,9 @@ public sealed record Pick<T>(string Label, T Value)
 /// Flash an Image writes any image byte for byte in three steps (pick the image, pick the drive, flash and check);
 /// Bootable USB makes a Windows or Linux setup drive from an ISO with the partition scheme, file system, Windows Setup choices
 /// and Linux persistence picked here, or installs Windows itself to the drive (Windows To Go);
-/// Save Drive as Image copies a whole drive into an .img file. Only USB and removable drives are listed unless Show Every
-/// Drive is on, and the Drive Wiper's guard refuses the Windows drive and anything Kodiak Cleaner needs, even then.
+/// Save Drive as Image copies a whole drive into an .img, VHD or VHDX file (Ted, 2026-11-27), read-only, NTFS drives from a snapshot
+/// (`DiskToVhd`), so it may list every drive, the Windows drive too. Only USB and removable drives are listed unless Show Other
+/// Drives is on, and for writing the Drive Wiper's guard refuses the Windows drive and anything Kodiak Cleaner needs, even then.
 /// </summary>
 public sealed class UsbDrivesViewModel : DiscTabViewModel
 {
@@ -38,7 +40,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         BrowseCommand = new RelayCommand(Browse, () => IsIdle);
         UseOpenCommand = new RelayCommand(() => { if (_openImage() is { } f) ImagePath = f; }, () => IsIdle && _openImage() is not null);
         HashCommand = new RelayCommand(HashAsync, () => IsIdle && File.Exists(ImagePath));
-        StartCommand = new RelayCommand(StartAsync, () => IsIdle && Drive is not null && (IsSave || ImagePath.Length > 0));
+        StartCommand = new RelayCommand(StartAsync, () => IsIdle && Drive is not null && (IsSave || (IsClone ? CloneSource is not null : ImagePath.Length > 0)));
+        DownloadCommand = new RelayCommand(DownloadAsync, () => IsIdle && Link.Trim().Length > 0);
+        ToggleLinkCommand = new RelayCommand(() => ShowLinkBox = !ShowLinkBox);
+        FactoryDefaultsCommand = new RelayCommand(FactoryDefaultsAsync, () => IsIdle && Drive is not null);
         DownloadWindowsCommand = new RelayCommand(() => Shell.OpenUrl(DownloadWindowsUrl));
         UseMyNameCommand = new RelayCommand(() => AccountName = UsbPlans.SafeAccountName(Environment.UserName));
 
@@ -61,27 +66,191 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public bool IsFlash { get => _mode == "flash"; set { if (value) Mode("flash"); } }
     public bool IsBootable { get => _mode == "boot"; set { if (value) Mode("boot"); } }
     public bool IsSave { get => _mode == "save"; set { if (value) Mode("save"); } }
+    public bool IsClone { get => _mode == "clone"; set { if (value) Mode("clone"); } }
 
     private void Mode(string m)
     {
         if (_mode == m) return;
+        bool wasSave = IsSave, wasClone = IsClone;
         _mode = m;
-        foreach (var n in new[] { nameof(IsFlash), nameof(IsBootable), nameof(IsSave), nameof(StartLabel), nameof(ShowImage), nameof(ShowWindows), nameof(ShowLinux), nameof(ShowToGo), nameof(ShowSetup), nameof(CanPickFileSystem), nameof(ShowFormatChoices) })
+        foreach (var n in new[] { nameof(IsFlash), nameof(IsBootable), nameof(IsSave), nameof(IsClone), nameof(StartLabel), nameof(StartCaption), nameof(DriveCaption), nameof(DriveTitle), nameof(DriveText), nameof(ShowImage), nameof(ShowWipe), nameof(ShowWindows), nameof(ShowLinux), nameof(ShowToGo), nameof(ShowSetup), nameof(CanPickFileSystem), nameof(ShowFormatChoices), nameof(StartIsSafe), nameof(StartIsDanger) })
+            OnPropertyChanged(n);
+        CommandManager.InvalidateRequerySuggested();
+        if ((wasSave != IsSave || wasClone != IsClone) && _read) _ = RefreshAsync(); // saving and cloning read drives that can't be written
+    }
+
+    // ------------------------------------------------------------------ Simple and Advanced (Ted, 2026-11-27)
+
+    private bool _simple = true;
+    /// <summary>Simple: three big steps, everything else picked from the image and drive. Advanced: every setting, starting from those picks.</summary>
+    public bool IsSimple
+    {
+        get => _simple;
+        set
+        {
+            if (!Set(ref _simple, value)) return;
+            OnPropertyChanged(nameof(IsAdvanced));
+            if (value) { if (IsSave || IsClone) Mode(_autoFlash ? "flash" : "boot"); ShowEveryDrive = false; }
+            NotifySteps();
+        }
+    }
+    public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
+
+    private bool _autoFlash;
+    private string _autoText = "Pick an image, and Kodiak Cleaner works out how to write it.";
+    /// <summary>What the Simple view will do with this image, and why.</summary>
+    public string AutoText { get => _autoText; private set => Set(ref _autoText, value); }
+
+    private bool _inspected;
+    public bool HasImage => _inspected && File.Exists(_imagePath);
+    public string Step1State => HasImage ? "done" : "now";
+    public string Step2State => !HasImage ? "wait" : Drive is null ? "now" : "done";
+    public string Step3State => HasImage && Drive is not null ? "now" : "wait";
+    public bool Step1Done => HasImage;
+    public bool Step2Done => HasImage && Drive is not null;
+    public string ImageName => HasImage ? Path.GetFileName(_imagePath) : "No image yet";
+
+    private void NotifySteps()
+    {
+        foreach (var n in new[] { nameof(HasImage), nameof(Step1State), nameof(Step2State), nameof(Step3State), nameof(Step1Done), nameof(Step2Done), nameof(ImageName), nameof(EraseText) })
             OnPropertyChanged(n);
         CommandManager.InvalidateRequerySuggested();
     }
 
-    public string StartLabel => IsFlash ? "Flash" : IsBootable ? (IsToGo && IsWindows ? "Install Windows" : "Make Bootable USB") : "Save Drive as Image…";
-    public bool ShowImage => !IsSave;
+    public string EraseText => Drive is { } d ? $"Everything on {d.Name} ({ByteText(d.Size)}) is erased." : "Everything on the drive is erased.";
+
+    // ------------------------------------------------------------------ flash from a link
+
+    private string _link = "";
+    public string Link { get => _link; set { if (Set(ref _link, value ?? "")) CommandManager.InvalidateRequerySuggested(); } }
+    private bool _showLink;
+    public bool ShowLinkBox { get => _showLink; set => Set(ref _showLink, value); }
+    public ICommand DownloadCommand { get; }
+    public ICommand ToggleLinkCommand { get; }
+
+    private async Task DownloadAsync()
+    {
+        if (ImageDownload.ParseLink(Link) is not { } link) { Problem("Type or paste a web address that starts with https://."); return; }
+        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save the Download", FileName = ImageDownload.FileNameFor(link),
+            InitialDirectory = Directory.Exists(downloads) ? downloads : null,
+            Filter = "All Files (*.*)|*.*",
+        };
+        if (dialog.ShowDialog() != true) return;
+        var target = dialog.FileName;
+        if (await RunAsync("Download Image", async (log, p, ct) =>
+            {
+                await ImageDownload.DownloadAsync(link, target, (done, total) => p.Report(new UsbProgress(
+                    $"Downloading… {ByteText(done)}{(total is { } t ? $" of {ByteText(t)}" : "")}", total is { } all and > 0 ? done / (double)all : null)), ct, log);
+                ActivityLog.Write("Archives and Discs", $"downloaded {link.Host}/{Path.GetFileName(target)}");
+                return $"Downloaded {Path.GetFileName(target)} from {link.Host}. Compare its hash with the one on the download page (Calculate Hash).";
+            }))
+        {
+            ShowLinkBox = false;
+            ImagePath = target;
+        }
+    }
+
+    // ------------------------------------------------------------------ wipe first and factory defaults (Ted, 2026-11-27)
+
+    private bool _wipeFirst = true;
+    /// <summary>Remove every partition (MBR and GPT, the backup at the end too) before flashing or setting the drive up.</summary>
+    public bool WipeFirst { get => _wipeFirst; set => Set(ref _wipeFirst, value); }
+    private bool _wipeThorough;
+    public bool WipeQuick { get => !_wipeThorough; set { if (value && Set(ref _wipeThorough, false)) OnPropertyChanged(nameof(WipeThorough)); } }
+    public bool WipeThorough { get => _wipeThorough; set { if (value && Set(ref _wipeThorough, true)) OnPropertyChanged(nameof(WipeQuick)); } }
+    public bool ShowWipe => IsFlash || IsBootable || IsClone;
+    public ICommand FactoryDefaultsCommand { get; }
+
+    private async Task WipeAsync(WipeDisk disk, WipeLevel level, DiskFormat? format, ArchiveLog log, IProgress<UsbProgress> p, CancellationToken ct)
+    {
+        log.Line($"Wiping {disk.Name} first: {WipeMethods.LevelName(level)}, then {(format is null ? "left uninitialized" : $"{format.PartitionStyle} {format.FileSystem} '{format.Label}'")}");
+        var status = new Progress<string>(t => p.Report(new UsbProgress(t, null)));
+        var passes = new Progress<OverwriteProgress>(o => p.Report(new UsbProgress($"Wiping the drive: pass {o.Pass} of {o.Passes}…", o.Total > 0 ? o.Done / (double)o.Total : null)));
+        var result = await DriveWiper.EraseAsync(disk, level, WipeMethod.Zeros, false, format, status, passes, ct);
+        if (result.SetupError is { } error) log.Line("Setting the drive up said: " + error);
+        log.Line("Wiped");
+    }
+
+    /// <summary>The factory layout for the picked drive (null = uninitialized), and the words for it.</summary>
+    private (DiskFormat? Format, string Text) Factory(WipeDisk d)
+    {
+        var f = UsbPlans.FactoryFormat(d.Kind, d.Removable, DriveMedia.ReadDisk(d.Number)?.IsUsb == true, d.Size);
+        return (f, f is null ? "left uninitialized, the way new internal drives come" : $"one {f.FileSystem} partition ({f.PartitionStyle}) named {f.Label}, the way new {d.KindName.ToLowerInvariant()}s come");
+    }
+
+    private async Task FactoryDefaultsAsync()
+    {
+        if (Drive is not { } disk) return;
+        if (!Elevation.IsAdministrator) { Elevation.OfferRestart("Resetting a whole drive needs administrator rights."); return; }
+        var (format, text) = await Task.Run(() => Factory(disk));
+        if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased and set back to how it came from the factory: {text}. "
+                + "This also clears drives left with many partitions (ChromeOS makes about thirty).", "Reset This Drive to Factory Defaults?",
+                "Everything on the drive is lost. Check it's the right drive: unplug any you want to keep."))
+            return;
+        await RunAsync("Factory Defaults", async (log, p, ct) =>
+        {
+            await WipeAsync(disk, WipeLevel.Quick, format, log, p, ct);
+            ActivityLog.Write("Archives and Discs", $"reset {disk.Name} to factory defaults");
+            return $"{disk.Name} is back to factory defaults: {text}.";
+        });
+        await RefreshAsync();
+    }
+
+    // ------------------------------------------------------------------ clone drive (Ted, 2026-11-27)
+
+    /// <summary>Drives that can be copied from (any drive with Show Other Drives on; it's only read).</summary>
+    public ObservableCollection<WipeDisk> CloneSources { get; } = new();
+    private WipeDisk? _cloneSource;
+    public WipeDisk? CloneSource { get => _cloneSource; set { if (Set(ref _cloneSource, value)) CommandManager.InvalidateRequerySuggested(); } }
+    private bool _cloneUsedOnly;
+    /// <summary>Copy only the used parts of NTFS drives on the source (quicker; free space on the copy keeps the target's old data).</summary>
+    public bool CloneUsedOnly { get => _cloneUsedOnly; set => Set(ref _cloneUsedOnly, value); }
+
+    public string StartLabel => IsClone ? "Clone Drive" : IsFlash ? "Flash" : IsBootable ? (IsToGo && IsWindows ? "Install Windows" : "Make Bootable USB")
+        : SaveKind switch { VirtualDiskKind.Vhd => "Save Drive as VHD…", VirtualDiskKind.Vhdx => "Save Drive as VHDX…", _ => "Save Drive as Image…" };
+    public bool StartIsSafe => IsSave;
+    public bool StartIsDanger => !IsSave;
+    public string StartCaption => IsClone
+        ? "Every sector of the source is copied onto the target, which is erased. NTFS drives on the source are read from a snapshot, so the Windows drive can be cloned while in use."
+        : IsSave
+        ? "The drive is only read, never changed. NTFS drives are copied from a snapshot Windows takes, so even the Windows drive can be saved while in use. Needs administrator rights."
+        : "Everything on the drive is replaced. Kodiak Cleaner asks once more before it starts, and needs administrator rights to write a whole drive.";
+    public string DriveTitle => IsClone ? "Target" : "Device";
+    public string DriveCaption => IsClone ? "The drive to copy onto. Everything on it is replaced; the Windows drive and drives Kodiak Cleaner needs are never listed."
+        : IsSave
+        ? "USB drives and memory cards, or any drive with Show Other Drives on. It's only read."
+        : "USB drives and memory cards. The Windows drive and drives Kodiak Cleaner needs are never listed.";
+
+    // ------------------------------------------------------------------ save as
+
+    private VirtualDiskKind _saveKind = VirtualDiskKind.Img;
+    public VirtualDiskKind SaveKind { get => _saveKind; set { if (Set(ref _saveKind, value)) foreach (var n in new[] { nameof(SaveImg), nameof(SaveVhd), nameof(SaveVhdx), nameof(StartLabel), nameof(SaveKindText) }) OnPropertyChanged(n); } }
+    public bool SaveImg { get => _saveKind == VirtualDiskKind.Img; set { if (value) SaveKind = VirtualDiskKind.Img; } }
+    public bool SaveVhd { get => _saveKind == VirtualDiskKind.Vhd; set { if (value) SaveKind = VirtualDiskKind.Vhd; } }
+    public bool SaveVhdx { get => _saveKind == VirtualDiskKind.Vhdx; set { if (value) SaveKind = VirtualDiskKind.Vhdx; } }
+    public string SaveKindText => _saveKind switch
+    {
+        VirtualDiskKind.Vhd => "A virtual disk for older Virtual PC and Hyper-V, up to 2,040 GB. Only the space in use takes room in the file.",
+        VirtualDiskKind.Vhdx => "A virtual disk for Hyper-V, Windows' Disk Management (Attach VHD) and other virtual machines. Only the space in use takes room in the file.",
+        _ => "A plain .img file: every byte of the drive, as large as the drive. Flash an Image can write it back to a drive.",
+    };
+
+    private bool _usedOnly = true;
+    /// <summary>Leave out free space on NTFS drives (read from the snapshot's cluster map); the rest is copied byte for byte.</summary>
+    public bool UsedSpaceOnly { get => _usedOnly; set => Set(ref _usedOnly, value); }
+    public bool ShowImage => IsFlash || IsBootable;
 
     // ------------------------------------------------------------------ drives
 
     public ObservableCollection<WipeDisk> Drives { get; } = new();
 
     private WipeDisk? _drive;
-    public WipeDisk? Drive { get => _drive; set { if (Set(ref _drive, value)) { OnPropertyChanged(nameof(DriveText)); PickFileSystems(); } } }
+    public WipeDisk? Drive { get => _drive; set { if (Set(ref _drive, value)) { OnPropertyChanged(nameof(DriveText)); PickFileSystems(); NotifySteps(); } } }
     public string DriveText => _drive is null ? (Drives.Count == 0 && _read ? "No USB drive found. Plug one in and click Refresh." : "Pick a drive.")
-        : $"{_drive.KindName}, {ByteText(_drive.Size)}, {_drive.Drives}. Everything on it will be replaced.";
+        : $"{_drive.KindName}, {ByteText(_drive.Size)}, {_drive.Drives}. " + (IsSave ? "It's only read, never changed." : "Everything on it will be replaced.");
 
     private bool _showEvery;
     /// <summary>List other drives too (never the Windows drive or anything Kodiak Cleaner needs).</summary>
@@ -96,18 +265,26 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     {
         _read = true;
         var keep = Drive?.Number;
-        bool every = ShowEveryDrive;
-        var list = await Task.Run(() => { try { return UsbWriter.ListTargets(every); } catch (Exception) { return new List<WipeDisk>(); } });
+        bool every = ShowEveryDrive, save = IsSave, clone = IsClone;
+        var keepSource = CloneSource?.Number;
+        var (list, sources) = await Task.Run(() =>
+        {
+            try { return (save ? UsbWriter.ListSources(every) : UsbWriter.ListTargets(every), clone ? UsbWriter.ListSources(every) : new List<WipeDisk>()); }
+            catch (Exception) { return (new List<WipeDisk>(), new List<WipeDisk>()); }
+        });
         Drives.Clear();
         foreach (var d in list) Drives.Add(d);
         Drive = Drives.FirstOrDefault(d => d.Number == keep) ?? Drives.FirstOrDefault();
+        CloneSources.Clear();
+        foreach (var d in sources) CloneSources.Add(d);
+        CloneSource = CloneSources.FirstOrDefault(d => d.Number == keepSource) ?? CloneSources.FirstOrDefault(d => d.Number != Drive?.Number);
         OnPropertyChanged(nameof(DriveText));
     }
 
     // ------------------------------------------------------------------ the image
 
     private string _imagePath = "";
-    public string ImagePath { get => _imagePath; set { if (Set(ref _imagePath, value ?? "")) { Hash = ""; _ = InspectAsync(); } } }
+    public string ImagePath { get => _imagePath; set { if (Set(ref _imagePath, value ?? "")) { Hash = ""; _inspected = false; NotifySteps(); _ = InspectAsync(); } } }
 
     private string _imageText = "No image picked yet.";
     public string ImageText { get => _imageText; private set => Set(ref _imageText, value); }
@@ -133,6 +310,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     private void Refresh()
     {
+        OnPropertyChanged(nameof(FileSystemNote));
         foreach (var n in new[] { nameof(ShowWindows), nameof(ShowLinux), nameof(ShowSetup), nameof(ShowToGo), nameof(StartLabel), nameof(CanPickFileSystem), nameof(ShowFormatChoices) }) OnPropertyChanged(n);
         PickFileSystems();
     }
@@ -158,11 +336,15 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         if (!File.Exists(path)) { ImageText = path.Length == 0 ? "No image picked yet." : "That file isn't there any more."; return; }
         var size = ByteText(new FileInfo(path).Length);
         ImageText = $"{Path.GetFileName(path)}, {size}. Looking inside…";
+        bool hybrid = false;
         var info = await Task.Run<(string Kind, LinuxLive? Linux, string Arch, List<WimImage> Editions)>(() =>
         {
             try
             {
                 using var stream = File.OpenRead(path);
+                var first = new byte[512];
+                hybrid = stream.Read(first, 0, 512) == 512 && UsbPlans.IsHybridImage(first);
+                stream.Position = 0;
                 if (ArchiveFormats.Detect(stream, path) != ArchiveFormat.Iso) return (Kind: "", Linux: (LinuxLive?)null, Arch: "", Editions: new List<WimImage>());
                 stream.Dispose();
                 using var r = ArchiveReader.Open(path);
@@ -199,6 +381,21 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             "other" => $"{Path.GetFileName(path)}, {size}. A disc image. Bootable USB copies its files; Flash an Image writes it as it is.",
             _ => $"{Path.GetFileName(path)}, {size}. A drive image: flash it as it is.",
         };
+        // The Simple view's choices; Advanced starts from them too (Ted, 2026-11-27).
+        var plan = UsbPlans.Auto(info.Kind, hybrid);
+        _autoFlash = plan.Flash;
+        AutoText = plan.Why;
+        if (_simple) Mode(plan.Flash ? "flash" : "boot");
+        if (!plan.Flash)
+        {
+            IsToGo = false;
+            IsGpt = plan.Gpt;
+            Target = Targets.First(t => t.Value == plan.Target);
+            if (FileSystems.Contains(plan.FileSystem)) FileSystem = plan.FileSystem;
+        }
+        Verify = true;
+        _inspected = true;
+        NotifySteps();
     }
 
     private async Task HashAsync()
@@ -244,7 +441,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     public ObservableCollection<Pick<TargetSystem>> Targets { get; } = new();
     private Pick<TargetSystem> _target;
-    public Pick<TargetSystem> Target { get => _target; set { if (value is not null && Set(ref _target, value)) { FixScheme(); PickFileSystems(); } } }
+    public Pick<TargetSystem> Target { get => _target; set { if (value is not null && Set(ref _target, value)) { FixScheme(); PickFileSystems(); OnPropertyChanged(nameof(FileSystemNote)); } } }
 
     // GPT drives start UEFI PCs only; BIOS needs MBR.
     private void FixTarget()
@@ -260,7 +457,17 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     public ObservableCollection<string> FileSystems { get; } = new();
     private string _fileSystem = "FAT32";
-    public string FileSystem { get => _fileSystem; set { if (value is not null && Set(ref _fileSystem, value)) Clusters(); } }
+    public string FileSystem { get => _fileSystem; set { if (value is not null && Set(ref _fileSystem, value)) { Clusters(); OnPropertyChanged(nameof(FileSystemNote)); } } }
+    /// <summary>Why the file systems offered are what they are, and what the picked one means.</summary>
+    public string FileSystemNote =>
+        _target is null ? "" :
+        _target.Value != TargetSystem.Bios && (IsLinux || (_inspected && !IsWindows))
+            ? "UEFI PCs start Linux and most other systems only from FAT32. Pick BIOS (Older PCs) as the target system for NTFS or exFAT."
+        : _fileSystem == "FAT32"
+            ? "FAT32 starts every PC. A Windows install.wim over 4 GB is split into pieces automatically (Windows' own DISM). FAT32 partitions stop at 32 GB."
+        : _target.Value != TargetSystem.Bios
+            ? $"UEFI PCs only start from FAT32, so a small FAT32 start-up partition (UEFI START) is added for them and everything else goes on {_fileSystem}. Nothing is split."
+            : $"{_fileSystem} starts BIOS PCs and holds files of any size.";
     public bool CanPickFileSystem => !ShowToGo;
     /// <summary>Windows To Go always makes its own start-up and NTFS partitions, so the format choices are hidden.</summary>
     public bool ShowFormatChoices => !ShowToGo;
@@ -273,7 +480,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     private void PickFileSystems()
     {
         var keep = _fileSystem;
-        var list = UsbPlans.FileSystemsFor(_target?.Value ?? TargetSystem.Uefi).ToList();
+        var list = UsbPlans.FileSystemsFor(_target?.Value ?? TargetSystem.Uefi, linux: IsLinux || (_inspected && !IsWindows)).ToList();
         if (!list.SequenceEqual(FileSystems))
         {
             // Clearing the list makes the drop-down forget its choice: hand it the choice again once the list is back.
@@ -346,17 +553,29 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     private async Task StartAsync()
     {
         if (Drive is not { } disk) return;
-        if (!IsSave && !File.Exists(ImagePath)) { Problem("Pick the image first."); return; }
+        if (ShowImage && !File.Exists(ImagePath)) { Problem("Pick the image first."); return; }
         if (!Elevation.IsAdministrator)
         {
-            Elevation.OfferRestart("Writing a whole USB drive needs administrator rights.");
+            Elevation.OfferRestart(IsSave ? "Reading a whole drive needs administrator rights." : "Writing a whole USB drive needs administrator rights.");
             return;
         }
         if (IsSave) { await SaveAsync(disk); return; }
+        if (IsClone)
+        {
+            if (CloneSource is not { } source) return;
+            if (DiskToVhd.CloneProblem(source, disk) is { } problem) { Problem(problem); return; }
+            if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased and become an exact copy of {source.Name} ({ByteText(source.Size)}).",
+                    "Erase This Drive?", "Everything on the target drive is lost. Check it's the right drive: unplug any you want to keep."))
+                return;
+            await CloneAsync(source, disk);
+            await RefreshAsync();
+            return;
+        }
         var what = IsFlash ? $"{Path.GetFileName(ImagePath)} will be written over the whole drive."
             : IsToGo && IsWindows ? $"Windows ({Edition?.Name ?? "the first edition"}) will be installed on it."
             : $"It will be set up as a bootable drive from {Path.GetFileName(ImagePath)}.";
-        if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased. {what}", "Erase This Drive?",
+        var first = WipeFirst ? (WipeThorough ? " Every partition is removed and the whole drive overwritten first." : " Every partition is removed first.") : "";
+        if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased.{first} {what}", "Erase This Drive?",
                 "Everything on the drive is lost. Check it's the right drive: unplug any you want to keep."))
             return;
         if (IsFlash) await FlashAsync(disk);
@@ -368,8 +587,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     {
         var image = ImagePath;
         bool verify = Verify;
+        WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
         await RunAsync("Flash " + Path.GetFileName(image), async (log, p, ct) =>
         {
+            if (wipe is { } level) await WipeAsync(disk, level, null, log, p, ct);
             var hash = await Task.Run(() => UsbWriter.Flash(disk, image, verify, p, ct, log), ct);
             Hash = hash;
             return $"Flashed {Path.GetFileName(image)} to {disk.Name}{(verify ? " and checked it: the drive reads back the same" : "")}. SHA-256 {hash}. You can unplug it now.";
@@ -394,8 +615,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             } : null,
         };
         var iso = ImagePath;
+        WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
         await RunAsync(o.WindowsOption == WindowsImageOption.WindowsToGo ? "Install Windows to USB" : "Make Bootable USB", async (log, p, ct) =>
         {
+            if (wipe is { } level) await WipeAsync(disk, level, null, log, p, ct);
             var letter = await Task.Run(() => UsbWriter.MakeBootable(disk, iso, o, p, ct, log), ct);
             return o.WindowsOption == WindowsImageOption.WindowsToGo
                 ? $"Windows is installed on {disk.Name}. Start a PC from it (its start-up menu key) to finish setting it up."
@@ -403,15 +626,42 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         });
     }
 
+    private async Task CloneAsync(WipeDisk source, WipeDisk target)
+    {
+        bool usedOnly = CloneUsedOnly, verify = Verify;
+        WipeLevel? wipe = WipeFirst && WipeThorough ? WipeLevel.Thorough : null; // the clone writes every sector it copies anyway
+        await RunAsync("Clone Drive", async (log, p, ct) =>
+        {
+            if (wipe is { } level) await WipeAsync(target, level, null, log, p, ct);
+            await Task.Run(() => DiskToVhd.Clone(source, target, usedOnly, verify, UsbWriter.Recheck, p, ct, log), ct);
+            ActivityLog.Write("Archives and Discs", $"cloned {source.Name} onto {target.Name}");
+            return $"{target.Name} is now a copy of {source.Name}{(verify ? ", checked by reading it back" : "")}. "
+                + (target.Size > source.Size ? "The extra space is left free; Disk Management can stretch the last partition into it. " : "")
+                + "While both drives are plugged in, Windows may keep one offline: they share a disk ID.";
+        });
+    }
+
     private async Task SaveAsync(WipeDisk disk)
     {
-        var dialog = new Microsoft.Win32.SaveFileDialog { Title = "Save the Drive as an Image", Filter = "Drive Images (*.img)|*.img", FileName = $"Disk {disk.Number} {disk.Model}.img".Replace('/', ' ') };
+        var kind = SaveKind;
+        if (DiskToVhd.SizeProblem(disk.Size, kind) is { } tooBig) { Problem(tooBig); return; }
+        var ext = DiskToVhd.Extension(kind);
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = kind == VirtualDiskKind.Img ? "Save the Drive as an Image" : $"Save the Drive as a {ext.TrimStart('.').ToUpperInvariant()}",
+            Filter = kind switch { VirtualDiskKind.Vhd => "VHD Files (*.vhd)|*.vhd", VirtualDiskKind.Vhdx => "VHDX Files (*.vhdx)|*.vhdx", _ => "Drive Images (*.img)|*.img" },
+            FileName = $"Disk {disk.Number} {disk.Model}{ext}".Replace('/', ' '),
+        };
         if (dialog.ShowDialog() != true) return;
         var target = dialog.FileName;
-        await RunAsync("Save Drive as Image", async (log, p, ct) =>
+        bool usedOnly = UsedSpaceOnly;
+        await RunAsync(StartLabel.TrimEnd('…'), async (log, p, ct) =>
         {
-            await Task.Run(() => UsbWriter.SaveDriveAsImage(disk, target, p, ct, log), ct);
-            return $"Saved {disk.Name} as {Path.GetFileName(target)}. Flash an Image can write it back.";
+            await Task.Run(() => DiskToVhd.Save(disk, target, kind, usedOnly, p, ct, log), ct);
+            ActivityLog.Write("Archives and Discs", $"saved {disk.Name} to {target}");
+            return kind == VirtualDiskKind.Img
+                ? $"Saved {disk.Name} as {Path.GetFileName(target)}. Flash an Image can write it back."
+                : $"Saved {disk.Name} as {Path.GetFileName(target)}. Open it in Hyper-V, or attach it in Disk Management (or Virtual Drives here) to look inside.";
         });
     }
 }

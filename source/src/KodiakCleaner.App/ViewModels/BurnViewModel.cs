@@ -29,14 +29,27 @@ public sealed class BurnViewModel : DiscTabViewModel
     public ObservableCollection<DiscRecorder> Recorders { get; } = new();
 
     private DiscRecorder? _recorder;
-    public DiscRecorder? Recorder { get => _recorder; set { if (Set(ref _recorder, value)) _ = ReadMediaAsync(); } }
+    public DiscRecorder? Recorder { get => _recorder; set { if (Set(ref _recorder, value)) { _ = ReadMediaAsync(); Steps(); } } }
 
     private string _media = "";
     /// <summary>The disc in the picked drive, in words.</summary>
     public string Media { get => _media; private set => Set(ref _media, value); }
 
     private string _imagePath = "";
-    public string ImagePath { get => _imagePath; set { if (Set(ref _imagePath, value ?? "")) OnPropertyChanged(nameof(ImageText)); } }
+    public string ImagePath { get => _imagePath; set { if (Set(ref _imagePath, value ?? "")) { OnPropertyChanged(nameof(ImageText)); Steps(); } } }
+
+    // The Simple view: 1 Select Image, 2 Select Burner, 3 Burn.
+    public bool HasImage => File.Exists(_imagePath);
+    public string ImageName => HasImage ? Path.GetFileName(_imagePath) : "No image yet";
+    public bool Step1Done => HasImage;
+    public bool Step2Done => HasImage && Recorder is not null;
+    public string Step1State => StepState(Step1Done, true);
+    public string Step2State => StepState(Step2Done, HasImage);
+    public string Step3State => StepState(false, Step2Done);
+    private void Steps()
+    {
+        foreach (var n in new[] { nameof(HasImage), nameof(ImageName), nameof(Step1Done), nameof(Step2Done), nameof(Step1State), nameof(Step2State), nameof(Step3State) }) OnPropertyChanged(n);
+    }
     public string ImageText => _imagePath.Length == 0 ? "No image picked yet." : File.Exists(_imagePath) ? $"{Path.GetFileName(_imagePath)}, {ByteText(new FileInfo(_imagePath).Length)}" : "That file isn't there any more.";
 
     private bool _eraseFirst = true;

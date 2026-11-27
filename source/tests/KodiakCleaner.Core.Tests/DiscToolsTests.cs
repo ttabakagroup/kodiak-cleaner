@@ -110,8 +110,31 @@ public sealed class DiscToolsTests : IDisposable
         Assert.Equal("amd64", UsbPlans.WindowsArchitecture(win));
         Assert.Equal("arm64", UsbPlans.WindowsArchitecture(new[] { "efi/boot/bootaa64.efi" }));
         Assert.False(UsbPlans.IsWindowsSetup(new[] { "casper/vmlinuz" }));
-        Assert.Equal(new[] { "FAT32" }, UsbPlans.FileSystemsFor(TargetSystem.Uefi));
-        Assert.Contains("NTFS", UsbPlans.FileSystemsFor(TargetSystem.Bios));
+        Assert.Equal(new[] { "FAT32" }, UsbPlans.FileSystemsFor(TargetSystem.Uefi, linux: true));
+        Assert.Contains("NTFS", UsbPlans.FileSystemsFor(TargetSystem.Bios, linux: true));
+        Assert.Contains("NTFS", UsbPlans.FileSystemsFor(TargetSystem.Uefi));
+        Assert.Contains("exFAT", UsbPlans.FileSystemsFor(TargetSystem.BiosAndUefi));
+    }
+
+    [Fact]
+    public void Ntfs_for_uefi_gets_a_fat32_start_up_partition()
+    {
+        var o = new BootableUsbOptions { Gpt = false, Target = TargetSystem.BiosAndUefi, FileSystem = "NTFS", Label = "Win Setup" };
+        Assert.True(UsbPlans.NeedsStartPartition(o));
+        Assert.False(UsbPlans.NeedsStartPartition(o with { Target = TargetSystem.Bios }));
+        Assert.False(UsbPlans.NeedsStartPartition(o with { FileSystem = "FAT32" }));
+        var script = UsbPlans.SetupDriveScript(2, 16L << 30, o, 900);
+        Assert.Contains($"create partition primary size={16 * 1024 - 900 - 8}", script);
+        Assert.True(script.IndexOf("active") < script.IndexOf("format fs=fat32 quick label=\"UEFI START\""));
+        Assert.Contains("format fs=ntfs quick label=\"Win Setup\"", script);
+        Assert.Equal(2, script.Count(l => l == "assign"));
+        Assert.True(UsbPlans.IsStartFile("efi/boot/bootx64.efi"));
+        Assert.True(UsbPlans.IsStartFile("sources/boot.wim"));
+        Assert.True(UsbPlans.IsStartFile("bootmgr"));
+        Assert.False(UsbPlans.IsStartFile("sources/install.wim"));
+        Assert.False(UsbPlans.IsStartFile("setup.exe"));
+        Assert.Equal(300, UsbPlans.StartPartitionMb(10 << 20));
+        Assert.Equal(828, UsbPlans.StartPartitionMb(700L << 20));
     }
 
     [Fact]

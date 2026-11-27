@@ -48,21 +48,70 @@ public sealed record WindowsSetupChoices
 /// The scripts and files behind the USB tools, kept free of Windows calls so they can be tested anywhere: diskpart scripts for a
 /// Windows install drive and for Windows To Go, Windows Setup's answer file, and the boot lines for Linux persistence.
 /// </summary>
+/// <summary>What the Simple view does with an image: write it as it is, or set the drive up from its files with these choices.</summary>
+public sealed record AutoPlan(bool Flash, bool Gpt, TargetSystem Target, string FileSystem, string Why);
+
 public static class UsbPlans
 {
+    /// <summary>
+    /// Factory Defaults (Ted, 2026-11-27): how a drive comes out of the box. Flash drives, memory cards and USB drives ship with one
+    /// formatted partition (the Drive Wiper's recommended layout: MBR and FAT32 up to 32 GB, else exFAT); internal hard drives and SSDs
+    /// ship uninitialized (null), for Windows to set up when it's installed or when Disk Management asks.
+    /// </summary>
+    public static DiskFormat? FactoryFormat(MediaKind kind, bool removable, bool usb, long size) =>
+        kind == MediaKind.FlashDrive || removable || usb ? WipeMethods.Recommended(kind, removable, size, WipeMethods.DefaultLabel(kind, removable)) : null;
+
+    /// <summary>
+    /// An image that already holds a partition table in its first sector (a "hybrid" ISO, as most Linux ISOs are, or a raw drive
+    /// image) starts a PC when written as it is.
+    /// </summary>
+    public static bool IsHybridImage(ReadOnlySpan<byte> firstSector) =>
+        firstSector.Length >= 512 && firstSector[510] == 0x55 && firstSector[511] == 0xAA
+        && (firstSector[446 + 4] != 0 || firstSector[462 + 4] != 0 || firstSector[478 + 4] != 0 || firstSector[494 + 4] != 0);
+
+    /// <summary>
+    /// The Simple view's choices (Ted, 2026-11-27), worked out from the image so nobody needs to know the options: Windows Setup gets
+    /// GPT for UEFI on FAT32 (every PC that runs Windows 11; a big install.wim is split); a hybrid ISO or a drive image is written as it
+    /// is (what its maker tests); any other ISO is set up as MBR for BIOS and UEFI on FAT32, which starts the widest range of PCs.
+    /// </summary>
+    /// <param name="kind">"windows", "linux", "other" (an ISO) or "" (not an ISO: a drive image).</param>
+    public static AutoPlan Auto(string kind, bool hybrid) => kind switch
+    {
+        "windows" => new(false, true, TargetSystem.Uefi, "FAT32",
+            "Windows Setup for UEFI PCs (GPT, FAT32). Every PC that runs Windows 10 or 11 starts from it; a big install.wim is split to fit."),
+        _ when kind.Length == 0 => new(true, true, TargetSystem.Uefi, "FAT32", "A drive image: written as it is, byte for byte, then read back to check it."),
+        _ when hybrid => new(true, true, TargetSystem.Uefi, "FAT32",
+            "This ISO is made to be written as it is (it carries its own partition table), so it's flashed byte for byte and read back."),
+        _ => new(false, false, TargetSystem.BiosAndUefi, "FAT32", "Set up from the ISO's files as MBR for BIOS and UEFI on FAT32, which starts the most PCs."),
+    };
+
     /// <summary>FAT32 partitions diskpart will format top out at 32 GB, so a bigger drive gets a 32 GB partition.</summary>
     public const int Fat32MaxMb = 32 * 1024 - 8;
 
     /// <summary>
     /// One partition for Windows Setup or a Linux live system: GPT or MBR (active, so BIOS starts it), formatted with the chosen file
-    /// system, cluster size and label. The FAT32 partition is capped at 32 GB.
+    /// system, cluster size and label. The FAT32 partition is capped at 32 GB. An NTFS or exFAT drive for UEFI also gets a FAT32
+    /// start-up partition of <paramref name="startMb"/> at the end.
     /// </summary>
-    public static List<string> SetupDriveScript(int disk, long diskBytes, BootableUsbOptions o)
+    public static List<string> SetupDriveScript(int disk, long diskBytes, BootableUsbOptions o, int startMb = 300)
     {
         var lines = new List<string> { "rescan", $"select disk {disk}", "attributes disk clear readonly noerr", "online disk noerr", "clean" };
         lines.Add(o.Gpt ? "convert gpt" : "convert mbr noerr");
         bool fat32 = o.FileSystem.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
-        lines.Add(fat32 && diskBytes / (1L << 20) > Fat32MaxMb ? $"create partition primary size={Fat32MaxMb}" : "create partition primary");
+        long diskMb = diskBytes / (1L << 20);
+        if (NeedsStartPartition(o))
+        {
+            // The main partition first (active on MBR, so BIOS starts its bootmgr), then the FAT32 start-up partition UEFI reads.
+            lines.Add($"create partition primary size={Math.Max(1, diskMb - startMb - 8)}");
+            if (!o.Gpt) lines.Add("active");
+            lines.Add(FormatLine(o.FileSystem, o.ClusterSize, Label(o.Label, o.FileSystem), o.QuickFormat));
+            lines.Add("assign");
+            lines.Add("create partition primary");
+            lines.Add(FormatLine("FAT32", 0, StartLabel, quick: true));
+            lines.Add("assign");
+            return lines;
+        }
+        lines.Add(fat32 && diskMb > Fat32MaxMb ? $"create partition primary size={Fat32MaxMb}" : "create partition primary");
         if (!o.Gpt) lines.Add("active");
         lines.Add(FormatLine(o.FileSystem, o.ClusterSize, Label(o.Label, o.FileSystem), o.QuickFormat));
         lines.Add("assign");
@@ -120,11 +169,36 @@ public static class UsbPlans
     };
 
     /// <summary>
-    /// What can be picked for the drive's file system: UEFI starts only from FAT32 (every PC) on its own, so a UEFI drive is FAT32
-    /// (a bigger install.wim is split); BIOS-only drives can also be NTFS or exFAT.
+    /// What can be picked for the drive's file system. FAT32 starts every PC. BIOS-only drives can also be NTFS or exFAT. A Windows
+    /// image for UEFI can be NTFS or exFAT too (Ted, 2026-11-27): UEFI firmware only reads FAT32, so the drive then gets a small FAT32
+    /// start-up partition (<see cref="NeedsStartPartition"/>). Linux and other images keep FAT32 for UEFI: their start-up loaders read
+    /// their files from the partition they start from.
     /// </summary>
-    public static IReadOnlyList<string> FileSystemsFor(TargetSystem target) =>
-        target == TargetSystem.Bios ? ["FAT32", "NTFS", "exFAT"] : ["FAT32"];
+    public static IReadOnlyList<string> FileSystemsFor(TargetSystem target, bool linux = false) =>
+        target == TargetSystem.Bios || !linux ? ["FAT32", "NTFS", "exFAT"] : ["FAT32"];
+
+    /// <summary>A UEFI (or BIOS and UEFI) drive that isn't FAT32 needs a FAT32 start-up partition beside the main one.</summary>
+    public static bool NeedsStartPartition(BootableUsbOptions o) =>
+        o.Target != TargetSystem.Bios && !o.FileSystem.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The label of the FAT32 start-up partition.</summary>
+    public const string StartLabel = "UEFI START";
+
+    /// <summary>
+    /// Files that go on the FAT32 start-up partition of a Windows setup drive: what UEFI starts (efi\) and what Windows' start-up
+    /// files load from that same partition (boot\, bootmgr, bootmgr.efi, sources\boot.wim). Setup then finds sources\install.wim on
+    /// the main partition.
+    /// </summary>
+    public static bool IsStartFile(string path)
+    {
+        var p = path.Replace('\\', '/').TrimStart('/');
+        return p.StartsWith("efi/", StringComparison.OrdinalIgnoreCase) || p.StartsWith("boot/", StringComparison.OrdinalIgnoreCase)
+            || p.Equals("bootmgr", StringComparison.OrdinalIgnoreCase) || p.Equals("bootmgr.efi", StringComparison.OrdinalIgnoreCase)
+            || p.Equals("sources/boot.wim", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The start-up partition's size: its files plus room to spare, at least 300 MB.</summary>
+    public static int StartPartitionMb(long startBytes) => (int)Math.Max(300, (startBytes >> 20) + 128);
 
     /// <summary>
     /// Windows Setup's answer file (autounattend.xml, at the root of the drive) for the chosen setup steps to skip. Setup reads it

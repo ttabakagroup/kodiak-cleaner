@@ -6,7 +6,7 @@ privacy first, local first, security paramount, convenient, practical and useful
 
 ## Privacy and Safety
 - No telemetry, analytics, crash reporting, ads, upsells or background services. Nothing is sent automatically.
-- The only network use is the update check on the website (`UpdateManifest`, https://www.kodiakcleaner.app/updates/<channel>.json, beta.json for the Beta, since 0.8.40
+- The only network uses are Flash from a Link (Archives and Discs, a download the person starts) and the update check on the website (`UpdateManifest`, https://www.kodiakcleaner.app/updates/<channel>.json, beta.json for the Beta, since 0.8.40
   because the GitHub repo went private; Ted), off by default and only on request. Any new online feature
   must be off until turned on, explained where it's turned on, and added to PRIVACY.md and store-assets/privacy-policy.html.
 - No remote resources (CDNs, web fonts). Fredoka Regular + SemiBold and its OFL are bundled (`Assets/Fonts`); icons are Segoe Fluent Icons from Windows.
@@ -257,6 +257,21 @@ privacy first, local first, security paramount, convenient, practical and useful
   refuses and re-checks the disk right before writing), `UsbPlans` (diskpart scripts, autounattend.xml, Linux persistence lines; tested),
   `Ext2Image` (persistence file; e2fsck-clean), `Dism` (System32 dism.exe /English; editions read from the WIM header), `AudioCd`
   (IOCTL TOC/raw read, WAV), `SectorView` (read-only). Audio conversion uses NAudio.Wasapi (MIT, Media Foundation) in the app only.
+  Save Drive as Image (Ted, 2026-11-27, `DiskToVhd`) writes IMG, VHD or VHDX (DiscUtils dynamic; VHD gets the exact size, max 2040 GB),
+  read-only (`UsbWriter.ListSources` may list the Windows disk; writing still uses `ListTargets`). NTFS volumes with a letter are read from a
+  Win32_ShadowCopy snapshot (ClientAccessible, always deleted afterwards), Copy Only Used Space uses the snapshot's cluster bitmap; the rest
+  raw; zero blocks are never written. The file may go on the copied disk only on one of its snapshotted NTFS drives.
+  Simple 1-2-3 (Ted, 2026-11-27, app-wide for task jobs: burn, flash, bootable USB, audio CD, clone): three big `StepTile` tiles side by
+  side (DiscTabStyles; `Views/StepFlow` State done/now/wait springs the current one in; `StepTrack` fills across with SlideOpen), smart
+  defaults, details behind Advanced Settings (`DiscTabViewModel.ShowAdvanced`, `AdvancedToggle`) or, on USB Drives, a Simple | Advanced
+  switch (Advanced = Drive Properties, Format Options, Before Writing, Status). Simple picks from the image (`UsbPlans.Auto`, hybrid ISOs
+  and drive images flash). Wipe the Drive First (default on, Drive Wiper Quick/Thorough, left uninitialized), Factory Defaults
+  (`UsbPlans.FactoryFormat`), Clone Drive (`DiskToVhd.Clone`, target via ListTargets + Recheck), Flash from a Link (`ImageDownload`,
+  https only, on click; in PRIVACY.md and the store privacy policy), NTFS/exFAT for UEFI Windows drives via a FAT32 "UEFI START"
+  partition (`UsbPlans.NeedsStartPartition`/`IsStartFile`; untested on real PCs). Flash clears the disk's last 1 MB past the image.
+  The Archives toolbar (Ted, 2026-11-27) is four group buttons (`GroupTile` ToggleButtons, `ArchivesViewModel.OpenGroup`, one open at a time,
+  File at start) whose commands spring open sideways (`Views/SlideOpen`, gated by Motion). Records shown in drop-downs override ToString
+  (WPF ignored DisplayMemberPath for them; `DiscRecorder` shows "E:  Name  (Blu-ray)").
   Never name the third-party programs these tabs were modeled on. Download Windows only opens Microsoft's page. Never test USB writes,
   burning or erasing against real hardware from a build session.
 - Integrity Check (Ted, 2026-10-12, `IntegrityCheck` in Core, `IntegrityCheckViewModel`): cards A to Z, each with Check (read-only)

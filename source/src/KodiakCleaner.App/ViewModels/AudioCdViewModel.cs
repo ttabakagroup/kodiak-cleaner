@@ -57,6 +57,31 @@ public sealed class AudioCdViewModel : DiscTabViewModel
         MoveUpCommand = new RelayCommand(() => Move(-1), () => IsIdle && HighlightedFiles.Count == 1 && Files.IndexOf(HighlightedFiles[0]) > 0);
         MoveDownCommand = new RelayCommand(() => Move(1), () => IsIdle && HighlightedFiles.Count == 1 && Files.IndexOf(HighlightedFiles[0]) < Files.Count - 1);
         BurnCommand = new RelayCommand(BurnAsync, () => IsIdle && Files.Count > 0 && Burner is not null);
+        Tracks.CollectionChanged += (_, _) => Steps();
+        Files.CollectionChanged += (_, _) => Steps();
+    }
+
+    // ------------------------------------------------------------------ the Simple 1-2-3 views (Ted, 2026-11-27)
+
+    private bool _burnMode;
+    /// <summary>Rip a CD (1 drive, 2 read it, 3 rip) or Burn an Audio CD (1 add tracks, 2 burner, 3 burn).</summary>
+    public bool IsRip { get => !_burnMode; set { if (value && Set(ref _burnMode, false)) { OnPropertyChanged(nameof(IsBurn)); Steps(); } } }
+    public bool IsBurn { get => _burnMode; set { if (value && Set(ref _burnMode, true)) { OnPropertyChanged(nameof(IsRip)); Steps(); } } }
+    public bool RipStep1Done => CdDrive is not null;
+    public bool RipStep2Done => Tracks.Count > 0;
+    public string RipStep1State => StepState(RipStep1Done, true);
+    public string RipStep2State => StepState(RipStep2Done, RipStep1Done);
+    public string RipStep3State => StepState(false, RipStep2Done);
+    public bool BurnStep1Done => Files.Count > 0;
+    public bool BurnStep2Done => Files.Count > 0 && Burner is not null;
+    public string BurnStep1State => StepState(BurnStep1Done, true);
+    public string BurnStep2State => StepState(BurnStep2Done, BurnStep1Done);
+    public string BurnStep3State => StepState(false, BurnStep2Done);
+    private void Steps()
+    {
+        foreach (var n in new[] { nameof(RipStep1Done), nameof(RipStep2Done), nameof(RipStep1State), nameof(RipStep2State), nameof(RipStep3State),
+                     nameof(BurnStep1Done), nameof(BurnStep2Done), nameof(BurnStep1State), nameof(BurnStep2State), nameof(BurnStep3State) })
+            OnPropertyChanged(n);
     }
 
     // ------------------------------------------------------------------ drives
@@ -64,11 +89,11 @@ public sealed class AudioCdViewModel : DiscTabViewModel
     /// <summary>CD and DVD drives by letter (for ripping).</summary>
     public ObservableCollection<string> CdDrives { get; } = new();
     private string? _cdDrive;
-    public string? CdDrive { get => _cdDrive; set { if (Set(ref _cdDrive, value)) { Tracks.Clear(); TrackText = ""; } } }
+    public string? CdDrive { get => _cdDrive; set { if (Set(ref _cdDrive, value)) { Tracks.Clear(); TrackText = ""; Steps(); } } }
 
     public ObservableCollection<DiscRecorder> Burners { get; } = new();
     private DiscRecorder? _burner;
-    public DiscRecorder? Burner { get => _burner; set => Set(ref _burner, value); }
+    public DiscRecorder? Burner { get => _burner; set { if (Set(ref _burner, value)) Steps(); } }
 
     public void EnsureLoaded()
     {

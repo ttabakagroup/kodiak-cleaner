@@ -27,7 +27,8 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
             "Mounting VHD and VHDX files as drives (ISO files mount without it).",
             "Reading a whole disk in the Sector Viewer (image files open without it).",
             "Changing Windows images (Windows' own DISM).",
-            "Writing USB drives: flashing, bootable USB, Windows To Go and saving a drive as an image."),
+            "Saving a whole drive as an image, VHD or VHDX.",
+            "Writing USB drives: flashing, bootable USB and Windows To Go."),
         [typeof(BootTimerViewModel)] = Need("Windows' own boot measurement and the slowdowns it noticed."),
         [typeof(CleanerViewModel)] = Need("Windows temporary files, memory dumps, the Windows Update and Delivery Optimization caches, and Advanced Cleaning's Windows tasks."),
         [typeof(DiskAnalyzerViewModel)] = new(

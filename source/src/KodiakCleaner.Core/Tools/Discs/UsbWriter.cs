@@ -27,8 +27,12 @@ public static unsafe class UsbWriter
     public static List<WipeDisk> ListTargets(bool anyDisk = false) =>
         DriveWiper.ListDisks().Where(d => d.CanWipe && (anyDisk || d.Removable || DriveMedia.ReadDisk(d.Number)?.IsUsb == true)).ToList();
 
+    /// <summary>Disks that may be read (saved as an image): every disk when <paramref name="anyDisk"/>, else USB, SD and removable ones.</summary>
+    public static List<WipeDisk> ListSources(bool anyDisk = false) =>
+        DriveWiper.ListDisks().Where(d => anyDisk || d.Removable || DriveMedia.ReadDisk(d.Number)?.IsUsb == true).ToList();
+
     /// <summary>Looks again right before writing: the same disk (number, model, serial, size) must still be there and allowed.</summary>
-    private static void Recheck(WipeDisk disk)
+    public static void Recheck(WipeDisk disk)
     {
         var now = DriveWiper.ListDisks().FirstOrDefault(d => d.Number == disk.Number);
         if (now is null || !now.CanWipe || now.Size != disk.Size || now.Serial != disk.Serial || now.Model != disk.Model)
@@ -120,6 +124,15 @@ public static unsafe class UsbWriter
                     size is { } total and > 0 ? Math.Min(1, written / (double)total) : sourcePos()));
                 if (got < Chunk) break;
             }
+            // A drive that held a GPT image before (ChromeOS leaves about thirty partitions) keeps its backup partition table in the
+            // last sectors; clear the last 1 MB past the image so Windows doesn't find the old partitions there (Ted, 2026-11-27).
+            const int Tail = 1 << 20;
+            if (length - written >= Tail + 4096)
+            {
+                span[..Tail].Clear();
+                RandomAccess.Write(h, span[..Tail], (length - Tail) & ~4095L);
+                log.Line("Cleared the last 1 MB (an old backup partition table)");
+            }
             DriveMedia.Native.Control(h, DriveMedia.Native.IoctlDiskUpdateProperties);
             hash = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
         }
@@ -148,42 +161,6 @@ public static unsafe class UsbWriter
         }
         RefreshDisk(disk.Number);
         return hash;
-    }
-
-    /// <summary>Saves a whole drive as an .img file (every byte, so it can be flashed back).</summary>
-    public static void SaveDriveAsImage(WipeDisk disk, string imagePath, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog? log = null)
-    {
-        log ??= ArchiveLog.None;
-        ArchiveWriter.RequireSpace(Path.GetDirectoryName(Path.GetFullPath(imagePath))!, disk.Size, "the drive image", log);
-        log.Line($"Saving {disk.Name} ({disk.Size:N0} bytes) to {imagePath}");
-        var temp = imagePath + ".kodiak-part";
-        var buffer = (byte*)NativeMemory.AlignedAlloc(Chunk, 4096);
-        try
-        {
-            using (var h = OpenDisk(disk.Number, write: false))
-            using (var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
-            {
-                long length = DriveMedia.Native.Length(h);
-                if (length <= 0) length = disk.Size;
-                var span = new Span<byte>(buffer, Chunk);
-                for (long at = 0; at < length; at += Chunk)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    int count = (int)Math.Min(Chunk, length - at);
-                    int got = RandomAccess.Read(h, span[..count], at);
-                    if (got <= 0) throw new ArchiveException($"The drive couldn't be read at {ByteText(at)}.");
-                    output.Write(span[..got]);
-                    progress?.Report(new UsbProgress($"Reading… {ByteText(at + got)} of {ByteText(length)}", (at + got) / (double)length));
-                }
-            }
-            File.Move(temp, imagePath, overwrite: true);
-            log.Line("Saved");
-        }
-        finally
-        {
-            NativeMemory.AlignedFree(buffer);
-            if (File.Exists(temp)) File.Delete(temp);
-        }
     }
 
     private static int Fill(Stream s, Span<byte> buffer)
@@ -268,8 +245,22 @@ public static unsafe class UsbWriter
         if (total > disk.Size) throw new ArchiveException($"The ISO's files ({ByteText(total)}) don't fit on the drive ({ByteText(disk.Size)}).");
         if (o.BadBlockPasses > 0) CheckBadBlocks(disk, o.BadBlockPasses, progress, ct, log);
 
+        bool startPart = UsbPlans.NeedsStartPartition(o);
+        if (startPart && !windows)
+            throw new ArchiveException("Only Windows images can be NTFS or exFAT for UEFI PCs. Pick FAT32, or BIOS (Older PCs) as the target system.");
+        var startFiles = startPart ? iso.Items.Where(i => !i.IsFolder && UsbPlans.IsStartFile(i.Path)).ToList() : [];
+        int startMb = UsbPlans.StartPartitionMb(startFiles.Sum(i => i.Size));
+
         progress?.Report(new UsbProgress("Partitioning and formatting the drive…", null));
-        var letter = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o), log);
+        var letter = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o, startMb), log);
+        string? startRoot = null;
+        if (startPart)
+        {
+            var roots = LettersOn(disk.Number, 2);
+            startRoot = roots.FirstOrDefault(r => FormatOf(r) == "FAT32") ?? throw new ArchiveException("The FAT32 start-up partition didn't get a drive letter.");
+            letter = (roots.FirstOrDefault(r => r != startRoot) ?? throw new ArchiveException("The main partition didn't get a drive letter.")).TrimEnd('\\');
+            log.Line($"Main partition {letter}, start-up partition {startRoot} ({startMb} MB)");
+        }
         var root = letter + "\\";
         bool fat32 = o.FileSystem.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
 
@@ -283,6 +274,13 @@ public static unsafe class UsbWriter
         iso.Extract(copy, root, "", overwrite: true, batch, ct);
         copied = copy.Sum(i => i.Size);
         log.Line($"Copied {copy.Count:N0} files ({copied:N0} bytes)");
+        if (startRoot is not null)
+        {
+            // UEFI reads only FAT32: its start-up files (and the boot.wim they start) go on the small partition too.
+            progress?.Report(new UsbProgress("Copying the UEFI start-up files…", null));
+            iso.Extract(startFiles, startRoot, "", overwrite: true, null, ct);
+            log.Line($"Copied {startFiles.Count:N0} start-up files to {startRoot}");
+        }
 
         foreach (var wim in big)
         {
@@ -357,6 +355,25 @@ public static unsafe class UsbWriter
             Thread.Sleep(500);
         }
         throw new ArchiveException("The drive was formatted but Windows didn't give it a drive letter.");
+    }
+
+    /// <summary>The drive letters (C:\\) on a disk, waiting a little for Windows to hand out <paramref name="want"/> of them.</summary>
+    private static List<string> LettersOn(int disk, int want)
+    {
+        var list = new List<string>();
+        for (int i = 0; i < 20; i++)
+        {
+            list = DriveMedia.ListVolumes().Where(v => v.Disks.Contains(disk)).SelectMany(v => v.Paths).Where(p => p.Length == 3).ToList();
+            if (list.Count >= want) break;
+            Thread.Sleep(500);
+        }
+        return list;
+    }
+
+    private static string FormatOf(string root)
+    {
+        try { return new DriveInfo(root).DriveFormat.ToUpperInvariant(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return ""; }
     }
 
     /// <summary>Writes Windows' BIOS start-up code to the drive with the ISO's own bootsect.exe (boot\bootsect.exe).</summary>

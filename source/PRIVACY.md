@@ -28,7 +28,7 @@ Uninstalling Kodiak Cleaner removes the program, its settings file and everythin
 
 ## When Kodiak Cleaner Goes Online
 
-Only to check for updates:
+To check for updates, and when you download an image yourself (below). Checking for updates happens only:
 
 - When you click Check for Updates on the About page or Check Now under Settings, Updates, or
 - On the schedule you pick under Settings, Updates (each time Kodiak Cleaner starts, or every hour up to once a month), if you turn on Keep Kodiak Cleaner Updated Automatically (off by default). With it on, a new version is downloaded in the background and installed when you close Kodiak Cleaner, which then opens again.
@@ -36,6 +36,8 @@ Only to check for updates:
 The check reads one small update file from Kodiak Cleaner's own website (www.kodiakcleaner.app/updates), which names the newest version and its installer's SHA-256 checksum. When an update is downloaded, it comes from the same website; Kodiak Cleaner saves the installer in your Windows temporary folder and checks it against that checksum, and an installer that doesn't match is deleted, not run. Nothing about you or your PC is sent with either request. Like any website, the site's host, Cloudflare, can see your IP address and that the request came from Kodiak Cleaner; Cloudflare's own privacy policy covers what it does with that. The portable version only checks; it never downloads or installs anything. The Microsoft Store version never checks the website: the Store updates it, and Microsoft's own privacy statement covers the Store.
 
 Buttons such as Support on Ko-fi, Star on GitHub, Website and Project Page open the website in your browser. Those websites have their own privacy policies.
+
+Archives and Discs' Flash from a Link (USB Drives) downloads a disc or drive image only when you paste its web address and click Download, from that address and nowhere else, into a file you pick. Only https links are accepted. Kodiak Cleaner sends no cookies and nothing about you or your PC; the site you download from sees your IP address, as with any download, and its own privacy policy covers that.
 
 Integrity Check's Repair for the Windows Component Store asks Windows to repair itself, and Windows may download clean copies of its own files from Windows Update to do it, as it does for its own updates. Kodiak Cleaner sends nothing.
 

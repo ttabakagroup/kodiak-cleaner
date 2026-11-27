@@ -40,6 +40,51 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- A toolbar group: icon above the name and an arrow that turns when the group is open; lit in the accent while open. -->
+        <Style x:Key="GroupTile" TargetType="ToggleButton">
+            <Setter Property="MinWidth" Value="84" />
+            <Setter Property="MinHeight" Value="72" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource Surface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Radius}" SnapsToDevicePixels="True">
+                            <StackPanel Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{TemplateBinding Tag}" Style="{StaticResource Icon}" FontSize="22" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <ContentPresenter />
+                                    <TextBlock x:Name="Arrow" Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="10" Margin="6,1,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Arrow" Property="Text" Value="&#xE76B;" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource ControlBorder}" />
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentTint}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <!-- New and Save As list the formats Kodiak Cleaner writes, A to Z. -->
         <ContextMenu x:Key="NewMenu" ItemsSource="{Binding NewFormats}">
             <ContextMenu.ItemContainerStyle>
@@ -95,48 +140,54 @@
         <Grid>
             <!-- ============================================================ Archives and Images -->
             <DockPanel Visibility="{Binding ShowOpen, Converter={StaticResource BoolToVis}}">
-                <!-- The toolbar: big, touch-friendly buttons (icon above the name) in labelled groups, in the order you'd use them. -->
-                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12,14,8" Margin="0,0,0,12">
+                <!-- The toolbar (Ted, 2026-11-27): one big button per group; clicking it slides that group's commands open to its right
+                     (one group at a time), so the toolbar stays one tidy row. -->
+                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">
                     <WrapPanel>
-                        <StackPanel Margin="0,0,0,4">
-                            <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,4">
+                            <ToggleButton Style="{StaticResource GroupTile}" Content="File" Tag="&#xE8B7;" IsChecked="{Binding FileOpen}"
+                                          AutomationProperties.Name="File Commands" ToolTip="New, open, save and close." />
+                            <StackPanel Orientation="Horizontal" Margin="6,0,0,0" local:SlideOpen.Enabled="True"
+                                        Visibility="{Binding FileOpen, Converter={StaticResource BoolToVis}}">
                                 <Button Style="{StaticResource ToolTileMenu}" Content="New" Tag="&#xE710;" Click="Menu_Click" ContextMenu="{StaticResource NewMenu}" ToolTip="Makes a new, empty archive or disc image."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Open…" Tag="&#xE8E5;" Command="{Binding OpenCommand}" ToolTip="Opens an archive or disc image (Ctrl+O). You can also drop one on this page."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Save" Tag="&#xE74E;" Command="{Binding SaveCommand}" ToolTip="Writes your changes into the file. It's rebuilt in a temporary file first and checked, so the original stays safe until it's done."/>
                                 <Button Style="{StaticResource ToolTileMenu}" Content="Save As" Tag="&#xE792;" Click="Menu_Click" ContextMenu="{StaticResource SaveAsMenu}" IsEnabled="{Binding HasSession}" ToolTip="Saves a copy as an ISO, TAR, TAR.GZ or ZIP file, anywhere you like. Use it to convert from one format to another."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Close" Tag="&#xE711;" Command="{Binding CloseCommand}"/>
                             </StackPanel>
-                            <TextBlock Text="File" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0" />
                         </StackPanel>
-                        <Border Width="1" Background="{DynamicResource Line}" Margin="6,6,16,14" />
-                        <StackPanel Margin="0,0,0,4">
-                            <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,4">
+                            <ToggleButton Style="{StaticResource GroupTile}" Content="Edit" Tag="&#xE70F;" IsChecked="{Binding EditOpen}"
+                                          AutomationProperties.Name="Edit Commands" ToolTip="Add files and folders, make folders, rename and delete." />
+                            <StackPanel Orientation="Horizontal" Margin="6,0,0,0" local:SlideOpen.Enabled="True"
+                                        Visibility="{Binding EditOpen, Converter={StaticResource BoolToVis}}">
                                 <Button Style="{StaticResource ToolTile}" Content="Add Files…" Tag="&#xE8A5;" Command="{Binding AddFilesCommand}" ToolTip="Adds files into the folder shown. You can also drop files on this page."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Add Folder…" Tag="&#xE8B7;" Command="{Binding AddFolderCommand}"/>
                                 <Button Style="{StaticResource ToolTile}" Content="New Folder" Tag="&#xE8F4;" Command="{Binding NewFolderCommand}"/>
                                 <Button Style="{StaticResource ToolTile}" Content="Rename" Tag="&#xE8AC;" Command="{Binding RenameCommand}" ToolTip="Renames the highlighted file or folder (F2)."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Delete" Tag="&#xE74D;" Command="{Binding DeleteCommand}" ToolTip="Takes the highlighted items out of the archive when you click Save. Files on your PC aren't touched."/>
                             </StackPanel>
-                            <TextBlock Text="Edit" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0" />
                         </StackPanel>
-                        <Border Width="1" Background="{DynamicResource Line}" Margin="6,6,16,14" />
-                        <StackPanel Margin="0,0,0,4">
-                            <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,4">
+                            <ToggleButton Style="{StaticResource GroupTile}" Content="Extract" Tag="&#xE896;" IsChecked="{Binding ExtractOpen}"
+                                          AutomationProperties.Name="Extract Commands" ToolTip="Copy files out of the archive." />
+                            <StackPanel Orientation="Horizontal" Margin="6,0,0,0" local:SlideOpen.Enabled="True"
+                                        Visibility="{Binding ExtractOpen, Converter={StaticResource BoolToVis}}">
                                 <Button Style="{StaticResource ToolTile}" Content="Extract…" Tag="&#xE896;" Command="{Binding ExtractCommand}" ToolTip="Copies the highlighted items (or everything in this folder) to a folder you pick."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Extract All…" Tag="&#xE8B5;" Command="{Binding ExtractAllCommand}"/>
                             </StackPanel>
-                            <TextBlock Text="Extract" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0" />
                         </StackPanel>
-                        <Border Width="1" Background="{DynamicResource Line}" Margin="6,6,16,14" />
-                        <StackPanel Margin="0,0,0,4">
-                            <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,10,4">
+                            <ToggleButton Style="{StaticResource GroupTile}" Content="Tools" Tag="&#xE90F;" IsChecked="{Binding ToolsOpen}"
+                                          AutomationProperties.Name="Tools Commands" ToolTip="Burn, compress, logs, mount and write to USB." />
+                            <StackPanel Orientation="Horizontal" Margin="6,0,0,0" local:SlideOpen.Enabled="True"
+                                        Visibility="{Binding ToolsOpen, Converter={StaticResource BoolToVis}}">
                                 <Button Style="{StaticResource ToolTile}" Content="Burn" Tag="&#xE958;" Command="{Binding BurnOpenCommand}" ToolTip="Burns this disc image to a CD, DVD or Blu-ray (the Burn tab)."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Compress" Tag="&#xF012;" Command="{Binding CompressCommand}" ToolTip="Makes a compressed ZIP: of what's open, or of files you pick when nothing is."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Logs" Tag="&#xE9F9;" Command="{Binding OpenLogsCommand}" ToolTip="Opens the folder with a log of every save, burn, extraction and USB drive, step by step."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Mount" Tag="&#xEDA2;" Command="{Binding MountOpenCommand}" ToolTip="Mounts this ISO, VHD or VHDX file as a drive, using Windows' own mounting. Save changes first."/>
                                 <Button Style="{StaticResource ToolTile}" Content="Write to USB" Tag="&#xE88E;" Command="{Binding UsbOpenCommand}" ToolTip="Makes a bootable USB drive from this image, or flashes it as it is (the USB Drives tab)."/>
                             </StackPanel>
-                            <TextBlock Text="Tools" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,6,0,0" />
                         </StackPanel>
                     </WrapPanel>
                 </Border>

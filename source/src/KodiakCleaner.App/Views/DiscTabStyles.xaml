@@ -23,4 +23,102 @@
     <Style x:Key="SettingRow" TargetType="DockPanel">
         <Setter Property="Margin" Value="0,14,0,0" />
     </Style>
+
+    <!-- The Simple 1-2-3 view (Ted, 2026-11-27): three big step tiles side by side; the current one lights up (StepFlow.State). -->
+    <Style x:Key="StepTile" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="Padding" Value="18,16" />
+        <Setter Property="MinHeight" Value="210" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="now">
+                <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                <Setter Property="Background" Value="{DynamicResource AccentTint}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="done">
+                <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="wait">
+                <Setter Property="Opacity" Value="0.6" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- The round number in a tile: the number, or a check once the step is done. -->
+    <Style x:Key="StepTileBadge" TargetType="Border">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource Muted}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border, AncestorLevel=1}}" Value="now">
+                <Setter Property="Background" Value="{DynamicResource Primary}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource OnPrimary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border, AncestorLevel=1}}" Value="done">
+                <Setter Property="Background" Value="{DynamicResource AccentTint}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentText}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="StepTileTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,10,0,4" />
+    </Style>
+    <Style x:Key="StepTileText" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <!-- The line between two tiles; its fill grows across when the step before it is done. -->
+    <Style x:Key="StepTrack" TargetType="Border">
+        <Setter Property="Height" Value="4" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Margin" Value="8,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource Line}" />
+    </Style>
+    <Style x:Key="StepTrackFill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{DynamicResource Accent}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <!-- Advanced Settings: a plain toggle that opens the details below the three steps. -->
+    <Style x:Key="AdvancedToggle" TargetType="ToggleButton">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Box" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
+                            CornerRadius="{DynamicResource Radius}" Padding="14,8">
+                        <StackPanel Orientation="Horizontal">
+                            <ContentPresenter VerticalAlignment="Center" />
+                            <TextBlock x:Name="Arrow" Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;" />
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentTint}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource FocusRing}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

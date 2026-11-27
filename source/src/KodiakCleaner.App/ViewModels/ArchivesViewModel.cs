@@ -141,6 +141,25 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public ICommand ToggleFolderCommand { get; }
     public ICommand ShowOpenTabCommand { get; }
 
+    // ------------------------------------------------------------------ toolbar groups
+
+    private string _openGroup = "file";
+    /// <summary>The toolbar group whose commands are slid open (Ted, 2026-11-27): one at a time, File at the start; "" = all closed.</summary>
+    public string OpenGroup
+    {
+        get => _openGroup;
+        set
+        {
+            if (!Set(ref _openGroup, value)) return;
+            foreach (var n in new[] { nameof(FileOpen), nameof(EditOpen), nameof(ExtractOpen), nameof(ToolsOpen) }) OnPropertyChanged(n);
+        }
+    }
+    public bool FileOpen { get => _openGroup == "file"; set => Group("file", value); }
+    public bool EditOpen { get => _openGroup == "edit"; set => Group("edit", value); }
+    public bool ExtractOpen { get => _openGroup == "extract"; set => Group("extract", value); }
+    public bool ToolsOpen { get => _openGroup == "tools"; set => Group("tools", value); }
+    private void Group(string key, bool open) => OpenGroup = open ? key : _openGroup == key ? "" : _openGroup;
+
     public bool HasSession => _session is not null;
     public bool NoSession => _session is null;
     public bool CanEdit => _session?.CanEdit == true;

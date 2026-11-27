@@ -9,47 +9,153 @@
         <StackPanel>
             <local:DiscTabStatus />
 
-            <!-- Format for ripping and converting. -->
-            <Border Style="{StaticResource StepCard}">
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" VerticalAlignment="Top" Margin="12,0,0,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                            <TextBlock Text="Refresh" />
-                        </StackPanel>
-                    </Button>
-                    <StackPanel>
-                        <TextBlock Text="Audio Format" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="Used for ripping and converting. Windows' own codecs do the work; nothing is downloaded." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,10" />
-                        <WrapPanel>
-                            <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" DisplayMemberPath="Label" Width="180" Margin="0,0,12,0" AutomationProperties.Name="Audio Format" />
-                            <ComboBox ItemsSource="{Binding Bitrates}" SelectedItem="{Binding Bitrate}" DisplayMemberPath="Label" Width="140" Margin="0,0,12,0" AutomationProperties.Name="Quality"
-                                      Visibility="{Binding ShowBitrate, Converter={StaticResource BoolToVis}}" ToolTip="Higher sounds better and makes bigger files. 256 kbps is near CD quality." />
-                            <Button Command="{Binding ConvertCommand}" ToolTip="Converts audio files you pick to the format above.">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE8AB;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                    <TextBlock Text="Convert Audio Files…" />
-                                </StackPanel>
-                            </Button>
-                        </WrapPanel>
-                    </StackPanel>
-                </DockPanel>
+            <!-- Simple 1-2-3 (Ted, 2026-11-27): rip a CD or burn one, three steps each; format and converting under Advanced Settings. -->
+            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton GroupName="AudioJob" Style="{StaticResource Segment}" Content="Burn an Audio CD" IsChecked="{Binding IsBurn}" />
+                    <RadioButton GroupName="AudioJob" Style="{StaticResource Segment}" Content="Rip a CD" IsChecked="{Binding IsRip}" />
+                </StackPanel>
             </Border>
+            <Grid Margin="0,0,0,12" Visibility="{Binding IsRip, Converter={StaticResource BoolToVis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding RipStep1State}">
+                    <StackPanel>
+                        <Border Style="{StaticResource StepTileBadge}">
+                            <Grid>
+                                <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
+                                           Visibility="{Binding RipStep1Done, Converter={StaticResource NotVis}}" />
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding RipStep1Done, Converter={StaticResource BoolToVis}}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Select CD Drive" Style="{StaticResource StepTileTitle}" />
+                        <TextBlock Text="Put the audio CD in." Style="{StaticResource StepTileText}" />
+                        <ComboBox ItemsSource="{Binding CdDrives}" SelectedItem="{Binding CdDrive}" Margin="0,14,0,0" MinHeight="40" AutomationProperties.Name="CD Drive" />
+                        <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" ToolTip="Look for drives again." />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource StepTrack}">
+                    <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding RipStep1Done, Converter={StaticResource BoolToVis}}" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding RipStep2State}">
+                    <StackPanel>
+                        <Border Style="{StaticResource StepTileBadge}">
+                            <Grid>
+                                <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
+                                           Visibility="{Binding RipStep2Done, Converter={StaticResource NotVis}}" />
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding RipStep2Done, Converter={StaticResource BoolToVis}}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Read the CD" Style="{StaticResource StepTileTitle}" />
+                        <TextBlock Text="Lists its tracks below, all ticked." Style="{StaticResource StepTileText}" />
+                        <Button Command="{Binding ReadTracksCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="40">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
+                                <TextBlock Text="Read the CD" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding TrackText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource StepTrack}">
+                    <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding RipStep2Done, Converter={StaticResource BoolToVis}}" />
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding RipStep3State}">
+                    <StackPanel>
+                        <Border Style="{StaticResource StepTileBadge}">
+                            <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
+                        </Border>
+                        <TextBlock Text="Rip" Style="{StaticResource StepTileTitle}" />
+                        <TextBlock Text="Saves the ticked tracks in the format set under Advanced Settings (MP3 to start)." Style="{StaticResource StepTileText}" />
+                        <Button Command="{Binding RipCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE93C;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
+                                <TextBlock Text="Rip Tracks…" FontSize="15" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Grid Margin="0,0,0,12" Visibility="{Binding IsBurn, Converter={StaticResource BoolToVis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="56" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding BurnStep1State}">
+                    <StackPanel>
+                        <Border Style="{StaticResource StepTileBadge}">
+                            <Grid>
+                                <TextBlock Text="1" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 1"
+                                           Visibility="{Binding BurnStep1Done, Converter={StaticResource NotVis}}" />
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding BurnStep1Done, Converter={StaticResource BoolToVis}}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Add Tracks" Style="{StaticResource StepTileTitle}" />
+                        <TextBlock Text="MP3, AAC, WMA, WAV or FLAC files, played in the order listed below. Up to 80 minutes." Style="{StaticResource StepTileText}" />
+                        <Button Command="{Binding AddFilesCommand}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="150" MinHeight="40">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
+                                <TextBlock Text="Add Tracks…" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding FilesText}" Style="{StaticResource StepTileText}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource StepTrack}">
+                    <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding BurnStep1Done, Converter={StaticResource BoolToVis}}" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding BurnStep2State}">
+                    <StackPanel>
+                        <Border Style="{StaticResource StepTileBadge}">
+                            <Grid>
+                                <TextBlock Text="2" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 2"
+                                           Visibility="{Binding BurnStep2Done, Converter={StaticResource NotVis}}" />
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding BurnStep2Done, Converter={StaticResource BoolToVis}}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Select Burner" Style="{StaticResource StepTileTitle}" />
+                        <TextBlock Text="Put a blank CD-R in." Style="{StaticResource StepTileText}" />
+                        <ComboBox ItemsSource="{Binding Burners}" SelectedItem="{Binding Burner}" Margin="0,14,0,0" MinHeight="40" AutomationProperties.Name="Burner" />
+                        <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" ToolTip="Look for burners again." />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource StepTrack}">
+                    <Border Style="{StaticResource StepTrackFill}" local:SlideOpen.Enabled="True" Visibility="{Binding BurnStep2Done, Converter={StaticResource BoolToVis}}" />
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource StepTile}" local:StepFlow.State="{Binding BurnStep3State}">
+                    <StackPanel>
+                        <Border Style="{StaticResource StepTileBadge}">
+                            <TextBlock Text="3" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Step 3" />
+                        </Border>
+                        <TextBlock Text="Burn" Style="{StaticResource StepTileTitle}" />
+                        <TextBlock Text="Makes a CD that plays in any CD player." Style="{StaticResource StepTileText}" />
+                        <Button Command="{Binding BurnCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
+                                <TextBlock Text="Burn Audio CD" FontSize="15" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
 
-            <!-- Rip. -->
-            <Border Style="{StaticResource StepCard}">
+            <Border Style="{StaticResource StepCard}" Visibility="{Binding IsRip, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
-                            <ComboBox ItemsSource="{Binding CdDrives}" SelectedItem="{Binding CdDrive}" Width="90" Margin="0,0,8,0" AutomationProperties.Name="CD Drive" />
-                            <Button Content="Read the CD" Command="{Binding ReadTracksCommand}" Margin="0" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="Rip an Audio CD" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="Saves the ticked tracks as files. Damaged spots are read again before they're given up on." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </DockPanel>
-                    <DataGrid ItemsSource="{Binding Tracks}" Margin="0,12,0,0" MaxHeight="380" CanUserSortColumns="False"
+                    <TextBlock Text="Tracks" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Damaged spots are read again before they're given up on." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,12" />
+                    <DataGrid ItemsSource="{Binding Tracks}" MaxHeight="380" CanUserSortColumns="False"
                               local:Placeholder.Title="No Tracks Yet" local:Placeholder.Action="Read the CD" local:Placeholder.Command="{Binding ReadTracksCommand}"
                               local:Placeholder.Text="An audio CD's tracks show here after you put it in and click Read the CD.">
                         <DataGrid.Columns>
@@ -70,30 +176,12 @@
                             <DataGridTextColumn Header="Type" Binding="{Binding Kind}" Width="90" IsReadOnly="True" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <DockPanel Margin="0,10,0,0">
-                        <Button DockPanel.Dock="Left" Command="{Binding RipCommand}" Style="{StaticResource AccentButton}" Margin="0,0,12,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE93C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                <TextBlock Text="Rip Tracks…" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Text="{Binding TrackText}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    </DockPanel>
                 </StackPanel>
             </Border>
-
-            <!-- Burn an audio CD. -->
-            <Border Style="{StaticResource StepCard}">
+            <Border Style="{StaticResource StepCard}" Visibility="{Binding IsBurn, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
-                    <DockPanel>
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Burners}" SelectedItem="{Binding Burner}" DisplayMemberPath="Display" Width="260" VerticalAlignment="Top"
-                                  Margin="12,0,0,0" AutomationProperties.Name="Burner" />
-                        <StackPanel>
-                            <TextBlock Text="Burn an Audio CD" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="Makes a CD that plays in any CD player, from MP3, AAC, WMA, WAV or FLAC files, in the order listed. Up to 80 minutes on a blank CD-R." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </DockPanel>
-                    <WrapPanel Margin="0,12,0,0">
+                    <TextBlock Text="Tracks" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
+                    <WrapPanel>
                         <Button Command="{Binding AddFilesCommand}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -114,15 +202,30 @@
                             <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="2*" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <DockPanel Margin="0,10,0,0">
-                        <Button DockPanel.Dock="Left" Command="{Binding BurnCommand}" Margin="0,0,12,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                <TextBlock Text="Burn Audio CD" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Text="{Binding FilesText}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <ToggleButton Style="{StaticResource AdvancedToggle}" IsChecked="{Binding ShowAdvanced}" AutomationProperties.Name="Advanced Settings">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Advanced Settings" />
+                </StackPanel>
+            </ToggleButton>
+            <Border Style="{StaticResource StepCard}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Audio Format" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Used for ripping and converting. Windows' own codecs do the work; nothing is downloaded." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,10" />
+                    <WrapPanel>
+                            <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}" DisplayMemberPath="Label" Width="180" Margin="0,0,12,0" AutomationProperties.Name="Audio Format" />
+                            <ComboBox ItemsSource="{Binding Bitrates}" SelectedItem="{Binding Bitrate}" DisplayMemberPath="Label" Width="140" Margin="0,0,12,0" AutomationProperties.Name="Quality"
+                                      Visibility="{Binding ShowBitrate, Converter={StaticResource BoolToVis}}" ToolTip="Higher sounds better and makes bigger files. 256 kbps is near CD quality." />
+                            <Button Command="{Binding ConvertCommand}" ToolTip="Converts audio files you pick to the format above.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8AB;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Convert Audio Files…" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
                 </StackPanel>
             </Border>
         </StackPanel>
