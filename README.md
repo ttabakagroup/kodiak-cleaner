@@ -256,22 +256,22 @@ Run Command Prompt or PowerShell as administrator to clean, fix or uninstall any
 
 #### Open a Page
 
-`KodiakCleaner.exe --page=KEY` opens Kodiak Cleaner on a page, or brings the open window there. This is what the jump list, Restart as Administrator and the Safe Mode and Boot Timer restarts use. A tool hidden in **Settings > Tools** still opens, and hiding a tool never stops the command line, scheduled cleanings or Clean When Windows Starts.
+`KodiakCleaner.exe --page=KEY` opens Kodiak Cleaner on a page, or brings the open window there. This is what the jump list, Restart as Administrator and the Safe Mode and Boot Timer restarts use. `KodiakCleaner.exe "C:\path\file.zip"` (or Open With in File Explorer) opens an archive or disc image in Archives and Discs. A tool hidden in **Settings > Tools** still opens, and hiding a tool never stops the command line, scheduled cleanings or Clean When Windows Starts.
 
 | Key | Page | Key | Page |
 |---|---|---|---|
-| `about` | About | `largefiles` | Large Files |
+| `about` | About | `integrity` | Integrity Check |
+| `archives` | Archives and Discs | `largefiles` | Large Files |
 | `boottimer` | Boot Timer | `rename` | Mass Rename |
 | `extensions` | Browser Extensions | `programs` | Programs |
 | `cleaner` | Cleaner | `registry` | Registry |
-| `optimize` | Defrag and TRIM | `tasks` | Scheduled Tasks |
-| `disk` | Disk Analyzer | `settings` | Settings |
-| `wiper` | Drive Wiper | `startup` | Startup |
-| `drivers` | Driver Cleaner | `sysinfo` | System Information |
-| `duplicates` | Duplicate Finder | `restore` | System Restore |
-| `emptyfolders` | Empty Folders | | |
-| `hash` | Hash Checker | | |
-| `integrity` | Integrity Check | | |
+| `optimize` | Defrag and TRIM | `resources` | Resource Watch |
+| `disk` | Disk Analyzer | `tasks` | Scheduled Tasks |
+| `wiper` | Drive Wiper | `settings` | Settings |
+| `drivers` | Driver Cleaner | `startup` | Startup |
+| `duplicates` | Duplicate Finder | `sysinfo` | System Information |
+| `emptyfolders` | Empty Folders | `restore` | System Restore |
+| `hash` | Hash Checker | `taskmanager` | Task Manager |
 
 Settings pages open the same way:
 
@@ -325,6 +325,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 
 | Tool | What it does |
 |------|--------------|
+| **Archives and Discs** | Opens ZIP, 7Z, RAR, TAR (plain, GZ, BZ2, XZ), GZ, BZ2, XZ and CAB archives, ISO disc images (UDF too, as on DVD and Blu-ray images), BIN/CUE, MDF and IMG images, and VHD and VHDX virtual disks, in a File Explorer style view with a folder tree. Extract everything or just what you pick; double-click a file to open it without extracting. Creates and edits ZIP, TAR, TAR.GZ and ISO files (add files and folders, new folders, delete), and Save As converts between them, keeping a bootable ISO bootable for BIOS and UEFI. 7Z and RAR are open and extract only. A Total bar shows how much of a CD, DVD or Blu-ray the files fill. Virtual Drives mounts ISO, VHD and VHDX files as drives with Windows' own mounting (VHD and VHDX need administrator rights) and unmounts them. Files only change when you click Save, and saving builds a new file before replacing the old one, with a step-by-step log. **Disc Burner** writes ISO images to CDs, DVDs and Blu-ray discs with Windows' own disc burning and reads them back, erases rewritable discs and copies data discs to ISO files. **USB Writer** makes bootable Windows and Linux USB drives (GPT or MBR, UEFI or BIOS, file system, cluster size, bad-block check, Linux persistent storage, and Windows Setup choices such as removing the TPM, Secure Boot and memory checks, no Microsoft account, no privacy questions, a local account and this PC's region), installs Windows To Go, puts several ISOs on one drive with a boot menu (Multi-Boot USB), flashes any image (compressed too) byte for byte with a read-back check, and saves a whole drive (even the running Windows drive, from a Windows snapshot) as an .img, VHD or VHDX file. **Audio CD** rips CDs to WAV, MP3, AAC or WMA, converts audio files and burns audio CDs. **Windows Image** lists, exports, removes and adds drivers to the editions in install.wim/esd with Windows' own DISM. **Sector Viewer** shows the raw sectors of an image or disk in hex, read-only, and explains boot records and partition tables. |
 | **Boot Timer** | Restarts the PC and times it: shutting down, Windows starting, and the desktop settling after sign-in. Then lists what slowed the start, slowest first (startup programs with their processor time and disk use, plus drivers, services and devices Windows itself found slow when run as administrator), with Show in Startup and Turn Off at Startup. Keeps the last 10 timings as a chart. |
 | **Browser Extensions** | Lists the extensions in Ablaze Floorp, Brave, Google Chrome, Helium, Microsoft Edge, Mozilla Firefox, Mullvad Browser and Vivaldi, with their icons, versions and on or off state. Right-click to turn one off or on, or remove it, or use its On switch. Chrome, Edge and Brave are changed through their own extension policies (needs administrator); Firefox-based add-ons can be removed while the browser is closed. |
 | **Defrag and TRIM** | Lists your drives with their type (Hard Drive, SSD, NVMe SSD, Flash Drive) and gives each the right step with Windows' own optimizer: hard drives are defragmented (Analyze shows how fragmented they are first), SSDs are trimmed, flash drives are left alone. Tick one drive or all of them. Needs administrator rights. |
@@ -337,12 +338,18 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | **Integrity Check** | Checks and repairs Windows and your drives with Windows' own tools, one card per check (A to Z): Drive Error History (drive and file system errors Windows logged in the last 30 days, explained in plain words), Drive File System (checks ticked drives while you work; Repair fixes them, the Windows drive at the next restart, with an optional Look for Bad Sectors), Drive Health (each drive's own report: failing or not, temperature, wear, uncorrected errors), Memory Test (opens Windows' Memory Diagnostic and shows its last result), Windows Component Store (check, and repair from Windows Update) and Windows System Files (check, and repair damaged or changed Windows files; if that fails it offers to repair the Component Store and try again). Check Everything runs every check without changing anything. Repairs ask first and can't be stopped halfway. Windows' messages show under Details and are saved in Reports\Integrity Check; Open Reports (at the top and beside the details) opens that folder. Most checks need administrator rights. |
 | **Large Files** | Lists the biggest files in a folder (50 MB and up, your choice) and moves the ones you pick to the Recycle Bin. Windows, program folders, and hidden or system files are skipped. |
 | **Mass Rename** | Renames a set of files in a folder (and its subfolders, if you like) by a pattern you set: the old name, a counting number, the folder name, date created, modified or taken, parts of the old name, plus Find and Replace (with regular expressions), letter case, a new or tidied extension and tidy spaces. Every new name is shown next to the old one before anything changes, names Windows wouldn't accept or that two files would share are flagged and skipped, and Undo Last Rename puts the names back. Windows, program folders and AppData are never offered. |
+| **Resource Watch** | Which programs use the processor, memory, disk reads and writes and GPU, how much and when: Last Hour, Today, 7 Days or 30 Days, with a chart per program, a Busiest Hour of Writes column and the drives' own write counts (so writes Windows can't put on a program still show). Programs that go over limits you can change (10 GB of writes in an hour, 50% of the processor or 60% of the GPU for 10 minutes, 4 GB of memory) are flagged; new or unsigned programs are held to half and flagged the first time. A notification when a flagged program starts (at most once an hour), Trust, Open File Location and End Program. Records only while Kodiak Cleaner is open or in the tray, off until turned on; minute details are kept 3 days and hourly totals 30 days by default, on this PC only. |
 | **Scheduled Tasks** | Lists the programs Windows runs on a schedule, each with the program it starts and its icon (click to see it in File Explorer), and turns them off or back on. Delete backs each task up first, Back Up saves tasks on request, and Restore puts deleted tasks back. Windows' own tasks are hidden unless you show them. |
 | **System Restore** | Lists, creates and removes restore points, and opens System Restore to roll back. The newest point can't be removed. Create Restore Point works even when Windows already made one that day, so you can make one right before a big install. The Point-in-Time Restore tab (Windows 11 24H2/25H2, June 2026 update or later) turns that feature on or off, sets how often Windows takes snapshots, how long it keeps them (72 hours at most) and how much space they may use, lists the snapshots, takes one now with Windows' own snapshot task, and restarts into Windows Recovery, where the restore itself happens. |
+| **Task Manager** | Everything running, as a tree under what started each process or as one list, with processor, memory, disk, graphics and network use updated every 5 seconds while the page is open (one shared sampler with Resource Watch). Search by name, path, command line, publisher or process number. The details pane shows the file's description, publisher, version, location, command line, account, start time, threads and handles, the Windows services inside it and whether it starts with Windows (with Boot Timer's impact), plus recent use and a link to Resource Watch's history. End Process and End Process Tree (deepest first; Windows' critical processes and Kodiak Cleaner itself are refused), Suspend and Resume, Priority (Low to High; never Realtime) and Processor Cores, each with Remember for This Program (set again whenever it starts while Kodiak Cleaner is open). Locked Files shows which programs hold a file or folder open (Windows' Restart Manager) and asks them to close or ends them. Network lists every TCP and UDP connection and listening port by program, marked This PC, Local network or Internet (never looked up online); as administrator it also measures how much each program sends and receives. Options: Open with Ctrl+Shift+Esc (installed copy, administrator, off by default, backed up and undone on uninstall) and Show CPU and Memory by the Clock. |
 
 While a tool works you can open any other page: a small card in the bottom right corner shows what it's doing, how far along it is, how long it has run and about how long is left (click it to go back). Closing Kodiak Cleaner while a task is running asks first, with Keep Open as the default.
 
 <p align="center"><img src="website/github/images/disk-analyzer.png" alt="Disk Analyzer showing a map of folder sizes colored by kind of file" width="760"></p>
+
+<p align="center"><img src="website/github/images/archives-and-discs.png" alt="Archives and Discs with a ZIP file open, its folder tree and the files inside" width="760"></p>
+
+<p align="center"><img src="website/github/images/task-manager.png" alt="Task Manager showing running processes in a tree with their use and one process's details" width="760"></p>
 
 ### System Information
 
@@ -536,3 +543,4 @@ Kodiak Cleaner is free and open source under the [MIT License](LICENSE).
 Copyright © 2026 Ted Tabaka.
 
 <p align="center"><sub>Made by Ted Tabaka, independent developer.</sub></p>
+
