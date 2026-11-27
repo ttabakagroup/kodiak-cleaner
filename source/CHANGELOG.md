@@ -6,6 +6,8 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
+## [0.9.11 Beta] - 2026-11-27
+
 ### Archives and Discs
 - Saving an ISO shows its progress correctly; it could read over 100%.
 
