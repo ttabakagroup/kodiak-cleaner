@@ -488,7 +488,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         var size = ByteText(new FileInfo(path).Length);
         ImageText = $"{Path.GetFileName(path)}, {size}. Looking inside…";
         bool hybrid = false;
-        var info = await Task.Run<(string Kind, LinuxLive? Linux, string Arch, List<WimImage> Editions, string? Volume)>(() =>
+        var info = await Task.Run<(string Kind, LinuxLive? Linux, string Arch, List<WimImage> Editions, string? Volume, long Biggest)>(() =>
         {
             try
             {
@@ -496,7 +496,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                 var first = new byte[512];
                 hybrid = stream.Read(first, 0, 512) == 512 && UsbPlans.IsHybridImage(first);
                 stream.Position = 0;
-                if (ArchiveFormats.Detect(stream, path) != ArchiveFormat.Iso) return (Kind: "", Linux: (LinuxLive?)null, Arch: "", Editions: new List<WimImage>(), Volume: (string?)null);
+                if (ArchiveFormats.Detect(stream, path) != ArchiveFormat.Iso) return (Kind: "", Linux: (LinuxLive?)null, Arch: "", Editions: new List<WimImage>(), Volume: (string?)null, Biggest: 0L);
                 stream.Dispose();
                 using var r = ArchiveReader.Open(path);
                 var paths = r.Items.Where(i => !i.IsFolder).Select(i => i.Path).ToList();
@@ -509,13 +509,13 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                         using var s = open();
                         editions.AddRange(Dism.ReadEditions(s));
                     }
-                    return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions, r.VolumeName);
+                    return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions, r.VolumeName, r.Items.Where(i => !i.IsFolder).Select(i => i.Size).DefaultIfEmpty(0).Max());
                 }
-                return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), "", new List<WimImage>(), r.VolumeName);
+                return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), "", new List<WimImage>(), r.VolumeName, 0L);
             }
             catch (Exception ex) when (ex is IOException or ArchiveException or InvalidDataException or UnauthorizedAccessException)
             {
-                return ("", null, "", new List<WimImage>(), null);
+                return ("", null, "", new List<WimImage>(), null, 0L);
             }
         });
         if (cts.IsCancellationRequested) return;
@@ -534,7 +534,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             _ => $"{Path.GetFileName(path)}, {size}. A drive image: flash it as it is.",
         };
         // The Simple view's choices; Advanced starts from them too (Ted, 2026-11-27).
-        var plan = UsbPlans.Auto(info.Kind, hybrid);
+        var plan = UsbPlans.Auto(info.Kind, hybrid, info.Biggest);
         _autoFlash = plan.Flash;
         AutoText = _autoWhy = plan.Why;
         if (_simple) Mode(plan.Flash ? "flash" : "boot");

@@ -80,15 +80,33 @@ public static class UsbPlans
     /// is (what its maker tests); any other ISO is set up as MBR for BIOS and UEFI on FAT32, which starts the widest range of PCs.
     /// </summary>
     /// <param name="kind">"windows", "linux", "other" (an ISO) or "" (not an ISO: a drive image).</param>
-    public static AutoPlan Auto(string kind, bool hybrid) => kind switch
+    public static AutoPlan Auto(string kind, bool hybrid, long biggestFile = 0) => kind switch
     {
+        // Windows Setup (Ted, 2026-11-28, "Automatic"): one FAT32 drive when every file fits FAT32's 4 GB limit, as Microsoft's own media
+        // tool makes it; else NTFS, so install.wim/esd is never split, with a small hidden FAT32 start-up partition for UEFI.
+        "windows" when biggestFile > 0 && biggestFile < Fat32FileLimit => new(false, true, TargetSystem.Uefi, "FAT32",
+            "Windows Setup on one FAT32 drive (GPT, UEFI), like Microsoft's own media tool makes it. Every file is under FAT32's 4 GB limit, so nothing is split."),
         "windows" => new(false, true, TargetSystem.Uefi, "NTFS",
-            "Windows Setup for UEFI PCs (GPT, NTFS). install.wim or install.esd stays one file, and a small FAT32 start-up partition lets every UEFI PC start it, Secure Boot included."),
+            "Windows Setup for UEFI PCs (GPT, NTFS). install.wim or install.esd is over 4 GB, so NTFS keeps it one file, and a small hidden FAT32 start-up partition lets every UEFI PC start it, Secure Boot included."),
         _ when kind.Length == 0 => new(true, true, TargetSystem.Uefi, "FAT32", "A drive image: written as it is, byte for byte, then read back to check it."),
         _ when hybrid => new(true, true, TargetSystem.Uefi, "FAT32",
             "This ISO is made to be written as it is (it carries its own partition table), so it's flashed byte for byte and read back."),
         _ => new(false, false, TargetSystem.BiosAndUefi, "FAT32", "Set up from the ISO's files as MBR for BIOS and UEFI on FAT32, which starts the most PCs."),
     };
+
+    /// <summary>The largest file FAT32 can hold (4 GB less one byte).</summary>
+    public const long Fat32FileLimit = 4L * 1024 * 1024 * 1024;
+
+    /// <summary>
+    /// Hides the FAT32 start-up partition once it's written (Ted, 2026-11-28): its letter is removed so File Explorer shows one drive,
+    /// and on GPT it's marked "no drive letter" so Windows doesn't give it one again next time. UEFI firmware still finds it.
+    /// </summary>
+    public static List<string> HideStartScript(string startRoot, bool gpt)
+    {
+        var lines = new List<string> { "select volume " + startRoot.TrimEnd('\\', ':'), "remove all noerr" };
+        if (gpt) lines.Add("gpt attributes=0x4000000000000000");
+        return lines;
+    }
 
     /// <summary>FAT32 partitions diskpart will format top out at 32 GB, so a bigger drive gets a 32 GB partition.</summary>
     public const int Fat32MaxMb = 32 * 1024 - 8;

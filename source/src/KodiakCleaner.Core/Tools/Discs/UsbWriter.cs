@@ -332,6 +332,15 @@ public static unsafe class UsbWriter
             var checks = copy.Where(i => !Replaced(i)).Select(i => (i, root)).Concat(startRoot is null ? [] : startFiles.Select(i => (i, startRoot))).ToList();
             VerifyFiles(iso, checks, progress, ct, log);
         }
+        if (startRoot is not null)
+        {
+            var hide = UsbPlans.HideStartScript(startRoot, o.Gpt);
+            var (ran, output) = DriveWiper.RunDiskpart(hide);
+            log.Line("diskpart: " + string.Join(" | ", hide));
+            var hideError = ran ? WipeMethods.DiskpartError(output) : WipeMethods.DiskpartError(output) ?? "no reason given";
+            // Never fails the drive over this: it starts PCs the same with the partition showing.
+            log.Line(hideError is null ? $"Hid the start-up partition ({startRoot} no longer shows in File Explorer)" : $"Couldn't hide the start-up partition: {hideError}");
+        }
         if (!o.Gpt && o.Target != TargetSystem.Uefi && !windows)
             log.Line("Note: BIOS start-up for a non-Windows image copied as files needs its own boot loader; flashing the image is the sure way.");
         ActivityLog.Write("Archives and Discs", $"made a bootable USB drive from {Path.GetFileName(isoPath)} on {disk.Name}");

@@ -140,6 +140,13 @@ public sealed class UsbSimpleTests
         Assert.Equal(TargetSystem.Uefi, win.Target);
         Assert.Equal("NTFS", win.FileSystem); // Ted, 2026-11-28: install.esd stays one file
         Assert.True(UsbPlans.NeedsStartPartition(new BootableUsbOptions { Gpt = win.Gpt, Target = win.Target, FileSystem = win.FileSystem }));
+        var small = UsbPlans.Auto("windows", hybrid: false, biggestFile: 3_900_000_000); // Ted, 2026-11-28: one FAT32 drive when it fits
+        Assert.Equal("FAT32", small.FileSystem);
+        Assert.True(small.Gpt);
+        Assert.False(UsbPlans.NeedsStartPartition(new BootableUsbOptions { Gpt = small.Gpt, Target = small.Target, FileSystem = small.FileSystem }));
+        Assert.Equal("NTFS", UsbPlans.Auto("windows", hybrid: false, biggestFile: UsbPlans.Fat32FileLimit).FileSystem);
+        Assert.Equal(["select volume F", "remove all noerr", "gpt attributes=0x4000000000000000"], UsbPlans.HideStartScript("F:\\", gpt: true));
+        Assert.Equal(["select volume F", "remove all noerr"], UsbPlans.HideStartScript("F:\\", gpt: false));
         Assert.True(UsbPlans.Auto("linux", hybrid: true).Flash);
         Assert.True(UsbPlans.Auto("", hybrid: false).Flash);
         var other = UsbPlans.Auto("other", hybrid: false);
