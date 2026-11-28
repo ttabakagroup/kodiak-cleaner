@@ -116,14 +116,43 @@ public static class WipeMethods
     }
 
     /// <summary>The line where diskpart says what went wrong (and the one after it, which usually holds the reason).</summary>
-    public static string? DiskpartError(string output)
+    public static string? DiskpartError(string output) => DiskpartErrors(output).Where(e => !IsHarmless(e)).LastOrDefault();
+
+    /// <summary>
+    /// Every error diskpart printed ("Virtual Disk Service error: ...", "DiskPart has encountered an error: ..."), in order, each cut to
+    /// 240 characters.
+    /// </summary>
+    public static List<string> DiskpartErrors(string output)
     {
         var lines = output.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
-        int i = lines.FindLastIndex(l => l.Contains("error", StringComparison.OrdinalIgnoreCase));
-        if (i < 0) return null;
-        var text = lines[i].TrimEnd(':');
-        if (i + 1 < lines.Count && lines[i].EndsWith(':')) text += ": " + lines[i + 1];
-        return text.Length > 240 ? text[..240] + "…" : text;
+        var errors = new List<string>();
+        for (int i = 0; i < lines.Count; i++)
+        {
+            if (!lines[i].Contains("error", StringComparison.OrdinalIgnoreCase)) continue;
+            var text = lines[i].TrimEnd(':');
+            if (i + 1 < lines.Count && lines[i].EndsWith(':')) text += ": " + lines[++i];
+            errors.Add(text.Length > 240 ? text[..240] + "…" : text);
+        }
+        return errors;
+    }
+
+    /// <summary>
+    /// Errors from a <c>noerr</c> step that only say the drive was already the way the step wanted it (Ted's USB stick, 2026-11-28:
+    /// "online disk noerr" on a disk that was online makes diskpart print this and end with a failure code although every later step
+    /// worked).
+    /// </summary>
+    public static bool IsHarmless(string error) =>
+        error.Contains("already online", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether a diskpart run worked: exit code 0, or a failure code whose only errors are <see cref="IsHarmless"/> ones. Callers still
+    /// check the result (a drive letter, the disk's state) afterwards.
+    /// </summary>
+    public static bool DiskpartSucceeded(int exitCode, string output)
+    {
+        if (exitCode == 0) return true;
+        var errors = DiskpartErrors(output);
+        return errors.Count > 0 && errors.All(IsHarmless);
     }
 
     /// <summary>

@@ -96,7 +96,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         {
             if (!Set(ref _simple, value)) return;
             OnPropertyChanged(nameof(IsAdvanced));
-            if (value) { if (IsSave || IsClone) Mode(_autoFlash ? "flash" : "boot"); ShowEveryDrive = false; }
+            if (value && (IsSave || IsClone)) Mode(_autoFlash ? "flash" : "boot");
             NotifySteps();
         }
     }
@@ -234,10 +234,21 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         return (f, f is null ? "left uninitialized, the way new internal drives come" : $"one {f.FileSystem} partition ({f.PartitionStyle}) named {f.Label}, the way new {d.KindName.ToLowerInvariant()}s come");
     }
 
+    /// <summary>
+    /// Ted, 2026-11-28: non-USB drives can be picked with Show Non-USB Drives, but never erased without a second, plain warning. The Windows
+    /// drive and every other protected drive are never listed (DriveWiper.ListDisks' guard), so they can't get here.
+    /// </summary>
+    private static async Task<bool> ConfirmNonUsbAsync(WipeDisk disk) =>
+        await Task.Run(() => UsbWriter.IsUsbOrRemovable(disk))
+        || Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) is not a USB drive or memory card. It's a drive inside this PC or one Windows doesn't treat as removable, and it may hold files, programs or another system.",
+            "This Is Not a USB Drive",
+            "Everything on this drive will be deleted. Only go on if you're sure it's the drive you want to erase.");
+
     private async Task FactoryDefaultsAsync()
     {
         if (Drive is not { } disk) return;
         if (!Elevation.IsAdministrator) { Elevation.OfferRestart("Resetting a whole drive needs administrator rights."); return; }
+        if (!await ConfirmNonUsbAsync(disk)) return;
         var (format, text) = await Task.Run(() => Factory(disk));
         if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased and set back to how it came from the factory: {text}. "
                 + "This also clears drives left with many partitions (ChromeOS makes about thirty).", "Reset This Drive to Factory Defaults?",
@@ -339,7 +350,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     // ------------------------------------------------------------------ clone drive (Ted, 2026-11-27)
 
-    /// <summary>Drives that can be copied from (any drive with Show Other Drives on; it's only read).</summary>
+    /// <summary>Drives that can be copied from (any drive with Show Non-USB Drives on; it's only read).</summary>
     public ObservableCollection<WipeDisk> CloneSources { get; } = new();
     private WipeDisk? _cloneSource;
     public WipeDisk? CloneSource { get => _cloneSource; set { if (Set(ref _cloneSource, value)) CommandManager.InvalidateRequerySuggested(); } }
@@ -359,7 +370,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public string DriveTitle => IsClone ? "Target" : "Device";
     public string DriveCaption => IsClone ? "The drive to copy onto. Everything on it is replaced; the Windows drive and drives Kodiak Cleaner needs are never listed."
         : IsSave
-        ? "USB drives and memory cards, or any drive with Show Other Drives on. It's only read."
+        ? "USB drives and memory cards, or any drive with Show Non-USB Drives on. It's only read."
         : "USB drives and memory cards. The Windows drive and drives Kodiak Cleaner needs are never listed.";
 
     // ------------------------------------------------------------------ save as
@@ -751,6 +762,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             return;
         }
         if (IsSave) { await SaveAsync(disk); return; }
+        if (!await ConfirmNonUsbAsync(disk)) return;
         if (IsClone)
         {
             if (CloneSource is not { } source) return;

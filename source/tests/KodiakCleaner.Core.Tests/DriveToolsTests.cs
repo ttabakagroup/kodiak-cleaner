@@ -244,6 +244,24 @@ public sealed class WipeLevelAndFormatTests
     }
 
     [Fact]
+    public void An_already_online_disk_is_not_a_diskpart_failure()
+    {
+        // Ted's USB stick (0.9.17, 2026-11-28): "online disk noerr" on an online disk made diskpart end with a failure code
+        // although clean, convert, create, format and assign all worked.
+        const string online = "Disk 3 is now the selected disk.\r\n\r\nVirtual Disk Service error:\r\nThis disk is already online.\r\n\r\n" +
+            "DiskPart succeeded in cleaning the disk.\r\n\r\nDiskPart successfully converted the selected disk to GPT format.\r\n" +
+            "DiskPart succeeded in creating the specified partition.\r\n  100 percent completed\r\n\r\nDiskPart successfully formatted the volume.\r\n" +
+            "\r\nDiskPart successfully assigned the drive letter or mount point.\r\n";
+        Assert.True(WipeMethods.DiskpartSucceeded(-2147212243, online));
+        Assert.Null(WipeMethods.DiskpartError(online));
+        var realFailure = online + "\r\nVirtual Disk Service error:\r\nThe specified disk is not convertible.\r\n";
+        Assert.False(WipeMethods.DiskpartSucceeded(1, realFailure));
+        Assert.Equal("Virtual Disk Service error: The specified disk is not convertible.", WipeMethods.DiskpartError(realFailure));
+        Assert.False(WipeMethods.DiskpartSucceeded(1, "")); // a failure code with nothing printed is still a failure
+        Assert.True(WipeMethods.DiskpartSucceeded(0, ""));
+    }
+
+    [Fact]
     public void Formats_that_cannot_fit_the_drive_are_refused()
     {
         Assert.Null(WipeMethods.FormatProblem(4000 * GB, null));

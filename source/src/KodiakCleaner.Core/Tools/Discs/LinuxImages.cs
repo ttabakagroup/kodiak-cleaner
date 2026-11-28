@@ -46,6 +46,10 @@ public static class LinuxImages
             "https://releases.ubuntu.com/", @"^\d[02468]\.04$", "", "SHA256SUMS", @"^ubuntu-[\d.]+-desktop-amd64\.iso$"),
         new("Xubuntu (LTS)", "Ubuntu with the light Xfce desktop, good on older PCs. Long-term support.",
             "https://cdimage.ubuntu.com/xubuntu/releases/", @"^\d[02468]\.04$", "release/", "SHA256SUMS", @"^xubuntu-[\d.]+-desktop-amd64\.iso$"),
+        // Zorin's download page sends people to this mirror; the checksum list in the release folder is found by its name (Ted, 2026-11-28).
+        new("Zorin OS", "Looks and works like Windows, built on Ubuntu. The free Core edition.",
+            "https://mirrors.edge.kernel.org/zorinos-isos/", @"^\d+$", "",
+            @"(?i)^(sha256sums?(\.txt)?|zorin-os-[\d.]+-core-64-bit[^/]*\.sha256(sum)?(\.txt)?)$", @"^Zorin-OS-[\d.]+-Core-64-bit(-r\d+)?\.iso$", ChecksumsIsPattern: true),
     ];
 
     private static readonly TimeSpan RegexWait = TimeSpan.FromSeconds(1);

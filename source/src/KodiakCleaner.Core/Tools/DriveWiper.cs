@@ -407,7 +407,8 @@ public static class DriveWiper
             var err = p.StandardError.ReadToEndAsync();
             var output = p.StandardOutput.ReadToEnd();
             p.WaitForExit();
-            return (p.ExitCode == 0, output + err.Result);
+            var all = output + err.Result;
+            return (WipeMethods.DiskpartSucceeded(p.ExitCode, all), all);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {

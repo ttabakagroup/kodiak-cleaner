@@ -25,11 +25,14 @@ public static unsafe class UsbWriter
 
     /// <summary>Disks the USB tools may write: allowed by the guard and on USB, SD or removable media (all allowed disks when <paramref name="anyDisk"/>).</summary>
     public static List<WipeDisk> ListTargets(bool anyDisk = false) =>
-        DriveWiper.ListDisks().Where(d => d.CanWipe && (anyDisk || d.Removable || DriveMedia.ReadDisk(d.Number)?.IsUsb == true)).ToList();
+        DriveWiper.ListDisks().Where(d => d.CanWipe && (anyDisk || IsUsbOrRemovable(d))).ToList();
+
+    /// <summary>On USB, an SD reader or removable media: what the USB tools list without Show Non-USB Drives.</summary>
+    public static bool IsUsbOrRemovable(WipeDisk d) => d.Removable || DriveMedia.ReadDisk(d.Number)?.IsUsb == true;
 
     /// <summary>Disks that may be read (saved as an image): every disk when <paramref name="anyDisk"/>, else USB, SD and removable ones.</summary>
     public static List<WipeDisk> ListSources(bool anyDisk = false) =>
-        DriveWiper.ListDisks().Where(d => anyDisk || d.Removable || DriveMedia.ReadDisk(d.Number)?.IsUsb == true).ToList();
+        DriveWiper.ListDisks().Where(d => anyDisk || IsUsbOrRemovable(d)).ToList();
 
     /// <summary>Looks again right before writing: the same disk (number, model, serial, size) must still be there and allowed.</summary>
     public static void Recheck(WipeDisk disk)
@@ -490,6 +493,8 @@ public static unsafe class UsbWriter
             if (i > 0) Thread.Sleep(3000); // a drive Windows is still looking at can refuse the first time
             (ok, output) = DriveWiper.RunDiskpart(script);
         }
+        // diskpart's own words go in the log, so a failure on someone's PC can be read afterwards.
+        foreach (var line in output.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0)) log.Line("  diskpart> " + line);
         if (!ok) throw new ArchiveException("diskpart couldn't set up the drive: " + (WipeMethods.DiskpartError(output) ?? "no reason given"));
         for (int i = 0; i < 20; i++)
         {

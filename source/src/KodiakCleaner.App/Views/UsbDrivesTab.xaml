@@ -139,6 +139,8 @@
                                     <Button Content="Factory Defaults…" Command="{Binding FactoryDefaultsCommand}" Style="{StaticResource LinkButton}"
                                             ToolTip="Erase the drive and set it back to how it came: one partition for a USB drive, blank for an internal one. Clears drives left with many partitions." />
                                 </WrapPanel>
+                                <CheckBox Content="Show Non-USB Drives" IsChecked="{Binding ShowEveryDrive}" HorizontalAlignment="Center" Margin="0,8,0,0"
+                                          ToolTip="Also list internal drives and external drives Windows doesn't call removable. The Windows drive is never listed, and you're warned again before one of these is erased." />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -241,7 +243,7 @@
                                 <local:DriveInfoButton DockPanel.Dock="Right" Disk="{Binding CloneSource}" Margin="8,0,0,0" />
                                 <ComboBox ItemsSource="{Binding CloneSources}" SelectedItem="{Binding CloneSource}" AutomationProperties.Name="Source Drive" ItemTemplate="{StaticResource DrivePickerItem}" />
                             </DockPanel>
-                            <TextBlock Text="The drive to copy. It's only read; the Windows drive can be picked with Show Other Drives on." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="The drive to copy. It's only read; the Windows drive can be picked with Show Non-USB Drives on." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                         </StackPanel>
                         <TextBlock Text="{Binding DriveTitle}" Style="{StaticResource SettingTitle}" Margin="0,14,0,6" />
                         <DockPanel>
@@ -257,9 +259,9 @@
                         <TextBlock Text="{Binding DriveText}" Margin="0,6,0,0" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding DriveCaption}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         <DockPanel Style="{StaticResource SettingRow}">
-                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowEveryDrive}" AutomationProperties.Name="Show Other Drives" />
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowEveryDrive}" AutomationProperties.Name="Show Non-USB Drives" />
                             <StackPanel Margin="0,0,24,0">
-                                <TextBlock Text="Show Other Drives" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Show Non-USB Drives" Style="{StaticResource SettingTitle}" />
                                 <TextBlock Text="Lists internal and external drives too: a USB hard drive or SSD that Windows doesn't call removable, or, for saving or as a clone's source, the Windows drive itself." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>

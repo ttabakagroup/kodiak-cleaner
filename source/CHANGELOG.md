@@ -5,6 +5,13 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.18 Beta] - 2026-11-28
+
+### Archives and Discs
+- Make Bootable USB and the other USB Writer jobs no longer stop with "This disk is already online" when the drive was already ready. The same fix covers Drive Wiper. If diskpart does stop, its full reply now goes in the report.
+- Download Linux offers Zorin OS (the free Core edition), checked against the SHA-256 Zorin publishes like the others.
+- USB Writer's Select Target has a Show Non-USB Drives tick box, so internal drives and external drives Windows doesn't call removable can be picked in Simple too. The Windows drive is never listed, and erasing a non-USB drive asks again with a plain warning first.
+
 ## [0.9.17 Beta] - 2026-11-28
 
 ### Help

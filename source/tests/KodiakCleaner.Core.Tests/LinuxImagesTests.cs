@@ -22,6 +22,23 @@ public class LinuxImagesTests
     }
 
     [Fact]
+    public void Zorin_picks_the_newest_core_iso_and_its_checksum_list()
+    {
+        // Ted, 2026-11-28: Zorin OS Core. Release folders are plain numbers; only the free Core 64-bit ISO is offered.
+        var z = LinuxImages.All.Single(d => d.Name == "Zorin OS");
+        Assert.Equal(new[] { "18", "17", "16" }, LinuxImages.Newest(new[] { "16", "17", "18", "Pro", "lost+found" }, z.VersionFolder!));
+        Assert.True(z.ChecksumsIsPattern);
+        var listing = new[] { "Zorin-OS-18-Core-64-bit.iso", "Zorin-OS-18-Core-64-bit.iso.sha256", "Zorin-OS-18-Lite-64-bit.iso.sha256", "SHA256SUMS", "README.txt" };
+        var lists = LinuxImages.Newest(listing, z.Checksums);
+        Assert.Contains("SHA256SUMS", lists);
+        Assert.Contains("Zorin-OS-18-Core-64-bit.iso.sha256", lists);
+        Assert.DoesNotContain("Zorin-OS-18-Lite-64-bit.iso.sha256", lists);
+        var sums = LinuxImages.ParseChecksums($"{H1}  Zorin-OS-18-Core-64-bit.iso\n{H2}  Zorin-OS-18.1-Core-64-bit.iso\n{H1}  Zorin-OS-18.1-Lite-64-bit.iso\n{H1}  Zorin-OS-18.1-Education-64-bit.iso\n");
+        Assert.Equal(("Zorin-OS-18.1-Core-64-bit.iso", H2), LinuxImages.PickIso(sums, z.Iso));
+        Assert.StartsWith("https://", z.Root);
+    }
+
+    [Fact]
     public void Ubuntu_style_lists_pick_the_newest_point_release()
     {
         var sums = LinuxImages.ParseChecksums($"{H1} *ubuntu-26.04-desktop-amd64.iso\n{H2} *ubuntu-26.04.1-desktop-amd64.iso\n{H1} *ubuntu-26.04.1-live-server-amd64.iso\n");

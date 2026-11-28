@@ -413,6 +413,11 @@ privacy first, local first, security paramount, convenient, practical and useful
   SharedSizeGroup rows (StepHead/StepText/StepMain/StepMore) so the 1-2-3 buttons line up. `PageHost.WheelPage` gives the wheel to an
   inner ScrollViewer while it can still move. Drive pickers use `WipeDisk.PickerTitle`/`PickerDetails` (DiscTabStyles `DrivePickerItem`);
   `Views/DriveInfoButton` (Disk DP) opens a popup of `DriveDetails.QuickLines` (ReadQuick: no health/events) with More Details and Copy.
+- USB Writer non-USB drives (Ted, 2026-11-28): Show Non-USB Drives (`ShowEveryDrive`, a tick box in Simple's Select Target and the switch in
+  Advanced) lists every drive `DriveWiper.ListDisks` allows; erasing one that isn't `UsbWriter.IsUsbOrRemovable` (start, Factory Defaults)
+  always asks again ("This Is Not a USB Drive"). diskpart: `WipeMethods.DiskpartSucceeded` treats a failure code whose only errors are
+  `IsHarmless` ("already online", from `online disk noerr`) as success; callers still check the drive letter. Zorin OS Core is in
+  `LinuxImages` (kernel.org mirror, checksum list found by name in the release folder; untested from the cloud: the proxy blocks it).
 - Multi-Boot USB (Ted, 2026-11-27): Core `Tools/Discs/MultiBoot` (MBR: FAT32 300 MB "KODIAK BOOT" active + "KODIAK ISOS" FAT32 or NTFS
   with an ISOs folder; Ubuntu's signed shim/GRUB/MokManager embedded unchanged from Core/MultiBoot, hashes in its README and
   MultiBootTests, licences in THIRD-PARTY-NOTICES). GRUB menu globs ISOs/*.iso each start (loopback.cfg, else casper/live/Fedora/openSUSE);
