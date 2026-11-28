@@ -11,7 +11,7 @@ export default function home(ctx) {
     ["backup", "Backups Before Changes", "Every registry fix, startup removal and program entry change is backed up first, and most removals go to the Recycle Bin."],
     ["zap", "Fast and Familiar", "Opens quickly and works the way you expect: analyze, review, clean. No busy interface, no buttons that moved."],
     ["gift", "Free and Open Source", "Every feature is free, and the code is open source under the MIT License. Read it, build it yourself, or help improve it."],
-    ["drive", "Installed or Portable", "Use the MSI installer, or run the portable version from any folder, even a USB drive."],
+    ["drive", "Installed or Portable", "Use the MSI installer, or run the portable version from any folder, even a USB drive. Both can keep themselves up to date."],
     ["lock", "Local First", "Settings and backups are plain files on your own PC. Nothing is kept in the cloud."],
     ["shield", "No Ads, No Tracking", "No telemetry, analytics, crash reports or upsells. It only goes online to check for updates, and only when you ask."],
     ["terminal", "Now on Mac and Linux", "Kodiak Cleaner for Mac and Kodiak Cleaner for Linux clean junk, caches and browser data, and show everything that starts by itself."],
@@ -36,6 +36,7 @@ export default function home(ctx) {
     ["archives-and-discs.png", "Archives and Discs", "Open, make and convert archives and disc images, and burn discs.", "archives-and-discs"],
     ["boot-timer.png", "Boot Timer", "See how long a restart takes and what slows it.", "boot-timer"],
     ["browser-extensions.png", "Browser Extensions", "Turn extensions on or off, or remove them.", "browser-extensions"],
+    ["deep-cleaning.png", "Deep Cleaning", "One click for a long list of items and the registry, backed up first.", "cleaning"],
     ["defrag-and-trim.png", "Defrag and TRIM", "The right optimization for every drive in one click.", "defrag-and-trim"],
     ["disk-analyzer.png", "Disk Analyzer", "A map of every drive or folder, with a fast scan as administrator.", "disk-analyzer"],
     ["drive-wiper.png", "Drive Wiper", "Wipe whole drives the right way for each type, after three checks.", "drive-wiper"],
@@ -81,7 +82,7 @@ export default function home(ctx) {
     </div>
     ${ctx.launchVideo ? `<div class="btn-row hero-video"><button class="btn" type="button" data-intro-open>${icons.play}Watch the Video</button></div>` : ""}
     <p class="hero-meta"><span>Open source (MIT License)</span><span>Windows 10 and 11 (64-bit)</span><span>macOS 26 or newer</span><span>Linux (DEB or AppImage)</span><span>No account needed</span></p>
-    <div class="hero-shot">${shot(ctx, "cleaner.png", "Kodiak Cleaner's Cleaner page after Analyze, showing 6.8 GB that can be freed", { eager: true })}</div>
+    <div class="hero-shot">${shot(ctx, "cleaner.png", "Kodiak Cleaner's Cleaner page after Analyze, showing 5.9 GB that can be freed", { eager: true })}</div>
   </div>
 </section>
 
@@ -159,6 +160,7 @@ export default function home(ctx) {
         <h2>Clean Windows and Every Browser You Use</h2>
         <p>Temporary files, the Recycle Bin, thumbnail and shader caches, broken shortcuts, error reports and update leftovers, plus cache, history and cookies for eleven browsers and caches from programs such as Discord, Steam and Zoom, each shown with its own icon.</p>
         <ul>
+          <li>Deep Cleaning cleans a long list of items and fixes the registry in one click, backed up first.</li>
           <li>Search any item and sort the list five ways.</li>
           <li>Reset to Default brings back the safe basics in one click.</li>
           <li>Schedule named cleanings for the days you choose.</li>

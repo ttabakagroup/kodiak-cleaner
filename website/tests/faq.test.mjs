@@ -96,7 +96,7 @@ test("the Features page has a Command Line section with every switch, example an
   assert.match(codes[1][1], /some failures/);
   assert.match(codes[2][1], /Wrong switch, nothing found/);
   assert.match(codes[3][1], /uninstall didn't finish/);
-  assert.match(text(main(page("/features/list/index.html"))), /Command Line Clean, scan or fix the registry/, "Full Feature List has Command Line");
+  assert.match(text(main(page("/features/list/index.html"))), /Command Line Clean, Deep Clean, scan or fix the registry/, "Full Feature List has Command Line");
 });
 
 test("the Command Line page lists every argument, is in the sitemap and is linked from the footer, FAQ, Features and Download", () => {

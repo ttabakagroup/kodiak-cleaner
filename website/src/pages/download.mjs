@@ -48,6 +48,7 @@ ${pageHead("Download", "Kodiak Cleaner for Windows, Mac and Linux. Free for ever
         <p class="muted">Runs without installing, from any folder or a USB drive.</p>
         <ul>
           <li>Leaves no trace outside its own folder.</li>
+          <li>Updates itself when you ask, keeping your settings.</li>
           <li>Settings stay in KodiakCleaner.ini beside it.</li>
           <li>Includes a Docs folder with the changelog, license and privacy policy.</li>
         </ul>
@@ -96,7 +97,7 @@ ${pageHead("Download", "Kodiak Cleaner for Windows, Mac and Linux. Free for ever
       </ol><p class="muted"><strong>Portable:</strong> extract the Portable ZIP to any folder and run <code>KodiakCleaner.exe</code>.</p><p class="muted"><strong>Silent install:</strong> <code>msiexec /i KodiakCleaner-Installer.msi /quiet</code>, as administrator. <a href="/command-line/#installer">Every installer option and command-line switch</a>.</p></div>
       <div class="card"><h3>Update</h3><ul>
         <li><strong>Installed:</strong> click Check Now under Settings &gt; Updates, or turn on automatic updates there. You can also run a newer installer over the old one.</li>
-        <li><strong>Portable:</strong> replace <code>KodiakCleaner.exe</code> and keep <code>KodiakCleaner.ini</code> and the <code>Backups</code>, <code>Logs</code> and <code>Reports</code> folders.</li>
+        <li><strong>Portable:</strong> the same Check Now and automatic update switches. From 0.9.15 Beta it downloads the new Portable ZIP, checks it, and swaps in the new files when you close Kodiak Cleaner, keeping <code>KodiakCleaner.ini</code> and the <code>Backups</code>, <code>Logs</code> and <code>Reports</code> folders. For an older portable copy, replace <code>KodiakCleaner.exe</code> by hand.</li>
       </ul><p class="muted">Your settings and backups are kept either way, and What's New shows what changed.</p></div>
       <div class="card"><h3>Uninstall</h3><p>Uninstall Kodiak Cleaner from Windows Settings &gt; Apps. It removes its scheduled cleanings, start-up entry, Recycle Bin menu item and settings, then asks whether to delete your backups, logs and reports too. Keep them if you might still want to undo a registry fix. For the portable version, just delete its folder.</p></div>
       <div class="card"><h3>Release Channels</h3><p>${channels}</p></div>
