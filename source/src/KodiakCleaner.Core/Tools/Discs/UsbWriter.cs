@@ -459,9 +459,10 @@ public static unsafe class UsbWriter
             {
                 var e = editions[n];
                 int done = n;
-                progress?.Report(new UsbProgress($"Converting {kind} to install.wim: {e.Name} ({n + 1} of {editions.Count})…", done / (double)editions.Count));
+                var (from, width) = UsbPlans.EditionShare(n, editions.Count);
+                progress?.Report(new UsbProgress($"Converting {kind} to install.wim: {e.Name} ({n + 1} of {editions.Count})…", from));
                 Dism.ExportImage(source, e.Index, wim, log, ct, pct => progress?.Report(new UsbProgress(
-                    $"Converting {kind} to install.wim: {e.Name} ({done + 1} of {editions.Count}), {pct:0}%", (done + pct / 100) / editions.Count)), pattern, fast);
+                    $"Converting {kind} to install.wim: {e.Name} ({done + 1} of {editions.Count}), {pct:0}%", from + width * pct / 100)), pattern, fast);
             }
             long size = new FileInfo(wim).Length;
             log.Line($"Converted {kind} ({bytes:N0} bytes) to install.wim ({size:N0} bytes), {editions.Count} edition(s)");

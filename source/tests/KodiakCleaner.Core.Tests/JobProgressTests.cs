@@ -78,4 +78,15 @@ public class JobProgressTests
         Assert.Equal(0, lo % 5);
         Assert.Equal((5, 10), UsbPlans.ConvertMinutes(100_000_000, true));
     }
+
+    [Fact]
+    public void The_first_edition_carries_most_of_the_conversion()
+    {
+        Assert.Equal((0.0, 1.0), UsbPlans.EditionShare(0, 1));
+        var (f0, w0) = UsbPlans.EditionShare(0, 10);
+        var (f9, w9) = UsbPlans.EditionShare(9, 10);
+        Assert.Equal(0, f0);
+        Assert.True(w0 > 0.5);
+        Assert.Equal(1.0, f9 + w9, 6);
+    }
 }

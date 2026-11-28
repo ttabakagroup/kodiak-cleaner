@@ -138,6 +138,20 @@ public static class UsbPlans
     /// A rough range for converting install.esd (or a split set) to install.wim, in whole minutes rounded to 5: about 3 to 7 minutes a
     /// GB with maximum compression, about half that with fast. Shown before the drive is formatted (Ted, 2026-11-28).
     /// </summary>
+    /// <summary>
+    /// Each edition's share of the conversion's progress: the first does most of the work (every file is compressed once), and the
+    /// editions after it mostly reuse those files, so they share the rest. Counting them equal made the time left read hours too long
+    /// (Ted, 2026-11-28: "Two hours left?").
+    /// </summary>
+    public static (double From, double Width) EditionShare(int index, int count)
+    {
+        if (count <= 1) return (0, 1);
+        const double first = 0.7;
+        if (index == 0) return (0, first);
+        double rest = (1 - first) / (count - 1);
+        return (first + rest * (index - 1), rest);
+    }
+
     public static (int Low, int High) ConvertMinutes(long bytes, bool fast)
     {
         double gb = bytes / 1e9;
