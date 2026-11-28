@@ -82,7 +82,7 @@ Kodiak Cleaner is free, with every tool included. If you support it on Ko-fi wit
 
 ## How Do Updates Work?
 
-Click Check for Updates on About, or under Settings, Updates. Kodiak Cleaner asks its website whether a newer version is out, and if there is one it downloads the installer, checks that the file is exactly the one the website lists, and installs it. Your settings, backups and Supporter code are kept. Check for Updates Automatically is off until you turn it on.
+Click Check for Updates on About, or under Settings, Updates. Kodiak Cleaner asks its website whether a newer version is out, and if there is one it downloads the installer, checks that the file is exactly the one the website lists, and installs it. The portable version downloads the new portable ZIP instead and, when you close Kodiak Cleaner, puts the new files in place of its own in its folder. Your settings, backups and Supporter code are kept. Check for Updates Automatically is off until you turn it on, and Download and Install Updates Automatically (for both versions) only works with it on.
 
 ## Is Kodiak Cleaner Safe to Use?
 

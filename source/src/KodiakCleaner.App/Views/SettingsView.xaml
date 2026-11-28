@@ -310,7 +310,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoInstall}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Download and Install Updates Automatically" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When a check finds a new version, download it in the background and install it when you close Kodiak Cleaner, which then opens again. Needs Check for Updates Automatically." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="When a check finds a new version, download it in the background and install it when you close Kodiak Cleaner, which then opens again. The portable version replaces its own files in its folder and keeps your settings and backups. Needs Check for Updates Automatically." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <!-- How often to check (Ted, 0.8.44): shortest to longest, the order Ted listed them; a dropdown since 0.8.45 so more fit. -->

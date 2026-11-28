@@ -130,15 +130,17 @@ jobs:
           set -euo pipefail
           # The app's update check reads /updates/beta.json (Beta builds) or /updates/dev.json (Dev builds, 0.8.40+); the
           # version and SHA-256 must match the MSI just uploaded. For a Beta, dev.json names the Beta too, so Dev installs
-          # are offered it.
+          # are offered it. Since 0.9.15 Beta it also names the Portable ZIP, so portable copies can update themselves.
           msi="../$WIN_MSI"
           hash=$(sha256sum "$msi" | cut -d' ' -f1)
+          zhash=$(sha256sum "../$WIN_PORTABLE" | cut -d' ' -f1)
           mkdir -p src/static/updates
           channels=(dev); [ "$WIN_CHANNEL" = beta ] && channels=(beta dev)
           for c in "${channels[@]}"; do
             jq -n --arg c "$c" --arg v "$WIN_VER" --arg h "$hash" \
                --arg u "https://www.kodiakcleaner.app/download/$R2_INSTALLER" \
-               '{channel: $c, version: $v, msi: {url: $u, sha256: $h}}' > "src/static/updates/$c.json"
+               --arg zh "$zhash" --arg zu "https://www.kodiakcleaner.app/download/$R2_PORTABLE" \
+               '{channel: $c, version: $v, msi: {url: $u, sha256: $h}, portable: {url: $zu, sha256: $zh}}' > "src/static/updates/$c.json"
             echo "updates/$c.json:"; cat "src/static/updates/$c.json"
           done
           node build.mjs
@@ -174,6 +176,7 @@ jobs:
           # The update files must name this build's MSI and version, or the app throws the download away.
           # For a Beta both beta.json and dev.json are checked (Dev installs are offered the Beta).
           want=$(sha256sum "$WIN_MSI" | cut -d' ' -f1)
+          wantzip=$(sha256sum "$WIN_PORTABLE" | cut -d' ' -f1)
           updates=(dev.json); [ "$WIN_CHANNEL" = beta ] && updates=(beta.json dev.json)
           for u in "${updates[@]}"; do
             # A fresh deploy can take a little while to reach every Cloudflare location, so allow up to two minutes.
@@ -181,14 +184,15 @@ jobs:
               read -r code loc < <(curl -s -H 'Cache-Control: no-cache' -o "/tmp/$u" -w '%{http_code} %{redirect_url}\n' \
                 "https://www.kodiakcleaner.app/updates/$u?check=$GITHUB_RUN_ID-$try")
               got=$(jq -r .msi.sha256 "/tmp/$u" 2>/dev/null || true)
+              gotzip=$(jq -r .portable.sha256 "/tmp/$u" 2>/dev/null || true)
               gotver=$(jq -r .version "/tmp/$u" 2>/dev/null || true)
               echo "updates/$u (try $try): HTTP $code ${loc} version ${gotver} sha256 ${got}"
               if [[ "$loc" == *cloudflareaccess.com* ]]; then
                 echo "::warning::updates/$u is behind the Cloudflare Access login, so the app's update check can't reach it until the site is public."
                 break
               fi
-              [ "$code" = 200 ] && [ "$got" = "$want" ] && [ "$gotver" = "$WIN_VER" ] && break
-              if [ "$try" = 12 ]; then echo "::error::updates/$u doesn't match the uploaded MSI (HTTP $code)"; exit 1; fi
+              [ "$code" = 200 ] && [ "$got" = "$want" ] && [ "$gotzip" = "$wantzip" ] && [ "$gotver" = "$WIN_VER" ] && break
+              if [ "$try" = 12 ]; then echo "::error::updates/$u doesn't match the uploaded MSI and Portable ZIP (HTTP $code)"; exit 1; fi
               sleep 10
             done
           done

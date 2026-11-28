@@ -98,7 +98,8 @@ public partial class App : Application
         args = args.Where(a => a != Elevation.ElevatedArg && a != Elevation.RestartedArg && a != UpdateService.UpdatedArg &&
                                !a.Equals(Integration.StartupArg, StringComparison.OrdinalIgnoreCase)).ToArray();
 
-        if (!SingleInstance.Claim(waitForPrevious: restarted))
+        // A copy reopened after an update waits for the closing one too: a portable update starts it before that copy has exited.
+        if (!SingleInstance.Claim(waitForPrevious: restarted || updated))
         {
             if (atSignIn) { Shutdown(); return; } // already open: nothing to bring forward
             SingleInstance.SendToFirst(args.Length > 0 ? args : new[] { "--activate" });
@@ -113,6 +114,7 @@ public partial class App : Application
         Views.AccessibleNames.Register();
         TextScale.Register();
         Donation.CountLaunch(countStart);
+        UpdateService.CleanUpAfterPortableUpdate();
         var window = new MainWindow { BringToFront = updated };
         MainWindow = window;
         _tray = new TrayIcon(window);

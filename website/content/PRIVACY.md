@@ -1,6 +1,6 @@
 # Kodiak Cleaner Privacy Policy
 
-**Effective date:** October 23, 2026
+**Effective date:** November 28, 2026
 
 Kodiak Cleaner is a free Windows cleaner made by Ted Tabaka, an independent developer. This policy explains exactly what Kodiak Cleaner does with information. In short: everything stays on your computer.
 
@@ -34,7 +34,7 @@ To check for updates, and when you download an image yourself (below). Checking 
 - When you click Check for Updates on the About page or Check Now under Settings, Updates, or
 - On the schedule you pick under Settings, Updates (each time Kodiak Cleaner starts, or every hour up to once a month), if you turn on Keep Kodiak Cleaner Updated Automatically (off by default). With it on, a new version is downloaded in the background and installed when you close Kodiak Cleaner, which then opens again.
 
-The check reads one small update file from Kodiak Cleaner's own website (www.kodiakcleaner.app/updates), which names the newest version and its installer's SHA-256 checksum. When an update is downloaded, it comes from the same website; Kodiak Cleaner saves the installer in your Windows temporary folder and checks it against that checksum, and an installer that doesn't match is deleted, not run. Nothing about you or your PC is sent with either request. Like any website, the site's host, Cloudflare, can see your IP address and that the request came from Kodiak Cleaner; Cloudflare's own privacy policy covers what it does with that. The portable version only checks; it never downloads or installs anything. The Microsoft Store version never checks the website: the Store updates it, and Microsoft's own privacy statement covers the Store.
+The check reads one small update file from Kodiak Cleaner's own website (www.kodiakcleaner.app/updates), which names the newest version and the SHA-256 checksums of its installer and portable ZIP. When an update is downloaded, it comes from the same website; Kodiak Cleaner saves the installer in your Windows temporary folder and checks it against that checksum, and an installer that doesn't match is deleted, not run. Nothing about you or your PC is sent with either request. Like any website, the site's host, Cloudflare, can see your IP address and that the request came from Kodiak Cleaner; Cloudflare's own privacy policy covers what it does with that. The portable version, with the same switch on, downloads the new portable ZIP from the same website instead, saves it in your Windows temporary folder, checks it against its own SHA-256 checksum (deleting one that doesn't match), and when you close Kodiak Cleaner puts the new files in place of its own in its folder; your settings, backups, logs and reports there are kept. The Microsoft Store version never checks the website: the Store updates it, and Microsoft's own privacy statement covers the Store.
 
 Buttons such as Support on Ko-fi, Star on GitHub, Website and Project Page open the website in your browser. Those websites have their own privacy policies.
 

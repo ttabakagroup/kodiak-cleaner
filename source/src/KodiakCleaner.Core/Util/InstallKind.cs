@@ -56,9 +56,10 @@ public static class InstallKinds
     /// <summary>Backups, logs and reports go to Documents\Kodiak Cleaner for the MSI and the Store copy, beside the exe when portable.</summary>
     public static bool UsesDocuments(InstallKind kind) => kind != InstallKind.Portable;
 
-    /// <summary>The website's update check and installer download: only the MSI. The Store updates its own copy, and a
-    /// Store app must not download and run an installer (Store policy 10.2.2); a portable copy only checks.</summary>
-    public static bool InstallsUpdates(InstallKind kind) => kind == InstallKind.Installed;
+    /// <summary>Downloading and installing website updates: the MSI copy runs the new installer, a portable copy replaces its
+    /// own files from the new Portable ZIP (Ted, 2026-11-28; before that it only checked). The Store updates its own copy, and a
+    /// Store app must not download and run an installer (Store policy 10.2.2).</summary>
+    public static bool InstallsUpdates(InstallKind kind) => kind != InstallKind.Store;
 
     /// <summary>Whether Kodiak Cleaner checks the website for a newer version at all. The Store copy never does.</summary>
     public static bool ChecksForUpdates(InstallKind kind) => kind != InstallKind.Store;

@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using KodiakCleaner.Core.About;
 using KodiakCleaner.Core.Updates;
+using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
 
@@ -24,6 +25,20 @@ public static class UpdateService
     public const string UpdatedArg = KodiakCleaner.Core.Util.LaunchCounter.UpdatedArg;
     private static string? _pendingMsi;
     private static string? _pendingSha;
+    /// <summary>The pending download is a Portable ZIP that replaces this portable copy's files on exit (Ted, 2026-11-28).</summary>
+    private static bool _pendingIsPortable;
+
+    private static bool IsPortable => Integration.Kind == InstallKind.Portable;
+    private static string PortableFolder => Path.GetDirectoryName(Integration.ExePath)!;
+
+    /// <summary>
+    /// Whether this copy can download and install <paramref name="info"/> itself: the MSI copy always; a portable copy when the
+    /// website's update file names a Portable ZIP and its folder can be written (not on a read-only drive). Otherwise the
+    /// person downloads the new version from the website.
+    /// </summary>
+    public static bool CanInstall(UpdateInfo info) =>
+        InstallKinds.InstallsUpdates(Integration.Kind) &&
+        (!IsPortable || (info.PortableUrl is not null && info.PortableSha256 is not null && PortableUpdate.CanWrite(PortableFolder)));
 
     public static string? PendingVersion { get; private set; }
 
@@ -69,34 +84,41 @@ public static class UpdateService
     }
 
     /// <summary>
-    /// Downloads the installer and checks it against the SHA-256 in the website's update file.
-    /// The installer is then run when Kodiak Cleaner closes (or right away via <see cref="InstallPendingNow"/>).
+    /// Downloads the installer (or, for a portable copy, the Portable ZIP) and checks it against the SHA-256 in the website's
+    /// update file. It is then installed when Kodiak Cleaner closes (or right away via <see cref="InstallPendingNow"/>).
     /// </summary>
     public static async Task<string> DownloadAsync(UpdateInfo info, CancellationToken ct = default)
     {
-        if (!Integration.IsInstalled)
-            throw new InvalidOperationException("This is the portable version. Download the new ZIP from the website.");
+        if (!CanInstall(info))
+            throw new InvalidOperationException(IsPortable
+                ? "This portable copy can't update itself here (its folder can't be changed, or the website doesn't offer the portable download yet). Download the new ZIP from the website."
+                : "This copy of Kodiak Cleaner can't install updates from the website.");
 
+        bool portable = IsPortable;
+        var url = portable ? info.PortableUrl! : info.MsiUrl;
+        var sha = portable ? info.PortableSha256! : info.Sha256;
+        var what = portable ? "portable download" : "installer";
         var dir = Path.Combine(Path.GetTempPath(), AppInfo.Id + "-Update");
         Directory.CreateDirectory(dir);
-        var file = Path.Combine(dir, $"{AppInfo.Id}-{info.Version.ToString(3)}.msi");
-        using (var resp = await Http.GetAsync(info.MsiUrl, HttpCompletionOption.ResponseHeadersRead, ct))
+        var file = Path.Combine(dir, $"{AppInfo.Id}-{info.Version.ToString(3)}{(portable ? "-Portable.zip" : ".msi")}");
+        using (var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
         {
             if (!resp.IsSuccessStatusCode)
-                throw new InvalidOperationException($"The website didn't send the installer ({(int)resp.StatusCode}). Please try again later.");
+                throw new InvalidOperationException($"The website didn't send the {what} ({(int)resp.StatusCode}). Please try again later.");
             await using var src = await resp.Content.ReadAsStreamAsync(ct);
             await using var dst = new FileStream(file, FileMode.Create, FileAccess.Write, FileShare.None);
             await src.CopyToAsync(dst, ct);
         }
 
-        if (!HashMatches(file, info.Sha256))
+        if (!HashMatches(file, sha))
         {
             File.Delete(file);
-            throw new InvalidOperationException("The downloaded installer did not match its published checksum and was deleted.");
+            throw new InvalidOperationException($"The downloaded {what} did not match its published checksum and was deleted.");
         }
-        KodiakCleaner.Core.Util.ActivityLog.Write("Updates", $"Downloaded and verified Kodiak Cleaner {info.Version.ToString(3)}");
+        KodiakCleaner.Core.Util.ActivityLog.Write("Updates", $"Downloaded and verified Kodiak Cleaner {info.Version.ToString(3)}{(portable ? " (portable)" : "")}");
         _pendingMsi = file;
-        _pendingSha = info.Sha256;
+        _pendingSha = sha;
+        _pendingIsPortable = portable;
         PendingVersion = info.Version.ToString(3);
         return file;
     }
@@ -112,6 +134,7 @@ public static class UpdateService
         if (_pendingMsi is null || _pendingSha is null || !File.Exists(_pendingMsi)) return;
         var msi = _pendingMsi;
         _pendingMsi = null;
+        if (_pendingIsPortable) { ApplyPortable(msi, _pendingSha); return; }
         // Copy to a fresh, unpredictable name and verify that copy, so nothing can swap the file after the check.
         var run = Path.Combine(Path.GetDirectoryName(msi)!, Path.GetRandomFileName() + ".msi");
         try
@@ -128,6 +151,55 @@ public static class UpdateService
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { }
     }
 
+    /// <summary>
+    /// The portable copy's update, as Kodiak Cleaner closes (Ted, 2026-11-28): the verified ZIP's files replace this copy's own
+    /// files in its folder (<see cref="PortableUpdate.Apply"/>: renamed aside, never half done, KodiakCleaner.ini, Backups, Logs
+    /// and Reports untouched), then the new KodiakCleaner.exe opens with --updated. It waits for this copy to let go of the
+    /// single-instance lock, and deletes the replaced files once this one has exited (<see cref="CleanUpAfterPortableUpdate"/>).
+    /// Any failure leaves the old copy in place and is logged; the next check downloads the update again.
+    /// </summary>
+    private static void ApplyPortable(string zip, string sha)
+    {
+        var run = Path.Combine(Path.GetDirectoryName(zip)!, Path.GetRandomFileName() + ".zip");
+        try
+        {
+            File.Copy(zip, run, overwrite: false);
+            if (!HashMatches(run, sha)) return;
+            var folder = PortableFolder;
+            var written = PortableUpdate.Apply(run, folder);
+            ActivityLog.Write("Updates", $"Updated the portable copy to {PendingVersion} ({written.Count} files replaced in {folder})");
+            var exe = Path.Combine(folder, PortableUpdate.ExeName);
+            Process.Start(new ProcessStartInfo(exe, UpdatedArg) { UseShellExecute = false, WorkingDirectory = folder });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception)
+        {
+            ActivityLog.Error("Updates", e);
+        }
+        finally
+        {
+            try { File.Delete(run); File.Delete(zip); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>
+    /// At start, for a portable copy: deletes the files an update replaced. The copy that installed it may still be closing,
+    /// so a few tries are made in the background; anything still locked is left for the next start.
+    /// </summary>
+    public static void CleanUpAfterPortableUpdate()
+    {
+        if (!IsPortable) return;
+        var folder = PortableFolder;
+        _ = Task.Run(async () =>
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                try { if (PortableUpdate.CleanUp(folder) == 0) return; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                await Task.Delay(TimeSpan.FromSeconds(3));
+            }
+        });
+    }
+
     public static void InstallPendingNow() => System.Windows.Application.Current.Shutdown();
 
     private static bool _autoChecking;
@@ -140,7 +212,7 @@ public static class UpdateService
     public static async Task AutoCheckAsync(Action<string> notify, bool atStartup)
     {
         var s = Settings.Current;
-        if (!s.AutoUpdate || !Integration.IsInstalled || PendingVersion is not null || _autoChecking) return;
+        if (!s.AutoUpdate || !InstallKinds.ChecksForUpdates(Integration.Kind) || PendingVersion is not null || _autoChecking) return;
         if (!UpdateSchedule.IsDue(s.UpdateInterval, s.LastUpdateCheckUtc, DateTime.UtcNow, atStartup)) return;
         _autoChecking = true;
         try { await AutoCheckNowAsync(notify); }
@@ -153,13 +225,21 @@ public static class UpdateService
         if (!result.Available || result.Info is null) return;
         if (!Settings.Current.AutoInstall)
         {
-            notify($"{result.Message} Install it from Settings > Updates or About > Check for Updates.");
+            notify(CanInstall(result.Info)
+                ? $"{result.Message} Install it from Settings > Updates or About > Check for Updates."
+                : $"{result.Message} Download it from the Kodiak Cleaner website.");
+            return;
+        }
+        if (!CanInstall(result.Info))
+        {
+            notify($"{result.Message} This portable copy can't update itself in its folder, so download it from the Kodiak Cleaner website.");
             return;
         }
         try
         {
             await DownloadAsync(result.Info);
-            notify($"{AppInfo.Name} {PendingVersion} has been downloaded and will install when you close {AppInfo.ShortName}, which then opens again.");
+            notify($"{AppInfo.Name} {PendingVersion} has been downloaded and will install when you close {AppInfo.ShortName}, which then opens again." +
+                   (IsPortable ? " Your settings and backups stay." : ""));
         }
         catch (Exception e) when (e is InvalidOperationException or HttpRequestException or IOException or TaskCanceledException or UnauthorizedAccessException)
         {

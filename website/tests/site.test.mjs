@@ -147,6 +147,11 @@ test("the update files for Kodiak Cleaner for Windows are valid and never cached
     assert.match(u.version, /^\d+\.\d+\.\d+$/, name);
     assert.equal(u.msi.url, "https://www.kodiakcleaner.app/download/KodiakCleaner-Installer.msi", name);
     assert.match(u.msi.sha256, /^[0-9a-f]{64}$/, name);
+    // Since 0.9.15 Beta the publish workflow also names the Portable ZIP, so portable copies can update themselves.
+    if (u.portable) {
+      assert.equal(u.portable.url, "https://www.kodiakcleaner.app/download/KodiakCleanerPortable.zip", name);
+      assert.match(u.portable.sha256, /^[0-9a-f]{64}$/, name);
+    }
     return u;
   };
   assert.ok(existsSync(join(root, "updates", "dev.json")), "public/updates/dev.json is missing");
@@ -154,7 +159,7 @@ test("the update files for Kodiak Cleaner for Windows are valid and never cached
   if (existsSync(join(root, "updates", "beta.json"))) {
     // Dev installs are offered the Beta: dev.json names the same build as beta.json.
     const beta = check("beta.json", "beta");
-    assert.deepEqual({ version: dev.version, msi: dev.msi }, { version: beta.version, msi: beta.msi }, "dev.json should offer the Beta");
+    assert.deepEqual({ version: dev.version, msi: dev.msi, portable: dev.portable }, { version: beta.version, msi: beta.msi, portable: beta.portable }, "dev.json should offer the Beta");
   }
   const headers = readFileSync(join(root, "_headers"), "utf8");
   assert.match(headers, /\/updates\/\*\n\s+Cache-Control: no-cache/);

@@ -44,6 +44,7 @@ public class StoreInstallTests
         Assert.False(InstallKinds.ChecksForUpdates(InstallKind.Store));
         Assert.False(InstallKinds.InstallsUpdates(InstallKind.Store));
         Assert.True(InstallKinds.InstallsUpdates(InstallKind.Installed));
+        Assert.True(InstallKinds.InstallsUpdates(InstallKind.Portable));
         Assert.False(InstallKinds.MayStartElevatedWithoutPrompt(InstallKind.Store));
         Assert.False(InstallKinds.MayStartElevatedWithoutPrompt(InstallKind.Portable));
         Assert.True(InstallKinds.MayStartElevatedWithoutPrompt(InstallKind.Installed));

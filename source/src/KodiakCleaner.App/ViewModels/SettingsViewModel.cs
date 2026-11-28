@@ -737,7 +737,7 @@ public sealed class SettingsViewModel : ObservableObject
         {
             var result = await UpdateService.CheckAsync();
             _available = result.Available ? result.Info : null;
-            UpdateStatus = result.Message + (result.Available && !Integration.IsInstalled ? " Download it from the website." : "");
+            UpdateStatus = result.Message + (result.Available && result.Info is { } found && !UpdateService.CanInstall(found) ? " Download it from the website." : "");
         }
         finally
         {
@@ -750,7 +750,8 @@ public sealed class SettingsViewModel : ObservableObject
     private async Task InstallUpdateAsync()
     {
         if (_available is not { } info) return;
-        if (!Integration.IsInstalled)
+        // A portable copy updates itself when the website offers the Portable ZIP and its folder can be written (Ted, 2026-11-28).
+        if (!UpdateService.CanInstall(info))
         {
             Shell.OpenUrl(AppInfo.HomepageUrl + "download/");
             return;
