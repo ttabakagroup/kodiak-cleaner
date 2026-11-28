@@ -876,10 +876,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public bool LeaveOutExtras { get => _noExtras; set => Set(ref _noExtras, value); }
     public bool Use2023BootFiles { get => _use2023; set => Set(ref _use2023, value); }
     public bool BlockOldBootManagers { get => _blockOld; set => Set(ref _blockOld, value); }
-    private bool _convertEsd = true, _hasEsd, _convertFast;
+    private bool _convertEsd = true, _hasEsd, _convertFast = true;
     private long _esdBytes;
     private string _esdName = "install.esd";
-    /// <summary>Opt-in: DISM's fast compression for the conversion, about twice as quick, bigger file (Ted, 2026-11-28).</summary>
+    /// <summary>DISM's fast compression for the conversion, about twice as quick, bigger file (Ted, 2026-11-28; on by default since the 2-hour wait).</summary>
     public bool ConvertFast { get => _convertFast; set => Set(ref _convertFast, value); }
 
     /// <summary>
@@ -892,14 +892,15 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         var (lo, hi) = UsbPlans.ConvertMinutes(_esdBytes, false);
         var (flo, fhi) = UsbPlans.ConvertMinutes(_esdBytes, true);
         var choice = Dialogs.Choose(MessageKind.Question, "Convert to Install.wim?",
-            $"This image keeps Windows in {_esdName} ({ByteText(_esdBytes)}). Making it one install.wim is the most compatible and the recommended choice: "
-            + "Setup reads it everywhere, and it can be opened, serviced and changed later. "
-            + $"It adds about {lo} to {hi} minutes on most PCs.\n\nConvert Faster uses lighter compression: about {flo} to {fhi} minutes, and a bigger install.wim that works the same. "
-            + "Keep As It Is copies the image's own file, with no extra time. You can also change this under Advanced, Windows Setup Choices.",
-            null, ["Cancel", "Keep As It Is", "Convert Faster", "Convert (Recommended)"], 3, 0);
+            $"This image keeps Windows in {_esdName} ({ByteText(_esdBytes)}). Making it one install.wim is the recommended choice: "
+            + "Setup reads it on every PC, and it can be opened, serviced and changed later. "
+            + $"Convert (Recommended) uses fast compression and adds about {flo} to {fhi} minutes on most PCs.\n\n"
+            + $"Smallest File uses maximum compression, like Microsoft's own install.wim: about {lo} to {hi} minutes. "
+            + "Keep As It Is copies the image's own file, with no extra time. You can also change these under Advanced, Windows Setup Choices.",
+            null, ["Cancel", "Keep As It Is", "Smallest File", "Convert (Recommended)"], 3, 0);
         if (choice == 0) return false;
         ConvertEsd = choice != 1;
-        ConvertFast = choice == 2;
+        ConvertFast = choice == 3;
         return true;
     }
     /// <summary>Convert install.esd to install.wim on the drive (Ted, 2026-11-28, default on).</summary>

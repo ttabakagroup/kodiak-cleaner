@@ -519,7 +519,7 @@
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ConvertFast}" AutomationProperties.Name="Convert Faster" />
                                 <StackPanel Margin="0,0,24,0">
                                     <TextBlock Text="Convert Faster" Style="{StaticResource SettingTitle}" />
-                                    <TextBlock Text="Lighter compression: the conversion takes about half as long, and install.wim comes out bigger. Setup reads it just the same. Off by default, so install.wim is as small as Microsoft's own." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    <TextBlock Text="Lighter compression: the conversion takes about half as long, and install.wim comes out bigger. Setup reads it just the same. On by default; turn it off for the smallest install.wim, compressed like Microsoft's own." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource SettingRow}">
