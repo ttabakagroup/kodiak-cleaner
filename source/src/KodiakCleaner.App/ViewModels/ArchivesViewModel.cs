@@ -81,7 +81,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         set
         {
             if (!Set(ref _tab, value)) return;
-            foreach (var n in new[] { nameof(ShowArchiveBusy), nameof(ShowOpen), nameof(ShowAudio), nameof(ShowBurn), nameof(ShowSectors), nameof(ShowUsb), nameof(ShowDrives), nameof(ShowImage), nameof(TabBlurb) })
+            foreach (var n in new[] { nameof(ShowArchiveBusy), nameof(ShowOpen), nameof(ShowAudio), nameof(ShowBurn), nameof(ShowSectors), nameof(ShowUsb), nameof(ShowDrives), nameof(ShowImage), nameof(TabBlurb), nameof(ShowMore), nameof(MoreText) })
                 OnPropertyChanged(n);
             switch (value)
             {
@@ -115,6 +115,18 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public bool ShowUsb { get => _tab == "usb"; set { if (value) Tab = "usb"; } }
     public bool ShowDrives { get => _tab == "drives"; set => Tab = value ? "drives" : "open"; }
     public bool ShowImage { get => _tab == "image"; set { if (value) Tab = "image"; } }
+
+    /// <summary>The tabs behind More…, A to Z (Ted, 2026-11-28): only Archives and Images and USB Writer stay in the bar.</summary>
+    internal static readonly IReadOnlyDictionary<string, string> MoreTabs = new Dictionary<string, string>
+    {
+        ["audio"] = "Audio CD", ["burn"] = "Disc Burner", ["sectors"] = "Sector Viewer", ["drives"] = "Virtual Drives", ["image"] = "Windows Image",
+    };
+    /// <summary>One of the tabs behind More… is open.</summary>
+    public bool ShowMore => MoreTabs.ContainsKey(_tab);
+    /// <summary>"More…", or the open tab's name when it's one of those.</summary>
+    public string MoreText => MoreTabs.TryGetValue(_tab, out var name) ? name : "More…";
+    private ICommand? _showTab;
+    public ICommand ShowTabCommand => _showTab ??= new RelayCommand<string>(t => { if (t is { Length: > 0 }) Tab = t; });
 
     public BurnViewModel Burn { get; }
     public UsbDrivesViewModel Usb { get; }

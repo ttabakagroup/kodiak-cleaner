@@ -69,6 +69,17 @@ public partial class ArchivesView : UserControl
     }
 
     /// <summary>New and Save As open their format list under the button.</summary>
+    /// <summary>More…: opens the list of the other tabs under it; it stays checked only while one of them is open.</summary>
+    private void MoreTabs_Click(object sender, RoutedEventArgs e)
+    {
+        MoreTabs.IsChecked = Vm?.ShowMore == true;
+        if (MoreTabs.ContextMenu is not { } menu) return;
+        menu.DataContext = DataContext;
+        menu.PlacementTarget = MoreTabs;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
     private void Menu_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { ContextMenu: { } menu } button) return;
