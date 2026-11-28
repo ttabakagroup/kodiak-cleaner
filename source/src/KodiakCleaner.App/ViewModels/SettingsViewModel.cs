@@ -452,10 +452,20 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(value, v => { Integration.SetStartWithWindows(v); S.StartWithWindows = v; });
     }
 
-    public bool StartInTray
+    public IReadOnlyList<StartModeOption> StartModes => StartModeOption.All;
+
+    public StartMode StartAs
     {
-        get => S.StartInTray;
-        set => Apply(value, v => S.StartInTray = v);
+        get => S.StartAs;
+        set
+        {
+            if (S.StartAs == value) return;
+            S.StartAs = value;
+            S.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SaveError));
+            OnPropertyChanged(nameof(HasSaveError));
+        }
     }
 
     public bool RecycleBinMenu

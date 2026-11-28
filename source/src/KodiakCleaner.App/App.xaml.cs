@@ -90,7 +90,7 @@ public partial class App : Application
             return;
         }
         // Counted before the restart and update flags are taken off: a copy Kodiak Cleaner reopens itself isn't a new start.
-        // Started by Start Kodiak Cleaner When Windows Starts: quietly, in the tray or minimized, and not counted as a start.
+        // Started by Start Kodiak Cleaner When Windows Starts: in the tray, minimized or as a window (Start As), and not counted as a start.
         bool atSignIn = args.Contains(Integration.StartupArg, StringComparer.OrdinalIgnoreCase);
         bool countStart = LaunchCounter.CountsAsStart(args) && !atSignIn;
         bool restarted = args.Contains(Elevation.RestartedArg);
@@ -119,10 +119,10 @@ public partial class App : Application
         MainWindow = window;
         _tray = new TrayIcon(window);
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
-        if (atSignIn && Settings.Current.StartInTray) _tray.StartHidden();
+        if (atSignIn && Settings.Current.StartAs == StartMode.Tray) _tray.StartHidden();
         else
         {
-            if (atSignIn) window.WindowState = WindowState.Minimized;
+            if (atSignIn && Settings.Current.StartAs == StartMode.Minimized) window.WindowState = WindowState.Minimized;
             window.Show();
         }
         ResourceWatchService.Notifier = _tray;

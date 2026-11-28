@@ -6,6 +6,9 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
+### Settings
+- Start Kodiak Cleaner When Windows Starts has a new Start As choice: In the System Tray (hidden next to the clock), Minimized on the Taskbar, or Normal Window. It replaces the Start in the System Tray switch, and your earlier choice is kept. It's in Settings > General and on the Resource Watch page.
+
 ## [0.9.15 Beta] - 2026-11-28
 
 ### Updates

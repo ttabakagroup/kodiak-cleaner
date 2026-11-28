@@ -67,7 +67,7 @@ public static class Integration
     private static string StartValue => StartValueFor(AppInfo.Channel);
     private static string StartValueFor(KodiakCleaner.Core.About.ReleaseChannel channel) =>
         KodiakCleaner.Core.About.ReleaseChannels.AppName(AppInfo.ShortName, channel);
-    /// <summary>Given by the sign-in entry: open hidden in the tray or minimized (Settings.StartInTray), and not counted as a start.</summary>
+    /// <summary>Given by the sign-in entry: open as Settings.StartAs says (tray, minimized or window), and not counted as a start.</summary>
     public const string StartupArg = "--startup";
 
     public static void SetStartWithWindows(bool on)

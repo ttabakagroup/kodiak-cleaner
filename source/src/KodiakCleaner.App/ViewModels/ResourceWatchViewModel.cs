@@ -187,10 +187,12 @@ public sealed class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
         }
     }
 
-    public bool StartInTray
+    public IReadOnlyList<StartModeOption> StartModes => StartModeOption.All;
+
+    public StartMode StartAs
     {
-        get => Settings.Current.StartInTray;
-        set { Settings.Current.StartInTray = value; Settings.Current.Save(); OnPropertyChanged(); }
+        get => Settings.Current.StartAs;
+        set { Settings.Current.StartAs = value; Settings.Current.Save(); OnPropertyChanged(); }
     }
 
     public bool Alerts

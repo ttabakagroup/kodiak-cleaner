@@ -201,8 +201,9 @@ public sealed class Settings
 
     /// <summary>Start Kodiak Cleaner When Windows Starts (Ted, 2026-11-27, for Resource Watch): one HKCU Run entry, off by default.</summary>
     public bool StartWithWindows { get; set; }
-    /// <summary>A start from that entry opens hidden in the system tray (on) or minimized on the taskbar (off).</summary>
-    public bool StartInTray { get; set; } = true;
+    /// <summary>How a start from that entry opens (Ted, 2026-11-28): hidden in the system tray, minimized on the taskbar or as a
+    /// normal window. [General] StartAs; older settings had StartInTray (on = tray, off = minimized), read when StartAs is missing.</summary>
+    public StartMode StartAs { get; set; } = StartMode.Tray;
 
     // [Resource Watch] (Ted, 2026-11-27): records only while Kodiak Cleaner is open or in the tray (Ted's choice), off until turned on.
     public bool ResourceWatch { get; set; }
@@ -333,7 +334,8 @@ public sealed class Settings
         JumpList = ini.GetBool("Advanced", "JumpList", JumpList);
         KeepActivityLog = ini.GetBool("Advanced", "KeepActivityLog", KeepActivityLog);
         StartWithWindows = ini.GetBool("General", "StartWithWindows", StartWithWindows);
-        StartInTray = ini.GetBool("General", "StartInTray", StartInTray);
+        StartAs = Enum.TryParse<StartMode>(ini.Get("General", "StartAs"), true, out var startAs) && Enum.IsDefined(startAs) ? startAs
+            : ini.GetBool("General", "StartInTray", true) ? StartMode.Tray : StartMode.Minimized;
         ResourceWatch = ini.GetBool("Resource Watch", "Enabled", ResourceWatch);
         ResourceKeepDays = Math.Clamp(ini.GetInt("Resource Watch", "KeepDays", ResourceKeepDays), 1, 365);
         ResourceAlerts = ini.GetBool("Resource Watch", "Alerts", ResourceAlerts);
@@ -416,7 +418,7 @@ public sealed class Settings
         ini.Set("Advanced", "JumpList", JumpList);
         ini.Set("Advanced", "KeepActivityLog", KeepActivityLog);
         ini.Set("General", "StartWithWindows", StartWithWindows);
-        ini.Set("General", "StartInTray", StartInTray);
+        ini.Set("General", "StartAs", StartAs.ToString());
         ini.Set("Resource Watch", "Enabled", ResourceWatch);
         ini.Set("Resource Watch", "KeepDays", ResourceKeepDays);
         ini.Set("Resource Watch", "Alerts", ResourceAlerts);
@@ -483,4 +485,21 @@ public sealed class Settings
     private static string Quote(string value) => "\"" + value + "\"";
     private static string? Unquote(string? value) =>
         value is { Length: >= 2 } && value[0] == '"' && value[^1] == '"' ? value[1..^1] : value;
+}
+
+/// <summary>How Kodiak Cleaner opens when Start Kodiak Cleaner When Windows Starts starts it.</summary>
+public enum StartMode { Tray, Minimized, Window }
+
+/// <summary>A Start As choice, A to Z by label.</summary>
+public sealed record StartModeOption(StartMode Mode, string Label)
+{
+    // The themed ComboBox shows the chosen item's text, not DisplayMemberPath.
+    public override string ToString() => Label;
+
+    public static IReadOnlyList<StartModeOption> All { get; } = new StartModeOption[]
+    {
+        new(StartMode.Tray, "In the System Tray"),
+        new(StartMode.Minimized, "Minimized on the Taskbar"),
+        new(StartMode.Window, "Normal Window"),
+    };
 }
