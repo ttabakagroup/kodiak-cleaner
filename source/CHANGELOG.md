@@ -9,6 +9,7 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ### Archives and Discs
 - Make Bootable USB and the other USB Writer jobs no longer stop with "This disk is already online" when the drive was already ready. The same fix covers Drive Wiper. If diskpart does stop, its full reply now goes in the report.
+- Make Bootable USB no longer stops with "Could not find a part of the path" right after formatting. On some USB drives Windows makes the new partition's volume a moment late, so formatting did nothing. Each partition is now formatted on its own, waiting for its volume, and the drive's new letter is used (or a free one is given), never the letter it had before. Drive Wiper's formatting works the same way.
 - Download Linux offers Zorin OS (the free Core edition), checked against the SHA-256 Zorin publishes like the others.
 - USB Writer's Select Target has a Show Non-USB Drives tick box, so internal drives and external drives Windows doesn't call removable can be picked in Simple too. The Windows drive is never listed, and erasing a non-USB drive asks again with a plain warning first.
 

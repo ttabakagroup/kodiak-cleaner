@@ -413,6 +413,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   SharedSizeGroup rows (StepHead/StepText/StepMain/StepMore) so the 1-2-3 buttons line up. `PageHost.WheelPage` gives the wheel to an
   inner ScrollViewer while it can still move. Drive pickers use `WipeDisk.PickerTitle`/`PickerDetails` (DiscTabStyles `DrivePickerItem`);
   `Views/DriveInfoButton` (Disk DP) opens a popup of `DriveDetails.QuickLines` (ReadQuick: no health/events) with More Details and Copy.
+- USB Writer new letters (Ted, 2026-11-28): diskpart scripts that make partitions run through `DriveWiper.RunDiskpartSteps` (one step per partition via `UsbPlans.SplitDiskpart`; format/assign after `select partition N`, retried while "There is no volume selected", which `WipeMethods.IsNothingSelected` counts as an error). `UsbWriter.Partition` then returns only volumes new since the wipe whose root opens (`ReadyRoots`, up to 45 s; after 10 s an unlettered new volume gets a free letter). Never reuse the letter the drive had before the wipe.
 - USB Writer non-USB drives (Ted, 2026-11-28): Show Non-USB Drives (`ShowEveryDrive`, a tick box in Simple's Select Target and the switch in
   Advanced) lists every drive `DriveWiper.ListDisks` allows; erasing one that isn't `UsbWriter.IsUsbOrRemovable` (start, Factory Defaults)
   always asks again ("This Is Not a USB Drive"). diskpart: `WipeMethods.DiskpartSucceeded` treats a failure code whose only errors are

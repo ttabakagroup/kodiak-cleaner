@@ -149,6 +149,48 @@ public static class UsbPlans
         return lines;
     }
 
+    /// <summary>
+    /// A diskpart script cut into one step per partition (Ted, 2026-11-28): <see cref="Partition"/> makes it (the first step also cleans
+    /// and converts the disk; later ones start with select disk) and <see cref="Volume"/> holds its format and assign lines, which need
+    /// the partition's volume. On some USB drives Windows makes that volume a moment after the partition, so the volume lines run on
+    /// their own, after "select partition", and are tried again until the volume is there.
+    /// </summary>
+    public sealed record DiskpartStep(List<string> Partition, List<string> Volume);
+
+    public static List<DiskpartStep> SplitDiskpart(int disk, IReadOnlyList<string> script)
+    {
+        var steps = new List<DiskpartStep>();
+        var prefix = new List<string>();
+        foreach (var line in script)
+        {
+            if (line.StartsWith("create partition", StringComparison.OrdinalIgnoreCase))
+            {
+                var part = steps.Count == 0 ? new List<string>(prefix) : new List<string> { $"select disk {disk}" };
+                part.Add(line);
+                steps.Add(new DiskpartStep(part, []));
+            }
+            else if (steps.Count == 0) prefix.Add(line);
+            else if (IsVolumeLine(line)) steps[^1].Volume.Add(line);
+            else steps[^1].Partition.Add(line);
+        }
+        if (steps.Count == 0) steps.Add(new DiskpartStep(prefix, []));
+        return steps;
+    }
+
+    private static bool IsVolumeLine(string line) =>
+        line.StartsWith("format", StringComparison.OrdinalIgnoreCase) || line.StartsWith("assign", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The number of the partition diskpart's "list partition" marks with * (the one just made), or null.</summary>
+    public static int? SelectedPartition(string listOutput)
+    {
+        foreach (var line in listOutput.Split('\n'))
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(line.Trim(), @"^\*\s*Partition\s+(\d+)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (m.Success) return int.Parse(m.Groups[1].Value);
+        }
+        return null;
+    }
+
     private static string FormatLine(string fs, int cluster, string label, bool quick) =>
         $"format fs={fs.ToLowerInvariant()}" + (quick ? " quick" : "") + (cluster > 0 ? $" unit={cluster}" : "") + (label.Length > 0 ? $" label=\"{label}\"" : "");
 

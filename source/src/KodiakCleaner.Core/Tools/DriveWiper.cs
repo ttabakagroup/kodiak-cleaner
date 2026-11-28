@@ -377,16 +377,60 @@ public static class DriveWiper
                 status.Report(tries[i] != tries[i - 1] ? "The drive didn't take GPT, so it's being set up as MBR…" : "Windows was still busy with the drive. Trying again…");
                 Thread.Sleep(3000);
             }
-            var (ok, output) = RunDiskpart(WipeMethods.DiskpartScript(disk.Number, tries[i]));
+            var (ok, _, stepError) = RunDiskpartSteps(disk.Number, WipeMethods.DiskpartScript(disk.Number, tries[i]));
             if (ok)
             {
                 var letter = tries[i] is null ? null
                     : DriveMedia.ListVolumes().Where(v => v.Disks.Contains(disk.Number)).SelectMany(v => v.Paths).FirstOrDefault(x => x.Length == 3);
                 return (true, letter?.TrimEnd('\\'), tries[i], null);
             }
-            error = WipeMethods.DiskpartError(output) ?? error;
+            error = stepError ?? error;
         }
         return (false, null, format, error);
+    }
+
+    /// <summary>
+    /// Runs a diskpart script one partition at a time (Ted, 2026-11-28, `UsbPlans.SplitDiskpart`): each partition is made and numbered
+    /// ("list partition" stars it), then its format and assign lines run after "select partition", tried again every 2.5 s (8 times)
+    /// while Windows hasn't made the partition's volume yet. Only the first step, which cleans the disk, is tried again itself
+    /// (<paramref name="firstTries"/>); trying a later one again would make a second partition.
+    /// </summary>
+    internal static (bool Ok, string Output, string? Error) RunDiskpartSteps(int disk, IReadOnlyList<string> script, Action<string>? log = null, int firstTries = 1)
+    {
+        var all = new StringBuilder();
+        var steps = Discs.UsbPlans.SplitDiskpart(disk, script);
+        for (int s = 0; s < steps.Count; s++)
+        {
+            var step = steps[s];
+            var (ok, output, error) = Step([.. step.Partition, "list partition"], s == 0 ? firstTries : 1, 3000);
+            if (!ok) return (false, all.ToString(), error);
+            if (step.Volume.Count == 0) continue;
+            if (Discs.UsbPlans.SelectedPartition(output) is not int number) return (false, all.ToString(), "diskpart made the partition but didn't say which one it was.");
+            (ok, _, error) = Step([$"select disk {disk}", $"select partition {number}", .. step.Volume], 8, 2500);
+            if (!ok) return (false, all.ToString(), error);
+        }
+        return (true, all.ToString(), null);
+
+        (bool, string, string?) Step(List<string> lines, int tries, int waitMs)
+        {
+            string output = "";
+            for (int i = 0; i < tries; i++)
+            {
+                if (i > 0) { log?.Invoke($"  trying again in {waitMs / 1000.0:0.#} s"); Thread.Sleep(waitMs); }
+                bool ok;
+                (ok, output) = RunDiskpart(lines);
+                all.AppendLine(output);
+                // diskpart's own words go in the log, so a failure on someone's PC can be read afterwards.
+                log?.Invoke("diskpart step: " + string.Join(" | ", lines));
+                foreach (var line in output.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !IsBanner(l))) log?.Invoke("  diskpart> " + line);
+                if (ok && WipeMethods.DiskpartError(output) is null) return (true, output, null);
+            }
+            return (false, output, WipeMethods.DiskpartError(output) ?? "no reason given");
+        }
+
+        static bool IsBanner(string line) =>
+            line.StartsWith("Microsoft DiskPart", StringComparison.Ordinal) || line.StartsWith("Copyright (C)", StringComparison.Ordinal) ||
+            line.StartsWith("On computer:", StringComparison.Ordinal) || line.Contains("scans your configuration") || line.Contains("finished scanning your configuration");
     }
 
     internal static (bool Ok, string Output) RunDiskpart(IEnumerable<string> lines)

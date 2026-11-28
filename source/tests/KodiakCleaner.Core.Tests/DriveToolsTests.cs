@@ -1,4 +1,5 @@
 using KodiakCleaner.Core.Tools;
+using KodiakCleaner.Core.Tools.Discs;
 
 namespace KodiakCleaner.Core.Tests;
 
@@ -259,6 +260,39 @@ public sealed class WipeLevelAndFormatTests
         Assert.Equal("Virtual Disk Service error: The specified disk is not convertible.", WipeMethods.DiskpartError(realFailure));
         Assert.False(WipeMethods.DiskpartSucceeded(1, "")); // a failure code with nothing printed is still a failure
         Assert.True(WipeMethods.DiskpartSucceeded(0, ""));
+    }
+
+    [Fact]
+    public void A_partition_without_its_volume_yet_is_a_diskpart_failure_and_waits_in_its_own_step()
+    {
+        // Ted's USB stick (0.9.18.1, 2026-11-28): the new partition's volume wasn't there yet, so format and assign did nothing and
+        // the old letter F: was used. That must count as a failure, and format/assign now run on their own after select partition.
+        const string noVolume = "Virtual Disk Service error:\r\nThis disk is already online.\r\n\r\nDiskPart succeeded in cleaning the disk.\r\n" +
+            "DiskPart succeeded in creating the specified partition.\r\n\r\nThere is no volume selected.\r\nPlease select a volume and try again.\r\n";
+        Assert.False(WipeMethods.DiskpartSucceeded(-2147212243, noVolume));
+        Assert.Equal("There is no volume selected.", WipeMethods.DiskpartError(noVolume));
+
+        var o = new BootableUsbOptions { Gpt = true, Target = TargetSystem.Uefi, FileSystem = "FAT32", Label = "WINSETUP", QuickFormat = true };
+        var steps = UsbPlans.SplitDiskpart(3, UsbPlans.SetupDriveScript(3, 115L * GB, o));
+        var step = Assert.Single(steps);
+        Assert.Equal("clean", step.Partition[4]);
+        Assert.StartsWith("create partition primary", step.Partition[^1]);
+        Assert.Equal(["format fs=fat32 quick label=\"WINSETUP\"", "assign"], step.Volume);
+
+        var multi = UsbPlans.SplitDiskpart(2, MultiBoot.Script(2, "exFAT"));
+        Assert.Equal(2, multi.Count);
+        Assert.Equal(["select disk 2", "create partition primary"], multi[1].Partition);
+        Assert.Contains("active", multi[0].Partition);
+        Assert.All(multi, m => Assert.Equal(2, m.Volume.Count));
+
+        var wtg = UsbPlans.SplitDiskpart(4, UsbPlans.WindowsToGoScript(4, true, 'Y', 'Z', "Windows"));
+        Assert.Equal(3, wtg.Count);
+        Assert.Empty(wtg[1].Volume); // msr has nothing to format
+
+        const string list = "  Partition ###  Type              Size     Offset\r\n  -------------  ----------------  -------  -------\r\n" +
+            "  Partition 1    Reserved            15 MB    17 KB\r\n* Partition 2    Primary             31 GB    16 MB\r\n";
+        Assert.Equal(2, UsbPlans.SelectedPartition(list));
+        Assert.Null(UsbPlans.SelectedPartition("There are no partitions on this disk to show."));
     }
 
     [Fact]

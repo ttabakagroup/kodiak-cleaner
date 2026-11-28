@@ -128,7 +128,7 @@ public static class WipeMethods
         var errors = new List<string>();
         for (int i = 0; i < lines.Count; i++)
         {
-            if (!lines[i].Contains("error", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!lines[i].Contains("error", StringComparison.OrdinalIgnoreCase) && !IsNothingSelected(lines[i])) continue;
             var text = lines[i].TrimEnd(':');
             if (i + 1 < lines.Count && lines[i].EndsWith(':')) text += ": " + lines[++i];
             errors.Add(text.Length > 240 ? text[..240] + "…" : text);
@@ -141,6 +141,14 @@ public static class WipeMethods
     /// "online disk noerr" on a disk that was online makes diskpart print this and end with a failure code although every later step
     /// worked).
     /// </summary>
+    /// <summary>
+    /// diskpart's "There is no volume selected." (and the same for a partition or disk) doesn't contain the word error but means the
+    /// command after it did nothing: a USB drive's new partition whose volume Windows hadn't made yet left the drive unformatted with no
+    /// letter (Ted, 2026-11-28), and the run looked fine.
+    /// </summary>
+    public static bool IsNothingSelected(string line) =>
+        line.StartsWith("There is no ", StringComparison.OrdinalIgnoreCase) && line.Contains(" selected", StringComparison.OrdinalIgnoreCase);
+
     public static bool IsHarmless(string error) =>
         error.Contains("already online", StringComparison.OrdinalIgnoreCase);
 

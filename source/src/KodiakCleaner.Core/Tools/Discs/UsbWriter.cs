@@ -255,11 +255,12 @@ public static unsafe class UsbWriter
         int startMb = UsbPlans.StartPartitionMb(startFiles.Sum(i => i.Size));
 
         progress?.Report(new UsbProgress("Partitioning and formatting the drive…", null));
-        var letter = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o, startMb), log);
+        var made = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o, startMb), log, startPart ? 2 : 1);
+        var letter = made[0].TrimEnd('\\');
         string? startRoot = null;
         if (startPart)
         {
-            var roots = LettersOn(disk.Number, 2);
+            var roots = made;
             startRoot = roots.FirstOrDefault(r => FormatOf(r) == "FAT32") ?? throw new ArchiveException("The FAT32 start-up partition didn't get a drive letter.");
             letter = (roots.FirstOrDefault(r => r != startRoot) ?? throw new ArchiveException("The main partition didn't get a drive letter.")).TrimEnd('\\');
             log.Line($"Main partition {letter}, start-up partition {startRoot} ({startMb} MB)");
@@ -342,8 +343,7 @@ public static unsafe class UsbWriter
         log.Line($"Multi-boot USB on {disk.Name}: {isos.Count} ISOs, {total:N0} bytes, data {plan.DataFileSystem}");
 
         progress?.Report(new UsbProgress("Partitioning and formatting the drive…", null));
-        Partition(disk, MultiBoot.Script(disk.Number, plan.DataFileSystem), log);
-        var roots = LettersOn(disk.Number, 2);
+        var roots = Partition(disk, MultiBoot.Script(disk.Number, plan.DataFileSystem), log, 2);
         string Root(string label) => roots.FirstOrDefault(r => VolumeLabel(r).Equals(label, StringComparison.OrdinalIgnoreCase))
                                       ?? throw new ArchiveException($"The {label} partition didn't get a drive letter.");
         string boot = Root(MultiBoot.BootLabel), data = Root(MultiBoot.IsoLabel);
@@ -481,41 +481,82 @@ public static unsafe class UsbWriter
         finally { foreach (var l in locks) l.Dispose(); }
     }
 
-    /// <summary>Runs a diskpart script and returns the letter of the (last) volume it made on the disk.</summary>
-    private static string Partition(WipeDisk disk, List<string> script, ArchiveLog log)
+    /// <summary>
+    /// Runs a diskpart script and returns the drive letters (F:\\) of the volumes it made on the disk, once Windows has mounted them.
+    /// The letter the drive had before is never trusted (Ted, 2026-11-28: "Could not find a part of the path 'F:\\'"): only a volume
+    /// that is new since the wipe and whose root can be opened counts, and a new volume Windows leaves without a letter gets a free one.
+    /// </summary>
+    private static List<string> Partition(WipeDisk disk, List<string> script, ArchiveLog log, int want = 1)
     {
         var locks = DriveWiper.LockVolumes(disk.Number);
         foreach (var l in locks) l.Dispose(); // dismounted; diskpart takes it from here
+        var before = DriveMedia.ListVolumes().Where(v => v.Disks.Contains(disk.Number)).Select(v => v.VolumeName).ToHashSet(StringComparer.OrdinalIgnoreCase);
         log.Line("diskpart: " + string.Join(" | ", script));
-        (bool ok, string output) = (false, "");
-        for (int i = 0; i < 2 && !ok; i++)
-        {
-            if (i > 0) Thread.Sleep(3000); // a drive Windows is still looking at can refuse the first time
-            (ok, output) = DriveWiper.RunDiskpart(script);
-        }
-        // diskpart's own words go in the log, so a failure on someone's PC can be read afterwards.
-        foreach (var line in output.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0)) log.Line("  diskpart> " + line);
-        if (!ok) throw new ArchiveException("diskpart couldn't set up the drive: " + (WipeMethods.DiskpartError(output) ?? "no reason given"));
-        for (int i = 0; i < 20; i++)
-        {
-            var letter = DriveMedia.ListVolumes().Where(v => v.Disks.Contains(disk.Number)).SelectMany(v => v.Paths).FirstOrDefault(p => p.Length == 3);
-            if (letter is not null) return letter.TrimEnd('\\');
-            Thread.Sleep(500);
-        }
-        throw new ArchiveException("The drive was formatted but Windows didn't give it a drive letter.");
+        var (ok, _, error) = DriveWiper.RunDiskpartSteps(disk.Number, script, log.Line, firstTries: 2);
+        if (!ok) throw new ArchiveException("diskpart couldn't set up the drive: " + (error ?? "no reason given"));
+        var roots = ReadyRoots(disk.Number, want, before, log);
+        if (roots.Count == 0) throw new ArchiveException("The drive was formatted but Windows didn't give it a drive letter.");
+        log.Line("New volume(s) ready: " + string.Join(", ", roots));
+        return roots;
     }
 
-    /// <summary>The drive letters (C:\\) on a disk, waiting a little for Windows to hand out <paramref name="want"/> of them.</summary>
-    private static List<string> LettersOn(int disk, int want)
+    /// <summary>
+    /// Waits (up to 45 s) until <paramref name="want"/> volumes on the disk have a drive letter whose root opens. Volumes listed before
+    /// diskpart ran are left out when new ones exist (an MBR drive can bring back the same volume name, so then all count). After 10 s a
+    /// new volume still without a letter is given a free one.
+    /// </summary>
+    private static List<string> ReadyRoots(int disk, int want, HashSet<string> before, ArchiveLog log)
     {
-        var list = new List<string>();
-        for (int i = 0; i < 20; i++)
+        var start = DateTime.UtcNow;
+        bool lettered = false;
+        var roots = new List<string>();
+        while (true)
         {
-            list = DriveMedia.ListVolumes().Where(v => v.Disks.Contains(disk)).SelectMany(v => v.Paths).Where(p => p.Length == 3).ToList();
-            if (list.Count >= want) break;
+            var vols = DriveMedia.ListVolumes().Where(v => v.Disks.Contains(disk)).ToList();
+            var fresh = vols.Where(v => !before.Contains(v.VolumeName)).ToList();
+            if (fresh.Count == 0) fresh = vols;
+            roots = fresh.SelectMany(v => v.Paths).Where(p => p.Length == 3 && RootReady(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (roots.Count >= want) return roots;
+            var waited = DateTime.UtcNow - start;
+            if (!lettered && waited > TimeSpan.FromSeconds(10))
+            {
+                lettered = true;
+                foreach (var v in fresh.Where(v => !v.Paths.Any(p => p.Length == 3)))
+                {
+                    var free = FreeLetter();
+                    if (free is null) break;
+                    bool done = MountPoints.SetVolumeMountPointW(free + ":\\", v.VolumeName.EndsWith('\\') ? v.VolumeName : v.VolumeName + "\\");
+                    log.Line(done ? $"Gave the new volume the letter {free}:" : $"Couldn't give the new volume the letter {free}: (error {Marshal.GetLastWin32Error()})");
+                }
+            }
+            if (waited > TimeSpan.FromSeconds(45)) return roots;
             Thread.Sleep(500);
         }
-        return list;
+    }
+
+    /// <summary>True when a drive letter's root can be opened (Windows has finished mounting the new file system).</summary>
+    private static bool RootReady(string root)
+    {
+        try
+        {
+            if (!new DriveInfo(root).IsReady || !Directory.Exists(root)) return false;
+            _ = Directory.EnumerateFileSystemEntries(root).Take(1).Count(); // throws until the file system is really there
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+    }
+
+    /// <summary>A drive letter nothing uses, from the end of the alphabet.</summary>
+    private static char? FreeLetter()
+    {
+        var used = DriveInfo.GetDrives().Select(d => char.ToUpperInvariant(d.Name[0])).ToHashSet();
+        return Enumerable.Range('G', 'Z' - 'G' + 1).Select(c => (char)c).Where(c => !used.Contains(c)).Reverse().Cast<char?>().FirstOrDefault();
+    }
+
+    private static class MountPoints
+    {
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        public static extern bool SetVolumeMountPointW(string mountPoint, string volumeName);
     }
 
     private static string FormatOf(string root)
@@ -566,7 +607,7 @@ public static unsafe class UsbWriter
         if (o.BadBlockPasses > 0) CheckBadBlocks(disk, o.BadBlockPasses, progress, ct, log);
         var (boot, win) = FreeLetters();
         progress?.Report(new UsbProgress("Partitioning the drive…", null));
-        Partition(disk, UsbPlans.WindowsToGoScript(disk.Number, o.Gpt, boot, win, o.Label.Length > 0 ? o.Label : "Windows"), log);
+        Partition(disk, UsbPlans.WindowsToGoScript(disk.Number, o.Gpt, boot, win, o.Label.Length > 0 ? o.Label : "Windows"), log, 2);
         var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "wtg-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {
