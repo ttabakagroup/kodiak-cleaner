@@ -109,6 +109,7 @@ ${page.body}
       </ul></div>
       <div><h2>Help and Contact</h2><ul>
         <li><a href="/accessibility/">Accessibility</a></li>
+        <li><a href="/command-line/">Command Line</a></li>
         <li><a href="/contact/">Contact Us</a></li>
         <li><a href="/faq/">FAQ</a></li>
         <li><a href="/privacy/">Privacy Policy</a></li>

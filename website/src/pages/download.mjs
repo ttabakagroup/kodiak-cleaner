@@ -93,7 +93,7 @@ ${pageHead("Download", "Kodiak Cleaner for Windows, Mac and Linux. Free for ever
         <li>Double-click the <code>.msi</code> and follow the steps.</li>` : `<li>Download the <strong>Installer</strong> ZIP above.</li>
         <li>Open the ZIP and extract the <code>.msi</code> file.</li>
         <li>Double-click the <code>.msi</code> and follow the steps.</li>`}
-      </ol><p class="muted"><strong>Portable:</strong> extract the Portable ZIP to any folder and run <code>KodiakCleaner.exe</code>.</p></div>
+      </ol><p class="muted"><strong>Portable:</strong> extract the Portable ZIP to any folder and run <code>KodiakCleaner.exe</code>.</p><p class="muted"><strong>Silent install:</strong> <code>msiexec /i KodiakCleaner-Installer.msi /quiet</code>, as administrator. <a href="/command-line/#installer">Every installer option and command-line switch</a>.</p></div>
       <div class="card"><h3>Update</h3><ul>
         <li><strong>Installed:</strong> click Check Now under Settings &gt; Updates, or turn on automatic updates there. You can also run a newer installer over the old one.</li>
         <li><strong>Portable:</strong> replace <code>KodiakCleaner.exe</code> and keep <code>KodiakCleaner.ini</code> and the <code>Backups</code>, <code>Logs</code> and <code>Reports</code> folders.</li>

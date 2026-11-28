@@ -9,7 +9,7 @@ No trackers, ads, cookies or outside fonts. The only outside script is Cloudflar
 | Page | Address | Made from |
 |------|---------|-----------|
 | Home | `/` | `src/pages/home.mjs` |
-| Features | `/features/` | `src/pages/features.mjs` (its Command Line section copies the switches, examples and exit codes from the app's CommandLine.cs; keep them in step) |
+| Features | `/features/` | `src/pages/features.mjs` (its Command Line section uses `src/cli.mjs` and links to the Command Line page) |
 | Linux | `/linux/` | `src/pages/linux.mjs` and `content/linux/CHANGELOG.md` |
 | Mac | `/mac/` | `src/pages/mac.mjs` and `content/mac/CHANGELOG.md` |
 | Download | `/download/` | `src/pages/download.mjs` (Windows, Mac and Linux) |
@@ -18,6 +18,7 @@ No trackers, ads, cookies or outside fonts. The only outside script is Cloudflar
 | Archive | `/archive/` | `content/CHANGELOG.md` and `site.config.json` (Beta versions only) |
 | Contact Us | `/contact/` | `src/pages/contact.mjs` and `functions/api/contact.js` |
 | Support | `/donate/` | `src/pages/donate.mjs` (Ko-fi link from `site.config.json` "kofi") |
+| Command Line | `/command-line/` | `src/pages/commandline.mjs` and `src/cli.mjs` (every command-line argument: the Windows switches, `--page=` keys, exit codes, installer `msiexec` options, Linux and Mac; copied from the app's CommandLineHelp.cs, keep them in step; linked from the footer, FAQ, Features and Download) |
 | FAQ | `/faq/` | `src/pages/faq.mjs` (questions grouped A to Z, answers taken from the app's faq.md, README.md, CommandLine.cs and CHANGELOG.md; linked from the footer and Contact Us) |
 | Full Feature List | `/features/list/` | `src/pages/featurelist.mjs` (every feature, Free or Supporter, per edition) |
 | Open Source | `/open-source/` | `src/pages/opensource.mjs` and `content/LICENSE` (what open source means here, plus the license text) |

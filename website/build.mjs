@@ -23,6 +23,7 @@ import openSource from "./src/pages/opensource.mjs";
 import { story, privacy, terms, refunds, notFound } from "./src/pages/docs.mjs";
 import accessibility from "./src/pages/accessibility.mjs";
 import faq from "./src/pages/faq.mjs";
+import commandLine from "./src/pages/commandline.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const at = (...p) => join(here, ...p);
@@ -204,7 +205,7 @@ function externalLinks(html) {
 }
 
 // Pages
-const pages = [home, features, featureList, openSource, linux, mac, download, archive, changelog, changelogHistory, contact, donate, story, privacy, terms, refunds, accessibility, faq, notFound].map((p) => p(ctx)).filter(Boolean);
+const pages = [home, features, featureList, openSource, linux, mac, download, archive, changelog, changelogHistory, contact, donate, story, privacy, terms, refunds, accessibility, faq, commandLine, notFound].map((p) => p(ctx)).filter(Boolean);
 for (const page of pages) {
   const file = join(out, page.out);
   mkdirSync(dirname(file), { recursive: true });

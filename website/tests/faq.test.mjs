@@ -56,12 +56,12 @@ test("the FAQ covers the topics Ted asked for, with the facts from the app", () 
     "How Do Updates Work?", "SHA-256", "off until you turn it on",
     "supporter code", "up to 10 of your computers", "Classic, Glacier and Lagoon color schemes", "Supporter badge", "Support link goes away", "Every feature is free",
     "Kodiak Cleaner for Mac", "Kodiak Cleaner for Linux",
-    "Command Line", "/help",
+    "Command Line", "/help", "Can I Install Kodiak Cleaner Silently?", "msiexec /i KodiakCleaner-Installer.msi /quiet",
     "Can I Hide Tools I Don't Use?", "from 0.9.1 Beta", "Settings > Tools", "hide it from the sidebar",
     "WCAG 2.1", "Text Size",
     "Contact Us",
   ]) assert.ok(t.includes(s), `FAQ is missing: ${s}`);
-  for (const href of ["/download/", "/donate/", "/linux/", "/mac/", "/privacy/", "/accessibility/", "/open-source/", "/features/#command-line", "/contact/", "/contact/?topic=Security"]) {
+  for (const href of ["/download/", "/donate/", "/linux/", "/mac/", "/privacy/", "/accessibility/", "/open-source/", "/command-line/", "/command-line/#installer", "/contact/", "/contact/?topic=Security"]) {
     assert.ok(faq.includes(`href="${href}"`), `FAQ links ${href}`);
   }
 });
@@ -97,4 +97,34 @@ test("the Features page has a Command Line section with every switch, example an
   assert.match(codes[2][1], /Wrong switch, nothing found/);
   assert.match(codes[3][1], /uninstall didn't finish/);
   assert.match(text(main(page("/features/list/index.html"))), /Command Line Clean, scan or fix the registry/, "Full Feature List has Command Line");
+});
+
+test("the Command Line page lists every argument, is in the sitemap and is linked from the footer, FAQ, Features and Download", () => {
+  const c = page("/command-line/index.html");
+  assert.ok(c, "missing /command-line/");
+  assert.match(c, /<h1>Command Line<\/h1>/);
+  assert.match(c, /<link rel="canonical" href="https:\/\/www\.kodiakcleaner\.app\/command-line\/">/);
+  assert.ok(readFileSync(join(root, "sitemap.xml"), "utf8").includes("https://www.kodiakcleaner.app/command-line/"), "in the sitemap");
+  for (const p of pages) assert.match(p.html, /<footer[\s\S]*<a href="\/command-line\/">Command Line<\/a>/, `${p.file} footer links Command Line`);
+  assert.ok(page("/features/index.html").includes('href="/command-line/"'), "Features links it");
+  assert.ok(page("/download/index.html").includes('href="/command-line/#installer"'), "Download links the installer options");
+  const t = text(main(c));
+  // Every switch from the app's CommandLineHelp.cs, the ones it sets up, and every --page= key.
+  for (const s of [
+    "KodiakCleaner.exe /clean [/items:ID,ID]", "KodiakCleaner.exe /help", "/?", "KodiakCleaner.exe /list-items", "KodiakCleaner.exe /list-programs",
+    'KodiakCleaner.exe /registry [/scan-only] [/categories:"Fonts,Help Files"]',
+    'KodiakCleaner.exe /uninstall:"Program Name" [/quiet]', "KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} [/quiet]",
+    "KodiakCleaner.exe /autoclean", "KodiakCleaner.exe /schedule:ID", "KodiakCleaner.exe --page=rename",
+    "start /wait", "%ERRORLEVEL%", "Start-Process KodiakCleaner.exe -ArgumentList '/clean' -Wait -PassThru",
+    "msiexec /i KodiakCleaner-Installer.msi /quiet", "/passive", "INSTALLFOLDER=", "/norestart", "msiexec /x KodiakCleaner-Installer.msi /quiet", "DELETEUSERDATA=1",
+    "kodiak-cleaner --clean-now [--notify]", "kodiak-cleaner --run-schedule=ID [--notify]", "--sign-in",
+    "Kodiak Cleaner for Mac", "no command-line arguments yet",
+    "--startup", "--updated", "--uninstall-user", "--uninstall-system", "--activate",
+  ]) assert.ok(t.includes(s), `Command Line page is missing: ${s}`);
+  for (const key of ["about", "archives", "boottimer", "extensions", "cleaner", "optimize", "disk", "wiper", "drivers", "duplicates", "emptyfolders", "hash", "integrity", "largefiles", "rename", "programs", "registry", "resources", "tasks", "settings", "startup", "sysinfo", "restore", "taskmanager",
+    "advanced", "appearance", "application", "cleaning", "commandline", "feedback", "faq", "general", "privacy", "backups", "supporter", "terms", "tools", "updates", "story"])
+    assert.ok(t.includes(`--page=${key} `), `Command Line page is missing --page=${key}`);
+  const codes = [...c.matchAll(/<li><code>(\d)<\/code> ([^<]+)<\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(codes, ["0", "1", "2", "3"]);
+  assert.deepEqual(t.match(/[\w.+-]+@[\w-]+\.[\w.]{2,}/g) || [], [], "no email address");
 });

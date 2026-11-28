@@ -1,0 +1,108 @@
+import { icons } from "../icons.mjs";
+import { pageHead } from "../layout.mjs";
+import { cliCommands, cliSetUp, exitCodes, cliExamples, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cmd, pre } from "../cli.mjs";
+
+// Command Line (Ted, 2026-11-28): every command-line argument in one easy-to-find place, linked from the footer, the FAQ,
+// the Features page's Command Line section and the Download page. The lists live in src/cli.mjs.
+export default function commandLine() {
+  const table = (label, rows, head = "Command") => `<div class="table-wrap reveal" tabindex="0" role="region" aria-label="${label}"><table class="cli"><thead><tr><th scope="col">${head}</th><th scope="col">What It Does</th></tr></thead><tbody>
+      ${rows.map(([c, d]) => `<tr><td>${cmd(c)}</td><td>${d}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  const keys = (label, rows) => `<div class="table-wrap reveal" tabindex="0" role="region" aria-label="${label}"><table class="cli"><thead><tr><th scope="col">Key</th><th scope="col">Opens</th></tr></thead><tbody>
+      ${rows.map(([k, t]) => `<tr><td><code>--page=${k}</code></td><td>${t}</td></tr>`).join("")}
+    </tbody></table></div>`;
+
+  const body = `
+${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understands, on Windows, in the Windows installer and on Linux, with examples.")}
+<nav class="jump" aria-label="On this page"><div class="wrap chips">
+  <a class="chip-link" href="#windows">Windows</a>
+  <a class="chip-link" href="#examples">Examples and Exit Codes</a>
+  <a class="chip-link" href="#open-a-page">Open a Page</a>
+  <a class="chip-link" href="#set-up-by-kodiak-cleaner">Set Up by Kodiak Cleaner</a>
+  <a class="chip-link" href="#installer">Silent Install</a>
+  <a class="chip-link" href="#linux">Linux</a>
+  <a class="chip-link" href="#mac">Mac</a>
+  <a class="chip-link" href="#internal">Used Internally</a>
+</div></nav>
+
+<section class="feature-group" id="windows">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Switches</h2><p class="lead">These run with no window: clean, scan or fix the registry, list what's there, and uninstall programs. The result is written to the Command Prompt or PowerShell window you started it from, and to the activity log. Run <code>KodiakCleaner.exe /help</code> to see them on your PC, or open Settings &gt; Command Line in the app.</p></div>
+    ${table("Windows command-line switches", cliCommands)}
+    <div class="card pad mt-xl reveal"><span class="icon">${icons.info}</span><h3>Good to Know</h3><ul>
+      <li>Open Command Prompt or PowerShell in the folder that holds <code>KodiakCleaner.exe</code> (<code>C:\\Program Files\\Kodiak Cleaner</code> when installed, or the portable folder), or type its full path.</li>
+      <li>Switches start with <code>/</code> or <code>-</code>, and take their value after <code>:</code> or <code>=</code>, so <code>/items:ID</code> and <code>-items=ID</code> are the same.</li>
+      <li>Run <code>/list-items</code> for the item IDs to use with <code>/items:</code>, and <code>/list-programs</code> for program names and product codes.</li>
+      <li>Run it as administrator to clean, fix or uninstall anything shared by all users. Nothing asks for the rights from here; without them, those items are left as they are.</li>
+      <li>Items with a caution never run from the command line, and leftovers after an uninstall are only removed from the Programs page.</li>
+      <li>Hiding a tool in Settings &gt; Tools only takes it off the sidebar. The command line, scheduled cleanings and Clean When Windows Starts keep working.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="feature-group" id="examples">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Examples and Exit Codes</h2><p class="lead">Kodiak Cleaner is a window program, so Command Prompt doesn't wait for it. Use <code>start /wait</code> and then <code>%ERRORLEVEL%</code>, or <code>Start-Process</code> with <code>-Wait -PassThru</code> in PowerShell and read <code>ExitCode</code>.</p></div>
+    <div class="grid cols-2">
+      <div class="card reveal"><span class="icon">${icons.terminal}</span><h3>Examples</h3>${cliExamples.map(([t, c]) => `<p>${t}:</p><pre><code>${pre(c)}</code></pre>`).join("")}</div>
+      <div class="card reveal"><span class="icon">${icons.list}</span><h3>Exit Codes</h3><ul class="exit-codes">${exitCodes.map(([n, d]) => `<li><code>${n}</code> ${d}</li>`).join("")}</ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature-group" id="open-a-page">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Open a Page or a File</h2><p class="lead"><code>KodiakCleaner.exe --page=KEY</code> opens Kodiak Cleaner on a page, or brings the open window there. A tool hidden in Settings &gt; Tools still opens. For example, <code>KodiakCleaner.exe --page=rename</code> opens Mass Rename.</p></div>
+    <div class="grid cols-2">
+      <div><h3>Pages</h3>${keys("Pages that --page= opens", cliPages)}</div>
+      <div><h3>Settings Pages</h3>${keys("Settings pages that --page= opens", cliSettingsPages)}</div>
+    </div>
+    <div class="card pad mt-xl reveal"><span class="icon">${icons.archive}</span><h3>Open a File</h3><p>Give the full path of an archive or disc image, such as <code>KodiakCleaner.exe "D:\\Downloads\\disc.iso"</code>, and it opens in Archives and Discs. Open With and dropping a file on <code>KodiakCleaner.exe</code> do the same.</p></div>
+  </div>
+</section>
+
+<section class="feature-group" id="set-up-by-kodiak-cleaner">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Set Up by Kodiak Cleaner</h2><p class="lead">Kodiak Cleaner adds these to Windows itself, for Clean When Windows Starts, the jump list and Task Scheduler. They run with no window, and work typed by hand too.</p></div>
+    ${table("Switches Kodiak Cleaner sets up", cliSetUp)}
+  </div>
+</section>
+
+<section class="feature-group" id="installer">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows Installer</span><h2>Silent Install and Uninstall</h2><p class="lead">The installer is a standard Windows Installer (MSI) file, so the usual <code>msiexec</code> options work, for example to install Kodiak Cleaner on many PCs with no questions. Run these in Command Prompt or PowerShell as administrator, from the folder that holds the installer. The installer puts Kodiak Cleaner in Program Files for everyone on the PC.</p></div>
+    ${table("Windows installer options", msiOptions)}
+    <div class="card pad mt-xl reveal"><span class="icon">${icons.package}</span><h3>Portable Copy</h3><p>The Portable ZIP needs no install: extract it anywhere and run <code>KodiakCleaner.exe</code>, so every switch above works from that folder. See <a href="/download/">Download</a> for every file.</p></div>
+  </div>
+</section>
+
+<section class="feature-group" id="linux">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Linux</span><h2>Kodiak Cleaner for Linux</h2><p class="lead">These run with no window and print the result. <code>kodiak-cleaner</code> is the command the DEB package installs. With the AppImage, type the path of the <code>.AppImage</code> file in its place, followed by the same arguments.</p></div>
+    ${table("Linux command-line arguments", linuxCommands)}
+    <p class="muted mt-xl">Started with anything else, or nothing, Kodiak Cleaner for Linux opens its window. <a href="/linux/">More about the Linux edition</a>.</p>
+  </div>
+</section>
+
+<section class="feature-group" id="mac">
+  <div class="wrap narrow">
+    <div class="card pad reveal"><span class="icon">${icons.laptop}</span><h2>Kodiak Cleaner for Mac</h2><p>The Mac edition has no command-line arguments yet. Open it from Applications or Launchpad. <a href="/mac/">More about the Mac edition</a>.</p></div>
+  </div>
+</section>
+
+<section class="feature-group" id="internal">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Used Internally</h2><p class="lead">Kodiak Cleaner passes these to itself. They're listed so nothing is hidden, but you don't need to type them.</p></div>
+    ${table("Arguments Kodiak Cleaner uses internally", cliInternal, "Argument")}
+  </div>
+</section>`;
+  return {
+    id: "commandline",
+    path: "/command-line/",
+    out: "command-line/index.html",
+    title: "Command Line",
+    seoTitle: "Kodiak Cleaner Command Line Switches and Silent Install",
+    description: "Every Kodiak Cleaner command-line switch: clean, registry and uninstall with no window, --page=, exit codes, silent MSI install and Linux.",
+    body,
+  };
+}
