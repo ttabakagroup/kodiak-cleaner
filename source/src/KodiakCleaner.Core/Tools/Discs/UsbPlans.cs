@@ -31,6 +31,11 @@ public sealed record BootableUsbOptions
     public bool Verify { get; init; } = true;
     /// <summary>Write autorun.inf with a long drive name and an icon that matches the image (Extended Label and Icon Files).</summary>
     public bool ExtendedLabel { get; init; } = true;
+    /// <summary>
+    /// Replace the image's start-up files with the 2023-signed ones from this PC's Windows\Boot\EFI_EX (Ted, 2026-11-28), for PCs whose
+    /// firmware only trusts Microsoft's 2023 certificate. Older PCs that don't have it can't start the drive.
+    /// </summary>
+    public bool Use2023BootFiles { get; init; }
 }
 
 /// <summary>Choices written into Windows Setup's answer file (autounattend.xml) so setup skips those steps.</summary>
@@ -44,8 +49,18 @@ public sealed record WindowsSetupChoices
     /// <summary>Use these regional settings (a culture name like en-US; empty = don't).</summary>
     public string Locale { get; init; } = "";
     public string KeyboardLayout { get; init; } = "";
+    /// <summary>Stop Windows turning on BitLocker device encryption by itself (Ted, 2026-11-28).</summary>
+    public bool NoAutoEncryption { get; init; }
+    /// <summary>Leave out extras setup adds on its own: Copilot, the OneDrive and Outlook/Dev Home installers, suggested apps, Fast Startup.</summary>
+    public bool LeaveOutExtras { get; init; }
+    /// <summary>
+    /// Apply Microsoft's boot manager block list (SkuSiPolicy.p7b, KB5042562) to the installed PC's start-up partition. After that the
+    /// PC no longer starts older Windows start-up files, older install drives included.
+    /// </summary>
+    public bool BlockOldBootManagers { get; init; }
 
-    public bool Any => SkipHardwareChecks || SkipOnlineAccount || SkipPrivacyQuestions || LocalAccount.Length > 0 || Locale.Length > 0;
+    public bool Any => SkipHardwareChecks || SkipOnlineAccount || SkipPrivacyQuestions || LocalAccount.Length > 0 || Locale.Length > 0
+        || NoAutoEncryption || LeaveOutExtras || BlockOldBootManagers;
 }
 
 /// <summary>
@@ -318,12 +333,22 @@ public static class UsbPlans
             xml.Append("  </settings>\n");
         }
 
+        // The specialize pass runs as SYSTEM on the new Windows before the first sign-in: registry changes for the picked choices.
+        var special = new List<(string Path, string What)>();
         if (c.SkipOnlineAccount)
+            special.Add(("reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE /v BypassNRO /t REG_DWORD /d 1 /f", "Allow setup without a Microsoft account"));
+        if (c.NoAutoEncryption)
+            special.Add(("reg add HKLM\\SYSTEM\\CurrentControlSet\\Control\\BitLocker /v PreventDeviceEncryption /t REG_DWORD /d 1 /f", "Don't turn on BitLocker device encryption automatically"));
+        if (c.LeaveOutExtras)
+            special.AddRange(ExtrasCommands);
+        if (c.BlockOldBootManagers)
+            special.Add(("cmd /c if exist %SystemRoot%\\System32\\SecureBootUpdates\\SkuSiPolicy.p7b (mountvol S: /s & copy /y %SystemRoot%\\System32\\SecureBootUpdates\\SkuSiPolicy.p7b S:\\EFI\\Microsoft\\Boot\\ & mountvol S: /d)",
+                "Apply the boot manager block list (KB5042562)"));
+        if (special.Count > 0)
         {
             xml.Append("  <settings pass=\"specialize\">\n");
             xml.Append(Component("Microsoft-Windows-Deployment", "      <RunSynchronous>\n" +
-                Run(1, "reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE /v BypassNRO /t REG_DWORD /d 1 /f", "Allow setup without a Microsoft account") +
-                "      </RunSynchronous>\n"));
+                string.Concat(special.Select((x, i) => Run(i + 1, x.Path, x.What))) + "      </RunSynchronous>\n"));
             xml.Append("  </settings>\n");
         }
 
@@ -364,6 +389,20 @@ public static class UsbPlans
         xml.Append("</unattend>\n");
         return xml.ToString();
     }
+
+    /// <summary>
+    /// Leave Out Extras: Copilot off by policy, suggested apps off, the Outlook and Dev Home installers setup queues removed, OneDrive's
+    /// installer left out of new accounts, and Fast Startup off. Each ends with "exit /b 0" so a missing entry never stops setup.
+    /// </summary>
+    public static IReadOnlyList<(string Path, string What)> ExtrasCommands =>
+    [
+        ("reg add HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot /v TurnOffWindowsCopilot /t REG_DWORD /d 1 /f", "Turn off Copilot"),
+        ("reg add HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent /v DisableWindowsConsumerFeatures /t REG_DWORD /d 1 /f", "Don't install suggested apps"),
+        ("cmd /c reg delete HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\OutlookUpdate /f & exit /b 0", "Don't install the new Outlook"),
+        ("cmd /c reg delete HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\DevHomeUpdate /f & exit /b 0", "Don't install Dev Home"),
+        ("cmd /c reg load HKU\\KodiakDefault C:\\Users\\Default\\NTUSER.DAT & reg delete HKU\\KodiakDefault\\Software\\Microsoft\\Windows\\CurrentVersion\\Run /v OneDriveSetup /f & reg unload HKU\\KodiakDefault & exit /b 0", "Don't install OneDrive for new accounts"),
+        ("reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power\" /v HiberbootEnabled /t REG_DWORD /d 0 /f", "Turn off Fast Startup"),
+    ];
 
     /// <summary>A Windows account name: no \ / [ ] : ; | = , + * ? &lt; &gt; " @, at most 20 characters.</summary>
     public static string SafeAccountName(string name)

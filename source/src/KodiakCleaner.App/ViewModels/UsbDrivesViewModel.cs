@@ -520,6 +520,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         });
         if (cts.IsCancellationRequested) return;
         _arch = info.Arch.Length > 0 ? info.Arch : "amd64";
+        OnPropertyChanged(nameof(Can2023)); OnPropertyChanged(nameof(BootFiles2023Text));
         _linux = info.Linux;
         _imageLabel = info.Volume;
         foreach (var e in info.Editions) Editions.Add(e);
@@ -809,8 +810,19 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     // ------------------------------------------------------------------ Windows Setup choices
 
-    // Ted, 2026-11-27: Windows 11's requirement checks and online account are skipped unless turned back on.
-    private bool _skipChecks = true, _skipAccount = true, _skipPrivacy, _makeAccount, _useLocale;
+    // Ted, 2026-11-27: Windows 11's requirement checks and online account are skipped unless turned back on; 2026-11-28: the privacy
+    // questions too, and five more choices (all off): local account, region, no automatic encryption, leave out extras, 2023 start-up
+    // files, boot manager block list.
+    private bool _skipChecks = true, _skipAccount = true, _skipPrivacy = true, _makeAccount, _useLocale, _noEncryption, _noExtras, _use2023, _blockOld;
+    public bool NoAutoEncryption { get => _noEncryption; set => Set(ref _noEncryption, value); }
+    public bool LeaveOutExtras { get => _noExtras; set => Set(ref _noExtras, value); }
+    public bool Use2023BootFiles { get => _use2023; set => Set(ref _use2023, value); }
+    public bool BlockOldBootManagers { get => _blockOld; set => Set(ref _blockOld, value); }
+    /// <summary>Whether this PC has the 2023-signed start-up files for the picked image's processor.</summary>
+    public bool Can2023 => UsbWriter.BootFiles2023Folder(_arch) is not null;
+    public string BootFiles2023Text => Can2023
+        ? "For PCs whose firmware only trusts Microsoft's 2023 certificate. Older PCs that haven't had that update won't start from the drive."
+        : "This PC doesn't have the 2023-signed start-up files for this image (Windows 11 with recent updates puts them in Windows\\Boot\\EFI_EX).";
     /// <summary>Remove the TPM 2.0, Secure Boot and 4 GB memory requirements.</summary>
     public bool SkipHardwareChecks { get => _skipChecks; set => Set(ref _skipChecks, value); }
     /// <summary>Let setup finish without a Microsoft account (and without the internet).</summary>
@@ -907,12 +919,13 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             WindowsOption = IsWindows && IsToGo ? WindowsImageOption.WindowsToGo : WindowsImageOption.StandardInstall,
             ImageIndex = Edition?.Index ?? 1,
             PersistenceMb = IsLinux ? (int)PersistenceMb : 0,
-            Verify = Verify, ExtendedLabel = ExtendedLabel,
+            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023,
             Setup = IsWindows ? new WindowsSetupChoices
             {
                 SkipHardwareChecks = SkipHardwareChecks, SkipOnlineAccount = SkipOnlineAccount, SkipPrivacyQuestions = SkipPrivacyQuestions,
                 LocalAccount = MakeLocalAccount ? UsbPlans.SafeAccountName(AccountName) : "",
                 Locale = UseThisPcsRegion ? _locale : "",
+                NoAutoEncryption = NoAutoEncryption, LeaveOutExtras = LeaveOutExtras, BlockOldBootManagers = BlockOldBootManagers,
             } : null,
         };
         var iso = ImagePath;

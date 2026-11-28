@@ -209,7 +209,7 @@
                 <Border Style="{StaticResource StepCard}" Visibility="{Binding ShowSimpleWindows, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Windows Setup Choices" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="Saved on the drive as setup's answer file, so setup skips these steps. Advanced has more (a local account, privacy questions, region)." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <TextBlock Text="Saved on the drive as setup's answer file, so setup skips these steps. Advanced has more: the privacy questions, a local account, region, BitLocker, extras and start-up files." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         <DockPanel Style="{StaticResource SettingRow}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SkipOnlineAccount}" AutomationProperties.Name="Don't Require a Microsoft Account" />
                             <StackPanel Margin="0,0,24,0">
@@ -448,6 +448,14 @@
                         <StackPanel>
                             <!-- A to Z (Ted's rule). -->
                             <DockPanel Style="{StaticResource SettingRow}">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding BlockOldBootManagers}" AutomationProperties.Name="Block Older Windows Start-Up Files" />
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Block Older Windows Start-Up Files" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="Applies Microsoft's boot manager block list (SkuSiPolicy, KB5042562) on the new PC, which protects it from older, flawed start-up files." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    <TextBlock Text="Can't be undone on that PC: it won't start older Windows install drives or recovery media again, this one included unless it uses the 2023-signed start-up files." Foreground="{DynamicResource WarnText}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MakeLocalAccount}" AutomationProperties.Name="Create a Local Account" />
                                 <StackPanel Margin="0,0,24,0">
                                     <TextBlock Text="Create a Local Account" Style="{StaticResource SettingTitle}" />
@@ -466,6 +474,13 @@
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource SettingRow}">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LeaveOutExtras}" AutomationProperties.Name="Leave Out Extras" />
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Leave Out Extras" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="Turns off Copilot and suggested apps, doesn't install the new Outlook, Dev Home or OneDrive for new accounts, and turns off Fast Startup." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SkipHardwareChecks}" AutomationProperties.Name="Remove the TPM, Secure Boot and Memory Checks" />
                                 <StackPanel Margin="0,0,24,0">
                                     <TextBlock Text="Remove the TPM, Secure Boot and Memory Checks" Style="{StaticResource SettingTitle}" />
@@ -477,6 +492,20 @@
                                 <StackPanel Margin="0,0,24,0">
                                     <TextBlock Text="Skip the Privacy Questions" Style="{StaticResource SettingTitle}" />
                                     <TextBlock Text="Answers them with everything off (location, diagnostics, tailored experiences and the like)." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NoAutoEncryption}" AutomationProperties.Name="Turn Off Automatic BitLocker Encryption" />
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Turn Off Automatic BitLocker Encryption" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="Windows won't encrypt the drive by itself at the first sign-in. You can still turn BitLocker on later." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Use2023BootFiles}" IsEnabled="{Binding Can2023}" AutomationProperties.Name="Use 2023-Signed Start-Up Files" />
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Use 2023-Signed Start-Up Files" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="{Binding BootFiles2023Text}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource SettingRow}">

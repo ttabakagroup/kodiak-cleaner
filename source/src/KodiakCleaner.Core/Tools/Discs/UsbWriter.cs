@@ -309,6 +309,14 @@ public static unsafe class UsbWriter
             finally { try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
         }
 
+        var replaced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (windows && o.Use2023BootFiles)
+        {
+            progress?.Report(new UsbProgress("Putting in the 2023-signed start-up files…", null));
+            foreach (var r in new[] { root, startRoot }.OfType<string>())
+                foreach (var rel in Use2023BootFiles(r, UsbPlans.WindowsArchitecture(paths), log)) replaced.Add(rel);
+        }
+
         if (windows)
         {
             if (!o.Gpt && o.Target != TargetSystem.Uefi) WriteBiosBootCode(root, letter, log);
@@ -328,8 +336,10 @@ public static unsafe class UsbWriter
         {
             // Check the drive afterwards (Ted, 2026-11-27): every copied file is read back from the drive and compared with the image.
             // autorun.inf is replaced by Extended Label and Icon Files, so the image's copy isn't compared.
-            bool Replaced(ArchiveItem i) => o.ExtendedLabel && i.Path.Replace('\\', '/').TrimStart('/').Equals("autorun.inf", StringComparison.OrdinalIgnoreCase);
-            var checks = copy.Where(i => !Replaced(i)).Select(i => (i, root)).Concat(startRoot is null ? [] : startFiles.Select(i => (i, startRoot))).ToList();
+            // So are the start-up files swapped for the 2023-signed ones.
+            bool Replaced(ArchiveItem i) => (o.ExtendedLabel && i.Path.Replace('\\', '/').TrimStart('/').Equals("autorun.inf", StringComparison.OrdinalIgnoreCase))
+                || replaced.Contains(i.Path.Replace('\\', '/').TrimStart('/'));
+            var checks = copy.Where(i => !Replaced(i)).Select(i => (i, root)).Concat(startRoot is null ? [] : startFiles.Where(i => !Replaced(i)).Select(i => (i, startRoot))).ToList();
             VerifyFiles(iso, checks, progress, ct, log);
         }
         if (startRoot is not null)
@@ -345,6 +355,48 @@ public static unsafe class UsbWriter
             log.Line("Note: BIOS start-up for a non-Windows image copied as files needs its own boot loader; flashing the image is the sure way.");
         ActivityLog.Write("Archives and Discs", $"made a bootable USB drive from {Path.GetFileName(isoPath)} on {disk.Name}");
         return letter;
+    }
+
+    /// <summary>
+    /// This PC's 2023-signed start-up files (Windows\Boot\EFI_EX, put there by recent Windows 11 updates), or null when it has none or
+    /// its processor isn't the image's (amd64 or arm64).
+    /// </summary>
+    public static string? BootFiles2023Folder(string architecture = "amd64")
+    {
+        var pc = RuntimeInformation.OSArchitecture switch { Architecture.Arm64 => "arm64", Architecture.X64 => "amd64", _ => "" };
+        if (pc != architecture) return null;
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Boot", "EFI_EX");
+        return File.Exists(Path.Combine(folder, "bootmgfw_EX.efi")) ? folder : null;
+    }
+
+    /// <summary>
+    /// Swaps the drive's start-up files for the 2023-signed ones (Ted, 2026-11-28): bootmgfw_EX.efi as efi\boot\bootx64.efi (bootaa64.efi on
+    /// Arm), bootmgr_EX.efi as bootmgr.efi, and the _EX fonts, only where the drive already has that file. Returns the replaced paths.
+    /// </summary>
+    private static List<string> Use2023BootFiles(string root, string architecture, ArchiveLog log)
+    {
+        var done = new List<string>();
+        var folder = BootFiles2023Folder(architecture);
+        if (folder is null) { log.Line("No 2023-signed start-up files on this PC for this image, so the image's own were kept."); return done; }
+        var fonts = Path.Combine(Path.GetDirectoryName(folder)!, "Fonts_EX");
+        var pairs = new List<(string From, string To)>
+        {
+            (Path.Combine(folder, "bootmgfw_EX.efi"), architecture == "arm64" ? "efi/boot/bootaa64.efi" : "efi/boot/bootx64.efi"),
+            (Path.Combine(folder, "bootmgr_EX.efi"), "bootmgr.efi"),
+        };
+        if (Directory.Exists(fonts))
+            foreach (var f in Directory.GetFiles(fonts, "*_EX.ttf"))
+                pairs.Add((f, "efi/microsoft/boot/fonts/" + Path.GetFileName(f)[..^7] + ".ttf"));
+        foreach (var (from, to) in pairs)
+        {
+            var target = Path.Combine(root, to.Replace('/', '\\'));
+            if (!File.Exists(from) || !File.Exists(target)) continue;
+            File.SetAttributes(target, FileAttributes.Normal);
+            File.Copy(from, target, overwrite: true);
+            done.Add(to);
+        }
+        log.Line($"Put in {done.Count} 2023-signed start-up file(s) on {root}: {string.Join(", ", done)}");
+        return done;
     }
 
     /// <summary>

@@ -84,6 +84,21 @@ public sealed class DiscToolsTests : IDisposable
         Assert.Contains("<SystemLocale>en-US</SystemLocale>", all);
         Assert.Contains("processorArchitecture=\"arm64\"", all);
         Assert.DoesNotContain("<Value>x", all);
+        Assert.DoesNotContain("PreventDeviceEncryption", all);
+
+        // Ted, 2026-11-28: three more choices, each only when picked; still valid XML with cmd's & escaped.
+        var more = UsbPlans.Autounattend(new WindowsSetupChoices { NoAutoEncryption = true, LeaveOutExtras = true, BlockOldBootManagers = true });
+        XDocument.Parse(more);
+        Assert.True(new WindowsSetupChoices { LeaveOutExtras = true }.Any);
+        Assert.Contains("PreventDeviceEncryption", more);
+        Assert.Contains("TurnOffWindowsCopilot", more);
+        Assert.Contains("OutlookUpdate", more);
+        Assert.Contains("OneDriveSetup", more);
+        Assert.Contains("HiberbootEnabled /t REG_DWORD /d 0", more);
+        Assert.Contains("SkuSiPolicy.p7b", more);
+        Assert.Contains("&amp;", more);
+        Assert.DoesNotContain("BypassNRO", more);
+        Assert.Equal(UsbPlans.ExtrasCommands.Count + 2, XDocument.Parse(more).Descendants(u + "RunSynchronousCommand").Count());
     }
 
     [Fact]
