@@ -4,6 +4,9 @@ using Xunit;
 namespace KodiakCleaner.Core.Tests;
 
 /// <summary>Download Linux (Ted, 2026-11-27): newest release from each project's own server, checked against its published SHA-256.</summary>
+// Windows' image builder (IMAPI) keeps one stash file per process, so two ISOs built at once fail with "Cannot initialize
+// file-system stash file". Every test class that builds an ISO shares this collection, so they run one at a time.
+[Collection("Windows Image Builder")]
 public class LinuxImagesTests
 {
     private const string H1 = "faabcf33ae53976d2b8207a001ff32f4e5daae013505ac7188c9ea63988f8328";

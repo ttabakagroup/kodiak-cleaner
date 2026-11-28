@@ -6,6 +6,9 @@ using KodiakCleaner.Core.Tools.Archives;
 
 namespace KodiakCleaner.Core.Tests;
 
+// Windows' image builder (IMAPI) keeps one stash file per process, so two ISOs built at once fail with "Cannot initialize
+// file-system stash file". Every test class that builds an ISO shares this collection, so they run one at a time.
+[Collection("Windows Image Builder")]
 public sealed class ArchivesTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "kc-arch-" + Guid.NewGuid().ToString("N"));

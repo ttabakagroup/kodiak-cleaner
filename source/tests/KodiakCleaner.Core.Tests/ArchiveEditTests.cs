@@ -7,6 +7,9 @@ namespace KodiakCleaner.Core.Tests;
 /// Ted, 2026-11-27: right-click › Edit a file inside an archive. The app copies it out (ExtractToTemp), the person changes and
 /// saves it, and the changed copy goes back in with Add into the same folder, replacing the old entry on Save.
 /// </summary>
+// Windows' image builder (IMAPI) keeps one stash file per process, so two ISOs built at once fail with "Cannot initialize
+// file-system stash file". Every test class that builds an ISO shares this collection, so they run one at a time.
+[Collection("Windows Image Builder")]
 public sealed class ArchiveEditTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "kc-edit-" + Guid.NewGuid().ToString("N"));
