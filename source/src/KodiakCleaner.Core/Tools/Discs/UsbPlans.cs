@@ -41,6 +41,12 @@ public sealed record BootableUsbOptions
     /// exported with Windows' DISM (maximum compression, integrity checked), so the image can be opened, serviced and changed later.
     /// </summary>
     public bool ConvertEsdToWim { get; init; } = true;
+    /// <summary>
+    /// Opt-in (Ted, 2026-11-28; the default is Microsoft's own start-up files, best compatibility): an NTFS Windows drive's start-up
+    /// partition is 1 MB with a small signed boot loader and NTFS driver (Core/UefiNtfs) instead. PCs that don't trust Microsoft's
+    /// third-party Secure Boot certificate won't start it.
+    /// </summary>
+    public bool SmallStartPartition { get; init; }
 }
 
 /// <summary>Choices written into Windows Setup's answer file (autounattend.xml) so setup skips those steps.</summary>
@@ -100,14 +106,17 @@ public static class UsbPlans
     /// is (what its maker tests); any other ISO is set up as MBR for BIOS and UEFI on FAT32, which starts the widest range of PCs.
     /// </summary>
     /// <param name="kind">"windows", "linux", "other" (an ISO) or "" (not an ISO: a drive image).</param>
-    public static AutoPlan Auto(string kind, bool hybrid, long biggestFile = 0) => kind switch
+    public static AutoPlan Auto(string kind, bool hybrid, long biggestFile = 0, string arch = "amd64") => kind switch
     {
+        // Arm64 PCs are UEFI only (Ted, 2026-11-28): GPT, no BIOS start-up code; Windows as for x64 below.
+        "linux" or "other" when !hybrid && arch == "arm64" => new(false, true, TargetSystem.Uefi, "FAT32",
+            "An Arm64 image: set up from the ISO's files as GPT and FAT32 for UEFI, the only way Arm PCs start."),
         // Windows Setup (Ted, 2026-11-28, "Automatic"): one FAT32 drive when every file fits FAT32's 4 GB limit, as Microsoft's own media
         // tool makes it; else NTFS, so install.wim/esd is never split, with a small hidden FAT32 start-up partition for UEFI.
         "windows" when biggestFile > 0 && biggestFile < Fat32FileLimit => new(false, true, TargetSystem.Uefi, "FAT32",
             "Windows Setup on one FAT32 drive (GPT, UEFI), like Microsoft's own media tool makes it. Every file is under FAT32's 4 GB limit, so nothing is split."),
         "windows" => new(false, true, TargetSystem.Uefi, "NTFS",
-            "Windows Setup for UEFI PCs (GPT, NTFS). install.wim or install.esd is over 4 GB, so NTFS keeps it one file, and a small hidden FAT32 start-up partition lets every UEFI PC start it, Secure Boot included."),
+            "Windows Setup for UEFI PCs (GPT, NTFS). install.wim or install.esd is over 4 GB, so NTFS keeps it one file. A hidden start-up partition with Microsoft's own start-up files lets every UEFI PC start it, Secure Boot included."),
         _ when kind.Length == 0 => new(true, true, TargetSystem.Uefi, "FAT32", "A drive image: written as it is, byte for byte, then read back to check it."),
         _ when hybrid => new(true, true, TargetSystem.Uefi, "FAT32",
             "This ISO is made to be written as it is (it carries its own partition table), so it's flashed byte for byte and read back."),
@@ -134,15 +143,23 @@ public static class UsbPlans
     public const long Fat32FileLimit = 4L * 1024 * 1024 * 1024;
 
     /// <summary>
-    /// Hides the FAT32 start-up partition once it's written (Ted, 2026-11-28): its letter is removed so File Explorer shows one drive,
-    /// and on GPT it's marked "no drive letter" so Windows doesn't give it one again next time. UEFI firmware still finds it.
+    /// Hides the start-up partition once it's written (Ted, 2026-11-28: one drive in Explorer, never a window popping open, "maximum
+    /// compatibility"). It stays the last partition, so the main one is partition 1: older Windows shows only a removable drive's first
+    /// partition, and Setup finds its files there. Its letter is removed and it's given the EFI system partition type (GPT
+    /// c12a7328-…; MBR 0xEF): the type every UEFI firmware looks for, including picky ones that only start from it, and one Windows
+    /// never mounts or gives a letter, so it stays hidden when the drive is plugged in again. GPT also gets hidden + no drive letter
+    /// (0xC000000000000000) in case the type can't be set.
     /// </summary>
     public static List<string> HideStartScript(string startRoot, bool gpt)
     {
         var lines = new List<string> { "select volume " + startRoot.TrimEnd('\\', ':'), "remove all noerr" };
-        if (gpt) lines.Add("gpt attributes=0x4000000000000000");
+        if (gpt) lines.AddRange(["gpt attributes=0xC000000000000000", $"set id={EspGuid} override noerr"]);
+        else lines.Add("set id=ef override noerr");
         return lines;
     }
+
+    /// <summary>The EFI system partition type on GPT.</summary>
+    public const string EspGuid = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
 
     /// <summary>FAT32 partitions diskpart will format top out at 32 GB, so a bigger drive gets a 32 GB partition.</summary>
     public const int Fat32MaxMb = 32 * 1024 - 8;
@@ -166,7 +183,8 @@ public static class UsbPlans
             lines.Add(FormatLine(o.FileSystem, o.ClusterSize, Label(o.Label, o.FileSystem), o.QuickFormat));
             lines.Add("assign");
             lines.Add("create partition primary");
-            lines.Add(FormatLine("FAT32", 0, StartLabel, quick: true));
+            // The small one is too small for FAT32: plain FAT (Ted, 2026-11-28, opt-in).
+            lines.Add(FormatLine(UsesSmallStart(o) ? "FAT" : "FAT32", 0, StartLabel, quick: true));
             lines.Add("assign");
             return lines;
         }
@@ -325,6 +343,25 @@ public static class UsbPlans
     /// <summary>A UEFI (or BIOS and UEFI) drive that isn't FAT32 needs a FAT32 start-up partition beside the main one.</summary>
     public static bool NeedsStartPartition(BootableUsbOptions o) =>
         o.Target != TargetSystem.Bios && !o.FileSystem.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether this drive gets the small 1 MB start-up partition: only asked for, and only for an NTFS main partition.</summary>
+    public static bool UsesSmallStart(BootableUsbOptions o) =>
+        o.SmallStartPartition && NeedsStartPartition(o) && o.FileSystem.Equals("NTFS", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The small start-up partition's size in MB.</summary>
+    public const int SmallStartMb = 1;
+
+    /// <summary>The small start-up partition's files: the embedded resource and where it goes on the partition.</summary>
+    public static IReadOnlyList<(string Resource, string Path)> SmallStartFiles =>
+    [
+        ("bootaa64.efi", "EFI/Boot/bootaa64.efi"), ("bootia32.efi", "EFI/Boot/bootia32.efi"), ("bootx64.efi", "EFI/Boot/bootx64.efi"),
+        ("ntfs_aa64.efi", "EFI/Rufus/ntfs_aa64.efi"), ("ntfs_ia32.efi", "EFI/Rufus/ntfs_ia32.efi"), ("ntfs_x64.efi", "EFI/Rufus/ntfs_x64.efi"),
+    ];
+
+    /// <summary>One of the small start-up partition's files (embedded in Kodiak Cleaner, unchanged).</summary>
+    public static Stream OpenSmallStartFile(string resource) =>
+        typeof(UsbPlans).Assembly.GetManifestResourceStream("KodiakCleaner.Core.UefiNtfs." + resource)
+        ?? throw new FileNotFoundException("The start-up file " + resource + " is missing from this copy of Kodiak Cleaner.");
 
     /// <summary>The label of the FAT32 start-up partition.</summary>
     public const string StartLabel = "UEFI START";
@@ -490,6 +527,18 @@ public static class UsbPlans
     }
 
     /// <summary>The Windows architecture of a setup image, from its UEFI boot file.</summary>
+    /// <summary>The processor an image starts on, from its UEFI start-up files: "arm64" (only bootaa64.efi), "x86", else "amd64".</summary>
+    public static string ImageArchitecture(IEnumerable<string> paths)
+    {
+        var set = paths.Select(p => p.Replace('\\', '/').TrimStart('/').ToLowerInvariant()).ToHashSet();
+        if (set.Contains("efi/boot/bootaa64.efi") && !set.Contains("efi/boot/bootx64.efi")) return "arm64";
+        if (set.Contains("efi/boot/bootia32.efi") && !set.Contains("efi/boot/bootx64.efi")) return "x86";
+        return "amd64";
+    }
+
+    /// <summary>How an architecture is shown: "64-bit (x64)", "Arm64", "32-bit".</summary>
+    public static string ArchitectureName(string arch) => arch switch { "arm64" => "Arm64", "x86" => "32-bit", _ => "64-bit (x64)" };
+
     public static string WindowsArchitecture(IEnumerable<string> paths)
     {
         var set = paths.Select(p => p.Replace('\\', '/').ToLowerInvariant()).ToHashSet();

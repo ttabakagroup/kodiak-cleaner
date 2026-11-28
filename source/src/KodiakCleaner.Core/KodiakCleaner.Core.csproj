@@ -19,6 +19,7 @@
     <!-- Multi-Boot USB's start-up files: Ubuntu 24.04's own signed shim (BSD-2-Clause) and GRUB 2 (GPL-3.0-or-later), unchanged.
          Sources and licences: THIRD-PARTY-NOTICES.txt. -->
     <EmbeddedResource Include="MultiBoot\*.efi" LogicalName="KodiakCleaner.Core.MultiBoot.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="UefiNtfs\*.efi" LogicalName="KodiakCleaner.Core.UefiNtfs.%(Filename)%(Extension)" />
     <EmbeddedResource Include="UsbIcons\*.ico" LogicalName="KodiakCleaner.Core.UsbIcons.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>

@@ -145,8 +145,19 @@ public sealed class UsbSimpleTests
         Assert.True(small.Gpt);
         Assert.False(UsbPlans.NeedsStartPartition(new BootableUsbOptions { Gpt = small.Gpt, Target = small.Target, FileSystem = small.FileSystem }));
         Assert.Equal("NTFS", UsbPlans.Auto("windows", hybrid: false, biggestFile: UsbPlans.Fat32FileLimit).FileSystem);
-        Assert.Equal(["select volume F", "remove all noerr", "gpt attributes=0x4000000000000000"], UsbPlans.HideStartScript("F:\\", gpt: true));
-        Assert.Equal(["select volume F", "remove all noerr"], UsbPlans.HideStartScript("F:\\", gpt: false));
+        Assert.Equal(["select volume F", "remove all noerr", "gpt attributes=0xC000000000000000", "set id=c12a7328-f81f-11d2-ba4b-00a0c93ec93b override noerr"], UsbPlans.HideStartScript("F:\\", gpt: true));
+        var tiny = new BootableUsbOptions { Gpt = true, Target = TargetSystem.Uefi, FileSystem = "NTFS", SmallStartPartition = true };
+        Assert.True(UsbPlans.UsesSmallStart(tiny));
+        Assert.False(UsbPlans.UsesSmallStart(tiny with { FileSystem = "exFAT" }));
+        Assert.False(UsbPlans.UsesSmallStart(tiny with { SmallStartPartition = false })); // Ted: best compatibility by default
+        Assert.Contains("format fs=fat quick label=\"UEFI START\"", UsbPlans.SetupDriveScript(1, 64L << 30, tiny with { Label = "X" }, UsbPlans.SmallStartMb));
+        foreach (var (res, _) in UsbPlans.SmallStartFiles) { using var f = UsbPlans.OpenSmallStartFile(res); Assert.True(f.Length > 20_000); }
+        // The files are the upstream signed ones, unchanged (hashes in Core/UefiNtfs/README.md).
+        using (var x64 = UsbPlans.OpenSmallStartFile("bootx64.efi"))
+            Assert.Equal("5e22e6209ea557fce49cdbab7d06be4fc99e65d45c4fba01da928e763776bb94", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(x64)).ToLowerInvariant());
+        using (var drv = UsbPlans.OpenSmallStartFile("ntfs_x64.efi"))
+            Assert.Equal("d77e7f1c317a42467d3f7ade7b3e0a20996b9bf541492fbc15d6245d8d46dcac", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(drv)).ToLowerInvariant());
+        Assert.Equal(["select volume F", "remove all noerr", "set id=ef override noerr"], UsbPlans.HideStartScript("F:\\", gpt: false));
         Assert.Equal(4096, UsbPlans.DefaultClusterSize("NTFS", 128L << 30)); // Ted, 2026-11-28: "4096 Bytes (Default)"
         Assert.Equal(16384, UsbPlans.DefaultClusterSize("FAT32", 128L << 30)); // the 32 GB partition
         Assert.Equal(8192, UsbPlans.DefaultClusterSize("FAT32", 14L << 30));
@@ -158,6 +169,13 @@ public sealed class UsbSimpleTests
         Assert.False(UsbPlans.IsConvertedInstall("sources/install.wim") || UsbPlans.IsConvertedInstall("sources/boot.swm"));
         Assert.True(new BootableUsbOptions().ConvertEsdToWim); // Ted, 2026-11-28: on by default
         Assert.True(UsbPlans.EstimatedWimBytes(3_500_000_000) >= UsbPlans.Fat32FileLimit); // a 3.5 GB ESD becomes a WIM FAT32 can't hold
+        Assert.Equal("arm64", UsbPlans.ImageArchitecture(["EFI/BOOT/BOOTAA64.EFI", "casper/vmlinuz"]));
+        Assert.Equal("amd64", UsbPlans.ImageArchitecture(["efi/boot/bootx64.efi", "efi/boot/bootaa64.efi"]));
+        var arm = UsbPlans.Auto("linux", hybrid: false, arch: "arm64"); // Arm PCs are UEFI only
+        Assert.True(arm.Gpt);
+        Assert.Equal(TargetSystem.Uefi, arm.Target);
+        Assert.True(UsbPlans.Auto("linux", hybrid: true, arch: "arm64").Flash);
+        Assert.Contains(LinuxImages.All, d => d.Iso.Contains("arm64"));
         Assert.True(UsbPlans.Auto("linux", hybrid: true).Flash);
         Assert.True(UsbPlans.Auto("", hybrid: false).Flash);
         var other = UsbPlans.Auto("other", hybrid: false);

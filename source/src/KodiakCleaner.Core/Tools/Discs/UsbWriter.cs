@@ -251,8 +251,10 @@ public static unsafe class UsbWriter
         bool startPart = UsbPlans.NeedsStartPartition(o);
         if (startPart && !windows)
             throw new ArchiveException("Only Windows images can be NTFS or exFAT for UEFI PCs. Pick FAT32, or BIOS (Older PCs) as the target system.");
-        var startFiles = startPart ? iso.Items.Where(i => !i.IsFolder && UsbPlans.IsStartFile(i.Path)).ToList() : [];
-        int startMb = UsbPlans.StartPartitionMb(startFiles.Sum(i => i.Size));
+        bool small = UsbPlans.UsesSmallStart(o);
+        if (o.SmallStartPartition && startPart && !small) log.Line("The small start-up partition needs NTFS, so Microsoft's start-up files are used.");
+        var startFiles = startPart && !small ? iso.Items.Where(i => !i.IsFolder && UsbPlans.IsStartFile(i.Path)).ToList() : [];
+        int startMb = small ? UsbPlans.SmallStartMb : UsbPlans.StartPartitionMb(startFiles.Sum(i => i.Size));
 
         progress?.Report(new UsbProgress("Partitioning and formatting the drive…", null));
         List<string> made;
@@ -270,7 +272,7 @@ public static unsafe class UsbWriter
         if (startPart)
         {
             var roots = made;
-            startRoot = roots.FirstOrDefault(r => FormatOf(r) == "FAT32") ?? throw new ArchiveException("The FAT32 start-up partition didn't get a drive letter.");
+            startRoot = roots.FirstOrDefault(r => FormatOf(r) is "FAT32" or "FAT" or "FAT12" or "FAT16") ?? throw new ArchiveException("The start-up partition didn't get a drive letter.");
             letter = (roots.FirstOrDefault(r => r != startRoot) ?? throw new ArchiveException("The main partition didn't get a drive letter.")).TrimEnd('\\');
             log.Line($"Main partition {letter}, start-up partition {startRoot} ({startMb} MB)");
         }
@@ -295,8 +297,24 @@ public static unsafe class UsbWriter
         {
             // UEFI reads only FAT32: its start-up files (and the boot.wim they start) go on the small partition too.
             progress?.Report(new UsbProgress("Copying the UEFI start-up files…", null));
-            iso.Extract(startFiles, startRoot, "", overwrite: true, null, ct);
-            log.Line($"Copied {startFiles.Count:N0} start-up files to {startRoot}");
+            if (small)
+            {
+                // The small start-up partition (opt-in): a signed loader and NTFS driver that start Setup from the NTFS partition.
+                foreach (var (resource, rel) in UsbPlans.SmallStartFiles)
+                {
+                    var target = Path.Combine(startRoot, rel.Replace('/', '\\'));
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    using var src = UsbPlans.OpenSmallStartFile(resource);
+                    using var dst = File.Create(target);
+                    src.CopyTo(dst);
+                }
+                log.Line($"Wrote the small start-up partition's {UsbPlans.SmallStartFiles.Count} files to {startRoot}");
+            }
+            else
+            {
+                iso.Extract(startFiles, startRoot, "", overwrite: true, null, ct);
+                log.Line($"Copied {startFiles.Count:N0} start-up files to {startRoot}");
+            }
         }
 
         foreach (var wim in big)

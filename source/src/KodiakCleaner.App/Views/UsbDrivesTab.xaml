@@ -397,6 +397,21 @@
                         <TextBlock Text="{Binding FileSystemNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding ShowFormatChoices, Converter={StaticResource BoolToVis}}" />
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding ShowToGo, Converter={StaticResource BoolToVis}}"
                                    Text="Windows To Go makes its own partitions: a small start-up partition and an NTFS one for Windows, named Windows." />
+                        <!-- Start-up partition (Ted, 2026-11-28): Microsoft's files by default (best compatibility), small 1 MB only if asked for. -->
+                        <StackPanel Margin="0,14,0,0" Visibility="{Binding ShowStartChoice, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="Start-Up Partition" Style="{StaticResource SettingTitle}" VerticalAlignment="Center" />
+                                <Button Command="{Binding AboutStartCommand}" Style="{StaticResource LinkButton}" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="About Start-Up Partition"
+                                        ToolTip="{x:Static vm:UsbDrivesViewModel.StartChoiceHelp}"><TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="13" /></Button>
+                            </StackPanel>
+                            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="UsbStart" Style="{StaticResource Segment}" Content="Microsoft Files (Best Compatibility)" IsChecked="{Binding MicrosoftStart}" />
+                                    <RadioButton GroupName="UsbStart" Style="{StaticResource Segment}" Content="Small (1 MB)" IsChecked="{Binding SmallStart}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding StartChoiceNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        </StackPanel>
                         <DockPanel Style="{StaticResource SettingRow}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding QuickFormat}" AutomationProperties.Name="Quick Format" />
                             <StackPanel Margin="0,0,24,0">

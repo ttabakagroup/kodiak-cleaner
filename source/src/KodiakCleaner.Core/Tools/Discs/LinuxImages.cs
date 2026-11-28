@@ -44,6 +44,9 @@ public static class LinuxImages
             "https://download.opensuse.org/tumbleweed/iso/", null, "", "openSUSE-Tumbleweed-DVD-x86_64-Current.iso.sha256", @"^openSUSE-Tumbleweed-DVD-x86_64-.*\.iso$"),
         new("Ubuntu (LTS)", "The most used Linux desktop. Long-term support: five years of updates.",
             "https://releases.ubuntu.com/", @"^\d[02468]\.04$", "", "SHA256SUMS", @"^ubuntu-[\d.]+-desktop-amd64\.iso$"),
+        // Arm PCs (Ted, 2026-11-28: Arm support that follows the image): Ubuntu's own desktop image for 64-bit Arm.
+        new("Ubuntu (LTS) for Arm", "The same Ubuntu for Arm64 PCs, such as Snapdragon laptops. Starts only on Arm PCs.",
+            "https://cdimage.ubuntu.com/ubuntu/releases/", @"^\d[02468]\.04$", "release/", "SHA256SUMS", @"^ubuntu-[\d.]+-desktop-arm64\.iso$"),
         new("Xubuntu (LTS)", "Ubuntu with the light Xfce desktop, good on older PCs. Long-term support.",
             "https://cdimage.ubuntu.com/xubuntu/releases/", @"^\d[02468]\.04$", "release/", "SHA256SUMS", @"^xubuntu-[\d.]+-desktop-amd64\.iso$"),
         // Zorin's download page sends people to this mirror; the checksum list in the release folder is found by its name (Ted, 2026-11-28).

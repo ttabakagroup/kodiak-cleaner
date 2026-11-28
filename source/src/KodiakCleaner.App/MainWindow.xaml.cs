@@ -29,6 +29,7 @@ public partial class MainWindow : Window
             ThemeManager.ApplyTitleBar(this);
             // Run as administrator, files dropped from Explorer only arrive this way (Hash Checker).
             ElevatedFileDrop.Attach(this, () => _vm.CurrentContent as IFileDropTarget);
+            AutoPlayGuard.Attach(this);
         };
         PreviewKeyDown += FindShortcut;
         // Near the smallest window size the sidebar folds to icons on its own (Ted, 2026-11-27), and opens again when the

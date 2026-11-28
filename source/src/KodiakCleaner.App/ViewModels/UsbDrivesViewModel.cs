@@ -32,6 +32,8 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     private CancellationTokenSource? _inspect;
 
     public const string DownloadWindowsUrl = "https://www.microsoft.com/software-download/windows11";
+    /// <summary>Microsoft's Windows 11 for Arm64 download page, opened on an Arm PC (Ted, 2026-11-28).</summary>
+    public const string DownloadWindowsArmUrl = "https://www.microsoft.com/software-download/windows11arm64";
 
     public UsbDrivesViewModel(object page, Func<string?> openImage) : base(page)
     {
@@ -48,7 +50,8 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         DownloadCommand = new RelayCommand(DownloadAsync, () => IsIdle && Link.Trim().Length > 0);
         ToggleLinkCommand = new RelayCommand(() => ShowLinkBox = !ShowLinkBox);
         FactoryDefaultsCommand = new RelayCommand(FactoryDefaultsAsync, () => IsIdle && Drive is not null);
-        DownloadWindowsCommand = new RelayCommand(() => Shell.OpenUrl(DownloadWindowsUrl));
+        DownloadWindowsCommand = new RelayCommand(() => Shell.OpenUrl(
+            System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? DownloadWindowsArmUrl : DownloadWindowsUrl));
         DownloadLinuxCommand = new RelayCommand<LinuxDistro>(d => { if (IsIdle) _ = DownloadLinuxAsync(d); });
         UseMyNameCommand = new RelayCommand(() => AccountName = UsbPlans.SafeAccountName(Environment.UserName));
 
@@ -79,7 +82,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         if (_mode == m) return;
         bool wasSave = IsSave, wasClone = IsClone;
         _mode = m;
-        foreach (var n in new[] { nameof(IsFlash), nameof(IsBootable), nameof(IsSave), nameof(IsClone), nameof(IsMulti), nameof(StartLabel), nameof(StartCaption), nameof(DriveCaption), nameof(DriveTitle), nameof(DriveText), nameof(ShowImage), nameof(ShowWipe), nameof(ShowWindows), nameof(ShowLinux), nameof(ShowToGo), nameof(ShowSetup), nameof(CanPickFileSystem), nameof(ShowFormatChoices), nameof(StartIsSafe), nameof(StartIsDanger), nameof(ShowSimpleLabel) })
+        foreach (var n in new[] { nameof(IsFlash), nameof(IsBootable), nameof(IsSave), nameof(IsClone), nameof(IsMulti), nameof(StartLabel), nameof(StartCaption), nameof(DriveCaption), nameof(DriveTitle), nameof(DriveText), nameof(ShowImage), nameof(ShowWipe), nameof(ShowWindows), nameof(ShowLinux), nameof(ShowToGo), nameof(ShowSetup), nameof(CanPickFileSystem), nameof(ShowFormatChoices), nameof(StartIsSafe), nameof(StartIsDanger), nameof(ShowSimpleLabel), nameof(ShowStartChoice) })
             OnPropertyChanged(n);
         CommandManager.InvalidateRequerySuggested();
         if ((wasSave != IsSave || wasClone != IsClone) && _read) _ = RefreshAsync(); // saving and cloning read drives that can't be written
@@ -462,7 +465,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     private void Refresh()
     {
         OnPropertyChanged(nameof(FileSystemNote));
-        foreach (var n in new[] { nameof(ShowWindows), nameof(ShowLinux), nameof(ShowSetup), nameof(ShowToGo), nameof(StartLabel), nameof(CanPickFileSystem), nameof(ShowFormatChoices) }) OnPropertyChanged(n);
+        foreach (var n in new[] { nameof(ShowWindows), nameof(ShowLinux), nameof(ShowSetup), nameof(ShowToGo), nameof(StartLabel), nameof(CanPickFileSystem), nameof(ShowFormatChoices), nameof(ShowStartChoice) }) OnPropertyChanged(n);
         PickFileSystems();
     }
 
@@ -519,7 +522,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                     HasEsd = files.Any(i => UsbPlans.IsConvertedInstall(i.Path));
                     return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions, r.VolumeName, biggest);
                 }
-                return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), "", new List<WimImage>(), r.VolumeName, 0L);
+                return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), UsbPlans.ImageArchitecture(paths), new List<WimImage>(), r.VolumeName, 0L);
             }
             catch (Exception ex) when (ex is IOException or ArchiveException or InvalidDataException or UnauthorizedAccessException)
             {
@@ -537,13 +540,13 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         IsLinux = info.Kind == "linux";
         ImageText = info.Kind switch
         {
-            "windows" => $"{Path.GetFileName(path)}, {size}. Windows Setup ({(_arch == "arm64" ? "Arm" : "64-bit")}){(Editions.Count > 0 ? $", {Editions.Count} editions" : "")}.",
-            "linux" => $"{Path.GetFileName(path)}, {size}. A Linux live system{(_linux == LinuxLive.Casper ? " (Ubuntu style)" : " (Debian style)")}.",
-            "other" => $"{Path.GetFileName(path)}, {size}. A disc image. Bootable USB copies its files; Flash an Image writes it as it is.",
+            "windows" => $"{Path.GetFileName(path)}, {size}. Windows Setup for {UsbPlans.ArchitectureName(_arch)} PCs{(Editions.Count > 0 ? $", {Editions.Count} editions" : "")}.",
+            "linux" => $"{Path.GetFileName(path)}, {size}. A Linux live system{(_linux == LinuxLive.Casper ? " (Ubuntu style)" : " (Debian style)")}, for {UsbPlans.ArchitectureName(_arch)} PCs.",
+            "other" => $"{Path.GetFileName(path)}, {size}. A disc image{(_arch == "arm64" ? " for Arm64 PCs" : "")}. Bootable USB copies its files; Flash an Image writes it as it is.",
             _ => $"{Path.GetFileName(path)}, {size}. A drive image: flash it as it is.",
         };
         // The Simple view's choices; Advanced starts from them too (Ted, 2026-11-27).
-        var plan = UsbPlans.Auto(info.Kind, hybrid, info.Biggest);
+        var plan = UsbPlans.Auto(info.Kind, hybrid, info.Biggest, _arch);
         _autoFlash = plan.Flash;
         AutoText = _autoWhy = plan.Why;
         if (_simple) Mode(plan.Flash ? "flash" : "boot");
@@ -609,7 +612,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     public ObservableCollection<Pick<TargetSystem>> Targets { get; } = new();
     private Pick<TargetSystem> _target;
-    public Pick<TargetSystem> Target { get => _target; set { if (value is not null && Set(ref _target, value)) { FixScheme(); PickFileSystems(); OnPropertyChanged(nameof(FileSystemNote)); } } }
+    public Pick<TargetSystem> Target { get => _target; set { if (value is not null && Set(ref _target, value)) { FixScheme(); PickFileSystems(); OnPropertyChanged(nameof(FileSystemNote)); OnPropertyChanged(nameof(ShowStartChoice)); } } }
 
     // GPT drives start UEFI PCs only; BIOS needs MBR.
     private void FixTarget()
@@ -625,7 +628,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     public ObservableCollection<string> FileSystems { get; } = new();
     private string _fileSystem = "FAT32";
-    public string FileSystem { get => _fileSystem; set { if (value is not null && Set(ref _fileSystem, value)) { Clusters(); OnPropertyChanged(nameof(FileSystemNote)); NotifyLabel(); } } }
+    public string FileSystem { get => _fileSystem; set { if (value is not null && Set(ref _fileSystem, value)) { Clusters(); OnPropertyChanged(nameof(FileSystemNote)); OnPropertyChanged(nameof(ShowStartChoice)); OnPropertyChanged(nameof(StartChoiceNote)); NotifyLabel(); } } }
     /// <summary>Why the file systems offered are what they are, and what the picked one means.</summary>
     public string FileSystemNote =>
         _target is null ? "" :
@@ -634,9 +637,31 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         : _fileSystem == "FAT32"
             ? "FAT32 starts every PC. A Windows install.wim over 4 GB is split into pieces automatically (Windows' own DISM). FAT32 partitions stop at 32 GB."
         : _target.Value != TargetSystem.Bios
-            ? $"UEFI PCs only start from FAT32, so a small FAT32 start-up partition (UEFI START) is added for them and everything else goes on {_fileSystem}. Nothing is split."
+            ? $"UEFI PCs only start from FAT32, so a hidden start-up partition (UEFI START) is added for them and everything else goes on {_fileSystem}. Nothing is split."
             : $"{_fileSystem} starts BIOS PCs and holds files of any size.";
     public bool CanPickFileSystem => !ShowToGo;
+
+    // ------------------------------------------------------------------ start-up partition (Ted, 2026-11-28)
+
+    /// <summary>Shown when this drive gets a start-up partition: Windows, UEFI, NTFS or exFAT.</summary>
+    public bool ShowStartChoice => IsWindows && !ShowToGo && _target is { } t && t.Value != TargetSystem.Bios && _fileSystem != "FAT32";
+    private bool _smallStart;
+    /// <summary>Opt-in small 1 MB start-up partition; the default is Microsoft's own start-up files (best compatibility).</summary>
+    public bool SmallStart { get => _smallStart; set { if (Set(ref _smallStart, value)) { OnPropertyChanged(nameof(MicrosoftStart)); OnPropertyChanged(nameof(StartChoiceNote)); } } }
+    public bool MicrosoftStart { get => !_smallStart; set { if (value) SmallStart = false; } }
+    public string StartChoiceNote => _smallStart
+        ? (_fileSystem == "NTFS"
+            ? "1 MB with a small signed boot loader and NTFS driver, so almost the whole drive is yours. Some PCs with Secure Boot don't trust it and won't start the drive unless their firmware allows Microsoft's third-party certificate."
+            : "The small start-up partition needs NTFS; with exFAT, Microsoft's start-up files are used.")
+        : "Microsoft's own start-up files (about 900 MB, hidden). Starts every UEFI PC, Secure Boot included. Recommended.";
+    public const string StartChoiceHelp =
+        "A Windows Setup drive on NTFS or exFAT needs a second, hidden partition that UEFI PCs start from, because their firmware only reads FAT. " +
+        "Microsoft Files puts Windows' own signed start-up files there (about 900 MB): every UEFI PC starts it, Secure Boot included. " +
+        "Small (1 MB) uses a small open-source boot loader and NTFS driver (GPL, signed with Microsoft's third-party certificate) that read the NTFS partition directly. " +
+        "It saves space, but PCs that don't trust that certificate, such as many business and Secured-core PCs, won't start it unless you change a firmware setting. " +
+        "Either way the partition is last on the drive, hidden, and never gets a drive letter.";
+    private ICommand? _aboutStart;
+    public ICommand AboutStartCommand => _aboutStart ??= new RelayCommand(() => Dialogs.Info(StartChoiceHelp, "Start-Up Partition"));
     /// <summary>Windows To Go always makes its own start-up and NTFS partitions, so the format choices are hidden.</summary>
     public bool ShowFormatChoices => !ShowToGo;
 
@@ -937,7 +962,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             WindowsOption = IsWindows && IsToGo ? WindowsImageOption.WindowsToGo : WindowsImageOption.StandardInstall,
             ImageIndex = Edition?.Index ?? 1,
             PersistenceMb = IsLinux ? (int)PersistenceMb : 0,
-            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023, ConvertEsdToWim = ConvertEsd,
+            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023, ConvertEsdToWim = ConvertEsd, SmallStartPartition = SmallStart,
             Setup = IsWindows ? new WindowsSetupChoices
             {
                 SkipHardwareChecks = SkipHardwareChecks, SkipOnlineAccount = SkipOnlineAccount, SkipPrivacyQuestions = SkipPrivacyQuestions,

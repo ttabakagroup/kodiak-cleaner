@@ -82,6 +82,7 @@ public abstract class DiscTabViewModel : ObservableObject
         _cts = new CancellationTokenSource();
         IsBusy = true; BusyText = title; Progress = 0; IsIndeterminate = true; Result = ""; ResultIsProblem = false;
         using var task = BackgroundTasks.Start(Page, title);
+        using var autoPlay = AutoPlayGuard.Hold(); // no AutoPlay windows for the partitions being made
         using var log = ArchiveLog.Start(title);
         LastLog = log.FilePath;
         var progress = new Progress<UsbProgress>(p =>

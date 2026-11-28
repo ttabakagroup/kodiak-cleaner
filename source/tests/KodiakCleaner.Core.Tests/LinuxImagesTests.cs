@@ -42,7 +42,7 @@ public class LinuxImagesTests
     public void Ubuntu_style_lists_pick_the_newest_point_release()
     {
         var sums = LinuxImages.ParseChecksums($"{H1} *ubuntu-26.04-desktop-amd64.iso\n{H2} *ubuntu-26.04.1-desktop-amd64.iso\n{H1} *ubuntu-26.04.1-live-server-amd64.iso\n");
-        var pick = LinuxImages.PickIso(sums, LinuxImages.All.Single(d => d.Name.StartsWith("Ubuntu")).Iso);
+        var pick = LinuxImages.PickIso(sums, LinuxImages.All.Single(d => d.Name == "Ubuntu (LTS)").Iso);
         Assert.Equal(("ubuntu-26.04.1-desktop-amd64.iso", H2), pick);
     }
 
@@ -74,7 +74,7 @@ public class LinuxImagesTests
             + "<a href=\"26.04/\">26.04/</a><a href=\"26.10/\">26.10/</a><a href=\"27.04/\">27.04/</a><a href=\"noble/\">noble/</a><a href=\"https://example.com/\">e</a>";
         var names = LinuxImages.ParseListing(html);
         Assert.DoesNotContain(names, n => n.Contains('?') || n.Contains(':') || n.Contains('/'));
-        Assert.Equal(new[] { "26.04", "22.04" }, LinuxImages.Newest(names, LinuxImages.All.Single(d => d.Name.StartsWith("Ubuntu")).VersionFolder!));
+        Assert.Equal(new[] { "26.04", "22.04" }, LinuxImages.Newest(names, LinuxImages.All.Single(d => d.Name == "Ubuntu (LTS)").VersionFolder!));
         Assert.Equal(new[] { "43", "9" }, LinuxImages.Newest(new[] { "9", "43", "test" }, @"^\d+$"));
     }
 
