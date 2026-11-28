@@ -315,6 +315,8 @@ public sealed class WipeLevelAndFormatTests
         Assert.Equal("my image", UsbPlans.DriveTitle(false, "123", "my_image.iso"));
         Assert.Equal("[AutoRun]\r\nlabel=Ubuntu\r\nicon=autorun.ico\r\n", UsbPlans.AutorunInf("Ubuntu", "autorun.ico"));
         Assert.True(new BootableUsbOptions().ExtendedLabel); // on by default
+        Assert.Equal("WIN-11-AU-B", UsbPlans.ExplorerLabel("WIN-11-AU-B", true, "WIN-11-AU-B", "Windows.iso")); // keeps the chosen name
+        Assert.Equal("Windows Setup (64-bit)", UsbPlans.ExplorerLabel("  ", true, null, "Windows.iso"));
 
         // The drive keeps the image's own name (Ted, 2026-11-28), fitted to the file system.
         Assert.Equal("CCCOMA_X64FRE_EN-US_DV9", UsbPlans.DefaultLabel("CCCOMA_X64FRE_EN-US_DV9", true, false, "NTFS"));

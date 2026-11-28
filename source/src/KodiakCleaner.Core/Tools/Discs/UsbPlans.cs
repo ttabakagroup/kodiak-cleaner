@@ -448,6 +448,16 @@ public static class UsbPlans
         return title.Length > 64 ? title[..64].TrimEnd() : title;
     }
 
+    /// <summary>
+    /// The name File Explorer shows for the drive: the drive name the user chose (so autorun.inf never renames the drive),
+    /// else the image's long title from <see cref="DriveTitle"/>.
+    /// </summary>
+    public static string ExplorerLabel(string? driveName, bool windows, string? volumeName, string isoName, string architecture = "amd64")
+    {
+        var name = new string((driveName ?? "").Where(c => !char.IsControl(c) && c != '"').ToArray()).Trim();
+        return name.Length > 0 ? name : DriveTitle(windows, volumeName, isoName, architecture);
+    }
+
     /// <summary>autorun.inf with only a label and an icon (Windows never runs anything from a USB drive's autorun.inf).</summary>
     public static string AutorunInf(string label, string icon) => $"[AutoRun]\r\nlabel={label}\r\nicon={icon}\r\n";
 

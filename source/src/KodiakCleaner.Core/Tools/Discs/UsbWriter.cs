@@ -323,7 +323,7 @@ public static unsafe class UsbWriter
             progress?.Report(new UsbProgress($"Making {o.PersistenceMb:N0} MB of persistence…", null));
             AddPersistence(root, kind, o.PersistenceMb, log);
         }
-        if (o.ExtendedLabel) WriteExtendedLabel(root, iso, windows, isoPath, paths, log);
+        if (o.ExtendedLabel) WriteExtendedLabel(root, iso, windows, isoPath, paths, o.Label, log);
         if (o.Verify)
         {
             // Check the drive afterwards (Ted, 2026-11-27): every copied file is read back from the drive and compared with the image.
@@ -342,7 +342,7 @@ public static unsafe class UsbWriter
     /// Extended Label and Icon Files (Ted, 2026-11-28): autorun.inf (replacing the image's own, whose run lines USB drives ignore) with a
     /// long drive name and an icon: setup.exe's own for Windows Setup, else autorun.ico, a lettered tile for the image's family.
     /// </summary>
-    private static void WriteExtendedLabel(string root, ArchiveReader iso, bool windows, string isoPath, List<string> paths, ArchiveLog log)
+    private static void WriteExtendedLabel(string root, ArchiveReader iso, bool windows, string isoPath, List<string> paths, string driveName, ArchiveLog log)
     {
         try
         {
@@ -355,7 +355,9 @@ public static unsafe class UsbWriter
                 using var dst = File.Create(Path.Combine(root, "autorun.ico"));
                 src.CopyTo(dst);
             }
-            var label = UsbPlans.DriveTitle(windows, iso.VolumeName, Path.GetFileName(isoPath), windows ? UsbPlans.WindowsArchitecture(paths) : "amd64");
+            // Explorer shows autorun.inf's label instead of the volume's, so it repeats the drive name the user chose (Ted, 2026-11-28:
+            // "The label name seems to have changed"); the long image title is only used when the drive has no name.
+            var label = UsbPlans.ExplorerLabel(driveName, windows, iso.VolumeName, Path.GetFileName(isoPath), windows ? UsbPlans.WindowsArchitecture(paths) : "amd64");
             var inf = Path.Combine(root, "autorun.inf");
             if (File.Exists(inf)) File.SetAttributes(inf, FileAttributes.Normal);
             File.WriteAllText(inf, UsbPlans.AutorunInf(label, icon), System.Text.Encoding.Unicode);
