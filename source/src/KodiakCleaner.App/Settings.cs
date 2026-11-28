@@ -190,6 +190,8 @@ public sealed class Settings
     // [USB Writer]
     /// <summary>Names drives were made with, newest first (Ted, 2026-11-28), offered again in the Drive Name box.</summary>
     public List<string> UsbRecentNames { get; set; } = new();
+    /// <summary>Ask to type FORMAT, with the drive's details, before USB Writer erases a drive (Ted, 2026-11-28; on by default).</summary>
+    public bool UsbTypeFormat { get; set; } = true;
 
     // [Mass Rename]
     /// <summary>The rules from the last rename, so a pattern used before is ready again (Ted, 2026-10-12).</summary>
@@ -325,6 +327,7 @@ public sealed class Settings
 
         ReportFormat = Enum.TryParse<KodiakCleaner.Core.Tools.ReportFormat>(ini.Get("System Information", "ReportFormat"), ignoreCase: true, out var format) ? format : ReportFormat;
         UsbRecentNames = KodiakCleaner.Core.Tools.Discs.UsbPlans.ParseRecentNames(Unquote(ini.Get("USB Writer", "RecentNames")));
+        UsbTypeFormat = ini.GetBool("USB Writer", "TypeFormat", UsbTypeFormat);
         DuplicatesMoveToFolder = ini.GetBool("Duplicate Finder", "MoveToFolder", DuplicatesMoveToFolder);
         DuplicatesMoveFolder = ini.GetString("Duplicate Finder", "MoveFolder", DuplicatesMoveFolder);
         MassRename = ReadMassRename(ini);
@@ -411,6 +414,7 @@ public sealed class Settings
 
         ini.Set("System Information", "ReportFormat", ReportFormat.ToString());
         ini.Set("USB Writer", "RecentNames", Quote(string.Join("|", UsbRecentNames)));
+        ini.Set("USB Writer", "TypeFormat", UsbTypeFormat);
         ini.Set("Duplicate Finder", "MoveToFolder", DuplicatesMoveToFolder);
         if (DuplicatesMoveFolder.Length > 0) ini.Set("Duplicate Finder", "MoveFolder", DuplicatesMoveFolder);
         WriteMassRename(ini, MassRename);

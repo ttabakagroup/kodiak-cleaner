@@ -581,6 +581,13 @@
                             </StackPanel>
                         </Border>
                         <TextBlock Text="Quick removes the partitions in seconds. Thorough also overwrites the whole drive (zeros, or the drive's own erase on an SSD) and takes much longer." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TypeFormat}" AutomationProperties.Name="Type FORMAT Before Erasing a Drive" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Type FORMAT Before Erasing a Drive" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="One last check before anything is erased: the drive's letter, name, disk number, type, size and serial number to compare with the one plugged in, and you type FORMAT to go on. Kodiak Cleaner remembers this choice." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
                         <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding IsClone, Converter={StaticResource BoolToVis}}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloneUsedOnly}" AutomationProperties.Name="Copy Only Used Space" />
                             <StackPanel Margin="0,0,24,0">

@@ -7,10 +7,10 @@ namespace KodiakCleaner.App;
 /// <summary>A small themed window that asks for one line of text.</summary>
 public static class TextPrompt
 {
-    public static string? Ask(string title, string message, string initial = "")
+    public static string? Ask(string title, string message, string initial = "", string? requiredWord = null, string okText = "Confirm")
     {
         var box = new TextBox { Margin = new Thickness(0, 12, 0, 0), Text = initial };
-        var ok = new Button { Content = "Confirm", IsDefault = true, Style = (Style)Application.Current.FindResource("AccentButton"), Margin = new Thickness(0) };
+        var ok = new Button { Content = okText, IsDefault = true, Style = (Style)Application.Current.FindResource("AccentButton"), Margin = new Thickness(0) };
         var cancel = new Button { Content = "Cancel", IsCancel = true };
         var window = new Window
         {
@@ -28,6 +28,13 @@ public static class TextPrompt
         window.FontSize = 14;
         Typography.SetNumeralAlignment(window, FontNumeralAlignment.Tabular);
         ok.Click += (_, _) => window.DialogResult = true;
+        if (requiredWord is not null)
+        {
+            // The confirm button only works once the word is typed (Ted, 2026-11-28: type FORMAT before a drive is erased).
+            ok.IsEnabled = false;
+            box.TextChanged += (_, _) => ok.IsEnabled = string.Equals(box.Text.Trim(), requiredWord, StringComparison.OrdinalIgnoreCase);
+            System.Windows.Automation.AutomationProperties.SetName(box, "Type " + requiredWord + " to confirm");
+        }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
         buttons.Children.Add(cancel);
         buttons.Children.Add(ok);

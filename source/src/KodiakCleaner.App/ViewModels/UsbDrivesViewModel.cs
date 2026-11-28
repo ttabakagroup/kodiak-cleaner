@@ -255,6 +255,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                 + "This also clears drives left with many partitions (ChromeOS makes about thirty).", "Reset This Drive to Factory Defaults?",
                 "Everything on the drive is lost. Check it's the right drive: unplug any you want to keep."))
             return;
+        if (!ConfirmTypedFormat(disk)) return;
         await RunAsync("Factory Defaults", async (log, p, ct) =>
         {
             await WipeAsync(disk, WipeLevel.Quick, format, log, p, ct);
@@ -682,6 +683,30 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         : "";
     public bool HasLabelWarning => LabelWarning.Length > 0;
 
+    /// <summary>Type FORMAT Before Erasing a Drive (Ted, 2026-11-28): on by default, saved in the ini.</summary>
+    public bool TypeFormat
+    {
+        get => Settings.Current.UsbTypeFormat;
+        set { if (Settings.Current.UsbTypeFormat == value) return; Settings.Current.UsbTypeFormat = value; Settings.Current.Save(); OnPropertyChanged(); }
+    }
+
+    /// <summary>
+    /// The last check before a drive is erased: the drive's details to compare with the one plugged in, and FORMAT typed to go on.
+    /// Off only when Type FORMAT Before Erasing a Drive is turned off.
+    /// </summary>
+    private bool ConfirmTypedFormat(WipeDisk d)
+    {
+        if (!TypeFormat) return true;
+        var serial = KodiakCleaner.Core.Tools.SerialText.Clean(d.Serial);
+        var details = $"Drive letter: {d.LetterText}\nName: {(string.IsNullOrWhiteSpace(d.Model) ? "Unnamed Drive" : d.Model.Trim())}\nDisk number: {d.Number}\n" +
+                      $"Type: {d.KindName}{(d.Removable ? " (removable)" : "")}\nSize: {ByteText(d.Size)}" +
+                      (serial.Length > 0 && !KodiakCleaner.Core.Tools.SerialText.IsDriveId(serial) ? $"\nSerial number: {serial}" : "");
+        var typed = TextPrompt.Ask("Type FORMAT to Erase This Drive",
+            $"This drive will be formatted and everything on it deleted for good. Check these details match the drive you mean:\n\n{details}\n\nType FORMAT to erase it:",
+            requiredWord: "FORMAT", okText: "Format the Drive");
+        return string.Equals(typed?.Trim(), "FORMAT", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Names drives were made with, newest first (Ted, 2026-11-28); pick one in the Drive Name box.</summary>
     public ObservableCollection<string> RecentNames { get; } = new(Settings.Current.UsbRecentNames);
     public bool HasRecentNames => RecentNames.Count > 0;
@@ -828,6 +853,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased and become an exact copy of {source.Name} ({ByteText(source.Size)}).",
                     "Erase This Drive?", "Everything on the target drive is lost. Check it's the right drive: unplug any you want to keep."))
                 return;
+            if (!ConfirmTypedFormat(disk)) return;
             await CloneAsync(source, disk);
             await RefreshAsync();
             return;
@@ -838,6 +864,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be formatted and everything on it deleted.{multiFirst} It becomes a multi-boot drive with {MultiIsos.Count} ISO{(MultiIsos.Count == 1 ? "" : "s")} and a menu to pick one.{(Verify ? " Afterwards each ISO is read back and checked." : "")}",
                     "Format and Erase This Drive?", "All the information on this drive is deleted and can't be brought back. Check it's the right drive: unplug any you want to keep."))
                 return;
+            if (!ConfirmTypedFormat(disk)) return;
             await MultiAsync(disk);
             await RefreshAsync();
             return;
@@ -850,6 +877,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be formatted and everything on it deleted.{first} {what}{check}", "Format and Erase This Drive?",
                 "All the information on this drive is deleted and can't be brought back. Check it's the right drive: unplug any you want to keep."))
             return;
+        if (!ConfirmTypedFormat(disk)) return;
         if (IsFlash) await FlashAsync(disk);
         else await BootableAsync(disk);
         await RefreshAsync();
