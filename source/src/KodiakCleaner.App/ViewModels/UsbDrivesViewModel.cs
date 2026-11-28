@@ -544,6 +544,12 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         }
         Verify = true;
         _inspected = true;
+        if (!plan.Flash)
+        {
+            // The list of file systems depends on the image kind, known only now: pick the plan's again once it's there.
+            PickFileSystems();
+            if (FileSystems.Contains(plan.FileSystem)) FileSystem = plan.FileSystem;
+        }
         ApplyKeepChanges();
         NotifySteps();
     }
@@ -659,6 +665,9 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     private bool _quick = true;
     public bool QuickFormat { get => _quick; set => Set(ref _quick, value); }
+
+    private bool _extendedLabel = true;
+    public bool ExtendedLabel { get => _extendedLabel; set => Set(ref _extendedLabel, value); }
 
     private bool _badBlocks;
     /// <summary>Write and read back every part of the drive first (slow), to catch a failing or fake drive.</summary>
@@ -821,7 +830,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             WindowsOption = IsWindows && IsToGo ? WindowsImageOption.WindowsToGo : WindowsImageOption.StandardInstall,
             ImageIndex = Edition?.Index ?? 1,
             PersistenceMb = IsLinux ? (int)PersistenceMb : 0,
-            Verify = Verify,
+            Verify = Verify, ExtendedLabel = ExtendedLabel,
             Setup = IsWindows ? new WindowsSetupChoices
             {
                 SkipHardwareChecks = SkipHardwareChecks, SkipOnlineAccount = SkipOnlineAccount, SkipPrivacyQuestions = SkipPrivacyQuestions,

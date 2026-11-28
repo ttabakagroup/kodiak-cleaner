@@ -138,6 +138,8 @@ public sealed class UsbSimpleTests
         Assert.False(win.Flash);
         Assert.True(win.Gpt);
         Assert.Equal(TargetSystem.Uefi, win.Target);
+        Assert.Equal("NTFS", win.FileSystem); // Ted, 2026-11-28: install.esd stays one file
+        Assert.True(UsbPlans.NeedsStartPartition(new BootableUsbOptions { Gpt = win.Gpt, Target = win.Target, FileSystem = win.FileSystem }));
         Assert.True(UsbPlans.Auto("linux", hybrid: true).Flash);
         Assert.True(UsbPlans.Auto("", hybrid: false).Flash);
         var other = UsbPlans.Auto("other", hybrid: false);

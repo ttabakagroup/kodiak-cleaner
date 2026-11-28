@@ -296,6 +296,28 @@ public sealed class WipeLevelAndFormatTests
     }
 
     [Fact]
+    public void Extended_label_and_icon_match_the_image()
+    {
+        Assert.Equal("windows", UsbPlans.IconFamily(true, "CCCOMA_X64FRE_EN-US_DV9", "Win11.iso"));
+        Assert.Equal("kubuntu", UsbPlans.IconFamily(false, "Kubuntu 24.04.1 LTS amd64", "kubuntu-24.04.1-desktop-amd64.iso"));
+        Assert.Equal("ubuntu", UsbPlans.IconFamily(false, "Ubuntu 24.04.1 LTS amd64", "x.iso"));
+        Assert.Equal("zorin", UsbPlans.IconFamily(false, "Zorin OS 17", "Zorin-OS-17.2-Core-64-bit.iso"));
+        Assert.Equal("mint", UsbPlans.IconFamily(false, "Linux Mint 22 Cinnamon 64-bit", "linuxmint-22-cinnamon-64bit.iso"));
+        Assert.Equal("fedora", UsbPlans.IconFamily(false, "Fedora-WS-Live-41-1-4", "Fedora-Workstation-Live-x86_64-41.iso"));
+        Assert.Equal("arch", UsbPlans.IconFamily(false, "ARCH_202411", "archlinux-2024.11.01-x86_64.iso"));
+        Assert.Equal("other", UsbPlans.IconFamily(false, "HBCD", "tools.iso"));
+        foreach (var f in UsbPlans.IconFamilies) { using var icon = UsbPlans.OpenIcon(f); Assert.True(icon.Length > 1000); }
+
+        Assert.Equal("Windows Setup (64-bit)", UsbPlans.DriveTitle(true, "CCCOMA_X64FRE_EN-US_DV9", "Win11.iso"));
+        Assert.Equal("Windows Setup (Arm)", UsbPlans.DriveTitle(true, null, "Win11.iso", "arm64"));
+        Assert.Equal("Ubuntu 24.04.1 LTS amd64", UsbPlans.DriveTitle(false, "Ubuntu 24.04.1 LTS amd64", "x.iso"));
+        Assert.Equal("ARCH 202411", UsbPlans.DriveTitle(false, "ARCH_202411", "x.iso"));
+        Assert.Equal("my image", UsbPlans.DriveTitle(false, "123", "my_image.iso"));
+        Assert.Equal("[AutoRun]\r\nlabel=Ubuntu\r\nicon=autorun.ico\r\n", UsbPlans.AutorunInf("Ubuntu", "autorun.ico"));
+        Assert.True(new BootableUsbOptions().ExtendedLabel); // on by default
+    }
+
+    [Fact]
     public void Formats_that_cannot_fit_the_drive_are_refused()
     {
         Assert.Null(WipeMethods.FormatProblem(4000 * GB, null));

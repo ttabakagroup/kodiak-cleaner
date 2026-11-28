@@ -10,6 +10,9 @@ the changes since your previous version, and About > See All Changes shows the f
 ### Archives and Discs
 - Make Bootable USB and the other USB Writer jobs no longer stop with "This disk is already online" when the drive was already ready. The same fix covers Drive Wiper. If diskpart does stop, its full reply now goes in the report.
 - Make Bootable USB no longer stops with "Could not find a part of the path" right after formatting. On some USB drives Windows makes the new partition's volume a moment late, so formatting did nothing. Each partition is now formatted on its own, waiting for its volume, and the drive's new letter is used (or a free one is given), never the letter it had before. Drive Wiper's formatting works the same way.
+- Windows Setup USB drives are now NTFS by default instead of FAT32, so install.wim or install.esd stays one big file and is never split. A small FAT32 start-up partition beside it lets UEFI PCs start the drive, Secure Boot included. FAT32 with a split image is still under Advanced for PCs that won't start from it.
+- Bootable USB drives use GPT whenever they can. A drive that refuses GPT is set up as MBR instead, which UEFI PCs start just the same, and the report says so.
+- New Extended Label and Icon Files switch (on by default) for bootable USB drives: File Explorer shows the drive with a longer name and an icon that matches the image. Windows Setup drives use the setup icon from the Windows image itself; Ubuntu, Kubuntu, Xubuntu, Zorin OS, Linux Mint, Fedora, Debian, openSUSE and Arch get a lettered tile in a color for each.
 - Download Linux offers Zorin OS (the free Core edition), checked against the SHA-256 Zorin publishes like the others.
 - USB Writer's Select Target has a Show Non-USB Drives tick box, so internal drives and external drives Windows doesn't call removable can be picked in Simple too. The Windows drive is never listed, and erasing a non-USB drive asks again with a plain warning first.
 

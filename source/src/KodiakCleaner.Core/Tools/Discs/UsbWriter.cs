@@ -255,7 +255,16 @@ public static unsafe class UsbWriter
         int startMb = UsbPlans.StartPartitionMb(startFiles.Sum(i => i.Size));
 
         progress?.Report(new UsbProgress("Partitioning and formatting the drive…", null));
-        var made = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o, startMb), log, startPart ? 2 : 1);
+        List<string> made;
+        try { made = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o, startMb), log, startPart ? 2 : 1); }
+        catch (ArchiveException ex) when (o.Gpt && disk.Size <= 2048L << 30)
+        {
+            // GPT when possible (Ted, 2026-11-28); a USB drive that won't take it is set up as MBR, which UEFI PCs start just the same.
+            log.Line($"GPT didn't work ({ex.Message}). Setting the drive up as MBR instead.");
+            progress?.Report(new UsbProgress("The drive didn't take GPT, so it's being set up as MBR…", null));
+            o = o with { Gpt = false };
+            made = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o, startMb), log, startPart ? 2 : 1);
+        }
         var letter = made[0].TrimEnd('\\');
         string? startRoot = null;
         if (startPart)
@@ -314,16 +323,48 @@ public static unsafe class UsbWriter
             progress?.Report(new UsbProgress($"Making {o.PersistenceMb:N0} MB of persistence…", null));
             AddPersistence(root, kind, o.PersistenceMb, log);
         }
+        if (o.ExtendedLabel) WriteExtendedLabel(root, iso, windows, isoPath, paths, log);
         if (o.Verify)
         {
             // Check the drive afterwards (Ted, 2026-11-27): every copied file is read back from the drive and compared with the image.
-            var checks = copy.Select(i => (i, root)).Concat(startRoot is null ? [] : startFiles.Select(i => (i, startRoot))).ToList();
+            // autorun.inf is replaced by Extended Label and Icon Files, so the image's copy isn't compared.
+            bool Replaced(ArchiveItem i) => o.ExtendedLabel && i.Path.Replace('\\', '/').TrimStart('/').Equals("autorun.inf", StringComparison.OrdinalIgnoreCase);
+            var checks = copy.Where(i => !Replaced(i)).Select(i => (i, root)).Concat(startRoot is null ? [] : startFiles.Select(i => (i, startRoot))).ToList();
             VerifyFiles(iso, checks, progress, ct, log);
         }
         if (!o.Gpt && o.Target != TargetSystem.Uefi && !windows)
             log.Line("Note: BIOS start-up for a non-Windows image copied as files needs its own boot loader; flashing the image is the sure way.");
         ActivityLog.Write("Archives and Discs", $"made a bootable USB drive from {Path.GetFileName(isoPath)} on {disk.Name}");
         return letter;
+    }
+
+    /// <summary>
+    /// Extended Label and Icon Files (Ted, 2026-11-28): autorun.inf (replacing the image's own, whose run lines USB drives ignore) with a
+    /// long drive name and an icon: setup.exe's own for Windows Setup, else autorun.ico, a lettered tile for the image's family.
+    /// </summary>
+    private static void WriteExtendedLabel(string root, ArchiveReader iso, bool windows, string isoPath, List<string> paths, ArchiveLog log)
+    {
+        try
+        {
+            bool setupExe = windows && paths.Any(p => p.Replace('\\', '/').TrimStart('/').Equals("setup.exe", StringComparison.OrdinalIgnoreCase));
+            var family = UsbPlans.IconFamily(windows, iso.VolumeName, Path.GetFileName(isoPath));
+            string icon = setupExe ? "setup.exe,0" : "autorun.ico";
+            if (!setupExe)
+            {
+                using var src = UsbPlans.OpenIcon(family);
+                using var dst = File.Create(Path.Combine(root, "autorun.ico"));
+                src.CopyTo(dst);
+            }
+            var label = UsbPlans.DriveTitle(windows, iso.VolumeName, Path.GetFileName(isoPath), windows ? UsbPlans.WindowsArchitecture(paths) : "amd64");
+            var inf = Path.Combine(root, "autorun.inf");
+            if (File.Exists(inf)) File.SetAttributes(inf, FileAttributes.Normal);
+            File.WriteAllText(inf, UsbPlans.AutorunInf(label, icon), System.Text.Encoding.Unicode);
+            log.Line($"Wrote autorun.inf: label '{label}', icon {icon}{(setupExe ? "" : $" ({family})")}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log.Line("Couldn't write the drive name and icon: " + ex.Message); // never fails the drive over this
+        }
     }
 
     /// <summary>

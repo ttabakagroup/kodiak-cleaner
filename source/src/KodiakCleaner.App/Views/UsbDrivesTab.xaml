@@ -372,6 +372,13 @@
                             </StackPanel>
                         </DockPanel>
                         <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ExtendedLabel}" AutomationProperties.Name="Extended Label and Icon Files" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Extended Label and Icon Files" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Gives the drive a longer name and an icon that matches the image in File Explorer (autorun.inf, which only names the drive and never runs anything). Bootable drives only." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SettingRow}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CheckBadBlocks}" AutomationProperties.Name="Check for Bad Blocks" />
                             <StackPanel Margin="0,0,24,0">
                                 <TextBlock Text="Check for Bad Blocks" Style="{StaticResource SettingTitle}" />

@@ -29,6 +29,8 @@ public sealed record BootableUsbOptions
     public WindowsSetupChoices? Setup { get; init; }
     /// <summary>Read every copied file back from the drive and compare it with the image (Check the Drive Afterwards).</summary>
     public bool Verify { get; init; } = true;
+    /// <summary>Write autorun.inf with a long drive name and an icon that matches the image (Extended Label and Icon Files).</summary>
+    public bool ExtendedLabel { get; init; } = true;
 }
 
 /// <summary>Choices written into Windows Setup's answer file (autounattend.xml) so setup skips those steps.</summary>
@@ -73,14 +75,15 @@ public static class UsbPlans
 
     /// <summary>
     /// The Simple view's choices (Ted, 2026-11-27), worked out from the image so nobody needs to know the options: Windows Setup gets
-    /// GPT for UEFI on FAT32 (every PC that runs Windows 11; a big install.wim is split); a hybrid ISO or a drive image is written as it
+    /// GPT for UEFI on NTFS with a FAT32 start-up partition (Ted, 2026-11-28: install.wim/esd stays one file, never split by default;
+    /// FAT32 with a split image is still in Advanced for firmware that only starts from one partition); a hybrid ISO or a drive image is written as it
     /// is (what its maker tests); any other ISO is set up as MBR for BIOS and UEFI on FAT32, which starts the widest range of PCs.
     /// </summary>
     /// <param name="kind">"windows", "linux", "other" (an ISO) or "" (not an ISO: a drive image).</param>
     public static AutoPlan Auto(string kind, bool hybrid) => kind switch
     {
-        "windows" => new(false, true, TargetSystem.Uefi, "FAT32",
-            "Windows Setup for UEFI PCs (GPT, FAT32). Every PC that runs Windows 10 or 11 starts from it; a big install.wim is split to fit."),
+        "windows" => new(false, true, TargetSystem.Uefi, "NTFS",
+            "Windows Setup for UEFI PCs (GPT, NTFS). install.wim or install.esd stays one file, and a small FAT32 start-up partition lets every UEFI PC start it, Secure Boot included."),
         _ when kind.Length == 0 => new(true, true, TargetSystem.Uefi, "FAT32", "A drive image: written as it is, byte for byte, then read back to check it."),
         _ when hybrid => new(true, true, TargetSystem.Uefi, "FAT32",
             "This ISO is made to be written as it is (it carries its own partition table), so it's flashed byte for byte and read back."),
@@ -372,6 +375,56 @@ public static class UsbPlans
         if (set.Contains("efi/boot/bootia32.efi") && !set.Contains("efi/boot/bootx64.efi")) return "x86";
         return "amd64";
     }
+
+    /// <summary>
+    /// Extended Label and Icon Files (Ted, 2026-11-28): which icon a drive made from this image gets. Windows Setup uses setup.exe's own
+    /// icon from the image; Linux images get a plain lettered tile in a color for their family, worked out from the volume name and file
+    /// name (no bundled brand logos); anything else a neutral tile.
+    /// </summary>
+    public static string IconFamily(bool windows, string? volumeName, string isoName)
+    {
+        if (windows) return "windows";
+        var text = ((volumeName ?? "") + " " + isoName).ToLowerInvariant();
+        foreach (var (key, words) in Families)
+            if (words.Any(w => text.Contains(w, StringComparison.Ordinal))) return key;
+        return "other";
+    }
+
+    // Order matters: Kubuntu and Xubuntu before Ubuntu.
+    private static readonly (string Key, string[] Words)[] Families =
+    [
+        ("kubuntu", ["kubuntu"]), ("xubuntu", ["xubuntu"]), ("zorin", ["zorin"]), ("mint", ["linuxmint", "linux mint", "linux-mint", "mint-"]),
+        ("ubuntu", ["ubuntu"]), ("fedora", ["fedora"]), ("debian", ["debian"]), ("opensuse", ["opensuse", "suse"]), ("arch", ["archlinux", "arch-", "arch_", "arch "]),
+        ("linux", ["linux", "live"]),
+    ];
+
+    public static IReadOnlyList<string> IconFamilies => ["arch", "debian", "fedora", "kubuntu", "linux", "mint", "opensuse", "other", "ubuntu", "windows", "xubuntu", "zorin"];
+
+    /// <summary>One family's icon (an .ico embedded in Kodiak Cleaner).</summary>
+    public static Stream OpenIcon(string family) =>
+        typeof(UsbPlans).Assembly.GetManifestResourceStream("KodiakCleaner.Core.UsbIcons." + family + ".ico")
+        ?? throw new FileNotFoundException("The drive icon " + family + " is missing from this copy of Kodiak Cleaner.");
+
+    /// <summary>
+    /// The long drive name File Explorer shows (autorun.inf's label): "Windows Setup (64-bit)" for Windows, else the image's own volume
+    /// name tidied ("Ubuntu 24.04.1 LTS amd64"), else its file name. At most 64 characters.
+    /// </summary>
+    public static string DriveTitle(bool windows, string? volumeName, string isoName, string architecture = "amd64")
+    {
+        string title;
+        if (windows) title = "Windows Setup (" + (architecture switch { "arm64" => "Arm", "x86" => "32-bit", _ => "64-bit" }) + ")";
+        else
+        {
+            var v = (volumeName ?? "").Replace('_', ' ').Trim();
+            title = v.Count(char.IsLetter) >= 3 ? v : Path.GetFileNameWithoutExtension(isoName).Replace('_', ' ').Trim();
+        }
+        title = new string(title.Where(c => !char.IsControl(c) && c is not ('\r' or '\n' or '"')).ToArray()).Trim();
+        if (title.Length == 0) title = "Bootable USB";
+        return title.Length > 64 ? title[..64].TrimEnd() : title;
+    }
+
+    /// <summary>autorun.inf with only a label and an icon (Windows never runs anything from a USB drive's autorun.inf).</summary>
+    public static string AutorunInf(string label, string icon) => $"[AutoRun]\r\nlabel={label}\r\nicon={icon}\r\n";
 
     /// <summary>Windows setup images have sources/install.wim, .esd or split .swm files, and boot/bcd or efi/microsoft/boot/bcd.</summary>
     public static bool IsWindowsSetup(IEnumerable<string> paths)
