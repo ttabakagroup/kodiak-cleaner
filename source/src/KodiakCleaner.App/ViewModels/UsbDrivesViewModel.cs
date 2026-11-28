@@ -755,6 +755,9 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         SetRecentNames(new List<string>());
     }, () => RecentNames.Count > 0);
     private ICommand? _clearNames;
+    /// <summary>Puts a name used before into the Drive Name box (the names shown to the right of it, Ted 2026-11-28).</summary>
+    public ICommand UseNameCommand => _useName ??= new RelayCommand<string>(n => { if (!string.IsNullOrWhiteSpace(n)) Label = n; });
+    private ICommand? _useName;
 
     private void SetRecentNames(List<string> names)
     {

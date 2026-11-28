@@ -9,6 +9,7 @@
     <BooleanToVisibilityConverter x:Key="BoolToVis" />
     <app:NotConverter x:Key="Not" />
     <app:NotVisibilityConverter x:Key="NotVis" />
+    <app:BoolToVisHiddenConverter x:Key="BoolToVisHidden" />
     <app:TileColumnsConverter x:Key="TileColumns" />
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 

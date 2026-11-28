@@ -111,15 +111,18 @@ public sealed class RainbowProgress : FrameworkElement
         var lengths = new double[pts.Count];
         for (int i = 1; i < pts.Count; i++) lengths[i] = total += Dist(pts[i - 1], pts[i]);
         double upTo = IsIndeterminate ? total : total * p;
-        byte glowAlpha = (byte)(Math.Round((dark ? 90 : 70) * _pulse) * (IsIndeterminate ? 0.5 : 1));
-        byte lineAlpha = (byte)(IsIndeterminate ? 120 : 255);
+        // Each piece is drawn solid and the whole pass is faded once (PushOpacity), so where pieces overlap nothing doubles up.
+        // Drawing each piece see-through made beads at every joint (Ted, 2026-11-28: "spheres popping up").
+        double glow = (dark ? 0.36 : 0.28) * _pulse * (IsIndeterminate ? 0.5 : 1);
+        double line = IsIndeterminate ? 0.47 : 1;
+        var passes = new (double Thick, double Opacity)[] { (12, glow * 0.45), (7, glow), (2.5, line) };
         dc.PushTransform(new TranslateTransform(inset, inset));
-        for (int pass = 0; pass < 2; pass++)
+        foreach (var (thick, opacity) in passes)
         {
-            double thick = pass == 0 ? 7 : 2.5;
+            dc.PushOpacity(opacity);
             for (int i = 1; i < pts.Count && lengths[i - 1] < upTo; i++)
             {
-                var pen = new Pen(new SolidColorBrush(C(lengths[i - 1] / total + _phase, pass == 0 ? glowAlpha : lineAlpha, dark)), thick)
+                var pen = new Pen(new SolidColorBrush(C(lengths[i - 1] / total + _phase, 255, dark)), thick)
                     { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
                 var a = pts[i - 1];
                 var b = pts[i];
@@ -130,6 +133,7 @@ public sealed class RainbowProgress : FrameworkElement
                 }
                 dc.DrawLine(pen, new Point(a.X, a.Y), new Point(b.X, b.Y));
             }
+            dc.Pop();
         }
         dc.Pop();
     }

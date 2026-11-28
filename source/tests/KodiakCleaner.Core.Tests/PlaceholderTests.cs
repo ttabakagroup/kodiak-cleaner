@@ -16,6 +16,7 @@ public class PlaceholderTests
     private static readonly Dictionary<string, string> NeverEmpty = new()
     {
         ["AboutPage.xaml: {Binding Credits}"] = "Fixed list of credits.",
+        ["UsbDrivesTab.xaml: {Binding RecentNames}"] = "Drive names used before, beside the name box; hidden while there are none.",
         ["AboutPage.xaml: {Binding ShownReleases}"] = "The changelog, filled when See All Changes opens it.",
         ["BootTimerView.xaml: {Binding History}"] = "Its Recent Restarts card is hidden until there is a timed restart.",
         ["CleanerView.xaml: {Binding Sorts}"] = "Fixed Sort By choices.",

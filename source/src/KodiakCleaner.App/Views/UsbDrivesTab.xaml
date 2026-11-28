@@ -190,10 +190,29 @@
                 <Border Style="{StaticResource StepCard}" Visibility="{Binding ShowSimpleLabel, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Drive Name" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="The name File Explorer shows for the drive. It starts as the image's own name; type your own, or open the list to pick a name used before." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,8" />
+                        <TextBlock Text="The name File Explorer shows for the drive. It starts as the image's own name; type your own, or click a name used before." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,8" />
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="Clear Names" Command="{Binding ClearNamesCommand}" VerticalAlignment="Top" ToolTip="Forget the drive names used before" />
-                            <ComboBox IsEditable="True" ItemsSource="{Binding RecentNames}" Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" MaxWidth="420" MinWidth="280" HorizontalAlignment="Left" AutomationProperties.Name="Drive Name" ToolTip="Type a name, or pick one used before" />
+                            <Button DockPanel.Dock="Right" Content="Clear Names" Command="{Binding ClearNamesCommand}" Margin="12,0,0,0" VerticalAlignment="Top" ToolTip="Forget the drive names used before"
+                                    Visibility="{Binding HasRecentNames, Converter={StaticResource BoolToVis}}" />
+                            <TextBox DockPanel.Dock="Left" Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" Width="280" VerticalAlignment="Top" VerticalContentAlignment="Center" AutomationProperties.Name="Drive Name" />
+                            <!-- Names used before, to the right of the box (Ted, 2026-11-28): a click puts one in the box. -->
+                            <!-- Only the names that fit are shown; on a narrow window they drop off, label too (FitRow, Ted 2026-11-28). -->
+                            <DockPanel Margin="12,0,0,0" VerticalAlignment="Top" Visibility="{Binding HasRecentNames, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Used before:" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                           Visibility="{Binding (local:FitRow.AnyShown), ElementName=RecentNamesSimple, Converter={StaticResource BoolToVisHidden}}" />
+                                <ItemsControl x:Name="RecentNamesSimple" ItemsSource="{Binding RecentNames}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><local:FitRow /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding}" Style="{StaticResource LinkButton}" Margin="0,0,10,0"
+                                                    Command="{Binding DataContext.UseNameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                    ToolTip="Use this name" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
                         </DockPanel>
                         <TextBlock Text="{Binding LabelCount}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                         <TextBlock Text="{Binding LabelFitNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding LabelNeedsFit, Converter={StaticResource BoolToVis}}" />
@@ -374,9 +393,28 @@
                             <StackPanel Grid.ColumnSpan="3">
                                 <TextBlock Text="Volume Label" Style="{StaticResource SettingTitle}" Margin="0,0,0,6" />
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Right" Content="Clear Names" Command="{Binding ClearNamesCommand}" Margin="8,0,0,0" ToolTip="Forget the drive names used before" />
-                                    <ComboBox IsEditable="True" ItemsSource="{Binding RecentNames}" Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Volume Label" ToolTip="Type a name, or pick one used before" />
-                                </DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Clear Names" Command="{Binding ClearNamesCommand}" Margin="12,0,0,0" VerticalAlignment="Top" ToolTip="Forget the drive names used before"
+                                    Visibility="{Binding HasRecentNames, Converter={StaticResource BoolToVis}}" />
+                            <TextBox DockPanel.Dock="Left" Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" Width="240" VerticalAlignment="Top" VerticalContentAlignment="Center" AutomationProperties.Name="Volume Label" />
+                            <!-- Names used before, to the right of the box (Ted, 2026-11-28): a click puts one in the box. -->
+                            <!-- Only the names that fit are shown; on a narrow window they drop off, label too (FitRow, Ted 2026-11-28). -->
+                            <DockPanel Margin="12,0,0,0" VerticalAlignment="Top" Visibility="{Binding HasRecentNames, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Used before:" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                           Visibility="{Binding (local:FitRow.AnyShown), ElementName=RecentNamesAdvanced, Converter={StaticResource BoolToVisHidden}}" />
+                                <ItemsControl x:Name="RecentNamesAdvanced" ItemsSource="{Binding RecentNames}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><local:FitRow /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding}" Style="{StaticResource LinkButton}" Margin="0,0,10,0"
+                                                    Command="{Binding DataContext.UseNameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                    ToolTip="Use this name" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                        </DockPanel>
                                 <TextBlock Text="{Binding LabelCount}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                                 <TextBlock Text="{Binding LabelFitNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding LabelNeedsFit, Converter={StaticResource BoolToVis}}" />
                                 <TextBlock Text="{Binding LabelWarning}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0" Visibility="{Binding HasLabelWarning, Converter={StaticResource BoolToVis}}" />
