@@ -507,6 +507,12 @@ privacy first, local first, security paramount, convenient, practical and useful
   file with the new version and the MSI's SHA-256 (release-<ver>/updates/beta.json). `UpdateManifest.Parse` only accepts a file whose
   "channel" is the app's own, so Dev 0.8.x installs read updates/dev.json with "channel": "dev"; that file points them at the newest Beta MSI
   (Dev 0.8.121 shows it as "0.9.0 Dev is available"; the MSI's name doesn't matter, only https://www.kodiakcleaner.app/...msi and its SHA-256).
+  Portable self-update (Ted, 2026-11-28, 0.9.15 Beta): the update file may also carry `portable: {url, sha256}` (KodiakCleanerPortable.zip;
+  the publish workflow writes and checks it). The same two switches apply; `UpdateService.CanInstall` needs that entry and a writable folder,
+  else the person is pointed to the website. On exit `PortableUpdate.Apply` (Core) takes only top-level files and Docs\ from the ZIP, never
+  KodiakCleaner.ini/Backups/Logs/Reports, renames each replaced file to *.kodiak-old, moves the new one in from the .kodiak-update staging
+  folder and rolls everything back on any failure; then the new exe opens with --updated (Claim waits for the closing copy) and the next
+  start deletes the *.kodiak-old files (`CleanUpAfterPortableUpdate`). Never overwrite the running exe in place.
 - Pop-ups (0.8.19, Ted): always `Dialogs` (Confirm, Warn with a caution box, YesNoCancel, Info, Error), which shows the themed `MessageWindow`;
   never `MessageBox` directly. Yes/No pop-ups show No on the left and Yes on the right as the default (Enter) button (Ted, 0.8.50,
   replacing No as the default); Esc or closing means No. On a warning, Yes is a `DangerButton`.

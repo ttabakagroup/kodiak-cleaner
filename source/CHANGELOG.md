@@ -6,6 +6,12 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
+## [0.9.15 Beta] - 2026-11-28
+
+### Updates
+- The portable version can now update itself. With Check for Updates Automatically on under Settings, Updates, it checks on your schedule and tells you when a new version is out. With Download and Install Updates Automatically also on (or when you click Install Update), it downloads the new portable ZIP in the background, checks it against the website's checksum, and when you close Kodiak Cleaner puts the new files in place of its own and opens again. KodiakCleaner.ini and the Backups, Logs and Reports folders are kept, and if anything goes wrong the old files are put back.
+- A portable copy in a folder that can't be changed, such as a read-only drive, still points you to the website download.
+
 ## [0.9.14 Beta] - 2026-11-28
 
 ### Cleaner
