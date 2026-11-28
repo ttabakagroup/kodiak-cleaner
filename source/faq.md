@@ -48,6 +48,10 @@ Open Task Manager, choose Locked Files, and drop the file or folder on the page 
 
 Right-click it in the sidebar and pick Hide from Sidebar, or turn its switch off under Settings, Tools, which lists every tool A to Z. A hidden tool leaves Favorites and Tools in the sidebar and the jump list, and nothing else changes: turn its switch back on and it returns to the same place, and Show Every Tool brings them all back. A hidden tool still opens from a link, an older jump list or --page=, with a note saying it's hidden, and the command line, scheduled cleanings and Clean When Windows Starts keep working. If every tool is hidden, the sidebar says so and Choose Tools opens Settings, Tools. Reset to Default shows every tool again.
 
+## How Do I Jump to an Item by Typing Its Name?
+
+Click a list or table (or Tab to it) and start typing, just like in File Explorer. Kodiak Cleaner jumps to the first entry whose name starts with what you typed and highlights it: type "goo" quickly to reach Google Chrome. Wait a second and the next letter starts a new name. Press the same letter again to step through every entry starting with it. Nothing is hidden or filtered, so use the search box above a list to narrow it down instead. It works in the sidebar too: with a page focused, type a tool's name to move to it, then press Space or Enter to open it. Typing in a search box or another text box is never taken over, and Space on its own still ticks the highlighted entries.
+
 ## How Do I Make the Text Bigger?
 
 Under Settings, Appearance, move the Text Size slider. It makes text, icons and buttons bigger or smaller in every Kodiak Cleaner window, from 80% to 200% of the normal size, and the new size is used when you let go (or straight away with the arrow keys). It adds to the display scaling set in Windows, which Kodiak Cleaner already follows. On a small screen, a window grows only as far as it still fits on the screen. Click Default Size to go back to 100%.

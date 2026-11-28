@@ -986,11 +986,15 @@
         <Setter Property="SelectionUnit" Value="FullRow" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="views:ListSelect.IsEnabled" Value="True" />
+        <!-- Type to find, as in File Explorer (Ted, 2026-11-28): typing a name jumps to the first row starting with it. -->
+        <Setter Property="views:TypeAhead.IsEnabled" Value="True" />
     </Style>
     <!-- Lists of tick boxes: drag from anywhere on the card to tick (or untick) every row the outline covers; rows highlight
          across their full width on hover and when ticked, and clicking anywhere on a row ticks it (Ted, 0.8.90 and 0.8.92). -->
     <Style TargetType="ItemsControl">
         <Setter Property="views:ListSelect.IsEnabled" Value="True" />
+        <!-- Type to find: typing a name moves the keyboard focus to the first row starting with it (rows with a tick box or button). -->
+        <Setter Property="views:TypeAhead.IsEnabled" Value="True" />
         <!-- The list itself was an extra, invisible Tab stop before its rows; Tab now goes straight to the rows. -->
         <Setter Property="IsTabStop" Value="False" />
     </Style>

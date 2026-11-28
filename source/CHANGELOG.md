@@ -13,6 +13,11 @@ the changes since your previous version, and About > See All Changes shows the f
 - Download Linux offers Zorin OS (the free Core edition), checked against the SHA-256 Zorin publishes like the others.
 - USB Writer's Select Target has a Show Non-USB Drives tick box, so internal drives and external drives Windows doesn't call removable can be picked in Simple too. The Windows drive is never listed, and erasing a non-USB drive asks again with a plain warning first.
 
+### Lists and Tables
+- Type to find, like File Explorer: click any list or table and start typing a name to jump straight to it. Letters typed quickly make a word ("goo" finds Google Chrome), and pressing the same letter again steps through every entry starting with it. Nothing is filtered or hidden, and typing in a search box works as before.
+- It works everywhere there's a list: the Cleaner, Registry, Startup, Programs, Duplicate Finder, Disk Analyzer, Archives and Discs, Task Manager and every other tool, the pop-up windows, and both sidebars (type a tool's name, then press Space or Enter to open it).
+- Screen readers read out the entry it jumps to. Space on its own still ticks the highlighted entries; in the middle of a name it's part of the name.
+
 ## [0.9.17 Beta] - 2026-11-28
 
 ### Help

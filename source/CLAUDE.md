@@ -149,6 +149,14 @@ privacy first, local first, security paramount, convenient, practical and useful
   highlight whole rows on hover and when ticked via an adorner, and a click anywhere on a row ticks it; Space ticks highlighted rows). Only `ListSelectTests.SingleRowTables` may say `SelectionMode="Single"`; a table or list never gets
   its own Style (it would lose ListSelect). Tables with a right-click menu pass their highlighted rows to the view model's `Highlighted`. Right-click actions act on every highlighted row (`GridRightClick` keeps a
   selection when the clicked row is in it); the buttons act on ticked rows, else the highlighted ones. Repair and Rename need exactly one row.
+- Type to find (Ted, 2026-11-28, as in File Explorer): the shared DataGrid and ItemsControl styles also switch on `Views/TypeAhead`
+  (matching in Core `Util/TypeAheadSearch`): typing in a focused table or list jumps to the first entry whose name starts with the
+  text (letters within 1 s make a word, the same letter again steps through matches, wraps; never filters). Tables highlight that one
+  row and focus its cell (Narrator reads it); lists only take part when their rows hold a tick box, radio button or button, which gets the
+  focus. Names: `views:TypeAhead.Path`, else the first column with a text header (its SortMemberPath), else Name/Title/Label/Header/
+  Text/DisplayName. `views:TypeAhead.Group` joins lists in one window (the main sidebar's three lists are "Sidebar"). Never takes keys
+  from text boxes, editable drop-downs or a ComboBox/ListBox inside the list; Space only mid-word (ListSelect's Space tick checks
+  `TypeAhead.IsTyping`). `TypeAheadTests` requires every table's first named column to have a SortMemberPath (or Path, or a Name binding).
 - Ticking (Ted, 2026-10-24): a table's Select All box reads a running total (`ViewModels/CheckTally.cs`), never `Rows.All(r => r.IsChecked)`;
   re-reading every row on each tick froze the app on long lists. Ticking many rows at once goes inside `Tally.Bulk(...)` so the page updates once.
   Registry, Programs, Large Files, Scheduled Tasks, Hash Checker and Mass Rename use it; Duplicate Finder keeps its own totals (`Ticked`, `Bulk`).

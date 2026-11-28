@@ -465,6 +465,9 @@ In `KodiakCleaner.ini` next to `KodiakCleaner.exe`. Backups, the activity log an
 **Can I hide tools I don't use?**
 Yes. Right-click a tool in the sidebar and pick **Hide from Sidebar**, or turn it off under **Settings > Tools**. It only leaves the sidebar: turn it back on and it returns to the same place, and the command line and scheduled cleanings keep working.
 
+**Can I jump to an item by typing its name?**
+Yes, like in File Explorer. Click a list or table and type: Kodiak Cleaner highlights the first entry whose name starts with what you typed. Letters typed quickly make a word, and pressing the same letter again steps through the entries starting with it. It works in the sidebar too.
+
 **Can I run it from a script?**
 Yes. See [Command Line](#command-line) for every switch, the exit codes and the `--page=` keys, or **Settings > Help > Command Line** in Kodiak Cleaner.
 

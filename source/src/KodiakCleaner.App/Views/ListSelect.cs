@@ -413,7 +413,7 @@ public static class ListSelect
     private static void Key(object sender, KeyEventArgs e)
     {
         if (e.Key != System.Windows.Input.Key.Space || Keyboard.Modifiers != ModifierKeys.None || sender is not DataGrid grid ||
-            grid.SelectedItems.Count < 2 || e.OriginalSource is TextBoxBase) return;
+            grid.SelectedItems.Count < 2 || e.OriginalSource is TextBoxBase || TypeAhead.IsTyping(grid)) return;
         if (TickProperties(grid) is not var (tick, canTick)) return;
         // Rows whose box is greyed out (the newest restore point, a drive that can't be wiped) are left as they are.
         var rows = grid.SelectedItems.Cast<object>().Where(r => canTick?.GetValue(r) is not false).ToList();

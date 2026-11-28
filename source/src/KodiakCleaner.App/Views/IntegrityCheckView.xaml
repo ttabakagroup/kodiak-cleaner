@@ -107,7 +107,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <ContentControl Content="{Binding History}" ContentTemplate="{StaticResource CardHead}" Tag="&#xE81C;" Focusable="False" />
-                        <DataGrid ItemsSource="{Binding Events}" Margin="30,12,0,0" MaxHeight="260" PreviewMouseWheel="Inner_PreviewMouseWheel"
+                        <DataGrid ItemsSource="{Binding Events}" tc:TypeAhead.Path="Source" Margin="30,12,0,0" MaxHeight="260" PreviewMouseWheel="Inner_PreviewMouseWheel"
                                   Visibility="{Binding HasEvents, Converter={StaticResource BoolToVis}}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Last Seen" Binding="{Binding LastText}" SortMemberPath="Last" Width="140" IsReadOnly="True" />
