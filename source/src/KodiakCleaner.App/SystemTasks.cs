@@ -38,6 +38,9 @@ public static class SystemTasks
         "task.envpath" => new Plan(0, PathCleanup.Missing().Count is var m and > 0 ? TargetRun.Plural(m, "missing folder") : "Every folder exists"),
         "task.components" => new Plan(0, "Windows measures this when it runs"),
         "task.compactos" => new Plan(0, "Windows measures this when it runs"),
+        "task.fontcache" => new Plan(FontCacheFiles().Sum(SafeLength), "Ready"),
+        "task.netusage" => new Plan(SruFiles().Sum(SafeLength), "Ready"),
+        "task.netpasswords" => new Plan(0, SavedNetworkCredentials() is { Count: > 0 } c ? TargetRun.Plural(c.Count, "saved password") : "None saved"),
         _ when DiskCleanup.Handlers.ContainsKey(id) => DiskCleanup.Find(id) is null
             ? new Plan(0, "Not on this version of Windows")
             : new Plan(0, "Windows measures this when it runs"),
@@ -75,6 +78,12 @@ public static class SystemTasks
                 return (0, RegistryLists.Clear(list));
             case "task.envpath":
                 return (0, PathCleanup.Run());
+            case "task.fontcache":
+                return RebuildServiceFiles("FontCache", FontCacheFiles, "Font cache deleted; Windows rebuilds it", ct);
+            case "task.netusage":
+                return RebuildServiceFiles("DPS", SruFiles, "Usage record deleted; Windows starts a new one", ct);
+            case "task.netpasswords":
+                return (0, ClearNetworkCredentials(ct));
             case "task.wipefree":
                 return (0, Tool(Sys("cipher.exe"), $"/w:{SystemDrive}\\", TimeSpan.FromHours(48), ct) switch
                 {
@@ -194,6 +203,60 @@ public static class SystemTasks
             : (freed, $"Not cleared (no copy could be saved): {string.Join(", ", failed)}");
     }
 
+    private static string WinDir(string rel) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), rel);
+
+    /// <summary>The Windows Font Cache service's files (it locks them while it runs).</summary>
+    private static IEnumerable<string> FontCacheFiles() =>
+        SafeFiles(WinDir(@"ServiceProfiles\LocalService\AppData\Local\FontCache"), "*.dat")
+            .Concat(SafeFiles(WinDir(@"ServiceProfiles\LocalService\AppData\Local"), "FontCache*.dat"))
+            .Append(Sys("FNTCACHE.DAT")).Where(File.Exists);
+
+    /// <summary>System Resource Usage Monitor's database (network and battery usage per app), kept by the Diagnostic Policy Service.</summary>
+    private static IEnumerable<string> SruFiles() => SafeFiles(Sys("sru"), "*");
+
+    private static IEnumerable<string> SafeFiles(string folder, string pattern)
+    {
+        try { return Directory.Exists(folder) ? Directory.GetFiles(folder, pattern) : Array.Empty<string>(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Array.Empty<string>(); }
+    }
+
+    /// <summary>
+    /// Stops a Windows service, deletes the cache files it keeps open, and always starts it again (net stop/start wait for it).
+    /// Files still locked are left alone.
+    /// </summary>
+    private static (long, string) RebuildServiceFiles(string service, Func<IEnumerable<string>> files, string done, CancellationToken ct)
+    {
+        long freed = 0;
+        int failed = 0;
+        Tool(Sys("net.exe"), $"stop {service} /y", TimeSpan.FromMinutes(2), ct);
+        try
+        {
+            foreach (var file in files().ToList())
+            {
+                var size = SafeLength(file);
+                try { File.Delete(file); freed += size; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { failed++; }
+            }
+        }
+        finally { Tool(Sys("net.exe"), $"start {service}", TimeSpan.FromMinutes(2), CancellationToken.None); }
+        return (freed, failed == 0 ? done : $"{done}; {failed:N0} in use were left alone");
+    }
+
+    /// <summary>Credential Manager's Windows (domain) credentials, from cmdkey /list: their targets.</summary>
+    private static List<string> SavedNetworkCredentials()
+    {
+        if (Tool(Sys("cmdkey.exe"), "/list", TimeSpan.FromMinutes(1), CancellationToken.None, out var text) != 0) return new();
+        return KodiakCleaner.Core.Cleaning.NetworkCredentials.Parse(text);
+    }
+
+    private static string ClearNetworkCredentials(CancellationToken ct)
+    {
+        var targets = SavedNetworkCredentials();
+        if (targets.Count == 0) return "None saved";
+        int failed = targets.Count(t => Tool(Sys("cmdkey.exe"), $"/delete:\"{t}\"", TimeSpan.FromMinutes(1), ct) != 0);
+        return failed == 0 ? $"Removed {TargetRun.Plural(targets.Count, "saved password")}" : $"Removed {targets.Count - failed:N0}; {failed:N0} couldn't be removed";
+    }
+
     private const string RunMruKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU";
 
     private static int RunMruCount()
@@ -233,7 +296,11 @@ public static class SystemTasks
         private const string Explorer = @"Software\Microsoft\Windows\CurrentVersion\Explorer";
 
         /// <param name="Values">Only these values; null for every value (and every subkey when <paramref name="Subkeys"/> is set).</param>
-        public sealed record List(string Backup, Func<IEnumerable<string>> Keys, string[]? Values = null, bool Subkeys = true);
+        /// <param name="Keep">Values never removed (MUI Cache's LangID, which Windows needs).</param>
+        public sealed record List(string Backup, Func<IEnumerable<string>> Keys, string[]? Values = null, bool Subkeys = true, string[]? Keep = null)
+        {
+            public bool Removable(string value) => value.Length > 0 && !(Keep?.Contains(value, StringComparer.OrdinalIgnoreCase) ?? false);
+        }
 
         private static Func<IEnumerable<string>> Fixed(params string[] keys) => () => keys;
 
@@ -251,6 +318,13 @@ public static class SystemTasks
             ["task.regedit"] = new("Regedit_Last_Key", Fixed(@"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit"), new[] { "LastKey" }),
             ["task.7zip"] = new("7-Zip_History", Fixed(@"Software\7-Zip\FM", @"Software\7-Zip\Compression"),
                 new[] { "FolderHistory", "CopyHistory", "PathHistory", "ArcHistory" }),
+            // 0.9.14 Beta (Ted's deep-clean list).
+            ["task.muicache"] = new("MUI_Cache", Fixed(@"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache"),
+                Subkeys: false, Keep: new[] { "LangID" }),
+            ["task.rdpmru"] = new("Remote_Desktop_Recent", Fixed(@"Software\Microsoft\Terminal Server Client\Default", @"Software\Microsoft\Terminal Server Client\Servers")),
+            ["task.ieforms"] = new("IE_Form_History", Fixed(@"Software\Microsoft\Internet Explorer\IntelliForms\Storage1"), Subkeys: false),
+            ["task.iepasswords"] = new("IE_Saved_Passwords", Fixed(@"Software\Microsoft\Internet Explorer\IntelliForms\Storage2"), Subkeys: false),
+            ["task.ielastdownload"] = new("IE_Download_Folder", Fixed(@"Software\Microsoft\Internet Explorer\Main"), new[] { "Default Download Directory" }),
         };
 
         private static IEnumerable<string> Subkeys(string path)
@@ -272,7 +346,7 @@ public static class SystemTasks
                     if (key is null) continue;
                     n += list.Values is { } names
                         ? names.Count(v => key.GetValue(v) is not null)
-                        : key.GetValueNames().Count(v => v.Length > 0) + (list.Subkeys ? key.SubKeyCount : 0);
+                        : key.GetValueNames().Count(list.Removable) + (list.Subkeys ? key.SubKeyCount : 0);
                 }
                 return n;
             }
@@ -299,7 +373,7 @@ public static class SystemTasks
                 {
                     using var key = Registry.CurrentUser.OpenSubKey(path, writable: true);
                     if (key is null) continue;
-                    foreach (var name in list.Values ?? key.GetValueNames().Where(v => v.Length > 0).ToArray())
+                    foreach (var name in list.Values ?? key.GetValueNames().Where(list.Removable).ToArray())
                         key.DeleteValue(name, throwOnMissingValue: false);
                     if (list.Values is null && list.Subkeys)
                         foreach (var sub in key.GetSubKeyNames()) key.DeleteSubKeyTree(sub, throwOnMissingSubKey: false);

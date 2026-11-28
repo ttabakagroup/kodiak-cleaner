@@ -17,7 +17,7 @@ public static class Cli
 {
     public const int Ok = 0, Partly = 1, BadArgs = 2, NotFinished = 3;
 
-    private static readonly string[] Commands = { "help", "?", "clean", "list-items", "registry", "uninstall", "list-programs" };
+    private static readonly string[] Commands = { "help", "?", "clean", "deepcleaning", "list-items", "registry", "uninstall", "list-programs" };
 
     /// <summary>True when the arguments ask for a command-line run.</summary>
     public static bool IsCommand(string[] args) => args.Any(a => Commands.Contains(Switch(a).Name));
@@ -52,6 +52,7 @@ public static class Cli
             }
             if (Has("list-items")) return ListItems();
             if (Has("list-programs")) return ListPrograms();
+            if (Has("deepcleaning")) return DeepClean(Has("downloads"));
             if (Has("clean")) return Clean(Value("items"));
             if (Has("registry")) return Registry(Has("scan-only"), Value("categories"));
             if (Value("uninstall") is { } program) return Uninstall(program, quiet);
@@ -135,6 +136,46 @@ public static class Cli
         Output.Line(line);
         ActivityLog.Write("Cleaner", line);
         return failed > 0 ? Partly : Ok;
+    }
+
+    /// <summary>
+    /// /deepcleaning (Ted, 0.9.14 Beta): the Deep Cleaning items, cautions included (asking for it is the go-ahead), then every
+    /// registry check, fixed with a backup first. /downloads adds the Downloads folder items.
+    /// </summary>
+    private static int DeepClean(bool withDownloads)
+    {
+        if (!Elevation.IsAdministrator)
+            Output.Line("Not running as administrator: items that need it are skipped. Run from an administrator command prompt to clean everything.");
+        var chosen = DeepCleaning.Pick(TargetRun.Catalog(), withDownloads);
+        Output.Line($"Deep Cleaning: {TargetRun.Plural(chosen.Count, "item")}{(withDownloads ? ", including the Downloads folder" : "")}, then the registry.");
+        long freed = 0;
+        int cleaned = 0, failed = 0;
+        foreach (var t in chosen)
+        {
+            try
+            {
+                var run = new TargetRun(t);
+                var (f, notRemoved, status) = run.Clean(CancellationToken.None);
+                Output.Line($"{t.Group}: {t.Name}: {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
+                if (!run.Ran) continue;
+                Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
+                freed += f;
+                cleaned++;
+                if (notRemoved > 0) failed++;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                failed++;
+                Output.Line($"{t.Group}: {t.Name}: {e.Message}");
+            }
+        }
+        Settings.Current.Save();
+        var line = $"Deep Cleaning from the command line cleaned {TargetRun.Plural(cleaned, "item")}, {ByteSize.Format(freed)} freed.";
+        Output.Line(line);
+        ActivityLog.Write("Cleaner", line);
+
+        var registry = Registry(scanOnly: false, categories: null);
+        return failed > 0 || registry != Ok ? Partly : Ok;
     }
 
     private static int Registry(bool scanOnly, string? categories)

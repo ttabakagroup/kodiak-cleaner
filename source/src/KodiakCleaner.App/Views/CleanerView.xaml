@@ -61,6 +61,13 @@
                     <TextBlock Text="Reset to Default" />
                 </StackPanel>
             </Button>
+            <Button DockPanel.Dock="Right" Command="{Binding DeepCleanCommand}" Margin="12,0,0,0"
+                    ToolTip="Clean a long list of Windows, browser, program and Advanced Cleaning items, then fix the registry. It asks first.">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Deep Cleaning" />
+                </StackPanel>
+            </Button>
             <Button DockPanel.Dock="Right" Command="{Binding ToggleAdvancedCommand}" Margin="12,0,0,0"
                     ToolTip="More temporary files, old logs and caches. They are never ticked until you choose them.">
                 <StackPanel Orientation="Horizontal">

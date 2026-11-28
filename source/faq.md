@@ -22,7 +22,7 @@ Yes. In Archives and Discs, open the Audio CD tab. Read the CD lists its tracks;
 
 ## Can I Run Kodiak Cleaner From the Command Line?
 
-Yes, with no window, so it fits in a batch file or a script. KodiakCleaner.exe /clean cleans what's ticked on the Cleaner page (add /items: with item IDs from /list-items to clean only those), /registry scans the registry and fixes what it finds (each fix backed up first; /scan-only changes nothing), and /uninstall: with a program's name or product code backs up its entries and runs its uninstaller. /list-programs lists names and product codes, and /help shows everything. Items with a caution never run from the command line. Run Command Prompt or PowerShell as administrator for items shared by all users, and use start /wait (or Start-Process -Wait in PowerShell) to read the exit code: 0 done, 1 some failures, 2 a wrong switch or nothing found, 3 the uninstall didn't finish. KodiakCleaner.exe --page= with a page's key, such as --page=rename, opens Kodiak Cleaner on that page. Settings, Command Line lists every switch, exit code and page key, with a Copy button for each example.
+Yes, with no window, so it fits in a batch file or a script. KodiakCleaner.exe /clean cleans what's ticked on the Cleaner page (add /items: with item IDs from /list-items to clean only those), /registry scans the registry and fixes what it finds (each fix backed up first; /scan-only changes nothing), and /uninstall: with a program's name or product code backs up its entries and runs its uninstaller. /deepcleaning runs Deep Cleaning, /list-programs lists names and product codes, and /help shows everything. Items with a caution never run from /clean; /deepcleaning includes them. Run Command Prompt or PowerShell as administrator for items shared by all users, and use start /wait (or Start-Process -Wait in PowerShell) to read the exit code: 0 done, 1 some failures, 2 a wrong switch or nothing found, 3 the uninstall didn't finish. KodiakCleaner.exe --page= with a page's key, such as --page=rename, opens Kodiak Cleaner on that page. Settings, Command Line lists every switch, exit code and page key, with a Copy button for each example.
 
 ## Can I Use Kodiak Cleaner Instead of Windows Task Manager?
 
@@ -87,6 +87,10 @@ Click Check for Updates on About, or under Settings, Updates. Kodiak Cleaner ask
 ## Is Kodiak Cleaner Safe to Use?
 
 Kodiak Cleaner only changes what you pick. Registry fixes, startup entries, scheduled tasks and drivers are backed up before they are changed or removed, and found files go to the Recycle Bin where possible. Advanced Cleaning shows a warning every time it opens, and Drive Wiper asks three times before it erases a drive. Kodiak Cleaner is still being tested, so look over each list before you click, and keep your own backups of anything important.
+
+## What Does Deep Cleaning Do?
+
+Deep Cleaning, on the Cleaner page, cleans a long list of Windows, browser, program and Advanced Cleaning items in one go, then runs every registry check and fixes what it finds, backing up each fix to a .reg file first. It asks once before it starts and names every item with a caution: it turns hibernation off, deletes older restore points (the newest is kept), empties the Recycle Bin and signs you out of websites in Chrome, Edge and Firefox. Your own ticks come back when it's done. From a script, KodiakCleaner.exe /deepcleaning does the same with no window; add /downloads to also empty the Downloads folder.
 
 ## What Does Reset to Default Keep?
 

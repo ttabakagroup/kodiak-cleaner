@@ -29,9 +29,9 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/images/logo-512.png">
 <link rel="preload" href="/fonts/Fredoka-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/css/theme.css?v=mx0kfa5z">
-<link rel="stylesheet" href="/css/site.css?v=mx0kfa5z">
-<script src="/js/theme-init.js?v=mx0kfa5z"></script>
+<link rel="stylesheet" href="/css/theme.css?v=mx0mr91b">
+<link rel="stylesheet" href="/css/site.css?v=mx0mr91b">
+<script src="/js/theme-init.js?v=mx0mr91b"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to Content</a>
@@ -62,7 +62,7 @@
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">Windows</span><h2>Switches</h2><p class="lead">These run with no window: clean, scan or fix the registry, list what's there, and uninstall programs. The result is written to the Command Prompt or PowerShell window you started it from, and to the activity log. Run <code>KodiakCleaner.exe /help</code> to see them on your PC, or open Settings &gt; Command Line in the app.</p></div>
     <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Windows command-line switches"><table class="cli"><thead><tr><th scope="col">Command</th><th scope="col">What It Does</th></tr></thead><tbody>
-      <tr><td><code>KodiakCleaner.exe /clean [/items:ID,ID]</code></td><td>Cleans the items ticked on the Cleaner page (or just the listed items) with no window. Items with a caution never run from here, the same as scheduled cleanings.</td></tr><tr><td><code>KodiakCleaner.exe /help</code></td><td>Shows these switches. Started without a console (from Run or a shortcut), they show in a window instead. <code>/?</code> does the same.</td></tr><tr><td><code>KodiakCleaner.exe /list-items</code></td><td>Lists every Cleaner item ID for <code>/items:</code>, marking the ones that are ticked.</td></tr><tr><td><code>KodiakCleaner.exe /list-programs</code></td><td>Lists installed programs with their version and product code, for <code>/uninstall:</code>.</td></tr><tr><td><code>KodiakCleaner.exe /registry [/scan-only] [/categories:&quot;Fonts,Help Files&quot;]</code></td><td>Scans the registry (every check, or the ones listed) and fixes what it finds. Every fix is backed up to a .reg file first. <code>/scan-only</code> lists the issues and changes nothing.</td></tr><tr><td><code>KodiakCleaner.exe /uninstall:&quot;Program Name&quot; [/quiet]</code><br><code>KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} [/quiet]</code></td><td>Backs up the program's registry entries, then runs its uninstaller and waits for it. <code>/quiet</code> asks it not to show anything (<code>msiexec /x {GUID} /qn</code>, or the program's own quiet uninstall). Leftover files aren't removed from here; use Programs &gt; Uninstall for that. Kodiak Cleaner never uninstalls itself; remove it from Control Panel.</td></tr>
+      <tr><td><code>KodiakCleaner.exe /clean [/items:ID,ID]</code></td><td>Cleans the items ticked on the Cleaner page (or just the listed items) with no window. Items with a caution never run from here, the same as scheduled cleanings.</td></tr><tr><td><code>KodiakCleaner.exe /deepcleaning [/downloads]</code></td><td>Deep Cleaning with no window: the Cleaner's Deep Cleaning items, including the ones with a caution (asking for it is the go-ahead), then every registry check, with each fix backed up to a .reg file first. The ticks on the Cleaner page aren't changed. It turns hibernation off, deletes older restore points (the newest is kept), signs you out of websites in Chrome, Edge and Firefox and empties the Recycle Bin. <code>/downloads</code> also deletes the files directly in your Downloads folder (not sent to the Recycle Bin). Run it as administrator to clean everything.</td></tr><tr><td><code>KodiakCleaner.exe /help</code></td><td>Shows these switches. Started without a console (from Run or a shortcut), they show in a window instead. <code>/?</code> does the same.</td></tr><tr><td><code>KodiakCleaner.exe /list-items</code></td><td>Lists every Cleaner item ID for <code>/items:</code>, marking the ones that are ticked.</td></tr><tr><td><code>KodiakCleaner.exe /list-programs</code></td><td>Lists installed programs with their version and product code, for <code>/uninstall:</code>.</td></tr><tr><td><code>KodiakCleaner.exe /registry [/scan-only] [/categories:&quot;Fonts,Help Files&quot;]</code></td><td>Scans the registry (every check, or the ones listed) and fixes what it finds. Every fix is backed up to a .reg file first. <code>/scan-only</code> lists the issues and changes nothing.</td></tr><tr><td><code>KodiakCleaner.exe /uninstall:&quot;Program Name&quot; [/quiet]</code><br><code>KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} [/quiet]</code></td><td>Backs up the program's registry entries, then runs its uninstaller and waits for it. <code>/quiet</code> asks it not to show anything (<code>msiexec /x {GUID} /qn</code>, or the program's own quiet uninstall). Leftover files aren't removed from here; use Programs &gt; Uninstall for that. Kodiak Cleaner never uninstalls itself; remove it from Control Panel.</td></tr>
     </tbody></table></div>
     <div class="card pad mt-xl reveal"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></span><h3>Good to Know</h3><ul>
       <li>Open Command Prompt or PowerShell in the folder that holds <code>KodiakCleaner.exe</code> (<code>C:\Program Files\Kodiak Cleaner</code> when installed, or the portable folder), or type its full path.</li>
@@ -80,6 +80,7 @@
     <div class="section-head"><span class="eyebrow">Windows</span><h2>Examples and Exit Codes</h2><p class="lead">Kodiak Cleaner is a window program, so Command Prompt doesn't wait for it. Use <code>start /wait</code> and then <code>%ERRORLEVEL%</code>, or <code>Start-Process</code> with <code>-Wait -PassThru</code> in PowerShell and read <code>ExitCode</code>.</p></div>
     <div class="grid cols-2">
       <div class="card reveal"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></span><h3>Examples</h3><p>Clean two items and wait for the exit code in Command Prompt:</p><pre><code>start /wait KodiakCleaner.exe /clean /items:ID,ID
+echo %ERRORLEVEL%</code></pre><p>Deep Cleaning from an administrator Command Prompt, then the exit code:</p><pre><code>start /wait KodiakCleaner.exe /deepcleaning
 echo %ERRORLEVEL%</code></pre><p>List the registry issues without changing anything:</p><pre><code>KodiakCleaner.exe /registry /scan-only</code></pre><p>Fix only the Fonts and Help Files checks:</p><pre><code>KodiakCleaner.exe /registry /categories:&quot;Fonts,Help Files&quot;</code></pre><p>Uninstall a program silently by its product code:</p><pre><code>KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} /quiet</code></pre><p>Clean in PowerShell, then read ExitCode:</p><pre><code>Start-Process KodiakCleaner.exe -ArgumentList '/clean' -Wait -PassThru</code></pre></div>
       <div class="card reveal"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span><h3>Exit Codes</h3><ul class="exit-codes"><li><code>0</code> Done.</li><li><code>1</code> Done with some failures.</li><li><code>2</code> Wrong switch, nothing found, or the program named is Kodiak Cleaner itself.</li><li><code>3</code> The uninstall didn't finish.</li></ul></div>
     </div>
@@ -152,7 +153,7 @@ echo %ERRORLEVEL%</code></pre><p>List the registry issues without changing anyth
       <div>
         <div class="footer-brand"><img src="/images/logo.svg" alt="" width="56" height="56"><span class="wordmark"><span class="w1">Kodiak</span> <span class="w2">Cleaner</span></span></div>
         <p class="muted">Not a Crap Cleaner. A Cleaner App, Built Around What Matters.</p>
-        <p class="muted">Windows: version 0.9.13 Beta, for Windows 10 and 11 (64-bit)</p>
+        <p class="muted">Windows: version 0.9.14 Beta, for Windows 10 and 11 (64-bit)</p>
         <p class="muted">Mac: version 0.8.16 Dev, for macOS 26 or newer</p>
         <p class="muted">Linux: version 0.8.23 Dev, for 64-bit Linux with GTK 4</p>
       </div>
@@ -201,7 +202,7 @@ echo %ERRORLEVEL%</code></pre><p>List the registry issues without changing anyth
   </div>
 </dialog>
 <dialog class="lightbox" id="lightbox" aria-label="Screenshot"><button class="icon-btn close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img src="data:," alt=""><p></p></dialog>
-<script src="/js/site.js?v=mx0kfa5z" defer></script>
+<script src="/js/site.js?v=mx0mr91b" defer></script>
 
 </body>
 </html>

@@ -6,7 +6,7 @@ namespace KodiakCleaner.Core.Cleaning;
 
 /// <summary>The built-in list of things the cleaner knows how to clean.</summary>
 [SupportedOSPlatform("windows")]
-public static class CleanCatalog
+public static partial class CleanCatalog
 {
     private static readonly TimeSpan OneDay = TimeSpan.FromDays(1);
 
@@ -32,6 +32,7 @@ public static class CleanCatalog
         list.AddRange(FirefoxTargets("Waterfox", "waterfox", Roaming(@"Waterfox\Profiles"), Local(@"Waterfox\Profiles"), AppFiles("Waterfox")));
         list.AddRange(AppTargets());
         list.AddRange(AdvancedTargets(tempMinAge));
+        list.AddRange(MoreAdvancedTargets());
         list.AddRange(DownloadsTargets());
         return Order(list);
     }

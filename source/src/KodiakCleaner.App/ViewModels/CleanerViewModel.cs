@@ -5,6 +5,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using KodiakCleaner.Core.Cleaning;
+using KodiakCleaner.Core.RegistryTools;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App.ViewModels;
@@ -68,8 +69,9 @@ public sealed class CleanerViewModel : ObservableObject
         View.Filter = o => o is CleanTargetItem t && (ShowAdvanced || !t.Target.Advanced) && t.Matches(Filter);
         ReloadTargets();
         ToggleAdvancedCommand = new RelayCommand(() => { if (ShowAdvanced || ConfirmAdvanced()) ShowAdvanced = !ShowAdvanced; });
-        AnalyzeCommand = new RelayCommand(AnalyzeAsync, () => !IsBusy);
-        CleanCommand = new RelayCommand(CleanAsync, () => !IsBusy);
+        AnalyzeCommand = new RelayCommand(() => AnalyzeAsync(), () => !IsBusy);
+        CleanCommand = new RelayCommand(() => CleanAsync(), () => !IsBusy);
+        DeepCleanCommand = new RelayCommand(DeepCleanAsync, () => !IsBusy);
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         ResetCommand = new RelayCommand(ResetToDefault, () => !IsBusy);
         ScheduleCommand = new RelayCommand(() =>
@@ -192,6 +194,75 @@ public sealed class CleanerViewModel : ObservableObject
     public ICommand CleanCommand { get; }
     public ICommand CancelCommand { get; }
     public ICommand ResetCommand { get; }
+    public ICommand DeepCleanCommand { get; }
+
+    /// <summary>
+    /// Deep Cleaning (Ted, 0.9.14 Beta): after one warning that names every item with a caution, ticks the Deep Cleaning items
+    /// (<see cref="DeepCleaning"/>), cleans them, then runs every registry check and fixes what it finds, backed up first. The
+    /// ticks you had come back afterwards, so Clean When Windows Starts and the jump list keep cleaning what you chose.
+    /// </summary>
+    private async Task DeepCleanAsync()
+    {
+        var picks = DeepCleaning.Pick(Targets.Select(t => t.Target)).Select(t => t.Id).ToHashSet();
+        var items = Targets.Where(t => picks.Contains(t.Target.Id)).ToList();
+        if (items.Count == 0) return;
+        var cautions = items.Where(t => t.HasWarning).Select(t => "•  " + t.Name).ToList();
+        var skipped = Elevation.IsAdministrator ? 0 : items.Count(t => t.Target.RequiresAdmin);
+        var message =
+            $"Deep Cleaning cleans {TargetRun.Plural(items.Count, "item")} in Windows, your browsers, your programs and Advanced Cleaning, " +
+            "then runs every registry check and fixes what it finds (each fix is backed up to a .reg file first).\n\n" +
+            (cautions.Count > 0 ? "These items have a caution and are included:\n" + string.Join("\n", cautions) + "\n\n" : "") +
+            (skipped > 0 ? $"Kodiak Cleaner doesn't have administrator rights, so {TargetRun.Plural(skipped, "item")} that need them will be skipped. " +
+                           "The bar at the top of the page restarts it with them.\n\n" : "") +
+            "Your own ticks come back when it's done. Start Deep Cleaning?";
+        if (!Dialogs.Warn(message, "Deep Cleaning",
+                "It signs you out of websites in Chrome, Edge and Firefox, turns hibernation off, deletes older restore points (the newest is kept) " +
+                "and empties the Recycle Bin. Close your browsers and other programs first, and don't run it while Windows is installing updates."))
+            return;
+
+        var before = Targets.Where(t => t.IsChecked).Select(t => t.Target.Id).ToHashSet();
+        var advancedWasShown = ShowAdvanced;
+        _bulk = true;
+        try { foreach (var t in Targets) t.IsChecked = picks.Contains(t.Target.Id); }
+        finally { _bulk = false; }
+        ShowAdvanced = true;
+        try
+        {
+            if (!await CleanAsync(askFirst: false, saveTicks: false)) return;
+            var cleanSummary = Summary;
+            IsBusy = true;
+            using var task = BackgroundTasks.Start(this, "Fixing the Registry");
+            Summary = cleanSummary + " Checking the registry…";
+            var (found, backup, fixedCount, errors) = await Task.Run(() =>
+            {
+                var issues = RegistryScanner.Scan(DeepCleaning.RegistryChecks.ToHashSet());
+                if (issues.Count == 0) return (0, (string?)null, 0, new List<string>());
+                var (b, f, e) = RegistryScanner.Fix(issues, backup: true);
+                return (issues.Count, b, f, e);
+            });
+            var registryLine = found == 0 ? "The registry had nothing to fix."
+                : $"Fixed {TargetRun.Plural(fixedCount, "registry issue")}" + (errors.Count > 0 ? $" ({errors.Count:N0} couldn't be fixed)" : "") + "; backup saved.";
+            Summary = cleanSummary + " " + registryLine;
+            ActivityLog.Write("Registry", "Deep Cleaning: " + registryLine + (backup is null ? "" : $" Backup: {backup}"));
+        }
+        finally
+        {
+            IsBusy = false;
+            _bulk = true;
+            try { foreach (var t in Targets) t.IsChecked = before.Contains(t.Target.Id); }
+            finally { _bulk = false; }
+            if (!advancedWasShown && !Targets.Any(t => t.Target.Advanced && t.IsChecked))
+            {
+                // Hide Advanced Cleaning again without unticking anything (nothing in it is ticked).
+                _showAdvanced = false;
+                OnPropertyChanged(nameof(ShowAdvanced));
+                OnPropertyChanged(nameof(AdvancedButtonText));
+                View.Refresh();
+            }
+            OnPropertyChanged(nameof(AllChecked));
+            SaveChoices();
+        }
+    }
 
     /// <summary>
     /// Reset to Default (Ted, 0.8.20): ticks only the basic items Kodiak Cleaner starts with. Nothing from Advanced Cleaning
@@ -295,9 +366,11 @@ public sealed class CleanerViewModel : ObservableObject
         Settings.Current.Save();
     }
 
-    private async Task AnalyzeAsync()
+    private Task AnalyzeAsync() => AnalyzeAsync(saveTicks: true);
+
+    private async Task AnalyzeAsync(bool saveTicks)
     {
-        SaveChoices();
+        if (saveTicks) SaveChoices();
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Analyzing Files");
         _cts = new CancellationTokenSource();
@@ -378,17 +451,20 @@ public sealed class CleanerViewModel : ObservableObject
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
 
-    private async Task CleanAsync()
+    /// <param name="askFirst">False for Deep Cleaning, which asked already.</param>
+    /// <param name="saveTicks">False for Deep Cleaning, which puts your own ticks back afterwards.</param>
+    /// <returns>True when the cleaning ran to the end (not stopped, nothing to do or declined).</returns>
+    private async Task<bool> CleanAsync(bool askFirst = true, bool saveTicks = true)
     {
         var selected = Targets.Where(t => t.IsChecked).ToList();
-        if (selected.Count == 0) return;
-        if (selected.Any(t => !t.Run.Analyzed && t.Run.SkippedBecause is null)) await AnalyzeAsync();
+        if (selected.Count == 0) return false;
+        if (selected.Any(t => !t.Run.Analyzed && t.Run.SkippedBecause is null)) await AnalyzeAsync(saveTicks);
 
         var toClean = selected.Where(t => t.Run.Analyzed).ToList();
         long planned = toClean.Sum(t => t.Run.Bytes);
-        if (Settings.Current.ConfirmBeforeCleaning &&
+        if (askFirst && Settings.Current.ConfirmBeforeCleaning &&
             !Dialogs.Confirm($"This permanently deletes {ByteSize.Format(planned)} of files from {toClean.Count} selected item(s). Continue?"))
-            return;
+            return false;
 
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Cleaning Files");
@@ -419,13 +495,15 @@ public sealed class CleanerViewModel : ObservableObject
             TotalLabel = "freed";
             Summary = $"Cleaning complete. {ByteSize.Format(freed)} freed." +
                       (failed > 0 ? $" {failed:N0} items were in use or need administrator rights and were left alone." : "");
-            ActivityLog.Write("Cleaner", $"Cleaned {toClean.Count} item(s), {ByteSize.Format(freed)} freed" +
+            ActivityLog.Write("Cleaner", $"{(saveTicks ? "Cleaned" : "Deep Cleaning cleaned")} {toClean.Count} item(s), {ByteSize.Format(freed)} freed" +
                 (failed > 0 ? $"; {failed:N0} in use or needing administrator rights were left alone." : "."));
+            return true;
         }
         catch (OperationCanceledException)
         {
             Summary = $"Cleaning cancelled after freeing {ByteSize.Format(freed)}.";
             ActivityLog.Write("Cleaner", Summary);
+            return false;
         }
         finally
         {

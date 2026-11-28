@@ -5,6 +5,7 @@
 /** Switches for anyone to use, A to Z (what KodiakCleaner.exe /help shows). */
 export const cliCommands = [
   ["KodiakCleaner.exe /clean [/items:ID,ID]", "Cleans the items ticked on the Cleaner page (or just the listed items) with no window. Items with a caution never run from here, the same as scheduled cleanings."],
+  ["KodiakCleaner.exe /deepcleaning [/downloads]", "Deep Cleaning with no window: the Cleaner's Deep Cleaning items, including the ones with a caution (asking for it is the go-ahead), then every registry check, with each fix backed up to a .reg file first. The ticks on the Cleaner page aren't changed. It turns hibernation off, deletes older restore points (the newest is kept), signs you out of websites in Chrome, Edge and Firefox and empties the Recycle Bin. <code>/downloads</code> also deletes the files directly in your Downloads folder (not sent to the Recycle Bin). Run it as administrator to clean everything."],
   ["KodiakCleaner.exe /help", "Shows these switches. Started without a console (from Run or a shortcut), they show in a window instead. <code>/?</code> does the same."],
   ["KodiakCleaner.exe /list-items", "Lists every Cleaner item ID for <code>/items:</code>, marking the ones that are ticked."],
   ["KodiakCleaner.exe /list-programs", "Lists installed programs with their version and product code, for <code>/uninstall:</code>."],
@@ -27,6 +28,7 @@ export const exitCodes = [
 
 export const cliExamples = [
   ["Clean two items and wait for the exit code in Command Prompt", "start /wait KodiakCleaner.exe /clean /items:ID,ID\necho %ERRORLEVEL%"],
+  ["Deep Cleaning from an administrator Command Prompt, then the exit code", "start /wait KodiakCleaner.exe /deepcleaning\necho %ERRORLEVEL%"],
   ["List the registry issues without changing anything", "KodiakCleaner.exe /registry /scan-only"],
   ["Fix only the Fonts and Help Files checks", "KodiakCleaner.exe /registry /categories:\"Fonts,Help Files\""],
   ["Uninstall a program silently by its product code", "KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} /quiet"],

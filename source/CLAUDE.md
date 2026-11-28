@@ -197,7 +197,8 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Advanced Cleaning tasks (0.8.18, `CleanTargetKind.Task`, `SystemTasks`): only Windows' own tools from System32 (DISM, powercfg, compact,
   vssadmin, wevtutil, netsh, cleanmgr, DnsFlushResolverCache); registry changes backed up first; event logs exported and checked before clearing;
   shadow copies keep the newest. `CleanTarget.Warning` items: caution text, confirm on tick, skipped by Select All and by AutoClean.
-  Never add Windows Installer cache, Downloads or the Security event log, and never delete Defender or File History files directly.
+  Never add the Windows Installer cache itself (C:\Windows\Installer's .msi/.msp files; only its $PatchCache$, 0.9.14) or the Security
+  event log, and never delete Defender or File History files directly.
 - Disk Cleanup items (Ted, 0.8.61, `task.dc.*`): items whose files only Windows may judge (Defender, Diagnostic Data Viewer, Feedback Hub,
   Language Resource Files, RetailDemo, Temporary Setup Files, Temporary Windows Installation Files, User File History) run
   `cleanmgr /sagerun:617` with a temporary StateFlags0617 tick on that one VolumeCaches handler (found by its shown name, then key
@@ -208,9 +209,19 @@ privacy first, local first, security paramount, convenient, practical and useful
   VLC, WhatsApp, Zoom) are listed only when their folder exists and only offer caches, logs and installer leftovers. Broken Start Menu/
   Desktop shortcuts use `ShellLink.IsBroken` (fixed, ready drives only). Downloads items (by kind, top level only, `CleanRule.Filter`)
   and Jump Lists, Folder views (shellbags), Environment Path and Wipe Free Space (cipher /w) ask first. Registry history lists
-  (`SystemTasks.RegistryLists`) are backed up to .reg before clearing. Left out on purpose: databases compaction, last download
-  location, saved credentials, tray icon cache (Explorer rewrites it), network data usage (locked by Windows), Sticky Notes (would
-  delete notes), Notepad++ backups (unsaved work), store-app items (already in Temporary Files (Store Apps)), Custom Files and Folders.
+  (`SystemTasks.RegistryLists`) are backed up to .reg before clearing. Left out on purpose: databases compaction, browsers' last download
+  location and separate download history (Chromium's is in History, which Browsing History deletes; Firefox's sits with bookmarks in
+  places.sqlite), tray icon cache (Explorer writes its copy back), Sticky Notes' notes, Notepad++ backups (unsaved work), WhatsApp's
+  storage (chat media), Custom Files and Folders.
+- Deep Cleaning (Ted, 0.9.14 Beta, from his screenshot lists): `Core/Cleaning/DeepCleaning.cs` holds the preset's item ids (items not on
+  the PC are skipped); the Cleaner's Deep Cleaning button asks once (naming every caution item), ticks only those, cleans them, runs
+  every registry check with `RegistryScanner.Fix(backup: true)`, then puts the person's own ticks back. `/deepcleaning` does the same
+  with no window and includes caution items (asking for it is the go-ahead); the Downloads items only with `/downloads`. Items added
+  with it (CleanCatalog.More.cs), all Advanced Cleaning: Index.dat, Web Cache, Old Prefetch, Installer $PatchCache$ (caution), WebDAV,
+  MMC, Media Player, Office Picture Manager, Windows Search, Store apps' AC\INetCache/AC\Temp/TempState only, Apple/Box/Foxit/Nextcloud/
+  VMware/WhatsApp logs, Notepad++ session.xml (caution), and tasks Font Cache and Network Data Usage (net stop/start of FontCache/DPS,
+  always restarted), MUI Cache (LangID kept), Remote Desktop recent list, IE form history/passwords/last download (registry lists), and
+  Network Passwords (cmdkey Domain Password entries only, caution).
 - Browser extension control (Ted, 0.8.65): Core/Tools/ExtensionControl.cs. Chrome/Edge/Brave use HKCU\Software\Policies\<vendor>
   ExtensionInstallBlocklist (off) and ExtensionSettings installation_mode "removed" (remove); never edit Preferences/Secure
   Preferences (MAC-protected). Settings [Extensions] Removed lists our remove marks; Tidy clears them once the browser uninstalled

@@ -39,6 +39,15 @@ public static class CommandLineHelp
                 "Items with a caution never run from here, the same as scheduled cleanings.",
             },
             "KodiakCleaner.exe /clean /items:win.usertemp,win.recyclebin"),
+        new("deepcleaning", new[] { "KodiakCleaner.exe /deepcleaning [/downloads]" },
+            new[]
+            {
+                "Deep Cleaning with no window: the Cleaner's Deep Cleaning items, including the ones with a caution (asking for it is the go-ahead),",
+                "then every registry check, with each fix backed up to a .reg file first. The ticks on the Cleaner page aren't changed.",
+                "It turns hibernation off, deletes older restore points (the newest is kept), signs you out of websites in Chrome, Edge and Firefox and empties the Recycle Bin.",
+                "/downloads also deletes the files directly in your Downloads folder (not sent to the Recycle Bin). Run it as administrator to clean everything.",
+            },
+            "KodiakCleaner.exe /deepcleaning"),
         new("help", new[] { "KodiakCleaner.exe /help" },
             new[] { "Shows these switches. Started without a console (from Run or a shortcut), they show in a window instead." },
             "KodiakCleaner.exe /help"),

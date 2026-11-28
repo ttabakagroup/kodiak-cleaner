@@ -6,6 +6,14 @@ starts fresh with the first Beta; About > All Changes Since the Start also shows
 
 ## [Unreleased]
 
+## [0.9.14 Beta] - 2026-11-28
+
+### Cleaner
+- Deep Cleaning: one button on the Cleaner page that cleans a long list of Windows, browser, program and Advanced Cleaning items, then runs every registry check and fixes what it finds (each fix backed up to a .reg file first). It asks once first and names every item with a caution, such as turning hibernation off, deleting older restore points and signing you out of websites. Your own ticks come back when it's done.
+- KodiakCleaner.exe /deepcleaning does the same with no window, for scripts and scheduled tasks. Add /downloads to also empty the Downloads folder. See Settings > Help > Command Line.
+- New Advanced Cleaning items: Index.dat Files, Windows Web Cache, Old Prefetch Data, Windows Installer Patch Cache, WebDAV Cache, Microsoft Management Console, Windows Media Player Cache, Office Picture Manager Cache, Windows Search Cache, Windows Font Cache, Windows MUI Cache, Remote Desktop Recent Connections, Network Passwords, Network Data Usage, and Internet Explorer's Form History, Saved Passwords and Last Download Location.
+- New Advanced Cleaning items for programs, shown when they're installed: Apple Install Files, Box Drive, Foxit PDF, Nextcloud, Notepad++, VMware and WhatsApp logs, and the temporary files of the Microsoft News, Clipchamp, Netflix, Photos, Snipping Tool, Sticky Notes, Microsoft To Do and WhatsApp Store apps.
+
 ## [0.9.13 Beta] - 2026-11-27
 
 ### Portable

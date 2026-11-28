@@ -30,7 +30,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
             "Saving a whole drive as an image, VHD or VHDX.",
             "Writing USB drives: flashing, bootable USB and Windows To Go."),
         [typeof(BootTimerViewModel)] = Need("Windows' own boot measurement and the slowdowns it noticed."),
-        [typeof(CleanerViewModel)] = Need("Windows temporary files, memory dumps, the Windows Update and Delivery Optimization caches, and Advanced Cleaning's Windows tasks."),
+        [typeof(CleanerViewModel)] = Need("Windows temporary files, memory dumps, the Windows Update and Delivery Optimization caches, Advanced Cleaning's Windows tasks, and most of Deep Cleaning."),
         [typeof(DiskAnalyzerViewModel)] = new(
             ["Folders that belong to other users or to Windows, which are left out of the map."],
             ["Whole NTFS drives are read straight from the drive's file table in seconds, instead of folder by folder."]),

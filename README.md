@@ -191,6 +191,7 @@ KodiakCleaner.exe /list-items
 | Command | What it does |
 |---|---|
 | `KodiakCleaner.exe /clean [/items:ID,ID]` | Cleans the items ticked on the Cleaner page with no window, or just the items listed in `/items:` (IDs from `/list-items`). Items with a caution never run from the command line, the same as scheduled cleanings. |
+| `KodiakCleaner.exe /deepcleaning [/downloads]` | Deep Cleaning with no window: the Cleaner's Deep Cleaning items, including the ones with a caution (asking for it is the go-ahead), then every registry check, each fix backed up to a `.reg` file first. It turns hibernation off, deletes older restore points (the newest is kept), signs you out of websites in Chrome, Edge and Firefox and empties the Recycle Bin. The ticks on the Cleaner page aren't changed. `/downloads` also deletes the files directly in your Downloads folder (not sent to the Recycle Bin). Run it as administrator to clean everything. |
 | `KodiakCleaner.exe /help` | Shows these switches. Started without a console (from Run or a shortcut), they show in a window instead. |
 | `KodiakCleaner.exe /list-items` | Lists every Cleaner item ID, marking the ones that are ticked. |
 | `KodiakCleaner.exe /list-programs` | Lists installed programs with their version and product code, for `/uninstall:`. |
@@ -214,6 +215,9 @@ KodiakCleaner.exe /clean
 
 :: Clean only your temporary files and the Recycle Bin
 KodiakCleaner.exe /clean /items:win.usertemp,win.recyclebin
+
+:: Deep Cleaning: the Deep Cleaning items, then the registry (run as administrator)
+KodiakCleaner.exe /deepcleaning
 
 :: List registry issues without changing anything
 KodiakCleaner.exe /registry /scan-only
@@ -296,7 +300,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | Page | What it does |
 |------|--------------|
 | **Advanced Cleaning** | Deeper items, shown only after a warning: more temp folders and caches, old Windows logs, Prefetch, the print queue, and Windows tasks run with Windows' own tools (DNS cache, clipboard, Run history, Windows Update cleanup, event logs, older shadow copies, hibernation file, CompactOS). Never ticked by default. Risky items carry a caution, ask before they're ticked and never run on a schedule. |
-| **Cleaner** | Windows temp files, Recycle Bin, thumbnail cache, error reports, crash dumps, DirectX shader cache, Windows Update and Delivery Optimization caches, and the recent documents list. Browser cache, history and cookies for Ablaze Floorp, Brave, Google Chrome, Helium, Microsoft Edge, Mozilla Firefox, Mullvad Browser, Opera, Opera GX, Vivaldi and Waterfox, each shown with the browser's own icon. Search, Sort By, a Last Cleaned column, and Reset to Default. |
+| **Cleaner** | Windows temp files, Recycle Bin, thumbnail cache, error reports, crash dumps, DirectX shader cache, Windows Update and Delivery Optimization caches, and the recent documents list. Browser cache, history and cookies for Ablaze Floorp, Brave, Google Chrome, Helium, Microsoft Edge, Mozilla Firefox, Mullvad Browser, Opera, Opera GX, Vivaldi and Waterfox, each shown with the browser's own icon. Search, Sort By, a Last Cleaned column, Reset to Default, and **Deep Cleaning**: one button that cleans a long list of Windows, browser, program and Advanced Cleaning items (cautions included, after one warning that names them) and then fixes the registry with every check, backed up first. |
 | **Programs** | Searchable list of installed programs with their icons. Uninstall several at once (one at a time, with leftover removal), Repair, Rename and Delete Entry. A Product Code column with Copy Product Code and Copy Uninstall Command for administrators. History records everything removed or changed and can restore it. |
 | **Registry** | Finds entries that point at files or programs that no longer exist, across 15 checks: ActiveX and class issues, applications, application paths, fonts, help files, installer, missing shared DLLs, MUI cache, obsolete software, run at startup, sound events, Start menu ordering, type libraries, unused file extensions and Windows services. Fix all, a selection, or Ctrl-click or Shift-click to highlight several and right-click them. Every fix is backed up first. |
 | **Scheduled Cleaning** | Named cleanings that run on chosen weekdays or a day of the month, through Windows Task Scheduler. A cleaning missed while the PC was off runs at the next chance. |
