@@ -221,11 +221,24 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public bool ShowWipe => IsFlash || IsBootable || IsClone || IsMulti;
     public ICommand FactoryDefaultsCommand { get; }
 
+    /// <summary>
+    /// One overall percentage for the whole job (Ted, 2026-11-28): the wipe first, then a guess at the rest, which the writer replaces with
+    /// its own steps once it has the image open.
+    /// </summary>
+    private static JobProgress Job(IProgress<UsbProgress> p, WipeDisk disk, WipeLevel? wipe, double rest)
+    {
+        var job = new JobProgress(p);
+        if (wipe is { } level) job.Add("wipe", level == WipeLevel.Quick ? JobProgress.QuickSetup : disk.Size);
+        job.Add(JobProgress.Placeholder, Math.Max(1, rest));
+        job.Begin(wipe is null ? JobProgress.Placeholder : "wipe");
+        return job;
+    }
+
     private async Task WipeAsync(WipeDisk disk, WipeLevel level, DiskFormat? format, ArchiveLog log, IProgress<UsbProgress> p, CancellationToken ct)
     {
         log.Line($"Wiping {disk.Name} first: {WipeMethods.LevelName(level)}, then {(format is null ? "left uninitialized" : $"{format.PartitionStyle} {format.FileSystem} '{format.Label}'")}");
-        var status = new Progress<string>(t => p.Report(new UsbProgress(t, null)));
-        var passes = new Progress<OverwriteProgress>(o => p.Report(new UsbProgress($"Wiping the drive: pass {o.Pass} of {o.Passes}…", o.Total > 0 ? o.Done / (double)o.Total : null)));
+        var status = new DirectProgress<string>(t => p.Report(new UsbProgress(t, null)));
+        var passes = new DirectProgress<OverwriteProgress>(o => p.Report(new UsbProgress($"Wiping the drive: pass {o.Pass} of {o.Passes}…", o.Total > 0 ? o.Done / (double)o.Total : null)));
         var result = await DriveWiper.EraseAsync(disk, level, WipeMethod.Zeros, false, format, status, passes, ct);
         if (result.SetupError is { } error) log.Line("Setting the drive up said: " + error);
         log.Line("Wiped");
@@ -331,8 +344,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         WipeLevel? wipe = WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick;
         await RunAsync("Make Multi-Boot USB", async (log, p, ct) =>
         {
-            if (wipe is { } level) await WipeAsync(disk, level, null, log, p, ct);
-            var letter = await Task.Run(() => UsbWriter.MakeMultiBoot(disk, isos, verify, p, ct, log), ct);
+            var job = Job(p, disk, wipe, isos.Sum(i => new FileInfo(i).Length) * (verify ? 1 + JobProgress.ReadBack : 1) + JobProgress.QuickSetup);
+            if (wipe is { } level) await WipeAsync(disk, level, null, log, job, ct);
+            job.Begin(JobProgress.Placeholder);
+            var letter = await Task.Run(() => UsbWriter.MakeMultiBoot(disk, isos, verify, job, ct, log), ct);
             return $"{disk.Name} is a multi-boot drive with {isos.Count} ISO{(isos.Count == 1 ? "" : "s")}{(verify ? ", each checked" : "")}. Start a PC from it (its start-up menu key, often F12, F11, Esc or F8) and pick one. "
                    + $"To add or remove ISOs later, copy them into {letter}\\{MultiBoot.IsoFolder} or delete them there.";
         });
@@ -948,8 +963,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
         await RunAsync("Flash " + Path.GetFileName(image), async (log, p, ct) =>
         {
-            if (wipe is { } level) await WipeAsync(disk, level, null, log, p, ct);
-            var hash = await Task.Run(() => UsbWriter.Flash(disk, image, verify, p, ct, log), ct);
+            var job = Job(p, disk, wipe, new FileInfo(image).Length * (verify ? 1 + JobProgress.ReadBack : 1));
+            if (wipe is { } level) await WipeAsync(disk, level, null, log, job, ct);
+            job.Begin(JobProgress.Placeholder);
+            var hash = await Task.Run(() => UsbWriter.Flash(disk, image, verify, job, ct, log), ct);
             Hash = hash;
             return $"Flashed {Path.GetFileName(image)} to {disk.Name}{(verify ? " and checked it: the drive reads back the same" : "")}. SHA-256 {hash}. You can unplug it now.";
         });
@@ -978,8 +995,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
         await RunAsync(o.WindowsOption == WindowsImageOption.WindowsToGo ? "Install Windows to USB" : "Make Bootable USB", async (log, p, ct) =>
         {
-            if (wipe is { } level) await WipeAsync(disk, level, null, log, p, ct);
-            var letter = await Task.Run(() => UsbWriter.MakeBootable(disk, iso, o, p, ct, log), ct);
+            var job = Job(p, disk, wipe, new FileInfo(iso).Length * (o.Verify ? 1 + JobProgress.ReadBack : 1) + JobProgress.QuickSetup);
+            if (wipe is { } level) await WipeAsync(disk, level, null, log, job, ct);
+            job.Begin(JobProgress.Placeholder);
+            var letter = await Task.Run(() => UsbWriter.MakeBootable(disk, iso, o, job, ct, log), ct);
             if (o.WindowsOption != WindowsImageOption.WindowsToGo && UsbPlans.Label(o.Label, o.FileSystem) is { Length: > 0 } used)
                 System.Windows.Application.Current.Dispatcher.Invoke(() => SetRecentNames(UsbPlans.RememberName(RecentNames, used)));
             return o.WindowsOption == WindowsImageOption.WindowsToGo
@@ -994,8 +1013,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
         await RunAsync("Clone Drive", async (log, p, ct) =>
         {
-            if (wipe is { } level) await WipeAsync(target, level, null, log, p, ct);
-            await Task.Run(() => DiskToVhd.Clone(source, target, usedOnly, verify, UsbWriter.Recheck, p, ct, log), ct);
+            var job = Job(p, target, wipe, source.Size * (verify ? 1 + JobProgress.ReadBack : 1));
+            if (wipe is { } level) await WipeAsync(target, level, null, log, job, ct);
+            job.Begin(JobProgress.Placeholder);
+            await Task.Run(() => DiskToVhd.Clone(source, target, usedOnly, verify, UsbWriter.Recheck, job, ct, log), ct);
             ActivityLog.Write("Archives and Discs", $"cloned {source.Name} onto {target.Name}");
             return $"{target.Name} is now a copy of {source.Name}{(verify ? ", checked by reading it back" : "")}. "
                 + (target.Size > source.Size ? "The extra space is left free; Disk Management can stretch the last partition into it. " : "")

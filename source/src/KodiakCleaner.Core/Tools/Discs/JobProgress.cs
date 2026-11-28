@@ -1,0 +1,100 @@
+namespace KodiakCleaner.Core.Tools.Discs;
+
+/// <summary>
+/// One percentage for a whole USB Writer job (Ted, 2026-11-28: "display the full status, how long it takes and the percentage completed,
+/// rather than breaking it into sections"). The job is a list of steps, each weighed by about how long it takes (in bytes the drive
+/// writes, roughly); a step's own progress moves the overall bar only through its share, a step without a percentage holds the bar
+/// where the step began, and the bar never goes back. The words say which step it is: "Step 3 of 6 · Copying files… 1.2 GB of 6.9 GB".
+/// </summary>
+public sealed class JobProgress : IProgress<UsbProgress>
+{
+    private readonly IProgress<UsbProgress>? _outer;
+    private readonly List<(string Key, double Weight)> _steps = [];
+    private int _at = -1;
+    private double _last;
+
+    public JobProgress(IProgress<UsbProgress>? outer) => _outer = outer;
+
+    /// <summary>The job's progress when <paramref name="p"/> is one; otherwise a new one around it (so the writer works on its own too).</summary>
+    public static JobProgress For(IProgress<UsbProgress>? p) => p as JobProgress ?? new JobProgress(p);
+
+    /// <summary>Adds a step at the end; a weight of 0 or less leaves it out (a step that won't happen).</summary>
+    public JobProgress Add(string key, double weight)
+    {
+        if (weight > 0) _steps.Add((key, weight));
+        return this;
+    }
+
+    /// <summary>
+    /// Replaces the steps still to come with a closer plan (the writer knows the files once the image is open). Steps already started
+    /// stay; the bar never goes back, so a plan that came out bigger than the guess just holds the bar a little longer.
+    /// </summary>
+    public void Plan(IEnumerable<(string Key, double Weight)> steps)
+    {
+        int keep = _at + 1;
+        // A placeholder still current (its step began but nothing came of it yet) is replaced too, not kept as a step of its own.
+        if (_at >= 0 && _steps[_at].Key == Placeholder) keep = _at;
+        _steps.RemoveRange(keep, _steps.Count - keep);
+        foreach (var (k, w) in steps) Add(k, w);
+        _at = keep - 1;
+    }
+
+    /// <summary>The key of a step that stands in for the writer's own steps until it plans them.</summary>
+    public const string Placeholder = "work";
+
+    /// <summary>Moves on to a step (a key not in the plan, or one already passed, changes nothing).</summary>
+    public void Begin(string key)
+    {
+        int i = _steps.FindIndex(Math.Max(0, _at), s => s.Key == key);
+        if (i > _at) _at = i;
+    }
+
+    public int Count => _steps.Count;
+    /// <summary>1-based number of the step under way, 0 before the first.</summary>
+    public int Current => _at + 1;
+    /// <summary>The whole job's share done, 0 to 1.</summary>
+    public double Fraction => _last;
+
+    /// <summary>The overall share for <paramref name="local"/> (0 to 1, or null) of the current step.</summary>
+    public double Overall(double? local)
+    {
+        if (_steps.Count == 0) return _last;
+        int at = Math.Max(0, _at);
+        double total = 0, before = 0;
+        for (int i = 0; i < _steps.Count; i++)
+        {
+            if (i < at) before += _steps[i].Weight;
+            total += _steps[i].Weight;
+        }
+        double f = (before + _steps[at].Weight * Math.Clamp(local ?? 0, 0, 1)) / total;
+        return _last = Math.Clamp(Math.Max(_last, f), 0, 1);
+    }
+
+    public void Report(UsbProgress value)
+    {
+        if (_steps.Count == 0) { _outer?.Report(value); return; }
+        if (_at < 0) _at = 0;
+        var f = Overall(value.Fraction);
+        var text = _steps.Count > 1 ? $"Step {_at + 1} of {_steps.Count} · {value.Step}" : value.Step;
+        _outer?.Report(new UsbProgress(text, f));
+    }
+
+    // Rough weights, in bytes the drive writes (a USB drive writes about 30 to 100 MB a second; reading back is quicker).
+    /// <summary>diskpart's clean and a quick format.</summary>
+    public const double QuickSetup = 512d * 1024 * 1024;
+    /// <summary>A small step: writing a few files, hiding a partition.</summary>
+    public const double Tiny = 16d * 1024 * 1024;
+    /// <summary>Reading back: about twice as quick as writing.</summary>
+    public const double ReadBack = 0.5;
+    /// <summary>Converting install.esd with DISM: copy out, decompress and recompress, write the bigger WIM.</summary>
+    public const double ConvertEsd = 4;
+}
+
+/// <summary>
+/// Hands each value on at once, on the thread that reported it. Steps of one job use this rather than <see cref="Progress{T}"/>, whose
+/// values arrive later on another thread and could land after the next step has begun.
+/// </summary>
+public sealed class DirectProgress<T>(Action<T> report) : IProgress<T>
+{
+    public void Report(T value) => report(value);
+}

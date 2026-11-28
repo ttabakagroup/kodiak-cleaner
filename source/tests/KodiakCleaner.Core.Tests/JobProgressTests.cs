@@ -1,0 +1,70 @@
+using KodiakCleaner.Core.Tools.Discs;
+using Xunit;
+
+namespace KodiakCleaner.Core.Tests;
+
+/// <summary>One overall percentage for a whole USB Writer job (Ted, 2026-11-28).</summary>
+public class JobProgressTests
+{
+    private sealed class Last : IProgress<UsbProgress>
+    {
+        public UsbProgress? Value;
+        public void Report(UsbProgress value) => Value = value;
+    }
+
+    [Fact]
+    public void Steps_add_up_by_weight_and_say_which_step()
+    {
+        var seen = new Last();
+        var job = new JobProgress(seen).Add("a", 1).Add("b", 3);
+        job.Begin("a");
+        job.Report(new UsbProgress("A", 0.5));
+        Assert.Equal(0.125, seen.Value!.Fraction!.Value, 6);
+        Assert.Equal("Step 1 of 2 · A", seen.Value.Step);
+        job.Begin("b");
+        job.Report(new UsbProgress("B", 0.5));
+        Assert.Equal(0.625, seen.Value.Fraction!.Value, 6);
+        Assert.StartsWith("Step 2 of 2", seen.Value.Step);
+    }
+
+    [Fact]
+    public void A_step_without_a_percentage_holds_the_bar_and_it_never_goes_back()
+    {
+        var seen = new Last();
+        var job = new JobProgress(seen).Add("a", 1).Add("b", 1);
+        job.Begin("a");
+        job.Report(new UsbProgress("A", 0.8));
+        job.Report(new UsbProgress("A again", 0.1)); // a sub-step starting over
+        Assert.Equal(0.4, seen.Value!.Fraction!.Value, 6);
+        job.Begin("b");
+        job.Report(new UsbProgress("B", null));
+        Assert.Equal(0.5, seen.Value.Fraction!.Value, 6);
+        job.Begin("a"); // already passed: nothing changes
+        Assert.Equal(2, job.Current);
+    }
+
+    [Fact]
+    public void The_writer_replaces_the_placeholder_with_its_own_steps()
+    {
+        var seen = new Last();
+        var job = new JobProgress(seen).Add("wipe", 1).Add(JobProgress.Placeholder, 9);
+        job.Begin("wipe");
+        job.Report(new UsbProgress("Wiping", 1));
+        Assert.Equal(0.1, seen.Value!.Fraction!.Value, 6);
+        job.Begin(JobProgress.Placeholder);
+        job.Plan([("partition", 1), ("copy", 8), ("skipped", 0)]);
+        Assert.Equal(3, job.Count);
+        job.Begin("copy");
+        job.Report(new UsbProgress("Copying", 0.5));
+        Assert.Equal(0.6, seen.Value.Fraction!.Value, 6);
+        Assert.StartsWith("Step 3 of 3", seen.Value.Step);
+    }
+
+    [Fact]
+    public void For_reuses_a_job_and_wraps_anything_else()
+    {
+        var job = new JobProgress(null);
+        Assert.Same(job, JobProgress.For(job));
+        Assert.NotNull(JobProgress.For(null));
+    }
+}

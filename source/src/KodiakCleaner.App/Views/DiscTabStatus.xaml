@@ -13,8 +13,13 @@
                     <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
                     <StackPanel>
                         <TextBlock Text="{Binding BusyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <ProgressBar Height="8" Margin="0,8,0,0" Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}"
-                                     AutomationProperties.Name="Progress" />
+                        <!-- One percentage for the whole job (Ted, 2026-11-28), shown beside the bar. -->
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Progress, StringFormat={}{0:0}%}" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Visibility="{Binding IsIndeterminate, Converter={StaticResource NotVis}}" AutomationProperties.Name="Percent Done" />
+                            <ProgressBar Height="8" Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}"
+                                         VerticalAlignment="Center" AutomationProperties.Name="Progress" />
+                        </DockPanel>
                         <local:TaskClock Margin="0,6,0,0" Owner="{Binding Page}" />
                     </StackPanel>
                 </DockPanel>

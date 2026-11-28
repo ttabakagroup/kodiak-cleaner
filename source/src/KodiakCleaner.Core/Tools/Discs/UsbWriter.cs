@@ -101,6 +101,11 @@ public static unsafe class UsbWriter
         if (size is { } known && known > disk.Size)
             throw new ArchiveException($"The image ({ByteText(known)}) is bigger than the drive ({ByteText(disk.Size)}).");
         log.Line($"Flashing {imagePath} ({(size is { } s ? $"{s:N0} bytes" : "size unknown, compressed")}) to {disk.Name} ({disk.Size:N0} bytes)");
+        var job = JobProgress.For(progress);
+        progress = job;
+        double bytes = size ?? new FileInfo(imagePath).Length;
+        job.Plan([("write", bytes), ("verify", verify ? bytes * JobProgress.ReadBack : 0)]);
+        job.Begin("write");
         progress?.Report(new UsbProgress($"Locking {disk.Drives}…", null));
         var locks = DriveWiper.LockVolumes(disk.Number);
         long written = 0;
@@ -148,6 +153,7 @@ public static unsafe class UsbWriter
         ActivityLog.Write("Archives and Discs", $"flashed {Path.GetFileName(imagePath)} to {disk.Name} ({ByteText(disk.Size)})");
         if (verify)
         {
+            job.Begin("verify");
             progress?.Report(new UsbProgress("Reading the drive back to check it…", 0));
             var (data2, _, _, owner2) = OpenImage(imagePath);
             using (owner2)
@@ -236,6 +242,8 @@ public static unsafe class UsbWriter
     {
         log ??= ArchiveLog.None;
         Recheck(disk);
+        var job = JobProgress.For(progress);
+        progress = job;
         using var iso = ArchiveReader.Open(isoPath);
         var paths = iso.Items.Where(i => !i.IsFolder).Select(i => i.Path).ToList();
         bool windows = UsbPlans.IsWindowsSetup(paths);
@@ -246,8 +254,6 @@ public static unsafe class UsbWriter
 
         long total = iso.TotalSize;
         if (total > disk.Size) throw new ArchiveException($"The ISO's files ({ByteText(total)}) don't fit on the drive ({ByteText(disk.Size)}).");
-        if (o.BadBlockPasses > 0) CheckBadBlocks(disk, o.BadBlockPasses, progress, ct, log);
-
         bool startPart = UsbPlans.NeedsStartPartition(o);
         if (startPart && !windows)
             throw new ArchiveException("Only Windows images can be NTFS or exFAT for UEFI PCs. Pick FAT32, or BIOS (Older PCs) as the target system.");
@@ -256,6 +262,34 @@ public static unsafe class UsbWriter
         var startFiles = startPart && !small ? iso.Items.Where(i => !i.IsFolder && UsbPlans.IsStartFile(i.Path)).ToList() : [];
         int startMb = small ? UsbPlans.SmallStartMb : UsbPlans.StartPartitionMb(startFiles.Sum(i => i.Size));
 
+        bool fat32 = o.FileSystem.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
+
+        // install.esd converted to install.wim (Ted, 2026-11-28) isn't copied as it is; DISM writes the WIM below.
+        // So is a split install.swm set (Ted: "always converted into a .wim"); an image that already has install.wim keeps it.
+        bool hasWim = iso.Items.Any(i => !i.IsFolder && i.Path.Replace('\\', '/').TrimStart('/').Equals("sources/install.wim", StringComparison.OrdinalIgnoreCase));
+        var install = windows && o.ConvertEsdToWim && !hasWim ? iso.Items.Where(i => !i.IsFolder && UsbPlans.IsConvertedInstall(i.Path)).ToList() : [];
+        // Copy every file except a too-big install.wim, which DISM splits below.
+        var big = fat32 ? iso.Items.Where(i => !i.IsFolder && !install.Contains(i) && i.Size >= 4L * 1024 * 1024 * 1024).ToList() : [];
+        foreach (var b in big.Where(b => !b.Path.EndsWith(".wim", StringComparison.OrdinalIgnoreCase) && !b.Path.EndsWith(".esd", StringComparison.OrdinalIgnoreCase)))
+            throw new ArchiveException($"'{b.Path}' is over 4 GB, which FAT32 can't hold. Pick NTFS (BIOS only) or flash the image instead.");
+        var copy = iso.Items.Where(i => !i.IsFolder && !big.Contains(i) && !install.Contains(i)).ToList();
+        long copyBytes = copy.Sum(i => i.Size), startBytes = startFiles.Sum(i => i.Size);
+        // One overall percentage for the whole job (Ted, 2026-11-28), each step weighed by about how long it takes.
+        job.Plan([
+            ("badblocks", o.BadBlockPasses > 0 ? disk.Size * (double)(o.BadBlockPasses + 1) : 0),
+            ("partition", o.QuickFormat ? JobProgress.QuickSetup : disk.Size),
+            ("copy", copyBytes),
+            ("start", startPart ? (small ? JobProgress.Tiny : startBytes) : 0),
+            ("split", big.Sum(b => b.Size * 2.0)),
+            ("convert", install.Sum(i => i.Size) * JobProgress.ConvertEsd),
+            ("bootfiles", windows && o.Use2023BootFiles ? JobProgress.Tiny : 0),
+            ("persistence", !windows && linux is not null ? o.PersistenceMb * 1048576.0 : 0),
+            ("verify", o.Verify ? (copyBytes + startBytes) * JobProgress.ReadBack : 0),
+            ("finish", JobProgress.Tiny),
+        ]);
+
+        if (o.BadBlockPasses > 0) { job.Begin("badblocks"); CheckBadBlocks(disk, o.BadBlockPasses, progress, ct, log); }
+        job.Begin("partition");
         progress?.Report(new UsbProgress("Partitioning and formatting the drive…", null));
         List<string> made;
         try { made = Partition(disk, UsbPlans.SetupDriveScript(disk.Number, disk.Size, o, startMb), log, startPart ? 2 : 1); }
@@ -277,25 +311,16 @@ public static unsafe class UsbWriter
             log.Line($"Main partition {letter}, start-up partition {startRoot} ({startMb} MB)");
         }
         var root = letter + "\\";
-        bool fat32 = o.FileSystem.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
-
-        // install.esd converted to install.wim (Ted, 2026-11-28) isn't copied as it is; DISM writes the WIM below.
-        // So is a split install.swm set (Ted: "always converted into a .wim"); an image that already has install.wim keeps it.
-        bool hasWim = iso.Items.Any(i => !i.IsFolder && i.Path.Replace('\\', '/').TrimStart('/').Equals("sources/install.wim", StringComparison.OrdinalIgnoreCase));
-        var install = windows && o.ConvertEsdToWim && !hasWim ? iso.Items.Where(i => !i.IsFolder && UsbPlans.IsConvertedInstall(i.Path)).ToList() : [];
-        // Copy every file except a too-big install.wim, which DISM splits below.
-        var big = fat32 ? iso.Items.Where(i => !i.IsFolder && !install.Contains(i) && i.Size >= 4L * 1024 * 1024 * 1024).ToList() : [];
-        foreach (var b in big.Where(b => !b.Path.EndsWith(".wim", StringComparison.OrdinalIgnoreCase) && !b.Path.EndsWith(".esd", StringComparison.OrdinalIgnoreCase)))
-            throw new ArchiveException($"'{b.Path}' is over 4 GB, which FAT32 can't hold. Pick NTFS (BIOS only) or flash the image instead.");
-        var copy = iso.Items.Where(i => !i.IsFolder && !big.Contains(i) && !install.Contains(i)).ToList();
         long copied = 0;
-        var batch = new Progress<long>(n => progress?.Report(new UsbProgress($"Copying files… {ByteText(n)} of {ByteText(total)}", n / (double)Math.Max(1, total))));
+        job.Begin("copy");
+        var batch = new DirectProgress<long>(n => progress?.Report(new UsbProgress($"Copying files… {ByteText(n)} of {ByteText(copyBytes)}", n / (double)Math.Max(1, copyBytes))));
         iso.Extract(copy, root, "", overwrite: true, batch, ct);
         copied = copy.Sum(i => i.Size);
         log.Line($"Copied {copy.Count:N0} files ({copied:N0} bytes)");
         if (startRoot is not null)
         {
             // UEFI reads only FAT32: its start-up files (and the boot.wim they start) go on the small partition too.
+            job.Begin("start");
             progress?.Report(new UsbProgress("Copying the UEFI start-up files…", null));
             if (small)
             {
@@ -312,13 +337,15 @@ public static unsafe class UsbWriter
             }
             else
             {
-                iso.Extract(startFiles, startRoot, "", overwrite: true, null, ct);
+                iso.Extract(startFiles, startRoot, "", overwrite: true, new DirectProgress<long>(n => progress?.Report(new UsbProgress(
+                    $"Copying the UEFI start-up files… {ByteText(n)} of {ByteText(startBytes)}", n / (double)Math.Max(1, startBytes)))), ct);
                 log.Line($"Copied {startFiles.Count:N0} start-up files to {startRoot}");
             }
         }
 
         foreach (var wim in big)
         {
+            job.Begin("split");
             progress?.Report(new UsbProgress($"Splitting {wim.Name} into pieces FAT32 can hold (Windows' DISM)…", null));
             var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "wim-" + Guid.NewGuid().ToString("N")[..8]);
             try
@@ -331,6 +358,7 @@ public static unsafe class UsbWriter
             finally { try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
         }
 
+        if (install.Count > 0) job.Begin("convert");
         if (install.Count > 0 && !ConvertInstall(iso, install, root, fat32, progress, ct, log))
         {
             // DISM couldn't read it (old encrypted ESDs from 2015-2016 download media, for one): copy it as it is, as the image had it.
@@ -342,6 +370,7 @@ public static unsafe class UsbWriter
         var replaced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (windows && o.Use2023BootFiles)
         {
+            job.Begin("bootfiles");
             progress?.Report(new UsbProgress("Putting in the 2023-signed start-up files…", null));
             foreach (var r in new[] { root, startRoot }.OfType<string>())
                 foreach (var rel in Use2023BootFiles(r, UsbPlans.WindowsArchitecture(paths), log)) replaced.Add(rel);
@@ -358,6 +387,7 @@ public static unsafe class UsbWriter
         }
         else if (linux is { } kind && o.PersistenceMb > 0)
         {
+            job.Begin("persistence");
             progress?.Report(new UsbProgress($"Making {o.PersistenceMb:N0} MB of persistence…", null));
             AddPersistence(root, kind, o.PersistenceMb, log);
         }
@@ -370,8 +400,11 @@ public static unsafe class UsbWriter
             bool Replaced(ArchiveItem i) => (o.ExtendedLabel && i.Path.Replace('\\', '/').TrimStart('/').Equals("autorun.inf", StringComparison.OrdinalIgnoreCase))
                 || replaced.Contains(i.Path.Replace('\\', '/').TrimStart('/'));
             var checks = copy.Where(i => !Replaced(i)).Select(i => (i, root)).Concat(startRoot is null ? [] : startFiles.Where(i => !Replaced(i)).Select(i => (i, startRoot))).ToList();
+            job.Begin("verify");
             VerifyFiles(iso, checks, progress, ct, log);
         }
+        job.Begin("finish");
+        progress?.Report(new UsbProgress("Finishing up…", null));
         if (startRoot is not null)
         {
             var hide = UsbPlans.HideStartScript(startRoot, o.Gpt);
@@ -662,7 +695,7 @@ public static unsafe class UsbWriter
         {
             using var h = OpenDisk(disk.Number, write: true);
             long length = DriveMedia.Native.Length(h);
-            var report = new Progress<OverwriteProgress>(p => progress?.Report(new UsbProgress(
+            var report = new DirectProgress<OverwriteProgress>(p => progress?.Report(new UsbProgress(
                 $"Checking for bad blocks: pass {p.Pass} of {p.Passes}{(p.Verifying ? ", reading back" : "")}…", p.Total > 0 ? p.Done / (double)p.Total : null)));
             long bad = Overwriter.Run(h, length, patterns, verifyLast: true, report, ct);
             log.Line(bad == 0 ? "No bad blocks" : $"{bad:N0} bytes didn't read back");
