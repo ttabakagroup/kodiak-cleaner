@@ -916,7 +916,9 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             + "Setup reads it on every PC, and it can be opened, serviced and changed later. "
             + $"Convert (Recommended) uses fast compression and adds about {flo} to {fhi} minutes on most PCs.\n\n"
             + $"Smallest File uses maximum compression, like Microsoft's own install.wim: about {lo} to {hi} minutes. "
-            + "Keep As It Is copies the image's own file, with no extra time. You can also change these under Advanced, Windows Setup Choices.",
+            + "Keep As It Is copies the image's own file, with no extra time."
+            + (ConvertPicks.Count > 1 ? $"\n\nEditions included: {string.Join(", ", ConvertPicks.Where(p => p.Include).Select(p => p.Name))} ({ConvertPicks.Count(p => p.Include)} of {ConvertPicks.Count})." : "")
+            + " You can change these under Advanced, Windows Setup Choices.",
             null, ["Cancel", "Keep As It Is", "Smallest File", "Convert (Recommended)"], 3, 0);
         if (choice == 0) return false;
         ConvertEsd = choice != 1;
