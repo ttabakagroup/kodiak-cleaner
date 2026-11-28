@@ -483,7 +483,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         _inspect?.Cancel();
         var cts = _inspect = new CancellationTokenSource();
         var path = ImagePath;
-        Editions.Clear(); Edition = null; IsWindows = false; IsLinux = false; _linux = null;
+        Editions.Clear(); Edition = null; IsWindows = false; IsLinux = false; _linux = null; HasEsd = false;
         if (!File.Exists(path)) { ImageText = path.Length == 0 ? "No image picked yet." : "That file isn't there any more."; return; }
         var size = ByteText(new FileInfo(path).Length);
         ImageText = $"{Path.GetFileName(path)}, {size}. Looking inside…";
@@ -509,7 +509,10 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                         using var s = open();
                         editions.AddRange(Dism.ReadEditions(s));
                     }
-                    return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions, r.VolumeName, r.Items.Where(i => !i.IsFolder).Select(i => i.Size).DefaultIfEmpty(0).Max());
+                    // With install.esd converted (the default), the WIM it becomes decides whether FAT32 can hold it (Ted, 2026-11-28).
+                    long biggest = r.Items.Where(i => !i.IsFolder).Select(i => UsbPlans.IsInstallEsd(i.Path) && ConvertEsd ? UsbPlans.EstimatedWimBytes(i.Size) : i.Size).DefaultIfEmpty(0).Max();
+                    HasEsd = r.Items.Any(i => !i.IsFolder && UsbPlans.IsInstallEsd(i.Path));
+                    return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions, r.VolumeName, biggest);
                 }
                 return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), "", new List<WimImage>(), r.VolumeName, 0L);
             }
@@ -823,6 +826,11 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public bool LeaveOutExtras { get => _noExtras; set => Set(ref _noExtras, value); }
     public bool Use2023BootFiles { get => _use2023; set => Set(ref _use2023, value); }
     public bool BlockOldBootManagers { get => _blockOld; set => Set(ref _blockOld, value); }
+    private bool _convertEsd = true, _hasEsd;
+    /// <summary>Convert install.esd to install.wim on the drive (Ted, 2026-11-28, default on).</summary>
+    public bool ConvertEsd { get => _convertEsd; set => Set(ref _convertEsd, value); }
+    /// <summary>The picked image keeps its Windows editions in install.esd (set while looking inside the image).</summary>
+    public bool HasEsd { get => _hasEsd; private set => System.Windows.Application.Current.Dispatcher.Invoke(() => Set(ref _hasEsd, value)); }
     /// <summary>Whether this PC has the 2023-signed start-up files for the picked image's processor.</summary>
     public bool Can2023 => UsbWriter.BootFiles2023Folder(_arch) is not null;
     public string BootFiles2023Text => Can2023
@@ -924,7 +932,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             WindowsOption = IsWindows && IsToGo ? WindowsImageOption.WindowsToGo : WindowsImageOption.StandardInstall,
             ImageIndex = Edition?.Index ?? 1,
             PersistenceMb = IsLinux ? (int)PersistenceMb : 0,
-            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023,
+            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023, ConvertEsdToWim = ConvertEsd,
             Setup = IsWindows ? new WindowsSetupChoices
             {
                 SkipHardwareChecks = SkipHardwareChecks, SkipOnlineAccount = SkipOnlineAccount, SkipPrivacyQuestions = SkipPrivacyQuestions,

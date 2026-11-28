@@ -442,7 +442,7 @@
                         <DockPanel>
                             <StackPanel>
                                 <TextBlock Text="Windows Setup Choices" Style="{StaticResource SectionTitle}" />
-                                <TextBlock Text="Saved on the drive as setup's answer file (autounattend.xml), so setup skips these steps. Nothing else changes." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                <TextBlock Text="Saved on the drive as setup's answer file (autounattend.xml), so setup skips these steps, plus how the Windows image and start-up files are stored." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                             </StackPanel>
                         </DockPanel>
                         <StackPanel>
@@ -453,6 +453,13 @@
                                     <TextBlock Text="Block Older Windows Start-Up Files" Style="{StaticResource SettingTitle}" />
                                     <TextBlock Text="Applies Microsoft's boot manager block list (SkuSiPolicy, KB5042562) on the new PC, which protects it from older, flawed start-up files." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                     <TextBlock Text="Can't be undone on that PC: it won't start older Windows install drives or recovery media again, this one included unless it uses the 2023-signed start-up files." Foreground="{DynamicResource WarnText}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding HasEsd, Converter={StaticResource BoolToVis}}">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ConvertEsd}" AutomationProperties.Name="Convert the ESD Image to WIM" />
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Convert the ESD Image to WIM" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="This image keeps Windows in install.esd, which can't be opened or changed. Windows' DISM turns it into install.wim on the drive (every edition, checked), so you can open, service or customize it later. It's bigger and takes several minutes more." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource SettingRow}">

@@ -277,11 +277,13 @@ public static unsafe class UsbWriter
         var root = letter + "\\";
         bool fat32 = o.FileSystem.Equals("FAT32", StringComparison.OrdinalIgnoreCase);
 
+        // install.esd converted to install.wim (Ted, 2026-11-28) isn't copied as it is; DISM writes the WIM below.
+        var esd = windows && o.ConvertEsdToWim ? iso.Items.FirstOrDefault(i => !i.IsFolder && UsbPlans.IsInstallEsd(i.Path)) : null;
         // Copy every file except a too-big install.wim, which DISM splits below.
-        var big = fat32 ? iso.Items.Where(i => !i.IsFolder && i.Size >= 4L * 1024 * 1024 * 1024).ToList() : [];
+        var big = fat32 ? iso.Items.Where(i => !i.IsFolder && i != esd && i.Size >= 4L * 1024 * 1024 * 1024).ToList() : [];
         foreach (var b in big.Where(b => !b.Path.EndsWith(".wim", StringComparison.OrdinalIgnoreCase) && !b.Path.EndsWith(".esd", StringComparison.OrdinalIgnoreCase)))
             throw new ArchiveException($"'{b.Path}' is over 4 GB, which FAT32 can't hold. Pick NTFS (BIOS only) or flash the image instead.");
-        var copy = iso.Items.Where(i => !i.IsFolder && !big.Contains(i)).ToList();
+        var copy = iso.Items.Where(i => !i.IsFolder && !big.Contains(i) && i != esd).ToList();
         long copied = 0;
         var batch = new Progress<long>(n => progress?.Report(new UsbProgress($"Copying files… {ByteText(n)} of {ByteText(total)}", n / (double)Math.Max(1, total))));
         iso.Extract(copy, root, "", overwrite: true, batch, ct);
@@ -308,6 +310,8 @@ public static unsafe class UsbWriter
             }
             finally { try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
         }
+
+        if (esd is not null) ConvertEsd(iso, esd, root, fat32, progress, ct, log);
 
         var replaced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (windows && o.Use2023BootFiles)
@@ -355,6 +359,48 @@ public static unsafe class UsbWriter
             log.Line("Note: BIOS start-up for a non-Windows image copied as files needs its own boot loader; flashing the image is the sure way.");
         ActivityLog.Write("Archives and Discs", $"made a bootable USB drive from {Path.GetFileName(isoPath)} on {disk.Name}");
         return letter;
+    }
+
+    /// <summary>
+    /// install.esd to install.wim (Ted, 2026-11-28): the ESD is copied to a private temp folder, then every edition is exported with
+    /// DISM (/Compress:max /CheckIntegrity) into sources\install.wim on the drive, or, on FAT32, into a temp WIM that's split into
+    /// install.swm pieces when it's 4 GB or more. Setup reads all three the same way.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    private static void ConvertEsd(ArchiveReader iso, ArchiveItem esd, string root, bool fat32, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "esd-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            progress?.Report(new UsbProgress("Getting install.esd ready to convert…", null));
+            ArchiveWriter.RequireSpace(Path.GetTempPath(), esd.Size * (fat32 ? 3 : 1) + (64L << 20), "converting install.esd to install.wim", log);
+            var local = iso.Extract([esd], temp, esd.Parent, overwrite: true, null, ct).Single();
+            var editions = Dism.GetImages(local, log, ct);
+            if (editions.Count == 0) throw new ArchiveException("DISM found no editions in install.esd.");
+            var sources = Path.Combine(root, esd.Parent.Replace('/', '\\'));
+            Directory.CreateDirectory(sources);
+            var wim = fat32 ? Path.Combine(temp, "install.wim") : Path.Combine(sources, "install.wim");
+            for (int n = 0; n < editions.Count; n++)
+            {
+                var e = editions[n];
+                int done = n;
+                progress?.Report(new UsbProgress($"Converting install.esd to install.wim: {e.Name} ({n + 1} of {editions.Count})…", done / (double)editions.Count));
+                Dism.ExportImage(local, e.Index, wim, log, ct, pct => progress?.Report(new UsbProgress(
+                    $"Converting install.esd to install.wim: {e.Name} ({done + 1} of {editions.Count}), {pct:0}%", (done + pct / 100) / editions.Count)));
+            }
+            long size = new FileInfo(wim).Length;
+            log.Line($"Converted install.esd ({esd.Size:N0} bytes) to install.wim ({size:N0} bytes), {editions.Count} edition(s)");
+            if (fat32)
+            {
+                if (size < UsbPlans.Fat32FileLimit) File.Copy(wim, Path.Combine(sources, "install.wim"), overwrite: true);
+                else
+                {
+                    progress?.Report(new UsbProgress("Splitting install.wim into pieces FAT32 can hold (Windows' DISM)…", null));
+                    Dism.SplitImage(wim, Path.Combine(sources, "install.swm"), 3800, log, ct);
+                }
+            }
+        }
+        finally { try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
     }
 
     /// <summary>

@@ -152,6 +152,10 @@ public sealed class UsbSimpleTests
         Assert.Equal(8192, UsbPlans.DefaultClusterSize("FAT32", 14L << 30));
         Assert.Equal(32768, UsbPlans.DefaultClusterSize("exFAT", 14L << 30));
         Assert.Equal(0, UsbPlans.DefaultClusterSize("NTFS", 0));
+        Assert.True(UsbPlans.IsInstallEsd("/SOURCES/install.ESD"));
+        Assert.False(UsbPlans.IsInstallEsd("sources/install.wim"));
+        Assert.True(new BootableUsbOptions().ConvertEsdToWim); // Ted, 2026-11-28: on by default
+        Assert.True(UsbPlans.EstimatedWimBytes(3_500_000_000) >= UsbPlans.Fat32FileLimit); // a 3.5 GB ESD becomes a WIM FAT32 can't hold
         Assert.True(UsbPlans.Auto("linux", hybrid: true).Flash);
         Assert.True(UsbPlans.Auto("", hybrid: false).Flash);
         var other = UsbPlans.Auto("other", hybrid: false);

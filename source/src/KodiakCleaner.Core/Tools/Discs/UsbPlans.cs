@@ -36,6 +36,11 @@ public sealed record BootableUsbOptions
     /// firmware only trusts Microsoft's 2023 certificate. Older PCs that don't have it can't start the drive.
     /// </summary>
     public bool Use2023BootFiles { get; init; }
+    /// <summary>
+    /// Windows images with sources\install.esd get it converted to install.wim on the drive (Ted, 2026-11-28, default on): every edition
+    /// exported with Windows' DISM (maximum compression, integrity checked), so the image can be opened, serviced and changed later.
+    /// </summary>
+    public bool ConvertEsdToWim { get; init; } = true;
 }
 
 /// <summary>Choices written into Windows Setup's answer file (autounattend.xml) so setup skips those steps.</summary>
@@ -108,6 +113,15 @@ public static class UsbPlans
             "This ISO is made to be written as it is (it carries its own partition table), so it's flashed byte for byte and read back."),
         _ => new(false, false, TargetSystem.BiosAndUefi, "FAT32", "Set up from the ISO's files as MBR for BIOS and UEFI on FAT32, which starts the most PCs."),
     };
+
+    /// <summary>
+    /// How big install.wim will likely be after converting an install.esd: ESD's solid compression is about a third smaller, so the
+    /// estimate is 1.45 times the ESD. Used to pick NTFS when the WIM won't fit FAT32.
+    /// </summary>
+    public static long EstimatedWimBytes(long esdBytes) => (long)(esdBytes * 1.45);
+
+    /// <summary>Whether a path is the image's sources/install.esd.</summary>
+    public static bool IsInstallEsd(string path) => path.Replace('\\', '/').TrimStart('/').Equals("sources/install.esd", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The largest file FAT32 can hold (4 GB less one byte).</summary>
     public const long Fat32FileLimit = 4L * 1024 * 1024 * 1024;
