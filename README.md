@@ -113,7 +113,7 @@ The installer isn't code-signed yet, so Windows SmartScreen may warn you the fir
 ### Update
 
 - **Installed:** click **Check for Updates** on the **About** page or **Check Now** under **Settings > Updates**, or turn on Check for Updates Automatically there (it tells you when a new version is out) and, if you like, Download and Install Updates Automatically. You can also run a newer MSI over the old one. Your settings and backups are kept either way.
-- **Portable:** replace `KodiakCleaner.exe` and the `Docs` folder with the new ones, and keep `KodiakCleaner.ini` and the `Backups` and `Logs` folders next to it.
+- **Portable:** from 0.9.15 Beta the portable copy updates itself with the same switches under **Settings > Updates**: it downloads the new Portable ZIP, checks its SHA-256, and when you close Kodiak Cleaner puts the new files in place of its own (keeping `KodiakCleaner.ini` and the `Backups`, `Logs` and `Reports` folders) and opens again. For an older copy, replace `KodiakCleaner.exe` and the `Docs` folder with the new ones, and keep `KodiakCleaner.ini` and the `Backups` and `Logs` folders next to it.
 
 To be extra safe, use **Settings > Application > Back Up Settings** before updating.
 
