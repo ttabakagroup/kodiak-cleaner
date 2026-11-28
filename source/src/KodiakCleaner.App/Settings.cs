@@ -108,6 +108,10 @@ public sealed class Settings
     /// Empty until a divider is moved; Reset to Default empties it.
     /// </summary>
     public string PaneSizes { get; set; } = "";
+    /// <summary>Where and how big the main window was when it was last closed (<c>[Layout] Window</c>, screen pixels,
+    /// <see cref="KodiakCleaner.Core.Util.WindowSize.Placement"/>). Empty until the first close: the window then opens at the
+    /// comfortable size, or maximized on a screen too small for it (Ted, 2026-11-28).</summary>
+    public string WindowPlacement { get; set; } = "";
     /// <summary>The Scheduled Tasks That Run at Startup card on the Startup page (Ted, 0.8.102). Off hides it and gives the
     /// startup list the whole page; the tasks are still read, so Startup History keeps tracking them.</summary>
     public bool ShowStartupTasks { get; set; } = true;
@@ -280,6 +284,7 @@ public sealed class Settings
         ToolsExpanded = ini.GetBool("General", "ToolsOpen", ToolsExpanded);
         SidebarWidth = Math.Clamp(ini.GetInt("General", "SidebarWidth", SidebarWidth), MinSidebarWidth, MaxSidebarWidth);
         PaneSizes = ini.Get("Layout", "Panes") ?? "";
+        WindowPlacement = ini.Get("Layout", "Window") ?? "";
         ShowStartupTasks = ini.GetBool("Layout", "ShowStartupTasks", ShowStartupTasks);
         HiddenTools = (ini.Get("Layout", "HiddenTools") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         SidebarLocked = ini.GetBool("General", "SidebarLocked", SidebarLocked);
@@ -369,6 +374,7 @@ public sealed class Settings
         ini.Set("General", "ToolsOpen", ToolsExpanded);
         ini.Set("General", "SidebarWidth", SidebarWidth);
         ini.Set("Layout", "Panes", PaneSizes);
+        ini.Set("Layout", "Window", WindowPlacement);
         ini.Set("Layout", "ShowStartupTasks", ShowStartupTasks);
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
         ini.Set("General", "SidebarLocked", SidebarLocked);

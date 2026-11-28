@@ -26,6 +26,13 @@ public static class TextScale
     private static readonly DependencyProperty LimitsProperty = DependencyProperty.RegisterAttached(
         "Limits", typeof(Size[]), typeof(TextScale), new PropertyMetadata(null));
 
+    /// <summary>Set on a window whose size was put back as the person left it (<see cref="MainWindowSize"/>): that size already
+    /// has the Text Size in it, so the first scaling doesn't grow it again.</summary>
+    private static readonly DependencyProperty KeepSizeProperty = DependencyProperty.RegisterAttached(
+        "KeepSize", typeof(bool), typeof(TextScale), new PropertyMetadata(false));
+
+    public static void KeepSize(Window w) => w.SetValue(KeepSizeProperty, true);
+
     public static double Factor => TextSize.Normalize(Settings.Current.TextSize) / 100.0;
 
     public static void Register()
@@ -82,6 +89,7 @@ public static class TextScale
         w.MaxWidth = Math.Max(w.MinWidth, TextSize.Fit(limits[1].Width, factor, double.PositiveInfinity));
         w.MaxHeight = Math.Max(w.MinHeight, TextSize.Fit(limits[1].Height, factor, double.PositiveInfinity));
         if (w.WindowState != WindowState.Normal) return;
+        if (before == 0 && (bool)w.GetValue(KeepSizeProperty)) return;
 
         // Sized windows grow by the change, around their center; windows sized to their content follow it on their own.
         var ratio = factor / (before == 0 ? 1 : before);

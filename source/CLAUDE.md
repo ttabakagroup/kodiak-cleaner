@@ -398,6 +398,12 @@ privacy first, local first, security paramount, convenient, practical and useful
   percentage last started over (a drop or a first value), counted down between updates. `RunningTask.TimeText` ticks once a second from one
   timer that runs only while a task does; `Rough` marks a guessed percentage (~42%, "rough guess"). Pages show it with `Views/TaskClock`
   under their own bar (follows the page's newest task, hides itself).
+- Window size (Ted, 2026-11-28, `Core/Util/WindowSize`, `MainWindowSize`): every page was measured at nine sizes; 1600x960 is the first
+  where every tool fits without squeezed step tiles, a scrolling page or cut-off choices. A first start opens at 1600x960 (before Text
+  Size) when it fits the work area with 24 px to spare, else maximized (restored size 92% of the screen). Closing (or hiding to the tray)
+  saves `[Layout] Window=left,top,width,height[,max]` (GetWindowPlacement, pixels); the next start puts it back with SetWindowPlacement in
+  SourceInitialized, moved and shrunk onto the nearest screen's work area, and `TextScale.KeepSize` stops Text Size growing it again.
+  Re-measure (and change `WindowSize.ComfortableWidth/Height`) when a page gets a lot bigger.
 - Small windows (Ted, 2026-11-27): MainWindow MinWidth 960, MinHeight 640 (TextScale scales them). `Views/PageHost` puts every page in a
   vertical ScrollViewer and sizes it to the viewport but never below the page view's own MinHeight (else `PageHost.DefaultFloor`, 480), so
   a short window scrolls the page instead of squeezing lists into each other; set MinHeight on a page whose lists need it (Archives 700,

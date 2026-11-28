@@ -21,8 +21,10 @@ public partial class MainWindow : Window
             if (e.PropertyName is nameof(MainViewModel.SidebarCollapsed) or nameof(MainViewModel.SidebarLocked)) ApplySidebar();
             if (e.PropertyName == nameof(MainViewModel.HasCornerTask) && _vm.HasCornerTask) SlideInTaskCard();
         };
+        MainWindowSize.ApplyDefault(this);
         SourceInitialized += (_, _) =>
         {
+            MainWindowSize.Restore(this);
             ThemeManager.ApplyTitleBar(this);
             // Run as administrator, files dropped from Explorer only arrive this way (Hash Checker).
             ElevatedFileDrop.Attach(this, () => _vm.CurrentContent as IFileDropTarget);
@@ -80,6 +82,7 @@ public partial class MainWindow : Window
     /// </summary>
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
+        MainWindowSize.Save(this); // also when it only hides to the tray: the next start opens it the same way
         base.OnClosing(e); // Close to System Tray cancels the close here
         if (e.Cancel || Application.Current.Dispatcher.HasShutdownStarted || _closingConfirmed) return;
         if (!BackgroundTasks.ConfirmStop()) e.Cancel = true;
