@@ -151,7 +151,7 @@ public static class UsbPlans
     public static (double From, double Width) EditionShare(int index, int count)
     {
         if (count <= 1) return (0, 1);
-        const double first = 0.7;
+        const double first = 0.75; // Ted's run, 2026-11-28: edition 1 of 7 took 20 of 26 minutes
         if (index == 0) return (0, first);
         double rest = (1 - first) / (count - 1);
         return (first + rest * (index - 1), rest);

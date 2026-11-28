@@ -12,7 +12,8 @@ namespace KodiakCleaner.App.Views;
 /// and the glow breathes; with animations off it's the same picture, standing still. Settings › Appearance › Rainbow Progress turns it
 /// off. Colors come from Core <see cref="RainbowShades"/> (the one exception to theme-only colors). Never takes clicks.
 /// </summary>
-public enum RainbowPart { Fill, Edge }
+/// <summary>Done (Ted, 2026-11-28): the whole border glows and pulses on the finished-job message until it's clicked or the log opened.</summary>
+public enum RainbowPart { Fill, Edge, Done }
 
 public sealed class RainbowProgress : FrameworkElement
 {
@@ -32,7 +33,7 @@ public sealed class RainbowProgress : FrameworkElement
     public RainbowPart Part { get => (RainbowPart)GetValue(PartProperty); set => SetValue(PartProperty, value); }
     public CornerRadius CornerRadius { get => (CornerRadius)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
 
-    private double _phase, _pulse = 1, _spin;
+    private double _phase, _pulse = 1, _spin, _doneBeat;
     private DateTime _start = DateTime.UtcNow, _lastFrame;
     private bool _ticking;
 
@@ -72,6 +73,7 @@ public sealed class RainbowProgress : FrameworkElement
         double t = (now - _start).TotalSeconds;
         _phase = t / 8 % 1;                                    // the colors go round once every 8 s
         _pulse = 0.78 + 0.22 * Math.Sin(t * 2 * Math.PI / 2.5); // the glow breathes every 2.5 s
+        _doneBeat = t * 2 * Math.PI / 1.4;                       // Done pulses about every 1.4 s
         _spin = t / 3 % 1;                                      // with no percentage, the glowing piece goes round every 3 s
         InvalidateVisual();
     }
@@ -115,6 +117,26 @@ public sealed class RainbowProgress : FrameworkElement
             double edge = Math.Min(24, x);
             var front = new LinearGradientBrush(C(p + _phase, 0, dark), C(p + _phase, (byte)(dark ? 120 : 96), dark), 0);
             dc.DrawRectangle(front, null, new Rect(x - edge, 0, edge, h));
+            dc.Pop();
+            return;
+        }
+
+        if (Part == RainbowPart.Done)
+        {
+            // The whole ring, its glow breathing fast and deep so it reads as "finished, look here".
+            double ins = 1;
+            var ring = RainbowShades.Outline(w - 2 * ins, h - 2 * ins, Math.Max(0, r - ins), 6);
+            double len = 0;
+            var ls = new double[ring.Count];
+            for (int i = 1; i < ring.Count; i++) ls[i] = len += Dist(ring[i - 1], ring[i]);
+            double beat = Motion.Instance.Enabled ? 0.5 + 0.5 * Math.Sin(_doneBeat) : 1;
+            dc.PushTransform(new TranslateTransform(ins, ins));
+            foreach (var (thick, opacity) in new (double, double)[] { (14, 0.22 * beat), (8, 0.45 * beat), (2.5, 0.6 + 0.4 * beat) })
+            {
+                dc.PushOpacity(opacity);
+                Trace(dc, ring, ls, len, 0, len, thick, dark);
+                dc.Pop();
+            }
             dc.Pop();
             return;
         }

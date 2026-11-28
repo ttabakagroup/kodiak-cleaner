@@ -12,6 +12,10 @@ public sealed class JobProgress : IProgress<UsbProgress>
     private readonly List<(string Key, double Weight)> _steps = [];
     private int _at = -1;
     private double _last;
+    // How long each step took, for USB Writer History (Ted, 2026-11-28).
+    private readonly List<JobStep> _timed = [];
+    private string? _curKey;
+    private DateTime _curStart;
 
     public JobProgress(IProgress<UsbProgress>? outer) => _outer = outer;
 
@@ -46,7 +50,24 @@ public sealed class JobProgress : IProgress<UsbProgress>
     public void Begin(string key)
     {
         int i = _steps.FindIndex(Math.Max(0, _at), s => s.Key == key);
+        if (i > _at || (i >= 0 && _curKey is null)) { Close(); _curKey = key; _curStart = DateTime.UtcNow; }
         if (i > _at) _at = i;
+    }
+
+    private void Close()
+    {
+        if (_curKey is not { } key) return;
+        double weight = _steps.FirstOrDefault(s => s.Key == key).Weight;
+        double bytes = key is "copy" or "start" or "write" ? weight : key == "verify" ? weight / ReadBack : 0;
+        _timed.Add(new JobStep { Key = key, Name = JobHistory.StepName(key), Seconds = (DateTime.UtcNow - _curStart).TotalSeconds, Bytes = bytes });
+        _curKey = null;
+    }
+
+    /// <summary>Ends the step under way and returns how long each step took, in order.</summary>
+    public List<JobStep> Finish()
+    {
+        Close();
+        return [.. _timed];
     }
 
     public int Count => _steps.Count;
@@ -87,9 +108,9 @@ public sealed class JobProgress : IProgress<UsbProgress>
     /// <summary>Reading back: about twice as quick as writing.</summary>
     public const double ReadBack = 0.5;
     /// <summary>Converting install.esd with DISM: copy out, decompress and recompress, write the bigger WIM.</summary>
-    public const double ConvertEsd = 4;
+    public const double ConvertEsd = 2.5; // Ted's run: 6.3 GB took 26 min against 1 GB of copying in 2 min (and that was writing to the stick)
     /// <summary>The same with DISM's fast compression (opt-in): about half the work.</summary>
-    public const double ConvertEsdFast = 2.5;
+    public const double ConvertEsdFast = 1.5;
 }
 
 /// <summary>

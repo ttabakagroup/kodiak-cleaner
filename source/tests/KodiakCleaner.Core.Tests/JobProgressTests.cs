@@ -107,4 +107,29 @@ public class JobProgressTests
         Assert.False(string.IsNullOrWhiteSpace(about));
         if (name.EndsWith(" N") || name.Contains(" N ")) Assert.Contains("media apps", about);
     }
+
+    [Fact]
+    public void Each_step_is_timed_with_its_bytes()
+    {
+        var job = new JobProgress(null).Add("copy", 1000).Add("verify", 500);
+        job.Begin("copy");
+        job.Begin("verify");
+        var steps = job.Finish();
+        Assert.Equal(["Copy Files", "Check the Drive"], steps.Select(s => s.Name));
+        Assert.Equal(1000, steps[0].Bytes);
+        Assert.Equal(1000, steps[1].Bytes); // read back: the weight is half the bytes
+    }
+
+    [Fact]
+    public void History_learns_this_PCs_conversion_speed_and_exports_csv()
+    {
+        var done = new JobRecord { Outcome = "Done", ConvertBytes = 4_000_000_000, FastConvert = true, Image = "Win \"11\".iso",
+            Steps = [new JobStep { Key = "convert", Name = "Convert to Install.wim", Seconds = 400 }] };
+        var failed = new JobRecord { Outcome = "Failed", ConvertBytes = 4_000_000_000, FastConvert = true, Steps = [new JobStep { Key = "convert", Seconds = 9999 }] };
+        Assert.Equal(100, JobHistory.ConvertSecondsPerGb([done, failed], fast: true));
+        Assert.Null(JobHistory.ConvertSecondsPerGb([done], fast: false));
+        var csv = JobHistory.ToCsv([done]);
+        Assert.StartsWith("When,Job,Image", csv);
+        Assert.Contains("\"Win \"\"11\"\".iso\"", csv);
+    }
 }

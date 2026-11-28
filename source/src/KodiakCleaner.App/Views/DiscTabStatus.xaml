@@ -42,11 +42,18 @@
                     </Style.Triggers>
                 </Style>
             </Border.Style>
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Open Log" Command="{Binding OpenLastLogCommand}" Margin="12,0,0,0" VerticalAlignment="Center"
-                        Visibility="{Binding HasLog, Converter={StaticResource BoolToVis}}" ToolTip="Every step of the last run and the exact error, if any." />
-                <TextBlock Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            </DockPanel>
+            <!-- A job that just finished pulses in rainbow colors until its message is clicked or the log opened (Ted, 2026-11-28). -->
+            <Border.InputBindings>
+                <MouseBinding MouseAction="LeftClick" Command="{Binding SeenResultCommand}" />
+            </Border.InputBindings>
+            <Grid>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Open Log" Command="{Binding OpenLastLogCommand}" Margin="12,0,0,0" VerticalAlignment="Center"
+                            Visibility="{Binding HasLog, Converter={StaticResource BoolToVis}}" ToolTip="Every step of the last run and the exact error, if any." />
+                    <TextBlock Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+                <local:RainbowProgress Part="Done" Margin="-15,-11" Visibility="{Binding JustDone, Converter={StaticResource BoolToVis}}" />
+            </Grid>
         </Border>
     </StackPanel>
 </UserControl>

@@ -225,6 +225,22 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     /// One overall percentage for the whole job (Ted, 2026-11-28): the wipe first, then a guess at the rest, which the writer replaces with
     /// its own steps once it has the image open.
     /// </summary>
+    /// <summary>Notes the job in USB Writer History (Ted, 2026-11-28): only on this PC, and removable or cleared from History.</summary>
+    private void Record(string jobName, JobProgress? job, bool ok, string image, long imageBytes, WipeDisk disk, string choices, long convertBytes = 0, bool fast = false)
+    {
+        if (job is null) return; // stopped before it started
+        var steps = job.Finish();
+        JobHistory.Add(new JobRecord
+        {
+            When = DateTime.Now, Job = jobName, Image = Path.GetFileName(image), ImageBytes = imageBytes, Drive = disk.Name, DriveBytes = disk.Size,
+            Choices = choices, Outcome = ok ? "Done" : Result == "Stopped." ? "Stopped" : "Failed", Problem = ok ? null : Result,
+            Seconds = steps.Sum(x => x.Seconds), Steps = steps, ConvertBytes = ok ? convertBytes : 0, FastConvert = fast, LogPath = LastLog,
+        });
+    }
+
+    private ICommand? _history;
+    public ICommand HistoryCommand => _history ??= new RelayCommand(() => UsbHistoryWindow.ShowFor(System.Windows.Application.Current.MainWindow));
+
     private static JobProgress Job(IProgress<UsbProgress> p, WipeDisk disk, WipeLevel? wipe, double rest)
     {
         var job = new JobProgress(p);
@@ -342,15 +358,17 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         var isos = MultiIsos.Select(r => r.Path).ToList();
         bool verify = Verify;
         WipeLevel? wipe = WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick;
-        await RunAsync("Make Multi-Boot USB", async (log, p, ct) =>
+        JobProgress? job = null;
+        bool ok = await RunAsync("Make Multi-Boot USB", async (log, p, ct) =>
         {
-            var job = Job(p, disk, wipe, isos.Sum(i => new FileInfo(i).Length) * (verify ? 1 + JobProgress.ReadBack : 1) + JobProgress.QuickSetup);
+            job = Job(p, disk, wipe, isos.Sum(i => new FileInfo(i).Length) * (verify ? 1 + JobProgress.ReadBack : 1) + JobProgress.QuickSetup);
             if (wipe is { } level) await WipeAsync(disk, level, null, log, job, ct);
             job.Begin(JobProgress.Placeholder);
             var letter = await Task.Run(() => UsbWriter.MakeMultiBoot(disk, isos, verify, job, ct, log), ct);
             return $"{disk.Name} is a multi-boot drive with {isos.Count} ISO{(isos.Count == 1 ? "" : "s")}{(verify ? ", each checked" : "")}. Start a PC from it (its start-up menu key, often F12, F11, Esc or F8) and pick one. "
                    + $"To add or remove ISOs later, copy them into {letter}\\{MultiBoot.IsoFolder} or delete them there.";
         });
+        Record("Make Multi-Boot USB", job, ok, $"{isos.Count} ISOs", isos.Sum(i => new FileInfo(i).Length), disk, $"check {(verify ? "on" : "off")}");
     }
 
     /// <summary>Adds ISOs to a multi-boot drive made earlier (found by its KODIAK ISOS name); nothing else on it changes.</summary>
@@ -905,17 +923,24 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     /// <summary>Null when every edition is ticked (convert them all).</summary>
     private List<int>? PickedEditions() => ConvertPicks.All(p => p.Include) ? null : ConvertPicks.Where(p => p.Include).Select(p => p.Image.Index).ToList();
 
+    /// <summary>"about 10 to 20 minutes", or "about 12 minutes on this PC" when it comes from History.</summary>
+    private static string Minutes(int lo, int hi) => lo == hi ? $"about {lo} minute{(lo == 1 ? "" : "s")} on this PC, going by its last conversions" : $"about {lo} to {hi} minutes on most PCs";
+
     private bool ConfirmConvert()
     {
         if (!IsWindows || IsToGo || !HasEsd || IsFlash) return true;
         if (ConvertEsd && ConvertPicks.Count > 0 && !ConvertPicks.Any(p => p.Include)) { Problem("Tick at least one Windows edition to include, under Advanced, Windows Setup Choices."); return false; }
         var (lo, hi) = UsbPlans.ConvertMinutes(_esdBytes, false);
         var (flo, fhi) = UsbPlans.ConvertMinutes(_esdBytes, true);
+        // This PC's own past conversions, when there are any, beat the rough guess (USB Writer History, Ted 2026-11-28).
+        var past = JobHistory.Load();
+        if (JobHistory.ConvertSecondsPerGb(past, false) is { } slow) lo = hi = Math.Max(1, (int)Math.Round(slow * _esdBytes / 1e9 / 60));
+        if (JobHistory.ConvertSecondsPerGb(past, true) is { } quick) flo = fhi = Math.Max(1, (int)Math.Round(quick * _esdBytes / 1e9 / 60));
         var choice = Dialogs.Choose(MessageKind.Question, "Convert to Install.wim?",
             $"This image keeps Windows in {_esdName} ({ByteText(_esdBytes)}). Making it one install.wim is the recommended choice: "
             + "Setup reads it on every PC, and it can be opened, serviced and changed later. "
-            + $"Convert (Recommended) uses fast compression and adds about {flo} to {fhi} minutes on most PCs.\n\n"
-            + $"Smallest File uses maximum compression, like Microsoft's own install.wim: about {lo} to {hi} minutes. "
+            + $"Convert (Recommended) uses fast compression and adds {Minutes(flo, fhi)}.\n\n"
+            + $"Smallest File uses maximum compression, like Microsoft's own install.wim: {Minutes(lo, hi)}. "
             + "Keep As It Is copies the image's own file, with no extra time."
             + (ConvertPicks.Count > 1 ? $"\n\nEditions included: {string.Join(", ", ConvertPicks.Where(p => p.Include).Select(p => p.Name))} ({ConvertPicks.Count(p => p.Include)} of {ConvertPicks.Count})." : "")
             + " You can change these under Advanced, Windows Setup Choices.",
@@ -1012,15 +1037,17 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         var image = ImagePath;
         bool verify = Verify;
         WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
-        await RunAsync("Flash " + Path.GetFileName(image), async (log, p, ct) =>
+        JobProgress? job = null;
+        bool ok = await RunAsync("Flash " + Path.GetFileName(image), async (log, p, ct) =>
         {
-            var job = Job(p, disk, wipe, new FileInfo(image).Length * (verify ? 1 + JobProgress.ReadBack : 1));
+            job = Job(p, disk, wipe, new FileInfo(image).Length * (verify ? 1 + JobProgress.ReadBack : 1));
             if (wipe is { } level) await WipeAsync(disk, level, null, log, job, ct);
             job.Begin(JobProgress.Placeholder);
             var hash = await Task.Run(() => UsbWriter.Flash(disk, image, verify, job, ct, log), ct);
             Hash = hash;
             return $"Flashed {Path.GetFileName(image)} to {disk.Name}{(verify ? " and checked it: the drive reads back the same" : "")}. SHA-256 {hash}. You can unplug it now.";
         });
+        Record("Flash " + Path.GetFileName(image), job, ok, image, new FileInfo(image).Length, disk, $"check {(verify ? "on" : "off")}");
     }
 
     private async Task BootableAsync(WipeDisk disk)
@@ -1044,9 +1071,12 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         };
         var iso = ImagePath;
         WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
-        await RunAsync(o.WindowsOption == WindowsImageOption.WindowsToGo ? "Install Windows to USB" : "Make Bootable USB", async (log, p, ct) =>
+        JobProgress? job = null;
+        string title = o.WindowsOption == WindowsImageOption.WindowsToGo ? "Install Windows to USB" : "Make Bootable USB";
+        long convertBytes = IsWindows && HasEsd && o.ConvertEsdToWim && o.WindowsOption != WindowsImageOption.WindowsToGo ? _esdBytes : 0;
+        bool ok = await RunAsync(title, async (log, p, ct) =>
         {
-            var job = Job(p, disk, wipe, new FileInfo(iso).Length * (o.Verify ? 1 + JobProgress.ReadBack : 1) + JobProgress.QuickSetup);
+            job = Job(p, disk, wipe, new FileInfo(iso).Length * (o.Verify ? 1 + JobProgress.ReadBack : 1) + JobProgress.QuickSetup);
             if (wipe is { } level) await WipeAsync(disk, level, null, log, job, ct);
             job.Begin(JobProgress.Placeholder);
             var letter = await Task.Run(() => UsbWriter.MakeBootable(disk, iso, o, job, ct, log), ct);
@@ -1056,15 +1086,17 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                 ? $"Windows is installed on {disk.Name}. Start a PC from it (its start-up menu key) to finish setting it up."
                 : $"{letter} is ready{(o.Verify ? " and checked: every file reads back the same as in the image" : "")}. Start a PC from it (its start-up menu key, often F12, F11, Esc or F8) to {(IsWindows ? "install Windows" : "run it")}.";
         });
+        Record(title, job, ok, iso, new FileInfo(iso).Length, disk, $"{o.FileSystem}, {(o.Gpt ? "GPT" : "MBR")}, {(convertBytes > 0 ? (o.FastConvert ? "convert fast" : "convert smallest") + (o.ConvertEditions is { Count: > 0 } ed ? $", {ed.Count} of {ConvertPicks.Count} editions" : ", all editions") : "no conversion")}, check {(o.Verify ? "on" : "off")}", convertBytes, o.FastConvert);
     }
 
     private async Task CloneAsync(WipeDisk source, WipeDisk target)
     {
         bool usedOnly = CloneUsedOnly, verify = Verify;
         WipeLevel? wipe = WipeFirst ? (WipeThorough ? WipeLevel.Thorough : WipeLevel.Quick) : null;
-        await RunAsync("Clone Drive", async (log, p, ct) =>
+        JobProgress? job = null;
+        bool ok = await RunAsync("Clone Drive", async (log, p, ct) =>
         {
-            var job = Job(p, target, wipe, source.Size * (verify ? 1 + JobProgress.ReadBack : 1));
+            job = Job(p, target, wipe, source.Size * (verify ? 1 + JobProgress.ReadBack : 1));
             if (wipe is { } level) await WipeAsync(target, level, null, log, job, ct);
             job.Begin(JobProgress.Placeholder);
             await Task.Run(() => DiskToVhd.Clone(source, target, usedOnly, verify, UsbWriter.Recheck, job, ct, log), ct);
@@ -1073,6 +1105,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                 + (target.Size > source.Size ? "The extra space is left free; Disk Management can stretch the last partition into it. " : "")
                 + "While both drives are plugged in, Windows may keep one offline: they share a disk ID.";
         });
+        Record("Clone Drive", job, ok, source.Name, source.Size, target, $"{(usedOnly ? "used space only" : "whole drive")}, check {(verify ? "on" : "off")}");
     }
 
     private async Task SaveAsync(WipeDisk disk)

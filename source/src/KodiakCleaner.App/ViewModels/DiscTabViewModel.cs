@@ -26,7 +26,8 @@ public abstract class DiscTabViewModel : ObservableObject
     {
         Page = page;
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy && CanCancel);
-        OpenLastLogCommand = new RelayCommand(() => { if (LastLog is { } f && File.Exists(f)) Shell.OpenFile(f); }, () => LastLog is not null);
+        OpenLastLogCommand = new RelayCommand(() => { JustDone = false; if (LastLog is { } f && File.Exists(f)) Shell.OpenFile(f); }, () => LastLog is not null);
+        SeenResultCommand = new RelayCommand(() => JustDone = false);
     }
 
     /// <summary>The page these tabs sit on (the corner card opens it).</summary>
@@ -34,6 +35,11 @@ public abstract class DiscTabViewModel : ObservableObject
 
     public ICommand CancelCommand { get; }
     public ICommand OpenLastLogCommand { get; }
+    /// <summary>The finished message was clicked: it stops pulsing.</summary>
+    public ICommand SeenResultCommand { get; }
+    private bool _justDone;
+    /// <summary>A job just finished well (Ted, 2026-11-28): its message pulses in rainbow colors until clicked or the log is opened.</summary>
+    public bool JustDone { get => _justDone; private set => Set(ref _justDone, value); }
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) { OnPropertyChanged(nameof(IsIdle)); CommandManager.InvalidateRequerySuggested(); } } }
@@ -80,7 +86,7 @@ public abstract class DiscTabViewModel : ObservableObject
     protected async Task<bool> RunAsync(string title, Func<ArchiveLog, IProgress<UsbProgress>, CancellationToken, Task<string>> work)
     {
         _cts = new CancellationTokenSource();
-        IsBusy = true; BusyText = title; Progress = 0; IsIndeterminate = true; Result = ""; ResultIsProblem = false;
+        IsBusy = true; BusyText = title; Progress = 0; IsIndeterminate = true; Result = ""; ResultIsProblem = false; JustDone = false;
         using var task = BackgroundTasks.Start(Page, title);
         using var autoPlay = AutoPlayGuard.Hold(); // no AutoPlay windows for the partitions being made
         using var log = ArchiveLog.Start(title);
@@ -96,6 +102,7 @@ public abstract class DiscTabViewModel : ObservableObject
         {
             Result = await work(log, progress, _cts.Token);
             log.Line("Done: " + Result);
+            JustDone = true;
             return true;
         }
         catch (OperationCanceledException)
