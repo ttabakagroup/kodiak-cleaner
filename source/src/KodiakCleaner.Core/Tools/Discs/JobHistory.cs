@@ -13,6 +13,8 @@ public sealed class JobStep
     public double Seconds { get; set; }
     /// <summary>Bytes the step wrote or read, when it's a copy or a check (0 otherwise), for its speed.</summary>
     public double Bytes { get; set; }
+    /// <summary>The step's planned weight (bytes, roughly), so the time it took teaches the next estimate.</summary>
+    public double Weight { get; set; }
 }
 
 /// <summary>One USB Writer job: what it was, on which drive, how it went and how long each step took.</summary>
@@ -139,6 +141,22 @@ public static class JobHistory
             .Take(5)
             .ToList();
         return rates.Count > 0 ? rates.Average() : null;
+    }
+
+    /// <summary>
+    /// Seconds per unit of weight for each kind of step on this PC: the middle value of the last 10 finished jobs that had it. Fed to
+    /// <see cref="JobProgress.Rates"/> so the time left matches how fast this PC and its drives really are.
+    /// </summary>
+    public static Dictionary<string, double> Rates(IEnumerable<JobRecord> records)
+    {
+        var rates = new Dictionary<string, double>();
+        var done = records.Where(r => r.Outcome == "Done").ToList();
+        foreach (var key in done.SelectMany(r => r.Steps).Select(s => s.Key).Where(k => k != JobProgress.Placeholder).Distinct())
+        {
+            var seen = done.SelectMany(r => r.Steps.Where(s => s.Key == key && s.Weight > 0 && s.Seconds >= 1)).Take(10).Select(s => s.Seconds / s.Weight).OrderBy(x => x).ToList();
+            if (seen.Count > 0) rates[key] = seen[seen.Count / 2];
+        }
+        return rates;
     }
 
     /// <summary>"12:05" or "1:02:03".</summary>

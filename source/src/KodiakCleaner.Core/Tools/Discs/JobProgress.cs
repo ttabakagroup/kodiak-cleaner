@@ -17,7 +17,22 @@ public sealed class JobProgress : IProgress<UsbProgress>
     private string? _curKey;
     private DateTime _curStart;
 
+    private readonly Dictionary<string, double> _raw = [];
+
     public JobProgress(IProgress<UsbProgress>? outer) => _outer = outer;
+
+    /// <summary>
+    /// Seconds per unit of weight for each step, learned from this PC's USB Writer History (<see cref="JobHistory.Rates"/>). Steps are
+    /// weighed in expected seconds, so the percentage moves with time and the time left is right (Ted, 2026-11-28: "the time-remaining
+    /// counter doesn't seem accurate"). A step with no history yet goes by <see cref="DefaultBytesPerSecond"/>.
+    /// </summary>
+    public IReadOnlyDictionary<string, double>? Rates { get; init; }
+
+    /// <summary>A USB 3 drive's usual speed when there's nothing better to go on.</summary>
+    public const double DefaultBytesPerSecond = 25e6;
+
+    private double Expected(string key, double weight) =>
+        Rates is not null && Rates.TryGetValue(key, out var rate) && rate > 0 ? weight * rate : weight / DefaultBytesPerSecond;
 
     /// <summary>The job's progress when <paramref name="p"/> is one; otherwise a new one around it (so the writer works on its own too).</summary>
     public static JobProgress For(IProgress<UsbProgress>? p) => p as JobProgress ?? new JobProgress(p);
@@ -25,7 +40,9 @@ public sealed class JobProgress : IProgress<UsbProgress>
     /// <summary>Adds a step at the end; a weight of 0 or less leaves it out (a step that won't happen).</summary>
     public JobProgress Add(string key, double weight)
     {
-        if (weight > 0) _steps.Add((key, weight));
+        if (weight <= 0) return this;
+        _raw[key] = weight;
+        _steps.Add((key, Expected(key, weight)));
         return this;
     }
 
@@ -34,6 +51,11 @@ public sealed class JobProgress : IProgress<UsbProgress>
     /// stay; the bar never goes back, so a plan that came out bigger than the guess just holds the bar a little longer.
     /// </summary>
     public void Plan(IEnumerable<(string Key, double Weight)> steps)
+    {
+        lock (_gate) PlanLocked(steps);
+    }
+
+    private void PlanLocked(IEnumerable<(string Key, double Weight)> steps)
     {
         int keep = _at + 1;
         // A placeholder still current (its step began but nothing came of it yet) is replaced too, not kept as a step of its own.
@@ -49,23 +71,27 @@ public sealed class JobProgress : IProgress<UsbProgress>
     /// <summary>Moves on to a step (a key not in the plan, or one already passed, changes nothing).</summary>
     public void Begin(string key)
     {
-        int i = _steps.FindIndex(Math.Max(0, _at), s => s.Key == key);
-        if (i > _at || (i >= 0 && _curKey is null)) { Close(); _curKey = key; _curStart = DateTime.UtcNow; }
-        if (i > _at) _at = i;
+        lock (_gate)
+        {
+            int i = _steps.FindIndex(Math.Max(0, _at), s => s.Key == key);
+            if (i > _at || (i >= 0 && _curKey is null)) { Close(); _curKey = key; _curStart = DateTime.UtcNow; _waitingText = null; }
+            if (i > _at) _at = i;
+        }
     }
 
     private void Close()
     {
         if (_curKey is not { } key) return;
-        double weight = _steps.FirstOrDefault(s => s.Key == key).Weight;
+        double weight = _raw.GetValueOrDefault(key);
         double bytes = key is "copy" or "start" or "write" ? weight : key == "verify" ? weight / ReadBack : 0;
-        _timed.Add(new JobStep { Key = key, Name = JobHistory.StepName(key), Seconds = (DateTime.UtcNow - _curStart).TotalSeconds, Bytes = bytes });
+        _timed.Add(new JobStep { Key = key, Name = JobHistory.StepName(key), Seconds = (DateTime.UtcNow - _curStart).TotalSeconds, Bytes = bytes, Weight = weight });
         _curKey = null;
     }
 
     /// <summary>Ends the step under way and returns how long each step took, in order.</summary>
     public List<JobStep> Finish()
     {
+        lock (_gate) { _finished = true; _ticker?.Dispose(); _ticker = null; }
         Close();
         return [.. _timed];
     }
@@ -91,11 +117,38 @@ public sealed class JobProgress : IProgress<UsbProgress>
         return _last = Math.Clamp(Math.Max(_last, f), 0, 1);
     }
 
+    private readonly object _gate = new();
+    private Timer? _ticker;
+    private string? _waitingText;
+    private bool _finished;
+
     public void Report(UsbProgress value)
     {
+        lock (_gate) ReportLocked(value);
+    }
+
+    /// <summary>While a step without a percentage runs, its expected time moves the bar once a second.</summary>
+    private void Tick(object? _)
+    {
+        lock (_gate)
+        {
+            if (!_finished && _waitingText is { } text) ReportLocked(new UsbProgress(text, null));
+        }
+    }
+
+    private void ReportLocked(UsbProgress value)
+    {
+        if (_finished) return;
         if (_steps.Count == 0) { _outer?.Report(value); return; }
+        _waitingText = value.Fraction is null ? value.Step : null;
+        if (_waitingText is not null && _outer is not null) _ticker ??= new Timer(Tick, null, 1000, 1000);
         if (_at < 0) _at = 0;
-        var f = Overall(value.Fraction);
+        double? local = value.Fraction;
+        // A step that can't say how far it is (formatting, DISM splitting) moves on by its expected time, up to 90%, so the bar and
+        // the time left don't stand still.
+        if (local is null && _curKey == _steps[_at].Key && _steps[_at].Weight >= 2)
+            local = Math.Min(0.9, (DateTime.UtcNow - _curStart).TotalSeconds / _steps[_at].Weight);
+        var f = Overall(local);
         var text = _steps.Count > 1 ? $"Step {_at + 1} of {_steps.Count} · {value.Step}" : value.Step;
         _outer?.Report(new UsbProgress(text, f));
     }

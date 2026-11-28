@@ -243,7 +243,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     private static JobProgress Job(IProgress<UsbProgress> p, WipeDisk disk, WipeLevel? wipe, double rest)
     {
-        var job = new JobProgress(p);
+        var job = new JobProgress(p) { Rates = JobHistory.Rates(JobHistory.Load()) }; // this PC's own speeds, from History
         if (wipe is { } level) job.Add("wipe", level == WipeLevel.Quick ? JobProgress.QuickSetup : disk.Size);
         job.Add(JobProgress.Placeholder, Math.Max(1, rest));
         job.Begin(wipe is null ? JobProgress.Placeholder : "wipe");

@@ -132,4 +132,20 @@ public class JobProgressTests
         Assert.StartsWith("When,Job,Image", csv);
         Assert.Contains("\"Win \"\"11\"\".iso\"", csv);
     }
+
+    [Fact]
+    public void Steps_are_weighed_by_this_PCs_own_speed()
+    {
+        var past = new JobRecord { Outcome = "Done", Steps =
+        [
+            new JobStep { Key = "copy", Seconds = 100, Weight = 1000 },   // 0.1 s per unit
+            new JobStep { Key = "convert", Seconds = 900, Weight = 1000 }, // 0.9 s per unit
+        ] };
+        var rates = JobHistory.Rates([past]);
+        var seen = new Last();
+        var job = new JobProgress(seen) { Rates = rates }.Add("copy", 1000).Add("convert", 1000);
+        job.Begin("copy");
+        job.Report(new UsbProgress("Copying", 1));
+        Assert.Equal(0.1, seen.Value!.Fraction!.Value, 6); // same weights, but copying is a tenth of the time
+    }
 }
