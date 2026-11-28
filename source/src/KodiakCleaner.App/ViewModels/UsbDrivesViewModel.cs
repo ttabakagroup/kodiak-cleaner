@@ -535,6 +535,8 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                     long wimBytes = files.Where(i => UsbPlans.IsInstallSwm(i.Path)).Sum(i => i.Size) + files.Where(i => UsbPlans.IsInstallEsd(i.Path)).Sum(i => UsbPlans.EstimatedWimBytes(i.Size));
                     long biggest = Math.Max(convert ? wimBytes : 0, files.Where(i => !convert || !UsbPlans.IsConvertedInstall(i.Path)).Select(i => i.Size).DefaultIfEmpty(0).Max());
                     HasEsd = files.Any(i => UsbPlans.IsConvertedInstall(i.Path));
+                    _esdBytes = files.Where(i => UsbPlans.IsConvertedInstall(i.Path)).Sum(i => i.Size);
+                    _esdName = files.Any(i => UsbPlans.IsInstallSwm(i.Path)) ? "split install.swm pieces" : "install.esd";
                     return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions, r.VolumeName, biggest);
                 }
                 return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), UsbPlans.ImageArchitecture(paths), new List<WimImage>(), r.VolumeName, 0L);
@@ -874,7 +876,32 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public bool LeaveOutExtras { get => _noExtras; set => Set(ref _noExtras, value); }
     public bool Use2023BootFiles { get => _use2023; set => Set(ref _use2023, value); }
     public bool BlockOldBootManagers { get => _blockOld; set => Set(ref _blockOld, value); }
-    private bool _convertEsd = true, _hasEsd;
+    private bool _convertEsd = true, _hasEsd, _convertFast;
+    private long _esdBytes;
+    private string _esdName = "install.esd";
+    /// <summary>Opt-in: DISM's fast compression for the conversion, about twice as quick, bigger file (Ted, 2026-11-28).</summary>
+    public bool ConvertFast { get => _convertFast; set => Set(ref _convertFast, value); }
+
+    /// <summary>
+    /// Before the drive is formatted (Ted, 2026-11-28): converting to install.wim takes a while, so say how long and let it be changed
+    /// right there: convert (recommended), convert faster, or keep the image's own file. False = Cancel.
+    /// </summary>
+    private bool ConfirmConvert()
+    {
+        if (!IsWindows || IsToGo || !HasEsd || IsFlash) return true;
+        var (lo, hi) = UsbPlans.ConvertMinutes(_esdBytes, false);
+        var (flo, fhi) = UsbPlans.ConvertMinutes(_esdBytes, true);
+        var choice = Dialogs.Choose(MessageKind.Question, "Convert to Install.wim?",
+            $"This image keeps Windows in {_esdName} ({ByteText(_esdBytes)}). Making it one install.wim is the most compatible and the recommended choice: "
+            + "Setup reads it everywhere, and it can be opened, serviced and changed later. "
+            + $"It adds about {lo} to {hi} minutes on most PCs.\n\nConvert Faster uses lighter compression: about {flo} to {fhi} minutes, and a bigger install.wim that works the same. "
+            + "Keep As It Is copies the image's own file, with no extra time. You can also change this under Advanced, Windows Setup Choices.",
+            null, ["Cancel", "Keep As It Is", "Convert Faster", "Convert (Recommended)"], 3, 0);
+        if (choice == 0) return false;
+        ConvertEsd = choice != 1;
+        ConvertFast = choice == 2;
+        return true;
+    }
     /// <summary>Convert install.esd to install.wim on the drive (Ted, 2026-11-28, default on).</summary>
     public bool ConvertEsd { get => _convertEsd; set => Set(ref _convertEsd, value); }
     /// <summary>The picked image keeps its Windows editions in install.esd (set while looking inside the image).</summary>
@@ -942,6 +969,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             await RefreshAsync();
             return;
         }
+        if (!ConfirmConvert()) return;
         var what = IsFlash ? $"{Path.GetFileName(ImagePath)} will be written over the whole drive."
             : IsToGo && IsWindows ? $"Windows ({Edition?.Name ?? "the first edition"}) will be installed on it."
             : $"It will be set up as a bootable drive from {Path.GetFileName(ImagePath)}.";
@@ -982,7 +1010,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             WindowsOption = IsWindows && IsToGo ? WindowsImageOption.WindowsToGo : WindowsImageOption.StandardInstall,
             ImageIndex = Edition?.Index ?? 1,
             PersistenceMb = IsLinux ? (int)PersistenceMb : 0,
-            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023, ConvertEsdToWim = ConvertEsd, SmallStartPartition = SmallStart,
+            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023, ConvertEsdToWim = ConvertEsd, FastConvert = ConvertFast, SmallStartPartition = SmallStart,
             Setup = IsWindows ? new WindowsSetupChoices
             {
                 SkipHardwareChecks = SkipHardwareChecks, SkipOnlineAccount = SkipOnlineAccount, SkipPrivacyQuestions = SkipPrivacyQuestions,

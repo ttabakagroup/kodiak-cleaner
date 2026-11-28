@@ -88,6 +88,8 @@ public sealed class JobProgress : IProgress<UsbProgress>
     public const double ReadBack = 0.5;
     /// <summary>Converting install.esd with DISM: copy out, decompress and recompress, write the bigger WIM.</summary>
     public const double ConvertEsd = 4;
+    /// <summary>The same with DISM's fast compression (opt-in): about half the work.</summary>
+    public const double ConvertEsdFast = 2.5;
 }
 
 /// <summary>

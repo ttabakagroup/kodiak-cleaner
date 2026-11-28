@@ -42,6 +42,11 @@ public sealed record BootableUsbOptions
     /// </summary>
     public bool ConvertEsdToWim { get; init; } = true;
     /// <summary>
+    /// Opt-in (Ted, 2026-11-28: "try to speed up the process"): the conversion uses DISM's fast compression, about twice as quick but
+    /// a bigger install.wim. Setup reads both the same; the default is maximum, as Microsoft's own install.wim.
+    /// </summary>
+    public bool FastConvert { get; init; }
+    /// <summary>
     /// Opt-in (Ted, 2026-11-28; the default is Microsoft's own start-up files, best compatibility): an NTFS Windows drive's start-up
     /// partition is 1 MB with a small signed boot loader and NTFS driver (Core/UefiNtfs) instead. PCs that don't trust Microsoft's
     /// third-party Secure Boot certificate won't start it.
@@ -128,6 +133,19 @@ public static class UsbPlans
     /// estimate is 1.45 times the ESD. Used to pick NTFS when the WIM won't fit FAT32.
     /// </summary>
     public static long EstimatedWimBytes(long esdBytes) => (long)(esdBytes * 1.45);
+
+    /// <summary>
+    /// A rough range for converting install.esd (or a split set) to install.wim, in whole minutes rounded to 5: about 3 to 7 minutes a
+    /// GB with maximum compression, about half that with fast. Shown before the drive is formatted (Ted, 2026-11-28).
+    /// </summary>
+    public static (int Low, int High) ConvertMinutes(long bytes, bool fast)
+    {
+        double gb = bytes / 1e9;
+        double lo = gb * (fast ? 1.5 : 3), hi = gb * (fast ? 3.5 : 7);
+        static int Round5(double m) => Math.Max(5, (int)Math.Round(m / 5) * 5);
+        int l = Round5(lo), h = Round5(hi);
+        return (l, Math.Max(h, l + 5));
+    }
 
     /// <summary>Whether a path is the image's sources/install.esd.</summary>
     public static bool IsInstallEsd(string path) => path.Replace('\\', '/').TrimStart('/').Equals("sources/install.esd", StringComparison.OrdinalIgnoreCase);

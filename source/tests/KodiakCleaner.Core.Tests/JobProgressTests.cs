@@ -67,4 +67,15 @@ public class JobProgressTests
         Assert.Same(job, JobProgress.For(job));
         Assert.NotNull(JobProgress.For(null));
     }
+
+    [Fact]
+    public void Convert_estimate_is_a_rounded_range_and_fast_is_quicker()
+    {
+        var (lo, hi) = UsbPlans.ConvertMinutes(4_500_000_000, fast: false);
+        var (flo, fhi) = UsbPlans.ConvertMinutes(4_500_000_000, fast: true);
+        Assert.Equal((15, 30), (lo, hi));
+        Assert.True(flo < lo && fhi < hi);
+        Assert.Equal(0, lo % 5);
+        Assert.Equal((5, 10), UsbPlans.ConvertMinutes(100_000_000, true));
+    }
 }

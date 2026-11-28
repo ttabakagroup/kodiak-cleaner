@@ -117,8 +117,8 @@ public static class Dism
 
     /// <summary>Copies one edition into a new or existing WIM (an ESD becomes a normal WIM, maximum compression).</summary>
     [SupportedOSPlatform("windows")]
-    public static void ExportImage(string source, int index, string target, ArchiveLog log, CancellationToken ct, Action<double>? percent = null, string? swmPattern = null)
-        => Check(UsbWriter.Run(Exe, $"/English /Export-Image /SourceImageFile:{Q(source)}{(swmPattern is null ? "" : $" /SWMFile:{Q(swmPattern)}")} /SourceIndex:{index} /DestinationImageFile:{Q(target)} /Compress:max /CheckIntegrity", log, Report(percent), ct), "export the edition");
+    public static void ExportImage(string source, int index, string target, ArchiveLog log, CancellationToken ct, Action<double>? percent = null, string? swmPattern = null, bool fast = false)
+        => Check(UsbWriter.Run(Exe, $"/English /Export-Image /SourceImageFile:{Q(source)}{(swmPattern is null ? "" : $" /SWMFile:{Q(swmPattern)}")} /SourceIndex:{index} /DestinationImageFile:{Q(target)} /Compress:{(fast ? "fast" : "max")} /CheckIntegrity", log, Report(percent), ct), "export the edition");
 
     [SupportedOSPlatform("windows")]
     public static void DeleteImage(string wim, int index, ArchiveLog log, CancellationToken ct)

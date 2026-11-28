@@ -281,7 +281,7 @@ public static unsafe class UsbWriter
             ("copy", copyBytes),
             ("start", startPart ? (small ? JobProgress.Tiny : startBytes) : 0),
             ("split", big.Sum(b => b.Size * 2.0)),
-            ("convert", install.Sum(i => i.Size) * JobProgress.ConvertEsd),
+            ("convert", install.Sum(i => i.Size) * (o.FastConvert ? JobProgress.ConvertEsdFast : JobProgress.ConvertEsd)),
             ("bootfiles", windows && o.Use2023BootFiles ? JobProgress.Tiny : 0),
             ("persistence", !windows && linux is not null ? o.PersistenceMb * 1048576.0 : 0),
             ("verify", o.Verify ? (copyBytes + startBytes) * JobProgress.ReadBack : 0),
@@ -359,7 +359,7 @@ public static unsafe class UsbWriter
         }
 
         if (install.Count > 0) job.Begin("convert");
-        if (install.Count > 0 && !ConvertInstall(iso, install, root, fat32, progress, ct, log))
+        if (install.Count > 0 && !ConvertInstall(iso, install, root, fat32, o.FastConvert, progress, ct, log))
         {
             // DISM couldn't read it (old encrypted ESDs from 2015-2016 download media, for one): copy it as it is, as the image had it.
             iso.Extract(install, root, "", overwrite: true, null, ct);
@@ -427,7 +427,7 @@ public static unsafe class UsbWriter
     /// logging why, when DISM can't read the image (such as an encrypted ESD), so the caller copies it as it is.
     /// </summary>
     [SupportedOSPlatform("windows")]
-    private static bool ConvertInstall(ArchiveReader iso, List<ArchiveItem> install, string root, bool fat32, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
+    private static bool ConvertInstall(ArchiveReader iso, List<ArchiveItem> install, string root, bool fat32, bool fast, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
     {
         var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "wim-" + Guid.NewGuid().ToString("N")[..8]);
         var first = install.OrderBy(i => i.Name.Length).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase).First(); // install.esd or install.swm
@@ -437,7 +437,7 @@ public static unsafe class UsbWriter
         try
         {
             progress?.Report(new UsbProgress($"Getting {kind} ready to convert…", null));
-            ArchiveWriter.RequireSpace(Path.GetTempPath(), bytes * (fat32 ? 3 : 1) + (64L << 20), "converting " + kind + " to install.wim", log);
+            ArchiveWriter.RequireSpace(Path.GetTempPath(), bytes * 3 + (64L << 20), "converting " + kind + " to install.wim", log);
             var locals = iso.Extract(install, temp, first.Parent, overwrite: true, null, ct);
             var source = locals.First(l => Path.GetFileName(l).Equals(first.Name, StringComparison.OrdinalIgnoreCase));
             string? pattern = split ? Path.Combine(Path.GetDirectoryName(source)!, "install*.swm") : null;
@@ -451,24 +451,37 @@ public static unsafe class UsbWriter
             if (editions.Count == 0) { log.Line($"DISM found no editions in {kind}."); return false; }
             var sources = Path.Combine(root, first.Parent.Replace('/', '\\'));
             Directory.CreateDirectory(sources);
-            var wim = fat32 ? Path.Combine(temp, "install.wim") : Path.Combine(sources, "install.wim");
+            // Always made on this PC's own drive, then copied over in one go: DISM writes all over the file while it works, which a USB
+            // drive does slowly (Ted, 2026-11-28: speed it up).
+            var wim = Path.Combine(temp, "install.wim");
             for (int n = 0; n < editions.Count; n++)
             {
                 var e = editions[n];
                 int done = n;
                 progress?.Report(new UsbProgress($"Converting {kind} to install.wim: {e.Name} ({n + 1} of {editions.Count})…", done / (double)editions.Count));
                 Dism.ExportImage(source, e.Index, wim, log, ct, pct => progress?.Report(new UsbProgress(
-                    $"Converting {kind} to install.wim: {e.Name} ({done + 1} of {editions.Count}), {pct:0}%", (done + pct / 100) / editions.Count)), pattern);
+                    $"Converting {kind} to install.wim: {e.Name} ({done + 1} of {editions.Count}), {pct:0}%", (done + pct / 100) / editions.Count)), pattern, fast);
             }
             long size = new FileInfo(wim).Length;
             log.Line($"Converted {kind} ({bytes:N0} bytes) to install.wim ({size:N0} bytes), {editions.Count} edition(s)");
-            if (fat32)
+            if (fat32 && size >= UsbPlans.Fat32FileLimit)
             {
-                if (size < UsbPlans.Fat32FileLimit) File.Copy(wim, Path.Combine(sources, "install.wim"), overwrite: true);
-                else
+                progress?.Report(new UsbProgress("Splitting install.wim into pieces FAT32 can hold (Windows' DISM)…", null));
+                Dism.SplitImage(wim, Path.Combine(sources, "install.swm"), 3800, log, ct);
+            }
+            else
+            {
+                using var from = new FileStream(wim, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan);
+                using var to = new FileStream(Path.Combine(sources, "install.wim"), FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20);
+                var buffer = new byte[4 << 20];
+                long copiedWim = 0;
+                int n;
+                while ((n = from.Read(buffer, 0, buffer.Length)) > 0)
                 {
-                    progress?.Report(new UsbProgress("Splitting install.wim into pieces FAT32 can hold (Windows' DISM)…", null));
-                    Dism.SplitImage(wim, Path.Combine(sources, "install.swm"), 3800, log, ct);
+                    ct.ThrowIfCancellationRequested();
+                    to.Write(buffer, 0, n);
+                    copiedWim += n;
+                    progress?.Report(new UsbProgress($"Copying install.wim to the drive… {ByteText(copiedWim)} of {ByteText(size)}", null));
                 }
             }
             return true;

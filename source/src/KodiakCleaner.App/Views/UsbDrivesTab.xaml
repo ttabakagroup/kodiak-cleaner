@@ -515,6 +515,13 @@
                                     <TextBlock Text="This image keeps Windows in install.esd or split install.swm pieces, which can't be opened or changed. Windows' DISM makes them one install.wim on the drive (every edition, checked), so you can open, service or customize it later. It takes several minutes more. If DISM can't read the image (old encrypted downloads), the original is copied as it is." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding HasEsd, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding ConvertEsd}">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ConvertFast}" AutomationProperties.Name="Convert Faster" />
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Convert Faster" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="Lighter compression: the conversion takes about half as long, and install.wim comes out bigger. Setup reads it just the same. Off by default, so install.wim is as small as Microsoft's own." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
                             <DockPanel Style="{StaticResource SettingRow}">
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MakeLocalAccount}" AutomationProperties.Name="Create a Local Account" />
                                 <StackPanel Margin="0,0,24,0">
