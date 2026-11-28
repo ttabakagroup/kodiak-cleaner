@@ -359,7 +359,7 @@ public static unsafe class UsbWriter
         }
 
         if (install.Count > 0) job.Begin("convert");
-        if (install.Count > 0 && !ConvertInstall(iso, install, root, fat32, o.FastConvert, o.Verify, progress, ct, log))
+        if (install.Count > 0 && !ConvertInstall(iso, install, root, fat32, o.FastConvert, o.Verify, o.ConvertEditions, progress, ct, log))
         {
             // DISM couldn't read it (old encrypted ESDs from 2015-2016 download media, for one): copy it as it is, as the image had it.
             iso.Extract(install, root, "", overwrite: true, null, ct);
@@ -427,7 +427,7 @@ public static unsafe class UsbWriter
     /// logging why, when DISM can't read the image (such as an encrypted ESD), so the caller copies it as it is.
     /// </summary>
     [SupportedOSPlatform("windows")]
-    private static bool ConvertInstall(ArchiveReader iso, List<ArchiveItem> install, string root, bool fat32, bool fast, bool verify, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
+    private static bool ConvertInstall(ArchiveReader iso, List<ArchiveItem> install, string root, bool fat32, bool fast, bool verify, IReadOnlyList<int>? only, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
     {
         var buffer4M = new byte[4 << 20];
         var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "wim-" + Guid.NewGuid().ToString("N")[..8]);
@@ -450,6 +450,12 @@ public static unsafe class UsbWriter
                 return false;
             }
             if (editions.Count == 0) { log.Line($"DISM found no editions in {kind}."); return false; }
+            // Only the editions picked (Ted, 2026-11-28); a pick that matches none of them keeps every edition.
+            if (only is { Count: > 0 } && editions.Where(e => only.Contains(e.Index)).ToList() is { Count: > 0 } picked && picked.Count < editions.Count)
+            {
+                log.Line($"Converting {picked.Count} of {editions.Count} editions: {string.Join(", ", picked.Select(e => e.Name))}");
+                editions = picked;
+            }
             var sources = Path.Combine(root, first.Parent.Replace('/', '\\'));
             Directory.CreateDirectory(sources);
             // Always made on this PC's own drive, then copied over in one go: DISM writes all over the file while it works, which a USB

@@ -522,6 +522,28 @@
                                     <TextBlock Text="Lighter compression: the conversion takes about half as long, and install.wim comes out bigger. Setup reads it just the same. On by default; turn it off for the smallest install.wim, compressed like Microsoft's own." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
+                            <!-- Only the editions wanted (Ted, 2026-11-28); all ticked by default. -->
+                            <StackPanel Margin="0,14,0,0" Visibility="{Binding ShowEditionPicks, Converter={StaticResource BoolToVis}}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Include All" Command="{Binding AllEditionsCommand}" VerticalAlignment="Top" />
+                                    <StackPanel Margin="0,0,24,0">
+                                        <TextBlock Text="Editions to Include" Style="{StaticResource SettingTitle}" />
+                                        <TextBlock Text="{Binding EditionPickText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding ConvertPicks}" Margin="-8,6,0,0" Padding="8,0" local:Placeholder.Text="The image's Windows editions show here.">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Include}" Margin="0,6,0,0" AutomationProperties.Name="{Binding Name}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding About}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                             <DockPanel Style="{StaticResource SettingRow}">
                                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MakeLocalAccount}" AutomationProperties.Name="Create a Local Account" />
                                 <StackPanel Margin="0,0,24,0">

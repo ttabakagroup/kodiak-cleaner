@@ -552,6 +552,12 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         _linux = info.Linux;
         _imageLabel = info.Volume;
         foreach (var e in info.Editions) Editions.Add(e);
+        foreach (var p in ConvertPicks) p.PropertyChanged -= PickChanged;
+        ConvertPicks.Clear();
+        foreach (var e in info.Editions) { var p = new EditionPick(e); p.PropertyChanged += PickChanged; ConvertPicks.Add(p); }
+        // The editions most people need start ticked (Ted, 2026-11-28); an image with none of them starts with all ticked.
+        if (!ConvertPicks.Any(p => p.Include)) foreach (var p in ConvertPicks) p.Include = true;
+        OnPropertyChanged(nameof(ShowEditionPicks)); OnPropertyChanged(nameof(EditionPickText));
         Edition = Editions.FirstOrDefault(e => e.Name.EndsWith(" Pro", StringComparison.OrdinalIgnoreCase)) ?? Editions.FirstOrDefault();
         IsWindows = info.Kind == "windows";
         IsLinux = info.Kind == "linux";
@@ -886,9 +892,23 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     /// Before the drive is formatted (Ted, 2026-11-28): converting to install.wim takes a while, so say how long and let it be changed
     /// right there: convert (recommended), convert faster, or keep the image's own file. False = Cancel.
     /// </summary>
+    /// <summary>The editions to put in the converted install.wim (Ted, 2026-11-28); every one is ticked to start with.</summary>
+    public ObservableCollection<EditionPick> ConvertPicks { get; } = new();
+    public bool ShowEditionPicks => HasEsd && ConvertEsd && ConvertPicks.Count > 1;
+    public string EditionPickText => ConvertPicks.Count(p => p.Include) is var n && n == ConvertPicks.Count
+        ? $"All {n} editions are included, so Setup offers every one."
+        : n == 0 ? "Tick at least one edition."
+        : $"{n} of {ConvertPicks.Count} editions are included, and Setup offers only these. The ones most people need are ticked to start with, so Setup can match the key a PC came with; fewer editions convert quicker.";
+    private void PickChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => OnPropertyChanged(nameof(EditionPickText));
+    private ICommand? _allEditions;
+    public ICommand AllEditionsCommand => _allEditions ??= new RelayCommand(() => { foreach (var p in ConvertPicks) p.Include = true; });
+    /// <summary>Null when every edition is ticked (convert them all).</summary>
+    private List<int>? PickedEditions() => ConvertPicks.All(p => p.Include) ? null : ConvertPicks.Where(p => p.Include).Select(p => p.Image.Index).ToList();
+
     private bool ConfirmConvert()
     {
         if (!IsWindows || IsToGo || !HasEsd || IsFlash) return true;
+        if (ConvertEsd && ConvertPicks.Count > 0 && !ConvertPicks.Any(p => p.Include)) { Problem("Tick at least one Windows edition to include, under Advanced, Windows Setup Choices."); return false; }
         var (lo, hi) = UsbPlans.ConvertMinutes(_esdBytes, false);
         var (flo, fhi) = UsbPlans.ConvertMinutes(_esdBytes, true);
         var choice = Dialogs.Choose(MessageKind.Question, "Convert to Install.wim?",
@@ -904,9 +924,9 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         return true;
     }
     /// <summary>Convert install.esd to install.wim on the drive (Ted, 2026-11-28, default on).</summary>
-    public bool ConvertEsd { get => _convertEsd; set => Set(ref _convertEsd, value); }
+    public bool ConvertEsd { get => _convertEsd; set { if (Set(ref _convertEsd, value)) OnPropertyChanged(nameof(ShowEditionPicks)); } }
     /// <summary>The picked image keeps its Windows editions in install.esd (set while looking inside the image).</summary>
-    public bool HasEsd { get => _hasEsd; private set => System.Windows.Application.Current.Dispatcher.Invoke(() => Set(ref _hasEsd, value)); }
+    public bool HasEsd { get => _hasEsd; private set => System.Windows.Application.Current.Dispatcher.Invoke(() => { if (Set(ref _hasEsd, value)) OnPropertyChanged(nameof(ShowEditionPicks)); }); }
     /// <summary>Whether this PC has the 2023-signed start-up files for the picked image's processor.</summary>
     public bool Can2023 => UsbWriter.BootFiles2023Folder(_arch) is not null;
     public string BootFiles2023Text => Can2023
@@ -1011,7 +1031,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             WindowsOption = IsWindows && IsToGo ? WindowsImageOption.WindowsToGo : WindowsImageOption.StandardInstall,
             ImageIndex = Edition?.Index ?? 1,
             PersistenceMb = IsLinux ? (int)PersistenceMb : 0,
-            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023, ConvertEsdToWim = ConvertEsd, FastConvert = ConvertFast, SmallStartPartition = SmallStart,
+            Verify = Verify, ExtendedLabel = ExtendedLabel, Use2023BootFiles = IsWindows && Use2023BootFiles && Can2023, ConvertEsdToWim = ConvertEsd, FastConvert = ConvertFast, ConvertEditions = PickedEditions(), SmallStartPartition = SmallStart,
             Setup = IsWindows ? new WindowsSetupChoices
             {
                 SkipHardwareChecks = SkipHardwareChecks, SkipOnlineAccount = SkipOnlineAccount, SkipPrivacyQuestions = SkipPrivacyQuestions,
@@ -1083,4 +1103,14 @@ public sealed record MultiIsoRow(string Path, long Size, string Note)
 {
     public string Name => System.IO.Path.GetFileName(Path);
     public string SizeText => DiscTabViewModel.ByteText(Size);
+}
+
+/// <summary>One Windows edition, ticked when it goes in the converted install.wim.</summary>
+public sealed class EditionPick(WimImage image) : ObservableObject
+{
+    public WimImage Image { get; } = image;
+    public string Name => Image.Name;
+    public string About { get; } = UsbPlans.EditionInfo(image.Name).About;
+    private bool _include = UsbPlans.EditionInfo(image.Name).Default;
+    public bool Include { get => _include; set => Set(ref _include, value); }
 }

@@ -89,4 +89,22 @@ public class JobProgressTests
         Assert.True(w0 > 0.5);
         Assert.Equal(1.0, f9 + w9, 6);
     }
+
+    [Theory]
+    [InlineData("Windows 11 Home", true)]
+    [InlineData("Windows 11 Home Single Language", true)]
+    [InlineData("Windows 11 Pro", true)]
+    [InlineData("Windows 11 Enterprise", true)]
+    [InlineData("Windows 11 Home N", false)]
+    [InlineData("Windows 11 Pro N for Workstations", false)]
+    [InlineData("Windows 11 Education", false)]
+    [InlineData("Windows 11 Pro Education N", false)]
+    [InlineData("Windows 10 Pro KN", false)]
+    public void Editions_most_people_need_are_ticked(string name, bool ticked)
+    {
+        var (about, def) = UsbPlans.EditionInfo(name);
+        Assert.Equal(ticked, def);
+        Assert.False(string.IsNullOrWhiteSpace(about));
+        if (name.EndsWith(" N") || name.Contains(" N ")) Assert.Contains("media apps", about);
+    }
 }

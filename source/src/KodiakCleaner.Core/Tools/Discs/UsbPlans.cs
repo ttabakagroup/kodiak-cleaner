@@ -47,6 +47,11 @@ public sealed record BootableUsbOptions
     /// </summary>
     public bool FastConvert { get; init; }
     /// <summary>
+    /// The editions (image index numbers) to put in the converted install.wim (Ted, 2026-11-28: "convert only the editions we want").
+    /// Null or empty = every edition, the default.
+    /// </summary>
+    public IReadOnlyList<int>? ConvertEditions { get; init; }
+    /// <summary>
     /// Opt-in (Ted, 2026-11-28; the default is Microsoft's own start-up files, best compatibility): an NTFS Windows drive's start-up
     /// partition is 1 MB with a small signed boot loader and NTFS driver (Core/UefiNtfs) instead. PCs that don't trust Microsoft's
     /// third-party Secure Boot certificate won't start it.
@@ -150,6 +155,39 @@ public static class UsbPlans
         if (index == 0) return (0, first);
         double rest = (1 - first) / (count - 1);
         return (first + rest * (index - 1), rest);
+    }
+
+    /// <summary>
+    /// A Windows edition in plain words, and whether it's ticked to start with (Ted, 2026-11-28: "select a default edition that most people
+    /// will need and provide a brief summary of each"). Ticked: Home, Home Single Language, Pro and Enterprise, so Setup can match the key
+    /// a PC came with. Left out: N and KN editions (without media apps, for Europe and Korea) and editions that need a special key.
+    /// </summary>
+    public static (string About, bool Default) EditionInfo(string name)
+    {
+        var n = System.Text.RegularExpressions.Regex.Replace(name.Trim(), @"^Windows\s+\d+\s+", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        bool nEdition = System.Text.RegularExpressions.Regex.IsMatch(n, @"(^|\s)(N|KN)(\s|$)");
+        bool kEdition = System.Text.RegularExpressions.Regex.IsMatch(n, @"(^|\s)K(\s|$)");
+        var basic = System.Text.RegularExpressions.Regex.Replace(n, @"(^|\s)(N|KN|K)(?=\s|$)", "").Trim();
+        basic = System.Text.RegularExpressions.Regex.Replace(basic, @"\s+", " ");
+        string about = basic.ToLowerInvariant() switch
+        {
+            "home" => "For most home PCs. Matches the key most laptops and desktops come with.",
+            "home single language" => "Home with one display language. Many laptops come with this key; Setup needs it to match.",
+            "home china" => "Home for PCs sold in China.",
+            "pro" => "Home plus BitLocker, Remote Desktop, Hyper-V and work features. The usual choice for built or bought-for-work PCs.",
+            "pro education" => "Pro for schools. Only needed with a school's key.",
+            "education" => "For schools, with Enterprise features. Only needed with a school's key.",
+            "pro for workstations" => "Pro for high-end workstations (more processors and memory). Needs its own key.",
+            "enterprise" => "For businesses with volume licensing. Needs a business key.",
+            "enterprise multi-session" or "enterprise for virtual desktops" => "For shared virtual desktops in Azure. Not for a normal PC.",
+            "iot enterprise" => "For devices like kiosks and tills. Needs its own key.",
+            "se" or "cloud" => "For low-cost school laptops managed by the school.",
+            _ => "A Windows edition from this image.",
+        };
+        if (nEdition) about = "Without media apps (Media Player, Camera and others), sold in Europe and Korea. Most people don't need it. " + about;
+        else if (kEdition) about = "The Korean version, with links to other messaging apps. " + about;
+        bool def = !nEdition && !kEdition && basic.ToLowerInvariant() is "home" or "home single language" or "pro" or "enterprise";
+        return (about, def);
     }
 
     public static (int Low, int High) ConvertMinutes(long bytes, bool fast)
