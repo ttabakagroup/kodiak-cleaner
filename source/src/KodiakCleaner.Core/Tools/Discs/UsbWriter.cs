@@ -359,7 +359,7 @@ public static unsafe class UsbWriter
         }
 
         if (install.Count > 0) job.Begin("convert");
-        if (install.Count > 0 && !ConvertInstall(iso, install, root, fat32, o.FastConvert, progress, ct, log))
+        if (install.Count > 0 && !ConvertInstall(iso, install, root, fat32, o.FastConvert, o.Verify, progress, ct, log))
         {
             // DISM couldn't read it (old encrypted ESDs from 2015-2016 download media, for one): copy it as it is, as the image had it.
             iso.Extract(install, root, "", overwrite: true, null, ct);
@@ -427,8 +427,9 @@ public static unsafe class UsbWriter
     /// logging why, when DISM can't read the image (such as an encrypted ESD), so the caller copies it as it is.
     /// </summary>
     [SupportedOSPlatform("windows")]
-    private static bool ConvertInstall(ArchiveReader iso, List<ArchiveItem> install, string root, bool fat32, bool fast, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
+    private static bool ConvertInstall(ArchiveReader iso, List<ArchiveItem> install, string root, bool fat32, bool fast, bool verify, IProgress<UsbProgress>? progress, CancellationToken ct, ArchiveLog log)
     {
+        var buffer4M = new byte[4 << 20];
         var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "wim-" + Guid.NewGuid().ToString("N")[..8]);
         var first = install.OrderBy(i => i.Name.Length).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase).First(); // install.esd or install.swm
         bool split = UsbPlans.IsInstallSwm(first.Path);
@@ -464,25 +465,54 @@ public static unsafe class UsbWriter
             }
             long size = new FileInfo(wim).Length;
             log.Line($"Converted {kind} ({bytes:N0} bytes) to install.wim ({size:N0} bytes), {editions.Count} edition(s)");
+            // The finished file (or its install.swm pieces, split here on the PC too) goes to the drive in one pass each, and with Check
+            // the Drive Afterwards on, each is read back from the drive and compared before the PC's copy is deleted (Ted, 2026-11-28).
+            var pieces = new List<string>();
             if (fat32 && size >= UsbPlans.Fat32FileLimit)
             {
                 progress?.Report(new UsbProgress("Splitting install.wim into pieces FAT32 can hold (Windows' DISM)…", null));
-                Dism.SplitImage(wim, Path.Combine(sources, "install.swm"), 3800, log, ct);
+                var swmFolder = Path.Combine(temp, "swm");
+                Directory.CreateDirectory(swmFolder);
+                Dism.SplitImage(wim, Path.Combine(swmFolder, "install.swm"), 3800, log, ct);
+                pieces.AddRange(Directory.GetFiles(swmFolder, "install*.swm").OrderBy(f => f.Length).ThenBy(f => f, StringComparer.OrdinalIgnoreCase));
             }
-            else
+            else pieces.Add(wim);
+            long all = pieces.Sum(f => new FileInfo(f).Length), moved = 0;
+            var sums = new List<(string Drive, string Hash, long Length)>();
+            foreach (var piece in pieces)
             {
-                using var from = new FileStream(wim, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan);
-                using var to = new FileStream(Path.Combine(sources, "install.wim"), FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20);
-                var buffer = new byte[4 << 20];
-                long copiedWim = 0;
-                int n;
-                while ((n = from.Read(buffer, 0, buffer.Length)) > 0)
+                var target = Path.Combine(sources, Path.GetFileName(piece));
+                var name = Path.GetFileName(piece);
+                string hash = CopyHashed(piece, target, buffer4M, ct, n =>
                 {
-                    ct.ThrowIfCancellationRequested();
-                    to.Write(buffer, 0, n);
-                    copiedWim += n;
-                    progress?.Report(new UsbProgress($"Copying install.wim to the drive… {ByteText(copiedWim)} of {ByteText(size)}", null));
+                    moved += n;
+                    progress?.Report(new UsbProgress($"Copying {name} to the drive… {ByteText(moved)} of {ByteText(all)}", null));
+                });
+                sums.Add((target, hash, new FileInfo(piece).Length));
+            }
+            log.Line($"Copied {string.Join(", ", pieces.Select(Path.GetFileName))} ({all:N0} bytes) to {sources}");
+            if (verify)
+            {
+                long read = 0;
+                foreach (var (target, hash, length) in sums)
+                {
+                    var name = Path.GetFileName(target);
+                    if (!File.Exists(target) || new FileInfo(target).Length != length)
+                        throw new ArchiveException($"{name} on the drive isn't the size it was written at. The drive may be failing, or a fake-capacity drive.");
+                    string back;
+                    using (var dst = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan))
+                        back = HashOf(dst, buffer4M, ct, n =>
+                        {
+                            read += n;
+                            progress?.Report(new UsbProgress($"Checking {name} on the drive… {read * 100 / Math.Max(1, all)}%", null));
+                        });
+                    if (back != hash)
+                    {
+                        log.Line($"Read-back of {name} differs (written {hash}, drive {back})");
+                        throw new ArchiveException($"{name} doesn't read back the same as it was written. The drive may be failing, or a fake-capacity drive.");
+                    }
                 }
+                log.Line($"Verified {string.Join(", ", sums.Select(x => Path.GetFileName(x.Drive)))}: each reads back the same as written");
             }
             return true;
         }
@@ -683,6 +713,26 @@ public static unsafe class UsbWriter
             checkedCount++;
         }
         log.Line($"Verified {checkedCount:N0} files: each reads back the same as in the image");
+    }
+
+    /// <summary>Copies a file in one pass, returning the SHA-256 of what was written.</summary>
+    private static string CopyHashed(string from, string to, byte[] buffer, CancellationToken ct, Action<long> copied)
+    {
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using (var src = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan))
+        using (var dst = new FileStream(to, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+        {
+            int n;
+            while ((n = src.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                ct.ThrowIfCancellationRequested();
+                dst.Write(buffer, 0, n);
+                sha.AppendData(buffer, 0, n);
+                copied(n);
+            }
+            dst.Flush(flushToDisk: true);
+        }
+        return Convert.ToHexString(sha.GetHashAndReset());
     }
 
     private static string HashOf(Stream s, byte[] buffer, CancellationToken ct, Action<long>? read)
