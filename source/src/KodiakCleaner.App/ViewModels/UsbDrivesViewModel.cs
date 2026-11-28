@@ -486,7 +486,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         var size = ByteText(new FileInfo(path).Length);
         ImageText = $"{Path.GetFileName(path)}, {size}. Looking inside…";
         bool hybrid = false;
-        var info = await Task.Run<(string Kind, LinuxLive? Linux, string Arch, List<WimImage> Editions)>(() =>
+        var info = await Task.Run<(string Kind, LinuxLive? Linux, string Arch, List<WimImage> Editions, string? Volume)>(() =>
         {
             try
             {
@@ -494,7 +494,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                 var first = new byte[512];
                 hybrid = stream.Read(first, 0, 512) == 512 && UsbPlans.IsHybridImage(first);
                 stream.Position = 0;
-                if (ArchiveFormats.Detect(stream, path) != ArchiveFormat.Iso) return (Kind: "", Linux: (LinuxLive?)null, Arch: "", Editions: new List<WimImage>());
+                if (ArchiveFormats.Detect(stream, path) != ArchiveFormat.Iso) return (Kind: "", Linux: (LinuxLive?)null, Arch: "", Editions: new List<WimImage>(), Volume: (string?)null);
                 stream.Dispose();
                 using var r = ArchiveReader.Open(path);
                 var paths = r.Items.Where(i => !i.IsFolder).Select(i => i.Path).ToList();
@@ -507,18 +507,19 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                         using var s = open();
                         editions.AddRange(Dism.ReadEditions(s));
                     }
-                    return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions);
+                    return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions, r.VolumeName);
                 }
-                return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), "", new List<WimImage>());
+                return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), "", new List<WimImage>(), r.VolumeName);
             }
             catch (Exception ex) when (ex is IOException or ArchiveException or InvalidDataException or UnauthorizedAccessException)
             {
-                return ("", null, "", new List<WimImage>());
+                return ("", null, "", new List<WimImage>(), null);
             }
         });
         if (cts.IsCancellationRequested) return;
         _arch = info.Arch.Length > 0 ? info.Arch : "amd64";
         _linux = info.Linux;
+        _imageLabel = info.Volume;
         foreach (var e in info.Editions) Editions.Add(e);
         Edition = Editions.FirstOrDefault(e => e.Name.EndsWith(" Pro", StringComparison.OrdinalIgnoreCase)) ?? Editions.FirstOrDefault();
         IsWindows = info.Kind == "windows";
@@ -648,7 +649,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             OnPropertyChanged(nameof(FileSystem));
             Clusters();
         }
-        if (Label.Length == 0 || Label == _autoLabel) Label = _autoLabel = UsbPlans.Label(IsWindows ? "WINSETUP" : IsLinux ? "LIVE USB" : "USB DRIVE", _fileSystem);
+        if (Label.Length == 0 || Label == _autoLabel) Label = _autoLabel = UsbPlans.DefaultLabel(_imageLabel, IsWindows, IsLinux, _fileSystem);
     }
 
     private void Clusters()
@@ -660,6 +661,8 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     }
 
     private string _autoLabel = "";
+    /// <summary>The image's own volume name, the drive's default name (Ted, 2026-11-28).</summary>
+    private string? _imageLabel;
     private string _label = "";
     public string Label { get => _label; set => Set(ref _label, value ?? ""); }
 

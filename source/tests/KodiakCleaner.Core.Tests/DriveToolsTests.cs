@@ -315,6 +315,13 @@ public sealed class WipeLevelAndFormatTests
         Assert.Equal("my image", UsbPlans.DriveTitle(false, "123", "my_image.iso"));
         Assert.Equal("[AutoRun]\r\nlabel=Ubuntu\r\nicon=autorun.ico\r\n", UsbPlans.AutorunInf("Ubuntu", "autorun.ico"));
         Assert.True(new BootableUsbOptions().ExtendedLabel); // on by default
+
+        // The drive keeps the image's own name (Ted, 2026-11-28), fitted to the file system.
+        Assert.Equal("CCCOMA_X64FRE_EN-US_DV9", UsbPlans.DefaultLabel("CCCOMA_X64FRE_EN-US_DV9", true, false, "NTFS"));
+        Assert.Equal("CCCOMA_X64F", UsbPlans.DefaultLabel("CCCOMA_X64FRE_EN-US_DV9", true, false, "FAT32"));
+        Assert.Equal("ARCH_202411", UsbPlans.DefaultLabel("ARCH_202411", false, true, "FAT32"));
+        Assert.Equal("WINSETUP", UsbPlans.DefaultLabel(null, true, false, "NTFS"));
+        Assert.Equal("LIVE USB", UsbPlans.DefaultLabel("  ", false, true, "FAT32"));
     }
 
     [Fact]

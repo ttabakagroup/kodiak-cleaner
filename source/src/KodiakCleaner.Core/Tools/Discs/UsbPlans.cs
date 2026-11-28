@@ -197,6 +197,14 @@ public static class UsbPlans
     private static string FormatLine(string fs, int cluster, string label, bool quick) =>
         $"format fs={fs.ToLowerInvariant()}" + (quick ? " quick" : "") + (cluster > 0 ? $" unit={cluster}" : "") + (label.Length > 0 ? $" label=\"{label}\"" : "");
 
+    /// <summary>
+    /// The drive's default name (Ted, 2026-11-28): the image's own volume name, as other USB tools keep it (CCCOMA_X64FRE_EN-US_DV9 for
+    /// Windows, ARCH_202411, Ubuntu 24.04.1 LTS amd64), fitted to the file system by <see cref="Label"/>. Some Linux images find their
+    /// files by that name, so keeping it matters. Only an image without one gets WINSETUP, LIVE USB or USB DRIVE.
+    /// </summary>
+    public static string DefaultLabel(string? imageLabel, bool windows, bool linux, string fs) =>
+        Label(imageLabel ?? "", fs) is { Length: > 0 } own ? own : Label(windows ? "WINSETUP" : linux ? "LIVE USB" : "USB DRIVE", fs);
+
     /// <summary>A drive name diskpart takes: ASCII letters, digits, spaces, hyphens and underscores; 11 characters (capitals) on FAT, 32 on NTFS.</summary>
     public static string Label(string wanted, string fs)
     {
