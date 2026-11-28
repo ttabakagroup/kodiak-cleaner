@@ -399,7 +399,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     public ObservableCollection<WipeDisk> Drives { get; } = new();
 
     private WipeDisk? _drive;
-    public WipeDisk? Drive { get => _drive; set { if (Set(ref _drive, value)) { OnPropertyChanged(nameof(DriveText)); OnPropertyChanged(nameof(MultiText)); PickFileSystems(); NotifySteps(); } } }
+    public WipeDisk? Drive { get => _drive; set { if (Set(ref _drive, value)) { OnPropertyChanged(nameof(DriveText)); OnPropertyChanged(nameof(MultiText)); PickFileSystems(); if (ClusterSize == ClusterSizes.FirstOrDefault()) Clusters(); NotifySteps(); } } }
     public string DriveText => _drive is null ? (Drives.Count == 0 && _read ? "No USB drive found. Plug one in and click Refresh." : "Pick a drive.")
         : $"{_drive.KindName}, {ByteText(_drive.Size)}, {_drive.Drives}. " + (IsSave ? "It's only read, never changed." : "Everything on it will be replaced.");
 
@@ -655,11 +655,16 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         if (Label.Length == 0 || Label == _autoLabel) Label = _autoLabel = UsbPlans.DefaultLabel(_imageLabel, IsWindows, IsLinux, _fileSystem);
     }
 
+    /// <summary>
+    /// Cluster sizes, the format default first, named with its size once a drive is picked ("4096 Bytes (Default)", Ted 2026-11-28)
+    /// and passed to format explicitly.
+    /// </summary>
     private void Clusters()
     {
         ClusterSizes.Clear();
-        ClusterSizes.Add(new Pick<int>("Default", 0));
-        foreach (var c in UsbPlans.ClusterSizes(_fileSystem)) ClusterSizes.Add(new Pick<int>(c >= 1024 ? $"{c / 1024} KB" : $"{c} Bytes", c));
+        int standard = UsbPlans.DefaultClusterSize(_fileSystem, _drive?.Size ?? 0);
+        ClusterSizes.Add(new Pick<int>(standard > 0 ? $"{standard} Bytes (Default)" : "Default", standard));
+        foreach (var c in UsbPlans.ClusterSizes(_fileSystem).Where(c => c != standard)) ClusterSizes.Add(new Pick<int>($"{c} Bytes", c));
         ClusterSize = ClusterSizes[0];
     }
 

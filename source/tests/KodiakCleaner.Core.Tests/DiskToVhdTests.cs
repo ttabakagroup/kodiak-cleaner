@@ -147,6 +147,11 @@ public sealed class UsbSimpleTests
         Assert.Equal("NTFS", UsbPlans.Auto("windows", hybrid: false, biggestFile: UsbPlans.Fat32FileLimit).FileSystem);
         Assert.Equal(["select volume F", "remove all noerr", "gpt attributes=0x4000000000000000"], UsbPlans.HideStartScript("F:\\", gpt: true));
         Assert.Equal(["select volume F", "remove all noerr"], UsbPlans.HideStartScript("F:\\", gpt: false));
+        Assert.Equal(4096, UsbPlans.DefaultClusterSize("NTFS", 128L << 30)); // Ted, 2026-11-28: "4096 Bytes (Default)"
+        Assert.Equal(16384, UsbPlans.DefaultClusterSize("FAT32", 128L << 30)); // the 32 GB partition
+        Assert.Equal(8192, UsbPlans.DefaultClusterSize("FAT32", 14L << 30));
+        Assert.Equal(32768, UsbPlans.DefaultClusterSize("exFAT", 14L << 30));
+        Assert.Equal(0, UsbPlans.DefaultClusterSize("NTFS", 0));
         Assert.True(UsbPlans.Auto("linux", hybrid: true).Flash);
         Assert.True(UsbPlans.Auto("", hybrid: false).Flash);
         var other = UsbPlans.Auto("other", hybrid: false);

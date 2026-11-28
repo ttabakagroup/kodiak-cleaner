@@ -266,6 +266,25 @@ public static class UsbPlans
     }
 
     /// <summary>Cluster sizes offered for each file system (bytes), the first being Windows' default for most drive sizes.</summary>
+    /// <summary>
+    /// The cluster size Windows' format picks for a partition of this size (Ted, 2026-11-28: shown as "4096 Bytes (Default)" and passed
+    /// on explicitly): NTFS 4 KB; exFAT 4 KB up to 256 MB, 32 KB up to 32 GB, else 128 KB; FAT32 4 KB under 8 GB, 8 KB under 16 GB,
+    /// 16 KB under 32 GB, else 32 KB. FAT32 partitions are capped at <see cref="Fat32MaxMb"/>. 0 when the size isn't known.
+    /// </summary>
+    public static int DefaultClusterSize(string fs, long partitionBytes)
+    {
+        if (partitionBytes <= 0) return 0;
+        const long GB = 1L << 30;
+        switch (fs.ToUpperInvariant())
+        {
+            case "NTFS": return 4096;
+            case "EXFAT": return partitionBytes <= 256L << 20 ? 4096 : partitionBytes <= 32 * GB ? 32768 : 131072;
+            default:
+                long b = Math.Min(partitionBytes, (long)Fat32MaxMb << 20);
+                return b < 8 * GB ? 4096 : b < 16 * GB ? 8192 : b < 32 * GB ? 16384 : 32768;
+        }
+    }
+
     public static IReadOnlyList<int> ClusterSizes(string fs) => fs.ToUpperInvariant() switch
     {
         "NTFS" => [4096, 8192, 16384, 32768, 65536],
