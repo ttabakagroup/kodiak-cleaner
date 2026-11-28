@@ -510,8 +510,13 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                         editions.AddRange(Dism.ReadEditions(s));
                     }
                     // With install.esd converted (the default), the WIM it becomes decides whether FAT32 can hold it (Ted, 2026-11-28).
-                    long biggest = r.Items.Where(i => !i.IsFolder).Select(i => UsbPlans.IsInstallEsd(i.Path) && ConvertEsd ? UsbPlans.EstimatedWimBytes(i.Size) : i.Size).DefaultIfEmpty(0).Max();
-                    HasEsd = r.Items.Any(i => !i.IsFolder && UsbPlans.IsInstallEsd(i.Path));
+                    var files = r.Items.Where(i => !i.IsFolder).ToList();
+                    bool convert = ConvertEsd && !files.Any(i => i.Path.Replace('\\', '/').TrimStart('/').Equals("sources/install.wim", StringComparison.OrdinalIgnoreCase))
+                                   && files.Any(i => UsbPlans.IsConvertedInstall(i.Path));
+                    // A split set becomes one WIM about as big as all its pieces; an ESD grows (EstimatedWimBytes).
+                    long wimBytes = files.Where(i => UsbPlans.IsInstallSwm(i.Path)).Sum(i => i.Size) + files.Where(i => UsbPlans.IsInstallEsd(i.Path)).Sum(i => UsbPlans.EstimatedWimBytes(i.Size));
+                    long biggest = Math.Max(convert ? wimBytes : 0, files.Where(i => !convert || !UsbPlans.IsConvertedInstall(i.Path)).Select(i => i.Size).DefaultIfEmpty(0).Max());
+                    HasEsd = files.Any(i => UsbPlans.IsConvertedInstall(i.Path));
                     return ("windows", null, UsbPlans.WindowsArchitecture(paths), editions, r.VolumeName, biggest);
                 }
                 return (UsbPlans.DetectLinux(paths) is { } l ? "linux" : "other", UsbPlans.DetectLinux(paths), "", new List<WimImage>(), r.VolumeName, 0L);

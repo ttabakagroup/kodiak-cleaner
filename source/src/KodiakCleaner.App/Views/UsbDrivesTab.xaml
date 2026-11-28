@@ -456,10 +456,10 @@
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding HasEsd, Converter={StaticResource BoolToVis}}">
-                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ConvertEsd}" AutomationProperties.Name="Convert the ESD Image to WIM" />
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ConvertEsd}" AutomationProperties.Name="Make One Install.wim" />
                                 <StackPanel Margin="0,0,24,0">
-                                    <TextBlock Text="Convert the ESD Image to WIM" Style="{StaticResource SettingTitle}" />
-                                    <TextBlock Text="This image keeps Windows in install.esd, which can't be opened or changed. Windows' DISM turns it into install.wim on the drive (every edition, checked), so you can open, service or customize it later. It's bigger and takes several minutes more." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    <TextBlock Text="Make One Install.wim" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="This image keeps Windows in install.esd or split install.swm pieces, which can't be opened or changed. Windows' DISM makes them one install.wim on the drive (every edition, checked), so you can open, service or customize it later. It takes several minutes more. If DISM can't read the image (old encrypted downloads), the original is copied as it is." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource SettingRow}">

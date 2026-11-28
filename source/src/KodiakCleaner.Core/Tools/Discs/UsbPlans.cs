@@ -37,7 +37,7 @@ public sealed record BootableUsbOptions
     /// </summary>
     public bool Use2023BootFiles { get; init; }
     /// <summary>
-    /// Windows images with sources\install.esd get it converted to install.wim on the drive (Ted, 2026-11-28, default on): every edition
+    /// Windows images with sources\install.esd or a split install.swm set get it made into one install.wim on the drive (Ted, 2026-11-28, default on): every edition
     /// exported with Windows' DISM (maximum compression, integrity checked), so the image can be opened, serviced and changed later.
     /// </summary>
     public bool ConvertEsdToWim { get; init; } = true;
@@ -122,6 +122,13 @@ public static class UsbPlans
 
     /// <summary>Whether a path is the image's sources/install.esd.</summary>
     public static bool IsInstallEsd(string path) => path.Replace('\\', '/').TrimStart('/').Equals("sources/install.esd", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether a path is a piece of a split install image: sources/install.swm, install2.swm, install3.swm…</summary>
+    public static bool IsInstallSwm(string path) =>
+        System.Text.RegularExpressions.Regex.IsMatch(path.Replace('\\', '/').TrimStart('/'), @"^sources/install\d*\.swm$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    /// <summary>The install image files that become one install.wim (Ted, 2026-11-28: "always converted into a .wim"): an ESD or a split set.</summary>
+    public static bool IsConvertedInstall(string path) => IsInstallEsd(path) || IsInstallSwm(path);
 
     /// <summary>The largest file FAT32 can hold (4 GB less one byte).</summary>
     public const long Fat32FileLimit = 4L * 1024 * 1024 * 1024;
