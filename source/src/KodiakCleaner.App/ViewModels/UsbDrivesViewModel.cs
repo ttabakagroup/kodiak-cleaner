@@ -681,6 +681,26 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         ? $"Some Linux images find their files by the drive's name ({_imageLabel}). A different name can stop it from starting; keep the image's name unless you're sure."
         : "";
     public bool HasLabelWarning => LabelWarning.Length > 0;
+
+    /// <summary>Names drives were made with, newest first (Ted, 2026-11-28); pick one in the Drive Name box.</summary>
+    public ObservableCollection<string> RecentNames { get; } = new(Settings.Current.UsbRecentNames);
+    public bool HasRecentNames => RecentNames.Count > 0;
+    public ICommand ClearNamesCommand => _clearNames ??= new RelayCommand(() =>
+    {
+        if (!Dialogs.Confirm("Clear the list of drive names used before? The names on your drives don't change.", "Clear Names")) return;
+        SetRecentNames(new List<string>());
+    }, () => RecentNames.Count > 0);
+    private ICommand? _clearNames;
+
+    private void SetRecentNames(List<string> names)
+    {
+        Settings.Current.UsbRecentNames = names;
+        Settings.Current.Save();
+        RecentNames.Clear();
+        foreach (var n in names) RecentNames.Add(n);
+        OnPropertyChanged(nameof(HasRecentNames));
+        CommandManager.InvalidateRequerySuggested();
+    }
     public ICommand FitLabelCommand => _fitLabel ??= new RelayCommand(() => Label = LabelFitted);
     private ICommand? _fitLabel;
     public ICommand ResetLabelCommand => _resetLabel ??= new RelayCommand(() => Label = _autoLabel = UsbPlans.DefaultLabel(_imageLabel, IsWindows, IsLinux, _fileSystem));
@@ -873,6 +893,8 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         {
             if (wipe is { } level) await WipeAsync(disk, level, null, log, p, ct);
             var letter = await Task.Run(() => UsbWriter.MakeBootable(disk, iso, o, p, ct, log), ct);
+            if (o.WindowsOption != WindowsImageOption.WindowsToGo && UsbPlans.Label(o.Label, o.FileSystem) is { Length: > 0 } used)
+                System.Windows.Application.Current.Dispatcher.Invoke(() => SetRecentNames(UsbPlans.RememberName(RecentNames, used)));
             return o.WindowsOption == WindowsImageOption.WindowsToGo
                 ? $"Windows is installed on {disk.Name}. Start a PC from it (its start-up menu key) to finish setting it up."
                 : $"{letter} is ready{(o.Verify ? " and checked: every file reads back the same as in the image" : "")}. Start a PC from it (its start-up menu key, often F12, F11, Esc or F8) to {(IsWindows ? "install Windows" : "run it")}.";

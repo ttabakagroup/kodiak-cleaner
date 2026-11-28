@@ -14,6 +14,8 @@ the changes since your previous version, and About > See All Changes shows the f
 - Bootable USB drives use GPT whenever they can. A drive that refuses GPT is set up as MBR instead, which UEFI PCs start just the same, and the report says so.
 - New Extended Label and Icon Files switch (on by default) for bootable USB drives: File Explorer shows the drive with a longer name and an icon that matches the image. Windows Setup drives use the setup icon from the Windows image itself; Ubuntu, Kubuntu, Xubuntu, Zorin OS, Linux Mint, Fedora, Debian, openSUSE and Arch get a lettered tile in a color for each.
 - A bootable USB drive now keeps the image's own name (for example CCCOMA_X64FRE_EN-US_DV9 for Windows or ARCH_202411), shortened only where the file system needs it (11 characters on FAT32). Some Linux images find their files by that name. You can still type your own.
+- The drive name box remembers the names drives were made with: open its list to pick one again, or Clear Names to forget them.
+- "Use the Open Image" is now "Use Image from Archives Tab", with a small i beside it that explains it: it picks the image open on the Archives and Images tab, so you don't have to find it again.
 - Download Linux offers Zorin OS (the free Core edition), checked against the SHA-256 Zorin publishes like the others.
 - USB Writer's Select Target has a Show Non-USB Drives tick box, so internal drives and external drives Windows doesn't call removable can be picked in Simple too. The Windows drive is never listed, and erasing a non-USB drive asks again with a plain warning first.
 

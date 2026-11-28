@@ -322,6 +322,13 @@ public sealed class WipeLevelAndFormatTests
         Assert.Equal("ARCH_202411", UsbPlans.DefaultLabel("ARCH_202411", false, true, "FAT32"));
         Assert.Equal("WINSETUP", UsbPlans.DefaultLabel(null, true, false, "NTFS"));
         Assert.Equal("LIVE USB", UsbPlans.DefaultLabel("  ", false, true, "FAT32"));
+
+        // Recent drive names (Ted, 2026-11-28): newest first, no repeats, at most 10.
+        var names = UsbPlans.RememberName(["WINSETUP", "Backup", "winsetup"], "Backup");
+        Assert.Equal(["Backup", "WINSETUP"], names);
+        Assert.Equal(10, UsbPlans.RememberName(Enumerable.Range(0, 20).Select(i => "N" + i), "New").Count);
+        Assert.Equal(["A", "B"], UsbPlans.ParseRecentNames("A||B| a"));
+        Assert.Empty(UsbPlans.ParseRecentNames(null));
     }
 
     [Fact]

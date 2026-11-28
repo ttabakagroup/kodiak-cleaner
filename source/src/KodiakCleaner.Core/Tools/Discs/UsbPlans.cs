@@ -205,6 +205,20 @@ public static class UsbPlans
     public static string DefaultLabel(string? imageLabel, bool windows, bool linux, string fs) =>
         Label(imageLabel ?? "", fs) is { Length: > 0 } own ? own : Label(windows ? "WINSETUP" : linux ? "LIVE USB" : "USB DRIVE", fs);
 
+    /// <summary>The recent drive names list (Ted, 2026-11-28): newest first, no repeats (any case), at most 10.</summary>
+    public static List<string> RememberName(IEnumerable<string> names, string name)
+    {
+        var list = new List<string>();
+        if (name.Trim() is { Length: > 0 } n) list.Add(n);
+        foreach (var old in names)
+            if (old.Trim().Length > 0 && !list.Contains(old.Trim(), StringComparer.OrdinalIgnoreCase)) list.Add(old.Trim());
+        return list.Take(10).ToList();
+    }
+
+    /// <summary>Reads the saved list ("a|b|c"); drive names never hold a |.</summary>
+    public static List<string> ParseRecentNames(string? saved) =>
+        RememberName((saved ?? "").Split('|'), "");
+
     /// <summary>How many characters a drive name can have on this file system: 32 on NTFS, 11 on FAT32 and exFAT.</summary>
     public static int LabelLimit(string fs) => fs.Equals("NTFS", StringComparison.OrdinalIgnoreCase) ? 32 : 11;
 

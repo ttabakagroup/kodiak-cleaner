@@ -14,6 +14,14 @@ public abstract class DiscTabViewModel : ObservableObject
 {
     private CancellationTokenSource? _cts;
 
+    /// <summary>What Use Image from Archives Tab does (Ted, 2026-11-28: the old "Use the Open Image" wasn't clear), shown by its small i.</summary>
+    public const string OpenImageHelp =
+        "The Archives and Images tab (the first tab of Archives and Discs) opens ISO and disk images so you can look inside or change them. " +
+        "Use Image from Archives Tab picks the image open there, so you don't have to find it again; any changes you made there are saved first. " +
+        "It's grayed out while nothing is open on that tab.";
+    public ICommand AboutOpenImageCommand => _aboutOpenImage ??= new RelayCommand(() => Dialogs.Info(OpenImageHelp, "Use Image from Archives Tab"));
+    private ICommand? _aboutOpenImage;
+
     protected DiscTabViewModel(object page)
     {
         Page = page;
