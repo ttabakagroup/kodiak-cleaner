@@ -25,6 +25,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) =>
         {
             MainWindowSize.Restore(this);
+            MainWindowSize.Guard(this);
             ThemeManager.ApplyTitleBar(this);
             // Run as administrator, files dropped from Explorer only arrive this way (Hash Checker).
             ElevatedFileDrop.Attach(this, () => _vm.CurrentContent as IFileDropTarget);

@@ -103,4 +103,36 @@ public class WindowSizeTests
         var p = new WindowSize.Placement(-1800, 50, 1440, 900, false);
         Assert.Equal(p, p.KeptOn(-1920, 0, 1920, 1040));
     }
+
+    [Theory]
+    [InlineData(960, 1920, 960)] // fits: the designed minimum
+    [InlineData(960, 1024, 960)] // a 1024 px wide laptop: still 960, so it can be made a little smaller
+    [InlineData(640, 560, 280)] // too short for 640: a quarter of the screen (half each way)
+    [InlineData(1200, 1024, 512)] // a big Text Size on a small screen
+    [InlineData(960, 0, 960)] // unknown screen
+    public void The_smallest_size_never_exceeds_the_screen(int designed, int area, int expected)
+    {
+        var smallest = WindowSize.SmallestOn(designed, area);
+        Assert.Equal(expected, smallest);
+        if (area > 0) Assert.True(smallest <= area);
+    }
+
+    [Fact]
+    public void A_title_bar_on_screen_stays_put() =>
+        Assert.Equal((0, 0), WindowSize.KeepGrabbable(800, 15, (0, 0, 1920, 1040), 8));
+
+    [Fact]
+    public void A_title_bar_dragged_above_the_screen_comes_back_down() =>
+        Assert.Equal((0, 23), WindowSize.KeepGrabbable(800, -15, (0, 0, 1920, 1040), 8));
+
+    [Fact]
+    public void A_title_bar_dragged_under_the_taskbar_or_off_the_side_comes_back()
+    {
+        Assert.Equal((0, -169), WindowSize.KeepGrabbable(800, 1200, (0, 0, 1920, 1040), 8));
+        Assert.Equal((2408, 0), WindowSize.KeepGrabbable(-2400, 300, (0, 0, 1920, 1040), 8));
+    }
+
+    [Fact]
+    public void A_second_screen_counts_too() =>
+        Assert.Equal((0, 0), WindowSize.KeepGrabbable(-1000, 20, (-1920, 0, 1920, 1040), 8));
 }

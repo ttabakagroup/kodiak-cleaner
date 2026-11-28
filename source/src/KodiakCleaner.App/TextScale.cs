@@ -31,6 +31,9 @@ public static class TextScale
     private static readonly DependencyProperty KeepSizeProperty = DependencyProperty.RegisterAttached(
         "KeepSize", typeof(bool), typeof(TextScale), new PropertyMetadata(false));
 
+    /// <summary>A window's minimum and maximum sizes were set again for a new scale (the main window then fits them to its screen).</summary>
+    public static event Action<Window>? LimitsChanged;
+
     public static void KeepSize(Window w) => w.SetValue(KeepSizeProperty, true);
 
     public static double Factor => TextSize.Normalize(Settings.Current.TextSize) / 100.0;
@@ -88,6 +91,7 @@ public static class TextScale
         w.MinHeight = TextSize.Fit(limits[0].Height, factor, area.Height);
         w.MaxWidth = Math.Max(w.MinWidth, TextSize.Fit(limits[1].Width, factor, double.PositiveInfinity));
         w.MaxHeight = Math.Max(w.MinHeight, TextSize.Fit(limits[1].Height, factor, double.PositiveInfinity));
+        LimitsChanged?.Invoke(w);
         if (w.WindowState != WindowState.Normal) return;
         if (before == 0 && (bool)w.GetValue(KeepSizeProperty)) return;
 

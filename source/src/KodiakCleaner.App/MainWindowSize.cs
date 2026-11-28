@@ -10,6 +10,10 @@ namespace KodiakCleaner.App;
 /// was laid out for, or maximized when the screen is too small for it. Closing saves the window's place, size and whether it
 /// was maximized (<c>[Layout] Window</c>); the next start puts it back through Windows' own window placement, moved onto the
 /// screen it was on (or the nearest one, if that screen is gone) and never bigger than that screen.
+/// While it is open (Ted, 2026-11-28, <see cref="Guard"/>): it can never be made bigger than the screen it is on, its smallest
+/// size is 960 x 640 or, on a screen too small for that, a quarter of the screen, and its title bar can't be dragged off the
+/// screens. All of it is worked out again when it moves to another screen, the display or its scaling changes, the taskbar
+/// moves or Text Size changes.
 /// </summary>
 internal static class MainWindowSize
 {
@@ -75,6 +79,201 @@ internal static class MainWindowSize
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
     }
 
+    private sealed class Limits
+    {
+        /// <summary>The smallest size as designed (XAML, then Text Size), before it is fitted to a screen.</summary>
+        public double DesignedWidth, DesignedHeight;
+        /// <summary>What was last written to MinWidth/MinHeight here, to tell it apart from a new designed size.</summary>
+        public double WrittenWidth = double.NaN, WrittenHeight = double.NaN;
+        public bool Pending;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, Limits> Guarded = new();
+
+    /// <summary>Once the window has a handle (SourceInitialized): keeps its size and title bar on the screen from then on.</summary>
+    public static void Guard(Window w)
+    {
+        if (HwndSource.FromVisual(w) is not HwndSource source || Guarded.TryGetValue(w, out _)) return;
+        var limits = new Limits { DesignedWidth = w.MinWidth, DesignedHeight = w.MinHeight };
+        Guarded.Add(w, limits);
+        TextScale.LimitsChanged += scaled =>
+        {
+            if (scaled != w) return;
+            limits.DesignedWidth = w.MinWidth;
+            limits.DesignedHeight = w.MinHeight;
+            limits.WrittenWidth = limits.WrittenHeight = double.NaN;
+            Fit(w, limits);
+        };
+        source.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
+        {
+            switch (msg)
+            {
+                case WM_MOVING:
+                    try { if (KeepTitleBar(hwnd, lParam)) handled = true; }
+                    catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+                    return handled ? (IntPtr)1 : IntPtr.Zero;
+                case WM_SIZING:
+                    try { if (HoldToScreen(hwnd, (int)wParam, lParam)) handled = true; }
+                    catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+                    return handled ? (IntPtr)1 : IntPtr.Zero;
+                case WM_EXITSIZEMOVE:
+                case WM_DPICHANGED:
+                case WM_DISPLAYCHANGE:
+                case WM_SETTINGCHANGE when wParam == (IntPtr)SPI_SETWORKAREA || wParam == IntPtr.Zero:
+                    Later(w, limits);
+                    break;
+            }
+            return IntPtr.Zero;
+        });
+        Fit(w, limits);
+    }
+
+    /// <summary>Once the message that changed things has finished (WPF is still handling a DPI change then).</summary>
+    private static void Later(Window w, Limits limits)
+    {
+        if (limits.Pending) return;
+        limits.Pending = true;
+        w.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => { limits.Pending = false; Fit(w, limits); });
+    }
+
+    /// <summary>The smallest and largest size for the screen the window is on now, then the window moved so its title bar is on it.</summary>
+    private static void Fit(Window w, Limits limits)
+    {
+        var hwnd = new WindowInteropHelper(w).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        try
+        {
+            // A new designed minimum (XAML or Text Size) replaces the remembered one; our own writes don't.
+            if (!w.MinWidth.Equals(limits.WrittenWidth)) limits.DesignedWidth = w.MinWidth;
+            if (!w.MinHeight.Equals(limits.WrittenHeight)) limits.DesignedHeight = w.MinHeight;
+            if (!WorkAreaOf(hwnd, out var work)) return;
+            var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(w);
+            var (gapX, gapY) = Gaps(hwnd, dpi.DpiScaleX);
+            var areaW = work.Right - work.Left;
+            var areaH = work.Bottom - work.Top;
+            // Sizes in pixels of what shows (the window's own rectangle has invisible resize edges around it).
+            var minW = WindowSize.SmallestOn((int)Math.Ceiling(limits.DesignedWidth * dpi.DpiScaleX) - gapX, areaW) + gapX;
+            var minH = WindowSize.SmallestOn((int)Math.Ceiling(limits.DesignedHeight * dpi.DpiScaleY) - gapY, areaH) + gapY;
+            var newMinW = Math.Min(limits.DesignedWidth, minW / dpi.DpiScaleX);
+            var newMinH = Math.Min(limits.DesignedHeight, minH / dpi.DpiScaleY);
+            // Maximized, Windows makes a window a little bigger than the work area (its edges hang over); a smaller maximum
+            // would leave a gap, so the maximum allows that much and dragging an edge is held to the screen in WM_SIZING.
+            var (frameX, frameY) = Frame(hwnd);
+            var maxW = (areaW + 2 * frameX) / dpi.DpiScaleX;
+            var maxH = (areaH + 2 * frameY) / dpi.DpiScaleY;
+            limits.WrittenWidth = newMinW;
+            limits.WrittenHeight = newMinH;
+            if (!w.MinWidth.Equals(newMinW)) w.MinWidth = newMinW;
+            if (!w.MinHeight.Equals(newMinH)) w.MinHeight = newMinH;
+            if (!w.MaxWidth.Equals(maxW)) w.MaxWidth = maxW;
+            if (!w.MaxHeight.Equals(maxH)) w.MaxHeight = maxH;
+            if (w.WindowState == WindowState.Normal && GetWindowRect(hwnd, out var rect))
+            {
+                // Never bigger than the screen it is on now (moved to a smaller screen, or the taskbar grew), then the title bar on it.
+                var r = rect;
+                var width = Math.Min(r.Right - r.Left, areaW + gapX);
+                var height = Math.Min(r.Bottom - r.Top, areaH + gapY);
+                r.Right = r.Left + width; r.Bottom = r.Top + height;
+                KeepTitleBar(hwnd, ref r);
+                if (!r.Equals(rect))
+                    SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+    }
+
+    /// <summary>While the window is dragged: the rectangle Windows is about to use, moved so the title bar stays grabbable.</summary>
+    private static bool KeepTitleBar(IntPtr hwnd, IntPtr rectPtr)
+    {
+        var r = Marshal.PtrToStructure<RECT>(rectPtr);
+        if (!KeepTitleBar(hwnd, ref r)) return false;
+        Marshal.StructureToPtr(r, rectPtr, false);
+        return true;
+    }
+
+    private static bool KeepTitleBar(IntPtr hwnd, ref RECT r)
+    {
+        var dpi = GetDpiForWindowSafe(hwnd) / 96.0;
+        var (gapX, _) = Gaps(hwnd, dpi);
+        // The middle of the title bar, 15 px down from the top of what shows.
+        var grab = new POINT { X = r.Left + (r.Right - r.Left) / 2, Y = r.Top + (int)(15 * dpi) };
+        var monitor = MonitorFromPoint(grab, MONITOR_DEFAULTTONEAREST);
+        var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return false;
+        var w = info.rcWork;
+        var (dx, dy) = WindowSize.KeepGrabbable(grab.X, grab.Y, (w.Left, w.Top, w.Right - w.Left, w.Bottom - w.Top), (int)(8 * dpi));
+        if (dx == 0 && dy == 0) return false;
+        r.Left += dx; r.Right += dx; r.Top += dy; r.Bottom += dy;
+        return true;
+    }
+
+    /// <summary>While an edge is dragged: the window never gets bigger than the work area of its screen (Ted, 2026-11-28);
+    /// the edge being dragged stops, the other side stays where it is.</summary>
+    private static bool HoldToScreen(IntPtr hwnd, int edge, IntPtr rectPtr)
+    {
+        var r = Marshal.PtrToStructure<RECT>(rectPtr);
+        var monitor = MonitorFromRect(ref r, MONITOR_DEFAULTTONEAREST);
+        var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return false;
+        var (gapX, gapY) = Gaps(hwnd, GetDpiForWindowSafe(hwnd) / 96.0);
+        var maxW = info.rcWork.Right - info.rcWork.Left + gapX;
+        var maxH = info.rcWork.Bottom - info.rcWork.Top + gapY;
+        var changed = false;
+        if (r.Right - r.Left > maxW)
+        {
+            if (edge is WMSZ_LEFT or WMSZ_TOPLEFT or WMSZ_BOTTOMLEFT) r.Left = r.Right - maxW; else r.Right = r.Left + maxW;
+            changed = true;
+        }
+        if (r.Bottom - r.Top > maxH)
+        {
+            if (edge is WMSZ_TOP or WMSZ_TOPLEFT or WMSZ_TOPRIGHT) r.Top = r.Bottom - maxH; else r.Bottom = r.Top + maxH;
+            changed = true;
+        }
+        if (changed) Marshal.StructureToPtr(r, rectPtr, false);
+        return changed;
+    }
+
+    /// <summary>How far Windows lets a maximized window hang over each edge of the work area (its resize frame).</summary>
+    private static (int X, int Y) Frame(IntPtr hwnd)
+    {
+        var dpi = GetDpiForWindowSafe(hwnd);
+        try
+        {
+            var padded = GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+            return (GetSystemMetricsForDpi(SM_CXSIZEFRAME, dpi) + padded, GetSystemMetricsForDpi(SM_CYSIZEFRAME, dpi) + padded);
+        }
+        catch (EntryPointNotFoundException) { var f = (int)Math.Round(8 * dpi / 96.0); return (f, f); }
+    }
+
+    private static bool WorkAreaOf(IntPtr hwnd, out RECT work)
+    {
+        work = default;
+        var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return false;
+        work = info.rcWork;
+        return work.Right > work.Left && work.Bottom > work.Top;
+    }
+
+    /// <summary>The invisible resize edges in pixels (both sides together, across and down): the window's rectangle minus what
+    /// Windows draws. About 7 px a side at 100% on Windows 10 and 11, none on top.</summary>
+    private static (int X, int Y) Gaps(IntPtr hwnd, double dpi)
+    {
+        if (GetWindowRect(hwnd, out var outer) && DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out var shown, Marshal.SizeOf<RECT>()) == 0)
+        {
+            var x = (shown.Left - outer.Left) + (outer.Right - shown.Right);
+            var y = (shown.Top - outer.Top) + (outer.Bottom - shown.Bottom);
+            if (x is >= 0 and <= 80 && y is >= 0 and <= 80 && shown.Right > shown.Left) return (x, y);
+        }
+        return ((int)Math.Round(14 * dpi), (int)Math.Round(7 * dpi));
+    }
+
+    private static uint GetDpiForWindowSafe(IntPtr hwnd)
+    {
+        try { var d = GetDpiForWindow(hwnd); return d == 0 ? 96 : d; }
+        catch (EntryPointNotFoundException) { return 96; }
+    }
+
     /// <summary>The saved place moved onto the screen it overlaps most, or the nearest one, inside that screen's work area.
     /// Window placements are in workspace coordinates (the primary screen's work area starts at 0,0), screens in screen
     /// coordinates, so the primary screen's taskbar offset is taken off before comparing.</summary>
@@ -100,6 +299,11 @@ internal static class MainWindowSize
 
     private const int SW_HIDE = 0, SW_SHOWMINIMIZED = 2, SW_SHOWMAXIMIZED = 3, WPF_RESTORETOMAXIMIZED = 2;
     private const int MONITOR_DEFAULTTOPRIMARY = 1, MONITOR_DEFAULTTONEAREST = 2;
+    private const int WM_SETTINGCHANGE = 0x001A, WM_DISPLAYCHANGE = 0x007E, WM_MOVING = 0x0216, WM_EXITSIZEMOVE = 0x0232, WM_DPICHANGED = 0x02E0;
+    private const int WM_SIZING = 0x0214, WMSZ_LEFT = 1, WMSZ_TOP = 3, WMSZ_TOPLEFT = 4, WMSZ_TOPRIGHT = 5, WMSZ_BOTTOMLEFT = 7;
+    private const int SM_CXSIZEFRAME = 32, SM_CYSIZEFRAME = 33, SM_CXPADDEDBORDER = 92;
+    private const int SPI_SETWORKAREA = 0x002F, DWMWA_EXTENDED_FRAME_BOUNDS = 9;
+    private const uint SWP_NOSIZE = 0x0001, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010;
 
     [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }
     [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
@@ -125,4 +329,10 @@ internal static class MainWindowSize
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromRect(ref RECT lprc, int dwFlags);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(POINT pt, int dwFlags);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int dwFlags);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern int GetSystemMetricsForDpi(int index, uint dpi);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out RECT value, int size);
 }

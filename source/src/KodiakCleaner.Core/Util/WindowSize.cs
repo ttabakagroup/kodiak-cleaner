@@ -39,6 +39,30 @@ public static class WindowSize
         return (width, height, true);
     }
 
+    /// <summary>
+    /// The smallest size the window can be dragged to on one screen (Ted, 2026-11-28), along one side, in pixels: the designed
+    /// minimum (<paramref name="designed"/>, Text Size and display scaling already in) when it fits the screen's work area;
+    /// on a screen too small for it, half the work area (a quarter of the screen), so the window can still be made smaller
+    /// than the screen.
+    /// </summary>
+    public static int SmallestOn(int designed, int area) =>
+        area <= 0 ? Math.Max(0, designed) : designed <= area ? Math.Max(0, designed) : Math.Max(1, area / 2);
+
+    /// <summary>
+    /// Keeps the title bar where it can be grabbed (Ted, 2026-11-28): <paramref name="grabX"/>, <paramref name="grabY"/> is a point
+    /// in the middle of the title bar and <paramref name="area"/> the work area of the screen nearest to it, both in pixels.
+    /// Returns how far to move the window so the point is inside that work area, at least <paramref name="inset"/> pixels in from
+    /// its edges (0, 0 when it already is).
+    /// </summary>
+    public static (int Dx, int Dy) KeepGrabbable(int grabX, int grabY, (int Left, int Top, int Width, int Height) area, int inset = 0)
+    {
+        if (area.Width <= 0 || area.Height <= 0) return (0, 0);
+        inset = Math.Clamp(inset, 0, Math.Min(area.Width, area.Height) / 2);
+        var x = Math.Clamp(grabX, area.Left + inset, area.Left + area.Width - 1 - inset);
+        var y = Math.Clamp(grabY, area.Top + inset, area.Top + area.Height - 1 - inset);
+        return (x - grabX, y - grabY);
+    }
+
     /// <summary>Where and how big the window was when it was closed, in screen pixels (<c>[Layout] Window</c>:
     /// "left,top,width,height" plus ",max" when it was maximized). The size is the restored one, so a maximized window still
     /// comes back to its own size when it is restored.</summary>

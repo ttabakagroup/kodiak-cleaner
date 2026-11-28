@@ -404,6 +404,10 @@ privacy first, local first, security paramount, convenient, practical and useful
   saves `[Layout] Window=left,top,width,height[,max]` (GetWindowPlacement, pixels); the next start puts it back with SetWindowPlacement in
   SourceInitialized, moved and shrunk onto the nearest screen's work area, and `TextScale.KeepSize` stops Text Size growing it again.
   Re-measure (and change `WindowSize.ComfortableWidth/Height`) when a page gets a lot bigger.
+  Screen limits (Ted, 2026-11-28, `MainWindowSize.Guard`): MaxWidth/MaxHeight follow the work area of the screen the window is on
+  (plus the maximize overhang; WM_SIZING holds a dragged edge to the work area); the minimum is 960x640 (Text Size in) or, per side,
+  half the work area when that doesn't fit (`WindowSize.SmallestOn`); WM_MOVING keeps the middle of the title bar inside a work area
+  (`WindowSize.KeepGrabbable`). Re-fitted on WM_EXITSIZEMOVE, WM_DPICHANGED, WM_DISPLAYCHANGE, work-area changes and `TextScale.LimitsChanged`.
 - Small windows (Ted, 2026-11-27): MainWindow MinWidth 960, MinHeight 640 (TextScale scales them). `Views/PageHost` puts every page in a
   vertical ScrollViewer and sizes it to the viewport but never below the page view's own MinHeight (else `PageHost.DefaultFloor`, 480), so
   a short window scrolls the page instead of squeezing lists into each other; set MinHeight on a page whose lists need it (Archives 700,
