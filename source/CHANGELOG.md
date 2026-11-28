@@ -1,10 +1,11 @@
 # Changelog
 
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
-the changes since your previous version, and About > See All Changes shows the full list. The changelog
-starts fresh with the first Beta; About > All Changes Since the Start also shows every earlier Dev build.
+the changes since your previous version, and About > See All Changes shows the full list.
 
 ## [Unreleased]
+
+## [0.9.16 Beta] - 2026-11-28
 
 ### Settings
 - Start Kodiak Cleaner When Windows Starts has a new Start As choice: In the System Tray (hidden next to the clock), Minimized on the Taskbar, or Normal Window. It replaces the Start in the System Tray switch, and your earlier choice is kept. It's in Settings > General and on the Resource Watch page.
