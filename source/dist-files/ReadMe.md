@@ -26,7 +26,7 @@ Your settings are in KodiakCleaner.ini next to KodiakCleaner.exe. Backups, the a
 - Installed: click Check for Updates on the About page (or Check Now under Settings > Updates), or run a newer installer over the old one. KodiakCleaner.ini, Backups, Logs and Reports are kept.
 - Portable: replace KodiakCleaner.exe, the version .txt file, the two shortcuts and the Docs folder only. Keep KodiakCleaner.ini and the Backups, Logs and Reports folders.
 
-After an update, What's New shows everything that changed since your previous version. Changelog.txt has every change since the first Beta, 0.9.0; About > All Changes Since the Start in Kodiak Cleaner also shows the earlier Dev builds.
+After an update, What's New shows everything that changed since your previous version. Changelog.txt has every change since the first Beta, 0.9.0.
 
 ## Uninstall
 

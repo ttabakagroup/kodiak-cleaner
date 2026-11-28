@@ -91,7 +91,6 @@ Both are a single self-contained program, so there's nothing else to install. Th
 
 | Channel | Versions | Shown as | Notes |
 |---------|----------|----------|-------|
-| Dev | 0.8.x | 0.8.121 Dev | Early builds. Ended with 0.8.121 Dev; Dev installs update to the Beta. |
 | Beta | 0.9.x | 0.9.0 Beta | Feature-complete builds for wider testing, marked as pre-releases. Current channel. |
 | Stable | 1.x | 1.0.0 | Full releases. |
 
@@ -115,7 +114,7 @@ The installer isn't code-signed yet, so Windows SmartScreen may warn you the fir
 
 To be extra safe, use **Settings > Application > Back Up Settings** before updating.
 
-After an update, What's New shows everything that changed since your previous version. [CHANGELOG.md](CHANGELOG.md) starts fresh with the first Beta, 0.9.0; the Dev builds before it (0.8.0 to 0.8.121) are in [docs/history/dev-changelog.md](docs/history/dev-changelog.md), and **About > All Changes Since the Start** shows both.
+After an update, What's New shows everything that changed since your previous version. [CHANGELOG.md](CHANGELOG.md) lists every change since the first Beta, 0.9.0.
 
 ### Uninstall
 
@@ -500,7 +499,7 @@ On Linux, publish the exe and run `bash installer/package-linux.sh publish dist`
 
 ```
 dist-files/             ReadMe.md, the source of the packages' Docs\ReadMe.txt
-docs/history/           the Dev builds' changelog (0.8.0 to 0.8.121), shown in About
+docs/history/           the changelog from before the Beta, shown in About
 installer/              WiX v5 MSI project (build-msi-wine.sh and package-linux.sh build on Linux)
 keys/                   supporter public keys and withdrawn code list
 src/KodiakCleaner.App/  WPF app: views, view models and the Honey, Classic, Glacier and Lagoon themes

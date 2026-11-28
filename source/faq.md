@@ -98,7 +98,7 @@ Reset to Default, under Settings, Advanced, puts every setting, your sidebar Fav
 
 ## What Is Kodiak Cleaner Beta?
 
-Kodiak Cleaner Beta (versions 0.9) is the last step before the first full release, 1.0. Every tool is there, and more people are testing it, so please report anything that doesn't work under Settings, Contact & Feedback. The changelog starts fresh with 0.9.0 Beta: About, See All Changes lists the Beta's changes, and All Changes Since the Start also lists the earlier Dev builds. Updating from a Dev build keeps your settings, backups and Supporter code.
+Kodiak Cleaner Beta (versions 0.9) is the last step before the first full release, 1.0. Every tool is there, and more people are testing it, so please report anything that doesn't work under Settings, Contact & Feedback. About, See All Changes lists every change in the Beta.
 
 ## Where Are My Backups, Logs and Reports?
 

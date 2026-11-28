@@ -10,9 +10,9 @@ export default function download(ctx) {
   const label = (r) => r.channel[0].toUpperCase() + r.channel.slice(1);
   // Kodiak Cleaner for Windows moved from Dev to Beta at 0.9.0; Mac and Linux are still Dev builds.
   const beta = ctx.channel === "Beta";
-  const channelNote = beta ? " The Beta is feature-complete and ready for wider testing. Dev installs are offered it as an update." : "";
+  const channelNote = beta ? " The Beta is feature-complete and ready for wider testing." : "";
   const channels = beta
-    ? `Kodiak Cleaner for Windows is in the <strong>Beta</strong> channel (0.9.x), after the early <strong>Dev</strong> builds (0.8.x). <strong>Stable</strong> (1.x) comes next. Every channel installs to <code>Program Files\\Kodiak Cleaner</code>, and installing one replaces another. The Mac and Linux editions are still Dev builds.`
+    ? `Kodiak Cleaner for Windows is in the <strong>Beta</strong> channel (0.9.x). <strong>Stable</strong> (1.x) comes next. Every channel installs to <code>Program Files\\Kodiak Cleaner</code>, and installing one replaces another. The Mac and Linux editions are still Dev builds.`
     : `Kodiak Cleaner is in the <strong>${esc(ctx.channel)}</strong> channel (${esc(latest.version.replace(/\.\d+$/, ".x"))}). <strong>Beta</strong> (0.9.x) comes next, then <strong>Stable</strong> (1.x). Every channel installs to <code>Program Files\\Kodiak Cleaner</code>, and updates stay on their own channel.`;
 
   const body = `

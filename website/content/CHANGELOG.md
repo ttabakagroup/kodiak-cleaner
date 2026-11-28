@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.17 Beta] - 2026-11-28
+
+### Help
+- The FAQ's "What Is Kodiak Cleaner Beta?" answer and the read me are shorter and only talk about the Beta.
+
 ## [0.9.16 Beta] - 2026-11-28
 
 ### Settings

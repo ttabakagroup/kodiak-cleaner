@@ -44,11 +44,16 @@ test("FAQ groups and the questions in each are A to Z, every question is answere
   assert.equal(new Set(ids).size, ids.length, "ids are unique");
 });
 
+test("the FAQ never mentions the Windows Dev builds (Ted, 2026-11-28)", () => {
+  const t = text(main(faq));
+  for (const s of ["Dev Build Update", "0.8.121", "earlier Dev builds", "Dev install"]) assert.ok(!t.includes(s), s);
+});
+
 test("the FAQ covers the topics Ted asked for, with the facts from the app", () => {
   const t = text(main(faq));
   for (const s of [
     "Is Kodiak Cleaner Free?", "no paid or Premium version", "MIT License",
-    "What Does Beta Mean?", "0.8.121 Dev", "offered the Beta",
+    "What Does Beta Mean?",
     "backed up before every change", "Recycle Bin", "caution",
     "no telemetry", "Privacy Policy",
     "SmartScreen", "More info", "Run anyway", "Get-FileHash",
