@@ -534,6 +534,14 @@
                                            Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RainbowProgress}" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Rainbow Progress" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="A glowing rainbow border and a tint that fill the progress card in Archives and Discs as a job goes along (burning, writing USB drives, copying). With animations off, the colors stand still."
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="0,16,0,0">

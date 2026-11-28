@@ -140,6 +140,8 @@ public sealed class Settings
     /// <summary>Optional accent color name (Windows, Blue, ...); "" keeps the color scheme's own accent.</summary>
     /// <summary>Logo dance and moving busy bars; off stops every animation (Ted, 0.8.10).</summary>
     public bool Animations { get; set; } = true;
+    /// <summary>Rainbow Progress (Ted, 2026-11-28): the glowing border and fill on Archives and Discs progress cards.</summary>
+    public bool RainbowProgress { get; set; } = true;
     public string Accent { get; set; } = "";
     /// <summary>Text Size in percent (Ted, 2026-10-24): every window scaled by it, on top of Windows' display scaling. See <see cref="TextScale"/>.</summary>
     public int TextSize { get; set; } = KodiakCleaner.Core.Util.TextSize.Default;
@@ -307,6 +309,7 @@ public sealed class Settings
         Palette = Enum.TryParse<Palette>(ini.Get("Appearance", "Palette"), ignoreCase: true, out var pal) ? pal : Palette;
         Accent = AccentColors.Migrate(ini.Get("Appearance", "Accent") ?? Accent);
         Animations = ini.GetBool("Appearance", "Animations", Animations);
+        RainbowProgress = ini.GetBool("Appearance", "RainbowProgress", RainbowProgress);
         TextSize = KodiakCleaner.Core.Util.TextSize.Normalize(ini.GetInt("Appearance", "TextSize", TextSize));
         ArchivesToolbar = KodiakCleaner.Core.Util.ToolbarLayouts.Parse(ini.Get("Appearance", "ArchivesToolbar"));
 
@@ -399,6 +402,7 @@ public sealed class Settings
         ini.Set("Appearance", "Palette", Palette.ToString());
         ini.Set("Appearance", "Accent", Accent);
         ini.Set("Appearance", "Animations", Animations);
+        ini.Set("Appearance", "RainbowProgress", RainbowProgress);
         ini.Set("Appearance", "TextSize", TextSize);
         ini.Set("Appearance", "ArchivesToolbar", ArchivesToolbar.ToString());
 

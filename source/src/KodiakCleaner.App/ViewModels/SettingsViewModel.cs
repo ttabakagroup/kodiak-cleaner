@@ -597,6 +597,12 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(value, v => { S.Animations = v; Motion.Instance.Refresh(); });
     }
 
+    public bool RainbowProgress
+    {
+        get => S.RainbowProgress;
+        set => Apply(value, v => { S.RainbowProgress = v; Motion.Instance.Refresh(); });
+    }
+
     /// <summary>Text Size in percent. The slider sends it when let go (or on each arrow key), not while dragging: the window
     /// rescaling under the pointer would move the slider away from it.</summary>
     public int TextSize

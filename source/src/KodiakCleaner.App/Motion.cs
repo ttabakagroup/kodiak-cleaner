@@ -21,9 +21,16 @@ public sealed class Motion : INotifyPropertyChanged
 
     public bool Enabled => Settings.Current.Animations && SystemParameters.ClientAreaAnimation;
 
+    /// <summary>Rainbow Progress on Archives and Discs progress cards (Settings › Appearance, on by default; still when animations are off).</summary>
+    public bool Rainbow => Settings.Current.RainbowProgress;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
+    public void Refresh()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Rainbow)));
+    }
 }
 
 /// <summary>The bear logo's little dance: a hop and a wiggle on hover and click, used in the sidebar and Getting Started.</summary>

@@ -5,15 +5,21 @@
     <!-- A tab's step in progress (bar, step in words, time, Cancel), then how it went, with its log. -->
     <StackPanel>
         <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <StackPanel>
-                    <TextBlock Text="{Binding BusyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <ProgressBar Height="8" Margin="0,8,0,0" Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}"
-                                 AutomationProperties.Name="Progress" />
-                    <local:TaskClock Margin="0,6,0,0" Owner="{Binding Page}" />
-                </StackPanel>
-            </DockPanel>
+            <!-- Rainbow Progress (Ted, 2026-11-28): the tint under the content and the glowing border over the card's edge, both
+                 reaching past the card's 20 px padding (Edge 1 px further, onto the border line). -->
+            <Grid>
+                <local:RainbowProgress Part="Fill" Margin="-19" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="{Binding BusyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ProgressBar Height="8" Margin="0,8,0,0" Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}"
+                                     AutomationProperties.Name="Progress" />
+                        <local:TaskClock Margin="0,6,0,0" Owner="{Binding Page}" />
+                    </StackPanel>
+                </DockPanel>
+                <local:RainbowProgress Part="Edge" Margin="-21" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}" />
+            </Grid>
         </Border>
         <Border Margin="0,0,0,12" Padding="14,10" CornerRadius="{DynamicResource Radius}" BorderThickness="1"
                 Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
