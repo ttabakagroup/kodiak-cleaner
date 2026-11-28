@@ -79,7 +79,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         if (_mode == m) return;
         bool wasSave = IsSave, wasClone = IsClone;
         _mode = m;
-        foreach (var n in new[] { nameof(IsFlash), nameof(IsBootable), nameof(IsSave), nameof(IsClone), nameof(IsMulti), nameof(StartLabel), nameof(StartCaption), nameof(DriveCaption), nameof(DriveTitle), nameof(DriveText), nameof(ShowImage), nameof(ShowWipe), nameof(ShowWindows), nameof(ShowLinux), nameof(ShowToGo), nameof(ShowSetup), nameof(CanPickFileSystem), nameof(ShowFormatChoices), nameof(StartIsSafe), nameof(StartIsDanger) })
+        foreach (var n in new[] { nameof(IsFlash), nameof(IsBootable), nameof(IsSave), nameof(IsClone), nameof(IsMulti), nameof(StartLabel), nameof(StartCaption), nameof(DriveCaption), nameof(DriveTitle), nameof(DriveText), nameof(ShowImage), nameof(ShowWipe), nameof(ShowWindows), nameof(ShowLinux), nameof(ShowToGo), nameof(ShowSetup), nameof(CanPickFileSystem), nameof(ShowFormatChoices), nameof(StartIsSafe), nameof(StartIsDanger), nameof(ShowSimpleLabel) })
             OnPropertyChanged(n);
         CommandManager.InvalidateRequerySuggested();
         if ((wasSave != IsSave || wasClone != IsClone) && _read) _ = RefreshAsync(); // saving and cloning read drives that can't be written
@@ -119,8 +119,9 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     private void NotifySteps()
     {
-        foreach (var n in new[] { nameof(HasImage), nameof(Step1State), nameof(Step2State), nameof(Step3State), nameof(Step1Done), nameof(Step2Done), nameof(ImageName), nameof(EraseText), nameof(ShowSimpleWindows), nameof(ShowSimpleLinux) })
+        foreach (var n in new[] { nameof(HasImage), nameof(Step1State), nameof(Step2State), nameof(Step3State), nameof(Step1Done), nameof(Step2Done), nameof(ImageName), nameof(EraseText), nameof(ShowSimpleWindows), nameof(ShowSimpleLinux), nameof(ShowSimpleLabel) })
             OnPropertyChanged(n);
+        NotifyLabel();
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -614,7 +615,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
 
     public ObservableCollection<string> FileSystems { get; } = new();
     private string _fileSystem = "FAT32";
-    public string FileSystem { get => _fileSystem; set { if (value is not null && Set(ref _fileSystem, value)) { Clusters(); OnPropertyChanged(nameof(FileSystemNote)); } } }
+    public string FileSystem { get => _fileSystem; set { if (value is not null && Set(ref _fileSystem, value)) { Clusters(); OnPropertyChanged(nameof(FileSystemNote)); NotifyLabel(); } } }
     /// <summary>Why the file systems offered are what they are, and what the picked one means.</summary>
     public string FileSystemNote =>
         _target is null ? "" :
@@ -664,7 +665,32 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     /// <summary>The image's own volume name, the drive's default name (Ted, 2026-11-28).</summary>
     private string? _imageLabel;
     private string _label = "";
-    public string Label { get => _label; set => Set(ref _label, value ?? ""); }
+    public string Label { get => _label; set { if (Set(ref _label, value ?? "")) NotifyLabel(); } }
+
+    // Drive name (Ted, 2026-11-28): shown in Simple too, with a count for the file system, Shorten to Fit and Use the Image's Name.
+    public bool ShowSimpleLabel => _simple && HasImage && IsBootable && !IsToGo;
+    public int LabelLimit => UsbPlans.LabelLimit(_fileSystem);
+    public string LabelCount => $"{_label.Length} of {LabelLimit} characters on {(_fileSystem.Length > 0 ? _fileSystem : "this file system")}";
+    private string LabelFitted => UsbPlans.Label(_label, _fileSystem);
+    public bool LabelNeedsFit => LabelFitted != _label;
+    public string LabelFitNote => !LabelNeedsFit ? "" : LabelFitted.Length == 0
+        ? "This name has no letters or numbers the drive can use, so the drive will have no name."
+        : $"{_fileSystem} drive names hold up to {LabelLimit} letters, numbers, spaces, - and _{(_fileSystem.Equals("NTFS", StringComparison.OrdinalIgnoreCase) ? "" : " in capitals")}, so it will be written as \"{LabelFitted}\".";
+    public bool CanResetLabel => _label != UsbPlans.DefaultLabel(_imageLabel, IsWindows, IsLinux, _fileSystem);
+    public string LabelWarning => IsLinux && !string.IsNullOrWhiteSpace(_imageLabel) && LabelFitted != UsbPlans.Label(_imageLabel!, _fileSystem)
+        ? $"Some Linux images find their files by the drive's name ({_imageLabel}). A different name can stop it from starting; keep the image's name unless you're sure."
+        : "";
+    public bool HasLabelWarning => LabelWarning.Length > 0;
+    public ICommand FitLabelCommand => _fitLabel ??= new RelayCommand(() => Label = LabelFitted);
+    private ICommand? _fitLabel;
+    public ICommand ResetLabelCommand => _resetLabel ??= new RelayCommand(() => Label = _autoLabel = UsbPlans.DefaultLabel(_imageLabel, IsWindows, IsLinux, _fileSystem));
+    private ICommand? _resetLabel;
+
+    private void NotifyLabel()
+    {
+        foreach (var n in new[] { nameof(LabelLimit), nameof(LabelCount), nameof(LabelNeedsFit), nameof(LabelFitNote), nameof(CanResetLabel), nameof(LabelWarning), nameof(HasLabelWarning) })
+            OnPropertyChanged(n);
+    }
 
     private bool _quick = true;
     public bool QuickFormat { get => _quick; set => Set(ref _quick, value); }

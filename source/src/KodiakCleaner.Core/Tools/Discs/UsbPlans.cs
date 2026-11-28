@@ -205,6 +205,9 @@ public static class UsbPlans
     public static string DefaultLabel(string? imageLabel, bool windows, bool linux, string fs) =>
         Label(imageLabel ?? "", fs) is { Length: > 0 } own ? own : Label(windows ? "WINSETUP" : linux ? "LIVE USB" : "USB DRIVE", fs);
 
+    /// <summary>How many characters a drive name can have on this file system: 32 on NTFS, 11 on FAT32 and exFAT.</summary>
+    public static int LabelLimit(string fs) => fs.Equals("NTFS", StringComparison.OrdinalIgnoreCase) ? 32 : 11;
+
     /// <summary>A drive name diskpart takes: ASCII letters, digits, spaces, hyphens and underscores; 11 characters (capitals) on FAT, 32 on NTFS.</summary>
     public static string Label(string wanted, string fs)
     {
