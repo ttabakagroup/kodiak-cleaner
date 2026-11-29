@@ -80,46 +80,58 @@ public partial class ArchivesView : UserControl
         menu.IsOpen = true;
     }
 
-    // ===== Pinned tabs (Ted, 2026-11-29): right-click a tab to pin it to the bar or unpin it, so it isn't behind More… every time. =====
+    // ===== Pinned tabs (Ted, 2026-11-29): right-click any tab, a tab under More… or More… itself for one list of every tab with a
+    // tick for each one in the tab bar. Ticking pins, unticking unpins, and the list stays open (Ted: the one-item menu that closed
+    // felt disjointed), so several can be changed at once and it's always clear which tab is which. =====
 
-    /// <summary>Right-click a tab in the bar: Unpin from Tab Bar (it goes back under More…).</summary>
     private void Tab_RightClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: string key } target || Vm is not { } vm) return;
         e.Handled = true;
-        ShowPinMenu(target, MenuEntry("Unpin from Tab Bar", "\uE77A", () => vm.Unpin(key)));
+        ShowPinList((sender as FrameworkElement)?.Tag as string);
     }
 
-    /// <summary>Right-click a tab in the More… list: Pin to Tab Bar.</summary>
     private void MoreItem_RightClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender is not MenuItem { CommandParameter: string key } || Vm is not { } vm) return;
         e.Handled = true;
         if (MoreTabs.ContextMenu is { } more) more.IsOpen = false;
-        var name = ArchivesViewModel.TabNames[key];
-        ShowPinMenu(MoreTabs, MenuEntry("Open " + name, "\uE8A7", () => vm.Tab = key), MenuEntry("Pin " + name + " to Tab Bar", "\uE718", () => vm.Pin(key)));
+        ShowPinList((sender as MenuItem)?.CommandParameter as string);
     }
 
-    /// <summary>Right-click More… itself: pin any of the tabs it holds.</summary>
     private void MoreTabs_RightClick(object sender, MouseButtonEventArgs e)
     {
-        if (Vm is not { } vm) return;
         e.Handled = true;
-        ShowPinMenu(MoreTabs, [.. vm.MoreKeys.Select(k => MenuEntry("Pin " + ArchivesViewModel.TabNames[k] + " to Tab Bar", "\uE718", () => vm.Pin(k)))]);
+        ShowPinList(null);
     }
 
-    private void ShowPinMenu(FrameworkElement target, params MenuItem[] items)
+    /// <summary>Show in the Tab Bar: every tab with a tick, staying open; the right-clicked tab gets the keyboard focus.</summary>
+    private void ShowPinList(string? focusKey)
     {
-        var menu = new ContextMenu { PlacementTarget = target, Placement = PlacementMode.Bottom, DataContext = DataContext };
-        foreach (var item in items) menu.Items.Add(item);
+        if (Vm is not { } vm) return;
+        // Anchored to the whole bar, so the list doesn't move or close when the tab it came from leaves the bar.
+        var menu = new ContextMenu { PlacementTarget = TabBar, Placement = PlacementMode.Bottom, DataContext = DataContext };
+        menu.Items.Add(new MenuItem { Header = "Show in the Tab Bar", IsEnabled = false, FontWeight = FontWeights.SemiBold });
+        menu.Items.Add(new Separator());
+        MenuItem? focus = null;
+        foreach (var key in KodiakCleaner.Core.Util.TabPins.Order)
+        {
+            var always = key == KodiakCleaner.Core.Util.TabPins.Always;
+            var item = new MenuItem
+            {
+                Header = ArchivesViewModel.TabNames[key],
+                IsCheckable = true,
+                IsChecked = vm.IsPinned(key),
+                IsEnabled = !always,
+                StaysOpenOnClick = true,
+                ToolTip = always ? "Archives and Images always stays in the tab bar." : "Ticked tabs show in the tab bar; the rest are under More….",
+            };
+            if (always) ToolTipService.SetShowOnDisabled(item, true);
+            item.Checked += (_, _) => vm.Pin(key);
+            item.Unchecked += (_, _) => vm.Unpin(key);
+            menu.Items.Add(item);
+            if (key == focusKey && !always) focus = item;
+        }
+        if (focus is not null) menu.Opened += (_, _) => focus.Focus();
         menu.IsOpen = true;
-    }
-
-    private MenuItem MenuEntry(string header, string glyph, Action click)
-    {
-        var item = new MenuItem { Header = header, Icon = new TextBlock { Text = glyph, Style = (Style)FindResource("Icon"), FontSize = 14 } };
-        item.Click += (_, _) => click();
-        return item;
     }
 
     private void Menu_Click(object sender, RoutedEventArgs e)

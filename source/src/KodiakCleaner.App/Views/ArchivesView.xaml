@@ -179,9 +179,10 @@
                  bar; 2026-11-29: right-click a tab to pin it to the bar or unpin it). -->
             <!-- One line always (Ted, 2026-11-27): in a narrow window the row shrinks a little instead of wrapping. -->
             <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,12,0,0">
-            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
+            <Border x:Name="TabBar" Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal">
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Archives and Images" IsChecked="{Binding ShowOpen}" />
+                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Archives and Images" IsChecked="{Binding ShowOpen}" Tag="open"
+                                 PreviewMouseRightButtonUp="Tab_RightClick" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Audio CD" IsChecked="{Binding ShowAudio}" Tag="audio"
                                  Visibility="{Binding PinAudio, Converter={StaticResource BoolToVis}}" PreviewMouseRightButtonUp="Tab_RightClick" />
                     <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Disc Burner" IsChecked="{Binding ShowBurn}" Tag="burn"
@@ -206,17 +207,17 @@
                         <RadioButton.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Audio CD" IsCheckable="True" IsChecked="{Binding ShowAudio, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="audio"
-                                          Visibility="{Binding PinAudio, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to pin it to the tab bar." />
+                                          Visibility="{Binding PinAudio, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
                                 <MenuItem Header="Disc Burner" IsCheckable="True" IsChecked="{Binding ShowBurn, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="burn"
-                                          Visibility="{Binding PinBurn, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to pin it to the tab bar." />
+                                          Visibility="{Binding PinBurn, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
                                 <MenuItem Header="Sector Viewer" IsCheckable="True" IsChecked="{Binding ShowSectors, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="sectors"
-                                          Visibility="{Binding PinSectors, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to pin it to the tab bar." />
+                                          Visibility="{Binding PinSectors, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
                                 <MenuItem Header="USB Writer" IsCheckable="True" IsChecked="{Binding ShowUsb, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="usb"
-                                          Visibility="{Binding PinUsb, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to pin it to the tab bar." />
+                                          Visibility="{Binding PinUsb, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
                                 <MenuItem Header="Virtual Drives" IsCheckable="True" IsChecked="{Binding ShowDrives, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="drives"
-                                          Visibility="{Binding PinDrives, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to pin it to the tab bar." />
+                                          Visibility="{Binding PinDrives, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
                                 <MenuItem Header="Windows Image" IsCheckable="True" IsChecked="{Binding ShowImage, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="image"
-                                          Visibility="{Binding PinImage, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to pin it to the tab bar." />
+                                          Visibility="{Binding PinImage, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
                             </ContextMenu>
                         </RadioButton.ContextMenu>
                     </RadioButton>

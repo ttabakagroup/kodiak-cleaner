@@ -157,7 +157,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     /// <summary>"More…", or the open tab's name when it's one of those.</summary>
     public string MoreText => ShowMore && TabNames.TryGetValue(_tab, out var name) ? name : "More…";
     /// <summary>The tabs More… holds, for its tooltip, and how to pin one.</summary>
-    public string MoreTip => string.Join(", ", MoreKeys.Select(k => TabNames[k])) + ". Right-click a tab to pin it to the tab bar.";
+    public string MoreTip => string.Join(", ", MoreKeys.Select(k => TabNames[k])) + ". Right-click any tab to choose which tabs show in the tab bar.";
     private ICommand? _showTab;
     public ICommand ShowTabCommand => _showTab ??= new RelayCommand<string>(t => { if (t is { Length: > 0 }) Tab = t; });
 

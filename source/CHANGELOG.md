@@ -5,6 +5,12 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.21 Beta] - 2026-11-29
+
+### Archives and Discs
+- Right-clicking any tab, a tab under More… or More… itself now opens one list, Show in the Tab Bar, with every tab and a tick for each one in the bar. Tick or untick as many as you like: the list stays open and the tab bar changes as you go.
+- Menu items that can be ticked (such as the tabs under More…) now show a check mark when ticked.
+
 ## [0.9.20 Beta] - 2026-11-29
 
 ### Archives and Discs

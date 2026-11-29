@@ -778,11 +778,19 @@
                 <ControlTemplate TargetType="MenuItem">
                     <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource Radius}" Padding="10,7,16,7">
                         <DockPanel>
-                            <ContentPresenter x:Name="IconHost" DockPanel.Dock="Left" ContentSource="Icon" Width="18" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <Grid DockPanel.Dock="Left" Width="18" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <ContentPresenter x:Name="IconHost" ContentSource="Icon" />
+                                <!-- A ticked item (IsCheckable) shows a check mark where the icon goes. -->
+                                <TextBlock x:Name="Check" Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource AccentText}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                            </Grid>
                             <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                        </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHover}" />
                         </Trigger>
