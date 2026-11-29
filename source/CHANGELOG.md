@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.19 Beta] - 2026-11-29
+
+### Archives and Discs
+- Windows Setup from a USB drive made here no longer stops after applying the image with "The boot configuration data store could not be opened" (multiple indistinguishable devices). The drive's hidden start-up partition is no longer marked as an EFI system partition, so Setup can't mistake it for the PC's own. It stays hidden and PCs start from it the same. Drives made with 0.9.18 need to be made again.
+
 ## [0.9.18 Beta] - 2026-11-28
 
 ### Archives and Discs

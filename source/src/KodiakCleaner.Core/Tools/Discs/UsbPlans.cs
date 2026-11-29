@@ -215,21 +215,18 @@ public static class UsbPlans
     /// <summary>
     /// Hides the start-up partition once it's written (Ted, 2026-11-28: one drive in Explorer, never a window popping open, "maximum
     /// compatibility"). It stays the last partition, so the main one is partition 1: older Windows shows only a removable drive's first
-    /// partition, and Setup finds its files there. Its letter is removed and it's given the EFI system partition type (GPT
-    /// c12a7328-…; MBR 0xEF): the type every UEFI firmware looks for, including picky ones that only start from it, and one Windows
-    /// never mounts or gives a letter, so it stays hidden when the drive is plugged in again. GPT also gets hidden + no drive letter
-    /// (0xC000000000000000) in case the type can't be set.
+    /// partition, and Setup finds its files there. Its letter is removed, and on GPT it gets hidden + no drive letter (0xC000000000000000),
+    /// so Windows never gives it a letter when the drive is plugged in again. It keeps its basic data type (MBR: FAT32), never the EFI
+    /// system partition type (Ted, 2026-11-29): with a second EFI system partition on the stick, Windows Setup and bcdedit/bcdboot can't
+    /// tell which one is the PC's ("The boot configuration data store could not be opened ... multiple indistinguishable devices") and
+    /// stop after applying the image. UEFI firmware starts removable drives from any FAT partition with \EFI\BOOT\BOOTx64.EFI.
     /// </summary>
     public static List<string> HideStartScript(string startRoot, bool gpt)
     {
         var lines = new List<string> { "select volume " + startRoot.TrimEnd('\\', ':'), "remove all noerr" };
-        if (gpt) lines.AddRange(["gpt attributes=0xC000000000000000", $"set id={EspGuid} override noerr"]);
-        else lines.Add("set id=ef override noerr");
+        if (gpt) lines.Add("gpt attributes=0xC000000000000000");
         return lines;
     }
-
-    /// <summary>The EFI system partition type on GPT.</summary>
-    public const string EspGuid = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
 
     /// <summary>FAT32 partitions diskpart will format top out at 32 GB, so a bigger drive gets a 32 GB partition.</summary>
     public const int Fat32MaxMb = 32 * 1024 - 8;

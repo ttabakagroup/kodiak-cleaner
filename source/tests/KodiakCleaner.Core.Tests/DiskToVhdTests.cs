@@ -145,7 +145,9 @@ public sealed class UsbSimpleTests
         Assert.True(small.Gpt);
         Assert.False(UsbPlans.NeedsStartPartition(new BootableUsbOptions { Gpt = small.Gpt, Target = small.Target, FileSystem = small.FileSystem }));
         Assert.Equal("NTFS", UsbPlans.Auto("windows", hybrid: false, biggestFile: UsbPlans.Fat32FileLimit).FileSystem);
-        Assert.Equal(["select volume F", "remove all noerr", "gpt attributes=0xC000000000000000", "set id=c12a7328-f81f-11d2-ba4b-00a0c93ec93b override noerr"], UsbPlans.HideStartScript("F:\\", gpt: true));
+        Assert.Equal(["select volume F", "remove all noerr", "gpt attributes=0xC000000000000000"], UsbPlans.HideStartScript("F:\\", gpt: true));
+        // Ted, 2026-11-29: never the EFI system partition type (Windows Setup stopped with "multiple indistinguishable devices").
+        Assert.DoesNotContain(UsbPlans.HideStartScript("F:\\", gpt: true), l => l.StartsWith("set id", StringComparison.Ordinal));
         var tiny = new BootableUsbOptions { Gpt = true, Target = TargetSystem.Uefi, FileSystem = "NTFS", SmallStartPartition = true };
         Assert.True(UsbPlans.UsesSmallStart(tiny));
         Assert.False(UsbPlans.UsesSmallStart(tiny with { FileSystem = "exFAT" }));
@@ -157,7 +159,7 @@ public sealed class UsbSimpleTests
             Assert.Equal("5e22e6209ea557fce49cdbab7d06be4fc99e65d45c4fba01da928e763776bb94", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(x64)).ToLowerInvariant());
         using (var drv = UsbPlans.OpenSmallStartFile("ntfs_x64.efi"))
             Assert.Equal("d77e7f1c317a42467d3f7ade7b3e0a20996b9bf541492fbc15d6245d8d46dcac", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(drv)).ToLowerInvariant());
-        Assert.Equal(["select volume F", "remove all noerr", "set id=ef override noerr"], UsbPlans.HideStartScript("F:\\", gpt: false));
+        Assert.Equal(["select volume F", "remove all noerr"], UsbPlans.HideStartScript("F:\\", gpt: false));
         Assert.Equal(4096, UsbPlans.DefaultClusterSize("NTFS", 128L << 30)); // Ted, 2026-11-28: "4096 Bytes (Default)"
         Assert.Equal(16384, UsbPlans.DefaultClusterSize("FAT32", 128L << 30)); // the 32 GB partition
         Assert.Equal(8192, UsbPlans.DefaultClusterSize("FAT32", 14L << 30));
