@@ -35,6 +35,7 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ### Interface
 - Kodiak Cleaner opens at a roomier 1600 x 960 so every tool fits without squeezing, or maximized on smaller screens, and remembers the size and place you leave it at. It never grows bigger than the screen it is on, can be made as small as a quarter of a small screen, and its title bar can't be dragged off the screen.
+- Pop-up windows grow wide enough for all their buttons, so none is cut off.
 
 ### Lists and Tables
 - Type to find, like File Explorer: click any list or table and start typing a name to jump straight to it. Letters typed quickly make a word ("goo" finds Google Chrome), and pressing the same letter again steps through every entry starting with it. Nothing is filtered or hidden, and typing in a search box works as before.

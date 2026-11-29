@@ -5,6 +5,43 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.18 Beta] - 2026-11-28
+
+### Archives and Discs
+- Make Bootable USB and the other USB Writer jobs no longer stop with "This disk is already online" when the drive was already ready. The same fix covers Drive Wiper. If diskpart does stop, its full reply now goes in the report.
+- Make Bootable USB no longer stops with "Could not find a part of the path" right after formatting. On some USB drives Windows makes the new partition's volume a moment late, so formatting did nothing. Each partition is now formatted on its own, waiting for its volume, and the drive's new letter is used (or a free one is given), never the letter it had before. Drive Wiper's formatting works the same way.
+- The cluster size list shows the format's default with its size once a drive is picked (for example 4096 Bytes (Default) for NTFS), and that size is used.
+- Windows images that keep Windows in install.esd or split install.swm pieces get one install.wim on the drive by default (every edition, with Windows' DISM, checked), so the image can be opened, serviced and customized later. An image DISM can't read (old encrypted downloads) is copied as it is. Make One Install.wim turns it off.
+- Before a Windows image's install.esd is converted, USB Writer says how long it will take and asks: Convert (Recommended, fast compression), Smallest File (maximum compression, slower) or Keep As It Is. Convert Faster is also a switch under Advanced, on by default. The time left during the conversion is no longer hours too long: the first edition does most of the work. Editions to Include (under Advanced) picks which Windows editions go in the new install.wim, each with a short description. Home, Home Single Language, Pro and Enterprise start ticked; N editions (without media apps) and editions that need a special key start unticked. Include All ticks every one. The conversion is now done on this PC's own drive and copied over in one go, which is quicker than writing to the USB drive as it goes. With Check the Drive Afterwards on, the new install.wim (or its install.swm pieces) is read back from the drive and compared before this PC's copy is deleted.
+- Archives and Discs keeps only Archives and Images and USB Writer in the tab bar. More… opens the rest A to Z (Audio CD, Disc Burner, Sector Viewer, Virtual Drives, Windows Image) and shows the open one's name.
+- USB Writer History: every drive made here, with how long each step took and how fast it went, kept only on this PC. Remove any job, Clear All, Export as CSV, or open a job's log. Past conversions make the time estimate before converting better.
+- When a USB Writer job finishes, its message glows and pulses in rainbow colors until you click it or open the log (off with Rainbow Progress).
+- The time left on USB Writer jobs learns from History: each step is weighed by how long it really took on this PC before, so the percentage moves with time. Steps that can't report a percentage (formatting, splitting) move the bar by their expected time instead of standing still.
+- USB Writer shows one progress for the whole job: one bar and percentage from the wipe to the last check, the time elapsed and left for all of it, and which step it's on ("Step 3 of 6 · Copying files…"). It no longer starts over at every step.
+- Rainbow Progress: the progress card in Archives and Discs gets a glowing rainbow border that traces around it as the job goes along, and a rainbow tint that fills it from the left. While a step has no percentage yet, a glowing piece of the border runs round the card and a soft band of color sweeps across it. With animations off the colors stand still; Settings > Appearance > Rainbow Progress turns it off.
+- The hidden start-up partition of a Windows USB drive stays the last partition, gets the EFI system partition type and never a drive letter, so File Explorer shows one drive, also when it's plugged in again. No AutoPlay or Explorer windows pop up while a drive is being written.
+- New Start-Up Partition choice under Advanced: Microsoft Files (Best Compatibility), the default, or Small (1 MB), a small signed boot loader and NTFS driver that save space but that some Secure Boot PCs won't start. The i button explains both.
+- Arm64 follows the image: the image's processor (64-bit x64 or Arm64) is shown when it's picked, Arm64 images are laid out for UEFI only, Download Linux offers Ubuntu (LTS) for Arm, and Download Windows opens Microsoft's Arm64 page on an Arm PC.
+- More Windows Setup Choices for bootable USB drives: Leave Out Extras (Copilot, suggested apps, the new Outlook and other added apps, OneDrive for new accounts and Fast Startup), Turn Off Automatic BitLocker Encryption, Use 2023-Signed Start-Up Files (from this PC, for PCs that only trust Microsoft's 2023 certificate) and Block Older Windows Start-Up Files (Microsoft's boot manager block list, with a clear warning). Skip the Privacy Questions is now on by default.
+- Windows Setup USB drives pick their layout from the image: one FAT32 drive when every file is under 4 GB, as Microsoft's own media tool makes it, and NTFS when install.wim or install.esd is bigger, so it stays one file and is never split. An NTFS drive gets a small FAT32 start-up partition so UEFI PCs start it, Secure Boot included; it's hidden afterwards, so File Explorer shows one drive. FAT32 with a split image is still under Advanced.
+- Bootable USB drives use GPT whenever they can. A drive that refuses GPT is set up as MBR instead, which UEFI PCs start just the same, and the report says so.
+- New Extended Label and Icon Files switch (on by default) for bootable USB drives: File Explorer shows the drive with the name you chose (up to 32 characters on NTFS) and an icon that matches the image. Windows Setup drives use the setup icon from the Windows image itself; Ubuntu, Kubuntu, Xubuntu, Zorin OS, Linux Mint, Fedora, Debian, openSUSE and Arch get a lettered tile in a color for each.
+- A bootable USB drive now keeps the image's own name (for example CCCOMA_X64FRE_EN-US_DV9 for Windows or ARCH_202411), shortened only where the file system needs it (11 characters on FAT32). Some Linux images find their files by that name. You can still type your own.
+- The drive name box remembers the names drives were made with: they sit to the right of the box, a click puts one in, and you can still type any name. On a narrow window the names that don't fit are hidden. Clear Names forgets them.
+- "Use the Open Image" is now "Use Image from Archives Tab", with a small i beside it that explains it: it picks the image open on the Archives and Images tab, so you don't have to find it again.
+- One last check before USB Writer erases a drive: a window shows the drive's letter, name, disk number, type, size and serial number, and the Format the Drive button only works once you type FORMAT. It's on by default; Type FORMAT Before Erasing a Drive under Advanced, Before Writing turns it off.
+- Download Linux offers Zorin OS (the free Core edition), checked against the SHA-256 Zorin publishes like the others.
+- USB Writer's Select Target has a Show Non-USB Drives tick box, so internal drives and external drives Windows doesn't call removable can be picked in Simple too. The Windows drive is never listed, and erasing a non-USB drive asks again with a plain warning first.
+
+### Interface
+- Kodiak Cleaner opens at a roomier 1600 x 960 so every tool fits without squeezing, or maximized on smaller screens, and remembers the size and place you leave it at. It never grows bigger than the screen it is on, can be made as small as a quarter of a small screen, and its title bar can't be dragged off the screen.
+- Pop-up windows grow wide enough for all their buttons, so none is cut off.
+
+### Lists and Tables
+- Type to find, like File Explorer: click any list or table and start typing a name to jump straight to it. Letters typed quickly make a word ("goo" finds Google Chrome), and pressing the same letter again steps through every entry starting with it. Nothing is filtered or hidden, and typing in a search box works as before.
+- It works everywhere there's a list: the Cleaner, Registry, Startup, Programs, Duplicate Finder, Disk Analyzer, Archives and Discs, Task Manager and every other tool, the pop-up windows, and both sidebars (type a tool's name, then press Space or Enter to open it).
+- Screen readers read out the entry it jumps to. Space on its own still ticks the highlighted entries; in the middle of a name it's part of the name.
+
 ## [0.9.17 Beta] - 2026-11-28
 
 ### Help
