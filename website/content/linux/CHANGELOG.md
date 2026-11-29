@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.24 Dev] - 2026-11-28
+
+### Added
+- **Type to find in every table:** click a table and start typing a name to jump straight to it, like a file manager. Letters typed quickly make a word, and pressing the same letter again steps through every row starting with it. Nothing is filtered or hidden, and screen readers read out the row it lands on. Space on its own still ticks the highlighted rows.
+
 ## [0.8.23 Dev] - 2026-10-26
 
 ### Changed
