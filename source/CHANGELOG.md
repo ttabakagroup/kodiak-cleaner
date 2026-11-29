@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.20 Beta] - 2026-11-29
+
+### Archives and Discs
+- Pin any tab to the tab bar: right-click a tab in More… (or More… itself) and choose Pin to Tab Bar, and it stays in the bar instead of behind More…. Right-click a tab in the bar to unpin it. More… disappears when every tab is pinned. Archives and Images always stays.
+
 ## [0.9.19 Beta] - 2026-11-29
 
 ### Archives and Discs

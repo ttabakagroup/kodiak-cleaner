@@ -416,6 +416,9 @@ privacy first, local first, security paramount, convenient, practical and useful
   file list under 620 px (`ArchivesView.Panes_SizeChanged`) and moves the open file's name under the path.
   `PageHost` also takes the mouse wheel for the page unless the pointer is over an inner ScrollViewer that can still scroll that way, an
   open ComboBox or a multiline TextBox. Archives' tab strip is one StackPanel row in a DownOnly Viewbox (never wraps).
+  Pinned tabs (Ted, 2026-11-29, Core `Util/TabPins`, `[Archives] PinnedTabs`, default open,usb): right-click a bar tab > Unpin from Tab Bar,
+  right-click a More… item (or More… itself) > Pin to Tab Bar. Pinned tabs show in the bar (Archives and Images, always pinned, first; then A to Z),
+  the rest under More…, which hides when nothing is left in it.
 - Archives Edit (Ted, 2026-11-27): `ArchivesViewModel.EditRowAsync` copies the file out (ExtractToTemp, or a copy of an added file so
   the person's own file is never changed), opens it with `Shell.EditFile` (text kinds in Notepad, else the shell's edit verb, else Open
   With; never runs it) and watches the copy; each save there is `ArchiveSession.Add`ed into the same folder (shown "Changed, Not Saved",

@@ -80,6 +80,48 @@ public partial class ArchivesView : UserControl
         menu.IsOpen = true;
     }
 
+    // ===== Pinned tabs (Ted, 2026-11-29): right-click a tab to pin it to the bar or unpin it, so it isn't behind More… every time. =====
+
+    /// <summary>Right-click a tab in the bar: Unpin from Tab Bar (it goes back under More…).</summary>
+    private void Tab_RightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string key } target || Vm is not { } vm) return;
+        e.Handled = true;
+        ShowPinMenu(target, MenuEntry("Unpin from Tab Bar", "\uE77A", () => vm.Unpin(key)));
+    }
+
+    /// <summary>Right-click a tab in the More… list: Pin to Tab Bar.</summary>
+    private void MoreItem_RightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not MenuItem { CommandParameter: string key } || Vm is not { } vm) return;
+        e.Handled = true;
+        if (MoreTabs.ContextMenu is { } more) more.IsOpen = false;
+        var name = ArchivesViewModel.TabNames[key];
+        ShowPinMenu(MoreTabs, MenuEntry("Open " + name, "\uE8A7", () => vm.Tab = key), MenuEntry("Pin " + name + " to Tab Bar", "\uE718", () => vm.Pin(key)));
+    }
+
+    /// <summary>Right-click More… itself: pin any of the tabs it holds.</summary>
+    private void MoreTabs_RightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        e.Handled = true;
+        ShowPinMenu(MoreTabs, [.. vm.MoreKeys.Select(k => MenuEntry("Pin " + ArchivesViewModel.TabNames[k] + " to Tab Bar", "\uE718", () => vm.Pin(k)))]);
+    }
+
+    private void ShowPinMenu(FrameworkElement target, params MenuItem[] items)
+    {
+        var menu = new ContextMenu { PlacementTarget = target, Placement = PlacementMode.Bottom, DataContext = DataContext };
+        foreach (var item in items) menu.Items.Add(item);
+        menu.IsOpen = true;
+    }
+
+    private MenuItem MenuEntry(string header, string glyph, Action click)
+    {
+        var item = new MenuItem { Header = header, Icon = new TextBlock { Text = glyph, Style = (Style)FindResource("Icon"), FontSize = 14 } };
+        item.Click += (_, _) => click();
+        return item;
+    }
+
     private void Menu_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { ContextMenu: { } menu } button) return;

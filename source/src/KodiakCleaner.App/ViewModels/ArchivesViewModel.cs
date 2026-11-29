@@ -81,7 +81,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         set
         {
             if (!Set(ref _tab, value)) return;
-            foreach (var n in new[] { nameof(ShowArchiveBusy), nameof(ShowOpen), nameof(ShowAudio), nameof(ShowBurn), nameof(ShowSectors), nameof(ShowUsb), nameof(ShowDrives), nameof(ShowImage), nameof(TabBlurb), nameof(ShowMore), nameof(MoreText) })
+            foreach (var n in new[] { nameof(ShowArchiveBusy), nameof(ShowOpen), nameof(ShowAudio), nameof(ShowBurn), nameof(ShowSectors), nameof(ShowUsb), nameof(ShowDrives), nameof(ShowImage), nameof(TabBlurb), nameof(ShowMore), nameof(MoreText), nameof(MoreTip) })
                 OnPropertyChanged(n);
             switch (value)
             {
@@ -116,15 +116,48 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public bool ShowDrives { get => _tab == "drives"; set => Tab = value ? "drives" : "open"; }
     public bool ShowImage { get => _tab == "image"; set { if (value) Tab = "image"; } }
 
-    /// <summary>The tabs behind More…, A to Z (Ted, 2026-11-28): only Archives and Images and USB Writer stay in the bar.</summary>
-    internal static readonly IReadOnlyDictionary<string, string> MoreTabs = new Dictionary<string, string>
+    /// <summary>Every tab's name, by key.</summary>
+    internal static readonly IReadOnlyDictionary<string, string> TabNames = new Dictionary<string, string>
     {
-        ["audio"] = "Audio CD", ["burn"] = "Disc Burner", ["sectors"] = "Sector Viewer", ["drives"] = "Virtual Drives", ["image"] = "Windows Image",
+        ["open"] = "Archives and Images", ["audio"] = "Audio CD", ["burn"] = "Disc Burner", ["sectors"] = "Sector Viewer", ["usb"] = "USB Writer",
+        ["drives"] = "Virtual Drives", ["image"] = "Windows Image",
     };
+
+    // Pinned tabs (Ted, 2026-11-29: right-click a tab and Pin it, so it stays in the bar instead of behind More…). Archives and Images
+    // is always pinned; the rest show in the bar when pinned and under More… when not, A to Z either way.
+    private List<string> _pinned = KodiakCleaner.Core.Util.TabPins.Parse(string.Join(",", Settings.Current.ArchivesPinnedTabs));
+    public bool IsPinned(string key) => _pinned.Contains(key);
+    public bool PinAudio => IsPinned("audio");
+    public bool PinBurn => IsPinned("burn");
+    public bool PinSectors => IsPinned("sectors");
+    public bool PinUsb => IsPinned("usb");
+    public bool PinDrives => IsPinned("drives");
+    public bool PinImage => IsPinned("image");
+    /// <summary>The tabs not pinned, in order (what More… lists).</summary>
+    public IReadOnlyList<string> MoreKeys => KodiakCleaner.Core.Util.TabPins.Order.Where(k => !IsPinned(k)).ToList();
+    /// <summary>More… shows only while some tab isn't pinned.</summary>
+    public bool HasMore => MoreKeys.Count > 0;
+
+    public void Pin(string key) => SetPins(KodiakCleaner.Core.Util.TabPins.Pin(_pinned, key));
+    public void Unpin(string key) => SetPins(KodiakCleaner.Core.Util.TabPins.Unpin(_pinned, key));
+
+    private void SetPins(List<string> pins)
+    {
+        if (pins.SequenceEqual(_pinned)) return;
+        _pinned = pins;
+        Settings.Current.ArchivesPinnedTabs = [.. pins];
+        Settings.Current.Save();
+        foreach (var n in new[] { nameof(PinAudio), nameof(PinBurn), nameof(PinSectors), nameof(PinUsb), nameof(PinDrives), nameof(PinImage),
+                     nameof(MoreKeys), nameof(HasMore), nameof(ShowMore), nameof(MoreText), nameof(MoreTip) })
+            OnPropertyChanged(n);
+    }
+
     /// <summary>One of the tabs behind More… is open.</summary>
-    public bool ShowMore => MoreTabs.ContainsKey(_tab);
+    public bool ShowMore => !IsPinned(_tab);
     /// <summary>"More…", or the open tab's name when it's one of those.</summary>
-    public string MoreText => MoreTabs.TryGetValue(_tab, out var name) ? name : "More…";
+    public string MoreText => ShowMore && TabNames.TryGetValue(_tab, out var name) ? name : "More…";
+    /// <summary>The tabs More… holds, for its tooltip, and how to pin one.</summary>
+    public string MoreTip => string.Join(", ", MoreKeys.Select(k => TabNames[k])) + ". Right-click a tab to pin it to the tab bar.";
     private ICommand? _showTab;
     public ICommand ShowTabCommand => _showTab ??= new RelayCommand<string>(t => { if (t is { Length: > 0 }) Tab = t; });
 
