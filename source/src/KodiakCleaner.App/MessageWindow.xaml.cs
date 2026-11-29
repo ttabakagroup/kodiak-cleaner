@@ -51,7 +51,12 @@ public partial class MessageWindow : Window
             b.Click += (_, _) => { _result = index; DialogResult = true; };
             Buttons.Children.Add(b);
         }
-        Loaded += (_, _) => (Buttons.Children[defaultButton] as Button)?.Focus();
+        // Wide enough for every button (Ted, 2026-11-28: four buttons cut "Cancel" off): the window grows past its usual 560 when the
+        // buttons need it, up to most of the screen.
+        Buttons.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double row = Buttons.Children.OfType<Button>().Sum(c => c.DesiredSize.Width) + 52 + 4;
+        if (row > MaxWidth) MaxWidth = Math.Min(row, SystemParameters.WorkArea.Width * 0.9);
+                Loaded += (_, _) => (Buttons.Children[defaultButton] as Button)?.Focus();
         SourceInitialized += (_, _) =>
         {
             ThemeManager.ApplyTitleBar(this);
