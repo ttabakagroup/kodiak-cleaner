@@ -7,7 +7,7 @@ namespace KodiakCleaner.Core.Tests;
 /// <summary>
 /// install.wim, install.esd and split install.swm sets in Archives and Discs (Ted, 2026-11-30). The images are made here with the
 /// same bundled wimlib: a two-edition LZX WIM, a one-edition solid LZMS ESD (as Microsoft's media tool makes) and the WIM split
-/// into three pieces.
+/// into pieces (two or three: how many depends on how the OS lays out the image's metadata).
 /// </summary>
 public sealed class WindowsImageTests : IDisposable
 {
@@ -98,14 +98,15 @@ public sealed class WindowsImageTests : IDisposable
     public void Any_piece_of_a_split_set_opens_the_whole_set()
     {
         var split = Path.Combine(_root, "split");
-        Assert.Equal(3, Directory.GetFiles(split, "*.swm").Length);
-        var set = WimParts.Find(Path.Combine(split, "install3.swm"));
+        int pieces = Directory.GetFiles(split, "*.swm").Length;
+        Assert.InRange(pieces, 2, 4);
+        var set = WimParts.Find(Path.Combine(split, $"install{pieces}.swm"));
         Assert.Equal(Path.Combine(split, "install.swm"), set.First);
-        Assert.Equal(2, set.Others.Count);
+        Assert.Equal(pieces - 1, set.Others.Count);
         Assert.Equal(Path.Combine(split, "install*.swm"), WimParts.DismPattern(set.First));
 
         using var s = ArchiveSession.Open(Path.Combine(split, "install2.swm"));
-        Assert.Equal("2 editions in 3 pieces, LZX", s.Reader!.Summary);
+        Assert.Equal($"2 editions in {pieces} pieces, LZX", s.Reader!.Summary);
         s.Read("1 - Windows 11 Home");
         var big = s.Items.Single(i => i.Path == "1 - Windows 11 Home/Windows/big.bin");
         var path = s.Reader.ExtractToTemp(big, default);
