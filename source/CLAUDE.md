@@ -253,7 +253,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   details are Focusable="False" (the table pulls focus back on the first click, which cancelled it).
 - Archives and Discs (Ted, 2026-11-26, Core `Tools/Archives`, `ArchivesViewModel`, key `archives`): phase 1 of a phased plan (2 burning with
   IMAPI2, 3 USB drives, then audio CD tools, a DISM tool, a sector viewer and Install Windows to USB; Ted chose all extras). Never name
-  the third-party program it was modeled on. Reads with SharpCompress (ZIP 7Z RAR TAR GZ BZ2 XZ) and DiscUtils (ISO, UDF first, VHD, VHDX,
+  the third-party program it was modeled on. Reads with SharpCompress (ZIP 7Z RAR TAR GZ BZ2 XZ), wimlib (WIM ESD SWM, see Windows images) and DiscUtils (ISO, UDF first, VHD, VHDX,
   NTFS/FAT disk images), both MIT (notices in THIRD-PARTY-NOTICES.txt, appended to Docs\License.txt; Credits lists them); CAB through
   Windows' expand.exe into a private temp folder; BIN/CUE/MDF raw 2352-byte sectors through `RawSectors` (a cue only names a file beside
   it). `ArchiveFormats.Detect` trusts contents over names. Every entry name goes through `ArchiveTree.CleanPath` and every write through
@@ -419,6 +419,16 @@ privacy first, local first, security paramount, convenient, practical and useful
   Pinned tabs (Ted, 2026-11-29, Core `Util/TabPins`, `[Archives] PinnedTabs`, default open,usb): right-click any bar tab, More… item or More… itself opens
   Show in the Tab Bar (`ArchivesView.ShowPinList`): every tab with a tick, StaysOpenOnClick, anchored to the whole bar. Pinned tabs show in the bar (Archives and Images, always pinned, first; then A to Z),
   the rest under More…, which hides when nothing is left in it.
+- Windows images (Ted, 2026-11-30, `ArchiveReader.Wim.cs`): Archives opens .wim/.esd/.swm (`ArchiveFormat.WindowsImage`, "MSWIM" magic) with wimlib
+  1.14.3 via ManagedWimLib 2.5.3 (LGPL-3.0+, its own libwim-15.dll, in THIRD-PARTY-NOTICES and Credits; `WimLibrary.Ensure` loads only the
+  bundled copy: beside the exe, runtimes\<rid>\native, else the single-file unpack folder via NativeLibrary.TryLoad + GetModuleFileName).
+  Read only. Split sets: `WimParts.Find` matches pieces by header GUID in the same folder, any piece opens the set, a missing piece is named;
+  DISM gets `/SWMFile:<dir>\install*.swm` (`WimParts.DismPattern`). Several editions = one folder each ("1 - Name", `WimParts.EditionFolder`),
+  read on first opening (`ArchiveReader.IsUnread`/`ReadFolder`, `ArchiveSession.NeedsRead`/`Read`, off the main thread via
+  `ArchivesViewModel.ReadThenShowAsync`); Extract and Save As read the editions they cover first. Reparse points (junctions/links) are left out.
+  Extraction goes through a hidden .kodiak-wim-* folder beside the targets in batches (2000 files or 1 GB). `ArchiveSession` indexes children
+  per folder (`_children`), so never go back to scanning Items per folder. Windows Image: .swm opens from piece 1; Make One WIM File (`JoinCommand`,
+  .esd/.swm only) exports every edition into one WIM via `<target>.kodiak-part`. Windows To Go applies a split set with /SWMFile.
 - Archives Edit (Ted, 2026-11-27): `ArchivesViewModel.EditRowAsync` copies the file out (ExtractToTemp, or a copy of an added file so
   the person's own file is never changed), opens it with `Shell.EditFile` (text kinds in Notepad, else the shell's edit verb, else Open
   With; never runs it) and watches the copy; each save there is `ArchiveSession.Add`ed into the same folder (shown "Changed, Not Saved",

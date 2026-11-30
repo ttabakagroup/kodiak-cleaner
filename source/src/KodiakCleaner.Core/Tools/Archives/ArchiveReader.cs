@@ -22,7 +22,7 @@ public sealed class PasswordNeededException(string message, Exception? inner = n
 /// <see cref="ArchiveTree.CleanPath"/> and every write goes through <see cref="ArchiveTree.SafeTarget"/>, so a crafted archive can't
 /// write outside the chosen folder.
 /// </summary>
-public abstract class ArchiveReader : IDisposable
+public abstract partial class ArchiveReader : IDisposable
 {
     public string FilePath { get; protected init; } = "";
     public ArchiveFormat Format { get; protected init; }
@@ -46,6 +46,18 @@ public abstract class ArchiveReader : IDisposable
 
     public long TotalSize => Items.Where(i => !i.IsFolder).Sum(i => i.Size);
     public int FileCount => Items.Count(i => !i.IsFolder);
+
+    /// <summary>
+    /// A folder whose contents are read only when it's opened: each edition of a Windows image holds 100,000 files or more, so
+    /// an install.esd with eleven editions is listed one edition at a time. Its <see cref="ArchiveItem.Size"/> is already known.
+    /// </summary>
+    public virtual bool IsUnread(string folder) => false;
+
+    /// <summary>Reads an <see cref="IsUnread"/> folder's contents into <see cref="Items"/>. False when there was nothing to read.</summary>
+    public virtual bool ReadFolder(string folder, CancellationToken ct = default) => false;
+
+    /// <summary>A line about the file itself for the status bar ("3 editions, LZMS"), or null.</summary>
+    public virtual string? Summary => null;
 
     static ArchiveReader()
     {
@@ -77,6 +89,7 @@ public abstract class ArchiveReader : IDisposable
                 ArchiveFormat.Cab => new CabReader(path),
                 ArchiveFormat.Iso or ArchiveFormat.RawDisc => new DiscReader(path, format),
                 ArchiveFormat.DiskImage or ArchiveFormat.Vhd or ArchiveFormat.Vhdx => new VolumeReader(path, format),
+                ArchiveFormat.WindowsImage => new WimReader(path),
                 _ => throw new ArchiveException($"'{Path.GetFileName(path)}' isn't an archive or disc image Kodiak Cleaner can open."),
             };
         }

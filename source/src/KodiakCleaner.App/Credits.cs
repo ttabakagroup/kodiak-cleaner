@@ -13,6 +13,8 @@ public static class Credits
         new Credit("WiX Toolset", "Builds the MSI installer (not part of the app itself)", "Microsoft Reciprocal License", "https://wixtoolset.org"),
         new Credit("NAudio", "Converts audio with Windows' own codecs (Archives and Discs, Audio CD)", "MIT License", "https://github.com/naudio/NAudio"),
         new Credit("SharpCompress", "Reads ZIP, 7Z, RAR, TAR, GZ, BZ2 and XZ archives (Archives and Discs)", "MIT License", "https://github.com/adamhathcock/sharpcompress"),
+        new Credit("wimlib and ManagedWimLib", "Reads Windows images: install.wim, install.esd and split install.swm (Archives and Discs)", "GNU LGPL 3.0 or later", "https://wimlib.net"),
+        new Credit("Joveler.DynLoader", "Loads wimlib for ManagedWimLib", "MIT License", "https://github.com/ied206/Joveler.DynLoader"),
         new Credit("Segoe Fluent Icons", "Icons, from the font that comes with Windows (not bundled)", "Part of Windows", "https://learn.microsoft.com/windows/apps/design/style/segoe-fluent-icons-font"),
     };
 }

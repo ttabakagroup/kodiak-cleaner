@@ -1,12 +1,16 @@
 Third-party notices
 
-Kodiak Cleaner includes the following libraries, each under the MIT License shown below. The
-start-up files Multi-Boot USB writes to a drive are listed at the end, with their own licences.
+Kodiak Cleaner includes the following libraries, each under the MIT License shown below. wimlib and
+ManagedWimLib (LGPL) and the start-up files Multi-Boot USB writes to a drive are listed after it, with
+their own licences.
 
 DiscUtils (https://github.com/DiscUtils/DiscUtils)
 Copyright (c) 2008-2011, Kenneth Bell
 Copyright (c) 2014, Quamotion
 Copyright (c) DiscUtils contributors
+
+Joveler.DynLoader (https://github.com/ied206/Joveler.DynLoader)
+Copyright (c) 2019-2023 Hajin Jang
 
 NAudio (https://github.com/naudio/NAudio)
 Copyright (c) 2020 Mark Heath
@@ -33,6 +37,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+Windows image reader (Archives and Discs: install.wim, install.esd and install.swm)
+
+wimlib 1.14.3 (libwim-15.dll, https://wimlib.net)
+Copyright (C) Eric Biggers and the wimlib contributors
+ManagedWimLib 2.5.3 (https://github.com/ied206/ManagedWimLib)
+Copyright (c) Hajin Jang
+GNU Lesser General Public License, version 3 or later:
+https://www.gnu.org/licenses/lgpl-3.0.html (it adds to the GNU GPL version 3,
+https://www.gnu.org/licenses/gpl-3.0.html).
+Both are used unchanged, as the releases published on NuGet (package ManagedWimLib 2.5.3, which
+carries the wimlib library). Source: https://wimlib.net/downloads/ and
+https://github.com/ied206/ManagedWimLib. Kodiak Cleaner calls wimlib only through its public
+interface. Kodiak Cleaner's own source is open (MIT), so anyone can rebuild it with a changed copy of
+either library.
+
 
 --------------------------------------------------------------------------------
 

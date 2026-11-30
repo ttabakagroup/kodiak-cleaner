@@ -112,8 +112,8 @@ public static class Dism
         => Check(UsbWriter.Run(Exe, $"/English /Split-Image /ImageFile:{Q(wim)} /SWMFile:{Q(swmPath)} /FileSize:{sizeMb}", log, ct: ct), "split the Windows image");
 
     [SupportedOSPlatform("windows")]
-    public static void ApplyImage(string image, int index, string applyDir, ArchiveLog log, CancellationToken ct, Action<double>? percent = null)
-        => Check(UsbWriter.Run(Exe, $"/English /Apply-Image /ImageFile:{Q(image)} /Index:{index} /ApplyDir:{Q(applyDir)}", log, Report(percent), ct), "apply the Windows image");
+    public static void ApplyImage(string image, int index, string applyDir, ArchiveLog log, CancellationToken ct, Action<double>? percent = null, string? swmPattern = null)
+        => Check(UsbWriter.Run(Exe, $"/English /Apply-Image /ImageFile:{Q(image)}{(swmPattern is null ? "" : $" /SWMFile:{Q(swmPattern)}")} /Index:{index} /ApplyDir:{Q(applyDir)}", log, Report(percent), ct), "apply the Windows image");
 
     /// <summary>Copies one edition into a new or existing WIM (an ESD becomes a normal WIM, maximum compression).</summary>
     [SupportedOSPlatform("windows")]

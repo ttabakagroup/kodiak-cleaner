@@ -5,6 +5,15 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.22 Beta] - 2026-11-30
+
+### Archives and Discs
+- Opens Windows images: install.wim, install.esd (including the compact ones Microsoft's media tool makes) and split install.swm sets. Open any piece of a split set and the other pieces beside it are read with it; if one is missing, Kodiak Cleaner says which.
+- A Windows image with several editions shows one folder per edition ("1 - Windows 11 Home"). Each edition's files are read the first time you open its folder, so even a large install.esd opens straight away. Browse, open and extract files as with any archive, or Save As a ZIP.
+- Windows Image opens install.swm too (any piece), lists its editions and exports them. New Make One WIM File turns an install.esd or a split install.swm set into one install.wim with every edition, leaving the original as it is.
+- Windows To Go installs from a Windows ISO whose image is split into install.swm pieces.
+- Opening a folder in an archive with a very large number of files is much quicker.
+
 ## [0.9.21 Beta] - 2026-11-29
 
 ### Archives and Discs

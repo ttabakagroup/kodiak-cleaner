@@ -99,7 +99,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
 
     internal static readonly IReadOnlyDictionary<string, string> TabBlurbs = new Dictionary<string, string>
     {
-        ["open"] = "Look inside archives (ZIP, 7Z, RAR and more) and disc images (ISO, BIN/CUE, VHD and more): take files out, add, change or delete them, or save as another format.",
+        ["open"] = "Look inside archives (ZIP, 7Z, RAR and more) and disc images (ISO, BIN/CUE, VHD and more), and Windows images (WIM, ESD, SWM): take files out, add, change or delete them, or save as another format.",
         ["audio"] = "Make a music CD that plays in any CD player from your audio files, or copy the songs from a music CD to your PC as MP3, AAC, WMA or WAV files.",
         ["burn"] = "Write a disc image (an ISO file) onto a blank CD, DVD or Blu-ray with your PC's disc drive. The disc becomes an exact copy, so a bootable image makes a bootable disc. It also erases rewritable discs and saves a disc as an ISO.",
         ["sectors"] = "Look at the raw contents of a drive or image file, one sector at a time, with boot records and partition tables explained. It only reads; nothing is ever written.",
@@ -228,6 +228,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
 
     public string FileTitle => _session is null ? "Nothing Open" : _session.DisplayName + (_session.IsDirty ? " (Not Saved)" : "");
     public string FormatText => _session is null ? "" : ArchiveFormats.Name(_session.Format)
+        + (_session.Reader?.Summary is { } summary ? $" ({summary})" : "")
         + (_session.Reader?.IsEncrypted == true ? ", password protected" : "")
         + (IsReadOnly ? ". Open and extract only: Save As makes a copy you can change." : "");
 
@@ -252,7 +253,8 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     }
 
     public string TotalText => _session is null ? "" :
-        $"Total {_session.FileCount:N0} file(s), {ByteSize.Format(_session.TotalSize)} ({_session.TotalSize:N0} bytes)";
+        (_session.HasUnread ? $"Total {ByteSize.Format(_session.TotalSize)} ({_session.TotalSize:N0} bytes); files are counted once each edition is opened"
+            : $"Total {_session.FileCount:N0} file(s), {ByteSize.Format(_session.TotalSize)} ({_session.TotalSize:N0} bytes)");
 
     public string SelectionText
     {
@@ -454,14 +456,14 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     {
         Folders.Clear();
         if (_session is null) return;
-        var top = new FolderRow("", _session.DisplayName, 0, _session.Items.Any(i => i.IsFolder && i.Parent.Length == 0), true);
+        var top = new FolderRow("", _session.DisplayName, 0, _session.HasSubfolders(""), true);
         Folders.Add(top);
         void AddChildren(string parent, int depth)
         {
             foreach (var f in _session.Children(parent).Where(i => i.IsFolder))
             {
                 bool open = _expanded.Contains(f.Path);
-                Folders.Add(new FolderRow(f.Path, f.Name, depth, _session.Items.Any(i => i.IsFolder && string.Equals(i.Parent, f.Path, StringComparison.OrdinalIgnoreCase)), open));
+                Folders.Add(new FolderRow(f.Path, f.Name, depth, _session.HasSubfolders(f.Path), open));
                 if (open) AddChildren(f.Path, depth + 1);
             }
         }
@@ -471,15 +473,34 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     private void ToggleFolder(FolderRow row)
     {
         if (row.Path.Length == 0 || !row.HasChildren) return;
+        // An edition of a Windows image not read yet: read it, then show it unfolded.
+        if (_session?.NeedsRead(row.Path) == true) { _ = ReadThenShowAsync(row.Path); return; }
         if (!_expanded.Add(row.Path)) _expanded.Remove(row.Path);
         BuildFolders();
         _selectedFolder = Folders.FirstOrDefault(f => f.Path == CurrentFolder);
         OnPropertyChanged(nameof(SelectedFolder));
     }
 
+    /// <summary>
+    /// Reads a folder whose contents are read on first opening (an edition of a Windows image, 100,000 files or more) off the
+    /// main thread, then shows it.
+    /// </summary>
+    private async Task ReadThenShowAsync(string folder)
+    {
+        if (_session is not { } session || IsBusy) return;
+        var name = folder.Contains('/') ? folder[..folder.IndexOf('/')] : folder;
+        if (!await RunAsync("Reading " + (name.Length == 0 ? session.DisplayName : name), (_, ct) => Task.Run(() => session.Read(folder, false, ct), ct))) return;
+        if (_session != session) return;
+        _expanded.Add(folder);
+        BuildFolders();
+        ShowFolder(folder);
+        SessionChanged();
+    }
+
     private void ShowFolder(string folder)
     {
         if (_session is null) return;
+        if (_session.NeedsRead(folder)) { _ = ReadThenShowAsync(folder); return; }
         // Opening a folder unfolds its parents in the tree.
         for (var p = folder; p.Length > 0; p = Parent(p)) _expanded.Add(p);
         if (!Folders.Any(f => f.Path == folder)) BuildFolders();
@@ -799,7 +820,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
 
     // ------------------------------------------------------------------ extracting
 
-    private bool HasExtractable(bool all) => all ? _session?.FileCount > 0 : Highlighted.Count > 0 || Rows.Count > 0;
+    private bool HasExtractable(bool all) => all ? _session?.FileCount > 0 || _session?.HasUnread == true : Highlighted.Count > 0 || Rows.Count > 0;
 
     /// <summary>Extract: the highlighted items (or this folder's contents when nothing is highlighted); Extract All: everything.</summary>
     private async Task ExtractAsync(bool all)
@@ -808,6 +829,17 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         var reader = _session.Reader;
         var picked = all ? _session.Items.Where(i => i.Parent.Length == 0).ToList()
             : (Highlighted.Count > 0 ? Highlighted.Select(r => r.Item) : Rows.Select(r => r.Item)).ToList();
+        // Editions of a Windows image not opened yet are read first, so their files can be listed.
+        var unread = picked.Where(p => p.IsFolder && _session.NeedsRead(p.Path, inside: true)).Select(p => p.Path).ToList();
+        if (unread.Count > 0)
+        {
+            var session = _session;
+            if (!await RunAsync("Reading the Editions", (_, ct) => Task.Run(() => { foreach (var f in unread) session.Read(f, inside: true, ct); }, ct))) return;
+            if (_session != session) return;
+            var paths = picked.Select(p => p.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            picked = _session.Items.Where(i => paths.Contains(i.Path)).ToList();
+            Reload(CurrentFolder);
+        }
         var files = ArchiveTree.FilesUnder(_session.Items, picked).Where(f => !f.IsAdded).ToList();
         if (reader is null || files.Count == 0)
         {

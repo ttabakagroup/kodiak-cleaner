@@ -267,7 +267,7 @@ public static unsafe class UsbWriter
         // install.esd converted to install.wim (Ted, 2026-11-28) isn't copied as it is; DISM writes the WIM below.
         // So is a split install.swm set (Ted: "always converted into a .wim"); an image that already has install.wim keeps it.
         bool hasWim = iso.Items.Any(i => !i.IsFolder && i.Path.Replace('\\', '/').TrimStart('/').Equals("sources/install.wim", StringComparison.OrdinalIgnoreCase));
-        var install = windows && o.ConvertEsdToWim && !hasWim ? iso.Items.Where(i => !i.IsFolder && UsbPlans.IsConvertedInstall(i.Path)).ToList() : [];
+        var install = windows && o.ConvertEsdToWim && !hasWim ? iso.Items.Where(i => !i.IsFolder && UsbPlans.IsInstallSwm(i.Path)).ToList() : [];
         // Copy every file except a too-big install.wim, which DISM splits below.
         var big = fat32 ? iso.Items.Where(i => !i.IsFolder && !install.Contains(i) && i.Size >= 4L * 1024 * 1024 * 1024).ToList() : [];
         foreach (var b in big.Where(b => !b.Path.EndsWith(".wim", StringComparison.OrdinalIgnoreCase) && !b.Path.EndsWith(".esd", StringComparison.OrdinalIgnoreCase)))
@@ -896,7 +896,12 @@ public static unsafe class UsbWriter
         if (disk.Size < 32L * 1024 * 1024 * 1024) throw new ArchiveException("Windows needs a USB drive of at least 32 GB to run from.");
         var image = iso.Items.FirstOrDefault(i => i.Path.Equals("sources/install.wim", StringComparison.OrdinalIgnoreCase))
             ?? iso.Items.FirstOrDefault(i => i.Path.Equals("sources/install.esd", StringComparison.OrdinalIgnoreCase))
-            ?? throw new ArchiveException("This ISO has no sources\\install.wim or install.esd to install from (split .swm images aren't supported here).");
+            ?? iso.Items.FirstOrDefault(i => i.Path.Equals("sources/install.swm", StringComparison.OrdinalIgnoreCase))
+            ?? throw new ArchiveException("This ISO has no sources\\install.wim, install.esd or install.swm to install from.");
+        // A split set (install.swm, install2.swm, …) comes out whole; DISM reads it from piece 1 with /SWMFile.
+        var pieces = image.Name.EndsWith(".swm", StringComparison.OrdinalIgnoreCase)
+            ? iso.Items.Where(i => !i.IsFolder && i.Parent.Equals(image.Parent, StringComparison.OrdinalIgnoreCase) && UsbPlans.IsInstallSwm(i.Path)).ToList()
+            : new List<ArchiveItem> { image };
         if (o.BadBlockPasses > 0) CheckBadBlocks(disk, o.BadBlockPasses, progress, ct, log);
         var (boot, win) = FreeLetters();
         progress?.Report(new UsbProgress("Partitioning the drive…", null));
@@ -904,11 +909,13 @@ public static unsafe class UsbWriter
         var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Archives", "wtg-" + Guid.NewGuid().ToString("N")[..8]);
         try
         {
-            progress?.Report(new UsbProgress($"Copying {image.Name} out of the ISO…", null));
-            ArchiveWriter.RequireSpace(Path.GetTempPath(), image.Size + (64L << 20), "the temporary copy of " + image.Name, log);
-            var local = iso.Extract([image], temp, image.Parent, overwrite: true, null, ct).Single();
+            progress?.Report(new UsbProgress($"Copying {image.Name}{(pieces.Count > 1 ? $" and its {pieces.Count - 1} other pieces" : "")} out of the ISO…", null));
+            ArchiveWriter.RequireSpace(Path.GetTempPath(), pieces.Sum(i => i.Size) + (64L << 20), "the temporary copy of " + image.Name, log);
+            iso.Extract(pieces, temp, image.Parent, overwrite: true, null, ct);
+            var local = Path.Combine(temp, image.Name);
+            var pattern = pieces.Count > 1 ? WimParts.DismPattern(local) : null;
             progress?.Report(new UsbProgress("Installing Windows onto the drive (Windows' DISM). This takes a while…", null));
-            Dism.ApplyImage(local, o.ImageIndex, $"{win}:\\", log, ct, p => progress?.Report(new UsbProgress($"Installing Windows… {p:0}%", p / 100)));
+            Dism.ApplyImage(local, o.ImageIndex, $"{win}:\\", log, ct, p => progress?.Report(new UsbProgress($"Installing Windows… {p:0}%", p / 100)), pattern);
         }
         finally { try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
 

@@ -539,7 +539,8 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                 if (UsbPlans.IsWindowsSetup(paths))
                 {
                     var editions = new List<WimImage>();
-                    var wim = r.Items.FirstOrDefault(i => !i.IsFolder && (i.Path.Equals("sources/install.wim", StringComparison.OrdinalIgnoreCase) || i.Path.Equals("sources/install.esd", StringComparison.OrdinalIgnoreCase)));
+                    var wim = r.Items.FirstOrDefault(i => !i.IsFolder && (i.Path.Equals("sources/install.wim", StringComparison.OrdinalIgnoreCase) || i.Path.Equals("sources/install.esd", StringComparison.OrdinalIgnoreCase)
+                        || i.Path.Equals("sources/install.swm", StringComparison.OrdinalIgnoreCase))); // every piece of a split set carries the editions list
                     if (wim is not null && r.StreamOf(wim) is { } open)
                     {
                         using var s = open();

@@ -42,15 +42,58 @@ public sealed class ArchiveSession : IDisposable
     public bool IsBootable => Reader?.IsBootable == true;
     public string DisplayName => FilePath is null ? $"New {ArchiveFormats.Name(Format)}" : Path.GetFileName(FilePath);
 
-    public long TotalSize => Items.Where(i => !i.IsFolder).Sum(i => i.Size);
+    /// <summary>Every file's size, plus the known size of folders not read yet (editions of a Windows image).</summary>
+    public long TotalSize => Items.Where(i => !i.IsFolder || Reader?.IsUnread(i.Path) == true).Sum(i => i.Size);
     public int FileCount => Items.Count(i => !i.IsFolder);
+    /// <summary>Some folders' files aren't counted yet because they haven't been opened.</summary>
+    public bool HasUnread => Reader is not null && NeedsRead("", inside: true);
 
     /// <summary>Everything directly inside <paramref name="folder"/>: folders first, then files, A to Z.</summary>
     public IEnumerable<ArchiveItem> Children(string folder) =>
-        Items.Where(i => string.Equals(i.Parent, folder, StringComparison.OrdinalIgnoreCase))
+        (_children.TryGetValue(folder, out var list) ? list : (IEnumerable<ArchiveItem>)Array.Empty<ArchiveItem>())
             .OrderBy(i => i.IsFolder ? 0 : 1).ThenBy(i => i.Name, StringComparer.OrdinalIgnoreCase);
 
-    public bool FolderExists(string folder) => folder.Length == 0 || Items.Any(i => i.IsFolder && string.Equals(i.Path, folder, StringComparison.OrdinalIgnoreCase));
+    public bool FolderExists(string folder) => folder.Length == 0 || _folders.Contains(folder);
+
+    /// <summary>The folder has folders inside it, or hasn't been read yet (an edition of a Windows image).</summary>
+    public bool HasSubfolders(string folder) =>
+        IsUnread(folder) || (_children.TryGetValue(folder, out var list) && list.Any(i => i.IsFolder));
+
+    /// <summary>The folder's contents are read when it's first opened (see <see cref="ArchiveReader.IsUnread"/>).</summary>
+    public bool IsUnread(string folder) => Reader?.IsUnread(folder) == true;
+
+    /// <summary>Whether <paramref name="folder"/>, a folder above it, or (with <paramref name="inside"/>) one below it still needs reading.</summary>
+    public bool NeedsRead(string folder, bool inside = false)
+    {
+        if (Reader is null) return false;
+        for (var p = folder; ; p = p.Contains('/') ? p[..p.LastIndexOf('/')] : "")
+        {
+            if (Reader.IsUnread(p)) return true;
+            if (p.Length == 0) break;
+        }
+        return inside && UnreadUnder(folder).Any();
+    }
+
+    /// <summary>
+    /// Reads every unread folder that <paramref name="folder"/> sits in, or (with <paramref name="inside"/>) that sits inside it,
+    /// so its files can be listed or extracted. Runs off the main thread; the list is rebuilt once at the end.
+    /// </summary>
+    public void Read(string folder, bool inside = false, CancellationToken ct = default)
+    {
+        if (Reader is not { } r) return;
+        bool any = false;
+        for (var p = folder; ; p = p.Contains('/') ? p[..p.LastIndexOf('/')] : "")
+        {
+            any |= r.ReadFolder(p, ct);
+            if (p.Length == 0) break;
+        }
+        if (inside) foreach (var f in UnreadUnder(folder).ToList()) any |= r.ReadFolder(f, ct);
+        if (any) Rebuild();
+    }
+
+    private IEnumerable<string> UnreadUnder(string folder) =>
+        Items.Where(i => i.IsFolder && (folder.Length == 0 || i.Path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase)) && Reader!.IsUnread(i.Path))
+            .Select(i => i.Path);
 
     /// <summary>Adds files and folders from disk into <paramref name="into"/>. A file with the same path replaces the old one on Save.</summary>
     public int Add(IEnumerable<string> diskPaths, string into)
@@ -157,11 +200,18 @@ public sealed class ArchiveSession : IDisposable
         var kept = originals
             .Where(i => !(replaced.Contains(i.Path) && !i.IsFolder))
             .Where(i => !i.IsFolder || !_deleted.Contains(i.Path))
-            .Select(i => i.IsFolder ? i with { Size = 0, PackedSize = 0 } : i);
+            // An unread folder keeps the size its reader already knows; every other folder adds up what's in it.
+            .Select(i => i.IsFolder && Reader?.IsUnread(i.Path) != true ? i with { Size = 0, PackedSize = 0 } : i);
         var added = _added.Select(a => replaced.Contains(a.Path) ? a with { IsReplacement = true } : a);
         var folders = _newFolders.Select(f => new ArchiveItem(f, true, 0, 0, null));
         Items = ArchiveTree.Complete(kept.Concat(added).Concat(folders));
+        // One pass to index the list, so opening a folder of a 100,000-file image doesn't scan everything again.
+        _children = Items.GroupBy(i => i.Parent, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+        _folders = new HashSet<string>(Items.Where(i => i.IsFolder).Select(i => i.Path), StringComparer.OrdinalIgnoreCase);
     }
+
+    private Dictionary<string, List<ArchiveItem>> _children = new(StringComparer.OrdinalIgnoreCase);
+    private HashSet<string> _folders = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Writes the archive as it now looks to <paramref name="target"/> in <paramref name="format"/> (Save, Save As, Convert).
@@ -180,6 +230,7 @@ public sealed class ArchiveSession : IDisposable
             log.Line($"Target: {target} ({ArchiveFormats.Name(format)})");
             if (Reader is { } r)
                 log.Line($"Original disc: name '{r.VolumeName}', file systems {r.FileSystems}, boot entries {string.Join(", ", r.BootImages.Select(b => $"{b.Platform} {b.Data.Length:N0} bytes"))}");
+            Read("", inside: true, ct); // every edition of a Windows image, so all of it is saved
             var files = Items.Where(i => !i.IsFolder).ToList();
             log.Line($"{files.Count:N0} files ({files.Count(f => f.IsAdded):N0} added, {files.Count(f => f.IsRenamed):N0} renamed), {_deleted.Count:N0} deletions");
             var streamed = files.Where(i => !i.IsAdded && Reader?.StreamOf(i) is not null).ToList();

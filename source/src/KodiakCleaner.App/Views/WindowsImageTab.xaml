@@ -19,7 +19,7 @@
                     <TextBlock Text="Windows Image" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="{Binding FileText}" TextWrapping="Wrap" Margin="0,2,0,0" />
                     <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
-                               Text="Windows keeps its editions in sources\install.wim (or install.esd) on the setup disc. Changes use Windows' own DISM and change the file itself, so keep a copy." />
+                               Text="Windows keeps its editions in sources\install.wim (or install.esd, or install.swm pieces) on the setup disc. Changes use Windows' own DISM and change the file itself, so keep a copy." />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -39,6 +39,12 @@
                             <TextBlock Text="Export Edition…" />
                         </StackPanel>
                     </Button>
+                    <Button Command="{Binding JoinCommand}" ToolTip="Turns an install.esd, or a split install.swm set, into one install.wim with every edition. The original stays as it is.">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Make One WIM File…" />
+                        </StackPanel>
+                    </Button>
                     <Button Command="{Binding RemoveCommand}" ToolTip="Takes the highlighted edition out of the WIM file.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -54,7 +60,7 @@
                 </WrapPanel>
                 <DataGrid ItemsSource="{Binding Editions}" SelectedItem="{Binding Edition}" IsReadOnly="True" CanUserSortColumns="False"
                           local:Placeholder.Title="No Image Open" local:Placeholder.Action="Open Image" local:Placeholder.Command="{Binding OpenCommand}"
-                          local:Placeholder.Text="The editions in a Windows image show here after you open an install.wim, install.esd or Windows ISO.">
+                          local:Placeholder.Text="The editions in a Windows image show here after you open an install.wim, install.esd, install.swm or Windows ISO.">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Index" Binding="{Binding Index}" Width="70" />
                         <DataGridTextColumn Header="Edition" Binding="{Binding Name}" Width="2*" />

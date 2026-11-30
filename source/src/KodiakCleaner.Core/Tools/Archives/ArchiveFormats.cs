@@ -23,6 +23,8 @@ public enum ArchiveFormat
     DiskImage,
     Vhd,
     Vhdx,
+    /// <summary>A Windows image: install.wim, install.esd or one piece of a split install.swm set (read with wimlib).</summary>
+    WindowsImage,
 }
 
 public static class ArchiveFormats
@@ -46,6 +48,7 @@ public static class ArchiveFormats
         ArchiveFormat.DiskImage => "IMG Disk Image",
         ArchiveFormat.Vhd => "VHD Virtual Disk",
         ArchiveFormat.Vhdx => "VHDX Virtual Disk",
+        ArchiveFormat.WindowsImage => "Windows Image",
         _ => "Unknown",
     };
 
@@ -75,7 +78,7 @@ public static class ArchiveFormats
     /// <summary>Every extension the Open dialog offers (A to Z).</summary>
     public static readonly IReadOnlyList<string> OpenExtensions = new[]
     {
-        "7z", "bin", "bz2", "cab", "cue", "gz", "img", "iso", "mdf", "rar", "tar", "taz", "tbz", "tbz2", "tgz", "txz", "vhd", "vhdx", "xz", "zip",
+        "7z", "bin", "bz2", "cab", "cue", "esd", "gz", "img", "iso", "mdf", "rar", "swm", "tar", "taz", "tbz", "tbz2", "tgz", "txz", "vhd", "vhdx", "wim", "xz", "zip",
     };
 
     public static string OpenFilter =>
@@ -110,6 +113,7 @@ public static class ArchiveFormats
         if (Starts(0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C)) return ArchiveFormat.SevenZip;
         if (Starts(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07)) return ArchiveFormat.Rar;
         if (Starts(0x4D, 0x53, 0x43, 0x46)) return ArchiveFormat.Cab;
+        if (Starts((byte)'M', (byte)'S', (byte)'W', (byte)'I', (byte)'M', 0, 0, 0)) return ArchiveFormat.WindowsImage;
         if (Starts((byte)'c', (byte)'o', (byte)'n', (byte)'e', (byte)'c', (byte)'t', (byte)'i', (byte)'x')) return ArchiveFormat.Vhd;
         if (Starts((byte)'v', (byte)'h', (byte)'d', (byte)'x', (byte)'f', (byte)'i', (byte)'l', (byte)'e')) return ArchiveFormat.Vhdx;
         bool tarName = lower.EndsWith(".tar.gz") || lower.EndsWith(".tgz") || lower.EndsWith(".taz") || lower.EndsWith(".tar.bz2")

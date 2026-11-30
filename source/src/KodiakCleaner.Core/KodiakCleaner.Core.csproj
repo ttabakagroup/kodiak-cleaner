@@ -14,6 +14,9 @@
     <PackageReference Include="DiscUtils.Udf" Version="0.16.13" />
     <PackageReference Include="DiscUtils.Vhd" Version="0.16.13" />
     <PackageReference Include="DiscUtils.Vhdx" Version="0.16.13" />
+    <!-- Windows images (WIM, ESD, split SWM) through wimlib 1.14.3 (LGPL-3.0-or-later, its own libwim-15.dll; notice and source
+         in THIRD-PARTY-NOTICES.txt). -->
+    <PackageReference Include="ManagedWimLib" Version="2.5.3" />
   </ItemGroup>
   <ItemGroup>
     <!-- Multi-Boot USB's start-up files: Ubuntu 24.04's own signed shim (BSD-2-Clause) and GRUB 2 (GPL-3.0-or-later), unchanged.
