@@ -55,8 +55,12 @@ public sealed class RenameRow : ObservableObject
 /// take, two files getting the same name, a name already used) are flagged and skipped, and Undo Last Rename puts the names
 /// back from a journal in Backups\Mass Rename. Windows, program folders and AppData are never offered.
 /// </summary>
-public sealed class MassRenameViewModel : ObservableObject
+public sealed class MassRenameViewModel : ObservableObject, ITickRows
 {
+    /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
+    public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
+        TickRows.Set<RenameRow>(rows, want, (r, on) => r.IsChecked = on, Tally.Bulk);
+
     public const int Limit = 20000;
     private readonly DispatcherTimer _refresh;
     private CancellationTokenSource? _cts;

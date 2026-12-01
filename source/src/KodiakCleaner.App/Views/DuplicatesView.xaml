@@ -249,7 +249,7 @@
                         </DockPanel>
                         <!-- A table (Ted, 2026-10-24): one row per file under a heading per set, the likely original first. Virtualized while
                              grouped, as a whole-drive search can list tens of thousands of files. -->
-                        <DataGrid views:Placeholder.Title="No Duplicates Yet" views:Placeholder.Action="Search" views:Placeholder.Command="{Binding SearchCommand}" views:Placeholder.Text="Sets of duplicate files show here after you click Search." ItemsSource="{Binding ShownFiles}"
+                        <DataGrid views:RowActions.SelectAll="False" views:Placeholder.Title="No Duplicates Yet" views:Placeholder.Action="Search" views:Placeholder.Command="{Binding SearchCommand}" views:Placeholder.Text="Sets of duplicate files show here after you click Search." ItemsSource="{Binding ShownFiles}"
                                   IsReadOnly="True" IsSynchronizedWithCurrentItem="False" CanUserSortColumns="False"
                                   VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.VirtualizationMode="Recycling"
                                   VirtualizingPanel.ScrollUnit="Pixel" MouseDoubleClick="Grid_MouseDoubleClick">

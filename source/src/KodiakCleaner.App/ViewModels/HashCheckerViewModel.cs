@@ -12,8 +12,12 @@ namespace KodiakCleaner.App.ViewModels;
 /// Tools › Hash Checker (Ted, 2026-10-23): add or drop files, see their MD5, SHA-1, SHA-256, SHA-384 and SHA-512, and check them
 /// against a pasted or loaded list of hashes. Files are only read; nothing goes online. Ctrl+F jumps to the search box.
 /// </summary>
-public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget
+public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, ITickRows
 {
+    /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
+    public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
+        TickRows.Set<HashFileRow>(rows, want, (r, on) => r.IsChecked = on, Tally.Bulk);
+
     private CancellationTokenSource? _cts;
     private IReadOnlyList<ExpectedHash> _expected = Array.Empty<ExpectedHash>();
     /// <summary>The folder of a loaded list file: names in the list are relative to it.</summary>
@@ -150,7 +154,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget
     }
 
     private HashFileRow? _current;
-    /// <summary>The one highlighted file (Show in Folder); its five hashes open under its row.</summary>
+    /// <summary>The one highlighted file (Open File Location); its five hashes open under its row.</summary>
     public HashFileRow? Current
     {
         get => _current;

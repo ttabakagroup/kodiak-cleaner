@@ -217,8 +217,12 @@ public sealed class DriveChoice : ObservableObject
     }
 }
 
-public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, ITickRows
 {
+    /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
+    public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
+        TickRows.Set<DuplicateFileItem>(rows, want, (r, on) => r.IsChecked = on, Bulk);
+
     private CancellationTokenSource? _cts;
     private bool _drivesLoaded;
 

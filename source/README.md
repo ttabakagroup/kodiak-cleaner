@@ -150,7 +150,7 @@ Every fix is saved to a `.reg` backup first. To undo a fix, open `Backups\Regist
 ### Speed Up Start-Up
 
 1. Open **Startup** to see the programs that start when you sign in.
-2. Turn a program off with its switch, or tick several (or Ctrl-click or Shift-click to highlight them) and click **Disable Selected**.
+2. Turn a program off with its switch, or tick several (click a row to tick it, Shift-click to tick a range, or Ctrl-click to highlight rows) and click **Disable Selected**.
 
 Turning a program off works exactly like Task Manager's Disable and can be undone at any time. **History** lists every entry Kodiak Cleaner has seen, so removed ones can be restored.
 
@@ -158,7 +158,7 @@ When a program adds itself to startup, Kodiak Cleaner tells you the next time it
 
 ### Uninstall Programs
 
-1. Open **Programs** and tick one or more programs, or Ctrl-click or Shift-click to highlight several and right-click them.
+1. Open **Programs** and tick one or more programs (click a row to tick it, Shift-click to tick a range), or Ctrl-click to highlight several and right-click them.
 2. Click **Uninstall**. Kodiak Cleaner backs up the program's registry entries, runs its own uninstaller, then offers to remove the folders, shortcuts and registry keys it left behind.
 
 Kodiak Cleaner never uninstalls itself or deletes its own entry. Remove it from **Control Panel > Programs and Features** (or **Settings > Apps**), as described under [Uninstall](#uninstall).
@@ -321,7 +321,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | **Advanced Cleaning** | Deeper items, shown only after a warning: more temp folders and caches, old Windows logs, Prefetch, the print queue, Internet Explorer and Windows web caches, the Windows Installer patch cache, saved network passwords, Remote Desktop's recent connections, the logs and temporary files of programs such as Notepad++, VMware, WhatsApp and Store apps (shown only when installed), and Windows tasks run with Windows' own tools (DNS cache, clipboard, Run history, Windows Update cleanup, event logs, older shadow copies, hibernation file, CompactOS, font cache, network data usage). Never ticked by default. Risky items carry a caution, ask before they're ticked and never run on a schedule. |
 | **Cleaner** | Windows temp files, Recycle Bin, thumbnail cache, error reports, crash dumps, DirectX shader cache, Windows Update and Delivery Optimization caches, and the recent documents list. Browser cache, history and cookies for Ablaze Floorp, Brave, Google Chrome, Helium, Microsoft Edge, Mozilla Firefox, Mullvad Browser, Opera, Opera GX, Vivaldi and Waterfox, each shown with the browser's own icon. Search, Sort By, a Last Cleaned column, Reset to Default, and **Deep Cleaning**: one button that cleans a long list of Windows, browser, program and Advanced Cleaning items (cautions included, after one warning that names them) and then fixes the registry with every check, backed up first. |
 | **Programs** | Searchable list of installed programs with their icons. Uninstall several at once (one at a time, with leftover removal), Repair, Rename and Delete Entry. A Product Code column with Copy Product Code and Copy Uninstall Command for administrators. History records everything removed or changed and can restore it. |
-| **Registry** | Finds entries that point at files or programs that no longer exist, across 15 checks: ActiveX and class issues, applications, application paths, fonts, help files, installer, missing shared DLLs, MUI cache, obsolete software, run at startup, sound events, Start menu ordering, type libraries, unused file extensions and Windows services. Fix all, a selection, or Ctrl-click or Shift-click to highlight several and right-click them. Every fix is backed up first. |
+| **Registry** | Finds entries that point at files or programs that no longer exist, across 15 checks: ActiveX and class issues, applications, application paths, fonts, help files, installer, missing shared DLLs, MUI cache, obsolete software, run at startup, sound events, Start menu ordering, type libraries, unused file extensions and Windows services. Fix all, a selection (click a row to tick it, Shift-click to tick a range), or Ctrl-click to highlight several and right-click them. Every fix is backed up first. |
 | **Scheduled Cleaning** | Named cleanings that run on chosen weekdays or a day of the month, through Windows Task Scheduler. A cleaning missed while the PC was off runs at the next chance. |
 | **Startup** | Programs that start when you sign in (per user and all users), each with its icon. Turn them off or on one at a time or in a batch, add a program to your Startup folder, remove entries (backed up first), and restore removed ones from History. A pop-up tells you when a program adds itself to startup. |
 

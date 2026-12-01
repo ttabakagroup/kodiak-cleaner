@@ -93,8 +93,8 @@ privacy first, local first, security paramount, convenient, practical and useful
   Name the Drive off (0.8.117; was on). The drive name follows the ticked drive's type (`WipeMethods.DefaultLabel`: Flash Drive, Hard Drive, USB Drive, SSD,
   USB SSD; 11 characters at most) until typed over, never "Wiped"; unticking Name the Drive blanks the box and diskpart gets no label=.
   `DiskFormat.SafeLabel`: 32 characters on NTFS, 11 on exFAT/FAT32, capitals on FAT32. Step 1's table grows to ~10 rows (MaxHeight 460)
-  and the wheel scrolls the page unless the table itself still has rows to scroll; a click anywhere on a row ticks it (not on the tick
-  box or a button, not after a drag); two or more ticked shows `WipeMethods.SelectedWarning` in Step 1 and Step 4. Each row's info button
+  and the wheel scrolls the page unless the table itself still has rows to scroll; a click anywhere on a row ticks it (the shared RowActions
+  since 0.9.25); two or more ticked shows `WipeMethods.SelectedWarning` in Step 1 and Step 4. Each row's info button
   opens `DriveDetailsWindow` (`DriveDetails` in Core: MSFT_PhysicalDisk/MSFT_Disk/MSFT_Partition, the Check Drive health report,
   ParseDriveEvents; queries only, never opens the disk), with Copy.
 - Defrag and TRIM (2026-10-12, `DriveOptimizer`): Windows' own defrag.exe only; hard drives /D (NTFS/FAT), SSD and NVMe /L, unknown /O, flash
@@ -146,9 +146,19 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Multi-select (Ted, 0.8.49; every list 0.8.90): the shared DataGrid style is `SelectionMode="Extended"` and switches on `Views/ListSelect`
   for every table and ItemsControl (0.8.92: a drag starts anywhere on the list's Card border and always shows an accent outline;
   tables highlight the covered rows by item index, so it scrolls and survives virtualization; tick-box lists tick the covered rows,
-  highlight whole rows on hover and when ticked via an adorner, and a click anywhere on a row ticks it; Space ticks highlighted rows). Only `ListSelectTests.SingleRowTables` may say `SelectionMode="Single"`; a table or list never gets
+  highlight whole rows on hover and when ticked via an adorner, and a click anywhere on a row ticks it, tables too since 0.9.25; Space ticks highlighted rows). Only `ListSelectTests.SingleRowTables` may say `SelectionMode="Single"`; a table or list never gets
   its own Style (it would lose ListSelect). Tables with a right-click menu pass their highlighted rows to the view model's `Highlighted`. Right-click actions act on every highlighted row (`GridRightClick` keeps a
   selection when the clicked row is in it); the buttons act on ticked rows, else the highlighted ones. Repair and Rename need exactly one row.
+- Row clicks and list menus (Ted, 2026-12-01, `Views/RowActions`, switched on by ListSelect): a plain click anywhere on a table row with a
+  tick column ticks/unticks it (not on its box, buttons, switches, text boxes; double-click keeps its action); Shift-click ticks the range
+  from the last clicked row (tick-box lists: in screen order down each column); Ctrl-click only highlights (Ted's choice). Every table's
+  right-click menu (one is made for tables without) keeps the page's own entries on top and adds Select All (Ctrl+A) / Select None /
+  Invert Selection, Tick/Untick Highlighted (2+ highlighted), Copy (Ctrl+C, highlighted rows as tab-separated text, column names first for
+  2+), and Copy Path / Open File Location for rows with a full path (FullPath, Path, FilePath, File.Path, Location) unless the page has its
+  own. Tick-box lists on a Card get Select All / Select None / Invert. Select All/None use the table's header box (the page's rules); other bulk
+  ticks go through the page's `ITickRows.SetTicks` (CheckTally.Bulk, Duplicate Finder's Bulk; Cleaner skips caution items). Tables set
+  `RowActions.SelectAll="False"` where ticking everything is one slip from disaster (Drive Wiper, Driver Cleaner, Duplicate Finder). Menus
+  say "Open File Location", never "Show in Folder". `RowActionsTests` checks these.
 - Type to find (Ted, 2026-11-28, as in File Explorer): the shared DataGrid and ItemsControl styles also switch on `Views/TypeAhead`
   (matching in Core `Util/TypeAheadSearch`): typing in a focused table or list jumps to the first entry whose name starts with the
   text (letters within 1 s make a word, the same letter again steps through matches, wraps; never filters). Tables highlight that one

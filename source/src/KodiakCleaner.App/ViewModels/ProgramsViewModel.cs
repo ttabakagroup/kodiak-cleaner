@@ -39,8 +39,12 @@ public sealed class ProgramItem : ObservableObject
         ("Product Code", ProductCode), ("Registry Key", Program.Location.ToString()));
 }
 
-public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit, ITickRows
 {
+    /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
+    public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
+        TickRows.Set<ProgramItem>(rows, want, (r, on) => r.IsChecked = on, Tally.Bulk);
+
     public ProgramsViewModel()
     {
         View = CollectionViewSource.GetDefaultView(Programs);

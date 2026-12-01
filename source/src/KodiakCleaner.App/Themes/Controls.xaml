@@ -784,12 +784,18 @@
                                 <TextBlock x:Name="Check" Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource AccentText}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
                             </Grid>
+                            <!-- A shortcut key (Ctrl+A, Ctrl+C) shows faintly at the right end. -->
+                            <TextBlock x:Name="Keys" DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{DynamicResource Muted}"
+                                       Margin="24,0,0,0" VerticalAlignment="Center" />
                             <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="InputGestureText" Value="">
+                            <Setter TargetName="Keys" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHover}" />

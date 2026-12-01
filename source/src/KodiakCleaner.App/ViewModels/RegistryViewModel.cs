@@ -30,8 +30,12 @@ public sealed class IssueItem : ObservableObject
     public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
 }
 
-public sealed class RegistryViewModel : ObservableObject
+public sealed class RegistryViewModel : ObservableObject, ITickRows
 {
+    /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
+    public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
+        TickRows.Set<IssueItem>(rows, want, (r, on) => r.IsChecked = on, Tally.Bulk);
+
     public RegistryViewModel()
     {
         // Shown in three columns that read A to Z down each column (the grid itself fills across, row by row).

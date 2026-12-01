@@ -56,7 +56,7 @@
                           SelectionChanged="Grid_SelectionChanged">
                     <DataGrid.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Header="Show in Folder" Command="{Binding ShowRowCommand}">
+                            <MenuItem Header="Open File Location" Command="{Binding ShowRowCommand}">
                                 <MenuItem.Icon><TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                             <Separator />

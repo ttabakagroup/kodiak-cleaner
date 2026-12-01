@@ -114,3 +114,25 @@ public sealed class CheckTally<T> where T : class, INotifyPropertyChanged
         _changed();
     }
 }
+
+/// <summary>
+/// A page that ticks many rows of its table as one change (Ted, 2026-12-01): the right-click menu's Invert Selection and
+/// Tick/Untick Highlighted, Shift-click ranges and Space go through it, so long lists don't freeze and the page's own rules still
+/// apply (Cleaner never ticks an item with a caution in bulk). Pages without it are short lists, ticked row by row.
+/// </summary>
+public interface ITickRows
+{
+    /// <summary>Gives each row the tick <paramref name="want"/> returns for it. False when the rows aren't this page's (another table).</summary>
+    bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want);
+}
+
+public static class TickRows
+{
+    /// <summary>Sets the ticks of rows of type <typeparamref name="T"/> inside <paramref name="bulk"/>; false when any row isn't a T.</summary>
+    public static bool Set<T>(IReadOnlyList<object> rows, Func<object, bool> want, Action<T, bool> set, Action<Action> bulk) where T : class
+    {
+        if (rows.Count == 0 || rows.Any(r => r is not T)) return false;
+        bulk(() => { foreach (var r in rows) set((T)r, want(r)); });
+        return true;
+    }
+}

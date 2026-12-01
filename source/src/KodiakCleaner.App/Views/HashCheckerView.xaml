@@ -123,7 +123,7 @@
                             <MenuItem Header="Remove from List" Command="{Binding RemoveRowCommand}">
                                 <MenuItem.Icon><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Show in Folder" Command="{Binding ShowInFolderCommand}">
+                            <MenuItem Header="Open File Location" Command="{Binding ShowInFolderCommand}">
                                 <MenuItem.Icon><TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                         </ContextMenu>

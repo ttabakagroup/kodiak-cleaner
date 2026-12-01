@@ -81,14 +81,16 @@ public sealed class DriveNameTests
     {
         var view = View();
         Assert.Contains("PreviewMouseWheel=\"DiskGrid_PreviewMouseWheel\"", view);
-        Assert.Contains("PreviewMouseLeftButtonUp=\"DiskGrid_PreviewMouseLeftButtonUp\"", view);
+        // A click on a row ticks it through the shared ListSelect/RowActions (2026-12-01), never a second handler that would tick it twice.
+        Assert.DoesNotContain("PreviewMouseLeftButtonUp=", view);
+        Assert.Contains("tc:RowActions.SelectAll=\"False\"", view);
         Assert.Contains("AutomationProperties.Name=\"Drive Details\"", view);
         Assert.Contains("{Binding SelectedWarning}", view);
         Assert.Contains("AutomationProperties.Name=\"Name the Drive\"", view);
         var code = Repo.Read("src", "KodiakCleaner.App", "Views", "WiperView.xaml.cs");
         Assert.Contains("SettingsArea.RaiseEvent", code);
-        // The tick box and the details button keep their own clicks, so a row is never ticked twice.
-        Assert.Contains("Up<ButtonBase>(source) is not null", code);
+        // The tick box and the details button keep their own clicks (ListSelect leaves buttons alone), so a row is never ticked twice.
+        Assert.Contains("Ancestor<ButtonBase>(source, root) is not null) return;", Repo.Read("src", "KodiakCleaner.App", "Views", "ListSelect.cs"));
     }
 }
 

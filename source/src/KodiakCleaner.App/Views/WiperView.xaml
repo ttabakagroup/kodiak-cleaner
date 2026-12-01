@@ -291,11 +291,11 @@
                                 </StackPanel>
                             </DockPanel>
                             <!-- Grows to show every drive, up to about ten rows (Ted, 0.8.116); only a longer list scrolls inside, and the mouse
-                                 wheel scrolls the page whenever the list has nothing more to scroll. Clicking a row ticks it (WiperView.xaml.cs). -->
-                            <DataGrid x:Name="DiskGrid" tc:Placeholder.Title="No Drives Listed" tc:Placeholder.Action="Refresh" tc:Placeholder.Command="{Binding RefreshCommand}" tc:Placeholder.Text="Drives that can be wiped show here. Click Refresh to look again." ItemsSource="{Binding Disks}" MaxHeight="460"
+                                 wheel scrolls the page whenever the list has nothing more to scroll. Clicking a row ticks it (ListSelect/RowActions, as in every table); Select All
+                                 and Invert stay out of its right-click menu: one slip would pick every drive. -->
+                            <DataGrid x:Name="DiskGrid" tc:RowActions.SelectAll="False" tc:Placeholder.Title="No Drives Listed" tc:Placeholder.Action="Refresh" tc:Placeholder.Command="{Binding RefreshCommand}" tc:Placeholder.Text="Drives that can be wiped show here. Click Refresh to look again." ItemsSource="{Binding Disks}" MaxHeight="460"
                                       Margin="0,14,0,0" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"
-                                      PreviewMouseWheel="DiskGrid_PreviewMouseWheel" PreviewMouseLeftButtonDown="DiskGrid_PreviewMouseLeftButtonDown"
-                                      PreviewMouseLeftButtonUp="DiskGrid_PreviewMouseLeftButtonUp">
+                                      PreviewMouseWheel="DiskGrid_PreviewMouseWheel">
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn Width="48" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">
                                         <DataGridTemplateColumn.Header>

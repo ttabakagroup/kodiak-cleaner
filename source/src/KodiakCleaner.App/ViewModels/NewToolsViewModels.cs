@@ -26,8 +26,12 @@ public sealed class LargeFileItem : ObservableObject
 }
 
 /// <summary>Tools › Large Files: the biggest files in a folder. Removed files go to the Recycle Bin after a confirm.</summary>
-public sealed class LargeFilesViewModel : ObservableObject
+public sealed class LargeFilesViewModel : ObservableObject, ITickRows
 {
+    /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
+    public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
+        TickRows.Set<LargeFileItem>(rows, want, (r, on) => r.IsChecked = on, Tally.Bulk);
+
     private CancellationTokenSource? _cts;
 
     public LargeFilesViewModel()
@@ -709,8 +713,12 @@ public sealed class ScheduledTaskItem : ObservableObject
 /// Disable. Delete saves the task to Backups\Scheduled Tasks first, and Restore puts it back from there (Ted, 2026-10-23).
 /// Windows' own tasks are hidden unless Show Windows Tasks is on.
 /// </summary>
-public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisit, ITickRows
 {
+    /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
+    public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
+        TickRows.Set<ScheduledTaskItem>(rows, want, (r, on) => r.IsChecked = on, Tally.Bulk);
+
     private List<ScheduledTaskItem> _all = new();
 
     public ScheduledTasksViewModel()

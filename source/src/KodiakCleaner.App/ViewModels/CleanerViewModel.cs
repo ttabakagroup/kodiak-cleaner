@@ -58,8 +58,29 @@ public sealed class CleanTargetItem : ObservableObject
         Target.Description.Contains(search, StringComparison.CurrentCultureIgnoreCase);
 }
 
-public sealed class CleanerViewModel : ObservableObject
+public sealed class CleanerViewModel : ObservableObject, ITickRows
 {
+    /// <summary>
+    /// Ticks many items as one change (right-click menu, Shift-click, Space). Like Select All, an item with a caution is never
+    /// ticked in bulk, only on its own after its warning; it can still be unticked.
+    /// </summary>
+    public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want)
+    {
+        if (rows.Count == 0 || rows.Any(r => r is not CleanTargetItem)) return false;
+        _bulk = true;
+        try
+        {
+            foreach (CleanTargetItem t in rows)
+            {
+                var on = want(t);
+                if (!on || !t.HasWarning || t.IsChecked) t.IsChecked = on;
+            }
+        }
+        finally { _bulk = false; }
+        SaveChoices();
+        return true;
+    }
+
     private CancellationTokenSource? _cts;
 
     public CleanerViewModel()

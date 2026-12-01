@@ -22,6 +22,7 @@ namespace KodiakCleaner.App.Views;
 /// <item>Tick-box lists highlight the whole row: the row under the mouse, and every ticked row, as tables do. Clicking anywhere on
 /// such a row ticks or unticks it.</item>
 /// <item>Space ticks or unticks every highlighted table row at once.</item>
+/// <item>Clicking a table row, Shift-click ranges and the right-click menu's selection entries: see <see cref="RowActions"/>.</item>
 /// </list>
 /// </summary>
 public static class ListSelect
@@ -102,7 +103,12 @@ public static class ListSelect
         }
         if (!surface.Lists.Contains(list)) surface.Lists.Add(list);
         list.SetValue(SurfaceProperty, surface);
-        if (list is not DataGrid) RowAdorner.Attach(list);
+        if (list is DataGrid table) RowActions.Attach(table);
+        else
+        {
+            RowAdorner.Attach(list);
+            RowActions.Attach(list, CardOf(list));
+        }
     }
 
     private static void Unloaded(object sender, RoutedEventArgs e)
@@ -123,6 +129,8 @@ public static class ListSelect
         }
         list.ClearValue(SurfaceProperty);
         RowAdorner.Detach(list);
+        if (list is DataGrid table) RowActions.Detach(table);
+        else RowActions.Detach(list);
     }
 
     /// <summary>The card (a Border with the Card style) a list sits on, so a drag can start anywhere on it.</summary>
@@ -337,12 +345,27 @@ public static class ListSelect
     private static void Up(object sender, MouseButtonEventArgs e)
     {
         if (SurfaceOf(sender) is not { Drag: { } drag } surface) return;
-        // A plain click on a tick-box row's empty part ticks it too: the whole row is the target (Ted, 0.8.92).
-        if (!drag.Began && drag.Mode == Mode.TickList && drag.StartBox is { } box && e.OriginalSource is DependencyObject source &&
-            Ancestor<CheckBox>(source, surface.Element) is null && RowRect(drag.List, box).Contains(e.GetPosition(drag.List)))
+        if (!drag.Began && e.OriginalSource is DependencyObject source)
         {
-            Press(box, box.IsChecked != true);
-            e.Handled = true;
+            var onBox = Ancestor<CheckBox>(source, surface.Element) is not null;
+            if (drag.Mode == Mode.TickList && drag.StartBox is { } box)
+            {
+                // Shift-click ticks the range from the last clicked box (Ted, 2026-12-01).
+                if (RowActions.ListBoxClicked(drag.List, box)) e.Handled = true;
+                // A plain click on a tick-box row's empty part ticks it too: the whole row is the target (Ted, 0.8.92).
+                else if (!onBox && RowRect(drag.List, box).Contains(e.GetPosition(drag.List)))
+                {
+                    Press(box, box.IsChecked != true);
+                    e.Handled = true;
+                }
+            }
+            else if (drag.Mode == Mode.TickTable && drag.StartBox is { } tableBox && drag.List is DataGrid boxGrid)
+            {
+                if (RowActions.BoxClicked(boxGrid, tableBox)) e.Handled = true;
+            }
+            // A click anywhere else on a table row ticks it (Ted, 2026-12-01); Ctrl-click only highlights.
+            else if (drag.Mode == Mode.Highlight && !onBox && drag.List is DataGrid grid && Ancestor<DataGridRow>(source, grid) is { } row)
+                RowActions.RowClicked(grid, row);
         }
         if (drag.Began) e.Handled = drag.Mode != Mode.Highlight;
         Finish(surface);
@@ -414,14 +437,11 @@ public static class ListSelect
     {
         if (e.Key != System.Windows.Input.Key.Space || Keyboard.Modifiers != ModifierKeys.None || sender is not DataGrid grid ||
             grid.SelectedItems.Count < 2 || e.OriginalSource is TextBoxBase || TypeAhead.IsTyping(grid)) return;
-        if (TickProperties(grid) is not var (tick, canTick)) return;
         // Rows whose box is greyed out (the newest restore point, a drive that can't be wiped) are left as they are.
-        var rows = grid.SelectedItems.Cast<object>().Where(r => canTick?.GetValue(r) is not false).ToList();
-        if (rows.Count == 0) return;
-        var on = !rows.All(r => tick.GetValue(r) is true);
-        foreach (var row in rows) tick.SetValue(row, on);
-        e.Handled = true;
+        if (RowActions.SpaceOnHighlighted(grid)) e.Handled = true;
     }
+
+    internal static (PropertyInfo Tick, PropertyInfo? CanTick)? TickPropertiesOf(DataGrid grid) => TickProperties(grid);
 
     /// <summary>
     /// The item properties a table's tick boxes are bound to (IsChecked, and IsEnabled when some boxes are greyed out), read from
@@ -466,6 +486,8 @@ public static class ListSelect
 
     private static IEnumerable<CheckBox> TickBoxes(ItemsControl list) => Descendants<CheckBox>(list).Where(b => OwnerOf(b) == list);
 
+    internal static IEnumerable<CheckBox> Boxes(ItemsControl list) => TickBoxes(list);
+
     /// <summary>A row of a list: the item's container, or the box itself.</summary>
     private static FrameworkElement RowOf(ItemsControl list, CheckBox box) =>
         ItemsControl.ContainerFromElement(list, box) as FrameworkElement ?? box;
@@ -491,7 +513,7 @@ public static class ListSelect
         typeof(ButtonBase).GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
     /// <summary>Clicks the box if it doesn't already show the tick, so its binding, Click handler and command all run as for a real click.</summary>
-    private static void Press(CheckBox box, bool on)
+    internal static void Press(CheckBox box, bool on)
     {
         if ((box.IsChecked == true) != on && box.IsEnabled) ClickMethod.Invoke(box, null);
     }

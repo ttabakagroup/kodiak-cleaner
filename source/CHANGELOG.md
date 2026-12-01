@@ -5,6 +5,17 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.25 Beta] - 2026-12-01
+
+### Lists and Tables
+- Click anywhere on a row to tick or untick it, in every table with tick boxes (Cleaner, Registry, Startup, Programs, Large Files, Duplicate Finder, Hash Checker, Mass Rename, Scheduled Tasks and more). Buttons, links and switches in a row still do their own thing, and a double-click doesn't untick the row again.
+- Shift-click a second row to give every row in between the first row's tick. This works in lists of tick boxes too, such as Registry's Look For.
+- Ctrl-click highlights rows without changing their ticks, as in File Explorer, so you can pick rows for the right-click menu.
+- Right-click any list for Select All, Select None and Invert Selection, plus Tick Highlighted and Untick Highlighted when several rows are highlighted. Copy puts the highlighted rows on the clipboard as text, ready to paste into a spreadsheet, and rows that are files or folders also get Copy Path and Open File Location.
+- Ctrl+A ticks every row and Ctrl+C copies the highlighted rows. Menus show these shortcuts.
+- Drive Wiper, Driver Cleaner and Duplicate Finder leave Select All and Invert Selection out of the menu (and Ctrl+A), so one slip can't pick every drive, driver or copy.
+- Ticking many rows at once updates the totals once, so even very long lists stay quick. In the Cleaner, items with a caution are never ticked in bulk; tick them on their own after their warning.
+- "Show in Folder" is now "Open File Location" everywhere.
 ## [0.9.24 Beta] - 2026-12-01
 
 ### General
