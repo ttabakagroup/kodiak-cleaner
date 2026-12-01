@@ -1,0 +1,196 @@
+<UserControl x:Class="KodiakCleaner.App.Views.UpdateHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:KodiakCleaner.App.Views">
+    <UserControl.Resources>
+        <Style x:Key="HistoryRow" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,12,0,0" />
+            <Setter Property="LastChildFill" Value="True" />
+        </Style>
+        <Style x:Key="HistoryDivider" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Command="{Binding SaveReportCommand}"
+                        ToolTip="Saves the records shown as a spreadsheet file (CSV) in Reports, Update History, and opens the folder.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Save Report" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding CheckNowCommand}" Style="{StaticResource AccentButton}" Margin="0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Check Now" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Update History" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="When each program, Store app and Windows update was installed, updated or removed, kept on this PC." />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- History or Settings, then when it last checked. -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <Border DockPanel.Dock="Left" Style="{StaticResource SegmentHost}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton GroupName="HistoryView" Style="{StaticResource Segment}" Content="History" IsChecked="{Binding ShowHistory}" />
+                    <RadioButton GroupName="HistoryView" Style="{StaticResource Segment}" Content="Settings" IsChecked="{Binding ShowSettings}" />
+                </StackPanel>
+            </Border>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <!-- History: search and filters, then the programs beside the records. -->
+        <DockPanel Visibility="{Binding ShowHistory, Converter={StaticResource BoolToVis}}">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                    <ComboBox ItemsSource="{Binding TypeFilters}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding TypeFilter}"
+                              MinWidth="150" Margin="0,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="Type" />
+                    <ComboBox ItemsSource="{Binding ChangeFilters}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ChangeFilter}"
+                              MinWidth="150" Margin="0,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="Change" />
+                    <ComboBox ItemsSource="{Binding Periods}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Period}"
+                              MinWidth="130" VerticalAlignment="Center" AutomationProperties.Name="Period" />
+                </StackPanel>
+                <views:SearchBox Text="{Binding Search}" Placeholder="Search by name, publisher, version or KB number" />
+            </DockPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" MinWidth="220" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" MinWidth="420" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Padding="8">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="8,4,8,8">
+                            <Button DockPanel.Dock="Right" Content="Show All" Command="{Binding ShowAllProgramsCommand}" Margin="0" VerticalAlignment="Top"
+                                    ToolTip="Shows every program's records again." />
+                            <StackPanel>
+                                <TextBlock Text="Programs" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Click one, or Ctrl-click several, to see only theirs." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,8,0" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DataGrid x:Name="ProgramList" views:Placeholder.Title="No Programs Yet"
+                                  views:Placeholder.Text="Programs and updates show here after the first check."
+                                  ItemsSource="{Binding Programs}" IsReadOnly="True" HeadersVisibility="Column"
+                                  SelectionChanged="Programs_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Changes" Binding="{Binding Count}" Width="76" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+                <GridSplitter Grid.Column="1" Style="{StaticResource PaneColumns}" views:PaneSplitter.Remember="updatehistory" />
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="8">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
+                            <TextBlock Text="Records" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <DataGrid views:Placeholder.Title="Nothing to Show"
+                                  views:Placeholder.Text="Installs, updates and removals show here once Update History has checked. If you searched or filtered, nothing matches."
+                                  RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Rows}" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" MinWidth="180" />
+                                <DataGridTemplateColumn Header="Change" Width="150" SortMemberPath="Change">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Change}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Failed}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="*" MinWidth="110" />
+                                <DataGridTextColumn Header="When" Binding="{Binding WhenText}" SortMemberPath="When" Width="1.3*" MinWidth="150" />
+                                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="110" />
+                                <DataGridTextColumn Header="Details" Binding="{Binding Detail}" Width="*" MinWidth="100" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </DockPanel>
+
+        <!-- Settings: the two checks (each its own switch, Ted 2026-12-01) and the history itself. -->
+        <ScrollViewer Visibility="{Binding ShowSettings, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Checking for Changes" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Text="Each check notes every program's version and reads what Windows recorded. Many programs update themselves without telling Windows; a check spots those by their new version. Use either check, both or neither." />
+                        <DockPanel Style="{StaticResource HistoryRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CheckDaily}" />
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Check Once a Day" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="A Windows task checks at noon, or as soon as the PC is on after that, even when Kodiak Cleaner is closed. It opens no window." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Style="{StaticResource HistoryDivider}" />
+                        <DockPanel Style="{StaticResource HistoryRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CheckWhileOpen}" />
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Check While Kodiak Cleaner Is Open" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="When Kodiak Cleaner starts and every hour while it's open or in the system tray." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="History" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Text="Kept in the Update History folder beside your backups, for as long as you like. Windows' own logs only go back weeks or months, so the history here grows longer than Windows'. Nothing is sent anywhere." />
+                        <DockPanel Style="{StaticResource HistoryRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowDefinitionUpdates}" />
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Show Microsoft Defender Definition Updates" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Windows' virus definitions update several times a day. They're always kept, and hidden unless this is on." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Style="{StaticResource HistoryDivider}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Command="{Binding OpenReportsCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Open Reports" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding ClearHistoryCommand}" Margin="0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Clear History" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

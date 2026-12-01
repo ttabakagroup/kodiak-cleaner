@@ -91,6 +91,7 @@ public static class UninstallCleanup
         Try(() => Integration.SetRecycleBinMenu(false));
         Try(() => BootProbe.SetReopen(false)); // a Boot Timer restart that never happened
         Try(() => Integration.SetCommandLine(false)); // Kodiak Cleaner's folder comes out of PATH
+        Try(UpdateHistoryService.RemoveTask); // Update History's daily task
         Try(Integration.RemoveOtherChannelEntries); // an earlier channel's entries (a Dev install updated to Beta) go too
         foreach (var id in AppInfo.OtherChannels.Select(AppInfo.IdFor).Prepend(AppInfo.Id))
             Try(() =>
@@ -127,7 +128,10 @@ public static class UninstallCleanup
         Try(() => Integration.SetRecycleBinMenu(false));
         Try(() => BootProbe.SetReopen(false));
         Try(() => Integration.SetCommandLine(false));
+        Try(UpdateHistoryService.RemoveTask);
         Try(Integration.RemoveOtherChannelEntries);
+        s.UpdateHistoryDaily = false;
+        s.UpdateHistoryTaskFor = null;
         s.CleanOnStartup = false;
         s.StartWithWindows = false;
         s.RecycleBinMenu = false;

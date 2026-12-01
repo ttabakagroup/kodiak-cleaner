@@ -236,6 +236,14 @@ public sealed class Settings
     /// <summary>Program ids marked Trusted: never flagged or alerted.</summary>
     public List<string> ResourceTrusted { get; set; } = new();
 
+    // [Update History] (Ted, 2026-12-01): two checks, each its own switch. While open: at start and hourly (on by default).
+    // Daily: a Windows task at noon (off by default). ShowDefinitionUpdates: Microsoft Defender's several-a-day updates.
+    public bool UpdateHistoryWhileOpen { get; set; } = true;
+    public bool UpdateHistoryDaily { get; set; }
+    /// <summary>The exe the daily task starts, so a moved or updated copy remakes it.</summary>
+    public string? UpdateHistoryTaskFor { get; set; }
+    public bool UpdateHistoryDefinitions { get; set; }
+
     // [Supporter]
     public string SupporterCode { get; set; } = "";
     public bool ShowSupporterBadge { get; set; } = true;
@@ -368,6 +376,10 @@ public sealed class Settings
         StartAs = Enum.TryParse<StartMode>(ini.Get("General", "StartAs"), true, out var startAs) && Enum.IsDefined(startAs) ? startAs
             : ini.GetBool("General", "StartInTray", true) ? StartMode.Tray : StartMode.Minimized;
         ResourceWatch = ini.GetBool("Resource Watch", "Enabled", ResourceWatch);
+        UpdateHistoryWhileOpen = ini.GetBool("Update History", "CheckWhileOpen", UpdateHistoryWhileOpen);
+        UpdateHistoryDaily = ini.GetBool("Update History", "CheckDaily", UpdateHistoryDaily);
+        UpdateHistoryTaskFor = ini.Get("Update History", "TaskFor") is { Length: > 0 } taskFor ? taskFor : null;
+        UpdateHistoryDefinitions = ini.GetBool("Update History", "ShowDefinitionUpdates", UpdateHistoryDefinitions);
         ResourceKeepDays = Math.Clamp(ini.GetInt("Resource Watch", "KeepDays", ResourceKeepDays), 1, 365);
         ResourceAlerts = ini.GetBool("Resource Watch", "Alerts", ResourceAlerts);
         ResourceTrusted = (ini.Get("Resource Watch", "Trusted") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
@@ -459,6 +471,10 @@ public sealed class Settings
         ini.Set("General", "StartWithWindows", StartWithWindows);
         ini.Set("General", "StartAs", StartAs.ToString());
         ini.Set("Resource Watch", "Enabled", ResourceWatch);
+        ini.Set("Update History", "CheckWhileOpen", UpdateHistoryWhileOpen);
+        ini.Set("Update History", "CheckDaily", UpdateHistoryDaily);
+        ini.Set("Update History", "TaskFor", UpdateHistoryTaskFor ?? "");
+        ini.Set("Update History", "ShowDefinitionUpdates", UpdateHistoryDefinitions);
         ini.Set("Resource Watch", "KeepDays", ResourceKeepDays);
         ini.Set("Resource Watch", "Alerts", ResourceAlerts);
         ini.Set("Resource Watch", "Trusted", string.Join(",", ResourceTrusted));

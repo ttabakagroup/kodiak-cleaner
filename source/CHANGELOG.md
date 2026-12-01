@@ -5,6 +5,16 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.24 Beta] - 2026-12-01
+
+### Update History
+- New tool, Update History: when each program, Store app and Windows update was installed, updated or removed, newest first, with the old and new version (for example 132.0 to 133.0) and the KB number of Windows updates. Failed installs show in red.
+- Pick a program in the Programs list (or Ctrl-click several) to see only its history, or right-click a program on the Programs page and choose Show Update History. Search, and filter by type (programs, Store apps, Windows updates), change and period.
+- The first check reads what Windows already recorded: Windows Update's history, Windows Installer's log and each program's install date. Kodiak Cleaner keeps everything it finds, so the history grows longer than Windows' own logs, which roll over after weeks or months.
+- Many programs update themselves without telling Windows. Kodiak Cleaner notes every program's version and spots those by their new version, showing the two times the update happened between.
+- Settings on the page: Check While Kodiak Cleaner Is Open (when it starts and every hour, on by default) and Check Once a Day (a Windows task at noon that checks even when Kodiak Cleaner is closed, off by default). Use either, both or neither.
+- Save Report saves the records shown as a spreadsheet file (CSV) in Reports. Microsoft Defender's virus definition updates are kept but hidden unless you turn on Show Microsoft Defender Definition Updates.
+
 ## [0.9.23 Beta] - 2026-12-01
 
 ### Cleaner

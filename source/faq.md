@@ -104,6 +104,10 @@ Reset to Default, under Settings, Advanced, puts every setting, your sidebar Fav
 
 Kodiak Cleaner Beta (versions 0.9) is the last step before the first full release, 1.0. Every tool is there, and more people are testing it, so please report anything that doesn't work under Settings, Contact & Feedback. About, See All Changes lists every change in the Beta.
 
+## When Was a Program Installed or Updated?
+
+Open Update History under Tools. It lists every install, update and removal of your programs, Store apps and Windows updates, newest first, with the old and new version. Click a program in the Programs list (or Ctrl-click several) to see only theirs, or right-click a program on the Programs page and pick Show Update History. Search, or filter by type, change and period, and Save Report saves what's shown as a spreadsheet file. The first check reads what Windows already recorded: Windows Update's history, Windows Installer's log (often a few weeks or months) and each program's install date. After that, Kodiak Cleaner notes every program's version when it starts and every hour while it's open, which catches programs that update themselves; an update it spots that way shows the two times it happened between. Under Settings on that page you can turn that off, or turn on Check Once a Day, which checks even when Kodiak Cleaner is closed. Everything stays on your PC.
+
 ## Where Are My Backups, Logs and Reports?
 
-An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Resource Watch's history is in the Resource Watch folder there. Settings, Application, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.
+An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Resource Watch's history is in the Resource Watch folder there, and Update History's in the Update History folder. Settings, Application, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.

@@ -130,6 +130,7 @@ public static class CommandLineHelp
         new("sysinfo", "System Information"),
         new("restore", "System Restore"),
         new("taskmanager", "Task Manager"),
+        new("updatehistory", "Update History"),
     };
 
     /// <summary>Settings pages --page= opens, A to Z by name.</summary>

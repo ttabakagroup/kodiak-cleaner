@@ -317,6 +317,16 @@ privacy first, local first, security paramount, convenient, practical and useful
   (WPF ignored DisplayMemberPath for them; `DiscRecorder` shows "E:  Name  (Blu-ray)").
   Never name the third-party programs these tabs were modeled on. Download Windows only opens Microsoft's page. Never test USB writes,
   burning or erasing against real hardware from a build session.
+- Update History (Ted, 2026-12-01, Core `Tools/UpdateHistory`, `UpdateHistoryService`, `UpdateHistoryViewModel`, key `updatehistory`;
+  `updates` is Settings > Updates): installs, updates and removals of programs, Store apps and Windows updates. Sources: install dates
+  (first check only), Windows Installer events 1033/1034/1035 via wevtutil, Windows Update history (Microsoft.Update.Session COM,
+  no admin), Store packages from HKCU AppModel\Repository\Packages, and Programs History's uninstalls. Each check saves a list of
+  versions (programs.json) and diffs it with the last (`UpdateHistoryReader.Compare`), so self-updating programs show as "between"
+  two checks; `ForDisplay` folds a check's record into an exact one (log, Windows Update, Kodiak Cleaner) for the same change.
+  Everything found is kept in Update History\history.json (Windows' logs roll over). Two switches, Ted's choice: Check While Kodiak
+  Cleaner Is Open (start + hourly, on by default) and Check Once a Day (task `<Id>\Update History Check`, noon, StartWhenAvailable,
+  `/updatehistory`, no window; an open copy does it instead; off by default; removed on uninstall and by Remove Windows Changes).
+  Defender definition updates are kept but hidden unless [Update History] ShowDefinitionUpdates. Read-only: it never changes a program.
 - Resource Watch (Ted, 2026-11-27, Core `Tools/ResourceWatch`, `ResourceWatchViewModel`, key `resources`): per-program processor, memory,
   disk read/write and GPU history, flags and start alerts. Records ONLY while Kodiak Cleaner is open or in the tray (Ted's choice: no separate
   watcher process or service), off until turned on (`[Resource Watch] Enabled`). `ResourceWatcher` is the app's one sampler (5 s timer, only while

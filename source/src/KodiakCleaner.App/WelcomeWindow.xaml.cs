@@ -48,6 +48,7 @@ public partial class WelcomeWindow : Window
         new("System Information", ": your PC at a glance, with details and reports"),
         new("System Restore", ": create and manage restore points and Point-in-Time Restore snapshots"),
         new("Task Manager", ": see what's running and what it uses, end or pause it, and find what's locking a file"),
+        new("Update History", ": when each program, Store app and Windows update was installed, updated or removed"),
         new("Your Look", ": Honey, Classic, Glacier or Lagoon, light or dark, any accent"),
         new("Your Sidebar", ": pin favorites, put the tools in your own order and hide the ones you don't use"),
     };

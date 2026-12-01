@@ -1,0 +1,222 @@
+using KodiakCleaner.Core.Tools.UpdateHistory;
+
+namespace KodiakCleaner.Core.Tests;
+
+/// <summary>Update History (Ted, 2026-12-01): reading Windows' records, comparing version lists and putting them together.</summary>
+public class UpdateHistoryTests
+{
+    private static readonly DateTime T0 = new(2026, 11, 30, 14, 0, 0);
+    private static readonly DateTime T1 = new(2026, 12, 1, 15, 0, 0);
+
+    private static SnapshotItem Item(string key, string name, string version, DateTime? date = null) =>
+        new() { Key = key, Name = name, Version = version, Publisher = "Maker", InstallDate = date };
+
+    private static ProgramSnapshot Snap(DateTime when, params SnapshotItem[] items) => new() { Taken = when, Items = items.ToList() };
+
+    [Theory]
+    [InlineData("7-Zip 24.08 (x64)", "7-zip")]
+    [InlineData("7-Zip 23.01 (x64 edition)", "7-zip")]
+    [InlineData("Mozilla Firefox (x64 en-US)", "mozilla firefox")]
+    [InlineData("Microsoft Visual C++ 2015-2022 Redistributable (x64) - 14.38.33130", "microsoft visual c++ 2015-2022 redistributable")]
+    [InlineData("Notepad++ (64-bit x64)", "notepad++")]
+    [InlineData("VLC media player", "vlc media player")]
+    public void Program_names_group_without_versions_and_editions(string name, string key) =>
+        Assert.Equal(key, UpdateHistoryText.ProgramKey(name));
+
+    [Fact]
+    public void Windows_update_titles_split_into_name_version_and_kb()
+    {
+        var cu = UpdateHistoryText.ParseUpdateTitle("2025-11 Cumulative Update for Windows 11 Version 24H2 for x64-based Systems (KB5068861) (26100.7171)");
+        Assert.Equal("Cumulative Update for Windows 11 Version 24H2 for x64-based Systems", cu.Name);
+        Assert.Equal("26100.7171", cu.Version);
+        Assert.Equal("KB5068861", cu.Kb);
+        Assert.Equal(HistoryCategory.WindowsUpdate, cu.Category);
+
+        var defender = UpdateHistoryText.ParseUpdateTitle("Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.421.1234.0) - Current Channel (Broad)");
+        Assert.Equal("Security Intelligence Update for Microsoft Defender Antivirus - Current Channel (Broad)", defender.Name);
+        Assert.Equal("1.421.1234.0", defender.Version);
+
+        var driver = UpdateHistoryText.ParseUpdateTitle("Intel Corporation - Display - 32.0.101.6078");
+        Assert.Equal("Intel Corporation - Display", driver.Name);
+        Assert.Equal("32.0.101.6078", driver.Version);
+
+        var store = UpdateHistoryText.ParseUpdateTitle("9WZDNCRFJ3PT-Microsoft.ZuneMusic");
+        Assert.Equal(HistoryCategory.StoreApp, store.Category);
+        Assert.Equal("Microsoft.ZuneMusic", store.Name);
+
+        // Every month's cumulative update groups as one "program".
+        var older = UpdateHistoryText.ParseUpdateTitle("2025-10 Cumulative Update for Windows 11 Version 24H2 for x64-based Systems (KB5066835) (26100.6899)");
+        Assert.Equal(UpdateHistoryText.ProgramKey(cu.Name, HistoryCategory.WindowsUpdate), UpdateHistoryText.ProgramKey(older.Name, HistoryCategory.WindowsUpdate));
+    }
+
+    [Fact]
+    public void Store_package_names_give_key_name_and_version_and_skip_resource_pieces()
+    {
+        var calc = UpdateHistoryText.ParsePackage("Microsoft.WindowsCalculator_11.2405.2.0_x64__8wekyb3d8bbwe");
+        Assert.NotNull(calc);
+        Assert.Equal("microsoft.windowscalculator_8wekyb3d8bbwe|x64", calc!.Value.Key);
+        Assert.Equal("11.2405.2.0", calc.Value.Version);
+        Assert.Null(UpdateHistoryText.ParsePackage("Microsoft.WindowsCalculator_11.2405.2.0_neutral_split.scale-100_8wekyb3d8bbwe"));
+        Assert.Null(UpdateHistoryText.ParsePackage("not a package"));
+        Assert.Equal("Windows Calculator", UpdateHistoryText.PackageName("Microsoft.WindowsCalculator"));
+    }
+
+    [Fact]
+    public void Installer_log_events_become_records_with_their_versions()
+    {
+        const string xml = """
+            <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='MsiInstaller'/><EventID Qualifiers='0'>1033</EventID><TimeCreated SystemTime='2026-11-30T18:05:00.000Z'/></System><EventData><Data>7-Zip 24.08 (x64 edition)</Data><Data>24.08.00.0</Data><Data>1033</Data><Data>0</Data><Data>Igor Pavlov</Data><Data>(NULL)</Data><Data></Data><Binary></Binary></EventData></Event>
+            <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='MsiInstaller'/><EventID Qualifiers='0'>1034</EventID><TimeCreated SystemTime='2026-11-29T10:00:00.000Z'/></System><EventData><Data>Old Tool</Data><Data>1.0</Data><Data>1033</Data><Data>0</Data><Data>Someone</Data></EventData></Event>
+            <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='MsiInstaller'/><EventID Qualifiers='0'>1033</EventID><TimeCreated SystemTime='2026-11-28T10:00:00.000Z'/></System><EventData><Data>Broken</Data><Data>2.0</Data><Data>1033</Data><Data>1603</Data><Data>Someone</Data></EventData></Event>
+            <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='MsiInstaller'/><EventID Qualifiers='0'>11707</EventID><TimeCreated SystemTime='2026-11-28T10:00:00.000Z'/></System><EventData><Data>Product: X -- Installation completed successfully.</Data></EventData></Event>
+            """;
+        var list = UpdateHistoryReader.ParseInstallerEvents(xml);
+        Assert.Equal(3, list.Count);
+        var zip = list[0];
+        Assert.Equal(HistoryChange.Installed, zip.Change);
+        Assert.Equal("24.08.00.0", zip.ToVersion);
+        Assert.Equal("Igor Pavlov", zip.Publisher);
+        Assert.Equal(DateTimeKind.Local, zip.When.Kind);
+        Assert.Equal(HistoryChange.Removed, list[1].Change);
+        Assert.Equal("1.0", list[1].FromVersion);
+        Assert.True(list[2].Failed);
+        Assert.Contains("1603", list[2].Detail);
+        Assert.Equal("Failed: Installed", list[2].ChangeText);
+        Assert.Empty(UpdateHistoryReader.ParseInstallerEvents("not xml <"));
+    }
+
+    [Fact]
+    public void Windows_update_history_keeps_finished_ones_and_marks_failures()
+    {
+        var when = new DateTime(2026, 11, 20, 3, 0, 0, DateTimeKind.Utc);
+        var list = UpdateHistoryReader.FromWindowsUpdate(new UpdateHistoryReader.UpdateRecord[]
+        {
+            new(when, "2025-11 Cumulative Update for Windows 11 Version 24H2 for x64-based Systems (KB5068861) (26100.7171)", 1, 2, 0),
+            new(when, "Something", 1, 4, unchecked((int)0x80070643)),
+            new(when, "In progress", 1, 1, 0),
+            new(when, "Removed one (KB123456)", 2, 2, 0),
+        });
+        Assert.Equal(3, list.Count);
+        Assert.Equal("KB5068861", list[0].Detail);
+        Assert.Equal("26100.7171", list[0].ToVersion);
+        Assert.True(list[1].Failed);
+        Assert.Contains("0x80070643", list[1].Detail);
+        Assert.Equal(HistoryChange.Removed, list[2].Change);
+    }
+
+    [Fact]
+    public void First_check_records_install_dates_and_later_ones_what_changed()
+    {
+        var store = new UpdateHistoryStore(Path.Combine(Path.GetTempPath(), "uh-" + Guid.NewGuid().ToString("N")));
+        try
+        {
+            Assert.Equal(1, store.Record(Snap(T0, Item("a", "Alpha", "1.0", new DateTime(2026, 1, 5)), Item("b", "Beta", "2.0")), []));
+            Assert.Equal(HistorySource.InstallDate, store.Entries.Single().Source);
+
+            // Alpha updated, Beta removed, Gamma and Delta installed.
+            var added = store.Record(Snap(T1, Item("a", "Alpha", "1.1"), Item("c", "Gamma", "3.0"), Item("d2", "Delta 2.0", "2.0")),
+                Array.Empty<HistoryEntry>());
+            Assert.Equal(4, added);
+            var byName = store.Entries.Where(e => e.Source == HistorySource.VersionCheck).ToDictionary(e => e.Name);
+            Assert.Equal(HistoryChange.Updated, byName["Alpha"].Change);
+            Assert.Equal("1.0 to 1.1", byName["Alpha"].VersionText);
+            Assert.Equal(T0, byName["Alpha"].Since);
+            Assert.Equal(HistoryChange.Removed, byName["Beta"].Change);
+            Assert.Equal(HistoryChange.Installed, byName["Gamma"].Change);
+
+            var again = UpdateHistoryStore.Load(store.Folder);
+            Assert.Equal(store.Entries.Count, again.Entries.Count);
+            Assert.Equal(T1, again.LastChecked);
+            Assert.Equal(0, again.Record(Snap(T1.AddHours(1), Item("a", "Alpha", "1.1"), Item("c", "Gamma", "3.0"), Item("d2", "Delta 2.0", "2.0")), []));
+        }
+        finally { if (Directory.Exists(store.Folder)) Directory.Delete(store.Folder, true); }
+    }
+
+    [Fact]
+    public void A_new_entry_with_the_same_name_counts_as_an_update()
+    {
+        var list = UpdateHistoryReader.Compare(Snap(T0, Item("{old}", "7-Zip 23.01 (x64)", "23.01")), Snap(T1, Item("{new}", "7-Zip 24.08 (x64)", "24.08")));
+        var e = Assert.Single(list);
+        Assert.Equal(HistoryChange.Updated, e.Change);
+        Assert.Equal("23.01 to 24.08", e.VersionText);
+    }
+
+    [Fact]
+    public void Exact_records_replace_a_checks_record_of_the_same_change()
+    {
+        var check = new HistoryEntry
+        {
+            Id = "check|1", When = T1, Since = T0, Change = HistoryChange.Updated, Source = HistorySource.VersionCheck,
+            Name = "7-Zip 24.08 (x64)", FromVersion = "23.01", ToVersion = "24.08",
+        };
+        var msi = new HistoryEntry
+        {
+            Id = "msi|1", When = T0.AddHours(3), Change = HistoryChange.Installed, Source = HistorySource.InstallerLog,
+            Name = "7-Zip 24.08 (x64 edition)", ToVersion = "24.08",
+        };
+        var date = new HistoryEntry
+        {
+            Id = "date|1", When = T0.Date, Change = HistoryChange.Installed, Source = HistorySource.InstallDate, Name = "7-Zip 24.08 (x64)", ToVersion = "24.08",
+        };
+        var shown = UpdateHistoryReader.ForDisplay([check, msi, date]);
+        var one = Assert.Single(shown);
+        Assert.Equal("msi|1", one.Id);
+        Assert.Equal(HistoryChange.Updated, one.Change);
+        Assert.Equal("23.01 to 24.08", one.VersionText);
+        Assert.Empty(msi.FromVersion); // the stored record is left as it was
+
+        // Outside the check's time span, both stay.
+        var late = new HistoryEntry { Id = "msi|2", When = T1.AddDays(2), Change = HistoryChange.Installed, Source = HistorySource.InstallerLog, Name = "7-Zip", ToVersion = "24.08" };
+        Assert.Equal(2, UpdateHistoryReader.ForDisplay([check, late]).Count);
+    }
+
+    [Fact]
+    public void Kodiak_Cleaners_uninstall_folds_into_windows_installers_removal()
+    {
+        var own = new HistoryEntry { Id = "kc|1", When = T1, Change = HistoryChange.Removed, Source = HistorySource.KodiakCleaner, Name = "Tool", Detail = "Uninstalled from Kodiak Cleaner" };
+        var msi = new HistoryEntry { Id = "msi|1", When = T1.AddMinutes(2), Change = HistoryChange.Removed, Source = HistorySource.InstallerLog, Name = "Tool", FromVersion = "1.0" };
+        var one = Assert.Single(UpdateHistoryReader.ForDisplay([own, msi]));
+        Assert.Equal("msi|1", one.Id);
+        Assert.Equal("Uninstalled from Kodiak Cleaner", one.Detail);
+    }
+
+    [Fact]
+    public void Programs_list_is_A_to_Z_and_the_report_is_csv()
+    {
+        var shown = new[]
+        {
+            new HistoryEntry { Id = "1", When = T1, Name = "zeta", Change = HistoryChange.Installed, ToVersion = "1" },
+            new HistoryEntry { Id = "2", When = T0, Name = "Alpha, Inc. Tool", Change = HistoryChange.Updated, FromVersion = "1", ToVersion = "2" },
+        };
+        Assert.Equal(["Alpha, Inc. Tool", "zeta"], UpdateHistoryReader.Programs(shown).Select(p => p.Name));
+        var csv = UpdateHistoryReader.ToCsv(shown).Split(Environment.NewLine);
+        Assert.StartsWith("When,Between,Change,Type,Name", csv[0]);
+        Assert.Contains("\"Alpha, Inc. Tool\"", csv[2]);
+    }
+
+    [Fact]
+    public void Defender_definition_updates_are_recognised()
+    {
+        var e = UpdateHistoryReader.FromWindowsUpdate([new(T1, "Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.421.1234.0) - Current Channel (Broad)", 1, 2, 0)]).Single();
+        Assert.True(UpdateHistoryText.IsDefinitionUpdate(e));
+    }
+
+    [Fact]
+    public void The_daily_task_is_wired_up_and_removed_on_uninstall()
+    {
+        var service = Repo.Read("src", "KodiakCleaner.App", "UpdateHistoryService.cs");
+        Assert.Contains("<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>", service);
+        Assert.Contains("<StartWhenAvailable>true</StartWhenAvailable>", service);
+        Assert.Contains("<RunLevel>LeastPrivilege</RunLevel>", service);
+        var uninstall = Repo.Read("src", "KodiakCleaner.App", "UninstallCleanup.cs");
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(uninstall, @"UpdateHistoryService\.RemoveTask").Count);
+        Assert.Contains("UpdateHistoryService.SyncTask", Repo.Read("src", "KodiakCleaner.App", "Integration.cs"));
+        var app = Repo.Read("src", "KodiakCleaner.App", "App.xaml.cs");
+        Assert.Contains("UpdateHistoryService.RunFromTask()", app);
+        Assert.Contains("UpdateHistoryService.StartIfOn", app);
+        // Ted's defaults: the check while open is on, the daily task off.
+        var settings = Repo.Read("src", "KodiakCleaner.App", "Settings.cs");
+        Assert.Contains("public bool UpdateHistoryWhileOpen { get; set; } = true;", settings);
+        Assert.Contains("public bool UpdateHistoryDaily { get; set; }\n", settings.Replace("\r\n", "\n"));
+    }
+}

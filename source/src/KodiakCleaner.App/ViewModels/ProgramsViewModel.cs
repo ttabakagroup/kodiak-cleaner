@@ -56,6 +56,7 @@ public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit
         RenameCommand = new RelayCommand(Rename, () => Highlighted.Count == 1 && Selected is not null);
         DeleteCommand = new RelayCommand(DeleteEntries, () => !IsBusy && Highlighted.Count > 0);
         HistoryCommand = new RelayCommand(() => { if (ProgramHistoryWindow.Show(null)) Refresh(); });
+        ShowUpdateHistoryCommand = new RelayCommand(() => ShowUpdateHistory?.Invoke(Selected!.Name), () => Highlighted.Count == 1 && Selected is not null);
         CopyProductCodeCommand = new RelayCommand(() => CopyLines(p => p.ProductCode), () => Highlighted.Any(p => p.ProductCode.Length > 0));
         CopyUninstallCommandCommand = new RelayCommand(() => CopyLines(p => p.MsiUninstallCommand), () => Highlighted.Any(p => p.MsiUninstallCommand.Length > 0));
     }
@@ -75,6 +76,10 @@ public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit
         Summary = "Reading installed programs…";
         Fill(await Task.Run(ProgramInventory.List));
     }
+
+    /// <summary>Opens Update History on one program (set by the main window).</summary>
+    public Action<string>? ShowUpdateHistory { get; set; }
+    public ICommand ShowUpdateHistoryCommand { get; }
 
     public ObservableCollection<ProgramItem> Programs { get; } = new();
     public ICollectionView View { get; }

@@ -74,6 +74,10 @@
                             <MenuItem.Icon><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
                         <Separator />
+                        <MenuItem Header="Show Update History" Command="{Binding ShowUpdateHistoryCommand}">
+                            <MenuItem.Icon><TextBlock Text="&#xE81C;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
                         <MenuItem Header="Copy Product Code" Command="{Binding CopyProductCodeCommand}">
                             <MenuItem.Icon><TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>

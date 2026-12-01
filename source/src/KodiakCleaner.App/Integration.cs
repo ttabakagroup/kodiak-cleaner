@@ -266,6 +266,7 @@ public static class Integration
         if (s.CommandLine || s.CommandLinePathEntry is not null) TryQuietly(() => SetCommandLine(s.CommandLine && CanAddToPath));
         TryQuietly(() => ApplyJumpList(s.JumpList));
         TryQuietly(ScheduledCleaning.SyncTasks);
+        TryQuietly(UpdateHistoryService.SyncTask);
         TryQuietly(TaskManagerTools.Sync); // Ctrl+Shift+Esc follows a moved installed copy
         TryQuietly(TaskManagerTools.UpdateListening); // remembered priorities and the CPU readout by the clock
     }

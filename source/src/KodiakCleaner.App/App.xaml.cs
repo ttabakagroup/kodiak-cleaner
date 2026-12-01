@@ -74,6 +74,14 @@ public partial class App : Application
             return;
         }
 
+        // Update History's daily check (a Windows task): no window; an open copy does it instead.
+        if (args.Any(a => a.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase)))
+        {
+            try { UpdateHistoryService.RunFromTask(); }
+            finally { Shutdown(); }
+            return;
+        }
+
         // "Skip UAC": hand over to the elevated scheduled task.
         if (!Elevation.IsAdministrator && Settings.Current.SkipUac && Integration.CanSkipUac && args.Length == 0 &&
             Integration.TryLaunchViaTask())
@@ -128,14 +136,17 @@ public partial class App : Application
         ResourceWatchService.Notifier = _tray;
         // Resource Watch records only while Kodiak Cleaner runs (Ted, 2026-11-27); started once the window is drawn.
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, ResourceWatchService.StartIfOn);
+        // Update History checks at start and hourly while Kodiak Cleaner runs, when that's on (Ted, 2026-12-01).
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, UpdateHistoryService.StartIfOn);
 
         // Windows registrations (startup entry, Recycle Bin menu, jump list, scheduled cleanings) are checked once the
         // window is drawn, so they never hold up the first paint (0.8.47).
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Integration.SyncAll);
         SingleInstance.Listen(a =>
         {
-            // A scheduled cleaning runs quietly; anything else brings the window back.
-            if (!a.All(x => x.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase))) _tray.Restore();
+            // A scheduled cleaning or Update History's daily check runs quietly; anything else brings the window back.
+            if (!a.All(x => x.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase) ||
+                            x.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase))) _tray.Restore();
             window.HandleArgs(a);
         });
         window.HandleArgs(args);

@@ -348,6 +348,8 @@ public partial class MainWindow : Window
                 _vm.Navigate(a[Integration.PageArgPrefix.Length..]);
             else if (a.Equals(Integration.AutoCleanArg, StringComparison.OrdinalIgnoreCase))
                 Task.Run(AutoClean.Run);
+            else if (a.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase))
+                _ = UpdateHistoryService.CheckAsync();
             else if (a.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase))
             {
                 var id = a[ScheduledCleaning.Arg.Length..];
