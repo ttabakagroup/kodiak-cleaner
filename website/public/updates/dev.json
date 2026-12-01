@@ -1,12 +1,12 @@
 {
   "channel": "dev",
-  "version": "0.9.23",
+  "version": "0.9.24",
   "msi": {
     "url": "https://www.kodiakcleaner.app/download/KodiakCleaner-Installer.msi",
-    "sha256": "534018e57d47f5e9cacbac5112ae18ff8e56f76fc3560eced81ddd223297786f"
+    "sha256": "94232e47833e92112a1474cc86c8e448687ca6547af61e0e73818100dcc06615"
   },
   "portable": {
     "url": "https://www.kodiakcleaner.app/download/KodiakCleanerPortable.zip",
-    "sha256": "43d5bbf9389fb8d2b6e373b1e1b969d1c3dc79125dfc75007bf1a35481948dda"
+    "sha256": "f64de906f6394cbfc4e15898302a4c2def281112f9c55b1a77b8a88f26881f35"
   }
 }
