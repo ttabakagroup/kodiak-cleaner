@@ -262,3 +262,170 @@ public class OpenSwitchTests
         Assert.Contains("Open Kodiak Cleaner As", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
     }
 }
+
+/// <summary>Kodiak Cleaner's own history (Ted, 2026-12-01): its starts in the activity log, and how it shows with Windows' records.</summary>
+public class SelfHistoryTests
+{
+    private static readonly string[] Log =
+    [
+        "Kodiak Cleaner activity log for November 2026. It stays on this PC and is never sent anywhere.",
+        "",
+        "2026-11-02 09:00:00  Start       Kodiak Cleaner 0.9.20 Beta started (as a standard user, installed)",
+        "2026-11-02 09:05:00  Cleaner     Cleaned 12 items",
+        "2026-11-20 18:00:00  Start       Kodiak Cleaner 0.9.20 Beta started (as a standard user, installed)",
+        "2026-11-20 18:30:00  Updates     Installing the update KodiakCleaner-Beta-0.9.23.msi",
+        "2026-11-20 18:31:10  Start       Kodiak Cleaner 0.9.23 Beta started (as a standard user, installed)",
+        "2026-12-01 17:20:00  Start       Kodiak Cleaner 0.9.24.3 Beta started (as administrator, portable)",
+    ];
+
+    [Fact]
+    public void Reads_starts_and_installs_from_the_activity_log()
+    {
+        var (starts, installs) = SelfHistory.ReadLog(Log);
+        Assert.Equal(["0.9.20", "0.9.20", "0.9.23", "0.9.24.3"], starts.Select(s => s.Version));
+        Assert.Equal([new DateTime(2026, 11, 20, 18, 30, 0)], installs);
+    }
+
+    [Fact]
+    public void Each_version_change_between_starts_is_an_update()
+    {
+        var (starts, installs) = SelfHistory.ReadLog(Log);
+        var list = SelfHistory.FromStarts(starts, installs, "Kodiak Cleaner", "Ted Tabaka");
+        Assert.Equal(2, list.Count);
+        Assert.Equal(("0.9.20", "0.9.23"), (list[0].FromVersion, list[0].ToVersion));
+        Assert.Equal(new DateTime(2026, 11, 20, 18, 30, 0), list[0].Since); // narrowed to the install line
+        Assert.Equal(new DateTime(2026, 11, 20, 18, 31, 10), list[0].When);
+        Assert.Equal(new DateTime(2026, 11, 20, 18, 31, 10), list[1].Since); // no install line: the start before
+        Assert.All(list, e => Assert.Equal(HistorySource.AppStart, e.Source));
+        Assert.All(list, e => Assert.False(e.IsExact));
+    }
+
+    [Fact]
+    public void The_settings_note_is_skipped_when_the_log_has_that_start()
+    {
+        var (starts, installs) = SelfHistory.ReadLog(Log);
+        var logged = SelfHistory.FromStarts(starts, installs, "Kodiak Cleaner", "");
+        var noted = SelfHistory.Transition("Kodiak Cleaner", "", "0.9.20", null, "0.9.24.3", new DateTime(2026, 12, 1, 17, 20, 1));
+        Assert.True(SelfHistory.AlreadyLogged(logged, noted));
+        Assert.False(SelfHistory.AlreadyLogged([], noted));
+    }
+
+    [Fact]
+    public void Going_back_to_an_older_version_is_a_change()
+    {
+        var e = SelfHistory.Transition("Kodiak Cleaner", "", "0.9.24", null, "0.9.23", new DateTime(2026, 12, 2, 8, 0, 0));
+        Assert.Equal(HistoryChange.Changed, e.Change);
+        Assert.Contains("older", e.Detail);
+    }
+
+    [Fact]
+    public void The_log_and_the_settings_give_one_record_for_one_update()
+    {
+        var when = new DateTime(2026, 12, 1, 17, 20, 0);
+        var a = SelfHistory.Transition("Kodiak Cleaner", "", "0.9.23", null, "0.9.24", when);
+        var b = SelfHistory.Transition("Kodiak Cleaner", "", "0.9.23", null, "0.9.24", when.AddSeconds(1));
+        Assert.Equal(a.Id, b.Id);
+    }
+
+    [Fact]
+    public void Windows_Installer_record_wins_over_the_start_record_and_the_version_check()
+    {
+        var since = new DateTime(2026, 11, 20, 18, 0, 0);
+        var start = SelfHistory.Transition("Kodiak Cleaner", "Ted Tabaka", "0.9.20", since, "0.9.23", new DateTime(2026, 11, 20, 18, 31, 0));
+        var msi = new HistoryEntry
+        {
+            Id = "msi|1", When = new DateTime(2026, 11, 20, 18, 30, 40), Change = HistoryChange.Installed, Source = HistorySource.InstallerLog,
+            Name = "Kodiak Cleaner", ToVersion = "0.9.23",
+        };
+        var shown = UpdateHistoryReader.ForDisplay([start, msi]);
+        var only = Assert.Single(shown);
+        Assert.Equal(HistorySource.InstallerLog, only.Source);
+        Assert.Equal("0.9.20", only.FromVersion);
+        Assert.Equal(HistoryChange.Updated, only.Change);
+    }
+
+    [Fact]
+    public void Start_record_wins_over_the_version_check_that_saw_the_same_update()
+    {
+        var start = SelfHistory.Transition("Kodiak Cleaner", "", "0.9.23", new DateTime(2026, 12, 1, 9, 0, 0), "0.9.24", new DateTime(2026, 12, 1, 17, 20, 0));
+        var check = new HistoryEntry
+        {
+            Id = "vc|1", Since = new DateTime(2026, 12, 1, 16, 0, 0), When = new DateTime(2026, 12, 1, 17, 21, 0), Change = HistoryChange.Updated,
+            Source = HistorySource.VersionCheck, Name = "Kodiak Cleaner", FromVersion = "0.9.23", ToVersion = "0.9.24",
+        };
+        var date = new HistoryEntry
+        {
+            Id = "date|1", When = new DateTime(2026, 12, 1), Change = HistoryChange.Installed, Source = HistorySource.InstallDate,
+            Name = "Kodiak Cleaner", ToVersion = "0.9.24",
+        };
+        var only = Assert.Single(UpdateHistoryReader.ForDisplay([start, check, date]));
+        Assert.Equal(HistorySource.AppStart, only.Source);
+    }
+
+    [Fact]
+    public void Summary_gives_first_use_and_the_newest_update()
+    {
+        var first = SelfHistory.FirstUse("Kodiak Cleaner", "", new DateTime(2026, 11, 2, 9, 0, 0), "0.9.20");
+        var upd = SelfHistory.Transition("Kodiak Cleaner", "", "0.9.23", null, "0.9.24", new DateTime(2026, 12, 1, 17, 20, 0));
+        var other = new HistoryEntry { Id = "x", When = DateTime.Now, Name = "Firefox", Change = HistoryChange.Updated, Source = HistorySource.InstallerLog };
+        var (f, latest) = SelfHistory.Summary([first, upd, other], "Kodiak Cleaner");
+        Assert.Same(first, f);
+        Assert.Same(upd, latest);
+        var (onlyFirst, none) = SelfHistory.Summary([first], "Kodiak Cleaner");
+        Assert.Same(first, onlyFirst);
+        Assert.Null(none);
+    }
+
+    [Fact]
+    public void App_notes_its_version_at_each_start_and_shows_it_on_About()
+    {
+        Assert.Contains("UpdateHistoryService.NoteStart()", Repo.Read("src", "KodiakCleaner.App", "App.xaml.cs"));
+        Assert.Contains("SelfRecords", Repo.Read("src", "KodiakCleaner.App", "UpdateHistoryService.cs"));
+        Assert.Contains("InstalledText", Repo.Read("src", "KodiakCleaner.App", "Views", "AboutPage.xaml"));
+    }
+}
+
+/// <summary>Scheduled Update Check (Ted, 2026-12-01): a Windows task on a schedule, off by default.</summary>
+public class UpdateTaskScheduleTests
+{
+    [Fact]
+    public void First_run_is_today_at_the_hour_or_tomorrow_when_it_has_passed()
+    {
+        Assert.Equal(new DateTime(2026, 12, 1, 18, 0, 0), KodiakCleaner.Core.Updates.UpdateTaskSchedule.FirstRun(new DateTime(2026, 12, 1, 17, 30, 0), 18));
+        Assert.Equal(new DateTime(2026, 12, 2, 12, 0, 0), KodiakCleaner.Core.Updates.UpdateTaskSchedule.FirstRun(new DateTime(2026, 12, 1, 17, 30, 0), 12));
+    }
+
+    [Fact]
+    public void Next_run_steps_by_the_interval()
+    {
+        var start = new DateTime(2026, 12, 2, 12, 0, 0);
+        var week = KodiakCleaner.Core.Updates.UpdateTaskEvery.Week;
+        Assert.Equal(start, KodiakCleaner.Core.Updates.UpdateTaskSchedule.NextRun(start, week, new DateTime(2026, 12, 1)));
+        Assert.Equal(start.AddDays(7), KodiakCleaner.Core.Updates.UpdateTaskSchedule.NextRun(start, week, start.AddHours(1)));
+        Assert.Equal(start.AddDays(14), KodiakCleaner.Core.Updates.UpdateTaskSchedule.NextRun(start, week, start.AddDays(10)));
+        Assert.Equal(start.AddDays(3), KodiakCleaner.Core.Updates.UpdateTaskSchedule.NextRun(start, KodiakCleaner.Core.Updates.UpdateTaskEvery.ThreeDays, start.AddDays(3)));
+    }
+
+    [Fact]
+    public void Choices_are_shortest_to_longest_and_every_hour_is_offered()
+    {
+        var days = KodiakCleaner.Core.Updates.UpdateTaskSchedule.Options.Select(o => (int)o.Every).ToList();
+        Assert.Equal(days.OrderBy(d => d), days);
+        Assert.Equal(24, KodiakCleaner.Core.Updates.UpdateTaskSchedule.Hours(System.Globalization.CultureInfo.InvariantCulture).Count);
+    }
+
+    [Fact]
+    public void Off_by_default_removed_on_uninstall_and_explained()
+    {
+        var settings = Repo.Read("src", "KodiakCleaner.App", "Settings.cs");
+        Assert.Contains("public bool ScheduledUpdateCheck { get; set; }\n", settings.Replace("\r\n", "\n"));
+        Assert.Contains("public bool ScheduledUpdateInstall { get; set; }\n", settings.Replace("\r\n", "\n"));
+        var uninstall = Repo.Read("src", "KodiakCleaner.App", "UninstallCleanup.cs");
+        Assert.Equal(2, uninstall.Split("ScheduledUpdateCheck.RemoveTask").Length - 1);
+        Assert.Contains("ScheduledUpdateCheck.SyncTask", Repo.Read("src", "KodiakCleaner.App", "Integration.cs"));
+        Assert.Contains("Scheduled Update Check", Repo.Read("PRIVACY.md"));
+        var task = Repo.Read("src", "KodiakCleaner.App", "ScheduledUpdateCheck.cs");
+        Assert.Contains("<RunLevel>LeastPrivilege</RunLevel>", task);
+        Assert.Contains("<RunOnlyIfNetworkAvailable>true</RunOnlyIfNetworkAvailable>", task);
+    }
+}

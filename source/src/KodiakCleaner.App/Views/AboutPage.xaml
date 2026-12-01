@@ -21,6 +21,13 @@
                                 <TextBlock Text="{Binding Channel}" />
                             </Border>
                         </StackPanel>
+                        <!-- When this copy was first used and last updated, from Update History (Ted, 2026-12-01). -->
+                        <WrapPanel Margin="0,4,0,0">
+                            <TextBlock Text="{Binding InstalledText}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <Button Content="Update History" Command="{Binding ShowUpdateHistoryCommand}" Style="{StaticResource LinkButton}"
+                                    FontSize="12" Margin="4,0,0,0" Padding="4,0" VerticalAlignment="Center"
+                                    AutomationProperties.Name="Show Kodiak Cleaner's Update History" />
+                        </WrapPanel>
                         <TextBlock Text="{Binding Slogan}" Style="{StaticResource SectionTitle}" Foreground="{DynamicResource AccentText}"
                                    TextWrapping="Wrap" Margin="0,12,0,0" />
                         <TextBlock Text="A small, honest Windows cleaner: no telemetry, no ads, no bundled offers and no background services."
@@ -62,7 +69,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <TextBlock Text="Kodiak Cleaner only goes online when you check, or on its own schedule if automatic updates are on."
+                        <TextBlock Text="Kodiak Cleaner only goes online when you check, or on the schedule you pick if automatic updates or Scheduled Update Check is on."
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         <ProgressBar IsIndeterminate="True" Margin="0,6,0,0" Visibility="{Binding IsCheckingUpdates, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>

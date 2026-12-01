@@ -574,6 +574,64 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    // ---- Scheduled Update Check (Ted, 2026-12-01): a Windows task starts Kodiak Cleaner with no window to check ----
+    public bool ScheduledUpdateCheck
+    {
+        get => S.ScheduledUpdateCheck;
+        set
+        {
+            if (value == S.ScheduledUpdateCheck) return;
+            try { global::KodiakCleaner.App.ScheduledUpdateCheck.Set(value); }
+            catch (Exception e) when (e is InvalidOperationException or UnauthorizedAccessException or System.IO.IOException)
+            {
+                Dialogs.Error("Windows couldn't make the scheduled check:\n\n" + e.Message, "Scheduled Update Check");
+            }
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(NextScheduledCheck));
+        }
+    }
+
+    public IReadOnlyList<ScheduledEveryOption> ScheduledEveryOptions { get; } =
+        UpdateTaskSchedule.Options.Select(o => new ScheduledEveryOption(o.Every, o.Label)).ToList();
+
+    public IReadOnlyList<ScheduledHourOption> ScheduledHourOptions { get; } =
+        UpdateTaskSchedule.Hours().Select(h => new ScheduledHourOption(h.Hour, h.Label)).ToList();
+
+    public UpdateTaskEvery ScheduledUpdateEvery
+    {
+        get => S.ScheduledUpdateEvery;
+        set { if (S.ScheduledUpdateEvery != value) ChangeSchedule(() => S.ScheduledUpdateEvery = value); }
+    }
+
+    public int ScheduledUpdateHour
+    {
+        get => S.ScheduledUpdateHour;
+        set { if (S.ScheduledUpdateHour != value) ChangeSchedule(() => S.ScheduledUpdateHour = Math.Clamp(value, 0, 23)); }
+    }
+
+    /// <summary>A new schedule makes the task again (when it's on).</summary>
+    private void ChangeSchedule(Action change, [CallerMemberName] string? name = null)
+    {
+        change();
+        try { global::KodiakCleaner.App.ScheduledUpdateCheck.Reschedule(); }
+        catch (Exception e) when (e is InvalidOperationException or UnauthorizedAccessException or System.IO.IOException)
+        {
+            Dialogs.Error("Windows couldn't change the scheduled check:\n\n" + e.Message, "Scheduled Update Check");
+        }
+        OnPropertyChanged(name);
+        OnPropertyChanged(nameof(NextScheduledCheck));
+    }
+
+    /// <summary>Also download and install what the scheduled check finds (off: a notice in the system tray instead).</summary>
+    public bool ScheduledUpdateInstall
+    {
+        get => S.ScheduledUpdateInstall;
+        set => Apply(value, v => S.ScheduledUpdateInstall = v);
+    }
+
+    public string NextScheduledCheck => S.ScheduledUpdateCheck && S.ScheduledUpdateStart is { } start
+        ? UpdateTaskSchedule.NextText(start, S.ScheduledUpdateEvery, DateTime.Now) : "";
+
     private bool _isCheckingUpdates;
     public bool IsCheckingUpdates { get => _isCheckingUpdates; private set => Set(ref _isCheckingUpdates, value); }
 
@@ -909,6 +967,18 @@ public sealed class SettingsViewModel : ObservableObject
 
 /// <summary>One choice in the Settings sidebar's Sort By dropdown.</summary>
 public sealed record SectionSortOption(bool AToZ, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>One choice in Settings > Updates' Scheduled Update Check: how often.</summary>
+public sealed record ScheduledEveryOption(UpdateTaskEvery Every, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>One choice in Settings > Updates' Scheduled Update Check: at what hour.</summary>
+public sealed record ScheduledHourOption(int Hour, string Label)
 {
     public override string ToString() => Label;
 }

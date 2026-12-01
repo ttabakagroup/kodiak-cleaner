@@ -26,6 +26,8 @@ public sealed class AboutViewModel : ObservableObject
         });
         ProjectPageCommand = new RelayCommand(() => Shell.OpenUrl(AppInfo.ProjectUrl));
         WebsiteCommand = new RelayCommand(() => Shell.OpenUrl(AppInfo.HomepageUrl));
+        ShowUpdateHistoryCommand = new RelayCommand(() => ShowUpdateHistory?.Invoke());
+        UpdateHistoryService.Changed += () => OnPropertyChanged(nameof(InstalledText));
         Supporter.Changed += () =>
         {
             OnPropertyChanged(nameof(PlanName));
@@ -35,6 +37,16 @@ public sealed class AboutViewModel : ObservableObject
     }
 
     public string Name => AppInfo.Name;
+
+    /// <summary>Opens Update History on Kodiak Cleaner's own records (set by the main window).</summary>
+    public Action? ShowUpdateHistory { get; set; }
+    public ICommand ShowUpdateHistoryCommand { get; }
+
+    /// <summary>
+    /// When this copy was first used on this PC and last updated, from Update History (Ted, 2026-12-01): "First used on Nov 2,
+    /// 2026 · Updated to 0.9.24 Beta on Dec 1, 2026 (from 0.9.23)". Empty until Update History has a record.
+    /// </summary>
+    public string InstalledText => UpdateHistoryService.SelfSummary();
     public string VersionName => AppInfo.VersionName;
     public string Channel => AppInfo.ChannelLabel;
     public string ReleaseDate => CurrentRelease?.Date ?? "";
@@ -76,7 +88,7 @@ public sealed class AboutViewModel : ObservableObject
         $"{AppInfo.ShortName} works entirely on this PC. It sends no usage data, crash reports or identifiers, and shows no ads. " +
         "Your settings, backups and activity log are saved in plain files on this PC and never leave your computer. " +
         "The only time it goes online is to check its website for a new version, and only when you click Check for Updates or turn on " +
-        "automatic updates. Contact & Feedback opens the Contact Us form on the website in your browser, so nothing is sent unless you send it.";
+        "automatic updates or the scheduled update check. Contact & Feedback opens the Contact Us form on the website in your browser, so nothing is sent unless you send it.";
 
     public IReadOnlyList<Credit> Credits => global::KodiakCleaner.App.Credits.All;
 

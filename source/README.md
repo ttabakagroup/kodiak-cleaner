@@ -203,6 +203,7 @@ Kodiak Cleaner sets these up in Windows by itself (they work typed by hand too):
 |---|---|
 | `KodiakCleaner.exe /autoclean` | Cleans the ticked items with no window and no output: what **Clean When Windows Starts** and the jump list's **Run Cleaner** run. |
 | `KodiakCleaner.exe /schedule:ID` | Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked. Make schedules on the Cleaner page with **Schedule**. |
+| `KodiakCleaner.exe /updatecheck` | Checks for a new version with no window, then closes, or says from the system tray that one is ready: what **Settings > Updates > Scheduled Update Check** runs. |
 | `KodiakCleaner.exe /updatehistory` | Looks for program and Windows updates for **Update History** with no window: what its **Check Once a Day** task runs. |
 
 Switches start with `/` or `-`, and take their value after `:` or `=` (`/items:ID` or `-items=ID`).

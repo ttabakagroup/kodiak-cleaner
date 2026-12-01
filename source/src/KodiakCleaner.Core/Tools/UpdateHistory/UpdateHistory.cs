@@ -31,6 +31,8 @@ public enum HistorySource
     VersionCheck,
     /// <summary>Something Kodiak Cleaner did itself on the Programs page.</summary>
     KodiakCleaner,
+    /// <summary>Kodiak Cleaner's own version, compared at each start (Ted, 2026-12-01): its own updates, from its activity log and settings.</summary>
+    AppStart,
 }
 
 /// <summary>
@@ -58,7 +60,7 @@ public sealed class HistoryEntry
     /// <summary>The name with versions, editions and KB numbers taken out, so every record of one program groups together.</summary>
     [JsonIgnore] public string ProgramKey => UpdateHistoryText.ProgramKey(Name, Category);
 
-    [JsonIgnore] public bool IsExact => Source != HistorySource.VersionCheck;
+    [JsonIgnore] public bool IsExact => Source is not (HistorySource.VersionCheck or HistorySource.AppStart);
 
     /// <summary>"Updated", "Installed"... as shown in the Change column.</summary>
     [JsonIgnore] public string ChangeText => (Failed ? "Failed: " : "") + Change switch
@@ -90,6 +92,7 @@ public sealed class HistoryEntry
         HistorySource.WindowsUpdate => "Windows Update History",
         HistorySource.VersionCheck => "Kodiak Cleaner Version Check",
         HistorySource.KodiakCleaner => "Done in Kodiak Cleaner",
+        HistorySource.AppStart => "Kodiak Cleaner's Own Start Record",
         _ => Source.ToString(),
     };
 
@@ -377,7 +380,7 @@ public static class UpdateHistoryReader
         static bool SameChange(HistoryEntry a, HistoryEntry b) =>
             a.Change == b.Change || (a.Change is HistoryChange.Installed or HistoryChange.Updated && b.Change is HistoryChange.Installed or HistoryChange.Updated);
 
-        foreach (var check in entries.Where(e => e.Source == HistorySource.VersionCheck))
+        foreach (var check in entries.Where(e => !e.IsExact))
         {
             var from = (check.Since ?? check.When).AddMinutes(-5);
             var match = byKey[check.ProgramKey]
@@ -393,8 +396,16 @@ public static class UpdateHistoryReader
             }
         }
 
+        // Kodiak Cleaner's own start record is closer than the version check that saw the same update: the check's goes.
+        var starts = entries.Where(e => e.Source == HistorySource.AppStart && !drop.Contains(e)).ToLookup(e => e.ProgramKey);
+        foreach (var check in entries.Where(e => e.Source == HistorySource.VersionCheck && !drop.Contains(e)))
+            if (starts[check.ProgramKey].Any(x => x.Change == check.Change &&
+                                                  string.Equals(x.ToVersion, check.ToVersion, StringComparison.OrdinalIgnoreCase) &&
+                                                  x.When >= (check.Since ?? check.When).AddMinutes(-5) && (x.Since ?? x.When) <= check.When.AddMinutes(5)))
+                drop.Add(check);
+
         foreach (var date in entries.Where(e => e.Source == HistorySource.InstallDate))
-            if (byKey[date.ProgramKey].Any(x => !x.Failed && x.Change is HistoryChange.Installed or HistoryChange.Updated &&
+            if (byKey[date.ProgramKey].Concat(starts[date.ProgramKey]).Any(x => !x.Failed && x.Change is HistoryChange.Installed or HistoryChange.Updated &&
                                                 string.Equals(x.ToVersion, date.ToVersion, StringComparison.OrdinalIgnoreCase)))
                 drop.Add(date);
 

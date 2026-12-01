@@ -42,6 +42,9 @@ public static class UpdateService
 
     public static string? PendingVersion { get; private set; }
 
+    /// <summary>Kodiak Cleaner opens again once its update is installed; not after Scheduled Update Check's, which ran with no window.</summary>
+    public static bool ReopenAfterInstall { get; set; } = true;
+
     private static HttpClient CreateClient()
     {
         var c = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
@@ -144,8 +147,9 @@ public static class UpdateService
             KodiakCleaner.Core.Util.ActivityLog.Write("Updates", $"Installing the update {Path.GetFileName(msi)}");
             var exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "KodiakCleaner.exe");
             var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+            var reopen = ReopenAfterInstall ? $" & if not errorlevel 1 start \"\" \"{exe}\" {UpdatedArg}" : "";
             Process.Start(new ProcessStartInfo(cmd,
-                $"/d /s /c \"start \"\" /wait msiexec.exe /i \"{run}\" /passive /norestart & if not errorlevel 1 start \"\" \"{exe}\" {UpdatedArg}\"")
+                $"/d /s /c \"start \"\" /wait msiexec.exe /i \"{run}\" /passive /norestart{reopen}\"")
             { UseShellExecute = false, CreateNoWindow = true });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { }
@@ -169,7 +173,7 @@ public static class UpdateService
             var written = PortableUpdate.Apply(run, folder);
             ActivityLog.Write("Updates", $"Updated the portable copy to {PendingVersion} ({written.Count} files replaced in {folder})");
             var exe = Path.Combine(folder, PortableUpdate.ExeName);
-            Process.Start(new ProcessStartInfo(exe, UpdatedArg) { UseShellExecute = false, WorkingDirectory = folder });
+            if (ReopenAfterInstall) Process.Start(new ProcessStartInfo(exe, UpdatedArg) { UseShellExecute = false, WorkingDirectory = folder });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception)
         {

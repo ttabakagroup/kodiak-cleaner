@@ -353,7 +353,7 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Check Now" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Kodiak Cleaner only goes online when you check, or on the schedule above if Check for Updates Automatically is on." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                    <TextBlock Text="Kodiak Cleaner only goes online when you check, or on the schedules you pick when Check for Updates Automatically or Scheduled Update Check is on." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
                                Visibility="{Binding ShowWebsiteUpdates, Converter={StaticResource BoolToVis}}" />
                     <TextBlock Text="This copy came from the Microsoft Store, which installs new versions for you. Check for Updates opens the Store's Downloads page. Kodiak Cleaner itself never goes online." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
                                Visibility="{Binding IsStore, Converter={StaticResource BoolToVis}}" />
@@ -370,6 +370,63 @@
                             <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsCheckingUpdates, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </DockPanel>
+                </StackPanel>
+            </Border>
+            <!-- Scheduled Update Check (Ted, 2026-12-01): a Windows task starts Kodiak Cleaner with no window to check, even when it's closed. Off by default. -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding ShowWebsiteUpdates, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Scheduled Update Check" Style="{StaticResource SectionTitle}" />
+                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ScheduledUpdateCheck}"
+                                  AutomationProperties.Name="Check for Updates on a Schedule" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Check for Updates on a Schedule" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="A Windows task starts Kodiak Cleaner without a window at the times you pick below, even when it's closed. It checks the Kodiak Cleaner website for a new version, notes program changes for Update History, and closes again. If a new version is found, a notice comes up from the system tray. This goes online only at those times." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel IsEnabled="{Binding ScheduledUpdateCheck}">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Opacity" Value="0.5" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <StackPanel Margin="0,14,0,14">
+                            <TextBlock Text="How Often and What Time" Style="{StaticResource SettingTitle}" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <ComboBox ItemsSource="{Binding ScheduledEveryOptions}" DisplayMemberPath="Label" SelectedValuePath="Every"
+                                          SelectedValue="{Binding ScheduledUpdateEvery}" MinWidth="180" Margin="0,0,12,0"
+                                          AutomationProperties.Name="How Often" />
+                                <ComboBox ItemsSource="{Binding ScheduledHourOptions}" DisplayMemberPath="Label" SelectedValuePath="Hour"
+                                          SelectedValue="{Binding ScheduledUpdateHour}" MinWidth="140"
+                                          AutomationProperties.Name="What Time" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding NextScheduledCheck}" Margin="0,10,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding NextScheduledCheck}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="If the computer is off or asleep then, the check runs the next time it can. It only runs while you're signed in and connected to the internet." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <Border Style="{StaticResource RowDivider}" />
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ScheduledUpdateInstall}"
+                                      AutomationProperties.Name="Install Updates the Scheduled Check Finds" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Install Updates the Scheduled Check Finds" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Download a new version right away and install it, with no window. Windows asks for permission first, as it does for any install. When this is off, you choose when to install." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
                 </StackPanel>
             </Border>
             </StackPanel>

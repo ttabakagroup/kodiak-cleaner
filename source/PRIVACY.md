@@ -24,6 +24,7 @@ Kodiak Cleaner stores nothing in AppData, unless Windows Security blocks the Doc
 - **Scheduled cleanings** you set up under Cleaner, Schedule are added to Windows Task Scheduler.
 - **Skip the User Account Control Prompt** adds a scheduled task that starts Kodiak Cleaner with administrator rights.
 - **Update History's Check Once a Day** adds a scheduled task for your Windows account that checks for program changes, with no window.
+- **Scheduled Update Check**, only if you turn it on under Settings, Updates, adds a scheduled task for your Windows account that starts Kodiak Cleaner with no window to check for a new version.
 - **Start Kodiak Cleaner When Windows Starts** adds a startup entry for your Windows account.
 
 Uninstalling Kodiak Cleaner removes the program, its settings file and everything the optional features above added to Windows, and asks whether to delete your backups, logs and reports too (keep them if you might still want to undo a registry fix). The portable version leaves no trace outside its own folder apart from the optional features above; turn those off, then delete the folder.
@@ -34,6 +35,7 @@ To check for updates, and when you download an image yourself (below). Checking 
 
 - When you click Check for Updates on the About page or Check Now under Settings, Updates, or
 - On the schedule you pick under Settings, Updates (each time Kodiak Cleaner starts, or every hour up to once a month), if you turn on Keep Kodiak Cleaner Updated Automatically (off by default). With it on, a new version is downloaded in the background and installed when you close Kodiak Cleaner, which then opens again.
+- At the times you pick (every day up to every 30 days), if you turn on Scheduled Update Check under Settings, Updates (off by default). A Windows task starts Kodiak Cleaner with no window, it checks, and it closes again. With Install Updates the Scheduled Check Finds also on, a new version is downloaded and installed then; Windows asks for your permission first.
 
 The check reads one small update file from Kodiak Cleaner's own website (www.kodiakcleaner.app/updates), which names the newest version and the SHA-256 checksums of its installer and portable ZIP. When an update is downloaded, it comes from the same website; Kodiak Cleaner saves the installer in your Windows temporary folder and checks it against that checksum, and an installer that doesn't match is deleted, not run. Nothing about you or your PC is sent with either request. Like any website, the site's host, Cloudflare, can see your IP address and that the request came from Kodiak Cleaner; Cloudflare's own privacy policy covers what it does with that. The portable version, with the same switch on, downloads the new portable ZIP from the same website instead, saves it in your Windows temporary folder, checks it against its own SHA-256 checksum (deleting one that doesn't match), and when you close Kodiak Cleaner puts the new files in place of its own in its folder; your settings, backups, logs and reports there are kept. The Microsoft Store version never checks the website: the Store updates it, and Microsoft's own privacy statement covers the Store.
 

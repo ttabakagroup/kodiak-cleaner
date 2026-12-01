@@ -174,6 +174,19 @@ public sealed class Settings
     /// <summary>How often automatic updates check (Ted, 0.8.44); On Startup was the only behavior in 0.8.43.</summary>
     public KodiakCleaner.Core.Updates.UpdateInterval UpdateInterval { get; set; } = KodiakCleaner.Core.Updates.UpdateInterval.OnStartup;
     public DateTime? LastUpdateCheckUtc { get; set; }
+    /// <summary>
+    /// Scheduled Update Check (Ted, 2026-12-01, off by default): a Windows task starts Kodiak Cleaner with no window on a schedule
+    /// to check for updates (and note changes for Update History). ScheduledInstall also downloads and installs a found update
+    /// then; otherwise a notice comes up in the system tray.
+    /// </summary>
+    public bool ScheduledUpdateCheck { get; set; }
+    public KodiakCleaner.Core.Updates.UpdateTaskEvery ScheduledUpdateEvery { get; set; } = KodiakCleaner.Core.Updates.UpdateTaskEvery.Week;
+    public int ScheduledUpdateHour { get; set; } = KodiakCleaner.Core.Updates.UpdateTaskSchedule.DefaultHour;
+    public bool ScheduledUpdateInstall { get; set; }
+    /// <summary>The task's first run, for "Next check" (local time).</summary>
+    public DateTime? ScheduledUpdateStart { get; set; }
+    /// <summary>The exe the task starts, so a moved portable copy points it at itself again.</summary>
+    public string? ScheduledUpdateTaskFor { get; set; }
 
     // [System Information]
     /// <summary>The format Export Report saves in (Ted, 0.8.46): Text, HTML or CSV, remembered between runs.</summary>
@@ -246,6 +259,15 @@ public sealed class Settings
     /// <summary>The exe the daily task starts, so a moved or updated copy remakes it.</summary>
     public string? UpdateHistoryTaskFor { get; set; }
     public bool UpdateHistoryDefinitions { get; set; }
+    /// <summary>
+    /// Kodiak Cleaner's own version at the last start, and when (Ted, 2026-12-01). A start with another version records the
+    /// update in SelfUpdate* until Update History has kept it; the activity log has the same starts, but it can be turned off.
+    /// </summary>
+    public string? SelfLastVersion { get; set; }
+    public DateTime? SelfLastStart { get; set; }
+    public string? SelfUpdateFrom { get; set; }
+    public DateTime? SelfUpdateSince { get; set; }
+    public DateTime? SelfUpdateWhen { get; set; }
 
     // [Supporter]
     public string SupporterCode { get; set; } = "";
@@ -285,6 +307,13 @@ public sealed class Settings
     /// Restores every preference to its default but keeps the update bookkeeping and the supporter code. The launch count starts
     /// again, so the donation reminder is back until 10 more starts (Ted, 0.8.60); Supporters still never see it.
     /// </summary>
+    /// <summary>A local time as written in the settings file ("2026-12-01T17:15:00"), or "".</summary>
+    private static string LocalText(DateTime? t) => t?.ToString("yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+
+    private static DateTime? LocalTime(string? text) =>
+        DateTime.TryParseExact(text, "yyyy-MM-ddTHH:mm:ss", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var t) ? t : null;
+
     public static void Reset()
     {
         Current = new Settings
@@ -300,6 +329,19 @@ public sealed class Settings
             // Kept: Update History's daily check has a Windows task; it's turned off on its own page.
             UpdateHistoryDaily = Current.UpdateHistoryDaily,
             UpdateHistoryTaskFor = Current.UpdateHistoryTaskFor,
+            // Kept: records of Kodiak Cleaner's own versions, not preferences.
+            SelfLastVersion = Current.SelfLastVersion,
+            SelfLastStart = Current.SelfLastStart,
+            SelfUpdateFrom = Current.SelfUpdateFrom,
+            SelfUpdateSince = Current.SelfUpdateSince,
+            SelfUpdateWhen = Current.SelfUpdateWhen,
+            // Kept: Scheduled Update Check has a Windows task; it's turned off under Settings > Updates.
+            ScheduledUpdateCheck = Current.ScheduledUpdateCheck,
+            ScheduledUpdateEvery = Current.ScheduledUpdateEvery,
+            ScheduledUpdateHour = Current.ScheduledUpdateHour,
+            ScheduledUpdateInstall = Current.ScheduledUpdateInstall,
+            ScheduledUpdateStart = Current.ScheduledUpdateStart,
+            ScheduledUpdateTaskFor = Current.ScheduledUpdateTaskFor,
         };
         Current.Save();
     }
@@ -355,6 +397,13 @@ public sealed class Settings
         UpdateInterval = Enum.TryParse<KodiakCleaner.Core.Updates.UpdateInterval>(ini.Get("Updates", "Interval"), ignoreCase: true, out var every) ? every : UpdateInterval;
         LastUpdateCheckUtc = DateTime.TryParse(ini.Get("Updates", "LastCheckUtc"), System.Globalization.CultureInfo.InvariantCulture,
             System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var d) ? d : null;
+        ScheduledUpdateCheck = ini.GetBool("Updates", "ScheduledCheck", ScheduledUpdateCheck);
+        ScheduledUpdateEvery = Enum.TryParse<KodiakCleaner.Core.Updates.UpdateTaskEvery>(ini.Get("Updates", "ScheduledEvery"), true, out var schedEvery) && Enum.IsDefined(schedEvery)
+            ? schedEvery : ScheduledUpdateEvery;
+        ScheduledUpdateHour = Math.Clamp(ini.GetInt("Updates", "ScheduledHour", ScheduledUpdateHour), 0, 23);
+        ScheduledUpdateInstall = ini.GetBool("Updates", "ScheduledInstall", ScheduledUpdateInstall);
+        ScheduledUpdateStart = LocalTime(ini.Get("Updates", "ScheduledStart"));
+        ScheduledUpdateTaskFor = ini.Get("Updates", "ScheduledTaskFor") is { Length: > 0 } schedFor ? schedFor : null;
 
         ReportFormat = Enum.TryParse<KodiakCleaner.Core.Tools.ReportFormat>(ini.Get("System Information", "ReportFormat"), ignoreCase: true, out var format) ? format : ReportFormat;
         ArchivesPinnedTabs = KodiakCleaner.Core.Util.TabPins.Parse(ini.Get("Archives", "PinnedTabs"));
@@ -387,6 +436,11 @@ public sealed class Settings
         UpdateHistoryDaily = ini.GetBool("Update History", "CheckDaily", UpdateHistoryDaily);
         UpdateHistoryTaskFor = ini.Get("Update History", "TaskFor") is { Length: > 0 } taskFor ? taskFor : null;
         UpdateHistoryDefinitions = ini.GetBool("Update History", "ShowDefinitionUpdates", UpdateHistoryDefinitions);
+        SelfLastVersion = ini.Get("Update History", "SelfLastVersion") is { Length: > 0 } selfV ? selfV : null;
+        SelfLastStart = LocalTime(ini.Get("Update History", "SelfLastStart"));
+        SelfUpdateFrom = ini.Get("Update History", "SelfUpdateFrom") is { Length: > 0 } selfFrom ? selfFrom : null;
+        SelfUpdateSince = LocalTime(ini.Get("Update History", "SelfUpdateSince"));
+        SelfUpdateWhen = LocalTime(ini.Get("Update History", "SelfUpdateWhen"));
         ResourceKeepDays = Math.Clamp(ini.GetInt("Resource Watch", "KeepDays", ResourceKeepDays), 1, 365);
         ResourceAlerts = ini.GetBool("Resource Watch", "Alerts", ResourceAlerts);
         ResourceTrusted = (ini.Get("Resource Watch", "Trusted") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
@@ -452,6 +506,12 @@ public sealed class Settings
         ini.Set("Updates", "AutoInstall", AutoInstall);
         ini.Set("Updates", "Interval", UpdateInterval.ToString());
         ini.Set("Updates", "LastCheckUtc", LastUpdateCheckUtc?.ToString("o") ?? "");
+        ini.Set("Updates", "ScheduledCheck", ScheduledUpdateCheck);
+        ini.Set("Updates", "ScheduledEvery", ScheduledUpdateEvery.ToString());
+        ini.Set("Updates", "ScheduledHour", ScheduledUpdateHour);
+        ini.Set("Updates", "ScheduledInstall", ScheduledUpdateInstall);
+        ini.Set("Updates", "ScheduledStart", LocalText(ScheduledUpdateStart));
+        ini.Set("Updates", "ScheduledTaskFor", ScheduledUpdateTaskFor ?? "");
 
         ini.Set("System Information", "ReportFormat", ReportFormat.ToString());
         ini.Set("Archives", "PinnedTabs", KodiakCleaner.Core.Util.TabPins.Save(ArchivesPinnedTabs));
@@ -483,6 +543,11 @@ public sealed class Settings
         ini.Set("Update History", "CheckDaily", UpdateHistoryDaily);
         ini.Set("Update History", "TaskFor", UpdateHistoryTaskFor ?? "");
         ini.Set("Update History", "ShowDefinitionUpdates", UpdateHistoryDefinitions);
+        ini.Set("Update History", "SelfLastVersion", SelfLastVersion ?? "");
+        ini.Set("Update History", "SelfLastStart", LocalText(SelfLastStart));
+        ini.Set("Update History", "SelfUpdateFrom", SelfUpdateFrom ?? "");
+        ini.Set("Update History", "SelfUpdateSince", LocalText(SelfUpdateSince));
+        ini.Set("Update History", "SelfUpdateWhen", LocalText(SelfUpdateWhen));
         ini.Set("Resource Watch", "KeepDays", ResourceKeepDays);
         ini.Set("Resource Watch", "Alerts", ResourceAlerts);
         ini.Set("Resource Watch", "Trusted", string.Join(",", ResourceTrusted));

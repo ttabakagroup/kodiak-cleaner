@@ -125,6 +125,9 @@ public partial class MainWindow : Window
         return true;
     }
 
+    /// <summary>Shows a notice at the top of the page (the bar Check for Updates uses).</summary>
+    public void ShowNotice(string text) => _vm.Notice = text;
+
     /// <summary>Set for the copy that reopens after an update (UpdateService.UpdatedArg).</summary>
     public bool BringToFront { get; init; }
 
@@ -368,6 +371,8 @@ public partial class MainWindow : Window
                 Task.Run(AutoClean.Run);
             else if (a.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase))
                 _ = UpdateHistoryService.CheckAsync();
+            else if (a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase))
+                _ = ScheduledUpdateCheck.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "updates"));
             else if (a.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase))
             {
                 var id = a[ScheduledCleaning.Arg.Length..];

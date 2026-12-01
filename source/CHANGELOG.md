@@ -18,6 +18,10 @@ the changes since your previous version, and About > See All Changes shows the f
 - Many programs update themselves without telling Windows. Kodiak Cleaner notes every program's version and spots those by their new version, showing the two times the update happened between.
 - Settings on the page: Check While Kodiak Cleaner Is Open (when it starts and every hour, on by default) and Check Once a Day (a Windows task at noon that checks even when Kodiak Cleaner is closed, off by default). Use either, both or neither.
 - Save Report saves the records shown as a spreadsheet file (CSV) in Reports. Microsoft Defender's virus definition updates are kept but hidden unless you turn on Show Microsoft Defender Definition Updates.
+- Kodiak Cleaner keeps its own history too: when it was first used on this PC and every version it was updated to, from its own starts (its activity log goes back up to a year). About shows when it was first used and last updated, with a link to its Update History.
+
+### Updates
+- New Settings > Updates > Scheduled Update Check (off by default): a Windows task starts Kodiak Cleaner with no window every day, every 3 days, every week, every 2 weeks or every 30 days at the hour you pick, even when it's closed. It checks for a new version, notes program changes for Update History and closes again. A new version found is announced from the system tray, or downloaded and installed right then if you turn on Install Updates the Scheduled Check Finds. Uninstalling removes the task.
 
 ## [0.9.23 Beta] - 2026-12-01
 

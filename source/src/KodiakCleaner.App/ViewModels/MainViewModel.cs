@@ -33,6 +33,7 @@ public sealed class MainViewModel : ObservableObject
         Programs.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
         TaskManager = new TaskManagerViewModel(Navigate, id => { Navigate("resources"); ResourceWatch.ShowProgram(id); });
         SettingsPage = new SettingsViewModel(Cleaner.ReloadTargets);
+        SettingsPage.About.ShowUpdateHistory = () => { Navigate("updatehistory"); UpdateHistory.ShowProgram(AppInfo.Name); };
         // Entering a Supporter code turns the donation reminder off and hides the banner.
         Supporter.Changed += () =>
         {

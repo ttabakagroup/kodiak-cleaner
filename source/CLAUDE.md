@@ -331,6 +331,13 @@ privacy first, local first, security paramount, convenient, practical and useful
   Cleaner Is Open (start + hourly, on by default) and Check Once a Day (task `<Id>\Update History Check`, noon, StartWhenAvailable,
   `/updatehistory`, no window; an open copy does it instead; off by default; removed on uninstall and by Remove Windows Changes).
   Defender definition updates are kept but hidden unless [Update History] ShowDefinitionUpdates. Read-only: it never changes a program.
+  Kodiak Cleaner's own history (`SelfHistory`, source AppStart, not exact): version changes between "Start" lines of the activity log
+  (narrowed by "Installing the update" lines) plus [Update History] SelfLastVersion/SelfUpdate* noted by `UpdateHistoryService.NoteStart`
+  at every start, and First Use (settings file creation or first logged start). About shows `SelfSummary` with a link to its records.
+- Scheduled Update Check (Ted, 2026-12-01, `ScheduledUpdateCheck`, Settings > Updates, off by default): task `<Id>\Update Check`
+  (`/updatecheck`, every 1/3/7/14/30 days at a chosen hour, StartWhenAvailable, RunOnlyIfNetworkAvailable). No window: Update History
+  check, website check, then close; a found version is a tray balloon (app stays in the tray) or, with ScheduledInstall, is downloaded
+  and installed on exit with `UpdateService.ReopenAfterInstall = false`. An open copy does it instead. Removed on uninstall.
 - Resource Watch (Ted, 2026-11-27, Core `Tools/ResourceWatch`, `ResourceWatchViewModel`, key `resources`): per-program processor, memory,
   disk read/write and GPU history, flags and start alerts. Records ONLY while Kodiak Cleaner is open or in the tray (Ted's choice: no separate
   watcher process or service), off until turned on (`[Resource Watch] Enabled`). `ResourceWatcher` is the app's one sampler (5 s timer, only while

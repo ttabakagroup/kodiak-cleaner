@@ -102,6 +102,7 @@ public static class UpdateHistoryService
             found.AddRange(Quietly("Windows Installer's log", InstallerLog));
             found.AddRange(Quietly("Windows Update history", WindowsUpdate));
             found.AddRange(Quietly("Programs History", KodiakRecords));
+            found.AddRange(Quietly("Kodiak Cleaner's own versions", SelfRecords));
             int added;
             lock (Store) added = Store.Record(snapshot, found);
             if (added > 0) ActivityLog.Write("Update History", $"Found {TargetRun.Plural(added, "new record")}");
@@ -247,6 +248,96 @@ public static class UpdateHistoryService
                 FromVersion = r.Version,
                 Detail = r.Change == ProgramChange.Uninstalled ? "Uninstalled from Kodiak Cleaner" : "Entry deleted in Kodiak Cleaner (its files were left)",
             }).ToList();
+
+    // ---- Kodiak Cleaner's own installs and updates (Ted, 2026-12-01) ----------------------------------------
+
+    public const string SelfPublisher = "Ted Tabaka";
+
+    /// <summary>This copy's version as Update History writes it: 0.9.24, or 0.9.24.3 for a test build.</summary>
+    public static string SelfVersion => AppInfo.Revision > 0 ? $"{AppInfo.Version.ToString(3)}.{AppInfo.Revision}" : AppInfo.Version.ToString(3);
+
+    /// <summary>
+    /// At every start: a version other than the last start's is an update, kept in the settings until Update History has it
+    /// (the activity log has the same starts, but it can be turned off). Never stops a start.
+    /// </summary>
+    public static void NoteStart()
+    {
+        try
+        {
+            var s = Settings.Current;
+            var now = DateTime.Now;
+            var version = SelfVersion;
+            if (s.SelfLastVersion is { } last)
+            {
+                if (!string.Equals(last, version, StringComparison.OrdinalIgnoreCase))
+                    (s.SelfUpdateFrom, s.SelfUpdateSince, s.SelfUpdateWhen) = (last, s.SelfLastStart, now);
+            }
+            // The first start since this was added: What's New's last seen version is the one before (three numbers only).
+            else if (s.LastSeenVersion is { Length: > 0 } seen && !string.Equals(seen, AppInfo.Version.ToString(3), StringComparison.OrdinalIgnoreCase))
+                (s.SelfUpdateFrom, s.SelfUpdateSince, s.SelfUpdateWhen) = (seen, null, now);
+            s.SelfLastVersion = version;
+            s.SelfLastStart = now;
+            s.Save();
+        }
+        catch (Exception e) { ActivityLog.Write("Update History", "Couldn't note this version: " + e.Message); }
+    }
+
+    /// <summary>For About: "Installed on Nov 2, 2026 · Updated to 0.9.24 on Dec 1, 2026 (from 0.9.23)", or "" with no records yet.</summary>
+    public static string SelfSummary()
+    {
+        try
+        {
+            List<HistoryEntry> shown;
+            lock (Store) shown = UpdateHistoryReader.ForDisplay(Store.Entries);
+            var (first, latest) = SelfHistory.Summary(shown, AppInfo.Name);
+            var parts = new List<string>();
+            static string Day(DateTime t) => t.ToString("MMM d, yyyy", System.Globalization.CultureInfo.CurrentCulture);
+            if (first is not null)
+                parts.Add((first.Source == HistorySource.AppStart && first.Change == HistoryChange.Installed ? "First used on " : $"{first.ChangeText} on ") +
+                          Day(first.When) + (first.ToVersion.Length > 0 ? $" ({first.ToVersion})" : ""));
+            if (latest is not null)
+                parts.Add($"{latest.ChangeText}{(latest.ToVersion.Length > 0 ? " to " + latest.ToVersion : "")} on {Day(latest.When)}" +
+                          (latest.FromVersion.Length > 0 ? $" (from {latest.FromVersion})" : ""));
+            return string.Join("  ·  ", parts);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return ""; }
+    }
+
+    /// <summary>Kodiak Cleaner's own records: its first use on this PC and every update its starts show.</summary>
+    private static IEnumerable<HistoryEntry> SelfRecords()
+    {
+        var list = new List<HistoryEntry>();
+        var name = AppInfo.Name;
+        var lines = new List<string>();
+        if (ActivityLog.Folder is { } logs && Directory.Exists(logs))
+            foreach (var file in Directory.EnumerateFiles(logs, "Kodiak Cleaner ????-??.log").OrderBy(f => f, StringComparer.Ordinal))
+            {
+                try { lines.AddRange(File.ReadLines(file)); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            }
+        var (starts, installs) = SelfHistory.ReadLog(lines);
+        list.AddRange(SelfHistory.FromStarts(starts, installs, name, SelfPublisher));
+
+        var s = Settings.Current;
+        if (s.SelfUpdateFrom is { } from && s.SelfUpdateWhen is { } when && s.SelfLastVersion is { } to)
+        {
+            var noted = SelfHistory.Transition(name, SelfPublisher, from, s.SelfUpdateSince, to, when);
+            if (!SelfHistory.AlreadyLogged(list, noted)) list.Add(noted);
+        }
+
+        // First use: the settings file was made at the first start; the activity log's first start can be older (Reset to Default).
+        DateTime? first = null;
+        string firstVersion = "";
+        try { if (File.Exists(Settings.FilePath)) first = File.GetCreationTime(Settings.FilePath); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        if (starts.Count > 0 && (first is null || starts[0].When <= first.Value.AddDays(1)))
+        {
+            if (first is null || starts[0].When < first) first = starts[0].When;
+            firstVersion = starts[0].Version;
+        }
+        if (first is { } f) list.Add(SelfHistory.FirstUse(name, SelfPublisher, f, firstVersion));
+        return list;
+    }
 
     // ---- Check Once a Day (a Windows task) ----------------------------------------------------------------
 

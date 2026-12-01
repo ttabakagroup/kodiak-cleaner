@@ -82,9 +82,20 @@ public partial class App : Application
             return;
         }
 
+        // Scheduled Update Check (a Windows task, Ted 2026-12-01): no window. Kodiak Cleaner closes again unless a new version is
+        // waiting for the person, which it says from the system tray. An open copy does the check instead.
+        string? scheduledNotice = null;
+        if (args.Any(a => a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase)))
+        {
+            try { scheduledNotice = ScheduledUpdateCheck.RunFromTask(); }
+            catch (Exception e) { ActivityLog.Write("Updates", "Scheduled check failed: " + e.Message); }
+            if (scheduledNotice is null) { Shutdown(); return; }
+            args = ["--tray"];
+        }
+
         // "Skip UAC": hand over to the elevated scheduled task.
         // (A start with only --tray, --minimized or --window still goes through it; the elevated copy then follows Open As.)
-        if (!Elevation.IsAdministrator && Settings.Current.SkipUac && Integration.CanSkipUac && OpenSwitches.Take(args).Others.Length == 0 &&
+        if (scheduledNotice is null && !Elevation.IsAdministrator && Settings.Current.SkipUac && Integration.CanSkipUac && OpenSwitches.Take(args).Others.Length == 0 &&
             Integration.TryLaunchViaTask())
         {
             Shutdown();
@@ -92,7 +103,7 @@ public partial class App : Application
         }
 
         // "Always Start as Administrator": ask Windows for an elevated copy. If the prompt is declined, keep starting normally.
-        if (!Elevation.IsAdministrator && Settings.Current.AlwaysAdmin && !args.Contains(Elevation.ElevatedArg) &&
+        if (scheduledNotice is null && !Elevation.IsAdministrator && Settings.Current.AlwaysAdmin && !args.Contains(Elevation.ElevatedArg) &&
             !SingleInstance.IsRunning && Elevation.TryStartElevated(args))
         {
             Shutdown();
@@ -124,6 +135,7 @@ public partial class App : Application
 
         ActivityLog.Write("Start", $"{AppInfo.Name} {AppInfo.VersionName} started" +
             $" ({(Elevation.IsAdministrator ? "as administrator" : "as a standard user")}, {KodiakCleaner.Core.Util.InstallKinds.Describe(Integration.Kind)})");
+        UpdateHistoryService.NoteStart(); // Kodiak Cleaner's own updates for Update History (Ted, 2026-12-01)
         ThemeManager.Apply();
         // Screen readers get a name for every control that has none of its own (WCAG 2.1, 2026-10-24 audit).
         Views.AccessibleNames.Register();
@@ -135,6 +147,7 @@ public partial class App : Application
         _tray = new TrayIcon(window);
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
         if (openMode == OpenMode.Tray) _tray.StartHidden();
+        if (scheduledNotice is not null) _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage("updates"));
         else
         {
             if (openMode == OpenMode.Minimized) window.WindowState = WindowState.Minimized;
@@ -153,7 +166,8 @@ public partial class App : Application
         {
             // A scheduled cleaning or Update History's daily check runs quietly; anything else brings the window back.
             if (!a.All(x => x.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase) ||
-                            x.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase))) _tray.Restore();
+                            x.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase) ||
+                            x.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase))) _tray.Restore();
             window.HandleArgs(a);
         });
         window.HandleArgs(args);
@@ -165,6 +179,13 @@ public partial class App : Application
         StartMode.Minimized => OpenMode.Minimized,
         _ => OpenMode.Window,
     };
+
+    /// <summary>A notice from a background job: on the page when the window is open, from the system tray when it isn't.</summary>
+    public void Notify(string text, string page)
+    {
+        if (MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized } w) (w as MainWindow)?.ShowNotice(text);
+        else _tray?.Notify(AppInfo.Name, text, () => ShowPage(page));
+    }
 
     /// <summary>Brings the window back (from the tray too) on a page such as "startup".</summary>
     public void ShowPage(string key)
