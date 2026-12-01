@@ -456,3 +456,10 @@ svg[stroke="currentColor"] * { vector-effect: non-scaling-stroke; }
 /* Visible focus: a screenshot's zoom button sits inside a frame that clips, so its ring goes just inside the edge instead. */
 button.zoom:focus-visible { outline-offset: -4px; }
 .tabs button:focus-visible { outline-offset: 1px; }
+/* Command Line page: numbered step-by-step guide (0.9.23). */
+.guide-steps { list-style: none; counter-reset: guide; padding: 0; margin: 0; display: grid; gap: 14px; }
+.guide-steps > li { counter-increment: guide; position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 14px 72px; }
+.guide-steps > li::before { content: counter(guide); position: absolute; left: 20px; top: 18px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-family: var(--font-display); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.guide-steps h3 { margin: 4px 0 6px; font-size: 1.1rem; }
+.guide-steps ul { margin: 0 0 .6em; padding-left: 1.2em; }
+@media (max-width: 560px) { .guide-steps > li { padding: 62px 16px 12px; } .guide-steps > li::before { left: 16px; top: 16px; } }

@@ -49,7 +49,7 @@
         <RemoveFolder Id="OldBackups" Directory="BACKUPSFOLDER" On="uninstall" />
       </Component>
 
-      <!-- kodiak.cmd: the short command Settings > Application > Run Kodiak Cleaner From the Command Line puts on PATH (0.9.23). -->
+      <!-- kodiak.cmd: the short command Settings > General > Run Kodiak Cleaner From the Command Line puts on PATH (0.9.23). -->
       <Component>
         <File Id="KodiakCmd" Source="kodiak.cmd" KeyPath="yes" />
       </Component>

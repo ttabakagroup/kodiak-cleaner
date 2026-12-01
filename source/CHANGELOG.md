@@ -18,6 +18,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ### Command Line
 - /deepcleaning cleans what's ticked in the Deep Cleaning window. New /all cleans every Cleaner item and fixes the registry, and /add: and /remove: add or take out items by ID. Each registry check has its own ID (such as registry.fonts), and registry means all of them. It prints each step as it goes and never asks a question or opens a window.
 - /help (and /?) now ends with every Cleaner item ID on this PC, and /list-items shows which are ticked for Deep Cleaning.
+- New Settings > General > Run Kodiak Cleaner From the Command Line adds a kodiak command you can type from any folder in Command Prompt, Windows Terminal or PowerShell. Turning it off takes it out again.
 
 ## [0.9.22 Beta] - 2026-11-30
 

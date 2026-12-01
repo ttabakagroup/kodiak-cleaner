@@ -162,7 +162,7 @@ public static class CommandLineHelp
     {
         "Run it as administrator to clean, fix or uninstall anything shared by all users. Nothing asks for the rights from here; without them, those items are left as they are.",
         "Kodiak Cleaner is a window program, so Command Prompt doesn't wait for it: start it with start /wait and then read %ERRORLEVEL%, or in PowerShell use Start-Process with -Wait -PassThru and read ExitCode.",
-        "Turn on Settings > Application > Run Kodiak Cleaner From the Command Line to type kodiak instead, from any folder, in Command Prompt, Windows Terminal or PowerShell. kodiak waits by itself, so %ERRORLEVEL% works straight away.",
+        "Turn on Settings > General > Run Kodiak Cleaner From the Command Line to type kodiak instead, from any folder, in Command Prompt, Windows Terminal or PowerShell. kodiak waits by itself, so %ERRORLEVEL% works straight away.",
         "Switches start with / or -, and take their value after : or = (/items:ID or -items=ID).",
         "Hiding a tool in Settings > Tools only takes it off the sidebar: the command line, scheduled cleanings and Clean When Windows Starts keep working.",
     };

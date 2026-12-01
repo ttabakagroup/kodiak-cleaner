@@ -176,6 +176,8 @@ Windows Task Scheduler starts Kodiak Cleaner at that time; it cleans without ope
 
 ### Command Line
 
+New to it? The website's [Command Line page](https://www.kodiakcleaner.app/command-line/#guide) has a step-by-step guide, every switch and every item ID.
+
 Kodiak Cleaner also runs from Command Prompt, PowerShell or a script, with no window, so it can be part of a batch file, a sign-in script or a remote management tool. The same help is built in: **Settings > Help > Command Line** lists every switch with a **Copy** button for each example (it copies the command with Kodiak Cleaner's full path), and `KodiakCleaner.exe /help` prints it.
 
 Run the commands from Kodiak Cleaner's folder (`C:\Program Files\Kodiak Cleaner` for the installed copy, or wherever you put the portable one), or give the full path:
@@ -190,9 +192,9 @@ KodiakCleaner.exe /list-items
 | Command | What it does |
 |---|---|
 | `KodiakCleaner.exe /clean [/items:ID,ID]` | Cleans the items ticked on the Cleaner page with no window, or just the items listed in `/items:` (IDs from `/list-items`). Items with a caution never run from the command line, the same as scheduled cleanings. |
-| `KodiakCleaner.exe /deepcleaning [/downloads]` | Deep Cleaning with no window: the Cleaner's Deep Cleaning items, including the ones with a caution (asking for it is the go-ahead), then every registry check, each fix backed up to a `.reg` file first. It turns hibernation off, deletes older restore points (the newest is kept), signs you out of websites in Chrome, Edge and Firefox and empties the Recycle Bin. The ticks on the Cleaner page aren't changed. `/downloads` also deletes the files directly in your Downloads folder (not sent to the Recycle Bin). Run it as administrator to clean everything. |
-| `KodiakCleaner.exe /help` | Shows these switches. Started without a console (from Run or a shortcut), they show in a window instead. |
-| `KodiakCleaner.exe /list-items` | Lists every Cleaner item ID, marking the ones that are ticked. |
+| `KodiakCleaner.exe /deepcleaning [/all] [/add:ID,ID] [/remove:ID,ID] [/downloads]` | Deep Cleaning with no window and no questions, printing each step as it goes. On its own it cleans what's ticked in the Cleaner's **Deep Cleaning** window (every item that's safe to clean, including Windows' own Storage Sense and Disk Cleanup, and the registry, until you change the ticks). `/all` cleans every Cleaner item, including the ones Deep Cleaning leaves out (saved passwords, cookies, sessions, event logs, Wipe Free Space...), and fixes the registry. `/add:` and `/remove:` add or take out items by ID after that. Each registry check has its own ID (`registry.fonts`, `registry.helpfiles`...), and `registry` stands for all of them, so `/remove:registry` skips the registry. Item IDs are listed at the end of `/help` and by `/list-items`. Items with a caution run too (asking for them is the go-ahead), every registry fix is backed up to a `.reg` file first, and the ticks on the Cleaner page aren't changed. `/downloads` also deletes the files directly in your Downloads folder (not sent to the Recycle Bin), even with `/all`. Run it as administrator to clean everything. |
+| `KodiakCleaner.exe /help` | Shows these switches and every Cleaner item ID on this PC (`/?` does the same). Started without a console (from Run or a shortcut), they show in a window instead. |
+| `KodiakCleaner.exe /list-items` | Lists every Cleaner item ID for `/items:`, `/add:` and `/remove:`, marking the ones ticked on the Cleaner page and for Deep Cleaning. |
 | `KodiakCleaner.exe /list-programs` | Lists installed programs with their version and product code, for `/uninstall:`. |
 | `KodiakCleaner.exe /registry [/scan-only] [/categories:"Fonts,Help Files"]` | Scans the registry (every check, or only the ones listed by name, as on the Registry page) and fixes what it finds. Every fix is backed up to a `.reg` file first. `/scan-only` lists the issues and changes nothing. |
 | `KodiakCleaner.exe /uninstall:"Program Name" [/quiet]`<br>`KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} [/quiet]` | Backs up the program's registry entries, then runs its uninstaller and waits for it. A program's name must match exactly; when two have the same name, use the product code. `/quiet` asks it not to show anything (`msiexec /x {GUID} /qn`, or the program's own quiet uninstall). Leftovers aren't removed from the command line: use **Programs > Uninstall** for that. Kodiak Cleaner never uninstalls itself; remove it from Control Panel. |
@@ -215,8 +217,14 @@ KodiakCleaner.exe /clean
 :: Clean only your temporary files and the Recycle Bin
 KodiakCleaner.exe /clean /items:win.usertemp,win.recyclebin
 
-:: Deep Cleaning: the Deep Cleaning items, then the registry (run as administrator)
+:: Deep Cleaning: what's ticked in the Deep Cleaning window, then the registry (run as administrator)
 KodiakCleaner.exe /deepcleaning
+
+:: Deep Cleaning without the registry and without signing out of Chrome
+KodiakCleaner.exe /deepcleaning /remove:registry,chrome.cookies
+
+:: Everything: every Cleaner item and the registry
+KodiakCleaner.exe /deepcleaning /all
 
 :: List registry issues without changing anything
 KodiakCleaner.exe /registry /scan-only
@@ -251,6 +259,15 @@ echo %ERRORLEVEL%
 ```powershell
 $run = Start-Process KodiakCleaner.exe -ArgumentList '/clean' -Wait -PassThru
 $run.ExitCode
+```
+
+#### The `kodiak` Command
+
+Turn on **Settings > General > Run Kodiak Cleaner From the Command Line** and Kodiak Cleaner's folder is added to your PATH (backed up first; turning it off, Remove Windows Changes and uninstalling take it out again). Then type `kodiak` from any folder in Command Prompt, Windows Terminal or PowerShell (open a new window first). `kodiak` is a small `kodiak.cmd` beside `KodiakCleaner.exe`; it waits for Kodiak Cleaner, so `%ERRORLEVEL%` works straight away, and on its own it opens the window.
+
+```bat
+kodiak /deepcleaning /all /remove:task.eventlogs
+echo %ERRORLEVEL%
 ```
 
 #### Administrator Rights

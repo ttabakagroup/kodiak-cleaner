@@ -1,7 +1,7 @@
 namespace KodiakCleaner.Core.Util;
 
 /// <summary>
-/// Run Kodiak Cleaner From the Command Line (Ted, 0.9.23, Settings > Application > Windows Integration): adds Kodiak Cleaner's
+/// Run Kodiak Cleaner From the Command Line (Ted, 0.9.23, Settings > General > Windows Integration): adds Kodiak Cleaner's
 /// own folder to the signed-in person's PATH (HKCU\Environment, backed up first), so <c>kodiak</c> (kodiak.cmd beside the exe)
 /// and <c>KodiakCleaner</c> work in Command Prompt, Windows Terminal and PowerShell. Turning it off, uninstalling and Remove
 /// Windows Changes take the entry out again. Only Kodiak Cleaner's own entries are ever touched.
@@ -18,7 +18,7 @@ public static class CommandLinePath
     /// </summary>
     public const string Shim =
         "@echo off\r\n" +
-        "rem Kodiak Cleaner's command: kodiak /help lists the switches. Settings > Application > Run Kodiak Cleaner From the Command Line.\r\n" +
+        "rem Kodiak Cleaner's command: kodiak /help lists the switches. Settings > General > Run Kodiak Cleaner From the Command Line.\r\n" +
         "if \"%~1\"==\"\" (\r\n" +
         "  start \"\" \"%~dp0KodiakCleaner.exe\"\r\n" +
         "  exit /b 0\r\n" +

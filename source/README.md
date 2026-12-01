@@ -174,6 +174,8 @@ Windows Task Scheduler starts Kodiak Cleaner at that time; it cleans without ope
 
 ### Command Line
 
+New to it? The website's [Command Line page](https://www.kodiakcleaner.app/command-line/#guide) has a step-by-step guide, every switch and every item ID.
+
 Kodiak Cleaner also runs from Command Prompt, PowerShell or a script, with no window, so it can be part of a batch file, a sign-in script or a remote management tool. The same help is built in: **Settings > Help > Command Line** lists every switch with a **Copy** button for each example (it copies the command with Kodiak Cleaner's full path), and `KodiakCleaner.exe /help` prints it.
 
 Run the commands from Kodiak Cleaner's folder (`C:\Program Files\Kodiak Cleaner` for the installed copy, or wherever you put the portable one), or give the full path:
@@ -259,7 +261,7 @@ $run.ExitCode
 
 #### The `kodiak` Command
 
-Turn on **Settings > Application > Run Kodiak Cleaner From the Command Line** and Kodiak Cleaner's folder is added to your PATH (backed up first; turning it off, Remove Windows Changes and uninstalling take it out again). Then type `kodiak` from any folder in Command Prompt, Windows Terminal or PowerShell (open a new window first). `kodiak` is a small `kodiak.cmd` beside `KodiakCleaner.exe`; it waits for Kodiak Cleaner, so `%ERRORLEVEL%` works straight away, and on its own it opens the window.
+Turn on **Settings > General > Run Kodiak Cleaner From the Command Line** and Kodiak Cleaner's folder is added to your PATH (backed up first; turning it off, Remove Windows Changes and uninstalling take it out again). Then type `kodiak` from any folder in Command Prompt, Windows Terminal or PowerShell (open a new window first). `kodiak` is a small `kodiak.cmd` beside `KodiakCleaner.exe`; it waits for Kodiak Cleaner, so `%ERRORLEVEL%` works straight away, and on its own it opens the window.
 
 ```bat
 kodiak /deepcleaning /all /remove:task.eventlogs

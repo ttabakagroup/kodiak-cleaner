@@ -15,6 +15,7 @@ export default function commandLine() {
   const body = `
 ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understands, on Windows, in the Windows installer and on Linux, with examples.")}
 <nav class="jump" aria-label="On this page"><div class="wrap chips">
+  <a class="chip-link" href="#guide">Step-by-Step Guide</a>
   <a class="chip-link" href="#windows">Windows</a>
   <a class="chip-link" href="#items">Item IDs</a>
   <a class="chip-link" href="#examples">Examples and Exit Codes</a>
@@ -26,6 +27,47 @@ ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understan
   <a class="chip-link" href="#internal">Used Internally</a>
 </div></nav>
 
+<section class="feature-group" id="guide">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Step-by-Step Guide</h2><p class="lead">New to the command line? Follow these steps once and you can clean, fix the registry or run Deep Cleaning from Command Prompt, Windows Terminal, PowerShell, a script or Task Scheduler.</p></div>
+    <ol class="guide-steps reveal">
+      <li><h3>Open a Command Window as Administrator</h3><p>Click Start, type <code>Terminal</code> (or <code>cmd</code>, or <code>PowerShell</code>), right-click it and choose Run as Administrator. Most Windows items need administrator rights; without them they're skipped and the output says so.</p></li>
+      <li><h3>Type Kodiak From Any Folder</h3><p>In Kodiak Cleaner, turn on Settings &gt; General &gt; Run Kodiak Cleaner From the Command Line, then open a <strong>new</strong> command window and type <code>kodiak /?</code>. Prefer not to? Use the full path instead, in quotes: <code>"C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe" /?</code> (or the portable folder). In PowerShell inside that folder, type <code>.\\KodiakCleaner.exe</code>.</p></li>
+      <li><h3>See What's on Your PC</h3><p><code>kodiak /list-items</code> lists every item ID. The two boxes in front of each ID show whether it's ticked on the Cleaner page and whether it's ticked for Deep Cleaning. The <a href="#items">full list</a> is below too.</p></li>
+      <li><h3>Choose What to Clean</h3><ul>
+        <li><code>kodiak /clean</code> cleans what's ticked on the Cleaner page; <code>kodiak /clean /items:win.usertemp,chrome.cache</code> cleans just those.</li>
+        <li><code>kodiak /deepcleaning</code> cleans your Deep Cleaning ticks (change them in the Cleaner's Deep Cleaning window), then fixes the registry.</li>
+        <li><code>kodiak /deepcleaning /all</code> cleans every item and runs every registry check. Leave items out with <code>/remove:</code>, for example <code>/remove:task.eventlogs,registry</code>, or add ones with <code>/add:</code>.</li>
+        <li><code>kodiak /registry /scan-only</code> only lists registry issues; <code>kodiak /registry</code> fixes them, backed up first.</li>
+      </ul></li>
+      <li><h3>Watch It Work</h3><p>It never asks a question or opens a window. Each step is printed as it goes, and the last line says when it's finished:</p>
+<pre><code>Deep Cleaning (everything, /all): 182 items, then 15 registry checks.
+Nothing will ask a question or open a window. Please wait until it says it's finished.
+
+Step 1 of 2: cleaning 182 items. Windows' own tasks (Storage Sense, Disk Cleanup items, DISM) can take several minutes each.
+[1/182] Windows: Memory Dumps...
+        Removed 3 files, 412 MB freed
+[2/182] Google Chrome: Cookies...
+        Skipped: close Google Chrome first (chrome.exe is running)
+...
+Step 2 of 2: checking the registry (...). Each fix is backed up to a .reg file first.
+Fixed 27 registry issues from the command line. Backup: ...
+
+Deep Cleaning finished.</code></pre></li>
+      <li><h3>Check the Result</h3><p>The exit code says how it went: <code>0</code> done, <code>1</code> done with some failures, <code>2</code> a wrong switch or unknown ID. In Command Prompt type <code>echo %ERRORLEVEL%</code> afterwards; in PowerShell, <code>$LASTEXITCODE</code>. Everything is also written to the activity log in Kodiak Cleaner.</p></li>
+      <li><h3>Run It on a Schedule (Optional)</h3><p>Kodiak Cleaner's own Schedule button on the Cleaner page is the easy way. For your own task in Task Scheduler: Create Task, tick Run with Highest Privileges, and add an action with Program <code>C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe</code> and Arguments such as <code>/deepcleaning /all /remove:task.eventlogs</code>.</p></li>
+    </ol>
+    <div class="card pad mt-xl reveal"><span class="icon">${icons.info}</span><h3>If Something Goes Wrong</h3><ul>
+      <li><strong>'kodiak' is not recognized</strong>: turn the setting on, then open a new window (windows opened before don't see the change). The full path always works.</li>
+      <li><strong>Unknown item(s)</strong>: an ID is misspelled or that program isn't installed on this PC. Nothing was cleaned; check <code>/list-items</code>.</li>
+      <li><strong>Skipped: needs administrator</strong>: run the command window as administrator.</li>
+      <li><strong>Skipped: close … first</strong>: that browser or program is open, so its files are left alone. Close it and run again.</li>
+      <li><strong>Nothing happens and no output</strong>: started from Run or a shortcut there's no console, so the output goes to the activity log instead.</li>
+      <li><strong>A path with spaces</strong> needs quotes around it, as in the examples.</li>
+    </ul></div>
+  </div>
+</section>
+
 <section class="feature-group" id="windows">
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">Windows</span><h2>Switches</h2><p class="lead">These run with no window: clean, scan or fix the registry, list what's there, and uninstall programs. The result is written to the Command Prompt or PowerShell window you started it from, and to the activity log. Run <code>KodiakCleaner.exe /help</code> to see them on your PC, or open Settings &gt; Command Line in the app.</p></div>
@@ -33,7 +75,7 @@ ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understan
     <div class="card pad mt-xl reveal"><span class="icon">${icons.info}</span><h3>Good to Know</h3><ul>
       <li>Open Command Prompt or PowerShell in the folder that holds <code>KodiakCleaner.exe</code> (<code>C:\\Program Files\\Kodiak Cleaner</code> when installed, or the portable folder), or type its full path.</li>
       <li>Switches start with <code>/</code> or <code>-</code>, and take their value after <code>:</code> or <code>=</code>, so <code>/items:ID</code> and <code>-items=ID</code> are the same.</li>
-      <li>Turn on Settings &gt; Application &gt; Run Kodiak Cleaner From the Command Line and you can type <code>kodiak</code> instead, from any folder, in Command Prompt, Windows Terminal or PowerShell (open a new window first). <code>kodiak</code> waits for Kodiak Cleaner to finish, so <code>%ERRORLEVEL%</code> works straight away.</li>
+      <li>Turn on Settings &gt; General &gt; Run Kodiak Cleaner From the Command Line and you can type <code>kodiak</code> instead, from any folder, in Command Prompt, Windows Terminal or PowerShell (open a new window first). <code>kodiak</code> waits for Kodiak Cleaner to finish, so <code>%ERRORLEVEL%</code> works straight away.</li>
       <li>Every item has its own ID, listed <a href="#items">below</a>, by <code>/help</code> (or <code>/?</code>) and by <code>/list-items</code> on your PC. Use them with <code>/items:</code>, <code>/add:</code> and <code>/remove:</code>. <code>/list-programs</code> lists program names and product codes.</li>
       <li>Run it as administrator to clean, fix or uninstall anything shared by all users. Nothing asks for the rights from here; without them, those items are left as they are.</li>
       <li>Items with a caution never run with <code>/clean</code>; only <code>/deepcleaning</code> runs them. Leftovers after an uninstall are only removed from the Programs page.</li>
