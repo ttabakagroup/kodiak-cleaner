@@ -203,21 +203,27 @@ public sealed class CleanerViewModel : ObservableObject
     /// </summary>
     private async Task DeepCleanAsync()
     {
-        var picks = DeepCleaning.Pick(Targets.Select(t => t.Target)).Select(t => t.Id).ToHashSet();
+        // Ted, 0.9.23: Deep Cleaning has its own ticks, chosen in its window and saved (the command line uses them too).
+        if (DeepCleaningWindow.Ask(Targets.Select(t => t.Target)) is not { } choice || !choice.Start) return;
+        var picks = choice.Ids;
+        var registryChecks = DeepCleaning.RegistryCategoriesIn(picks);
+        var fixRegistry = registryChecks.Count > 0;
         var items = Targets.Where(t => picks.Contains(t.Target.Id)).ToList();
-        if (items.Count == 0) return;
+        if (items.Count == 0 && !fixRegistry) return;
         var cautions = items.Where(t => t.HasWarning).Select(t => "•  " + t.Name).ToList();
         var skipped = Elevation.IsAdministrator ? 0 : items.Count(t => t.Target.RequiresAdmin);
         var message =
-            $"Deep Cleaning cleans {TargetRun.Plural(items.Count, "item")} in Windows, your browsers, your programs and Advanced Cleaning, " +
-            "then runs every registry check and fixes what it finds (each fix is backed up to a .reg file first).\n\n" +
+            $"Deep Cleaning cleans the {TargetRun.Plural(items.Count, "item")} you ticked" +
+            (fixRegistry ? $", then runs {TargetRun.Plural(registryChecks.Count, "registry check")} and fixes what they find (each fix is backed up to a .reg file first).\n\n" : ". The registry is left alone.\n\n") +
             (cautions.Count > 0 ? "These items have a caution and are included:\n" + string.Join("\n", cautions) + "\n\n" : "") +
             (skipped > 0 ? $"Kodiak Cleaner doesn't have administrator rights, so {TargetRun.Plural(skipped, "item")} that need them will be skipped. " +
                            "The bar at the top of the page restarts it with them.\n\n" : "") +
             "Your own ticks come back when it's done. Start Deep Cleaning?";
+        var signsOut = items.Any(t => t.Target.Id.EndsWith(".cookies", StringComparison.Ordinal));
         if (!Dialogs.Warn(message, "Deep Cleaning",
-                "It signs you out of websites in Chrome, Edge and Firefox, turns hibernation off, deletes older restore points (the newest is kept) " +
-                "and empties the Recycle Bin. Close your browsers and other programs first, and don't run it while Windows is installing updates."))
+                (signsOut ? "Cookies sign you out of websites in those browsers. " : "") +
+                (items.Any(t => t.Target.Id == "win.recyclebin") ? "The Recycle Bin is emptied. " : "") +
+                "Close your browsers and other programs first, and don't run it while Windows is installing updates."))
             return;
 
         var before = Targets.Where(t => t.IsChecked).Select(t => t.Target.Id).ToHashSet();
@@ -228,21 +234,22 @@ public sealed class CleanerViewModel : ObservableObject
         ShowAdvanced = true;
         try
         {
-            if (!await CleanAsync(askFirst: false, saveTicks: false)) return;
-            var cleanSummary = Summary;
+            if (items.Count > 0 && !await CleanAsync(askFirst: false, saveTicks: false)) return;
+            if (!fixRegistry) return;
+            var cleanSummary = items.Count > 0 ? Summary : "";
             IsBusy = true;
             using var task = BackgroundTasks.Start(this, "Fixing the Registry");
-            Summary = cleanSummary + " Checking the registry…";
+            Summary = (cleanSummary + " Checking the registry…").Trim();
             var (found, backup, fixedCount, errors) = await Task.Run(() =>
             {
-                var issues = RegistryScanner.Scan(DeepCleaning.RegistryChecks.ToHashSet());
+                var issues = RegistryScanner.Scan(registryChecks.ToHashSet()); // DeepCleaning.RegistryChecks when every one is ticked
                 if (issues.Count == 0) return (0, (string?)null, 0, new List<string>());
                 var (b, f, e) = RegistryScanner.Fix(issues, backup: true);
                 return (issues.Count, b, f, e);
             });
             var registryLine = found == 0 ? "The registry had nothing to fix."
                 : $"Fixed {TargetRun.Plural(fixedCount, "registry issue")}" + (errors.Count > 0 ? $" ({errors.Count:N0} couldn't be fixed)" : "") + "; backup saved.";
-            Summary = cleanSummary + " " + registryLine;
+            Summary = (cleanSummary + " " + registryLine).Trim();
             ActivityLog.Write("Registry", "Deep Cleaning: " + registryLine + (backup is null ? "" : $" Backup: {backup}"));
         }
         finally
@@ -488,7 +495,7 @@ public sealed class CleanerViewModel : ObservableObject
                     Settings.Current.History.Record(item.Target.Id, DateTime.UtcNow, f);
                     item.RefreshLastCleaned();
                 }
-                item.Size = item.Target.Kind == CleanTargetKind.Task && f == 0 ? "" : ByteSize.Format(f);
+                item.Size = item.Target.Kind is CleanTargetKind.Task or CleanTargetKind.BrowserEdit && f == 0 ? "" : ByteSize.Format(f);
                 item.Status = status;
             }
             TotalText = ByteSize.Format(freed);

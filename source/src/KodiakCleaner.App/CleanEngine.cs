@@ -50,6 +50,11 @@ public sealed class TargetRun
         if (SkippedBecause is not null) return;
         if (Target.Kind == CleanTargetKind.RecycleBin) Bin = RecycleBinCleaner.Analyze(Settings.Current.RecycleBinMinAge);
         else if (Target.Kind == CleanTargetKind.Task) Plan = SystemTasks.Analyze(Target.TaskId);
+        else if (Target.Edit is { } edit)
+        {
+            var (bytes, note) = BrowserData.Analyze(edit);
+            Plan = new SystemTasks.Plan(bytes, note);
+        }
         else Files = FileCleaner.Analyze(Target.Rules, ct);
     }
 
@@ -65,7 +70,7 @@ public sealed class TargetRun
         if (Plan is not null)
         {
             Plan = null;
-            var (bytes, status) = SystemTasks.Run(Target.TaskId, ct);
+            var (bytes, status) = Target.Edit is { } edit ? BrowserData.Run(edit, ct) : SystemTasks.Run(Target.TaskId, ct);
             return (bytes, 0, status);
         }
         if (Bin is { } bin)

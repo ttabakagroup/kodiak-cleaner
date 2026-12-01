@@ -87,6 +87,10 @@ public sealed class Settings
     // [General]
     public bool CleanOnStartup { get; set; }
     public bool RecycleBinMenu { get; set; }
+    /// <summary>Run Kodiak Cleaner From the Command Line (Ted, 0.9.23): Kodiak Cleaner's folder on this person's PATH. Off by default.</summary>
+    public bool CommandLine { get; set; }
+    /// <summary>The folder Kodiak Cleaner put on PATH, so off (or a moved copy) removes exactly that entry.</summary>
+    public string? CommandLinePathEntry { get; set; }
     public bool ShowWhatsNewAfterUpdate { get; set; } = true;
     /// <summary>Pop up when new startup programs appear, with Keep, Disable or Delete for each (Ted, 0.8.53).</summary>
     public bool NotifyNewStartup { get; set; } = true;
@@ -150,6 +154,8 @@ public sealed class Settings
 
     // [Cleaner]
     public List<string>? CheckedTargets { get; set; }
+    /// <summary>Deep Cleaning's own ticks ([Deep Cleaning] Items, Ted 0.9.23; "registry" = Fix the Registry). Null = the recommended list.</summary>
+    public List<string>? DeepCleaningItems { get; set; }
     /// <summary>Extensions Kodiak Cleaner asked a browser to remove ("Browser|id"), until the browser has done it (0.8.65).</summary>
     public List<string> RemovedExtensions { get; set; } = new();
     public bool ConfirmBeforeCleaning { get; set; } = true;
@@ -288,6 +294,8 @@ public sealed class Settings
     {
         CleanOnStartup = ini.GetBool("General", "CleanOnStartup", CleanOnStartup);
         RecycleBinMenu = ini.GetBool("General", "RecycleBinMenu", RecycleBinMenu);
+        CommandLine = ini.GetBool("General", "CommandLine", CommandLine);
+        CommandLinePathEntry = ini.Get("General", "CommandLinePathEntry") is { Length: > 0 } entry ? entry : null;
         ShowWhatsNewAfterUpdate = ini.GetBool("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         NotifyNewStartup = ini.GetBool("General", "NotifyNewStartup", NotifyNewStartup);
         LaunchCount = Math.Max(0, ini.GetInt("General", "LaunchCount", LaunchCount));
@@ -320,6 +328,8 @@ public sealed class Settings
         RemovedExtensions = (ini.Get("Extensions", "Removed") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         var targets = ini.Get("Cleaner", "CheckedTargets");
         CheckedTargets = targets is null ? null : targets.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        var deep = ini.Get("Deep Cleaning", "Items");
+        DeepCleaningItems = deep is null ? null : deep.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         ConfirmBeforeCleaning = ini.GetBool("Cleaner", "ConfirmBeforeCleaning", ConfirmBeforeCleaning);
         CleanerSort = Enum.TryParse<CleanSort>(ini.Get("Cleaner", "SortBy"), ignoreCase: true, out var sort) ? sort : CleanerSort;
         History = CleanerHistory.Read(ini);
@@ -382,6 +392,8 @@ public sealed class Settings
         var ini = new IniFile();
         ini.Set("General", "CleanOnStartup", CleanOnStartup);
         ini.Set("General", "RecycleBinMenu", RecycleBinMenu);
+        ini.Set("General", "CommandLine", CommandLine);
+        if (CommandLinePathEntry is not null) ini.Set("General", "CommandLinePathEntry", CommandLinePathEntry);
         ini.Set("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         ini.Set("General", "NotifyNewStartup", NotifyNewStartup);
         ini.Set("General", "LaunchCount", LaunchCount);
@@ -412,6 +424,7 @@ public sealed class Settings
         ini.Set("Appearance", "ArchivesToolbar", ArchivesToolbar.ToString());
 
         if (CheckedTargets is not null) ini.Set("Cleaner", "CheckedTargets", string.Join(",", CheckedTargets));
+        if (DeepCleaningItems is not null) ini.Set("Deep Cleaning", "Items", string.Join(",", DeepCleaningItems));
         if (RemovedExtensions.Count > 0) ini.Set("Extensions", "Removed", string.Join(",", RemovedExtensions));
         ini.Set("Cleaner", "ConfirmBeforeCleaning", ConfirmBeforeCleaning);
         ini.Set("Cleaner", "SortBy", CleanerSort.ToString()); // "Sort" (0.8.21) meant A to Z for everyone, so it isn't read

@@ -39,20 +39,26 @@ public static class CommandLineHelp
                 "Items with a caution never run from here, the same as scheduled cleanings.",
             },
             "KodiakCleaner.exe /clean /items:win.usertemp,win.recyclebin"),
-        new("deepcleaning", new[] { "KodiakCleaner.exe /deepcleaning [/downloads]" },
+        new("deepcleaning", new[]
+            {
+                "KodiakCleaner.exe /deepcleaning [/all] [/add:ID,ID] [/remove:ID,ID] [/downloads]",
+            },
             new[]
             {
-                "Deep Cleaning with no window: the Cleaner's Deep Cleaning items, including the ones with a caution (asking for it is the go-ahead),",
-                "then every registry check, with each fix backed up to a .reg file first. The ticks on the Cleaner page aren't changed.",
-                "It turns hibernation off, deletes older restore points (the newest is kept), signs you out of websites in Chrome, Edge and Firefox and empties the Recycle Bin.",
-                "/downloads also deletes the files directly in your Downloads folder (not sent to the Recycle Bin). Run it as administrator to clean everything.",
+                "Deep Cleaning with no window and no questions, printing each step as it goes.",
+                "On its own it cleans what's ticked in the Cleaner's Deep Cleaning window (every item that's safe to clean, and the registry, until you change them).",
+                "/all cleans every Cleaner item, including the ones Deep Cleaning leaves out (saved passwords, cookies, sessions, event logs, Wipe Free Space...), and fixes the registry.",
+                "/add: and /remove: add or take out items by ID, after the ticks or /all. Each registry check has its own ID (registry.fonts, registry.helpfiles...), and registry stands for all of them (/remove:registry skips the registry).",
+                "Item IDs are listed at the end of /help and by /list-items. Items with a caution run too: asking for them is the go-ahead.",
+                "Every registry fix is backed up to a .reg file first. The ticks on the Cleaner page aren't changed.",
+                "/downloads also deletes the files directly in your Downloads folder (not sent to the Recycle Bin), even with /all. Run it as administrator to clean everything.",
             },
-            "KodiakCleaner.exe /deepcleaning"),
+            "KodiakCleaner.exe /deepcleaning /remove:registry,chrome.cookies"),
         new("help", new[] { "KodiakCleaner.exe /help" },
-            new[] { "Shows these switches. Started without a console (from Run or a shortcut), they show in a window instead." },
+            new[] { "Shows these switches and every Cleaner item ID on this PC (/? does the same). Started without a console (from Run or a shortcut), they show in a window instead." },
             "KodiakCleaner.exe /help"),
         new("list-items", new[] { "KodiakCleaner.exe /list-items" },
-            new[] { "Lists every Cleaner item ID for /items:, marking the ones that are ticked." },
+            new[] { "Lists every Cleaner item ID and registry check ID for /items:, /add: and /remove:, marking the ones ticked on the Cleaner page and for Deep Cleaning." },
             "KodiakCleaner.exe /list-items"),
         new("list-programs", new[] { "KodiakCleaner.exe /list-programs" },
             new[] { "Lists installed programs with their version and product code, for /uninstall:." },
@@ -156,6 +162,7 @@ public static class CommandLineHelp
     {
         "Run it as administrator to clean, fix or uninstall anything shared by all users. Nothing asks for the rights from here; without them, those items are left as they are.",
         "Kodiak Cleaner is a window program, so Command Prompt doesn't wait for it: start it with start /wait and then read %ERRORLEVEL%, or in PowerShell use Start-Process with -Wait -PassThru and read ExitCode.",
+        "Turn on Settings > Application > Run Kodiak Cleaner From the Command Line to type kodiak instead, from any folder, in Command Prompt, Windows Terminal or PowerShell. kodiak waits by itself, so %ERRORLEVEL% works straight away.",
         "Switches start with / or -, and take their value after : or = (/items:ID or -items=ID).",
         "Hiding a tool in Settings > Tools only takes it off the sidebar: the command line, scheduled cleanings and Clean When Windows Starts keep working.",
     };

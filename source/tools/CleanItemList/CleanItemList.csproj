@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Writes website/src/clean-items.json: every Cleaner item and registry check ID for the website's Command Line page
+       (Ted, 0.9.23). Run make.sh, which gives it a stand-in home folder where every program the catalog knows "is installed". Never shipped. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\KodiakCleaner.Core\KodiakCleaner.Core.csproj" />
+  </ItemGroup>
+</Project>

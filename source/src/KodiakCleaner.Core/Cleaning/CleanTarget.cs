@@ -6,6 +6,8 @@ public enum CleanTargetKind
     RecycleBin,
     /// <summary>A Windows task rather than files (flush the DNS cache, turn hibernation off, ...); see <see cref="CleanTarget.TaskId"/>.</summary>
     Task,
+    /// <summary>Changes a browser's own files instead of deleting them (download list, last folder, compacting); see <see cref="CleanTarget.Edit"/>.</summary>
+    BrowserEdit,
 }
 
 /// <summary>One checkbox in the cleaner (e.g. "Chrome - Internet cache").</summary>
@@ -35,4 +37,7 @@ public sealed class CleanTarget
 
     /// <summary>For <see cref="CleanTargetKind.Task"/> items: which Windows task to run.</summary>
     public string TaskId { get; init; } = "";
+
+    /// <summary>For <see cref="CleanTargetKind.BrowserEdit"/> items: what to change, in which profiles.</summary>
+    public BrowserEdit? Edit { get; init; }
 }

@@ -100,6 +100,50 @@ public static class Integration
         verb.DeleteValue("ExplorerCommandHandler", throwOnMissingValue: false);
     }
 
+    // ---- Command line on PATH (Ted, 0.9.23) -------------------------------------------------------------
+    /// <summary>The Store copy already has its own app alias, so the switch is only for the MSI and portable copies.</summary>
+    public static bool CanAddToPath => !IsStore;
+
+    /// <summary>
+    /// Adds Kodiak Cleaner's folder to this person's PATH (HKCU\Environment, backed up to a .reg file first) or takes it out,
+    /// together with any folder an earlier (moved) copy added. Writes kodiak.cmd beside a portable exe when it's missing.
+    /// Open programs are told the setting changed; Command Prompt windows opened before need reopening.
+    /// </summary>
+    public static void SetCommandLine(bool on)
+    {
+        var s = Settings.Current;
+        var folder = Path.GetDirectoryName(ExePath)!;
+        if (on && !CanAddToPath) return;
+        if (on) EnsureShim(folder);
+        using var env = Registry.CurrentUser.CreateSubKey("Environment", writable: true);
+        var current = env.GetValue("Path", "", RegistryValueOptions.DoNotExpandEnvironmentNames) as string ?? "";
+        var kind = env.GetValueNames().Contains("Path", StringComparer.OrdinalIgnoreCase) ? env.GetValueKind("Path") : RegistryValueKind.ExpandString;
+        // Off only removes an entry Kodiak Cleaner added (remembered), so a folder the person put there themselves stays.
+        var (value, changed) = CommandLinePath.Update(current, on ? folder : s.CommandLinePathEntry ?? "", s.CommandLinePathEntry, on);
+        if (changed)
+        {
+            KodiakCleaner.Core.RegistryTools.RegistryBackup.Save(new[]
+            {
+                new KodiakCleaner.Core.RegistryTools.RegistryLocation(RegistryHive.CurrentUser, RegistryView.Default, "Environment", "Path"),
+            }, "Environment_Path");
+            env.SetValue("Path", value, kind == RegistryValueKind.String ? RegistryValueKind.String : RegistryValueKind.ExpandString);
+            SendMessageTimeout(new IntPtr(0xffff), 0x001A, IntPtr.Zero, "Environment", 0x0002, 2000, out _);
+            ActivityLog.Write("Settings", on ? $"Added {folder} to your PATH (command: {CommandLinePath.CommandName})." : "Took Kodiak Cleaner's folder out of your PATH.");
+        }
+        s.CommandLinePathEntry = on ? folder : null;
+        s.Save();
+    }
+
+    private static void EnsureShim(string folder)
+    {
+        var shim = Path.Combine(folder, CommandLinePath.ShimFileName);
+        try { if (!File.Exists(shim)) File.WriteAllText(shim, CommandLinePath.Shim, Encoding.ASCII); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // Program Files: the MSI ships it
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam, string lParam, uint flags, uint timeout, out IntPtr result);
+
     // ---- Skip UAC (scheduled task that runs Kodiak Cleaner with highest privileges) --------------------
     private static string TaskName => SkipUacTaskFor(AppInfo.Id);
     private static string SkipUacTaskFor(string id) => $@"{id}\SkipUAC";
@@ -218,6 +262,8 @@ public static class Integration
         TryQuietly(() => SetCleanOnStartup(s.CleanOnStartup));
         TryQuietly(() => SetStartWithWindows(s.StartWithWindows));
         TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu));
+        // Only when on or still listed, so a PC that never used it never gets its PATH touched (a moved portable copy is followed).
+        if (s.CommandLine || s.CommandLinePathEntry is not null) TryQuietly(() => SetCommandLine(s.CommandLine && CanAddToPath));
         TryQuietly(() => ApplyJumpList(s.JumpList));
         TryQuietly(ScheduledCleaning.SyncTasks);
         TryQuietly(TaskManagerTools.Sync); // Ctrl+Shift+Esc follows a moved installed copy

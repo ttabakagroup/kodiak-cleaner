@@ -13,7 +13,8 @@ public sealed class DeepCleaningTests
     private static readonly string[] OnlyWhenInstalled =
     {
         "brave.", "chrome.", "firefox.", "floorp.", "helium.", "msedge.", "mullvad.", "opera.", "operagx.", "vivaldi.", "waterfox.",
-        "filezilla.", "nvidia.", "onedrive.", "steam.", "vlc.", "adv.apple", "adv.foxit", "adv.store.", "adv.mssearch",
+        "amd.", "anydesk.", "discord.", "filezilla.", "node.", "nvidia.", "onedrive.", "steam.", "vlc.", "whatsapp.", "zoom.",
+        "adv.apple", "adv.boxdrive", "adv.foxit", "adv.nextcloud", "adv.store.", "adv.mssearch", "adv.vmware", "adv.whatsapplogs",
     };
 
     [Fact]
@@ -21,7 +22,7 @@ public sealed class DeepCleaningTests
     {
         var ids = CleanCatalog.Build().Select(t => t.Id).ToHashSet();
         Assert.Equal(DeepCleaning.Ids.Count, DeepCleaning.Ids.Distinct().Count());
-        foreach (var id in DeepCleaning.Ids.Where(id => !OnlyWhenInstalled.Any(id.StartsWith)))
+        foreach (var id in DeepCleaning.Ids.Where(id => id != DeepCleaning.RegistryId && !OnlyWhenInstalled.Any(id.StartsWith)))
             Assert.True(ids.Contains(id), id + " isn't a Cleaner item");
         // Program items use the ids their catalog code makes.
         var catalog = File.ReadAllText(Repo.File("src", "KodiakCleaner.Core", "Cleaning", "CleanCatalog.cs")) +
@@ -37,18 +38,90 @@ public sealed class DeepCleaningTests
     }
 
     [Fact]
-    public void Ted_s_list_is_in_and_the_unticked_ones_are_out()
+    public void Every_safe_item_is_in_and_the_costly_ones_are_out()
     {
-        foreach (var id in new[] { "task.components", "task.hibernate", "task.shadows", "adv.prefetch", "adv.printqueue", "task.dc.filehistory",
+        foreach (var id in new[] { "task.components", "task.hibernate", "task.shadows", "adv.oldprefetch", "adv.printqueue", "task.dc.filehistory",
                      "adv.installercache", "task.fontcache", "task.muicache", "chrome.cookies", "msedge.history", "adv.webcache", "adv.indexdat",
-                     "task.rdpmru", "task.regedit", "task.7zip", "adv.store.todo", "win.recyclebin" })
+                     "task.rdpmru", "task.regedit", "task.7zip", "adv.store.todo", "win.recyclebin", "task.storagesense", "task.dc.setup",
+                     "task.dc.wininstall", "task.dc.setuplogs", "task.dc.upgradelogs", "task.dc.updatecleanup", "chrome.downloads",
+                     "msedge.lastdownload", "firefox.history", "firefox.compact", "vivaldi.metrics", "helium.metrics", "win.widgets", "adv.gpucache", "zoom.cache" })
             Assert.Contains(id, DeepCleaning.Ids);
-        foreach (var id in new[] { "task.compactos", "task.eventlogs", "task.wipefree", "task.envpath", "adv.jumplists", "adv.oldprefetch",
-                     "task.netpasswords", "chrome.passwords", "chrome.formdata", "task.shellbags" })
+        foreach (var id in new[] { "task.compactos", "task.eventlogs", "task.wipefree", "task.envpath", "adv.jumplists", "adv.prefetch",
+                     "task.netpasswords", "task.iepasswords", "chrome.passwords", "chrome.formdata", "firefox.formdata", "task.shellbags",
+                     "brave.cookies", "chrome.session", "firefox.siteprefs", "chrome.bookmarksbackup", "telegram.cache", "adv.notepadpp", "task.netusage" })
+        {
             Assert.DoesNotContain(id, DeepCleaning.Ids);
+            Assert.NotNull(DeepCleaning.LeftOutReason(id));
+        }
         Assert.DoesNotContain(DeepCleaning.Ids, DeepCleaning.IsDownloads);
-        // The tray icon cache stays out of the catalog: Explorer writes its own copy back, so clearing it does nothing.
-        Assert.DoesNotContain(CleanCatalog.Build(), t => t.Id == "task.traynotify");
+        // The tray icon cache (Ted, 0.9.23) is cleanable now: Explorer is restarted so it can't write its old copy back. It costs
+        // the person's icon choices, so Deep Cleaning leaves it out unless /all or a tick asks for it.
+        Assert.Contains(CleanCatalog.Build(), t => t.Id == "task.traynotify");
+        Assert.NotNull(DeepCleaning.LeftOutReason("task.traynotify"));
+        Assert.NotNull(DeepCleaning.LeftOutReason("whatsapp.storage"));
+    }
+
+    /// <summary>Ted, 0.9.23: Deep Cleaning ticks everything that can and should be cleaned, so every item is either in it or left out with a reason.</summary>
+    [Fact]
+    public void Every_Cleaner_item_is_in_Deep_Cleaning_or_left_out_with_a_reason()
+    {
+        var ids = CleanCatalog.Build().Select(t => t.Id).ToHashSet();
+        var main = File.ReadAllText(Repo.File("src", "KodiakCleaner.Core", "Cleaning", "CleanCatalog.cs"));
+        var more = File.ReadAllText(Repo.File("src", "KodiakCleaner.Core", "Cleaning", "CleanCatalog.More.cs"));
+        var all = main + more;
+        foreach (Match m in Regex.Matches(all, @"Id = ""([a-z0-9.]+[a-z0-9])""")) ids.Add(m.Groups[1].Value);
+        foreach (Match m in Regex.Matches(all, @"App\(""[^""]+"", ""([a-z0-9.]+)""")) ids.Add(m.Groups[1].Value);
+        foreach (Match m in Regex.Matches(all, @"Task\(""([a-z0-9.]+)""")) ids.Add(m.Groups[1].Value);
+        foreach (Match m in Regex.Matches(more, @"\(""(\w+)"", ""[^""]+"", ""[^""]+_""\)")) ids.Add("adv.store." + m.Groups[1].Value);
+        string Body(string from, string to) => main[main.IndexOf(from, StringComparison.Ordinal)..main.IndexOf(to, StringComparison.Ordinal)];
+        var chromium = Regex.Matches(Body("IEnumerable<CleanTarget> ChromiumTargets(string browser", "IEnumerable<CleanTarget> FirefoxTargets(string browser, string process"), @"Id = \$""\{id\}\.(\w+)""");
+        var firefox = Regex.Matches(Body("FirefoxTargets(string browser, string id", "IEnumerable<CleanTarget> MullvadTargets()"), @"Id = \$""\{id\}\.(\w+)""");
+        Assert.True(chromium.Count >= 8 && firefox.Count >= 8);
+        foreach (var b in new[] { "chrome", "msedge", "brave", "vivaldi", "helium" })
+            foreach (Match m in chromium) ids.Add($"{b}.{m.Groups[1].Value}");
+        foreach (var b in new[] { "firefox", "floorp", "mullvad", "waterfox" })
+            foreach (Match m in firefox) ids.Add($"{b}.{m.Groups[1].Value}");
+        ids.Add("opera.cache");
+        ids.Add("operagx.cache");
+        Assert.True(ids.Count > 150, $"only {ids.Count} ids found");
+        foreach (var id in ids)
+            Assert.True(DeepCleaning.Ids.Contains(id) ^ DeepCleaning.LeftOutReason(id) is not null,
+                id + " must be in Deep Cleaning or have a reason in DeepCleaning.LeftOut (not both)");
+        foreach (var id in DeepCleaning.Ids.Where(i => i != DeepCleaning.RegistryId)) Assert.True(ids.Contains(id), id + " isn't a Cleaner item");
+    }
+
+    /// <summary>Ted, 0.9.23: the website's Command Line page lists every item and registry check ID (tools/CleanItemList/make.sh).</summary>
+    [Fact]
+    public void Website_item_list_is_current()
+    {
+        var path = Path.Combine(Repo.Root, "..", "website", "src", "clean-items.json");
+        if (!File.Exists(path)) return; // a copy of source/ without the website beside it
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        var listed = doc.RootElement.GetProperty("items").EnumerateArray().ToDictionary(i => i.GetProperty("id").GetString()!, i => i);
+        foreach (var t in CleanCatalog.Build())
+        {
+            Assert.True(listed.ContainsKey(t.Id), t.Id + " is missing from website/src/clean-items.json: run tools/CleanItemList/make.sh");
+            Assert.Equal(t.Name, listed[t.Id].GetProperty("name").GetString());
+            Assert.Equal(DeepCleaning.Ids.Contains(t.Id), listed[t.Id].GetProperty("deep").GetBoolean());
+        }
+        foreach (var id in DeepCleaning.Ids.Where(i => i != DeepCleaning.RegistryId)) Assert.True(listed.ContainsKey(id), id + ": run tools/CleanItemList/make.sh");
+        Assert.Equal(DeepCleaning.RegistryIds, doc.RootElement.GetProperty("registry").EnumerateArray().Select(r => r.GetProperty("id").GetString()!));
+    }
+
+    [Fact]
+    public void Storage_Sense_runs_Windows_own_task_and_never_changes_settings()
+    {
+        var item = CleanCatalog.Build().Single(t => t.Id == "task.storagesense");
+        Assert.True(item.Advanced && item.Kind == CleanTargetKind.Task && item.Warning.Length == 0 && !item.RequiresAdmin);
+        var tasks = Repo.Read("src", "KodiakCleaner.App", "SystemTasks.cs");
+        Assert.Contains(@"Folder = @""\Microsoft\Windows\DiskFootprint""", tasks);
+        Assert.Contains(@"Name = ""StorageSense""", tasks);
+        Assert.Contains(@"task.RunEx(null, ignoreConstraints, 0, """")", tasks);
+        // Only starts the task: no RegisterTask, no Storage Sense policy writes (StoragePolicy).
+        var body = tasks[tasks.IndexOf("private static class StorageSense", StringComparison.Ordinal)..tasks.IndexOf("private static class DiskCleanup", StringComparison.Ordinal)];
+        Assert.DoesNotContain("RegisterTask", body);
+        Assert.DoesNotContain("StoragePolicy", body);
+        Assert.DoesNotContain("SetValue", body);
     }
 
     [Fact]
@@ -59,13 +132,52 @@ public sealed class DeepCleaningTests
         Assert.Equal(6, DeepCleaning.Pick(catalog, withDownloads: true).Count(t => DeepCleaning.IsDownloads(t.Id)));
     }
 
+    /// <summary>Ted, 0.9.23: /deepcleaning = the Deep Cleaning ticks, /all = everything plus the registry, /add: and /remove: on top.</summary>
+    [Fact]
+    public void Command_line_picks_ticks_all_add_and_remove()
+    {
+        var catalog = CleanCatalog.Build();
+        var every = RegistryScanner.Categories;
+        // Never saved: the recommended list, every registry check, no Downloads.
+        var (items, registry, unknown) = DeepCleaning.Resolve(catalog, null, all: false, null, null, withDownloads: false);
+        Assert.Equal(every, registry);
+        Assert.Empty(unknown);
+        Assert.Equal(DeepCleaning.Pick(catalog).Select(t => t.Id), items.Select(t => t.Id));
+        // Saved ticks, then add and remove (remove wins; "registry" is every check).
+        (items, registry, unknown) = DeepCleaning.Resolve(catalog, new[] { "win.usertemp", "win.wer" }, all: false,
+            new[] { "task.eventlogs", "WIN.RECENT" }, new[] { "win.wer", "registry", "task.eventlogs" }, withDownloads: false);
+        Assert.Equal(new[] { "win.recent", "win.usertemp" }, items.Select(t => t.Id).Order());
+        Assert.Empty(registry);
+        Assert.Empty(unknown);
+        // Each registry check on its own.
+        (_, registry, _) = DeepCleaning.Resolve(catalog, new[] { "win.usertemp" }, false, new[] { "registry.fonts", "registry.helpfiles" }, null, false);
+        Assert.Equal(new[] { "Fonts", "Help Files" }, registry);
+        (_, registry, _) = DeepCleaning.Resolve(catalog, null, true, null, new[] { "registry.windowsservices" }, false);
+        Assert.Equal(every.Length - 1, registry.Count);
+        Assert.DoesNotContain("Windows Services", registry);
+        Assert.Equal(15, DeepCleaning.RegistryIds.Distinct().Count());
+        Assert.Contains("registry.activexandclassissues", DeepCleaning.RegistryIds);
+        // /all: every item but Downloads, and every registry check.
+        (items, registry, _) = DeepCleaning.Resolve(catalog, new[] { "win.usertemp" }, all: true, null, null, withDownloads: false);
+        Assert.Equal(every, registry);
+        Assert.Equal(catalog.Count(t => !DeepCleaning.IsDownloads(t.Id)), items.Count);
+        Assert.Contains(items, t => t.Id == "task.wipefree");
+        (items, _, _) = DeepCleaning.Resolve(catalog, null, all: true, null, new[] { "task.eventlogs" }, withDownloads: true);
+        Assert.Equal(catalog.Count - 1, items.Count);
+        // Unknown ids are reported, not ignored.
+        (_, _, unknown) = DeepCleaning.Resolve(catalog, null, false, new[] { "nope.item", "registry.nope" }, new[] { "registry" }, false);
+        Assert.Equal(new[] { "nope.item", "registry.nope" }, unknown);
+        Assert.Equal(new[] { "a", "b" }, DeepCleaning.SplitIds(" a, ,b "));
+        Assert.Equal("They sign you out", DeepCleaning.ShortReason("Cookies: they sign you out"));
+    }
+
     [Fact]
     public void Registry_part_runs_every_check()
     {
         Assert.Equal(RegistryScanner.Categories, DeepCleaning.RegistryChecks);
         Assert.Equal(15, DeepCleaning.RegistryChecks.Count);
         var cli = Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs");
-        Assert.Matches(@"Registry\(scanOnly: false, categories: null\)", cli);
+        Assert.Matches(@"Registry\(scanOnly: false, categories: registryChecks.Count == DeepCleaning.RegistryChecks.Count \? null", cli);
         var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "CleanerViewModel.cs");
         Assert.Contains("RegistryScanner.Fix(issues, backup: true)", vm);
         Assert.Contains("DeepCleaning.RegistryChecks", vm);
@@ -74,7 +186,7 @@ public sealed class DeepCleaningTests
     [Fact]
     public void Switch_is_described_and_the_button_is_on_the_Cleaner_page()
     {
-        Assert.Contains(CommandLineHelp.Switches, s => s.Name == "deepcleaning" && s.Usages.Single() == "KodiakCleaner.exe /deepcleaning [/downloads]");
+        Assert.Contains(CommandLineHelp.Switches, s => s.Name == "deepcleaning" && s.Usages.Single() == "KodiakCleaner.exe /deepcleaning [/all] [/add:ID,ID] [/remove:ID,ID] [/downloads]");
         Assert.Contains("\"deepcleaning\"", Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs"));
         Assert.Contains("Command=\"{Binding DeepCleanCommand}\"", Repo.Read("src", "KodiakCleaner.App", "Views", "CleanerView.xaml"));
         Assert.Contains("/deepcleaning", Repo.Read("README.md"));

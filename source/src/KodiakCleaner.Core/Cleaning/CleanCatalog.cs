@@ -333,6 +333,25 @@ public static partial class CleanCatalog
             Description = "The spare copy of your bookmarks the browser saves. Your bookmarks themselves are kept.",
             Rules = profiles.Select(p => new CleanRule(p, "Bookmarks.bak", Recursive: false)).ToArray(),
         };
+        // 0.9.23 (Ted's screenshots): items that change the browser's own files instead of deleting them.
+        yield return new CleanTarget
+        {
+            Id = $"{id}.downloads", Group = browser, AppFiles = appFiles, Name = "Download History", EnabledByDefault = false, BlockingProcesses = blocking,
+            Kind = CleanTargetKind.BrowserEdit, Edit = new BrowserEdit(BrowserEditKind.ChromiumDownloads, profiles),
+            Description = "The list of files you downloaded (the Downloads page). The files themselves and your visited sites are kept.",
+        };
+        yield return new CleanTarget
+        {
+            Id = $"{id}.lastdownload", Group = browser, AppFiles = appFiles, Name = "Last Download Location", EnabledByDefault = false, BlockingProcesses = blocking,
+            Kind = CleanTargetKind.BrowserEdit, Edit = new BrowserEdit(BrowserEditKind.ChromiumLastDownload, profiles),
+            Description = "The folder the browser last saved a file to with Save As. Your download folder setting is kept.",
+        };
+        yield return new CleanTarget
+        {
+            Id = $"{id}.compact", Group = browser, AppFiles = appFiles, Name = "Compact Databases", EnabledByDefault = false, BlockingProcesses = blocking,
+            Kind = CleanTargetKind.BrowserEdit, Edit = new BrowserEdit(BrowserEditKind.CompactDatabases, profiles),
+            Description = "Shrinks the browser's databases (history, cookies, settings) by squeezing out empty space. Nothing in them is removed.",
+        };
         yield return new CleanTarget
         {
             Id = $"{id}.formdata", Group = AdvancedGroup, Advanced = true, Name = $"Saved Form Information ({browser})", BlockingProcesses = blocking,
@@ -445,7 +464,32 @@ public static partial class CleanCatalog
                 new CleanRule(p, "logins-backup.json", Recursive: false),
             }).ToArray(),
         };
-        // Firefox history lives in places.sqlite together with bookmarks, so it is deliberately not offered.
+        // Firefox history lives in places.sqlite together with bookmarks, so it is removed row by row and bookmarks stay (0.9.23).
+        var profiles = Dirs(roamingProfiles).ToList();
+        yield return new CleanTarget
+        {
+            Id = $"{id}.history", Group = browser, AppFiles = appFiles, Name = "Internet History", EnabledByDefault = false, BlockingProcesses = blocking,
+            Kind = CleanTargetKind.BrowserEdit, Edit = new BrowserEdit(BrowserEditKind.FirefoxHistory, profiles),
+            Description = "Visited sites and download history. Bookmarks and passwords are kept.",
+        };
+        yield return new CleanTarget
+        {
+            Id = $"{id}.downloads", Group = browser, AppFiles = appFiles, Name = "Download History", EnabledByDefault = false, BlockingProcesses = blocking,
+            Kind = CleanTargetKind.BrowserEdit, Edit = new BrowserEdit(BrowserEditKind.FirefoxDownloads, profiles),
+            Description = "The list of files you downloaded (the Downloads library). The files themselves and your other history are kept.",
+        };
+        yield return new CleanTarget
+        {
+            Id = $"{id}.lastdownload", Group = browser, AppFiles = appFiles, Name = "Last Download Location", EnabledByDefault = false, BlockingProcesses = blocking,
+            Kind = CleanTargetKind.BrowserEdit, Edit = new BrowserEdit(BrowserEditKind.FirefoxLastDownload, profiles),
+            Description = "The folder the browser last saved a download to. Your download folder setting is kept.",
+        };
+        yield return new CleanTarget
+        {
+            Id = $"{id}.compact", Group = browser, AppFiles = appFiles, Name = "Compact Databases", EnabledByDefault = false, BlockingProcesses = blocking,
+            Kind = CleanTargetKind.BrowserEdit, Edit = new BrowserEdit(BrowserEditKind.CompactDatabases, profiles),
+            Description = "Shrinks the browser's databases (history, bookmarks, cookies) by squeezing out empty space. Nothing in them is removed.",
+        };
     }
 
     /// <summary>
@@ -607,6 +651,19 @@ public static partial class CleanCatalog
                     new CleanRule(Path.Combine(whatsApp, @"Cache\Cache_Data")), new CleanRule(Path.Combine(whatsApp, "Code Cache")),
                     new CleanRule(Path.Combine(whatsApp, "GPUCache")),
                 }, new[] { "WhatsApp" });
+        if (Directory.Exists(whatsApp))
+            yield return new CleanTarget
+            {
+                Id = "whatsapp.storage", Group = "WhatsApp", Name = "Storage Files", AppFiles = new[] { Local(@"WhatsApp\WhatsApp.exe") },
+                BlockingProcesses = new[] { "WhatsApp" },
+                Description = "The app's own web storage (IndexedDB, Local Storage, Session Storage), where it keeps its copy of your chats and your sign-in.",
+                Warning = "WhatsApp signs out on this PC. Link it again from your phone and your chats download again; anything only on this PC is lost.",
+                Rules = new[]
+                {
+                    new CleanRule(Path.Combine(whatsApp, "IndexedDB")), new CleanRule(Path.Combine(whatsApp, "Local Storage")),
+                    new CleanRule(Path.Combine(whatsApp, "Session Storage")),
+                },
+            };
 
         var zoom = Roaming("Zoom");
         if (Directory.Exists(zoom))
@@ -745,7 +802,7 @@ public static partial class CleanCatalog
         {
             Id = "adv.logs", Group = g, Advanced = true, RequiresAdmin = true,
             Name = "Windows Log Files",
-            Description = "Setup, Windows upgrade, servicing and update logs more than 7 days old (Disk Cleanup's Setup Log Files and Windows Upgrade Log Files). Only needed when troubleshooting an old problem.",
+            Description = "Setup, Windows upgrade, servicing and update logs more than 7 days old (Setup Log Files and Windows Upgrade Log Files also have their own Disk Cleanup items). Only needed when troubleshooting an old problem.",
             Rules = new[]
             {
                 new CleanRule(WinDir(@"Logs\CBS"), "*.log", MinAge: OneWeek),
@@ -912,7 +969,7 @@ public static partial class CleanCatalog
         yield return Task("task.clipboard", "Clipboard", "Empties what is copied right now. Pinned items in Clipboard History (Windows+V) are kept.");
         yield return Task("task.runmru", "Run (in Start Menu)", "The list of commands typed into the Run box (Windows+R). It is backed up to a .reg file first.");
         yield return Task("task.branchcache", "BranchCache", "Files Windows keeps to share with other PCs on a work network. Most home PCs have none.", admin: true);
-        yield return Task("task.components", "Windows Update Cleanup",
+        yield return Task("task.components", "Windows Component Store",
             "Runs Windows' own cleanup of the component store (DISM): old versions of updated Windows files. This can take several minutes.",
             admin: true,
             warning: "Updates installed before the cleanup can no longer be uninstalled. Don't cancel it part way, and don't run it while Windows is installing updates.");
@@ -928,7 +985,7 @@ public static partial class CleanCatalog
             @"Turns hibernation off (powercfg), which deletes C:\hiberfil.sys. Turn it back on with 'powercfg /hibernate on'.",
             admin: true,
             warning: "Hibernate and Fast Startup stop working, and a laptop can no longer save your work to disk when its battery runs out while asleep.");
-        // Disk Cleanup items whose files only Windows knows or may touch: these run Windows' own Disk Cleanup with just that one item ticked.
+        // Disk Cleanup items whose files only Windows knows or may touch: these run that item's own Windows handler, without opening Disk Cleanup.
         yield return Task("task.dc.defender", "Microsoft Defender Antivirus",
             "Files Microsoft Defender no longer needs, such as old scan results. Defender itself decides what goes.", admin: true);
         yield return Task("task.dc.diagviewer", "Diagnostic Data Viewer Database Files",
@@ -945,9 +1002,20 @@ public static partial class CleanCatalog
         yield return Task("task.dc.wininstall", "Temporary Windows Installation Files",
             "Files left over from installing a Windows update or upgrade.", admin: true,
             warning: "Don't run this while Windows is installing an update or upgrade; it may have to download the files again.");
+        yield return Task("task.dc.setuplogs", "Setup Log Files",
+            "Log files Windows setup wrote while installing or updating Windows.", admin: true);
+        yield return Task("task.dc.upgradelogs", "Windows Upgrade Log Files",
+            "Log files from upgrading Windows to a newer version. They only matter if the upgrade went wrong and you're looking into why.", admin: true);
+        yield return Task("task.dc.updatecleanup", "Windows Update Cleanup",
+            "Disk Cleanup's own Windows Update Cleanup: older versions of updates Windows no longer needs.", admin: true,
+            warning: "Updates replaced by newer ones can no longer be uninstalled. Windows may ask to restart to finish.");
         yield return Task("task.dc.filehistory", "User File History",
             "Older File History copies of your files. Windows keeps the newest copy of each file.", admin: true,
             warning: "You won't be able to bring back the older versions of your files that File History saved.");
+        // Windows' own Storage Sense (Ted, 0.9.23): the modern cleanup in Settings, started through its own scheduled task.
+        yield return Task("task.storagesense", "Storage Sense",
+            "Runs Windows' own Storage Sense now, like Run Storage Sense Now in Settings > System > Storage: temporary files apps aren't using, " +
+            "plus anything your own Storage Sense settings say to clean (such as a Downloads or OneDrive rule you turned on there).");
         // History lists kept in the registry: each is backed up to a .reg file first, like the Run box.
         yield return Task("task.explorermru", "Other Explorer Lists",
             "File Explorer's other history: recently opened files, the Open and Save As lists, typed folder paths and searches. It is backed up to a .reg file first.");
@@ -958,6 +1026,10 @@ public static partial class CleanCatalog
         yield return Task("task.shellbags", "Window Size and Location Cache",
             "The size, place and view File Explorer remembers for every folder you opened, including folders that are gone. It is backed up to a .reg file first.",
             warning: "Every folder goes back to the standard view, size and sort order.");
+        yield return Task("task.traynotify", "Tray Notifications Cache",
+            "The list of every icon that ever showed next to the clock, including programs long gone. It is backed up to a .reg file first. " +
+            "The taskbar restarts so Windows can't write the old list back, and Windows builds a new one.",
+            warning: "The taskbar disappears for a few seconds and open File Explorer windows close. Your choices of which icons show next to the clock go back to Windows' defaults.");
         yield return Task("task.regedit", "Registry Editor Last Key", "The key Registry Editor opens at. It is backed up to a .reg file first.");
         yield return Task("task.7zip", "7-Zip History", "The folders and archives 7-Zip remembers. It is backed up to a .reg file first.");
         yield return Task("task.envpath", "Environment Path",

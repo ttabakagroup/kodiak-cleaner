@@ -1,6 +1,6 @@
 import { icons } from "../icons.mjs";
 import { pageHead } from "../layout.mjs";
-import { cliCommands, cliSetUp, exitCodes, cliExamples, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cmd, pre } from "../cli.mjs";
+import { cliCommands, cliSetUp, exitCodes, cliExamples, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cleanItems, cmd, pre } from "../cli.mjs";
 
 // Command Line (Ted, 2026-11-28): every command-line argument in one easy-to-find place, linked from the footer, the FAQ,
 // the Features page's Command Line section and the Download page. The lists live in src/cli.mjs.
@@ -16,6 +16,7 @@ export default function commandLine() {
 ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understands, on Windows, in the Windows installer and on Linux, with examples.")}
 <nav class="jump" aria-label="On this page"><div class="wrap chips">
   <a class="chip-link" href="#windows">Windows</a>
+  <a class="chip-link" href="#items">Item IDs</a>
   <a class="chip-link" href="#examples">Examples and Exit Codes</a>
   <a class="chip-link" href="#open-a-page">Open a Page</a>
   <a class="chip-link" href="#set-up-by-kodiak-cleaner">Set Up by Kodiak Cleaner</a>
@@ -32,17 +33,52 @@ ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understan
     <div class="card pad mt-xl reveal"><span class="icon">${icons.info}</span><h3>Good to Know</h3><ul>
       <li>Open Command Prompt or PowerShell in the folder that holds <code>KodiakCleaner.exe</code> (<code>C:\\Program Files\\Kodiak Cleaner</code> when installed, or the portable folder), or type its full path.</li>
       <li>Switches start with <code>/</code> or <code>-</code>, and take their value after <code>:</code> or <code>=</code>, so <code>/items:ID</code> and <code>-items=ID</code> are the same.</li>
-      <li>Run <code>/list-items</code> for the item IDs to use with <code>/items:</code>, and <code>/list-programs</code> for program names and product codes.</li>
+      <li>Turn on Settings &gt; Application &gt; Run Kodiak Cleaner From the Command Line and you can type <code>kodiak</code> instead, from any folder, in Command Prompt, Windows Terminal or PowerShell (open a new window first). <code>kodiak</code> waits for Kodiak Cleaner to finish, so <code>%ERRORLEVEL%</code> works straight away.</li>
+      <li>Every item has its own ID, listed <a href="#items">below</a>, by <code>/help</code> (or <code>/?</code>) and by <code>/list-items</code> on your PC. Use them with <code>/items:</code>, <code>/add:</code> and <code>/remove:</code>. <code>/list-programs</code> lists program names and product codes.</li>
       <li>Run it as administrator to clean, fix or uninstall anything shared by all users. Nothing asks for the rights from here; without them, those items are left as they are.</li>
-      <li>Items with a caution never run from the command line, and leftovers after an uninstall are only removed from the Programs page.</li>
+      <li>Items with a caution never run with <code>/clean</code>; only <code>/deepcleaning</code> runs them. Leftovers after an uninstall are only removed from the Programs page.</li>
       <li>Hiding a tool in Settings &gt; Tools only takes it off the sidebar. The command line, scheduled cleanings and Clean When Windows Starts keep working.</li>
     </ul></div>
   </div>
 </section>
 
+<section class="feature-group" id="items">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>What Can Be Cleaned: Every Item ID</h2><p class="lead">Every Cleaner item and every registry check has its own ID, so you can name exactly what to clean. Program and browser items only exist on a PC where that program is installed; <code>/help</code> and <code>/list-items</code> show the ones on yours.</p></div>
+    <div class="grid cols-2">
+      <div class="card reveal"><span class="icon">${icons.check}</span><h3>What You Can Do From the Command Line</h3><ul>
+        <li><code>/clean</code> cleans the items ticked on the Cleaner page, or just the IDs in <code>/items:</code>. Items with a caution are always skipped.</li>
+        <li><code>/deepcleaning</code> cleans your Deep Cleaning ticks; <code>/all</code> cleans every item below and runs every registry check. Add or take out any ID with <code>/add:</code> and <code>/remove:</code>, caution items included.</li>
+        <li><code>/registry</code> runs the registry checks on their own (or the ones in <code>/categories:</code>), with <code>/scan-only</code> to change nothing.</li>
+        <li>Every registry fix and every registry list (such as the Run box history) is backed up to a .reg file first. Files go to the Recycle Bin where Windows allows it.</li>
+      </ul></div>
+      <div class="card reveal"><span class="icon">${icons.info}</span><h3>What It Can't Do</h3><ul>
+        <li>The Downloads folder items are only cleaned with <code>/downloads</code> (or named in <code>/add:</code>), even with <code>/all</code>, because they're your own files and don't go to the Recycle Bin.</li>
+        <li>Items that need administrator rights are skipped when it isn't run as administrator. They're marked Admin below.</li>
+        <li>The tools (Duplicate Finder, Large Files, Drive Wiper, Uninstall leftovers and the rest) only run in the window, because each one needs you to choose what goes.</li>
+        <li>A browser or program that's open is skipped for its own items, so its files aren't damaged. Close it first.</li>
+        <li>Nothing outside this list is ever touched: no custom files or folders, and nothing in Windows' own folders beyond the items named here.</li>
+      </ul></div>
+    </div>
+    <h3 class="mt-xl">Registry Checks</h3>
+    <p><code>${cleanItems.allRegistry}</code> stands for all of them. Each fix is backed up to a .reg file first.</p>
+    <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Registry check IDs"><table class="cli"><thead><tr><th scope="col">ID</th><th scope="col">Registry Check</th></tr></thead><tbody>
+      ${cleanItems.registry.map((r) => `<tr><td><code>${r.id}</code></td><td>${r.name}</td></tr>`).join("")}
+    </tbody></table></div>
+    ${[...new Set(cleanItems.items.map((i) => i.group))].map((g) => `<h3 class="mt-xl">${g}</h3>
+    <div class="table-wrap reveal" tabindex="0" role="region" aria-label="${g} item IDs"><table class="cli items"><thead><tr><th scope="col">ID</th><th scope="col">Item and What It Cleans</th><th scope="col">Deep Cleaning</th></tr></thead><tbody>
+      ${cleanItems.items.filter((i) => i.group === g).map((i) => `<tr><td><code>${i.id}</code></td><td><strong>${i.name}</strong><br>${i.description}${[
+        i.caution ? `<br><span class="muted">Caution: ${i.caution}</span>` : "",
+        i.admin ? `<br><span class="muted">Admin: needs administrator rights.</span>` : "",
+        i.whenInstalled ? `<br><span class="muted">Listed only when the program is installed.</span>` : "",
+      ].join("")}</td><td>${i.deep ? "Recommended" : i.downloads ? "Only with <code>/downloads</code>" : `Not recommended: ${i.leftOut}`}</td></tr>`).join("")}
+    </tbody></table></div>`).join("")}
+  </div>
+</section>
+
 <section class="feature-group" id="examples">
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">Windows</span><h2>Examples and Exit Codes</h2><p class="lead">Kodiak Cleaner is a window program, so Command Prompt doesn't wait for it. Use <code>start /wait</code> and then <code>%ERRORLEVEL%</code>, or <code>Start-Process</code> with <code>-Wait -PassThru</code> in PowerShell and read <code>ExitCode</code>.</p></div>
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Examples and Exit Codes</h2><p class="lead">Kodiak Cleaner is a window program, so Command Prompt doesn't wait for <code>KodiakCleaner.exe</code> (the <code>kodiak</code> command does). Use <code>start /wait</code> and then <code>%ERRORLEVEL%</code>, or <code>Start-Process</code> with <code>-Wait -PassThru</code> in PowerShell and read <code>ExitCode</code>.</p></div>
     <div class="grid cols-2">
       <div class="card reveal"><span class="icon">${icons.terminal}</span><h3>Examples</h3>${cliExamples.map(([t, c]) => `<p>${t}:</p><pre><code>${pre(c)}</code></pre>`).join("")}</div>
       <div class="card reveal"><span class="icon">${icons.list}</span><h3>Exit Codes</h3><ul class="exit-codes">${exitCodes.map(([n, d]) => `<li><code>${n}</code> ${d}</li>`).join("")}</ul></div>

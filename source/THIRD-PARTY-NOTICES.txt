@@ -9,6 +9,9 @@ Copyright (c) 2008-2011, Kenneth Bell
 Copyright (c) 2014, Quamotion
 Copyright (c) DiscUtils contributors
 
+Microsoft.Data.Sqlite (https://github.com/dotnet/efcore)
+Copyright (c) .NET Foundation and Contributors
+
 Joveler.DynLoader (https://github.com/ied206/Joveler.DynLoader)
 Copyright (c) 2019-2023 Hajin Jang
 
@@ -37,6 +40,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+Browser databases (Cleaner: Download History, Internet History, Compact Databases)
+
+SQLitePCLRaw 2.1.6 (https://github.com/ericsink/SQLitePCL.raw)
+Copyright 2014-2023 SourceGear, LLC
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+SQLite (e_sqlite3, https://sqlite.org)
+The SQLite authors have dedicated SQLite to the public domain: https://sqlite.org/copyright.html
 
 --------------------------------------------------------------------------------
 

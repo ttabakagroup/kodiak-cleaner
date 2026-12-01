@@ -203,14 +203,22 @@ privacy first, local first, security paramount, convenient, practical and useful
   Encrypting or Turning Off with GetConversionStatus EncryptionPercentage (polled every 15 s), and Safe Mode suggests waiting.
   Never name or reference any third-party driver removal tool in the app, docs or replies.
 - Advanced Cleaning tasks (0.8.18, `CleanTargetKind.Task`, `SystemTasks`): only Windows' own tools from System32 (DISM, powercfg, compact,
-  vssadmin, wevtutil, netsh, cleanmgr, DnsFlushResolverCache); registry changes backed up first; event logs exported and checked before clearing;
+  vssadmin, wevtutil, netsh, Disk Cleanup's VolumeCaches handlers, DnsFlushResolverCache); registry changes backed up first; event logs exported and checked before clearing;
   shadow copies keep the newest. `CleanTarget.Warning` items: caution text, confirm on tick, skipped by Select All and by AutoClean.
   Never add the Windows Installer cache itself (C:\Windows\Installer's .msi/.msp files; only its $PatchCache$, 0.9.14) or the Security
   event log, and never delete Defender or File History files directly.
 - Disk Cleanup items (Ted, 0.8.61, `task.dc.*`): items whose files only Windows may judge (Defender, Diagnostic Data Viewer, Feedback Hub,
-  Language Resource Files, RetailDemo, Temporary Setup Files, Temporary Windows Installation Files, User File History) run
-  `cleanmgr /sagerun:617` with a temporary StateFlags0617 tick on that one VolumeCaches handler (found by its shown name, then key
-  name), removed again afterwards. Disk Cleanup items Kodiak Cleaner already had are merged into the existing items, not duplicated.
+  Language Resource Files, RetailDemo, Setup Log Files, Temporary Setup Files, Temporary Windows Installation Files, User File History,
+  Windows Update Cleanup, Windows Upgrade Log Files). Since 0.9.23 (Ted: everything silent) they never start cleanmgr.exe:
+  `VolumeCacheHandler` loads that one VolumeCaches handler's COM object (found by its shown name, then key name) in Kodiak Cleaner's
+  own process on an STA thread and calls InitializeEx/Initialize, GetSpaceUsed and Purge, like Disk Cleanup does, so no window opens.
+  Never replace these with direct file deletion: several go through the servicing stack or Defender. Since 0.9.23 (Ted's screenshots:
+  every listed entry gets its own ID) Disk Cleanup items may sit beside a Kodiak Cleaner item covering similar files (adv.logs).
+- Browser edit items (0.9.23, `CleanTargetKind.BrowserEdit`, Core `BrowserData`, Microsoft.Data.Sqlite): Download History, Last Download
+  Location, Compact Databases (VACUUM) for Chromium and Firefox browsers, and Firefox Internet History row by row (places with a
+  bookmark or keyword, foreign_count > 0, stay). One transaction per database. Never touch download.default_directory (the person's
+  setting). Tray Notifications Cache (`task.traynotify`) kills this session's explorer.exe first (it writes the list back on exit),
+  clears IconStreams/PastIconsStream (backed up), and starts Explorer if Windows doesn't.
 - More cleaning items (Ted, 2026-10-12, from his two screenshot lists): browser Metrics Temp Files (ticked), Session, Bookmarks Backup,
   Firefox Crash Reports/Site Preferences/Saved Form Information; passwords and Chromium's Web Data (it also holds cards and search engines)
   only under Advanced Cleaning with a warning. Programs (AMD, AnyDesk, Discord, FileZilla, OneDrive, Node.js, NVIDIA, Steam, Telegram,
@@ -221,11 +229,20 @@ privacy first, local first, security paramount, convenient, practical and useful
   location and separate download history (Chromium's is in History, which Browsing History deletes; Firefox's sits with bookmarks in
   places.sqlite), tray icon cache (Explorer writes its copy back), Sticky Notes' notes, Notepad++ backups (unsaved work), WhatsApp's
   storage (chat media), Custom Files and Folders.
-- Deep Cleaning (Ted, 0.9.14 Beta, from his screenshot lists): `Core/Cleaning/DeepCleaning.cs` holds the preset's item ids (items not on
-  the PC are skipped); the Cleaner's Deep Cleaning button asks once (naming every caution item), ticks only those, cleans them, runs
-  every registry check with `RegistryScanner.Fix(backup: true)`, then puts the person's own ticks back. `/deepcleaning` does the same
-  with no window and includes caution items (asking for it is the go-ahead); the Downloads items only with `/downloads`. Items added
-  with it (CleanCatalog.More.cs), all Advanced Cleaning: Index.dat, Web Cache, Old Prefetch, Installer $PatchCache$ (caution), WebDAV,
+- Deep Cleaning (Ted, 0.9.14 Beta; reworked 0.9.23): `Core/Cleaning/DeepCleaning.cs`. `Ids` is the recommended list: every Cleaner item
+  plus `RegistryId` ("registry" = Fix the Registry) except those in `LeftOut`, each with its reason (sign-ins, passwords, sessions, site
+  choices, Telegram media, Prefetch, jump lists, event logs, shellbags, PATH, network passwords/usage, Wipe Free Space, CompactOS,
+  Downloads); `DeepCleaningTests` fails when a catalog item is in neither (new items must pick a side). The Cleaner's Deep Cleaning
+  button opens `DeepCleaningWindow` (every item + Fix the Registry, ticks from `[Deep Cleaning] Items`, recommended until saved; Use
+  Recommended / Select All (skips caution) / Clear; Save or Start), then asks once naming caution items, cleans, runs every registry
+  check with `RegistryScanner.Fix(backup: true)` if ticked, and puts the Cleaner ticks back. `/deepcleaning` (`DeepCleaning.Resolve`)
+  = the saved ticks; `/all` = every item + registry; `/add:`/`/remove:` ids on top (remove wins); Downloads only with `/downloads`;
+  unknown ids exit 2. It prints "Step n of m" and "[i/n] item" lines, never asks or opens a window. `/help` and `/?` end with
+  `Cli.ItemList` (every item id, Cleaner tick and Deep Cleaning tick). Storage Sense (`task.storagesense`) starts Windows' own
+  \Microsoft\Windows\DiskFootprint\StorageSense task (RunEx ignore constraints, waits up to 30 min, never changes the task or the
+  person's Storage Sense settings); Windows offers no supported way to press Settings' Temporary Files button, and that page uses the
+  same VolumeCaches handlers the `task.dc.*` items run. `SystemTasks.Tool` starts every tool with WindowStyle Hidden.
+  Items added in 0.9.14 (CleanCatalog.More.cs), all Advanced Cleaning: Index.dat, Web Cache, Old Prefetch, Installer $PatchCache$ (caution), WebDAV,
   MMC, Media Player, Office Picture Manager, Windows Search, Store apps' AC\INetCache/AC\Temp/TempState only, Apple/Box/Foxit/Nextcloud/
   VMware/WhatsApp logs, Notepad++ session.xml (caution), and tasks Font Cache and Network Data Usage (net stop/start of FontCache/DPS,
   always restarted), MUI Cache (LangID kept), Remote Desktop recent list, IE form history/passwords/last download (registry lists), and

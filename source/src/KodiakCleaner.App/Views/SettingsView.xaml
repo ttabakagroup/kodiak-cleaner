@@ -211,6 +211,14 @@
                             <TextBlock Text="Right-click the Recycle Bin to open Kodiak Cleaner. On Windows 11 it is under Show more options, or Shift + right-click to see it straight away." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" Visibility="{Binding CanAddToPath, Converter={StaticResource BoolToVis}}" />
+                    <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding CanAddToPath, Converter={StaticResource BoolToVis}}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CommandLine}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Run Kodiak Cleaner From the Command Line" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Adds Kodiak Cleaner's folder to your PATH, so typing kodiak works in Command Prompt, Windows Terminal and PowerShell from any folder (kodiak /help lists the switches). Open a new window after turning it on. Your PATH is backed up first, and turning this off takes the entry out again." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding StartWithWindows}">
                         <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding StartModes}" DisplayMemberPath="Label" SelectedValuePath="Mode"

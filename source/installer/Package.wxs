@@ -49,6 +49,11 @@
         <RemoveFolder Id="OldBackups" Directory="BACKUPSFOLDER" On="uninstall" />
       </Component>
 
+      <!-- kodiak.cmd: the short command Settings > Application > Run Kodiak Cleaner From the Command Line puts on PATH (0.9.23). -->
+      <Component>
+        <File Id="KodiakCmd" Source="kodiak.cmd" KeyPath="yes" />
+      </Component>
+
       <!-- Settings live next to the exe. Users may write this one file, never KodiakCleaner.exe itself.
            NeverOverwrite keeps the user's settings on repair and upgrade. -->
       <Component NeverOverwrite="yes">

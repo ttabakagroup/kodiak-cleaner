@@ -11,7 +11,7 @@ namespace KodiakCleaner.App;
 
 /// <summary>
 /// The Windows tasks under Advanced Cleaning. Each uses Windows' own tool for the job (DISM, powercfg, compact, vssadmin,
-/// wevtutil, netsh, cleanmgr) from System32, so nothing is done in a way Windows doesn't support.
+/// wevtutil, netsh, and Disk Cleanup's own item handlers) from System32, so nothing is done in a way Windows doesn't support.
 /// </summary>
 public static class SystemTasks
 {
@@ -41,6 +41,7 @@ public static class SystemTasks
         "task.fontcache" => new Plan(FontCacheFiles().Sum(SafeLength), "Ready"),
         "task.netusage" => new Plan(SruFiles().Sum(SafeLength), "Ready"),
         "task.netpasswords" => new Plan(0, SavedNetworkCredentials() is { Count: > 0 } c ? TargetRun.Plural(c.Count, "saved password") : "None saved"),
+        "task.storagesense" => StorageSense.IsThere() ? new Plan(0, "Windows measures this when it runs") : new Plan(0, "Not on this version of Windows"),
         _ when DiskCleanup.Handlers.ContainsKey(id) => DiskCleanup.Find(id) is null
             ? new Plan(0, "Not on this version of Windows")
             : new Plan(0, "Windows measures this when it runs"),
@@ -63,7 +64,7 @@ public static class SystemTasks
                 return (0, Tool(Sys("netsh.exe"), "branchcache flush", TimeSpan.FromMinutes(2), ct) == 0 ? "BranchCache emptied" : "BranchCache isn't in use on this PC");
             case "task.components":
                 return Measured(() => Tool(Sys("Dism.exe"), "/Online /Cleanup-Image /StartComponentCleanup /NoRestart", TimeSpan.FromHours(2), ct),
-                    "Windows Update Cleanup finished", "DISM reported a problem (code {0})");
+                    "Windows component store cleaned up", "DISM reported a problem (code {0})");
             case "task.compactos":
                 return Measured(() => Tool(Sys("compact.exe"), "/CompactOS:always", TimeSpan.FromHours(3), ct),
                     "Windows is now compressed", "compact reported a problem (code {0})");
@@ -74,6 +75,8 @@ public static class SystemTasks
                 return Measured(() => DeleteOlderShadows(ct), "Older shadow copies deleted", "vssadmin reported a problem (code {0})");
             case "task.eventlogs":
                 return ClearEventLogs(ct);
+            case "task.traynotify":
+                return (0, ClearTrayIcons());
             case var list when RegistryLists.Lists.ContainsKey(list):
                 return (0, RegistryLists.Clear(list));
             case "task.envpath":
@@ -91,11 +94,43 @@ public static class SystemTasks
                     _ when ct.IsCancellationRequested => "Stopped waiting; cipher finishes by itself and then gives the space back",
                     var code => $"cipher reported a problem (code {code})",
                 });
+            case "task.storagesense":
+                return StorageSense.Run(ct);
             case var dc when DiskCleanup.Handlers.ContainsKey(dc):
                 return DiskCleanup.Run(dc, ct);
             default:
                 return (0, "Unknown task");
         }
+    }
+
+    /// <summary>
+    /// Explorer keeps the tray icon list in memory and writes it back when it closes, so it is stopped first (without letting it
+    /// save), the list cleared (backed up first), and Explorer started again. Only this account's Explorer is touched.
+    /// </summary>
+    private static string ClearTrayIcons()
+    {
+        if (RegistryLists.Count("task.traynotify") == 0) return "Nothing to clear";
+        var session = Process.GetCurrentProcess().SessionId;
+        var stopped = false;
+        foreach (var p in Process.GetProcessesByName("explorer"))
+            using (p)
+            {
+                if (p.SessionId != session) continue;
+                try { p.Kill(); p.WaitForExit(5000); stopped = true; }
+                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            }
+        var result = RegistryLists.Clear("task.traynotify");
+        if (stopped)
+        {
+            // Windows usually starts Explorer again by itself; start it if it hasn't after a few seconds.
+            for (var i = 0; i < 6 && Process.GetProcessesByName("explorer").All(p => { using (p) return p.SessionId != session; }); i++)
+                Thread.Sleep(500);
+            if (Process.GetProcessesByName("explorer").All(p => { using (p) return p.SessionId != session; }))
+                try { Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")) { UseShellExecute = true }); }
+                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            result += "; the taskbar restarted";
+        }
+        return result;
     }
 
     /// <summary>Runs a tool and reports how much free space the Windows drive gained.</summary>
@@ -123,6 +158,9 @@ public static class SystemTasks
         var info = new ProcessStartInfo(exe, arguments)
         {
             UseShellExecute = false, CreateNoWindow = true,
+            // Hidden too (Ted, 0.9.23: Deep Cleaning and the command line run silently): CreateNoWindow only hides console windows,
+            // and this asks Windows to start a windowed tool such as Disk Cleanup's progress window hidden as well.
+            WindowStyle = ProcessWindowStyle.Hidden,
             RedirectStandardOutput = true, RedirectStandardError = true,
         };
         try
@@ -324,6 +362,9 @@ public static class SystemTasks
             ["task.rdpmru"] = new("Remote_Desktop_Recent", Fixed(@"Software\Microsoft\Terminal Server Client\Default", @"Software\Microsoft\Terminal Server Client\Servers")),
             ["task.ieforms"] = new("IE_Form_History", Fixed(@"Software\Microsoft\Internet Explorer\IntelliForms\Storage1"), Subkeys: false),
             ["task.iepasswords"] = new("IE_Saved_Passwords", Fixed(@"Software\Microsoft\Internet Explorer\IntelliForms\Storage2"), Subkeys: false),
+            // 0.9.23 (Ted's screenshots): the notification area's icon history; Windows rebuilds it.
+            ["task.traynotify"] = new("Tray_Notifications", Fixed(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\TrayNotify"),
+                new[] { "IconStreams", "PastIconsStream" }),
             ["task.ielastdownload"] = new("IE_Download_Folder", Fixed(@"Software\Microsoft\Internet Explorer\Main"), new[] { "Default Download Directory" }),
         };
 
@@ -454,14 +495,69 @@ public static class SystemTasks
     }
 
     /// <summary>
-    /// Runs one Disk Cleanup item through Windows' own Disk Cleanup (cleanmgr /sagerun) with only that item ticked,
-    /// for files that only Windows knows about or may delete (Defender, language packs, setup leftovers, File History).
-    /// The tick is a temporary StateFlags value, removed again afterwards; nothing else in Disk Cleanup's settings changes.
+    /// Windows' own Storage Sense (Ted, 0.9.23): starts Windows' StorageSense task (\Microsoft\Windows\DiskFootprint), the same
+    /// cleanup Settings > System > Storage runs, and waits for it. The task itself and the person's Storage Sense settings are never
+    /// changed. Windows gives other programs no way to press Settings' Temporary Files "Remove files" button; that page and Disk
+    /// Cleanup use the same Windows cleanup handlers, which the task.dc.* items run one at a time.
+    /// </summary>
+    private static class StorageSense
+    {
+        private const string Folder = @"\Microsoft\Windows\DiskFootprint";
+        private const string Name = "StorageSense";
+
+        private static dynamic? GetTask()
+        {
+            try
+            {
+                var type = Type.GetTypeFromProgID("Schedule.Service");
+                if (type is null) return null;
+                dynamic service = Activator.CreateInstance(type)!;
+                service.Connect();
+                return service.GetFolder(Folder).GetTask(Name);
+            }
+            catch (Exception e) when (e is COMException or FileNotFoundException or UnauthorizedAccessException
+                                          or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { return null; }
+        }
+
+        public static bool IsThere() => GetTask() is not null;
+
+        public static (long, string) Run(CancellationToken ct)
+        {
+            if (GetTask() is not { } task) return (0, "Storage Sense isn't on this version of Windows");
+            try
+            {
+                if (!(bool)task.Enabled) return (0, "Windows' Storage Sense task is turned off on this PC");
+                var before = FreeSpace();
+                const int ignoreConstraints = 0x2; // run now, not only when the PC is idle
+                task.RunEx(null, ignoreConstraints, 0, "");
+                var watch = Stopwatch.StartNew();
+                Thread.Sleep(2000);
+                while ((int)task.State == 4 /* TASK_STATE_RUNNING */ && watch.Elapsed < TimeSpan.FromMinutes(30))
+                {
+                    if (ct.IsCancellationRequested)
+                        return (Math.Max(0, FreeSpace() - before), "Stopped waiting; Storage Sense finishes by itself");
+                    Thread.Sleep(2000);
+                }
+                var gained = Math.Max(0, FreeSpace() - before);
+                if ((int)task.State == 4) return (gained, "Storage Sense is still running; Windows finishes it by itself");
+                var result = (int)task.LastTaskResult;
+                return result == 0 ? (gained, "Cleaned by Windows' Storage Sense") : (gained, $"Storage Sense reported a problem (code 0x{result:X8})");
+            }
+            catch (Exception e) when (e is COMException or UnauthorizedAccessException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            {
+                return (0, "Windows didn't let Storage Sense start");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Runs one Disk Cleanup item through that item's own Windows handler (<see cref="VolumeCacheHandler"/>), for files that only
+    /// Windows knows about or may delete (Defender, language packs, setup leftovers, File History). Disk Cleanup's own settings are
+    /// never changed and the Disk Cleanup program never starts.
     /// </summary>
     private static class DiskCleanup
     {
         private const string Root = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches";
-        private const string Flag = "StateFlags0617";
 
         /// <summary>The item as Disk Cleanup shows it, and the handler key names it has on Windows 10 and 11.</summary>
         public sealed record Handler(string Display, string[] Keys);
@@ -475,6 +571,9 @@ public static class SystemTasks
             ["task.dc.language"] = new("Language Resource Files", new[] { "Language Pack" }),
             ["task.dc.retaildemo"] = new("RetailDemo Offline Content", new[] { "RetailDemo Offline Content" }),
             ["task.dc.setup"] = new("Temporary Setup Files", new[] { "Temporary Setup Files" }),
+            ["task.dc.setuplogs"] = new("Setup Log Files", new[] { "Setup Log Files" }),
+            ["task.dc.upgradelogs"] = new("Windows upgrade log files", new[] { "Windows Upgrade Log Files" }),
+            ["task.dc.updatecleanup"] = new("Windows Update Cleanup", new[] { "Update Cleanup" }),
             // Found by the name Disk Cleanup shows, since its key name differs between Windows versions.
             ["task.dc.wininstall"] = new("Temporary Windows installation files", Array.Empty<string>()),
         };
@@ -503,45 +602,31 @@ public static class SystemTasks
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { return null; }
         }
 
-        public static (long, string) Run(string id, CancellationToken ct)
+        /// <summary>
+        /// Runs the item's own Windows handler directly (<see cref="VolumeCacheHandler"/>), never the Disk Cleanup program, so
+        /// nothing opens on screen (Ted, 0.9.23). Windows' handler decides what is safe to remove, as it does inside Disk Cleanup.
+        /// </summary>
+        public static (long, string) Run(string id, CancellationToken ct) => RunHandler(id, purge: true, ct);
+
+        private static (long, string) RunHandler(string id, bool purge, CancellationToken ct)
         {
-            if (!File.Exists(Sys("cleanmgr.exe"))) return (0, "Disk Cleanup isn't installed on this PC");
             if (Find(id) is not { } name) return (0, "Not on this version of Windows");
             try
             {
-                ClearFlags();
-                using (var root = OpenRoot(writable: true))
-                using (var key = root.OpenSubKey(name, writable: true))
-                    key?.SetValue(Flag, 2, RegistryValueKind.DWord);
-                // Disk Cleanup's exit code doesn't say whether it cleaned anything, so only a run that didn't finish counts as a problem.
-                var before = FreeSpace();
-                var code = Tool(Sys("cleanmgr.exe"), "/sagerun:617", TimeSpan.FromHours(1), ct);
+                using var root = OpenRoot(writable: false);
+                using var key = root.OpenSubKey(name);
+                if (key is null) return (0, "Not on this version of Windows");
+                var before = purge ? FreeSpace() : 0;
+                var (bytes, status) = VolumeCacheHandler.Run(key, name, SystemDrive + "\\", purge, ct);
+                if (!purge) return (bytes ?? 0, status);
+                // The drive's own count is the truth; the handler's estimate is the fallback when other programs write meanwhile.
                 var gained = Math.Max(0, FreeSpace() - before);
-                return code == -1 ? (gained, "Disk Cleanup didn't finish") : (gained, "Cleaned by Windows' Disk Cleanup");
+                return (gained > 0 ? gained : Math.Max(0, bytes ?? 0), status);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
-                return (0, "Windows didn't allow Disk Cleanup to be set up");
+                return (0, "Windows didn't allow this item to be read");
             }
-            finally
-            {
-                ClearFlags();
-            }
-        }
-
-        /// <summary>Removes the temporary tick from every item, so a later Disk Cleanup run is exactly as before.</summary>
-        private static void ClearFlags()
-        {
-            try
-            {
-                using var root = OpenRoot(writable: true);
-                foreach (var name in root.GetSubKeyNames())
-                {
-                    using var key = root.OpenSubKey(name, writable: true);
-                    key?.DeleteValue(Flag, throwOnMissingValue: false);
-                }
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
         }
 
         /// <summary>Disk Cleanup's names are often "@file.dll,-123" pointers to text inside Windows; this reads the text.</summary>

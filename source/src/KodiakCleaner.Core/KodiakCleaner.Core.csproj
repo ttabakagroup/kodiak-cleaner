@@ -5,6 +5,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
     <PackageReference Include="System.Management" Version="8.0.0" />
     <!-- Archives and Discs (MIT): reading ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ; ISO 9660, UDF, VHD, VHDX, NTFS and FAT inside images. -->
     <PackageReference Include="SharpCompress" Version="0.50.8" />

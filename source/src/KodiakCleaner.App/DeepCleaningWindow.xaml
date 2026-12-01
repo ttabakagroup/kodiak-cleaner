@@ -1,0 +1,62 @@
+<Window x:Class="KodiakCleaner.App.DeepCleaningWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:KodiakCleaner.App.Views"
+        Title="Deep Cleaning" Width="820" Height="680" MinWidth="560" MinHeight="420"
+        Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <!-- Ted, 0.9.23: choose what Deep Cleaning cleans. The ticks are saved, and /deepcleaning uses them too; /deepcleaning /all uses the recommended list. -->
+    <DockPanel Margin="28,24">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="22" Foreground="{DynamicResource AccentText}" Margin="0,0,12,0" />
+                <TextBlock Text="Deep Cleaning" Style="{StaticResource PageTitle}" FontSize="22" />
+            </StackPanel>
+            <TextBlock x:Name="Subheading" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" />
+            <TextBlock x:Name="Count" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Cancel" IsCancel="True" Click="Cancel_Click" />
+                <Button Content="Save" Click="Save_Click" ToolTip="Save these ticks without cleaning. /deepcleaning uses them too." />
+                <Button x:Name="StartButton" Style="{StaticResource AccentButton}" Margin="0" Click="Start_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Start Deep Cleaning" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Use Recommended" Click="Recommended_Click"
+                        ToolTip="Tick every item that's safe to clean, the same list as /deepcleaning /all." />
+                <Button Content="Select All" Click="SelectAll_Click" ToolTip="Tick everything except items with a caution." />
+                <Button Content="Clear" Click="Clear_Click" />
+            </StackPanel>
+        </DockPanel>
+
+        <Border Style="{StaticResource Card}" Padding="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl views:Placeholder.Title="Nothing to Clean" views:Placeholder.Text="The Cleaner's items show here." x:Name="List" Padding="8,4">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,5">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Group}" Style="{StaticResource Caption}" TextWrapping="NoWrap"
+                                           VerticalAlignment="Top" Margin="12,2,0,0" />
+                                <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Top" ToolTip="{Binding Description}"
+                                          AutomationProperties.Name="{Binding Name}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                                   Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</Window>

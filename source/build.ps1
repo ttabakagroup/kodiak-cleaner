@@ -56,7 +56,7 @@ Copy-Item $msi.FullName "dist\$product-$branch-Setup.msi" -Force
 Remove-Item "dist\$product-$branch-Setup.zip" -ErrorAction SilentlyContinue # left over from builds before 0.8.37
 
 # Portable ZIP: the app, its shortcuts and <version>.txt, plus the Docs folder. Never tests, tools, keys or store assets.
-$files = @("publish\KodiakCleaner.exe", "publish\Docs") + (Get-ChildItem publish\Portable | ForEach-Object FullName)
+$files = @("publish\KodiakCleaner.exe", "installer\kodiak.cmd", "publish\Docs") + (Get-ChildItem publish\Portable | ForEach-Object FullName)
 Compress-Archive -Path $files -DestinationPath "dist\$product-$branch-Portable.zip" -Force
 
 Get-ChildItem dist | ForEach-Object { Write-Host "Output: $($_.FullName)" }

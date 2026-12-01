@@ -468,6 +468,15 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>Run Kodiak Cleaner From the Command Line (Ted, 0.9.23): Kodiak Cleaner's folder on PATH, so "kodiak" works anywhere.</summary>
+    public bool CommandLine
+    {
+        get => S.CommandLine;
+        set => Apply(value, v => { Integration.SetCommandLine(v); S.CommandLine = v; });
+    }
+
+    public bool CanAddToPath => Integration.CanAddToPath;
+
     public bool RecycleBinMenu
     {
         get => S.RecycleBinMenu;
@@ -729,7 +738,7 @@ public sealed class SettingsViewModel : ObservableObject
         if (!Dialogs.Confirm("Turn off Clean When Windows Starts, Start Kodiak Cleaner When Windows Starts, the Recycle Bin menu entry and every scheduled cleaning, so nothing is left in Windows when you uninstall Kodiak Cleaner?",
                 "Remove Windows Changes")) return;
         var left = UninstallCleanup.RemoveWindowsChanges();
-        foreach (var name in new[] { nameof(CleanOnStartup), nameof(RecycleBinMenu), nameof(StartWithWindows) }) OnPropertyChanged(name);
+        foreach (var name in new[] { nameof(CleanOnStartup), nameof(CommandLine), nameof(RecycleBinMenu), nameof(StartWithWindows) }) OnPropertyChanged(name);
         var message = left
             ? "Done, except the scheduled cleanings set to run as administrator. Restart Kodiak Cleaner as administrator and click Remove Windows Changes again to remove those too."
             : "Done. Nothing Kodiak Cleaner set up is left in Windows. You can uninstall it from Settings > Apps > Installed Apps (open it now?).";

@@ -5,6 +5,20 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.23 Beta] - 2026-12-01
+
+### Cleaner
+- Deep Cleaning now has its own list: click Deep Cleaning to see every Cleaner item and every registry check with a tick box. Everything that's safe to clean is ticked to start with, which is many more items than before (every Windows item, more browser and program caches and logs, Graphics Driver Shader Caches, more Store apps and Windows' own cleanups). Items that would cost you something you'd want to keep, such as saved passwords, cookies, open tabs or event logs, are marked Not Recommended with the reason. Use Recommended, Select All and Clear help you choose; Save keeps your ticks without cleaning.
+- Deep Cleaning no longer clears Prefetch Data (Windows and programs start more slowly until it's rebuilt); it clears Old Prefetch Data instead.
+- New Advanced Cleaning item Storage Sense runs Windows' own Storage Sense, the same cleanup as Run Storage Sense Now in Settings, and Deep Cleaning includes it.
+- Disk Cleanup items no longer start Disk Cleanup: Kodiak Cleaner runs each item's own Windows cleanup directly, so nothing opens on screen. Windows' other tools that Kodiak Cleaner runs start hidden too.
+- New items, each with its own ID: Download History, Last Download Location and Compact Databases for every Chrome-based and Firefox-based browser; Internet History for Firefox-based browsers (bookmarks are kept); Setup Log Files, Windows Upgrade Log Files and Windows Update Cleanup from Disk Cleanup; Tray Notifications Cache; WhatsApp Storage Files (signs WhatsApp out, so Not Recommended).
+- The DISM cleanup item is now called Windows Component Store, beside Disk Cleanup's own Windows Update Cleanup.
+
+### Command Line
+- /deepcleaning cleans what's ticked in the Deep Cleaning window. New /all cleans every Cleaner item and fixes the registry, and /add: and /remove: add or take out items by ID. Each registry check has its own ID (such as registry.fonts), and registry means all of them. It prints each step as it goes and never asks a question or opens a window.
+- /help (and /?) now ends with every Cleaner item ID on this PC, and /list-items shows which are ticked for Deep Cleaning.
+
 ## [0.9.22 Beta] - 2026-11-30
 
 ### Archives and Discs

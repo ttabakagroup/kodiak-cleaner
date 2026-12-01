@@ -94,7 +94,7 @@ Kodiak Cleaner only changes what you pick. Registry fixes, startup entries, sche
 
 ## What Does Deep Cleaning Do?
 
-Deep Cleaning, on the Cleaner page, cleans a long list of Windows, browser, program and Advanced Cleaning items in one go, then runs every registry check and fixes what it finds, backing up each fix to a .reg file first. It asks once before it starts and names every item with a caution: it turns hibernation off, deletes older restore points (the newest is kept), empties the Recycle Bin and signs you out of websites in Chrome, Edge and Firefox. Your own ticks come back when it's done. From a script, KodiakCleaner.exe /deepcleaning does the same with no window; add /downloads to also empty the Downloads folder.
+Deep Cleaning, on the Cleaner page, opens its own list of every Cleaner item and every registry check, with tick boxes. To start with, everything that's safe to clean is ticked, including Windows' own Storage Sense and Disk Cleanup; items that cost you something you'd want to keep (saved passwords, cookies outside Chrome, Edge and Firefox, open tabs, event logs and a few more) are marked Not Recommended and left unticked, with the reason. Change the ticks, then Save or Start Deep Cleaning. It asks once before it starts, naming every item with a caution, and your Cleaner page ticks come back when it's done. From a script, KodiakCleaner.exe /deepcleaning cleans the same ticks with no window; /all cleans every item and the registry, /add: and /remove: change the list by item ID (each registry check has its own ID, such as registry.fonts, and registry means all of them), and /downloads also empties the Downloads folder.
 
 ## What Does Reset to Default Keep?
 

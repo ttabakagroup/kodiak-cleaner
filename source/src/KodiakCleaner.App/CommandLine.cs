@@ -33,7 +33,8 @@ public static class Cli
 
     /// <summary>The /help text. It comes from <see cref="CommandLineHelp"/>, which Settings › Help › Command Line and the README
     /// follow too (a test keeps them in step).</summary>
-    public static string Help => CommandLineHelp.Text(AppInfo.Name, AppInfo.VersionName, Settings.Data.Logs);
+    public static string Help => CommandLineHelp.Text(AppInfo.Name, AppInfo.VersionName, Settings.Data.Logs) +
+                                 Environment.NewLine + Environment.NewLine + ItemList();
 
     public static int Run(string[] args)
     {
@@ -52,7 +53,7 @@ public static class Cli
             }
             if (Has("list-items")) return ListItems();
             if (Has("list-programs")) return ListPrograms();
-            if (Has("deepcleaning")) return DeepClean(Has("downloads"));
+            if (Has("deepcleaning")) return DeepClean(Has("all"), Value("add"), Value("remove"), Has("downloads"));
             if (Has("clean")) return Clean(Value("items"));
             if (Has("registry")) return Registry(Has("scan-only"), Value("categories"));
             if (Value("uninstall") is { } program) return Uninstall(program, quiet);
@@ -75,13 +76,34 @@ public static class Cli
 
     private static int ListItems()
     {
+        Output.Line(ItemList());
+        return Ok;
+    }
+
+    /// <summary>
+    /// Every Cleaner item on this PC with its ID (Ted, 0.9.23: /help lists them too): the first box is the Cleaner page's tick
+    /// (/clean), the second the Deep Cleaning tick (/deepcleaning). Caution items run only from /deepcleaning.
+    /// </summary>
+    public static string ItemList()
+    {
         var ticked = Settings.Current.CheckedTargets?.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var deep = DeepCleaning.Chosen(Settings.Current.DeepCleaningItems);
+        var lines = new List<string>
+        {
+            "Cleaner items on this PC, for /items:, /add: and /remove:",
+            "First box: ticked on the Cleaner page (/clean). Second box: ticked for Deep Cleaning (/deepcleaning).",
+            "",
+            $"[ ] [ ] {DeepCleaning.RegistryId,-34} Registry: every registry check below at once (for /add: and /remove:)",
+        };
+        foreach (var c in RegistryScanner.Categories)
+            lines.Add($"[ ] {(deep.Contains(DeepCleaning.RegistryIdFor(c)) ? "[x]" : "[ ]")} {DeepCleaning.RegistryIdFor(c),-34} Registry: {c} (fixes backed up first; Deep Cleaning only)");
         foreach (var t in TargetRun.Catalog().OrderBy(t => t.Group).ThenBy(t => t.Name))
         {
             var on = ticked?.Contains(t.Id) ?? t.EnabledByDefault;
-            Output.Line($"{(on ? "[x]" : "[ ]")} {t.Id,-34} {t.Group}: {t.Name}{(t.Warning.Length > 0 ? " (caution; not run from here)" : "")}");
+            lines.Add($"{(on ? "[x]" : "[ ]")} {(deep.Contains(t.Id) ? "[x]" : "[ ]")} {t.Id,-34} {t.Group}: {t.Name}" +
+                      (t.Warning.Length > 0 ? " (caution: only with /deepcleaning)" : ""));
         }
-        return Ok;
+        return string.Join(Environment.NewLine, lines);
     }
 
     private static int ListPrograms()
@@ -139,43 +161,72 @@ public static class Cli
     }
 
     /// <summary>
-    /// /deepcleaning (Ted, 0.9.14 Beta): the Deep Cleaning items, cautions included (asking for it is the go-ahead), then every
-    /// registry check, fixed with a backup first. /downloads adds the Downloads folder items.
+    /// /deepcleaning (Ted, 0.9.14 Beta; 0.9.23): the Deep Cleaning ticks (the Cleaner's Deep Cleaning window; the recommended list
+    /// until saved), or every Cleaner item with /all, plus /add: and minus /remove: items, cautions included (asking for it is the
+    /// go-ahead), then every registry check, fixed with a backup first. /downloads adds the Downloads folder items. Nothing asks
+    /// or opens a window: every Windows tool starts hidden.
     /// </summary>
-    private static int DeepClean(bool withDownloads)
+    private static int DeepClean(bool all, string? add, string? remove, bool withDownloads)
     {
+        var (chosen, registryChecks, unknown) = DeepCleaning.Resolve(TargetRun.Catalog(), Settings.Current.DeepCleaningItems, all,
+            DeepCleaning.SplitIds(add), DeepCleaning.SplitIds(remove), withDownloads);
+        if (unknown.Count > 0) return Fail(BadArgs, $"Unknown item(s): {string.Join(", ", unknown)}. Run /list-items (or /help) for the IDs.");
+        var registry = registryChecks.Count > 0;
+        if (chosen.Count == 0 && !registry)
+            return Fail(BadArgs, "Nothing to do: no Deep Cleaning items are ticked. Tick some in the Cleaner's Deep Cleaning window, or use /all or /add:.");
+        var steps = (chosen.Count > 0 ? 1 : 0) + (registry ? 1 : 0);
+        var step = 0;
+        Output.Line($"Deep Cleaning ({(all ? "everything, /all" : "your Deep Cleaning ticks")}): " +
+                    $"{TargetRun.Plural(chosen.Count, "item")}{(chosen.Any(t => DeepCleaning.IsDownloads(t.Id)) ? ", including the Downloads folder" : "")}" +
+                    $"{(registry ? $", then {TargetRun.Plural(registryChecks.Count, "registry check")}" : "; the registry is left alone")}.");
         if (!Elevation.IsAdministrator)
             Output.Line("Not running as administrator: items that need it are skipped. Run from an administrator command prompt to clean everything.");
-        var chosen = DeepCleaning.Pick(TargetRun.Catalog(), withDownloads);
-        Output.Line($"Deep Cleaning: {TargetRun.Plural(chosen.Count, "item")}{(withDownloads ? ", including the Downloads folder" : "")}, then the registry.");
-        long freed = 0;
-        int cleaned = 0, failed = 0;
-        foreach (var t in chosen)
-        {
-            try
-            {
-                var run = new TargetRun(t);
-                var (f, notRemoved, status) = run.Clean(CancellationToken.None);
-                Output.Line($"{t.Group}: {t.Name}: {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
-                if (!run.Ran) continue;
-                Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
-                freed += f;
-                cleaned++;
-                if (notRemoved > 0) failed++;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                failed++;
-                Output.Line($"{t.Group}: {t.Name}: {e.Message}");
-            }
-        }
-        Settings.Current.Save();
-        var line = $"Deep Cleaning from the command line cleaned {TargetRun.Plural(cleaned, "item")}, {ByteSize.Format(freed)} freed.";
-        Output.Line(line);
-        ActivityLog.Write("Cleaner", line);
+        Output.Line("Nothing will ask a question or open a window. Please wait until it says it's finished.");
 
-        var registry = Registry(scanOnly: false, categories: null);
-        return failed > 0 || registry != Ok ? Partly : Ok;
+        int failed = 0;
+        if (chosen.Count > 0)
+        {
+            Output.Line("");
+            Output.Line($"Step {++step} of {steps}: cleaning {TargetRun.Plural(chosen.Count, "item")}. Windows' own tasks (Storage Sense, Disk Cleanup items, DISM) can take several minutes each.");
+            long freed = 0;
+            int cleaned = 0, n = 0;
+            foreach (var t in chosen)
+            {
+                Output.Line($"[{++n}/{chosen.Count}] {t.Group}: {t.Name}...");
+                try
+                {
+                    var run = new TargetRun(t);
+                    var (f, notRemoved, status) = run.Clean(CancellationToken.None);
+                    Output.Line($"        {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
+                    if (!run.Ran) continue;
+                    Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
+                    freed += f;
+                    cleaned++;
+                    if (notRemoved > 0) failed++;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    failed++;
+                    Output.Line($"        {e.Message}");
+                }
+            }
+            Settings.Current.Save();
+            var line = $"Deep Cleaning from the command line cleaned {TargetRun.Plural(cleaned, "item")}, {ByteSize.Format(freed)} freed.";
+            Output.Line(line);
+            ActivityLog.Write("Cleaner", line);
+        }
+
+        var registryResult = Ok;
+        if (registry)
+        {
+            Output.Line("");
+            Output.Line($"Step {++step} of {steps}: checking the registry ({string.Join(", ", registryChecks)}). " +
+                        "Each fix is backed up to a .reg file first.");
+            registryResult = Registry(scanOnly: false, categories: registryChecks.Count == DeepCleaning.RegistryChecks.Count ? null : string.Join(",", registryChecks));
+        }
+        Output.Line("");
+        Output.Line(failed > 0 || registryResult != Ok ? "Deep Cleaning finished, with some problems (see above)." : "Deep Cleaning finished.");
+        return failed > 0 || registryResult != Ok ? Partly : Ok;
     }
 
     private static int Registry(bool scanOnly, string? categories)
