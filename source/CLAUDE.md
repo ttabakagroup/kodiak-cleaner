@@ -317,7 +317,11 @@ privacy first, local first, security paramount, convenient, practical and useful
   (WPF ignored DisplayMemberPath for them; `DiscRecorder` shows "E:  Name  (Blu-ray)").
   Never name the third-party programs these tabs were modeled on. Download Windows only opens Microsoft's page. Never test USB writes,
   burning or erasing against real hardware from a build session.
-- Update History (Ted, 2026-12-01, Core `Tools/UpdateHistory`, `UpdateHistoryService`, `UpdateHistoryViewModel`, key `updatehistory`;
+- Open As (Ted, 2026-12-01): `[General] OpenAs` (Window default, Minimized, Tray) for every start that isn't the sign-in entry
+  (that one follows StartAs) or opening a page/file; `--tray`/`--silent`, `--minimized`, `--window` (Core `OpenSwitches`) beat both
+  for one start and leave an already open copy alone. A tray start isn't counted as a launch. Start-up pop-ups (`ShowStartPopups`)
+  wait until a minimized or tray start's window is opened.
+- Update History (Ted, 2026-12-01; the Programs page also starts a check each time it reads the list), Core `Tools/UpdateHistory`, `UpdateHistoryService`, `UpdateHistoryViewModel`, key `updatehistory`;
   `updates` is Settings > Updates): installs, updates and removals of programs, Store apps and Windows updates. Sources: install dates
   (first check only), Windows Installer events 1033/1034/1035 via wevtutil, Windows Update history (Microsoft.Update.Session COM,
   no admin), Store packages from HKCU AppModel\Repository\Packages, and Programs History's uninstalls. Each check saves a list of

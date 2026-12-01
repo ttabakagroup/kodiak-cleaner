@@ -226,6 +226,9 @@ public sealed class Settings
     /// <summary>How a start from that entry opens (Ted, 2026-11-28): hidden in the system tray, minimized on the taskbar or as a
     /// normal window. [General] StartAs; older settings had StartInTray (on = tray, off = minimized), read when StartAs is missing.</summary>
     public StartMode StartAs { get; set; } = StartMode.Tray;
+    /// <summary>How every other start opens (Ted, 2026-12-01): a normal window (the default), minimized or in the system tray.
+    /// [General] OpenAs. The --tray, --silent, --minimized and --window switches beat it for one start.</summary>
+    public StartMode OpenAs { get; set; } = StartMode.Window;
 
     // [Resource Watch] (Ted, 2026-11-27): records only while Kodiak Cleaner is open or in the tray (Ted's choice), off until turned on.
     public bool ResourceWatch { get; set; }
@@ -294,6 +297,9 @@ public sealed class Settings
             Schedules = Current.Schedules,
             // Kept: it is another program's Windows setting, put back when Ctrl+Shift+Esc goes back to Windows.
             TaskManagerPreviousDebugger = Current.TaskManagerPreviousDebugger,
+            // Kept: Update History's daily check has a Windows task; it's turned off on its own page.
+            UpdateHistoryDaily = Current.UpdateHistoryDaily,
+            UpdateHistoryTaskFor = Current.UpdateHistoryTaskFor,
         };
         Current.Save();
     }
@@ -375,6 +381,7 @@ public sealed class Settings
         StartWithWindows = ini.GetBool("General", "StartWithWindows", StartWithWindows);
         StartAs = Enum.TryParse<StartMode>(ini.Get("General", "StartAs"), true, out var startAs) && Enum.IsDefined(startAs) ? startAs
             : ini.GetBool("General", "StartInTray", true) ? StartMode.Tray : StartMode.Minimized;
+        OpenAs = Enum.TryParse<StartMode>(ini.Get("General", "OpenAs"), true, out var openAs) && Enum.IsDefined(openAs) ? openAs : StartMode.Window;
         ResourceWatch = ini.GetBool("Resource Watch", "Enabled", ResourceWatch);
         UpdateHistoryWhileOpen = ini.GetBool("Update History", "CheckWhileOpen", UpdateHistoryWhileOpen);
         UpdateHistoryDaily = ini.GetBool("Update History", "CheckDaily", UpdateHistoryDaily);
@@ -470,6 +477,7 @@ public sealed class Settings
         ini.Set("Advanced", "KeepActivityLog", KeepActivityLog);
         ini.Set("General", "StartWithWindows", StartWithWindows);
         ini.Set("General", "StartAs", StartAs.ToString());
+        ini.Set("General", "OpenAs", OpenAs.ToString());
         ini.Set("Resource Watch", "Enabled", ResourceWatch);
         ini.Set("Update History", "CheckWhileOpen", UpdateHistoryWhileOpen);
         ini.Set("Update History", "CheckDaily", UpdateHistoryDaily);
@@ -542,7 +550,7 @@ public sealed class Settings
         value is { Length: >= 2 } && value[0] == '"' && value[^1] == '"' ? value[1..^1] : value;
 }
 
-/// <summary>How Kodiak Cleaner opens when Start Kodiak Cleaner When Windows Starts starts it.</summary>
+/// <summary>How Kodiak Cleaner opens: when Windows starts it (Start As) and on every other start (Open As).</summary>
 public enum StartMode { Tray, Minimized, Window }
 
 /// <summary>A Start As choice, A to Z by label.</summary>

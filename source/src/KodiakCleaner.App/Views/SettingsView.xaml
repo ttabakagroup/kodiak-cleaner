@@ -205,6 +205,15 @@
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding StartModes}" DisplayMemberPath="Label" SelectedValuePath="Mode"
+                                  SelectedValue="{Binding OpenAs}" MinWidth="200" VerticalAlignment="Center" AutomationProperties.Name="Open Kodiak Cleaner As" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Open Kodiak Cleaner As" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="How Kodiak Cleaner opens from the Start menu or a shortcut: as a normal window, minimized on the taskbar, or straight to the system tray with nothing on screen. Pop-ups wait until you open the window. For one shortcut, add --tray, --minimized or --window after KodiakCleaner.exe." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RecycleBinMenu}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Open Kodiak Cleaner From the Recycle Bin Menu" Style="{StaticResource SettingTitle}" />

@@ -468,6 +468,21 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>Open Kodiak Cleaner As (Ted, 2026-12-01): how every start that isn't from Windows' sign-in opens.</summary>
+    public StartMode OpenAs
+    {
+        get => S.OpenAs;
+        set
+        {
+            if (S.OpenAs == value) return;
+            S.OpenAs = value;
+            S.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SaveError));
+            OnPropertyChanged(nameof(HasSaveError));
+        }
+    }
+
     /// <summary>Run Kodiak Cleaner From the Command Line (Ted, 0.9.23): Kodiak Cleaner's folder on PATH, so "kodiak" works anywhere.</summary>
     public bool CommandLine
     {

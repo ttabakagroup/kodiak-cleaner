@@ -203,6 +203,7 @@ Kodiak Cleaner sets these up in Windows by itself (they work typed by hand too):
 |---|---|
 | `KodiakCleaner.exe /autoclean` | Cleans the ticked items with no window and no output: what **Clean When Windows Starts** and the jump list's **Run Cleaner** run. |
 | `KodiakCleaner.exe /schedule:ID` | Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked. Make schedules on the Cleaner page with **Schedule**. |
+| `KodiakCleaner.exe /updatehistory` | Looks for program and Windows updates for **Update History** with no window: what its **Check Once a Day** task runs. |
 
 Switches start with `/` or `-`, and take their value after `:` or `=` (`/items:ID` or `-items=ID`).
 
@@ -275,6 +276,8 @@ Run Command Prompt or PowerShell as administrator to clean, fix or uninstall any
 #### Open a Page
 
 `KodiakCleaner.exe --page=KEY` opens Kodiak Cleaner on a page, or brings the open window there. This is what the jump list, Restart as Administrator and the Safe Mode and Boot Timer restarts use. `KodiakCleaner.exe "C:\path\file.zip"` (or Open With in File Explorer) opens an archive or disc image in Archives and Discs. A tool hidden in **Settings > Tools** still opens, and hiding a tool never stops the command line, scheduled cleanings or Clean When Windows Starts.
+
+To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`) to the shortcut: it opens straight to the system tray. `--minimized` opens it minimized on the taskbar and `--window` as a normal window. These beat **Settings > General > Open Kodiak Cleaner As** for that one start, and leave an already open Kodiak Cleaner as it is. Pop-ups such as What's New wait until you open the window.
 
 | Key | Page | Key | Page |
 |---|---|---|---|

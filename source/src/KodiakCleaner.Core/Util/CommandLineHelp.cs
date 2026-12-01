@@ -90,6 +90,9 @@ public static class CommandLineHelp
         new("schedule", new[] { "KodiakCleaner.exe /schedule:ID" },
             new[] { "Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked. Make schedules on the Cleaner page with Schedule." },
             "KodiakCleaner.exe /schedule:ID"),
+        new("updatehistory", new[] { "KodiakCleaner.exe /updatehistory" },
+            new[] { "Looks for program and Windows updates for Update History with no window: what its Check Once a Day task runs." },
+            "KodiakCleaner.exe /updatehistory"),
     };
 
     public static readonly IReadOnlyList<CliExitCode> ExitCodes = new CliExitCode[]
@@ -166,7 +169,12 @@ public static class CommandLineHelp
         "Turn on Settings > General > Run Kodiak Cleaner From the Command Line to type kodiak instead, from any folder, in Command Prompt, Windows Terminal or PowerShell. kodiak waits by itself, so %ERRORLEVEL% works straight away.",
         "Switches start with / or -, and take their value after : or = (/items:ID or -items=ID).",
         "Hiding a tool in Settings > Tools only takes it off the sidebar: the command line, scheduled cleanings and Clean When Windows Starts keep working.",
+        OpenNote,
     };
+
+    /// <summary>The --tray, --silent, --minimized and --window switches (Ted, 2026-12-01).</summary>
+    public const string OpenNote =
+        "Add --tray (or --silent) to open Kodiak Cleaner straight to the system tray with nothing on screen, --minimized to open it minimized on the taskbar, or --window for a normal window, whatever Settings > General > Open Kodiak Cleaner As says. When Kodiak Cleaner is already open, these leave it as it is.";
 
     /// <summary>A command split at its spaces (a quoted name stays one piece's worth of words, which is fine to wrap between).</summary>
     public static IReadOnlyList<string> Words(string command) => command.Split(' ', StringSplitOptions.RemoveEmptyEntries);

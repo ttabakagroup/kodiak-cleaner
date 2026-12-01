@@ -83,7 +83,8 @@ public partial class App : Application
         }
 
         // "Skip UAC": hand over to the elevated scheduled task.
-        if (!Elevation.IsAdministrator && Settings.Current.SkipUac && Integration.CanSkipUac && args.Length == 0 &&
+        // (A start with only --tray, --minimized or --window still goes through it; the elevated copy then follows Open As.)
+        if (!Elevation.IsAdministrator && Settings.Current.SkipUac && Integration.CanSkipUac && OpenSwitches.Take(args).Others.Length == 0 &&
             Integration.TryLaunchViaTask())
         {
             Shutdown();
@@ -105,11 +106,17 @@ public partial class App : Application
         bool updated = args.Contains(UpdateService.UpdatedArg);
         args = args.Where(a => a != Elevation.ElevatedArg && a != Elevation.RestartedArg && a != UpdateService.UpdatedArg &&
                                !a.Equals(Integration.StartupArg, StringComparison.OrdinalIgnoreCase)).ToArray();
+        // How this start opens (Ted, 2026-12-01): --tray/--silent, --minimized or --window first, then Start As for a sign-in
+        // start, then Open Kodiak Cleaner As. A start that opens a page or a file shows the window.
+        var (asked, rest) = OpenSwitches.Take(args);
+        args = rest;
+        var openMode = OpenSwitches.Decide(asked, atSignIn, ToOpenMode(Settings.Current.StartAs), ToOpenMode(Settings.Current.OpenAs), args.Length > 0);
+        if (openMode == OpenMode.Tray) countStart = false; // a hidden start isn't counted, like a sign-in start
 
         // A copy reopened after an update waits for the closing one too: a portable update starts it before that copy has exited.
         if (!SingleInstance.Claim(waitForPrevious: restarted || updated))
         {
-            if (atSignIn) { Shutdown(); return; } // already open: nothing to bring forward
+            if (atSignIn || (asked is not null && args.Length == 0)) { Shutdown(); return; } // already open: leave it where it is
             SingleInstance.SendToFirst(args.Length > 0 ? args : new[] { "--activate" });
             Shutdown();
             return;
@@ -127,10 +134,10 @@ public partial class App : Application
         MainWindow = window;
         _tray = new TrayIcon(window);
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
-        if (atSignIn && Settings.Current.StartAs == StartMode.Tray) _tray.StartHidden();
+        if (openMode == OpenMode.Tray) _tray.StartHidden();
         else
         {
-            if (atSignIn && Settings.Current.StartAs == StartMode.Minimized) window.WindowState = WindowState.Minimized;
+            if (openMode == OpenMode.Minimized) window.WindowState = WindowState.Minimized;
             window.Show();
         }
         ResourceWatchService.Notifier = _tray;
@@ -151,6 +158,13 @@ public partial class App : Application
         });
         window.HandleArgs(args);
     }
+
+    private static OpenMode ToOpenMode(StartMode m) => m switch
+    {
+        StartMode.Tray => OpenMode.Tray,
+        StartMode.Minimized => OpenMode.Minimized,
+        _ => OpenMode.Window,
+    };
 
     /// <summary>Brings the window back (from the tray too) on a page such as "startup".</summary>
     public void ShowPage(string key)

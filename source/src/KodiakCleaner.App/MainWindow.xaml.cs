@@ -48,13 +48,19 @@ public partial class MainWindow : Window
             _started = true;
             LogSlowStart();
             if (BringToFront) ComeForward();
-            if (BetaNoticeWindow.ShouldShow) BetaNoticeWindow.ShowFor(this);
-            // The donation pop-up comes after Getting Started or What's New is closed, never on top of it, so it shows from the
-            // very first start with the right count (Ted, 0.8.64; it used to wait for the next start).
-            // Getting Started and What's New are not modal, so the donation pop-up waits for their Closed event.
-            var shownFirst = ShowWhatsNewIfUpdated();
-            if (shownFirst is null) ShowDonationPrompt();
-            else shownFirst.Closed += (_, _) => ShowDonationPrompt();
+            // Started minimized (or to the tray, which draws the window only when it's opened): the pop-ups wait until the window
+            // is opened, so a quiet start stays quiet (Ted, 2026-12-01).
+            if (WindowState == WindowState.Minimized)
+            {
+                void Opened(object? s, EventArgs e)
+                {
+                    if (WindowState == WindowState.Minimized) return;
+                    StateChanged -= Opened;
+                    ShowStartPopups();
+                }
+                StateChanged += Opened;
+            }
+            else ShowStartPopups();
             // New startup programs are looked for once the start-up pop-ups are out of the way (0.8.53).
             NewStartupWatch.Start();
             await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: true);
@@ -66,6 +72,18 @@ public partial class MainWindow : Window
     }
 
     private bool _started;
+
+    /// <summary>The Beta notice, Getting Started or What's New, then the Ko-fi reminder.</summary>
+    private void ShowStartPopups()
+    {
+        if (BetaNoticeWindow.ShouldShow) BetaNoticeWindow.ShowFor(this);
+        // The donation pop-up comes after Getting Started or What's New is closed, never on top of it, so it shows from the
+        // very first start with the right count (Ted, 0.8.64; it used to wait for the next start).
+        // Getting Started and What's New are not modal, so the donation pop-up waits for their Closed event.
+        var shownFirst = ShowWhatsNewIfUpdated();
+        if (shownFirst is null) ShowDonationPrompt();
+        else shownFirst.Closed += (_, _) => ShowDonationPrompt();
+    }
 
     /// <summary>The task card rises and fades in when it appears (a short one-off animation, skipped with animations off).</summary>
     private void SlideInTaskCard()

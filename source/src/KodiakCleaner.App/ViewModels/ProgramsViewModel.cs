@@ -149,6 +149,9 @@ public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit
         OnPropertyChanged(nameof(AllChecked));
         Summary = $"{Programs.Count} programs installed, {ByteSize.Format(Programs.Sum(p => p.SizeBytes))} reported size.";
         ProgramIcons.LoadInto(Programs.ToList());
+        // Every time the programs are read (opening the page, Refresh, after an uninstall), Update History looks for changes
+        // too, when its check while open is on (Ted, 2026-12-01).
+        if (Settings.Current.UpdateHistoryWhileOpen) _ = UpdateHistoryService.CheckAsync();
     }
 
     private async Task RepairAsync()

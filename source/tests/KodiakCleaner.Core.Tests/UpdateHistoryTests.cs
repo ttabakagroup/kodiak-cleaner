@@ -1,4 +1,5 @@
 using KodiakCleaner.Core.Tools.UpdateHistory;
+using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.Core.Tests;
 
@@ -218,5 +219,46 @@ public class UpdateHistoryTests
         var settings = Repo.Read("src", "KodiakCleaner.App", "Settings.cs");
         Assert.Contains("public bool UpdateHistoryWhileOpen { get; set; } = true;", settings);
         Assert.Contains("public bool UpdateHistoryDaily { get; set; }\n", settings.Replace("\r\n", "\n"));
+    }
+}
+
+/// <summary>Ted (2026-12-01): Kodiak Cleaner can open straight to the tray or minimized, from a setting or a switch.</summary>
+public class OpenSwitchTests
+{
+    [Theory]
+    [InlineData("--tray", OpenMode.Tray)]
+    [InlineData("/silent", OpenMode.Tray)]
+    [InlineData("-Minimized", OpenMode.Minimized)]
+    [InlineData("/window", OpenMode.Window)]
+    public void Switches_are_read_with_either_dash_or_slash(string arg, OpenMode mode) => Assert.Equal(mode, OpenSwitches.Parse(arg));
+
+    [Fact]
+    public void Switches_come_out_of_the_arguments_and_the_last_one_wins()
+    {
+        var (mode, rest) = OpenSwitches.Take(["--tray", "--page=cleaner", "--minimized"]);
+        Assert.Equal(OpenMode.Minimized, mode);
+        Assert.Equal(["--page=cleaner"], rest);
+        Assert.Null(OpenSwitches.Parse("--page=tray"));
+        Assert.Null(OpenSwitches.Parse("tray"));
+    }
+
+    [Theory]
+    [InlineData(OpenMode.Tray, false, false, OpenMode.Tray)]        // a switch beats everything
+    [InlineData(null, true, false, OpenMode.Minimized)]             // sign-in follows Start As
+    [InlineData(null, false, false, OpenMode.Tray)]                 // every other start follows Open As
+    [InlineData(null, false, true, OpenMode.Window)]                // opening a page or file shows the window
+    public void Each_start_opens_the_way_it_should(OpenMode? asked, bool atSignIn, bool otherArgs, OpenMode expected) =>
+        Assert.Equal(expected, OpenSwitches.Decide(asked, atSignIn, OpenMode.Minimized, OpenMode.Tray, otherArgs));
+
+    [Fact]
+    public void The_app_uses_the_decision_and_holds_pop_ups_for_a_minimized_start()
+    {
+        var app = Repo.Read("src", "KodiakCleaner.App", "App.xaml.cs");
+        Assert.Contains("OpenSwitches.Decide(", app);
+        Assert.Contains("if (openMode == OpenMode.Tray) _tray.StartHidden();", app);
+        var window = Repo.Read("src", "KodiakCleaner.App", "MainWindow.xaml.cs");
+        Assert.Contains("ShowStartPopups()", window);
+        Assert.Contains("--tray", CommandLineHelp.OpenNote);
+        Assert.Contains("Open Kodiak Cleaner As", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
     }
 }
