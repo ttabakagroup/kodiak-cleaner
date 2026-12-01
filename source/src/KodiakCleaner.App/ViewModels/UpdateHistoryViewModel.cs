@@ -16,26 +16,39 @@ public sealed class HistoryRow
     public string Name => Entry.Name;
     public DateTime When => Entry.When;
     /// <summary>A version check only knows the change came after the check before: "Between Nov 30, 2:05 PM and Dec 1, 3:05 PM".</summary>
-    public string WhenText => Entry.Since is { } since
-        ? $"Between {Short(since)} and {Short(Entry.When)}"
-        : Entry.Source == HistorySource.InstallDate ? Entry.When.ToString("d", CultureInfo.CurrentCulture) : Short(Entry.When);
+    public string WhenText => Between(Entry.Since, Entry.When) ?? (Entry.Source == HistorySource.InstallDate ? Day(Entry.When) : Short(Entry.When));
+
+    /// <summary>"Dec 1, 2026, 3:05 PM to 4:05 PM" on one day, else "Nov 30 to Dec 1, 2026" (the hover shows both times).</summary>
+    public static string? Between(DateTime? since, DateTime when)
+    {
+        if (since is not { } from) return null;
+        var c = CultureInfo.CurrentCulture;
+        if (from.Date == when.Date) return $"{Day(when)}, {from.ToString("t", c)} to {when.ToString("t", c)}";
+        return from.Year == when.Year ? $"{from.ToString("MMM d", c)} to {Day(when)}" : $"{Day(from)} to {Day(when)}";
+    }
+
+    private static string Day(DateTime d) => d.ToString("MMM d, yyyy", CultureInfo.CurrentCulture);
+    public string WhenFull => Entry.Since is { } since ? $"Between {Short(since)} and {Short(Entry.When)}" : WhenText;
     public string Change => Entry.ChangeText;
     public bool Failed => Entry.Failed;
     public string Version => Entry.VersionText;
     public string Type => Entry.CategoryText;
     public string Detail => Entry.Detail;
     public string Source => Entry.SourceText;
-    public string Details => DetailText.Lines(("Name", Name), ("Publisher", Entry.Publisher), ("Change", Change), ("When", WhenText),
+    public string Details => DetailText.Lines(("Name", Name), ("Publisher", Entry.Publisher), ("Change", Change), ("When", WhenFull),
         ("From Version", Entry.FromVersion), ("To Version", Entry.ToVersion), ("Type", Type), ("Details", Detail), ("Found In", Source));
 
-    private static string Short(DateTime d) => d.ToString("MMM d, yyyy h:mm tt", CultureInfo.CurrentCulture);
+    private static string Short(DateTime d) => d.ToString("MMM d, yyyy, h:mm tt", CultureInfo.CurrentCulture);
 }
 
 /// <summary>One program in the Programs list beside the table: its newest name and how many records it has.</summary>
 public sealed record HistoryProgram(string Key, string Name, string Type, int Count, string Last);
 
 /// <summary>A choice in a filter drop-down.</summary>
-public sealed record HistoryFilter(string Label, string Value);
+public sealed record HistoryFilter(string Label, string Value)
+{
+    public override string ToString() => Label; // what the closed drop-down shows
+}
 
 /// <summary>
 /// Update History (Ted, 2026-12-01): every install, update and removal of programs, Store apps and Windows updates, newest first,
@@ -112,7 +125,7 @@ public sealed class UpdateHistoryViewModel : ObservableObject, ILoadOnFirstVisit
         new("Windows Updates", nameof(HistoryCategory.WindowsUpdate)),
     ];
     private string _typeFilter = "";
-    public string TypeFilter { get => _typeFilter; set { if (Set(ref _typeFilter, value ?? "")) Apply(); } }
+    public string TypeFilter { get => _typeFilter; set { if (Set(ref _typeFilter, value ?? "")) FillPrograms(); } }
 
     public IReadOnlyList<HistoryFilter> ChangeFilters { get; } =
     [
@@ -221,12 +234,18 @@ public sealed class UpdateHistoryViewModel : ObservableObject, ILoadOnFirstVisit
         lock (UpdateHistoryService.Store) raw = UpdateHistoryService.Store.Entries.ToList();
         _all = UpdateHistoryReader.ForDisplay(raw)
             .Where(e => Settings.Current.UpdateHistoryDefinitions || !UpdateHistoryText.IsDefinitionUpdate(e)).ToList();
+        FillPrograms();
+    }
+
+    /// <summary>The Programs list: every program with records of the chosen type, A to Z. Keeps what was picked.</summary>
+    private void FillPrograms()
+    {
         var picked = PickedPrograms.Select(p => p.Key).ToHashSet();
         _reloading = true;
         try
         {
             Programs.Clear();
-            foreach (var p in UpdateHistoryReader.Programs(_all))
+            foreach (var p in UpdateHistoryReader.Programs(_all.Where(e => TypeFilter.Length == 0 || e.Category.ToString() == TypeFilter)))
                 Programs.Add(new HistoryProgram(p.Key, p.Name, TypeText(p.Category), p.Count, p.Last.ToString("d", CultureInfo.CurrentCulture)));
             PickedPrograms = Programs.Where(p => picked.Contains(p.Key)).ToList();
             if (PickedPrograms.Count > 0) ProgramsPicked?.Invoke(PickedPrograms.Select(p => p.Key).ToList());

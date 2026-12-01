@@ -72,7 +72,15 @@ public static class UpdateHistoryService
         IsChecking = true;
         try
         {
-            var added = await Task.Run(CheckNow);
+            var added = await Task.Run(() =>
+            {
+                try { return CheckNow(); }
+                catch (Exception e) // never let a timer tick end the app
+                {
+                    ActivityLog.Write("Update History", "Check failed: " + e.Message);
+                    return -1;
+                }
+            });
             Application.Current?.Dispatcher.BeginInvoke(() => Changed?.Invoke());
             return added;
         }
@@ -90,18 +98,29 @@ public static class UpdateHistoryService
         {
             var snapshot = TakeSnapshot();
             var found = new List<HistoryEntry>();
-            found.AddRange(InstallerLog());
-            found.AddRange(WindowsUpdate());
-            found.AddRange(KodiakRecords());
+            // Each source on its own: one that can't be read (an old Windows, a policy) never stops the others.
+            found.AddRange(Quietly("Windows Installer's log", InstallerLog));
+            found.AddRange(Quietly("Windows Update history", WindowsUpdate));
+            found.AddRange(Quietly("Programs History", KodiakRecords));
             int added;
             lock (Store) added = Store.Record(snapshot, found);
             if (added > 0) ActivityLog.Write("Update History", $"Found {TargetRun.Plural(added, "new record")}");
             return added;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
             ActivityLog.Write("Update History", "Couldn't save the history: " + e.Message);
             return -1;
+        }
+    }
+
+    private static IEnumerable<HistoryEntry> Quietly(string what, Func<IEnumerable<HistoryEntry>> read)
+    {
+        try { return read().ToList(); }
+        catch (Exception e)
+        {
+            ActivityLog.Write("Update History", $"Couldn't read {what}: {e.Message}");
+            return [];
         }
     }
 
@@ -201,11 +220,11 @@ public static class UpdateHistoryService
                         records.Add(new UpdateHistoryReader.UpdateRecord(DateTime.SpecifyKind(when, DateTimeKind.Utc),
                             (string)(h.Title ?? ""), (int)h.Operation, (int)h.ResultCode, (int)h.HResult));
                     }
-                    catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException) { }
+                    catch (Exception) { } // one unreadable entry is skipped
                 }
             }
         }
-        catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or UnauthorizedAccessException)
+        catch (Exception e) // no Windows Update service, or it refused: whatever was read before still counts
         {
             ActivityLog.Write("Update History", "Couldn't read Windows Update history: " + e.Message);
         }

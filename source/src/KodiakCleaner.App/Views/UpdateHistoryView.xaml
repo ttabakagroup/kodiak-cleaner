@@ -65,7 +65,7 @@
 
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="300" MinWidth="220" />
+                    <ColumnDefinition Width="270" MinWidth="200" />
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="*" MinWidth="420" />
                 </Grid.ColumnDefinitions>
@@ -101,8 +101,8 @@
                                   views:Placeholder.Text="Installs, updates and removals show here once Update History has checked. If you searched or filtered, nothing matches."
                                   RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Rows}" IsReadOnly="True">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" MinWidth="180" />
-                                <DataGridTemplateColumn Header="Change" Width="150" SortMemberPath="Change">
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="1.5*" MinWidth="150" />
+                                <DataGridTemplateColumn Header="Change" Width="160" SortMemberPath="Change">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Change}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
@@ -120,10 +120,10 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="*" MinWidth="110" />
-                                <DataGridTextColumn Header="When" Binding="{Binding WhenText}" SortMemberPath="When" Width="1.3*" MinWidth="150" />
-                                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="110" />
-                                <DataGridTextColumn Header="Details" Binding="{Binding Detail}" Width="*" MinWidth="100" />
+                                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="1.4*" MinWidth="120" />
+                                <DataGridTextColumn Header="When" Binding="{Binding WhenText}" SortMemberPath="When" Width="1.7*" MinWidth="220" />
+                                <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="120" />
+                                <DataGridTextColumn Header="Details" Binding="{Binding Detail}" Width="0.8*" MinWidth="90" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>

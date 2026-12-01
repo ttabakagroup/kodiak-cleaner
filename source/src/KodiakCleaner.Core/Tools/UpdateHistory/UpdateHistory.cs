@@ -311,7 +311,7 @@ public static class UpdateHistoryReader
             Name = i.Name,
             Publisher = i.Publisher,
             ToVersion = i.Version,
-            Detail = "Windows keeps one date per program, often the day of its last update",
+            Detail = "Date from Windows' programs list",
         }).ToList();
 
     /// <summary>
