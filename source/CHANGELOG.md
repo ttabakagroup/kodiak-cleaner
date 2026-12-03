@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.31 Beta] - 2026-12-03
+
+### Portable
+- The Portable ZIP no longer includes kodiak.cmd, so the folder holds just Kodiak Cleaner and its Docs. Turning on Settings > General > Run Kodiak Cleaner From the Command Line writes kodiak.cmd beside Kodiak Cleaner (so `kodiak` works and Command Prompt waits for it), and turning it off removes it again. A portable copy that doesn't use the command line removes the kodiak.cmd an older Portable ZIP left in its folder the next time it starts. The installed version is unchanged.
+
 ## [0.9.30 Beta] - 2026-12-03
 
 ### Command Line

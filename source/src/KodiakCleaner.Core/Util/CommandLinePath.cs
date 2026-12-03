@@ -13,7 +13,7 @@ public static class CommandLinePath
     public const string ShimFileName = CommandName + ".cmd";
 
     /// <summary>
-    /// kodiak.cmd (installer/kodiak.cmd, shipped in the MSI and the Portable ZIP; a test keeps them the same). With a switch it waits
+    /// kodiak.cmd (installer/kodiak.cmd, shipped in the MSI; a portable copy writes it itself when the setting is on; a test keeps them the same). With a switch it waits
     /// for Kodiak Cleaner, so the output stays above the next prompt and %ERRORLEVEL% is its exit code; with none it just opens the window.
     /// </summary>
     public const string Shim =

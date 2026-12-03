@@ -41,8 +41,13 @@ public sealed class CommandLinePathTests
         Assert.Contains("\"%~dp0KodiakCleaner.exe\" %*", CommandLinePath.Shim);
         Assert.Contains("exit /b %ERRORLEVEL%", CommandLinePath.Shim);
         Assert.Contains("Source=\"kodiak.cmd\"", File.ReadAllText(Repo.File("installer", "Package.wxs")));
-        Assert.Contains("installer/kodiak.cmd", File.ReadAllText(Repo.File("installer", "package-linux.sh")));
-        Assert.Contains(@"installer\kodiak.cmd", File.ReadAllText(Repo.File("build.ps1")));
+        // The Portable ZIP leaves it out (Ted, 0.9.31): a portable copy writes it when the setting is on and removes it when off.
+        Assert.DoesNotContain("installer/kodiak.cmd", File.ReadAllText(Repo.File("installer", "package-linux.sh")));
+        Assert.DoesNotContain(@"installer\kodiak.cmd", File.ReadAllText(Repo.File("build.ps1")));
+        var integration = File.ReadAllText(Repo.File("src", "KodiakCleaner.App", "Integration.cs"));
+        Assert.Contains("if (on) EnsureShim(folder);", integration);
+        Assert.Contains("else if (Kind == InstallKind.Portable) RemoveShim(folder);", integration);
+        Assert.Contains("else if (Kind == InstallKind.Portable) TryQuietly(() => RemoveShim(Path.GetDirectoryName(ExePath)!));", integration);
         var cleanup = File.ReadAllText(Repo.File("src", "KodiakCleaner.App", "UninstallCleanup.cs"));
         Assert.Equal(2, cleanup.Split("Integration.SetCommandLine(false)").Length - 1);
     }

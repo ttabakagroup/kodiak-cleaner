@@ -106,7 +106,8 @@ public static class Integration
 
     /// <summary>
     /// Adds Kodiak Cleaner's folder to this person's PATH (HKCU\Environment, backed up to a .reg file first) or takes it out,
-    /// together with any folder an earlier (moved) copy added. Writes kodiak.cmd beside a portable exe when it's missing.
+    /// together with any folder an earlier (moved) copy added. Writes kodiak.cmd beside a portable exe when it's missing (the Portable
+    /// ZIP doesn't carry it since 0.9.31, Ted) and takes it away again when turned off, so a portable folder holds only what it needs.
     /// Open programs are told the setting changed; Command Prompt windows opened before need reopening.
     /// </summary>
     public static void SetCommandLine(bool on)
@@ -115,6 +116,7 @@ public static class Integration
         var folder = Path.GetDirectoryName(ExePath)!;
         if (on && !CanAddToPath) return;
         if (on) EnsureShim(folder);
+        else if (Kind == InstallKind.Portable) RemoveShim(folder);
         using var env = Registry.CurrentUser.CreateSubKey("Environment", writable: true);
         var current = env.GetValue("Path", "", RegistryValueOptions.DoNotExpandEnvironmentNames) as string ?? "";
         var kind = env.GetValueNames().Contains("Path", StringComparer.OrdinalIgnoreCase) ? env.GetValueKind("Path") : RegistryValueKind.ExpandString;
@@ -139,6 +141,15 @@ public static class Integration
         var shim = Path.Combine(folder, CommandLinePath.ShimFileName);
         try { if (!File.Exists(shim)) File.WriteAllText(shim, CommandLinePath.Shim, Encoding.ASCII); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // Program Files: the MSI ships it
+    }
+
+    /// <summary>Removes kodiak.cmd from a portable folder (one this copy wrote, or one an older Portable ZIP brought), only when it's
+    /// still exactly Kodiak Cleaner's own (never a file the person changed).</summary>
+    private static void RemoveShim(string folder)
+    {
+        var shim = Path.Combine(folder, CommandLinePath.ShimFileName);
+        try { if (File.Exists(shim) && File.ReadAllText(shim) == CommandLinePath.Shim) File.Delete(shim); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
@@ -264,6 +275,8 @@ public static class Integration
         TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu));
         // Only when on or still listed, so a PC that never used it never gets its PATH touched (a moved portable copy is followed).
         if (s.CommandLine || s.CommandLinePathEntry is not null) TryQuietly(() => SetCommandLine(s.CommandLine && CanAddToPath));
+        // A portable copy that doesn't use the command line removes a kodiak.cmd left by an older Portable ZIP (Ted, 0.9.31).
+        else if (Kind == InstallKind.Portable) TryQuietly(() => RemoveShim(Path.GetDirectoryName(ExePath)!));
         TryQuietly(() => ApplyJumpList(s.JumpList));
         TryQuietly(ScheduledCleaning.SyncTasks);
         TryQuietly(UpdateHistoryService.SyncTask);

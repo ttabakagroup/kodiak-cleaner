@@ -272,7 +272,7 @@ $run.ExitCode
 
 #### The `kodiak` Command
 
-Turn on **Settings > General > Run Kodiak Cleaner From the Command Line** and Kodiak Cleaner's folder is added to your PATH (backed up first; turning it off, Remove Windows Changes and uninstalling take it out again). Then type `kodiak` from any folder in Command Prompt, Windows Terminal or PowerShell (open a new window first). `kodiak` is a small `kodiak.cmd` beside `KodiakCleaner.exe`; it waits for Kodiak Cleaner, so `%ERRORLEVEL%` works straight away, and on its own it opens the window.
+Turn on **Settings > General > Run Kodiak Cleaner From the Command Line** and Kodiak Cleaner's folder is added to your PATH (backed up first; turning it off, Remove Windows Changes and uninstalling take it out again). Then type `kodiak` from any folder in Command Prompt, Windows Terminal or PowerShell (open a new window first). `kodiak` is a small `kodiak.cmd` beside `KodiakCleaner.exe` (the installer puts it there; a portable copy writes it when you turn the setting on and removes it when you turn it off); it waits for Kodiak Cleaner, so `%ERRORLEVEL%` works straight away, and on its own it opens the window.
 
 ```bat
 kodiak /deepcleaning /all /remove:task.eventlogs

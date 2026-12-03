@@ -300,10 +300,10 @@ public class DocumentTests
         // on Linux); the MSI installs the same seven files to Program Files\Kodiak Cleaner\Docs (Ted's standard).
         var build = Repo.Read("build.ps1");
         var linux = Repo.Read("installer", "package-linux.sh");
-        Assert.Contains(@"$files = @(""publish\KodiakCleaner.exe"", ""installer\kodiak.cmd"", ""publish\Docs"")", build);
+        Assert.Contains(@"$files = @(""publish\KodiakCleaner.exe"", ""publish\Docs"")", build);
         Assert.Contains("dotnet run --project tools/MakeDocs -- publish\\Docs", build);
         Assert.Contains(@"dotnet run --project tools/MakeDocs -- ""$STAGE/portable/Docs""", linux);
-        Assert.Contains(@"cp ""$PUBLISH/KodiakCleaner.exe"" installer/kodiak.cmd ""$STAGE/portable/""", linux);
+        Assert.Contains(@"cp ""$PUBLISH/KodiakCleaner.exe"" ""$STAGE/portable/""", linux);
         var msi = XDocument.Load(Repo.File("installer", "Package.wxs")).Descendants()
             .Where(e => e.Name.LocalName == "File").Select(e => (string?)e.Attribute("Source") ?? "").ToList();
         Assert.Equal(DocsFolder.Files.Select(f => "$(var.DocsDir)" + f), msi.Where(f => f.StartsWith("$(var.DocsDir)")));

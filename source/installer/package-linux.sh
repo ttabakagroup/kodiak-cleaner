@@ -35,7 +35,7 @@ rm -f "$OUTDIR/$PRODUCT-$BRANCH-Setup.msi" "$OUTDIR/$PRODUCT-$BRANCH-Portable.zi
 cp "$STAGE/setup/$PRODUCT-$BRANCH-Setup.msi" "$OUTDIR/$PRODUCT-$BRANCH-Setup.msi"
 
 # Portable ZIP: the app, its shortcuts and <version>.txt, plus the Docs folder. Never tests, tools, keys or store assets.
-cp "$PUBLISH/KodiakCleaner.exe" installer/kodiak.cmd "$STAGE/portable/"
+cp "$PUBLISH/KodiakCleaner.exe" "$STAGE/portable/"
 (cd "$STAGE/portable" && zip -qr "$OUTDIR/$PRODUCT-$BRANCH-Portable.zip" ./*)
 echo "Output: $OUTDIR/$PRODUCT-$BRANCH-Setup.msi"
 echo "Output: $OUTDIR/$PRODUCT-$BRANCH-Portable.zip"
