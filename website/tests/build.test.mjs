@@ -22,6 +22,10 @@ test("a Thumbs.db or .DS_Store beside the screenshots doesn't break the build", 
     const png = readFileSync(join(dir, "src", "assets", "images", "screens", "disk-analyzer.png"));
     const v = createHash("sha256").update(png).digest("hex").slice(0, 10);
     const html = readFileSync(join(dir, "public", "features", "index.html"), "utf8");
+    // The Windows app reads the whole changelog before updating, to list every version between the installed one and the new one.
+    const changes = JSON.parse(readFileSync(join(dir, "public", "updates", "changelog.json"), "utf8"));
+    assert.equal(changes.changelog, readFileSync(join(dir, "content", "CHANGELOG.md"), "utf8"));
+    assert.match(changes.channel, /^(dev|beta|stable)$/);
     assert.ok(html.includes(`src="/images/screens/disk-analyzer.png?v=${v}" alt="Disk Analyzer map of folders and files colored by kind, with the Contents list beside it" width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`));
   } finally {
     rmSync(dir, { recursive: true, force: true });

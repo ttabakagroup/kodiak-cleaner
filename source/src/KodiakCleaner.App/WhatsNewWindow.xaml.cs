@@ -1,10 +1,18 @@
 using System.Windows;
 using KodiakCleaner.Core.About;
+using KodiakCleaner.Core.Updates;
 
 namespace KodiakCleaner.App;
 
+/// <summary>
+/// What's New, two ways: after an update (every version since the one the person had before), and before one (Ted, 2026-12-03:
+/// every version between the installed one and the one offered, so skipping 0.9.26 and 0.9.27 still shows their changes), with
+/// Install Update and Not Now. The list scrolls with a scroll bar that always shows.
+/// </summary>
 public partial class WhatsNewWindow : Window
 {
+    private readonly bool _coming;
+
     private WhatsNewWindow(IReadOnlyList<ChangelogRelease> releases, Version? previous)
     {
         InitializeComponent();
@@ -14,9 +22,32 @@ public partial class WhatsNewWindow : Window
             ? "Highlights of this version."
             : IsNewChannel(previous)
                 ? $"{AppInfo.Name} is now in {AppInfo.ChannelLabel}, and its changelog starts fresh here. About > All Changes Since the Start lists every earlier change."
-                : $"Everything that changed since version {previous.ToString(3)}, the version you had before.";
+                : $"Everything that changed since version {previous.ToString(3)}, the version you had before" +
+                  (releases.Count > 1 ? $": {UpdateChanges.Summary(releases)}, newest first." : ".");
         ReleaseList.ItemsSource = releases;
         ShowAgain.IsChecked = Settings.Current.ShowWhatsNewAfterUpdate;
+        SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
+    }
+
+    private WhatsNewWindow(IReadOnlyList<ChangelogRelease> releases, UpdateInfo offered, bool canInstall)
+    {
+        InitializeComponent();
+        _coming = true;
+        var newName = ReleaseChannels.VersionName(offered.Version, AppInfo.Channel, AppInfo.TargetStable);
+        Title = $"What's New in {AppInfo.Name} {newName}";
+        Heading.Text = $"What's New in {AppInfo.Name} {newName}";
+        Subheading.Text = $"Everything that changed since version {AppInfo.VersionName}, the version you have: " +
+                          $"{UpdateChanges.Summary(releases)}" + (releases.Count > 1 ? ", newest first." : ".");
+        ReleaseList.ItemsSource = releases;
+        ShowAgainRow.Visibility = Visibility.Collapsed;
+        FullChangelogButton.Visibility = Visibility.Collapsed;
+        CloseButton.Visibility = Visibility.Collapsed;
+        CloseButton.IsDefault = CloseButton.IsCancel = false;
+        NotNowButton.Visibility = Visibility.Visible;
+        NotNowButton.IsCancel = true;
+        InstallButton.Visibility = Visibility.Visible;
+        InstallButton.IsDefault = true;
+        if (!canInstall) InstallButton.Content = "Download from the Website";
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
     }
 
@@ -36,9 +67,16 @@ public partial class WhatsNewWindow : Window
         return w;
     }
 
+    /// <summary>Before updating: the changes in every version up to <paramref name="offered"/>. True when the person chose to install.</summary>
+    public static bool ShowComing(IReadOnlyList<ChangelogRelease> releases, UpdateInfo offered, bool canInstall)
+    {
+        var w = new WhatsNewWindow(releases, offered, canInstall) { Owner = Application.Current.MainWindow };
+        return w.ShowDialog() == true;
+    }
+
     protected override void OnClosed(EventArgs e)
     {
-        if (ShowAgain.IsChecked != Settings.Current.ShowWhatsNewAfterUpdate)
+        if (!_coming && ShowAgain.IsChecked != Settings.Current.ShowWhatsNewAfterUpdate)
         {
             Settings.Current.ShowWhatsNewAfterUpdate = ShowAgain.IsChecked == true;
             Settings.Current.Save();
@@ -47,6 +85,8 @@ public partial class WhatsNewWindow : Window
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Install_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
     private void FullChangelog_Click(object sender, RoutedEventArgs e)
     {

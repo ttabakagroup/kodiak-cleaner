@@ -616,6 +616,10 @@ privacy first, local first, security paramount, convenient, practical and useful
   file with the new version and the MSI's SHA-256 (release-<ver>/updates/beta.json). `UpdateManifest.Parse` only accepts a file whose
   "channel" is the app's own, so Dev 0.8.x installs read updates/dev.json with "channel": "dev"; that file points them at the newest Beta MSI
   (Dev 0.8.121 shows it as "0.9.0 Dev is available"; the MSI's name doesn't matter, only https://www.kodiakcleaner.app/...msi and its SHA-256).
+  What an update brings (Ted, 2026-12-03, 0.9.29 Beta): a check the person starts that finds a version reads
+  https://www.kodiakcleaner.app/updates/changelog.json (`UpdateChanges`; website build.mjs writes it from CHANGELOG.md) and opens
+  `WhatsNewWindow.ShowComing` with every version after the installed one up to the offered one (Install Update / Not Now; See What's
+  New reopens it). If that file can't be read the update still works. What's New's list keeps its wide, always-shown scroll bar.
   Portable self-update (Ted, 2026-11-28, 0.9.15 Beta): the update file may also carry `portable: {url, sha256}` (KodiakCleanerPortable.zip;
   the publish workflow writes and checks it). The same two switches apply; `UpdateService.CanInstall` needs that entry and a writable folder,
   else the person is pointed to the website. On exit `PortableUpdate.Apply` (Core) takes only top-level files and Docs\ from the ZIP, never

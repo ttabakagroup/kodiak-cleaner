@@ -10,23 +10,68 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xE789;" Style="{StaticResource Icon}" FontSize="22" Foreground="{DynamicResource AccentText}" Margin="0,0,12,0" />
-                <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}" FontSize="22" />
+                <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}" FontSize="22" TextWrapping="Wrap" />
             </StackPanel>
-            <TextBlock x:Name="Subheading" Style="{StaticResource PageSubtitle}" />
+            <TextBlock x:Name="Subheading" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" />
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="View Full Changelog" Click="FullChangelog_Click" />
-                <Button Content="Got It" Style="{StaticResource AccentButton}" Margin="0" IsDefault="True" IsCancel="True" Click="Close_Click" />
+                <Button x:Name="FullChangelogButton" Content="View Full Changelog" Click="FullChangelog_Click" />
+                <Button x:Name="NotNowButton" Content="Not Now" Visibility="Collapsed" Click="Close_Click" />
+                <Button x:Name="CloseButton" Content="Got It" Style="{StaticResource AccentButton}" Margin="0" IsDefault="True" IsCancel="True" Click="Close_Click" />
+                <Button x:Name="InstallButton" Content="Install Update" Style="{StaticResource AccentButton}" Margin="0"
+                        Visibility="Collapsed" Click="Install_Click" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel x:Name="ShowAgainRow" Orientation="Horizontal" VerticalAlignment="Center">
                 <CheckBox x:Name="ShowAgain" Style="{StaticResource ToggleSwitch}" />
                 <TextBlock Text="Show What's New After Updates" Margin="10,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
         </DockPanel>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- The list scrolls with a scroll bar that always shows (Ted, 2026-12-03: a long list of versions must be easy to scroll),
+             wider than the app's thin page bars and on a visible track. -->
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Visible">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
+                    <Setter Property="Width" Value="14" />
+                    <Setter Property="MinWidth" Value="14" />
+                    <Setter Property="Margin" Value="8,0,0,0" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="7">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                        <Track.DecreaseRepeatButton>
+                                            <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollPageButton}" />
+                                        </Track.DecreaseRepeatButton>
+                                        <Track.IncreaseRepeatButton>
+                                            <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollPageButton}" />
+                                        </Track.IncreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb>
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="Thumb">
+                                                        <Border x:Name="Bd" CornerRadius="5" Margin="2" MinHeight="28" Background="{DynamicResource Muted}" />
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentText}" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsDragging" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentText}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ScrollViewer.Resources>
             <ItemsControl x:Name="ReleaseList" ItemTemplate="{StaticResource ReleaseTemplate}" />
         </ScrollViewer>
     </DockPanel>

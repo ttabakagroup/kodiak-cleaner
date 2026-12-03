@@ -192,6 +192,10 @@ cpSync(at("src", "assets", "images"), join(out, "images"), { recursive: true });
 if (existsSync(at("src", "assets", "video"))) cpSync(at("src", "assets", "video"), join(out, "video"), { recursive: true });
 cpSync(at("src", "assets", "favicon.ico"), join(out, "favicon.ico"));
 cpSync(at("src", "static"), out, { recursive: true });
+// The Windows app's changelog for its update check (Ted, 2026-12-03): before updating, Kodiak Cleaner lists the changes in every
+// version between the installed one and the new one, so skipped versions' changes show too. Served from /updates/ (no-cache, JSON).
+mkdirSync(join(out, "updates"), { recursive: true });
+writeFileSync(join(out, "updates", "changelog.json"), JSON.stringify({ channel: appVersion.channel.toLowerCase(), changelog: read("content", "CHANGELOG.md") }) + "\n");
 
 // Links to other websites open in a new tab (Ted, 2026-10-10). Applied to every finished page,
 // so links written later, including ones in the synced Markdown documents, get it too.

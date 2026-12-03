@@ -66,6 +66,8 @@ public sealed class SettingsViewModel : ObservableObject
 {
     private readonly Action _cleanerOptionsChanged;
     private UpdateInfo? _available;
+    /// <summary>Every version the found update brings (from the website's changelog), newest first; null when it couldn't be read.</summary>
+    private IReadOnlyList<ChangelogRelease>? _availableChanges;
 
     public SettingsViewModel(Action cleanerOptionsChanged)
     {
@@ -93,6 +95,7 @@ public sealed class SettingsViewModel : ObservableObject
         BackUpSettingsCommand = new RelayCommand(BackUpSettings);
         CheckForUpdatesCommand = new RelayCommand(CheckForUpdatesAsync, () => !IsCheckingUpdates);
         InstallUpdateCommand = new RelayCommand(InstallUpdateAsync, () => _available is not null && !IsCheckingUpdates);
+        SeeWhatsNewCommand = new RelayCommand(() => ShowUpdateChanges(), () => _availableChanges is not null && !IsCheckingUpdates);
         BuildChoices();
 
         // Default order (Ted, 2026-10-23): General first, then the pages people open most, under each heading. Sort By › A to Z
@@ -423,6 +426,8 @@ public sealed class SettingsViewModel : ObservableObject
     }
     public ICommand CheckForUpdatesCommand { get; }
     public ICommand InstallUpdateCommand { get; }
+    /// <summary>Opens the list of changes in every version the found update brings (Ted, 2026-12-03).</summary>
+    public ICommand SeeWhatsNewCommand { get; }
 
     public string SettingsFile => Settings.FilePath;
     public string SettingsFileNote => Integration.IsStore
@@ -645,6 +650,7 @@ public sealed class SettingsViewModel : ObservableObject
     public string UpdateStatus { get => _updateStatus; private set => Set(ref _updateStatus, value); }
 
     public bool UpdateAvailable => _available is not null;
+    public bool HasUpdateChanges => _availableChanges is not null;
 
     public string LastChecked => Integration.IsStore ? StoreUpdatesText
         : S.LastUpdateCheckUtc is { } t ? $"Last checked {t.ToLocalTime():g}." : "Never checked.";
@@ -841,13 +847,30 @@ public sealed class SettingsViewModel : ObservableObject
         {
             var result = await UpdateService.CheckAsync();
             _available = result.Available ? result.Info : null;
-            UpdateStatus = result.Message + (result.Available && result.Info is { } found && !UpdateService.CanInstall(found) ? " Download it from the website." : "");
+            // Every version between this one and the new one (Ted, 2026-12-03), so skipped versions' changes show too.
+            _availableChanges = _available is { } offered ? await UpdateService.ChangesAsync(offered) : null;
+            UpdateStatus = result.Message
+                + (_availableChanges is { } changes ? $" What's New lists the changes in {UpdateChanges.Summary(changes)}." : "")
+                + (result.Available && result.Info is { } found && !UpdateService.CanInstall(found) ? " Download it from the website." : "");
         }
         finally
         {
             IsCheckingUpdates = false;
             OnPropertyChanged(nameof(UpdateAvailable));
+            OnPropertyChanged(nameof(HasUpdateChanges));
             OnPropertyChanged(nameof(LastChecked));
+        }
+        // A check the person asked for that finds a new version shows what it brings right away, with Install Update.
+        if (_availableChanges is not null) ShowUpdateChanges();
+    }
+
+    private void ShowUpdateChanges()
+    {
+        if (_available is not { } info || _availableChanges is not { } changes) return;
+        if (WhatsNewWindow.ShowComing(changes, info, UpdateService.CanInstall(info)))
+        {
+            if (UpdateService.CanInstall(info)) _ = InstallUpdateAsync();
+            else Shell.OpenUrl(AppInfo.HomepageUrl + "download/");
         }
     }
 

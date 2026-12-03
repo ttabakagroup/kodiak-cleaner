@@ -80,6 +80,28 @@ public static class UpdateService
         }
     }
 
+    /// <summary>
+    /// What <paramref name="info"/> brings: every version after the installed one up to the offered one, newest first, from the
+    /// website's changelog file (Ted, 2026-12-03: skipping versions still shows each one's changes). Null when the file can't be
+    /// read; the update itself still works without it.
+    /// </summary>
+    public static async Task<IReadOnlyList<ChangelogRelease>?> ChangesAsync(UpdateInfo info, CancellationToken ct = default)
+    {
+        try
+        {
+            using var resp = await Http.GetAsync(UpdateChanges.Url, ct);
+            if (!resp.IsSuccessStatusCode || resp.Content.Headers.ContentType?.MediaType != "application/json") return null;
+            var releases = UpdateChanges.Parse(await resp.Content.ReadAsStringAsync(ct));
+            var between = UpdateChanges.Between(releases, AppInfo.Version, info.Version);
+            return between.Count > 0 ? between : null;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            ActivityLog.Write("Updates", "Couldn't read the website's changelog: " + e.Message);
+            return null;
+        }
+    }
+
     private static void MarkChecked()
     {
         Settings.Current.LastUpdateCheckUtc = DateTime.UtcNow;
