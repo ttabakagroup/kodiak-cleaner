@@ -522,6 +522,12 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(value, v => S.WorkingIcon = v);
     }
 
+    public bool TerminalBar
+    {
+        get => S.TerminalBar;
+        set => Apply(value, v => S.TerminalBar = v);
+    }
+
     public bool NotifyNewStartup
     {
         get => S.NotifyNewStartup;

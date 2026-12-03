@@ -206,6 +206,11 @@ public sealed class RunLogTests : IDisposable
         var cli = Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs");
         Assert.Contains("RunLog.Start(", cli);
         Assert.Contains("!silent && !Has(\"noicon\")", cli);
+        // The bar is a setting, with /bar and /nobar for one run (Ted, 2026-12-03).
+        Assert.Contains("ShowBar(Settings.Current.TerminalBar, Has(\"bar\"), Has(\"nobar\"))", cli);
+        Assert.Contains("=> !noBar && (bar || setting)", cli);
+        Assert.Matches(new Regex(@"ini\.GetBool\(""General"", ""TerminalBar"""), Repo.Read("src", "KodiakCleaner.App", "Settings.cs"));
+        Assert.Contains("IsChecked=\"{Binding TerminalBar}\"", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
         Assert.Contains("var console = !silent && Output.Attach(openWindow: Has(\"console\"))", cli);
         // The moving icon never draws its own colors: they come from the scheme.
         var icon = Repo.Read("src", "KodiakCleaner.App", "WorkingIcon.cs");

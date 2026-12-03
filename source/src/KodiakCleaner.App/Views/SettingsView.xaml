@@ -198,6 +198,14 @@
                             <TextBlock Text="While a scheduled cleaning, Clean When Windows Starts, the jump list or a command-line run is working, a moving Kodiak Cleaner icon by the clock shows what it's cleaning. Right-click it to open the run's log or stop after the current item. Turn this off for fully silent runs." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TerminalBar}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show a Progress Bar in the Terminal" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When you start a cleaning from Command Prompt, PowerShell or Windows Terminal, a live bar on the last line shows the task it's on, how many are done, the percent and the time so far. Each finished task prints above it. Add /nobar or /bar to a command to decide for one run." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}">

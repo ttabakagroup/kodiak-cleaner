@@ -74,7 +74,7 @@ public static class Cli
                     Value("log"), Elevation.IsAdministrator);
                 _run.Echo = Output.Raw;
                 _run.Changed += Output.Progress;
-                Output.StartBar(_run.Status.StartedUtc);
+                if (ShowBar(Settings.Current.TerminalBar, Has("bar"), Has("nobar"))) Output.StartBar(_run.Status.StartedUtc);
                 Output.Raw($"{AppInfo.Name} {AppInfo.VersionName}: {_run.Status.Title}." + (_run.Status.LogFile is { } f ? $" Log: {f}" : ""));
                 if (!silent && !Has("noicon")) icon = WorkingIcon.Show(_run);
             }
@@ -435,6 +435,9 @@ public static class Cli
     /// opens, unless /console asks for a window of its own (Ted, 2026-12-03: echo on by default, never at the cost of silence).
     /// While a job runs, each line also goes into its run log.
     /// </summary>
+    /// <summary>The live bar (Ted, 2026-12-03): the Settings switch, unless /bar or /nobar decides for this run (/nobar wins).</summary>
+    public static bool ShowBar(bool setting, bool bar, bool noBar) => !noBar && (bar || setting);
+
     private static class Output
     {
         [DllImport("kernel32.dll")] private static extern bool AttachConsole(int processId);

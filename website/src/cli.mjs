@@ -48,6 +48,8 @@ export const cliExamples = [
 export const cliRunOptions = [
   ["(started from a terminal)", "Each step prints as it goes, with a small moving progress bar at the bottom: the item it's on, how many are done, the percent and the time so far. In Windows Terminal the tab and taskbar button show the progress too. Started any other way (a shortcut, Task Scheduler, a remote tool), nothing opens and the run stays silent."],
   ["/silent", "Fully silent: no output and no moving icon. The run log is still written and <code>/status</code> still sees it. (On its own, without a command, <code>--silent</code> opens Kodiak Cleaner in the system tray.)"],
+  ["/bar", "Shows the live progress bar for this run, even when Settings > General > Show a Progress Bar in the Terminal is off."],
+  ["/nobar", "Prints each step as a plain list, without the live progress bar on the last line."],
   ["/noicon", "Keeps the output but leaves out the moving icon by the clock."],
   ["/console", "Opens a window with the output when there's no terminal, for example from a shortcut. It closes 30 seconds after the run, or when you press Enter."],
   ["/log:\"C:\\path\\file.log\"", "Also writes the run log to a file you choose, even when Keep an Activity Log is off."],
