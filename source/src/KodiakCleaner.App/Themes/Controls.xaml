@@ -1114,24 +1114,50 @@
     </Style>
 
     <!-- One changelog release, used by About > Changelog and the What's New window -->
+    <!-- Text that reads like a TextBlock but can be highlighted and copied (Ted, 2026-12-03: What's New and the changelog). Read
+         only, no edge, not a Tab stop (What's New has Copy All for the keyboard); right-click gives Copy and Select All. -->
+    <Style x:Key="SelectableText" TargetType="TextBox">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="CaretBrush" Value="Transparent" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="SelectionOpacity" Value="0.35" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <!-- A Decorator, not a ScrollViewer, so the mouse wheel still scrolls the list around it. -->
+                    <Decorator x:Name="PART_ContentHost" Margin="-2,0" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <DataTemplate x:Key="ReleaseTemplate">
         <Border Style="{StaticResource Card}" Margin="0,0,0,12">
             <StackPanel>
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Date}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
+                    <TextBox Text="{Binding Title, Mode=OneWay}" Style="{StaticResource SelectableText}" FontSize="16" FontWeight="SemiBold" FontFamily="{DynamicResource FontDisplay}"
+                             AutomationProperties.Name="{Binding Title, Mode=OneWay}" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding Sections}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="0,12,0,0">
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" />
+                                <TextBox Text="{Binding Title, Mode=OneWay}" Style="{StaticResource SelectableText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}"
+                                         AutomationProperties.Name="{Binding Title, Mode=OneWay}" />
                                 <ItemsControl ItemsSource="{Binding Items}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <DockPanel Margin="0,5,0,0">
                                                 <TextBlock DockPanel.Dock="Left" Text="•" Width="16" Foreground="{DynamicResource Muted}" />
-                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+                                                <TextBox Text="{Binding Mode=OneWay}" Style="{StaticResource SelectableText}" AutomationProperties.Name="{Binding Mode=OneWay}" />
                                             </DockPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

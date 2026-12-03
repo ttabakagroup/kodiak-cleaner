@@ -86,6 +86,12 @@ public partial class WhatsNewWindow : Window
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
+    /// <summary>Every change listed, as plain text (Ted, 2026-12-03: the text can also be highlighted and copied piece by piece).</summary>
+    private void CopyAll_Click(object sender, RoutedEventArgs e)
+    {
+        if (ReleaseList.ItemsSource is IEnumerable<ChangelogRelease> releases) ClipboardHelper.CopyOrExplain(Changelog.ToText(releases));
+    }
+
     private void Install_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
     private void FullChangelog_Click(object sender, RoutedEventArgs e)

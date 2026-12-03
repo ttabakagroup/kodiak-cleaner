@@ -11,6 +11,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - When a check finds a new version, What's New opens and lists the changes in every version since yours, not just the newest. Going from 0.9.25 to 0.9.28, you see what 0.9.27 and 0.9.28 changed too, newest first, with Install Update and Not Now. See What's New beside Install Update opens it again.
 - What's New after an update says how many versions it covers, such as "3 versions (0.9.25 Beta to 0.9.28 Beta)".
 - What's New has a wider scroll bar that always shows, so a long list of changes is easy to scroll through.
+- The text in What's New (and About's list of changes) can be highlighted and copied: drag across it, or right-click for Copy and Select All. Copy All copies every change listed.
 
 ## [0.9.28 Beta] - 2026-12-03
 

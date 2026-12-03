@@ -68,6 +68,14 @@ public sealed class UpdateChangesTests
         Assert.Equal(new[] { "0.9.27", "0.9.25" }, between.Select(r => r.Version.ToString(3)));
     }
 
+    [Fact]
+    public void Copy_all_gives_plain_text_of_every_version()
+    {
+        var between = UpdateChanges.Between(UpdateChanges.Parse(Json(Log)), new Version(0, 9, 25), new Version(0, 9, 28));
+        var text = Changelog.ToText(between).Replace("\r\n", "\n");
+        Assert.Equal("Version 0.9.28 Beta (2026-12-03)\n\nCommand Line\n- Twenty-eight.\n\nVersion 0.9.27 Beta (2026-12-03)\n\nCleaner\n- Twenty-seven.\n", text);
+    }
+
     [Theory]
     [InlineData("{}")]
     [InlineData("[]")]

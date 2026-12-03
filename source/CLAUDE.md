@@ -619,7 +619,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   What an update brings (Ted, 2026-12-03, 0.9.29 Beta): a check the person starts that finds a version reads
   https://www.kodiakcleaner.app/updates/changelog.json (`UpdateChanges`; website build.mjs writes it from CHANGELOG.md) and opens
   `WhatsNewWindow.ShowComing` with every version after the installed one up to the offered one (Install Update / Not Now; See What's
-  New reopens it). If that file can't be read the update still works. What's New's list keeps its wide, always-shown scroll bar.
+  New reopens it). If that file can't be read the update still works. What's New's list keeps its wide, always-shown scroll bar. Changelog text (the shared ReleaseTemplate) is selectable via the `SelectableText` TextBox style (Decorator content host so the wheel still scrolls); What's New has Copy All (`Changelog.ToText`).
   Portable self-update (Ted, 2026-11-28, 0.9.15 Beta): the update file may also carry `portable: {url, sha256}` (KodiakCleanerPortable.zip;
   the publish workflow writes and checks it). The same two switches apply; `UpdateService.CanInstall` needs that entry and a writable folder,
   else the person is pointed to the website. On exit `PortableUpdate.Apply` (Core) takes only top-level files and Docs\ from the ZIP, never

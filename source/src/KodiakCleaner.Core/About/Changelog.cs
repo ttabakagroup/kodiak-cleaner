@@ -93,6 +93,23 @@ public static partial class Changelog
             .ToList();
     }
 
+    /// <summary>The releases as plain text for the clipboard (What's New's Copy All): heading and date, then each section and its items.</summary>
+    public static string ToText(IEnumerable<ChangelogRelease> releases)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var r in releases)
+        {
+            if (sb.Length > 0) sb.AppendLine();
+            sb.AppendLine(r.Date.Length > 0 ? $"{r.Title} ({r.Date})" : r.Title);
+            foreach (var section in r.Sections)
+            {
+                sb.AppendLine().AppendLine(section.Title);
+                foreach (var item in section.Items) sb.Append("- ").AppendLine(item);
+            }
+        }
+        return sb.ToString();
+    }
+
     // Compare on major.minor.build only, so 1.1 == 1.1.0 and 1.1.0.0.
     public static Version Normalize(Version v) => new(v.Major, Math.Max(v.Minor, 0), Math.Max(v.Build, 0));
 

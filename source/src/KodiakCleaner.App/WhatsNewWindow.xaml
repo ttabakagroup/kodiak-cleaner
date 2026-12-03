@@ -1,7 +1,7 @@
 <Window x:Class="KodiakCleaner.App.WhatsNewWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="600" Height="640" MinWidth="420" MinHeight="360"
+        Width="680" Height="660" MinWidth="560" MinHeight="360"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
@@ -17,6 +17,7 @@
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="CopyAllButton" Content="Copy All" Click="CopyAll_Click" ToolTip="Copy every change listed here as text" />
                 <Button x:Name="FullChangelogButton" Content="View Full Changelog" Click="FullChangelog_Click" />
                 <Button x:Name="NotNowButton" Content="Not Now" Visibility="Collapsed" Click="Close_Click" />
                 <Button x:Name="CloseButton" Content="Got It" Style="{StaticResource AccentButton}" Margin="0" IsDefault="True" IsCancel="True" Click="Close_Click" />
