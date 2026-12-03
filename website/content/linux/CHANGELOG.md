@@ -1,5 +1,11 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.25 Dev] - 2026-12-03
+
+### Added
+- **A log of every cleaning action:** `--clean-now`, scheduled cleanings and Clean When You Sign In now write each item and its result, with the time, to their own run log in `~/.local/share/kodiak-cleaner/Logs/Runs` (the newest 100 are kept), and print the same lines in the terminal they were started from, with a small moving progress bar on the last line (the item it's on, how far along it is and how long it's been going). `--silent` keeps the terminal quiet (the log is still written), and `--log=FILE` writes a copy where you choose. Keep an Activity Log turns the run logs off.
+- **Ask what it's doing:** `kodiak-cleaner --status` says what a running cleaning is doing right now (the item it's on, how far along it is, when it started and where its log is), or the last run's result when nothing is running. `--status --follow` prints the cleaning's log live until it ends.
+
 ## [0.8.24 Dev] - 2026-11-28
 
 ### Added
