@@ -214,7 +214,11 @@ privacy first, local first, security paramount, convenient, practical and useful
   Never name or reference any third-party driver removal tool in the app, docs or replies.
 - Advanced Cleaning tasks (0.8.18, `CleanTargetKind.Task`, `SystemTasks`): only Windows' own tools from System32 (DISM, powercfg, compact,
   vssadmin, wevtutil, netsh, Disk Cleanup's VolumeCaches handlers, DnsFlushResolverCache); registry changes backed up first; event logs exported and checked before clearing;
-  shadow copies keep the newest. `CleanTarget.Warning` items: caution text, confirm on tick, skipped by Select All and by AutoClean.
+  shadow copies keep the newest. One exception (Ted, 2026-12-03): Wipe Free Space (`task.wipefree`) was cipher /w (three passes, hours, no
+  progress, kept running after Stop); it now runs Drive Wiper's `FreeSpaceWiper` on the Windows drive (one pass of zeros) and reports
+  `TaskProgress` through `TargetRun.Clean(ct, progress)`/`SystemTasks.Run(id, ct, progress)`, worded by Core `WipeMeter` ("Writing zeros:
+  12.4 GB of 80.0 GB (pass 1 of 1) · 95 MB/s · about 14 min left"); the Cleaner shows it in the row, summary and bar. Drive Wiper's
+  free-space card uses the same `WipeMeter` (time left is the card's own line). `CleanTarget.Warning` items: caution text, confirm on tick, skipped by Select All and by AutoClean.
   Never add the Windows Installer cache itself (C:\Windows\Installer's .msi/.msp files; only its $PatchCache$, 0.9.14) or the Security
   event log, and never delete Defender or File History files directly.
 - Disk Cleanup items (Ted, 0.8.61, `task.dc.*`): items whose files only Windows may judge (Defender, Diagnostic Data Viewer, Feedback Hub,
@@ -234,7 +238,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   only under Advanced Cleaning with a warning. Programs (AMD, AnyDesk, Discord, FileZilla, OneDrive, Node.js, NVIDIA, Steam, Telegram,
   VLC, WhatsApp, Zoom) are listed only when their folder exists and only offer caches, logs and installer leftovers. Broken Start Menu/
   Desktop shortcuts use `ShellLink.IsBroken` (fixed, ready drives only). Downloads items (by kind, top level only, `CleanRule.Filter`)
-  and Jump Lists, Folder views (shellbags), Environment Path and Wipe Free Space (cipher /w) ask first. Registry history lists
+  and Jump Lists, Folder views (shellbags), Environment Path and Wipe Free Space ask first. Registry history lists
   (`SystemTasks.RegistryLists`) are backed up to .reg before clearing. Left out on purpose: databases compaction, browsers' last download
   location and separate download history (Chromium's is in History, which Browsing History deletes; Firefox's sits with bookmarks in
   places.sqlite), tray icon cache (Explorer writes its copy back), Sticky Notes' notes, Notepad++ backups (unsaved work), WhatsApp's

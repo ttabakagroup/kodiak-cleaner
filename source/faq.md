@@ -104,6 +104,10 @@ Deep Cleaning, on the Cleaner page, opens its own list of every Cleaner item and
 
 Reset to Default, under Settings, Advanced, puts every setting, your sidebar Favorites and your Cleaner selections back to how they were at install, and shows every hidden tool again. It keeps your Supporter code, your cleaning history, your scheduled cleanings and every backup, log and report.
 
+## What Does Wiping Free Space Do?
+
+Deleting a file only marks its space as free, so the old contents stay on the drive until something is written over them. Wiping free space writes over that space: Kodiak Cleaner fills the drive's free space with temporary files of zeros until the drive is full, makes sure they reach the drive, then deletes them. Your own files are never touched. It's in two places: Drive Wiper's Free Space Only (any drive, with a choice of one pass of zeros or more passes) and the Cleaner's Wipe Free Space under Advanced Cleaning (the Windows drive, one pass of zeros). Both show what's being written, how much of how much, the speed and the time left, for example "Writing zeros: 12.4 GB of 80.0 GB (pass 1 of 1) · 95 MB/s". While it runs the drive is full, so other programs may warn about low space; Stop deletes the temporary files at once. On an SSD it isn't needed, because the drive already clears deleted data itself, and it adds wear.
+
 ## What Is Kodiak Cleaner Beta?
 
 Kodiak Cleaner Beta (versions 0.9) is the last step before the first full release, 1.0. Every tool is there, and more people are testing it, so please report anything that doesn't work under Settings, Contact & Feedback. About, See All Changes lists every change in the Beta.

@@ -2,7 +2,10 @@ using System.Security.Cryptography;
 
 namespace KodiakCleaner.Core.Tools;
 
-public sealed record WipeProgress(int Pass, int Passes, long BytesWritten, long BytesTotal);
+/// <summary>What a free-space wipe is doing: writing a pass's filler files, or removing them again.</summary>
+public enum WipeStage { Writing, Removing }
+
+public sealed record WipeProgress(int Pass, int Passes, long BytesWritten, long BytesTotal, WipeStage Stage = WipeStage.Writing);
 
 /// <summary>
 /// Overwrites a drive's free space so deleted files cannot be recovered: fills it with filler files
@@ -78,6 +81,7 @@ public static class FreeSpaceWiper
                 if (!pattern.IsRandom) Array.Fill(buffer, pattern.Fill!.Value);
                 int fileIndex = 0;
                 bool full = false;
+                progress?.Report(new WipeProgress(pass, passes, 0, target)); // shows the pass has started before the first 64 MB
 
                 while (!full && written < target)
                 {
@@ -110,6 +114,7 @@ public static class FreeSpaceWiper
                     throw new IOException("Nothing could be written to the drive, so free space wasn't wiped.");
                 totalWritten += written;
                 progress?.Report(new WipeProgress(pass, passes, written, written));
+                progress?.Report(new WipeProgress(pass, passes, written, written, WipeStage.Removing));
                 DeleteWorkFolder(work);
             }
         }

@@ -5,6 +5,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using KodiakCleaner.Core.Cleaning;
+using KodiakCleaner.Core.Tools;
 using KodiakCleaner.Core.RegistryTools;
 using KodiakCleaner.Core.Util;
 
@@ -479,6 +480,10 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
 
+    private RunningTask? _cleanTask;
+    /// <summary>The clean in progress, so the bar shows how far along it is (Ted, 2026-12-03); null while analyzing (the bar just moves).</summary>
+    public RunningTask? CleanTask { get => _cleanTask; private set => Set(ref _cleanTask, value); }
+
     /// <param name="askFirst">False for Deep Cleaning, which asked already.</param>
     /// <param name="saveTicks">False for Deep Cleaning, which puts your own ticks back afterwards.</param>
     /// <returns>True when the cleaning ran to the end (not stopped, nothing to do or declined).</returns>
@@ -496,6 +501,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
 
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Cleaning Files");
+        CleanTask = task;
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         long freed = 0;
@@ -505,10 +511,19 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             int done = 0;
             foreach (var item in toClean)
             {
-                task.Step(done++, toClean.Count);
+                var index = done++;
+                task.Step(index, toClean.Count);
                 item.Status = "Cleaning…";
                 Summary = $"Cleaning {item.Group}: {item.Name}…";
-                var (f, fail, status) = await Task.Run(() => item.Run.Clean(ct), ct);
+                // A long Windows task (Wipe Free Space) says what it's doing in the row, the summary and the bar (Ted, 2026-12-03).
+                var progress = new Progress<TaskProgress>(p =>
+                {
+                    if (ct.IsCancellationRequested) return;
+                    item.Status = p.Brief ?? p.Text;
+                    Summary = $"{item.Name}: {p.Text}";
+                    if (p.Percent is { } percent) task.Percent = (index + percent / 100) * 100 / toClean.Count;
+                });
+                var (f, fail, status) = await Task.Run(() => item.Run.Clean(ct, progress), ct);
                 freed += f;
                 failed += fail;
                 if (item.Run.Ran)
@@ -518,6 +533,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
                 }
                 item.Size = item.Target.Kind is CleanTargetKind.Task or CleanTargetKind.BrowserEdit && f == 0 ? "" : ByteSize.Format(f);
                 item.Status = status;
+                ct.ThrowIfCancellationRequested(); // Stop during a task that ends itself cleanly (Wipe Free Space) still stops the run
             }
             TotalText = ByteSize.Format(freed);
             TotalLabel = "freed";
@@ -535,6 +551,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         }
         finally
         {
+            CleanTask = null;
             IsBusy = false;
             Settings.Current.Save();
             if (Sort is CleanSort.LastCleaned or CleanSort.MostSpaceFreed) ApplyOrder();

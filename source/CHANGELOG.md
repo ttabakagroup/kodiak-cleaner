@@ -5,6 +5,19 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.27 Beta] - 2026-12-03
+
+### Cleaner
+- Wipe Free Space (under Advanced Cleaning, and in /deepcleaning /all) now shows what it's doing: "Writing zeros: 12.4 GB of 80.0 GB (pass 1 of 1) · 95 MB/s · about 14 min left", in the item's row, the line above the list and the progress bar. Before, it ran for hours with nothing to show.
+- It now writes one pass of zeros, which is enough for any modern drive, instead of three passes, so it takes about a third of the time. Stop deletes its temporary files at once and gives the space back.
+
+### Drive Wiper
+- Free Space Only explains what it does: it fills the free space with temporary files of zeros (or the chosen pattern) until the drive is full, makes sure they reach the drive, then deletes them.
+- Its progress card says what is being written (zeros, ones or random data), how much of how much, which pass and the writing speed, then "Removing the filler files" at the end of each pass.
+
+### Help
+- New FAQ answer: What Does Wiping Free Space Do?
+
 ## [0.9.25 Beta] - 2026-12-01
 
 ### Lists and Tables

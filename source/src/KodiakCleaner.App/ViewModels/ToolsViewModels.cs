@@ -907,6 +907,12 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
             _ => "30 passes: the DoD pattern (zeros, ones, random) ten times over. It isn't a published standard and no modern drive needs it; it takes about 30 times as long as one pass.",
         } + (EntireDrive ? SsdNote : "");
 
+    /// <summary>What Free Space Only really does, in plain words (Ted, 2026-12-03: "I'm not sure what the free-space option does").</summary>
+    public const string FreeSpaceHow =
+        "How it works: deleting a file only marks its space as free, so the old contents stay on the drive. Kodiak Cleaner fills the free space " +
+        "with temporary files of zeros (or the chosen pattern) until the drive is full, makes sure they reach the drive, then deletes them. " +
+        "The card at the top shows what it's writing, how much is done, the speed and the time left.";
+
     public string DriveNote => EntireDrive
         ? "Everything on the ticked drives is destroyed and can't be recovered. Drives that hold Windows, Kodiak Cleaner, your user folder or programs can't be ticked."
         : SelectedDrive is not { } d ? ""
@@ -1222,7 +1228,6 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Wiping Free Space");
         var method = Method;
-        var patterns = WipeMethods.Passes(method);
         BeginWipe(task, "Wiping Free Space", $"{d.Display} · {ByteSize.Format(d.Free)} free · {d.KindName} · {WipeMethods.Name(method)}");
         Percent = 0;
         task.Percent = 0;
@@ -1230,12 +1235,14 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         string title = "Wipe Finished", glyph = GlyphDone;
         try
         {
+            // What it's writing, how much of how much, which pass and the speed (Ted, 2026-12-03); the time left is the card's own line.
+            var meter = new WipeMeter();
+            WipeStep = WipeMeter.Starting;
             var progress = new Progress<WipeProgress>(p =>
             {
-                Percent = p.BytesTotal > 0 ? 100.0 * ((p.Pass - 1) + (double)p.BytesWritten / p.BytesTotal) / p.Passes : 0;
+                Percent = WipeMeter.Percent(p);
                 task.Percent = Percent;
-                var name = p.Pass >= 1 && p.Pass <= patterns.Count ? $" ({patterns[p.Pass - 1].Name})" : "";
-                WipeStep = $"Pass {p.Pass} of {p.Passes}{name}: {ByteSize.Format(p.BytesWritten)} of {ByteSize.Format(p.BytesTotal)}";
+                WipeStep = meter.Describe(p, timeLeft: false);
             });
             var root = d.Root;
             await Task.Run(() => FreeSpaceWiper.Wipe(root, passes, () => new DriveInfo(root).AvailableFreeSpace, progress, _cts.Token));

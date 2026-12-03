@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using KodiakCleaner.Core.Cleaning;
+using KodiakCleaner.Core.Tools;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
@@ -58,8 +59,9 @@ public sealed class TargetRun
         else Files = FileCleaner.Analyze(Target.Rules, ct);
     }
 
+    /// <param name="progress">How far a long Windows task has got (only Wipe Free Space reports it so far).</param>
     /// <returns>Bytes freed, items that could not be removed, and a status line.</returns>
-    public (long Freed, int Failed, string Status) Clean(CancellationToken ct)
+    public (long Freed, int Failed, string Status) Clean(CancellationToken ct, IProgress<TaskProgress>? progress = null)
     {
         Ran = false;
         if (!Analyzed) Analyze(ct);
@@ -70,7 +72,7 @@ public sealed class TargetRun
         if (Plan is not null)
         {
             Plan = null;
-            var (bytes, status) = Target.Edit is { } edit ? BrowserData.Run(edit, ct) : SystemTasks.Run(Target.TaskId, ct);
+            var (bytes, status) = Target.Edit is { } edit ? BrowserData.Run(edit, ct) : SystemTasks.Run(Target.TaskId, ct, progress);
             return (bytes, 0, status);
         }
         if (Bin is { } bin)
