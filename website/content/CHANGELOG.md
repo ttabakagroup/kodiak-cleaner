@@ -5,6 +5,17 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.30 Beta] - 2026-12-03
+
+### Command Line
+- Each step now gets its own small progress bar and clock on the terminal's bottom line once it has run for two seconds, next to the bar for the whole run: "| step [███░░░░░░░] 40%  3:30". A step that can't say how far along it is shows a block moving back and forth, so you can see it's still working.
+- Long Advanced Cleaning steps report real progress: Windows Component Store shows DISM's own percentage, Compress System Installation counts the files compressed so far and names the folder it's in, and the Disk Cleanup items (such as Windows Update Cleanup) show how much they've freed of how much.
+- In a narrow window the bar shortens the step's name first, so the live numbers stay readable.
+- /status also says how long the current step has taken.
+
+### Cleaner
+- The same progress shows in the Cleaner's row for these items while they run.
+
 ## [0.9.29 Beta] - 2026-12-03
 
 ### Command Line

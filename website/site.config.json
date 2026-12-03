@@ -11,6 +11,10 @@
     "portableSize": "67.8 MB"
   },
   "releases": {
+    "0.9.30": {
+      "installerSize": "77.1 MB",
+      "portableSize": "69.7 MB"
+    },
     "0.9.29": {
       "installerSize": "77.1 MB",
       "portableSize": "69.7 MB"
