@@ -5,6 +5,18 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.29 Beta] - 2026-12-03
+
+### Command Line
+- New Settings > General > Show a Progress Bar in the Terminal (on by default): the live bar on the last line of Command Prompt, PowerShell or Windows Terminal while a cleaning runs from the command line, showing the task it's on, how many are done, the percent and the time so far, with each finished task printed above it. Turn it off to get only the plain list of steps.
+- /nobar leaves the bar out for one run, and /bar shows it for one run even when the setting is off.
+
+### Updates
+- When a check finds a new version, What's New opens and lists the changes in every version since yours, not just the newest. Going from 0.9.25 to 0.9.28, you see what 0.9.27 and 0.9.28 changed too, newest first, with Install Update and Not Now. See What's New beside Install Update opens it again.
+- What's New after an update says how many versions it covers, such as "3 versions (0.9.25 Beta to 0.9.28 Beta)".
+- What's New has a wider scroll bar that always shows, so a long list of changes is easy to scroll through.
+- The text in What's New (and About's list of changes) can be highlighted and copied: drag across it, or right-click for Copy and Select All. Copy All copies every change listed.
+
 ## [0.9.28 Beta] - 2026-12-03
 
 ### Command Line
