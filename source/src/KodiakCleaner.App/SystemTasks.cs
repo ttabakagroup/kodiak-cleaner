@@ -64,10 +64,15 @@ public static class SystemTasks
             case "task.branchcache":
                 return (0, Tool(Sys("netsh.exe"), "branchcache flush", TimeSpan.FromMinutes(2), ct) == 0 ? "BranchCache emptied" : "BranchCache isn't in use on this PC");
             case "task.components":
-                return Measured(() => Tool(Sys("Dism.exe"), "/Online /Cleanup-Image /StartComponentCleanup /NoRestart", TimeSpan.FromHours(2), ct),
+                // DISM draws its own percentage bar; each redraw becomes this step's progress (0.9.30).
+                return Measured(() => Tool(Sys("Dism.exe"), "/Online /Cleanup-Image /StartComponentCleanup /NoRestart", TimeSpan.FromHours(2), ct,
+                        out _, piece => { if (ToolProgress.Dism(piece) is { } p) progress?.Report(p); }),
                     "Windows component store cleaned up", "DISM reported a problem (code {0})");
             case "task.compactos":
-                return Measured(() => Tool(Sys("compact.exe"), "/CompactOS:always", TimeSpan.FromHours(3), ct),
+                // compact names each folder and file it compresses; the count is this step's progress (0.9.30).
+                var counter = new ToolProgress.CompactCounter();
+                return Measured(() => Tool(Sys("compact.exe"), "/CompactOS:always", TimeSpan.FromHours(3), ct,
+                        out _, piece => { if (counter.Read(piece) is { } p) progress?.Report(p); }),
                     "Windows is now compressed", "compact reported a problem (code {0})");
             case "task.hibernate":
                 return Measured(() => Tool(Sys("powercfg.exe"), "/hibernate off", TimeSpan.FromMinutes(2), ct),
@@ -93,7 +98,7 @@ public static class SystemTasks
             case "task.storagesense":
                 return StorageSense.Run(ct);
             case var dc when DiskCleanup.Handlers.ContainsKey(dc):
-                return DiskCleanup.Run(dc, ct);
+                return DiskCleanup.Run(dc, ct, progress);
             default:
                 return (0, "Unknown task");
         }
@@ -182,7 +187,12 @@ public static class SystemTasks
     /// <summary>Runs a Windows tool hidden and waits for it. Returns its exit code (-1 if it couldn't start or was cancelled).</summary>
     private static int Tool(string exe, string arguments, TimeSpan limit, CancellationToken ct) => Tool(exe, arguments, limit, ct, out _);
 
-    private static int Tool(string exe, string arguments, TimeSpan limit, CancellationToken ct, out string output)
+    private static int Tool(string exe, string arguments, TimeSpan limit, CancellationToken ct, out string output) =>
+        Tool(exe, arguments, limit, ct, out output, null);
+
+    /// <param name="onPiece">Called with each line (and each carriage-return redraw) the tool prints, as it prints it, so its own
+    /// progress can be shown while it works (0.9.30).</param>
+    private static int Tool(string exe, string arguments, TimeSpan limit, CancellationToken ct, out string output, Action<string>? onPiece)
     {
         output = "";
         if (!File.Exists(exe)) return -1;
@@ -198,7 +208,7 @@ public static class SystemTasks
         {
             using var p = Process.Start(info);
             if (p is null) return -1;
-            var read = p.StandardOutput.ReadToEndAsync();
+            var read = onPiece is null ? p.StandardOutput.ReadToEndAsync() : Stream(p.StandardOutput, onPiece);
             p.StandardError.ReadToEndAsync();
             var deadline = DateTime.UtcNow + limit;
             // A cancel stops waiting, not the tool: stopping DISM or compact part way could leave Windows half done.
@@ -208,6 +218,26 @@ public static class SystemTasks
             return p.ExitCode;
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return -1; }
+    }
+
+    /// <summary>Reads a tool's output as it comes, handing each piece on; returns all of it at the end.</summary>
+    private static async Task<string> Stream(StreamReader reader, Action<string> onPiece)
+    {
+        var all = new System.Text.StringBuilder();
+        var splitter = new ToolProgress.Splitter(piece =>
+        {
+            try { onPiece(piece); }
+            catch (Exception e) when (e is FormatException or ArgumentException or InvalidOperationException) { } // progress never stops the tool
+        });
+        var buffer = new char[4096];
+        int n;
+        while ((n = await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+        {
+            all.Append(buffer, 0, n);
+            splitter.Add(buffer.AsSpan(0, n));
+        }
+        splitter.End();
+        return all.ToString();
     }
 
     private static long? HibernationFile()
@@ -637,9 +667,9 @@ public static class SystemTasks
         /// Runs the item's own Windows handler directly (<see cref="VolumeCacheHandler"/>), never the Disk Cleanup program, so
         /// nothing opens on screen (Ted, 0.9.23). Windows' handler decides what is safe to remove, as it does inside Disk Cleanup.
         /// </summary>
-        public static (long, string) Run(string id, CancellationToken ct) => RunHandler(id, purge: true, ct);
+        public static (long, string) Run(string id, CancellationToken ct, IProgress<TaskProgress>? progress = null) => RunHandler(id, purge: true, ct, progress);
 
-        private static (long, string) RunHandler(string id, bool purge, CancellationToken ct)
+        private static (long, string) RunHandler(string id, bool purge, CancellationToken ct, IProgress<TaskProgress>? progress = null)
         {
             if (Find(id) is not { } name) return (0, "Not on this version of Windows");
             try
@@ -648,7 +678,7 @@ public static class SystemTasks
                 using var key = root.OpenSubKey(name);
                 if (key is null) return (0, "Not on this version of Windows");
                 var before = purge ? FreeSpace() : 0;
-                var (bytes, status) = VolumeCacheHandler.Run(key, name, SystemDrive + "\\", purge, ct);
+                var (bytes, status) = VolumeCacheHandler.Run(key, name, SystemDrive + "\\", purge, ct, progress);
                 if (!purge) return (bytes ?? 0, status);
                 // The drive's own count is the truth; the handler's estimate is the fallback when other programs write meanwhile.
                 var gained = Math.Max(0, FreeSpace() - before);

@@ -10,6 +10,12 @@ public static class TerminalBar
 {
     public const int BarWidth = 20;
 
+    /// <summary>The bar for the step on its own (0.9.30, Ted: "progress bars for each step or action").</summary>
+    public const int StepWidth = 10;
+
+    /// <summary>A step gets its own bar and clock once it has run this long, so quick items don't flicker one in.</summary>
+    public static readonly TimeSpan StepShownAfter = TimeSpan.FromSeconds(2);
+
     /// <summary>The spinner when the terminal shows Unicode, and the plain one when it doesn't.</summary>
     public static readonly string[] Spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" };
     public static readonly string[] PlainSpinner = { "|", "/", "-", "\\" };
@@ -21,8 +27,11 @@ public static class TerminalBar
     /// <param name="unicode">The terminal's font has every character (Windows Terminal): the dotted spinner and "…".</param>
     /// <param name="blocks">It can show the block characters (every Windows console font can, with UTF-8 output).</param>
     /// <param name="itemPercent">How far through the current item (a long one such as Wipe Free Space): it moves the bar between items.</param>
+    /// <param name="stepElapsed">How long the current item has run. From <see cref="StepShownAfter"/> on, the step gets its own small bar
+    /// (filled by <paramref name="itemPercent"/>, or a block going back and forth when the tool can't say) and its own clock, so a long
+    /// step such as compressing Windows plainly keeps moving.</param>
     public static string Render(int done, int total, string now, TimeSpan elapsed, int frame, int width, bool unicode, bool blocks = true,
-        double? itemPercent = null)
+        double? itemPercent = null, TimeSpan? stepElapsed = null)
     {
         blocks |= unicode;
         char full = blocks ? '█' : '#', empty = blocks ? '░' : '.';
@@ -49,11 +58,60 @@ public static class TerminalBar
             bar = new string(empty, pos) + new string(full, block) + new string(empty, span - pos);
             count = "";
         }
-        var time = elapsed.TotalHours >= 1 ? $"{(int)elapsed.TotalHours}:{elapsed:mm\\:ss}" : $"{(int)elapsed.TotalMinutes}:{elapsed:ss}";
-        var text = $"  {spin} [{bar}]  {(count.Length > 0 ? count + "  " : "")}{time}  {now}";
+        var time = Clock(elapsed);
+        var step = "";
+        if (stepElapsed is { } se && (se >= StepShownAfter || itemPercent is not null))
+        {
+            string stepBar, stepPct;
+            if (itemPercent is { } p)
+            {
+                var f = (int)Math.Round(StepWidth * Math.Clamp(p, 0, 100) / 100);
+                stepBar = new string(full, f) + new string(empty, StepWidth - f);
+                stepPct = $"{(int)Math.Clamp(p, 0, 100),3}%  ";
+            }
+            else
+            {
+                const int block = 3;
+                var span = StepWidth - block;
+                var pos = frame % (2 * span);
+                if (pos > span) pos = 2 * span - pos;
+                stepBar = new string(empty, pos) + new string(full, block) + new string(empty, span - pos);
+                stepPct = "";
+            }
+            step = $"| step [{stepBar}] {stepPct}{Clock(se)}  ";
+        }
+        var head = $"  {spin} [{bar}]  {(count.Length > 0 ? count + "  " : "")}{time}  {step}";
         var max = Math.Max(10, width - 1);
+        var text = head + Fit(now, max - head.Length, unicode);
         return text.Length <= max ? text : text[..(max - 1)] + (unicode ? "…" : "~");
     }
+
+    /// <summary>
+    /// Fits "Advanced Cleaning: Compress System Installation: 42,310 files compressed" into <paramref name="room"/> characters while
+    /// keeping the live part at the end readable: it drops the group name first, then shortens the step's name, and only cuts the end
+    /// when even that isn't enough.
+    /// </summary>
+    internal static string Fit(string now, int room, bool unicode)
+    {
+        if (now.Length <= room || room <= 0) return now;
+        var parts = now.Split(": ");
+        if (parts.Length >= 3)
+        {
+            now = string.Join(": ", parts[1..]);
+            if (now.Length <= room) return now;
+            parts = parts[1..];
+        }
+        if (parts.Length < 2) return now;
+        var detail = parts[^1];
+        var name = string.Join(": ", parts[..^1]);
+        var dots = unicode ? "…" : "~";
+        var keep = room - detail.Length - 2 - dots.Length;
+        return keep >= 6 ? name[..Math.Min(name.Length, keep)].TrimEnd() + dots + ": " + detail : now;
+    }
+
+    /// <summary>"3:05", or "1:02:03" from an hour on.</summary>
+    public static string Clock(TimeSpan t) =>
+        t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t:mm\\:ss}" : $"{(int)t.TotalMinutes}:{t:ss}";
 
     /// <summary>The escape for Windows Terminal's own progress (tab and taskbar): <paramref name="percent"/> null clears it.</summary>
     public static string TaskbarProgress(int? percent, bool indeterminate = false) =>

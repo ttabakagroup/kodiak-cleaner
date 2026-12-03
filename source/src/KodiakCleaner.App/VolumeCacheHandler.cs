@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.InteropServices;
+using KodiakCleaner.Core.Tools;
 using Microsoft.Win32;
 
 namespace KodiakCleaner.App;
@@ -50,9 +51,16 @@ internal static class VolumeCacheHandler
     {
         private const int E_ABORT = unchecked((int)0x80004004);
         private readonly CancellationToken _ct;
-        public Progress(CancellationToken ct) => _ct = ct;
+        private readonly IProgress<TaskProgress>? _report;
+        public Progress(CancellationToken ct, IProgress<TaskProgress>? report) { _ct = ct; _report = report; }
         public int ScanProgress(ulong spaceUsed, uint flags, string? status) => _ct.IsCancellationRequested ? E_ABORT : S_OK;
-        public int PurgeProgress(ulong spaceFreed, ulong spaceToFree, uint flags, string? status) => _ct.IsCancellationRequested ? E_ABORT : S_OK;
+
+        /// <summary>Windows says how much it has freed of how much (0.9.30): that's this step's progress bar.</summary>
+        public int PurgeProgress(ulong spaceFreed, ulong spaceToFree, uint flags, string? status)
+        {
+            if (ToolProgress.Freed(spaceFreed, spaceToFree) is { } p) _report?.Report(p);
+            return _ct.IsCancellationRequested ? E_ABORT : S_OK;
+        }
     }
 
     // Flags Disk Cleanup passes in: this is a scheduled, unattended run (no questions, no settings button).
@@ -60,18 +68,20 @@ internal static class VolumeCacheHandler
     private const uint EVCF_OUTOFDISKSPACE = 0x80;
 
     /// <summary>Bytes the handler says it can free, or null when it couldn't be asked.</summary>
-    public static (long? Bytes, string Status) Run(RegistryKey handlerKey, string keyName, string volume, bool purge, CancellationToken ct)
+    public static (long? Bytes, string Status) Run(RegistryKey handlerKey, string keyName, string volume, bool purge, CancellationToken ct,
+        IProgress<TaskProgress>? progress = null)
     {
         (long?, string) result = (null, "Windows wouldn't start this item");
         // Handlers are written for Disk Cleanup's single-threaded apartment.
-        var thread = new Thread(() => result = RunOnThisThread(handlerKey, keyName, volume, purge, ct)) { IsBackground = true };
+        var thread = new Thread(() => result = RunOnThisThread(handlerKey, keyName, volume, purge, ct, progress)) { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         thread.Join();
         return result;
     }
 
-    private static (long?, string) RunOnThisThread(RegistryKey handlerKey, string keyName, string volume, bool purge, CancellationToken ct)
+    private static (long?, string) RunOnThisThread(RegistryKey handlerKey, string keyName, string volume, bool purge, CancellationToken ct,
+        IProgress<TaskProgress>? progress)
     {
         if (handlerKey.GetValue(null) is not string clsidText || !Guid.TryParse(clsidText, out var clsid))
             return (null, "Windows wouldn't start this item");
@@ -81,7 +91,7 @@ internal static class VolumeCacheHandler
             var type = Type.GetTypeFromCLSID(clsid, throwOnError: false);
             if (type is null) return (null, "Windows wouldn't start this item");
             handler = Activator.CreateInstance(type);
-            var callback = new Progress(ct);
+            var callback = new Progress(ct, progress);
             var key = handlerKey.Handle.DangerousGetHandle();
             uint flags = EVCF_SETTINGSMODE | EVCF_OUTOFDISKSPACE;
             int hr;

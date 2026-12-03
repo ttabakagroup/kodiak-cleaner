@@ -129,7 +129,7 @@ public sealed class RunLog : IDisposable
         RunStatusEntry s;
         lock (_gate)
         {
-            _status = _status with { Done = done, Total = total, Now = now, UpdatedUtc = utc, ItemPercent = null };
+            _status = _status with { Done = done, Total = total, Now = now, UpdatedUtc = utc, ItemPercent = null, ItemStartedUtc = utc };
             _item = now;
             _lastTenth = -1;
             s = _status;
@@ -146,14 +146,17 @@ public sealed class RunLog : IDisposable
     /// How the current item is getting on, from a long item such as Wipe Free Space (0.9.27): "Writing zeros: 12.4 GB of 80.0 GB".
     /// The bar and /status show it at once; the log gets a line every 10%, so a long item doesn't fill it.
     /// </summary>
-    public void Detail(string text, double? percent)
+    public void Detail(string text, double? percent) => Detail(text, percent, null);
+
+    /// <param name="brief">The short form for the bar and /status (the log keeps <paramref name="text"/>), so the line fits.</param>
+    public void Detail(string text, double? percent, string? brief)
     {
         RunStatusEntry s;
         bool log, publish;
         lock (_gate)
         {
             var utc = DateTime.UtcNow;
-            _status = _status with { Now = $"{_item}: {text}", UpdatedUtc = utc, ItemPercent = percent is { } p ? Math.Clamp(p, 0, 100) : null };
+            _status = _status with { Now = $"{_item}: {brief ?? text}", UpdatedUtc = utc, ItemPercent = percent is { } p ? Math.Clamp(p, 0, 100) : null };
             s = _status;
             var tenth = percent is { } q ? (int)(Math.Clamp(q, 0, 100) / 10) : _lastTenth;
             log = tenth != _lastTenth;
@@ -174,7 +177,7 @@ public sealed class RunLog : IDisposable
 
     private sealed class DirectProgress(RunLog log) : IProgress<KodiakCleaner.Core.Tools.TaskProgress>
     {
-        public void Report(KodiakCleaner.Core.Tools.TaskProgress value) => log.Detail(value.Text, value.Percent);
+        public void Report(KodiakCleaner.Core.Tools.TaskProgress value) => log.Detail(value.Text, value.Percent, value.Brief);
     }
 
     /// <summary>The run is over: the last line, the result kept for /status, and the status file removed.</summary>
@@ -253,6 +256,9 @@ public sealed record RunStatusEntry(int Pid, DateTime ProcessStartUtc, string Ki
 
     /// <summary>How far through the current item, 0 to 100, when it can tell (Wipe Free Space); null otherwise.</summary>
     public double? ItemPercent { get; init; }
+
+    /// <summary>When the current item started (0.9.30), so the bar and /status can say how long this one step has taken.</summary>
+    public DateTime? ItemStartedUtc { get; init; }
 }
 
 /// <summary>The last run that finished, for "nothing is running" answers.</summary>
@@ -356,6 +362,7 @@ public static class RunStatus
             sb.Append($"\r\n  Now: {where}{s.Now}");
             if (s.ItemPercent is { } ip) sb.Append($" ({ip:0}% of this item)");
             if (s.Total > 0) sb.Append($" ({100 * s.Done / s.Total}% done)");
+            if (s.ItemStartedUtc is { } item && nowUtc - item >= TerminalBar.StepShownAfter) sb.Append($"\r\n  This step: {Ago(nowUtc - item)} so far");
             sb.Append($"\r\n  Last update: {Ago(nowUtc - s.UpdatedUtc)} ago");
             if (s.LogFile is not null) sb.Append($"\r\n  Log: {s.LogFile}");
         }

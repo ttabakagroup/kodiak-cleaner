@@ -453,6 +453,7 @@ public static class Cli
         private static string _barText = "";
         private static int _frame, _done, _total;
         private static double? _itemPercent;
+        private static DateTime? _itemStarted;
         private static string _now = "Starting";
         private static DateTime _barStarted;
         private static bool _bar, _fancy, _windowsTerminal;
@@ -483,7 +484,7 @@ public static class Cli
 
         public static void Progress(RunStatusEntry s)
         {
-            lock (Gate) { _done = s.Done; _total = s.Total; _now = s.Now; _itemPercent = s.ItemPercent; }
+            lock (Gate) { _done = s.Done; _total = s.Total; _now = s.Now; _itemPercent = s.ItemPercent; _itemStarted = s.ItemStartedUtc; }
         }
 
         private static void Redraw()
@@ -495,7 +496,8 @@ public static class Cli
                 {
                     int width;
                     try { width = Console.WindowWidth; } catch (IOException) { width = 80; }
-                    var text = TerminalBar.Render(_done, _total, _now, DateTime.UtcNow - _barStarted, _frame++, width, _fancy, itemPercent: _itemPercent);
+                    var text = TerminalBar.Render(_done, _total, _now, DateTime.UtcNow - _barStarted, _frame++, width, _fancy, itemPercent: _itemPercent,
+                        stepElapsed: _itemStarted is { } item ? DateTime.UtcNow - item : null);
                     var pad = _barText.Length > text.Length ? new string(' ', _barText.Length - text.Length) : "";
                     // Windows Terminal also shows the progress on its tab and the taskbar button.
                     var taskbar = _windowsTerminal ? TerminalBar.TaskbarProgress(_total > 0 ? (int)(100 * (_done + (_itemPercent ?? 0) / 100) / _total) : null, indeterminate: _total == 0) : "";

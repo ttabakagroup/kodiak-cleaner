@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using KodiakCleaner.Core.Tools;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.Core.Tests;
@@ -266,5 +267,110 @@ public sealed class TerminalBarTests
         Assert.Equal("\u001b]9;4;1;25\u0007", TerminalBar.TaskbarProgress(25));
         Assert.Equal("\u001b]9;4;3;0\u0007", TerminalBar.TaskbarProgress(null, indeterminate: true));
         Assert.Equal("\u001b]9;4;0;0\u0007", TerminalBar.TaskbarProgress(null));
+    }
+}
+
+/// <summary>Each step's own bar and clock, and the tools' own progress read from their output (Ted, 2026-12-03, 0.9.30).</summary>
+public sealed class StepProgressTests
+{
+    [Fact]
+    public void A_narrow_window_keeps_the_live_part_readable()
+    {
+        const string now = "Advanced Cleaning: Compress System Installation: 42,310 files compressed";
+        Assert.Equal(now, TerminalBar.Fit(now, 200, false));
+        Assert.Equal("Compress System Installation: 42,310 files compressed", TerminalBar.Fit(now, 60, false));
+        var tight = TerminalBar.Fit(now, 40, false);
+        Assert.True(tight.Length <= 40, tight);
+        Assert.EndsWith("~: 42,310 files compressed", tight);
+        Assert.StartsWith("Compress", tight);
+        var frame = TerminalBar.Render(29, 98, now, TimeSpan.FromMinutes(4), 3, 128, unicode: false, stepElapsed: TimeSpan.FromSeconds(210));
+        Assert.True(frame.Length <= 127);
+        Assert.EndsWith("42,310 files compressed", frame);
+    }
+
+    [Fact]
+    public void A_long_step_gets_its_own_moving_bar_and_clock()
+    {
+        var quick = TerminalBar.Render(29, 98, "Advanced Cleaning: Compress System Installation", TimeSpan.FromMinutes(4), 3, 200, unicode: false,
+            stepElapsed: TimeSpan.FromSeconds(1));
+        Assert.DoesNotContain("step [", quick);
+        var slow = TerminalBar.Render(29, 98, "Advanced Cleaning: Compress System Installation", TimeSpan.FromMinutes(4), 3, 200, unicode: false,
+            stepElapsed: TimeSpan.FromSeconds(210));
+        Assert.Contains("| step [", slow);
+        Assert.Contains("3:30", slow);
+        Assert.Contains("Compress System Installation", slow);
+        // No percent from the tool: a block goes back and forth, so frames differ.
+        var other = TerminalBar.Render(29, 98, "x", TimeSpan.FromMinutes(4), 6, 200, unicode: false, stepElapsed: TimeSpan.FromSeconds(210));
+        Assert.NotEqual(slow[slow.IndexOf("step [", StringComparison.Ordinal)..][..18], other[other.IndexOf("step [", StringComparison.Ordinal)..][..18]);
+    }
+
+    [Fact]
+    public void A_step_with_a_percent_fills_its_bar()
+    {
+        var text = TerminalBar.Render(29, 98, "DISM", TimeSpan.FromMinutes(4), 0, 200, unicode: false, blocks: false, itemPercent: 60, stepElapsed: TimeSpan.FromSeconds(30));
+        Assert.Contains("step [######....]  60%  0:30", text);
+    }
+
+    [Fact]
+    public void Dism_bar_becomes_a_percent()
+    {
+        Assert.Equal(60, ToolProgress.Dism("[==========================60.0%                          ]")!.Percent);
+        Assert.Equal(100, ToolProgress.Dism("[==========================100.0%==========================]")!.Percent);
+        Assert.Equal(7.5, ToolProgress.Dism("[====  7,5%   ]")!.Percent);
+        Assert.Null(ToolProgress.Dism("Deployment Image Servicing and Management tool"));
+    }
+
+    [Fact]
+    public void Compact_counts_files_and_names_the_folder()
+    {
+        var c = new ToolProgress.CompactCounter();
+        Assert.Null(c.Read("Compacting OS binaries."));
+        var p = c.Read(" Compressing files in C:\\Windows\\System32\\");
+        Assert.Contains("now in C:\\Windows\\System32", p!.Text);
+        c.Read("kernel32.dll           1052672 :       544768 = 1.9 to 1 [OK]");
+        p = c.Read("ntdll.dll              2048000 :      1024000 = 2.0 to 1 [OK]");
+        Assert.Equal(2, c.Files);
+        Assert.Equal("2 files compressed", p!.Brief);
+        Assert.Null(p.Percent);
+    }
+
+    [Fact]
+    public void Splitter_cuts_at_line_ends_and_dism_redraws()
+    {
+        var pieces = new List<string>();
+        var s = new ToolProgress.Splitter(pieces.Add);
+        s.Add("line one\r\n[==  10.0%  ]".AsSpan());
+        s.Add("\r[====  20.0%   ]\r\nend".AsSpan());
+        s.End();
+        Assert.Equal(new[] { "line one", "[==  10.0%  ]", "[====  20.0%   ]", "end" }, pieces);
+    }
+
+    [Fact]
+    public void Disk_cleanup_freed_is_a_percent()
+    {
+        var p = ToolProgress.Freed(512L * 1024 * 1024, 2048L * 1024 * 1024)!;
+        Assert.Equal(25, p.Percent);
+        Assert.StartsWith("Freed ", p.Text);
+        Assert.Null(ToolProgress.Freed(0, 0));
+    }
+
+    [Fact]
+    public void Status_says_how_long_this_step_has_taken()
+    {
+        var now = new DateTime(2026, 12, 3, 20, 0, 0, DateTimeKind.Utc);
+        var s = new RunStatusEntry(1, now.AddMinutes(-5), "Command Line", "Deep Cleaning", now.AddMinutes(-5), now, "Advanced Cleaning: Compress System Installation",
+            29, 98, null, true) { ItemStartedUtc = now.AddMinutes(-3) };
+        Assert.Contains("This step: ", RunStatus.Describe(new[] { s }, null, now));
+    }
+
+    [Fact]
+    public void Long_tools_report_their_progress()
+    {
+        var tasks = Repo.Read("src", "KodiakCleaner.App", "SystemTasks.cs");
+        Assert.Contains("ToolProgress.Dism(piece)", tasks);
+        Assert.Contains("counter.Read(piece)", tasks);
+        Assert.Contains("DiskCleanup.Run(dc, ct, progress)", tasks);
+        Assert.Contains("ToolProgress.Freed(spaceFreed, spaceToFree)", Repo.Read("src", "KodiakCleaner.App", "VolumeCacheHandler.cs"));
+        Assert.Contains("stepElapsed: _itemStarted", Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs"));
     }
 }
