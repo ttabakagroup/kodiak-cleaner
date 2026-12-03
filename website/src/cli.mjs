@@ -11,13 +11,14 @@ export const cliCommands = [
   ["KodiakCleaner.exe /list-items", "Lists every Cleaner item ID and registry check ID for <code>/items:</code>, <code>/add:</code> and <code>/remove:</code>, marking the ones ticked on the Cleaner page and for Deep Cleaning."],
   ["KodiakCleaner.exe /list-programs", "Lists installed programs with their version and product code, for <code>/uninstall:</code>."],
   ["KodiakCleaner.exe /registry [/scan-only] [/categories:\"Fonts,Help Files\"]", "Scans the registry (every check, or the ones listed) and fixes what it finds. Every fix is backed up to a .reg file first. <code>/scan-only</code> lists the issues and changes nothing."],
+  ["KodiakCleaner.exe /status [/follow]", "Asks every running Kodiak Cleaner what it's doing (a command-line run, a scheduled cleaning, Clean When Windows Starts, or the open window and its tools) and exits at once: the item it's on (such as <code>12 of 48: Microsoft Edge: Cache</code>), how far along it is, when it started and where its log is. With nothing running it shows how the last run went. <code>/follow</code> keeps printing each new line of the running job's log until it ends (Ctrl+C stops following, not the job)."],
   ["KodiakCleaner.exe /uninstall:\"Program Name\" [/quiet]<br>KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} [/quiet]", "Backs up the program's registry entries, then runs its uninstaller and waits for it. <code>/quiet</code> asks it not to show anything (<code>msiexec /x {GUID} /qn</code>, or the program's own quiet uninstall). Leftover files aren't removed from here; use Programs &gt; Uninstall for that. Kodiak Cleaner never uninstalls itself; remove it from Control Panel."],
 ];
 
 /** Switches Kodiak Cleaner sets up in Windows by itself. They work typed by hand too. */
 export const cliSetUp = [
-  ["KodiakCleaner.exe /autoclean", "Cleans the ticked items with no window and no output. This is what Clean When Windows Starts and the jump list's Run Cleaner run."],
-  ["KodiakCleaner.exe /schedule:ID", "Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked. Make schedules on the Cleaner page with Schedule."],
+  ["KodiakCleaner.exe /autoclean", "Cleans the ticked items with no window. This is what Clean When Windows Starts and the jump list's Run Cleaner run. Each item goes in a run log, and a moving icon by the clock shows while it works."],
+  ["KodiakCleaner.exe /schedule:ID", "Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like <code>/autoclean</code>. Make schedules on the Cleaner page with Schedule."],
 ];
 
 export const exitCodes = [
@@ -25,6 +26,7 @@ export const exitCodes = [
   ["1", "Done with some failures."],
   ["2", "Wrong switch, nothing found, or the program named is Kodiak Cleaner itself."],
   ["3", "The uninstall didn't finish."],
+  ["4", "<code>/status</code>: nothing is running (an open window with no tool at work doesn't count)."],
 ];
 
 export const cliExamples = [
@@ -37,8 +39,29 @@ export const cliExamples = [
   ["List the registry issues without changing anything", "KodiakCleaner.exe /registry /scan-only"],
   ["Fix only the Fonts and Help Files checks", "KodiakCleaner.exe /registry /categories:\"Fonts,Help Files\""],
   ["Uninstall a program silently by its product code", "KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} /quiet"],
+  ["Clean with no output and no icon at all (the run log is still written)", "KodiakCleaner.exe /clean /silent"],
+  ["From another window: what is Kodiak Cleaner doing right now? Then watch it live", "kodiak /status\nkodiak /status /follow"],
   ["Clean in PowerShell, then read ExitCode", "Start-Process KodiakCleaner.exe -ArgumentList '/clean' -Wait -PassThru"],
 ];
+
+/** Output, logs, the moving icon and /status (Ted, 2026-12-03, app 0.9.28 Beta). Added to /clean, /deepcleaning, /registry and /uninstall. */
+export const cliRunOptions = [
+  ["(started from a terminal)", "Each step prints as it goes, with a small moving progress bar at the bottom: the item it's on, how many are done, the percent and the time so far. In Windows Terminal the tab and taskbar button show the progress too. Started any other way (a shortcut, Task Scheduler, a remote tool), nothing opens and the run stays silent."],
+  ["/silent", "Fully silent: no output and no moving icon. The run log is still written and <code>/status</code> still sees it. (On its own, without a command, <code>--silent</code> opens Kodiak Cleaner in the system tray.)"],
+  ["/noicon", "Keeps the output but leaves out the moving icon by the clock."],
+  ["/console", "Opens a window with the output when there's no terminal, for example from a shortcut. It closes 30 seconds after the run, or when you press Enter."],
+  ["/log:\"C:\\path\\file.log\"", "Also writes the run log to a file you choose, even when Keep an Activity Log is off."],
+];
+
+/** What the terminal shows during a run (for the Command Line page). */
+export const cliRunSample = `C:\\> kodiak /deepcleaning
+Kodiak Cleaner 0.9.28 Beta: Deep Cleaning. Log: C:\\Users\\you\\Documents\\Kodiak Cleaner\\Logs\\Runs\\2026-12-03 16-50-12 Deep Cleaning.log
+Deep Cleaning (your Deep Cleaning ticks): 48 items, then 15 registry checks.
+[1/48] Windows: Temporary Files...
+        Removed 1,204 files, 412 MB freed
+[2/48] Windows: Thumbnail Cache...
+        Removed 36 files, 88.1 MB freed
+  ⠹ [██░░░░░░░░░░░░░░░░░░]  3/48    4%  0:07  Microsoft Edge: Cache`;
 
 /** What --page= opens, A to Z by name (CommandLineHelp.Pages). */
 export const cliPages = [
@@ -84,6 +107,8 @@ export const msiOptions = [
 export const linuxCommands = [
   ["kodiak-cleaner --clean-now [--notify]", "Cleans the items ticked on the Cleaner page with no window and prints how much was freed. <code>--notify</code> also shows a desktop notification when it's done. This is what the app menu's Clean Now runs."],
   ["kodiak-cleaner --run-schedule=ID [--notify]", "Runs one scheduled cleaning with no window, as the systemd timer does at the time you picked. <code>--run-schedule ID</code> works too."],
+  ["kodiak-cleaner --status [--follow]", "Says what a running cleaning is doing right now (the item it's on, how far along it is, when it started and where its log is), or how the last one went. <code>--follow</code> prints its log live until it ends. Exit code 4 means nothing is running."],
+  ["--silent, --log=FILE", "Added to <code>--clean-now</code> or <code>--run-schedule</code>: <code>--silent</code> prints nothing (the log is still written), <code>--log=FILE</code> writes a copy of the log where you choose. Without <code>--silent</code>, each item prints as it's cleaned, with a moving progress bar in a terminal. Every cleaning without a window writes each item with its time to <code>~/.local/share/kodiak-cleaner/Logs/Runs</code>."],
   ["kodiak-cleaner --clean-now --sign-in", "What Clean When You Sign In runs. It's the same as <code>--clean-now</code>, and the activity log names it Clean When You Sign In."],
 ];
 

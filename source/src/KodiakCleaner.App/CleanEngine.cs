@@ -97,34 +97,55 @@ public sealed class TargetRun
 
 public static class AutoClean
 {
-    /// <summary>Runs the cleaner with the saved selections and no window (used at Windows startup and from the jump list).</summary>
+    /// <summary>
+    /// Runs the cleaner with the saved selections and no window (Clean When Windows Starts, the jump list's Run Cleaner, the tray's
+    /// Run Cleaner Now). Each item goes in a run log, and the moving icon shows while it works (Ted, 2026-12-03).
+    /// </summary>
     public static void Run()
     {
         var selected = Settings.Current.CheckedTargets?.ToHashSet();
-        var (freed, cleaned) = RunItems(TargetRun.Catalog().Where(t => selected?.Contains(t.Id) ?? t.EnabledByDefault));
-        ActivityLog.Write("Cleaner", $"Cleaned {cleaned} item(s) without a window (Windows startup or jump list), {ByteSize.Format(freed)} freed.");
+        using var run = StartRun("Without a Window", "Run Cleaner");
+        using var icon = WorkingIcon.Show(run);
+        var (freed, cleaned) = RunItems(TargetRun.Catalog().Where(t => selected?.Contains(t.Id) ?? t.EnabledByDefault), run);
+        var line = $"Cleaned {cleaned} item(s) without a window (Windows startup or jump list), {ByteSize.Format(freed)} freed.";
+        ActivityLog.Write("Cleaner", line);
+        run.Finish(line);
     }
+
+    /// <summary>A run log (and status file, for /status) for a cleaning with no window.</summary>
+    public static RunLog StartRun(string kind, string title) =>
+        RunLog.Start(Settings.Data.Logs, Settings.Current.KeepActivityLog, kind, title, admin: Elevation.IsAdministrator);
 
     /// <summary>
     /// Cleans <paramref name="targets"/> unattended and records each one in the Cleaner history. Items with a warning only run
-    /// when you click Run Cleaner yourself, never unattended. Returns the bytes freed and how many items ran.
+    /// when you click Run Cleaner yourself, never unattended. Each item and its result go in <paramref name="log"/> when given,
+    /// and Stop After This Item (the moving icon) ends it between items. Returns the bytes freed and how many items ran.
     /// </summary>
-    public static (long Freed, int Cleaned) RunItems(IEnumerable<CleanTarget> targets)
+    public static (long Freed, int Cleaned) RunItems(IEnumerable<CleanTarget> targets, RunLog? log = null)
     {
         long freed = 0;
-        int cleaned = 0;
-        foreach (var t in targets.Where(t => t.Warning.Length == 0))
+        int cleaned = 0, n = 0;
+        var list = targets.Where(t => t.Warning.Length == 0).ToList();
+        log?.Write($"Cleaning {TargetRun.Plural(list.Count, "item")}.");
+        foreach (var t in list)
         {
+            if (log?.Token.IsCancellationRequested == true) { log.Write($"Stopped before {t.Group}: {t.Name}."); break; }
+            log?.Step(n, list.Count, $"{t.Group}: {t.Name}");
+            n++;
             try
             {
                 var run = new TargetRun(t);
-                var (f, _, _) = run.Clean(CancellationToken.None);
+                var (f, _, status) = run.Clean(CancellationToken.None, log?.ItemProgress);
+                log?.Write($"[{n}/{list.Count}] {t.Group}: {t.Name}: {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
                 if (!run.Ran) continue;
                 Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
                 freed += f;
                 cleaned++;
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            catch (Exception e) when (Cli.ItemFailed(e))
+            {
+                log?.Write($"[{n}/{list.Count}] {t.Group}: {t.Name}: {e.Message}");
+            }
         }
         Settings.Current.Save();
         return (freed, cleaned);

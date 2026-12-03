@@ -1,6 +1,6 @@
 import { icons } from "../icons.mjs";
 import { pageHead } from "../layout.mjs";
-import { cliCommands, cliSetUp, exitCodes, cliExamples, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cleanItems, cmd, pre } from "../cli.mjs";
+import { cliCommands, cliSetUp, exitCodes, cliExamples, cliRunOptions, cliRunSample, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cleanItems, cmd, pre } from "../cli.mjs";
 
 // Command Line (Ted, 2026-11-28): every command-line argument in one easy-to-find place, linked from the footer, the FAQ,
 // the Features page's Command Line section and the Download page. The lists live in src/cli.mjs.
@@ -18,6 +18,7 @@ ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understan
   <a class="chip-link" href="#guide">Step-by-Step Guide</a>
   <a class="chip-link" href="#windows">Windows</a>
   <a class="chip-link" href="#items">Item IDs</a>
+  <a class="chip-link" href="#status">Progress, Logs and Status</a>
   <a class="chip-link" href="#examples">Examples and Exit Codes</a>
   <a class="chip-link" href="#open-a-page">Open a Page</a>
   <a class="chip-link" href="#set-up-by-kodiak-cleaner">Set Up by Kodiak Cleaner</a>
@@ -115,6 +116,14 @@ Deep Cleaning finished.</code></pre></li>
         i.whenInstalled ? `<br><span class="muted">Listed only when the program is installed.</span>` : "",
       ].join("")}</td><td>${i.deep ? "Recommended" : i.downloads ? "Only with <code>/downloads</code>" : `Not recommended: ${i.leftOut}`}</td></tr>`).join("")}
     </tbody></table></div>`).join("")}
+  </div>
+</section>
+
+<section class="feature-group" id="status">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Watch It Work: Progress, Logs and Status</h2><p class="lead">Every cleaning without a window (the command line, scheduled cleanings, Clean When Windows Starts and the jump list) writes each item and its result, with the time, to its own log in <code>Documents\\Kodiak Cleaner\\Logs\\Runs</code> (the newest 100 are kept), and a moving Kodiak Cleaner icon by the clock shows what it's cleaning; right-click it to open the log or stop after the current item. Type <code>KodiakCleaner.exe /status</code> in any terminal to ask a running Kodiak Cleaner what it's doing.</p></div>
+    <div class="card reveal"><span class="icon">${icons.terminal}</span><h3>What You See in the Terminal</h3><pre><code>${pre(cliRunSample)}</code></pre></div>
+    ${table("Output and log switches", cliRunOptions, "Switch")}
   </div>
 </section>
 

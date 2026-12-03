@@ -15,9 +15,15 @@ namespace KodiakCleaner.App;
 /// </summary>
 public static class Cli
 {
-    public const int Ok = 0, Partly = 1, BadArgs = 2, NotFinished = 3;
+    public const int Ok = 0, Partly = 1, BadArgs = 2, NotFinished = 3, NothingRunning = 4;
 
-    private static readonly string[] Commands = { "help", "?", "clean", "deepcleaning", "list-items", "registry", "uninstall", "list-programs" };
+    private static readonly string[] Commands = { "help", "?", "clean", "deepcleaning", "list-items", "registry", "status", "uninstall", "list-programs" };
+
+    /// <summary>The commands that do work, so they get a run log, a status file and the moving tray icon (Ted, 2026-12-03).</summary>
+    private static readonly string[] Jobs = { "deepcleaning", "clean", "registry", "uninstall" };
+
+    /// <summary>The run going on now (null for /help, /status and the lists); every <see cref="Output.Line"/> goes into its log.</summary>
+    private static RunLog? _run;
 
     /// <summary>True when the arguments ask for a command-line run.</summary>
     public static bool IsCommand(string[] args) => args.Any(a => Commands.Contains(Switch(a).Name));
@@ -38,33 +44,135 @@ public static class Cli
 
     public static int Run(string[] args)
     {
-        var console = Output.Attach();
         var switches = args.Select(Switch).Where(s => s.Name.Length > 0).ToList();
         string? Value(string name) => switches.FirstOrDefault(s => s.Name == name) is { Name.Length: > 0 } s ? s.Value : null;
         bool Has(string name) => switches.Any(s => s.Name == name);
         var quiet = Has("quiet");
+        // /silent: no output and no icon, for a fully silent run (the log is still written). The output otherwise goes to the
+        // terminal Kodiak Cleaner was started from, when there is one; /console opens a window for it only when asked.
+        var silent = Has("silent");
+        var console = !silent && Output.Attach(openWindow: Has("console"));
+        WorkingIcon? icon = null;
+        int code = Partly;
         try
         {
             if (Has("help") || Has("?"))
             {
                 if (console) Output.Line(Help);
-                else if (!quiet) { ThemeManager.Apply(); Dialogs.Info(Help, $"{AppInfo.Name} Command Line"); }
-                return Ok;
+                else if (!quiet && !silent) { ThemeManager.Apply(); Dialogs.Info(Help, $"{AppInfo.Name} Command Line"); }
+                return code = Ok;
             }
-            if (Has("list-items")) return ListItems();
-            if (Has("list-programs")) return ListPrograms();
-            if (Has("deepcleaning")) return DeepClean(Has("all"), Value("add"), Value("remove"), Has("downloads"));
-            if (Has("clean")) return Clean(Value("items"));
-            if (Has("registry")) return Registry(Has("scan-only"), Value("categories"));
-            if (Value("uninstall") is { } program) return Uninstall(program, quiet);
-            return Fail(BadArgs, "Nothing to do. Run KodiakCleaner.exe /help for the switches.");
+            if (Has("status")) return code = Status(Has("follow"));
+            if (Has("list-items")) return code = ListItems();
+            if (Has("list-programs")) return code = ListPrograms();
+
+            // A job: its own run log, status file and (unless /silent or /noicon) the moving icon by the clock.
+            var job = Jobs.FirstOrDefault(Has);
+            if (job is not null)
+            {
+                _run = RunLog.Start(Settings.Data.Logs, Settings.Current.KeepActivityLog, "Command Line", JobTitle(job, Value(job) ?? ""),
+                    Value("log"), Elevation.IsAdministrator);
+                _run.Echo = Output.Raw;
+                _run.Changed += Output.Progress;
+                Output.StartBar(_run.Status.StartedUtc);
+                Output.Raw($"{AppInfo.Name} {AppInfo.VersionName}: {_run.Status.Title}." + (_run.Status.LogFile is { } f ? $" Log: {f}" : ""));
+                if (!silent && !Has("noicon")) icon = WorkingIcon.Show(_run);
+            }
+            code = job switch
+            {
+                "deepcleaning" => DeepClean(Has("all"), Value("add"), Value("remove"), Has("downloads")),
+                "clean" => Clean(Value("items")),
+                "registry" => Registry(Has("scan-only"), Value("categories")),
+                "uninstall" => Uninstall(Value("uninstall") ?? "", quiet),
+                _ => Fail(BadArgs, "Nothing to do. Run KodiakCleaner.exe /help for the switches."),
+            };
+            return code;
         }
         catch (Exception e)
         {
             ActivityLog.Error("Command Line", e);
-            return Fail(Partly, "Error: " + e.Message);
+            return code = Fail(Partly, "Error: " + e.Message);
         }
-        finally { Output.Done(); }
+        finally
+        {
+            if (_run is { } run)
+            {
+                run.Finish((Stopping ? "Stopped from the tray icon before the end. " : "") + $"Exit code {code}: " +
+                           (CommandLineHelp.ExitCodes.FirstOrDefault(c => c.Code == code)?.Meaning ?? ""));
+                run.Dispose();
+                _run = null;
+            }
+            icon?.Dispose();
+            Output.Done();
+        }
+    }
+
+    /// <summary>The run's name, for its log file and /status: "Deep Cleaning", "Uninstall Program Name".</summary>
+    private static string JobTitle(string job, string value) => job switch
+    {
+        "clean" => "Clean",
+        "deepcleaning" => "Deep Cleaning",
+        "registry" => "Registry",
+        "uninstall" => value.Length > 0 ? "Uninstall " + value : "Uninstall",
+        _ => job,
+    };
+
+    /// <summary>
+    /// An error that ends one item but not the whole run (Ted, 2026-12-03): files in use or protected, and a Windows component
+    /// that fails or isn't there (a COM handler such as Storage Sense). The item is logged as failed and the run goes on.
+    /// </summary>
+    public static bool ItemFailed(Exception e) =>
+        e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or NotImplementedException
+            or NotSupportedException or InvalidOperationException or System.ComponentModel.Win32Exception;
+
+    /// <summary>Stop After This Item from the moving icon.</summary>
+    private static bool Stopping => _run?.Token.IsCancellationRequested == true;
+
+    private static void Step(int done, int total, string now) => _run?.Step(done, total, now);
+
+    private static long Length(string file)
+    {
+        try { return new FileInfo(file).Length; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
+    }
+
+    /// <summary>
+    /// /status (Ted, 2026-12-03): what every running Kodiak Cleaner is doing, from their status files. /follow then prints each new
+    /// line of the running jobs' logs until they end.
+    /// </summary>
+    private static int Status(bool follow)
+    {
+        var logs = Settings.Data.Logs;
+        var running = RunStatus.Running(logs).Where(s => s.Pid != Environment.ProcessId).ToList();
+        Output.Line(RunStatus.Describe(running, RunStatus.Last(logs), DateTime.UtcNow));
+        if (!running.Any(s => s.Busy)) return NothingRunning;
+        if (!follow) return Ok;
+
+        // Each running job's log, by file, from the end of what's there so only new lines print.
+        var watched = running.Where(s => s.Busy && s.LogFile is not null).ToDictionary(s => s.LogFile!, s => Length(s.LogFile!), StringComparer.OrdinalIgnoreCase);
+        if (watched.Count == 0)
+        {
+            Output.Line("");
+            Output.Line("There's no log to follow (Settings > Application > Keep an Activity Log is off).");
+            return Ok;
+        }
+        Output.Line("");
+        Output.Line("Following the log (Ctrl+C stops following; the job keeps running):");
+        var many = watched.Count > 1;
+        while (watched.Count > 0)
+        {
+            Thread.Sleep(500);
+            var still = RunStatus.Running(logs).Where(s => s.LogFile is not null).Select(s => s.LogFile!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in watched.Keys.ToList())
+            {
+                var position = watched[file];
+                foreach (var line in RunStatus.ReadNew(file, ref position)) Output.Line(many ? $"[{Path.GetFileNameWithoutExtension(file)}] {line}" : line);
+                watched[file] = position;
+                if (!still.Contains(file)) watched.Remove(file);
+            }
+        }
+        Output.Line("The job has finished.");
+        return Ok;
     }
 
     private static int Fail(int code, string message)
@@ -132,14 +240,18 @@ public static class Cli
         }
 
         long freed = 0;
-        int cleaned = 0, failed = 0;
-        foreach (var t in chosen.ToList())
+        int cleaned = 0, failed = 0, n = 0;
+        var list = chosen.ToList();
+        Output.Line($"Cleaning {TargetRun.Plural(list.Count, "item")}.");
+        foreach (var t in list)
         {
+            if (Stopping) { Output.Line($"Stopped before {t.Group}: {t.Name}."); failed++; break; }
+            Step(n++, list.Count, $"{t.Group}: {t.Name}");
             if (t.Warning.Length > 0) { Output.Line($"Skipped {t.Group}: {t.Name} (has a caution; clean it from the Cleaner page)"); continue; }
             try
             {
                 var run = new TargetRun(t);
-                var (f, notRemoved, status) = run.Clean(CancellationToken.None);
+                var (f, notRemoved, status) = run.Clean(CancellationToken.None, _run?.ItemProgress);
                 Output.Line($"{t.Group}: {t.Name}: {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
                 if (!run.Ran) continue;
                 Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
@@ -147,7 +259,7 @@ public static class Cli
                 cleaned++;
                 if (notRemoved > 0) failed++;
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            catch (Exception e) when (ItemFailed(e))
             {
                 failed++;
                 Output.Line($"{t.Group}: {t.Name}: {e.Message}");
@@ -192,11 +304,13 @@ public static class Cli
             int cleaned = 0, n = 0;
             foreach (var t in chosen)
             {
+                if (Stopping) { Output.Line($"Stopped before {t.Group}: {t.Name}."); failed++; break; }
+                Step(n, chosen.Count, $"{t.Group}: {t.Name}");
                 Output.Line($"[{++n}/{chosen.Count}] {t.Group}: {t.Name}...");
                 try
                 {
                     var run = new TargetRun(t);
-                    var (f, notRemoved, status) = run.Clean(CancellationToken.None);
+                    var (f, notRemoved, status) = run.Clean(CancellationToken.None, _run?.ItemProgress);
                     Output.Line($"        {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
                     if (!run.Ran) continue;
                     Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
@@ -204,7 +318,7 @@ public static class Cli
                     cleaned++;
                     if (notRemoved > 0) failed++;
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                catch (Exception e) when (ItemFailed(e))
                 {
                     failed++;
                     Output.Line($"        {e.Message}");
@@ -217,7 +331,7 @@ public static class Cli
         }
 
         var registryResult = Ok;
-        if (registry)
+        if (registry && !Stopping)
         {
             Output.Line("");
             Output.Line($"Step {++step} of {steps}: checking the registry ({string.Join(", ", registryChecks)}). " +
@@ -242,6 +356,7 @@ public static class Cli
             cats = all.Where(c => asked.Contains(c, StringComparer.OrdinalIgnoreCase)).ToHashSet();
         }
 
+        Step(0, 0, $"Scanning the registry ({string.Join(", ", cats)})");
         var found = RegistryScanner.Scan(cats);
         foreach (var i in found) Output.Line($"{i.Category}: {i.Description}  [{i.Location.DisplayKeyPath}]");
         if (found.Count == 0 || scanOnly)
@@ -252,6 +367,7 @@ public static class Cli
             return Ok;
         }
 
+        Step(0, 0, $"Fixing {TargetRun.Plural(found.Count, "registry issue")} (backed up first)");
         var (backup, fixedCount, errors) = RegistryScanner.Fix(found, backup: true);
         foreach (var e in errors) Output.Line("Couldn't fix: " + e);
         var line = $"Fixed {TargetRun.Plural(fixedCount, "registry issue")} from the command line." + (backup is null ? "" : $" Backup: {backup}");
@@ -276,6 +392,7 @@ public static class Cli
         if (quiet && !ProgramInventory.CanUninstallQuietly(program))
             return Fail(BadArgs, $"'{program.Name}' doesn't offer a quiet uninstall. Run it without /quiet.");
 
+        Step(0, 0, $"Backing up the registry entries of '{program.Name}'");
         Output.Line($"Backing up the registry entries of '{program.Name}'...");
         var keys = UninstallFlow.Scan(program, UninstallFlow.Places(program, installed)).Where(l => l.Key is not null).Select(l => l.Key!);
         var backup = ProgramInventory.BackupBeforeUninstall(program, keys);
@@ -283,6 +400,7 @@ public static class Cli
         var started = DateTime.Now;
         using var proc = quiet ? ProgramInventory.StartQuietUninstall(program) : ProgramInventory.StartUninstall(program);
         if (proc is null) return Fail(BadArgs, $"'{program.Name}' has no uninstaller.");
+        Step(0, 0, $"Waiting for the '{program.Name}' uninstaller");
         Output.Line($"Waiting for the '{program.Name}' uninstaller...");
         proc.WaitForExit();
         var exit = TryExitCode(proc);
@@ -311,38 +429,175 @@ public static class Cli
         catch (InvalidOperationException) { return null; }
     }
 
-    /// <summary>Writes to the console Kodiak Cleaner was started from (it is a window program, so it has to attach to it).</summary>
+    /// <summary>
+    /// Writes to the console Kodiak Cleaner was started from (it is a window program, so it has to attach to it). Started from a
+    /// terminal, the output shows there by itself; started any other way (a shortcut, Task Scheduler) there's no console and nothing
+    /// opens, unless /console asks for a window of its own (Ted, 2026-12-03: echo on by default, never at the cost of silence).
+    /// While a job runs, each line also goes into its run log.
+    /// </summary>
     private static class Output
     {
         [DllImport("kernel32.dll")] private static extern bool AttachConsole(int processId);
+        [DllImport("kernel32.dll")] private static extern bool AllocConsole();
         [DllImport("kernel32.dll")] private static extern IntPtr GetStdHandle(int handle);
-        private static bool _on;
+        [DllImport("kernel32.dll")] private static extern uint GetConsoleOutputCP();
+        [DllImport("kernel32.dll")] private static extern bool SetConsoleOutputCP(uint codePage);
+        private static bool _on, _ownWindow;
 
-        public static bool Attach()
+        // The progress bar at the bottom (Ted, 2026-12-03): only on a real console, redrawn under each new line and every 100 ms.
+        private static readonly object Gate = new();
+        private static System.Threading.Timer? _barTimer;
+        private static string _barText = "";
+        private static int _frame, _done, _total;
+        private static double? _itemPercent;
+        private static string _now = "Starting";
+        private static DateTime _barStarted;
+        private static bool _bar, _fancy, _windowsTerminal;
+        private static uint _oldCodePage;
+
+        /// <summary>Starts the bar when the output is a console someone is watching (not a file or a pipe).</summary>
+        public static void StartBar(DateTime startedUtc)
+        {
+            if (!_on) return;
+            try
+            {
+                if (Console.IsOutputRedirected) return;
+                // Block characters need UTF-8 output; the console's own code page is put back at the end.
+                _oldCodePage = GetConsoleOutputCP();
+                if (_oldCodePage != 65001 && SetConsoleOutputCP(65001))
+                    Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false)) { AutoFlush = true });
+                else _oldCodePage = 0;
+                _windowsTerminal = Environment.GetEnvironmentVariable("WT_SESSION") is { Length: > 0 };
+                _fancy = _windowsTerminal; // Windows Terminal's font has the dotted spinner; older consoles get | / - \
+                _barStarted = startedUtc;
+                _bar = true;
+                Console.CursorVisible = false;
+                _barTimer = new System.Threading.Timer(_ => Redraw(), null, 0, 100);
+                Console.CancelKeyPress += (_, _) => StopBar(); // Ctrl+C: put the cursor and code page back before closing
+            }
+            catch (Exception e) when (e is IOException or InvalidOperationException or PlatformNotSupportedException) { _bar = false; }
+        }
+
+        public static void Progress(RunStatusEntry s)
+        {
+            lock (Gate) { _done = s.Done; _total = s.Total; _now = s.Now; _itemPercent = s.ItemPercent; }
+        }
+
+        private static void Redraw()
+        {
+            lock (Gate)
+            {
+                if (!_bar) return;
+                try
+                {
+                    int width;
+                    try { width = Console.WindowWidth; } catch (IOException) { width = 80; }
+                    var text = TerminalBar.Render(_done, _total, _now, DateTime.UtcNow - _barStarted, _frame++, width, _fancy, itemPercent: _itemPercent);
+                    var pad = _barText.Length > text.Length ? new string(' ', _barText.Length - text.Length) : "";
+                    // Windows Terminal also shows the progress on its tab and the taskbar button.
+                    var taskbar = _windowsTerminal ? TerminalBar.TaskbarProgress(_total > 0 ? (int)(100 * (_done + (_itemPercent ?? 0) / 100) / _total) : null, indeterminate: _total == 0) : "";
+                    Console.Write("\r" + text + pad + taskbar);
+                    _barText = text;
+                }
+                catch (IOException) { _bar = false; }
+            }
+        }
+
+        /// <summary>Takes the bar off the bottom line (before a new line prints, and at the end).</summary>
+        private static void ClearBar()
+        {
+            if (!_bar || _barText.Length == 0) return;
+            Console.Write("\r" + new string(' ', _barText.Length) + "\r");
+            _barText = "";
+        }
+
+        private static void StopBar()
+        {
+            _barTimer?.Dispose();
+            _barTimer = null;
+            lock (Gate)
+            {
+                if (!_bar) return;
+                try
+                {
+                    ClearBar();
+                    if (_windowsTerminal) Console.Write(TerminalBar.TaskbarProgress(null));
+                    Console.CursorVisible = true;
+                }
+                catch (IOException) { }
+                _bar = false;
+            }
+            if (_oldCodePage != 0) SetConsoleOutputCP(_oldCodePage);
+        }
+
+        public static bool Attach(bool openWindow)
         {
             try
             {
                 AttachConsole(-1); // the parent's console; fails harmlessly when output is redirected or there is none
-                var h = GetStdHandle(-11);
-                _on = h != IntPtr.Zero && h != new IntPtr(-1);
-                if (_on) Console.WriteLine();
+                _on = HasOutput();
+                if (!_on && openWindow && AllocConsole())
+                {
+                    // Our own console window (/console only): point .NET's Console at it.
+                    var stdout = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
+                    Console.SetOut(stdout);
+                    _on = _ownWindow = true;
+                    Console.Title = AppInfo.Name;
+                }
+                if (_on && !_ownWindow) Console.WriteLine();
             }
             catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or IOException) { _on = false; }
             return _on;
         }
 
+        private static bool HasOutput()
+        {
+            var h = GetStdHandle(-11);
+            return h != IntPtr.Zero && h != new IntPtr(-1);
+        }
+
+        /// <summary>A line of output (and of the run log while a job runs).</summary>
         public static void Line(string text)
         {
+            if (_run is { } run) run.Write(text); // echoes back through Raw
+            else Raw(text);
+        }
+
+        /// <summary>Straight to the terminal.</summary>
+        public static void Raw(string text)
+        {
             if (!_on) return;
-            try { Console.WriteLine(text); }
-            catch (IOException) { _on = false; }
+            lock (Gate)
+            {
+                try
+                {
+                    ClearBar();
+                    Console.WriteLine(text);
+                }
+                catch (IOException) { _on = false; }
+            }
+            if (_bar) Redraw();
         }
 
         public static void Done()
         {
+            StopBar();
             if (!_on) return;
-            try { Console.Out.Flush(); }
-            catch (IOException) { }
+            try
+            {
+                Console.Out.Flush();
+                if (!_ownWindow) return;
+                // A window /console opened would vanish with the last line; leave it up a little (Enter closes it sooner).
+                Console.WriteLine();
+                Console.WriteLine("This window closes in 30 seconds. Press Enter to close it now.");
+                var until = DateTime.UtcNow.AddSeconds(30);
+                while (DateTime.UtcNow < until)
+                {
+                    if (Console.KeyAvailable && Console.ReadKey(intercept: true).Key == ConsoleKey.Enter) break;
+                    Thread.Sleep(100);
+                }
+            }
+            catch (Exception e) when (e is IOException or InvalidOperationException) { }
         }
     }
 }

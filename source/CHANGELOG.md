@@ -5,6 +5,18 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.28 Beta] - 2026-12-03
+
+### Command Line
+- Started from Command Prompt, Windows Terminal or PowerShell, /clean, /deepcleaning, /registry and /uninstall print each step as they go, with a small moving progress bar at the bottom: the item it's on, how many are done, the percent and how long it's been going. In Windows Terminal the tab and taskbar button show the progress too. Started any other way (a shortcut, Task Scheduler) nothing opens and it stays silent.
+- Every cleaning without a window (command line, scheduled cleanings, Clean When Windows Starts and the jump list's Run Cleaner) writes each item and its result, with the time, to its own run log in Logs\Runs. The newest 100 are kept. /log:"C:\path\file.log" writes a copy where you choose.
+- New /status: from any terminal, ask a running Kodiak Cleaner what it's doing, such as "12 of 48: Microsoft Edge: Cache (22% done)", when it started and where its log is. It sees the open window and its tools too. With nothing running it shows how the last run went. /status /follow prints the run's log live until it ends.
+- New /silent for a fully silent run (no output and no icon; the log is still written), /noicon to leave out just the icon, and /console to open a window with the output when there's no terminal.
+- Long items such as Wipe Free Space show how far along they are on the terminal bar, in /status ("40% of this item") and in the run log every 10%.
+
+### General
+- A dancing Kodiak Cleaner icon shows by the clock while a scheduled cleaning, Clean When Windows Starts, the jump list or a command-line run is cleaning: the bear sways and hops with a spinning ring for the whole run, and the icon goes as soon as it ends. Hover over it to see the item it's on; right-click it to open the run's log or stop after the current item. Turn it off under Settings > General > Show a Moving Icon While Cleaning Without a Window for fully silent runs.
+
 ## [0.9.27 Beta] - 2026-12-03
 
 ### Cleaner

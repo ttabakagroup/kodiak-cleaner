@@ -123,6 +123,7 @@ public static class BackgroundTasks
         timer.Tick += (_, _) =>
         {
             foreach (var t in Running) t.Tick();
+            WindowStatus.Publish(force: false);
         };
         return timer;
     }
@@ -180,5 +181,49 @@ public static class BackgroundTasks
         var d = Application.Current?.Dispatcher;
         if (d is null || d.CheckAccess()) a();
         else d.Invoke(a);
+    }
+}
+
+/// <summary>
+/// The open window's answer to <c>/status</c> (Ted, 2026-12-03): a status file in Logs\Status that says the window is open and what
+/// its tools are doing ("Scanning for Files 42%"), written when a task starts or ends and at most every 2 seconds while one runs,
+/// and removed when Kodiak Cleaner closes.
+/// </summary>
+public static class WindowStatus
+{
+    private static DateTime _started, _processStart, _written;
+    private static string? _lastNow;
+    private static bool _on;
+
+    public static void Start()
+    {
+        using var me = System.Diagnostics.Process.GetCurrentProcess();
+        try { _processStart = me.StartTime.ToUniversalTime(); }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { _processStart = DateTime.UtcNow; }
+        _started = DateTime.UtcNow;
+        _on = true;
+        BackgroundTasks.Changed += () => Publish(force: true);
+        Publish(force: true);
+    }
+
+    public static void Publish(bool force)
+    {
+        if (!_on) return;
+        var now = BackgroundTasks.Running.Count == 0
+            ? RunStatusEntry.Idle
+            : string.Join("; ", BackgroundTasks.Running.Select(t => t.Title + (t.PercentText.Length > 0 ? " " + t.PercentText : "") + $" ({t.TimeText})"));
+        var utc = DateTime.UtcNow;
+        if (!force && (now == _lastNow || utc - _written < TimeSpan.FromSeconds(2))) return;
+        _lastNow = now;
+        _written = utc;
+        var entry = new RunStatusEntry(Environment.ProcessId, _processStart, RunStatusEntry.WindowKind, "Window", _started, utc, now, 0, 0, null, Elevation.IsAdministrator);
+        Task.Run(() => RunStatus.Save(Settings.Data.Logs, entry)); // never holds up the window
+    }
+
+    public static void Stop()
+    {
+        if (!_on) return;
+        _on = false;
+        RunStatus.Remove(Settings.Data.Logs, Environment.ProcessId);
     }
 }

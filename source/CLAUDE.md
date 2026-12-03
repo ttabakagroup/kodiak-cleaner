@@ -585,6 +585,15 @@ privacy first, local first, security paramount, convenient, practical and useful
   Copy puts an example on the clipboard with the exe's full path) and the README's Command Line section. A new switch, exit code, page key or
   Settings page goes in CommandLineHelp and the README; `CommandLineHelpTests` checks them against CommandLine.cs, MainViewModel's
   PageByKey and SettingsViewModel's pages.
+- Run logs, /status, terminal bar and the moving icon (Ted, 2026-12-03, 0.9.28): every windowless cleaning (`Cli` jobs /clean
+  /deepcleaning /registry /uninstall, `AutoClean.Run`, `ScheduledCleaning.Run`) goes through Core `RunLog`: each item on a timed line in
+  Logs\Runs\<date time> <title>.log (100 kept; follows Keep an Activity Log; /log: adds a copy), echoed to the terminal, and a status file
+  Logs\Status\<pid>-run-xxxx.json (removed at the end; last.json keeps the last result). The open window writes Logs\Status\<pid>.json
+  (`WindowStatus`, from BackgroundTasks). `/status [/follow]` reads them (`RunStatus`; exit 4 when nothing is busy). Echo is automatic only
+  when started from a terminal (AttachConsole); never open a console unless /console. On a real console `TerminalBar` draws a bar on the last
+  line (UTF-8 code page for the run, restored after; braille spinner only in Windows Terminal, plus its OSC 9;4 taskbar progress).
+  `WorkingIcon` (own STA thread, scheme Primary/OnPrimary) shows unless `[General] WorkingIcon` is off or /silent or /noicon; Stop After
+  This Item cancels `RunLog.Token` between items. /silent with a command = no output, no icon; `--silent` alone still means open in tray.
 - Kodiak Cleaner never uninstalls itself (Ted, 0.8.54, `SelfGuard`): its own entry (upgrade code's product codes, or "Kodiak Cleaner" by Ted Tabaka,
   or this copy's folder) is left out of Uninstall, batches, Delete Entry and `/uninstall`, with a message pointing to Control Panel.
 - Reset to Default for all settings is the last card in Settings > Advanced (Ted, 0.8.59; was on the Developer page in 0.8.55, removed

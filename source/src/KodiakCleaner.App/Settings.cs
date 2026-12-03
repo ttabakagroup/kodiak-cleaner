@@ -94,6 +94,8 @@ public sealed class Settings
     public bool ShowWhatsNewAfterUpdate { get; set; } = true;
     /// <summary>Pop up when new startup programs appear, with Keep, Disable or Delete for each (Ted, 0.8.53).</summary>
     public bool NotifyNewStartup { get; set; } = true;
+    /// <summary>The moving icon by the clock while cleaning without a window (Ted, 2026-12-03, the WorkingIcon class). Off is fully silent.</summary>
+    public bool WorkingIcon { get; set; } = true;
     /// <summary>How many times the window has opened (command-line and scheduled runs don't count). Kept by Reset.</summary>
     public int LaunchCount { get; set; }
     /// <summary>The donation pop-up at startup (Ted, 0.8.55). It can only be turned off after <see cref="Donation.LaunchesBeforeOptOut"/> launches.</summary>
@@ -354,6 +356,7 @@ public sealed class Settings
         CommandLinePathEntry = ini.Get("General", "CommandLinePathEntry") is { Length: > 0 } entry ? entry : null;
         ShowWhatsNewAfterUpdate = ini.GetBool("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         NotifyNewStartup = ini.GetBool("General", "NotifyNewStartup", NotifyNewStartup);
+        WorkingIcon = ini.GetBool("General", "WorkingIcon", WorkingIcon);
         LaunchCount = Math.Max(0, ini.GetInt("General", "LaunchCount", LaunchCount));
         ShowDonationPrompt = ini.GetBool("General", "ShowDonationPrompt", ShowDonationPrompt);
         LastSeenVersion = ini.Get("General", "LastSeenVersion");
@@ -469,6 +472,7 @@ public sealed class Settings
         if (CommandLinePathEntry is not null) ini.Set("General", "CommandLinePathEntry", CommandLinePathEntry);
         ini.Set("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         ini.Set("General", "NotifyNewStartup", NotifyNewStartup);
+        ini.Set("General", "WorkingIcon", WorkingIcon);
         ini.Set("General", "LaunchCount", LaunchCount);
         ini.Set("General", "ShowDonationPrompt", ShowDonationPrompt);
         ini.Set("General", "LastSeenVersion", LastSeenVersion ?? "");

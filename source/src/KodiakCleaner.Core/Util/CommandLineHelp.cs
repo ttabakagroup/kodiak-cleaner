@@ -70,6 +70,14 @@ public static class CommandLineHelp
                 "Every fix is backed up to a .reg file first. /scan-only lists the issues and changes nothing.",
             },
             "KodiakCleaner.exe /registry /scan-only"),
+        new("status", new[] { "KodiakCleaner.exe /status [/follow]" },
+            new[]
+            {
+                "Asks every running Kodiak Cleaner what it's doing: a command-line run, a scheduled cleaning, Clean When Windows Starts, or the open window and its tools.",
+                "It prints the item it's on (\"12 of 48: Microsoft Edge: Cache\"), how far along it is, when it started and where its log is, then exits at once. Nothing running prints the last run's result.",
+                "/follow keeps printing each new line of the running job's log as it happens, until the job ends (Ctrl+C stops following, not the job).",
+            },
+            "KodiakCleaner.exe /status /follow"),
         new("uninstall", new[] { "KodiakCleaner.exe /uninstall:\"Program Name\" [/quiet]", "KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} [/quiet]" },
             new[]
             {
@@ -85,10 +93,10 @@ public static class CommandLineHelp
     public static readonly IReadOnlyList<CliSwitch> SetUpByKodiakCleaner = new CliSwitch[]
     {
         new("autoclean", new[] { "KodiakCleaner.exe /autoclean" },
-            new[] { "Cleans the ticked items with no window and no output: what Clean When Windows Starts and the jump list's Run Cleaner run." },
+            new[] { "Cleans the ticked items with no window: what Clean When Windows Starts and the jump list's Run Cleaner run. Each item goes in a run log, and a moving icon by the clock shows while it works (Settings > General > Show a Moving Icon While Cleaning Without a Window)." },
             "KodiakCleaner.exe /autoclean"),
         new("schedule", new[] { "KodiakCleaner.exe /schedule:ID" },
-            new[] { "Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked. Make schedules on the Cleaner page with Schedule." },
+            new[] { "Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like /autoclean. Make schedules on the Cleaner page with Schedule." },
             "KodiakCleaner.exe /schedule:ID"),
         new("updatecheck", new[] { "KodiakCleaner.exe /updatecheck" },
             new[] { "Checks for a new version with no window, then closes, or says from the system tray that one is ready: what Settings > Updates' Scheduled Update Check task runs." },
@@ -104,6 +112,7 @@ public static class CommandLineHelp
         new(1, "Done, with some failures (an item that couldn't be fully cleaned, a fix that didn't work)."),
         new(2, "A wrong switch, nothing found by that name, or Kodiak Cleaner itself."),
         new(3, "The uninstall didn't finish: the program is still installed."),
+        new(4, "/status: nothing is running (an open window with no tool at work doesn't count)."),
     };
 
     /// <summary>
@@ -173,7 +182,15 @@ public static class CommandLineHelp
         "Switches start with / or -, and take their value after : or = (/items:ID or -items=ID).",
         "Hiding a tool in Settings > Tools only takes it off the sidebar: the command line, scheduled cleanings and Clean When Windows Starts keep working.",
         OpenNote,
+        RunNote,
     };
+
+    /// <summary>Echo, logs, the moving tray icon and the silent switches (Ted, 2026-12-03).</summary>
+    public const string RunNote =
+        "Started from a terminal, /clean, /deepcleaning, /registry and /uninstall print each step there as they go; started any other way (a shortcut, Task Scheduler), nothing opens. " +
+        "Every step is also written, with the time, to its own run log in the Logs folder's Runs folder (the newest 100 are kept; Settings > Application > Keep an Activity Log turns them off), and /log:\"C:\\path\\file.log\" writes a copy where you like. " +
+        "While a run works, a moving Kodiak Cleaner icon by the clock says what it's on; right-click it to open the log or stop after the current item. " +
+        "Add /silent for a fully silent run (no output, no icon; the log is still written), /noicon to keep the output but leave out the icon, or /console to open a window with the output when there's no terminal.";
 
     /// <summary>The --tray, --silent, --minimized and --window switches (Ted, 2026-12-01).</summary>
     public const string OpenNote =
@@ -206,7 +223,7 @@ public static class CommandLineHelp
         lines.Add("");
         lines.Add("Exit codes: " + string.Join("; ", ExitCodes.Select(c => $"{c.Code} {char.ToLowerInvariant(c.Meaning[0])}{c.Meaning.TrimEnd('.')[1..]}")) + ".");
         lines.AddRange(Notes);
-        lines.Add($"Everything is also written to the activity log ({logsFolder}).");
+        lines.Add($"Everything is also written to the activity log and the run logs ({logsFolder}).");
         return string.Join(Environment.NewLine, lines);
     }
 }

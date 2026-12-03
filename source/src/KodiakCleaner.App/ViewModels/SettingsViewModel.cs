@@ -511,6 +511,12 @@ public sealed class SettingsViewModel : ObservableObject
             ? "At startup, a short note mentions that you can support Kodiak Cleaner on Ko-fi. It's always optional."
             : $"At startup, a short note mentions that you can support Kodiak Cleaner on Ko-fi. It can be turned off after Kodiak Cleaner has started {Donation.LaunchesBeforeOptOut} times ({Donation.LaunchesLeft} more to go).";
 
+    public bool WorkingIcon
+    {
+        get => S.WorkingIcon;
+        set => Apply(value, v => S.WorkingIcon = v);
+    }
+
     public bool NotifyNewStartup
     {
         get => S.NotifyNewStartup;

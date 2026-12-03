@@ -195,14 +195,15 @@ KodiakCleaner.exe /list-items
 | `KodiakCleaner.exe /list-items` | Lists every Cleaner item ID for `/items:`, `/add:` and `/remove:`, marking the ones ticked on the Cleaner page and for Deep Cleaning. |
 | `KodiakCleaner.exe /list-programs` | Lists installed programs with their version and product code, for `/uninstall:`. |
 | `KodiakCleaner.exe /registry [/scan-only] [/categories:"Fonts,Help Files"]` | Scans the registry (every check, or only the ones listed by name, as on the Registry page) and fixes what it finds. Every fix is backed up to a `.reg` file first. `/scan-only` lists the issues and changes nothing. |
+| `KodiakCleaner.exe /status [/follow]` | Asks every running Kodiak Cleaner what it's doing (a command-line run, a scheduled cleaning, Clean When Windows Starts, or the open window and its tools) and exits at once: the item it's on (`12 of 48: Microsoft Edge: Cache`), how far along it is, when it started and where its log is. With nothing running it prints the last run's result. `/follow` keeps printing each new line of the running job's log until the job ends (Ctrl+C stops following, not the job). |
 | `KodiakCleaner.exe /uninstall:"Program Name" [/quiet]`<br>`KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} [/quiet]` | Backs up the program's registry entries, then runs its uninstaller and waits for it. A program's name must match exactly; when two have the same name, use the product code. `/quiet` asks it not to show anything (`msiexec /x {GUID} /qn`, or the program's own quiet uninstall). Leftovers aren't removed from the command line: use **Programs > Uninstall** for that. Kodiak Cleaner never uninstalls itself; remove it from Control Panel. |
 
 Kodiak Cleaner sets these up in Windows by itself (they work typed by hand too):
 
 | Command | What it does |
 |---|---|
-| `KodiakCleaner.exe /autoclean` | Cleans the ticked items with no window and no output: what **Clean When Windows Starts** and the jump list's **Run Cleaner** run. |
-| `KodiakCleaner.exe /schedule:ID` | Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked. Make schedules on the Cleaner page with **Schedule**. |
+| `KodiakCleaner.exe /autoclean` | Cleans the ticked items with no window: what **Clean When Windows Starts** and the jump list's **Run Cleaner** run. Each item goes in a run log, and a moving icon by the clock shows while it works. |
+| `KodiakCleaner.exe /schedule:ID` | Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like `/autoclean`. Make schedules on the Cleaner page with **Schedule**. |
 | `KodiakCleaner.exe /updatecheck` | Checks for a new version with no window, then closes, or says from the system tray that one is ready: what **Settings > Updates > Scheduled Update Check** runs. |
 | `KodiakCleaner.exe /updatehistory` | Looks for program and Windows updates for **Update History** with no window: what its **Check Once a Day** task runs. |
 
@@ -236,6 +237,13 @@ KodiakCleaner.exe /registry /categories:"Fonts,Help Files"
 KodiakCleaner.exe /list-programs
 KodiakCleaner.exe /uninstall:"Program Name" /quiet
 
+:: Clean with no output and no icon at all (the run log is still written)
+KodiakCleaner.exe /clean /silent
+
+:: From another window: what is Kodiak Cleaner doing right now? Then watch it live
+KodiakCleaner.exe /status
+KodiakCleaner.exe /status /follow
+
 :: Open Kodiak Cleaner on Mass Rename
 KodiakCleaner.exe --page=rename
 ```
@@ -248,6 +256,7 @@ KodiakCleaner.exe --page=rename
 | `1` | Done, with some failures (an item that couldn't be fully cleaned, a fix that didn't work). |
 | `2` | A wrong switch, nothing found by that name, or Kodiak Cleaner itself. |
 | `3` | The uninstall didn't finish: the program is still installed. |
+| `4` | /status: nothing is running (an open window with no tool at work doesn't count). |
 
 Kodiak Cleaner is a window program, so Command Prompt doesn't wait for it to finish. To wait and read the exit code:
 
@@ -269,6 +278,14 @@ Turn on **Settings > General > Run Kodiak Cleaner From the Command Line** and Ko
 kodiak /deepcleaning /all /remove:task.eventlogs
 echo %ERRORLEVEL%
 ```
+
+#### Output, Logs and Status
+
+- **Output in the terminal, automatically.** Started from Command Prompt, Windows Terminal or PowerShell, `/clean`, `/deepcleaning`, `/registry` and `/uninstall` print each step there as they go. Started any other way (a shortcut, Task Scheduler, a remote tool) there's no terminal and nothing opens: the run stays silent. `/console` opens a window with the output when there's no terminal, only if you ask for it.
+- **A log of every cleaning action.** Each run gets its own log, every item on a time-stamped line: `Logs\Runs\2026-12-03 16-50-12 Deep Cleaning.log` (`Documents\Kodiak Cleaner\Logs` for an installed copy; the newest 100 are kept). Scheduled cleanings and Clean When Windows Starts get one too. `/log:"C:\path\file.log"` also writes a copy where you choose. **Settings > Application > Keep an Activity Log** turns the run logs off (except one you ask for with `/log:`). Logs hold item names, counts and sizes, never the contents of files.
+- **A moving icon while it works.** A Kodiak Cleaner icon with a spinning ring shows by the clock during a command-line run, a scheduled cleaning or Clean When Windows Starts. Hover over it to see the item it's on; right-click for **Open Log** and **Stop After This Item**. Turn it off in **Settings > General > Show a Moving Icon While Cleaning Without a Window**, or for one run with `/noicon`.
+- **Fully silent.** `/silent` runs with no output and no icon (the log is still written and `/status` still sees it). With a command, `/silent` means this; on its own, `--silent` still opens Kodiak Cleaner in the system tray.
+- **Ask what it's doing.** `KodiakCleaner.exe /status` from any terminal says what each running Kodiak Cleaner is doing, and `/status /follow` prints the run's log live.
 
 #### Administrator Rights
 

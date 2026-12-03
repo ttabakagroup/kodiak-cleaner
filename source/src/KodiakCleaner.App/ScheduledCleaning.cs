@@ -73,10 +73,14 @@ public static class ScheduledCleaning
         var s = Settings.Current.Schedules.FirstOrDefault(x => x.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
         if (s is null) return "This schedule no longer exists.";
         var wanted = s.Targets.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var (freed, cleaned) = AutoClean.RunItems(Schedulable(TargetRun.Catalog()).Where(t => wanted.Contains(t.Id)));
+        // Each item goes in a run log, and the moving icon shows while it works (Ted, 2026-12-03).
+        using var run = AutoClean.StartRun("Scheduled Cleaning", s.Name);
+        using var icon = WorkingIcon.Show(run);
+        var (freed, cleaned) = AutoClean.RunItems(Schedulable(TargetRun.Catalog()).Where(t => wanted.Contains(t.Id)), run);
         s.LastRunUtc = DateTime.UtcNow;
         s.LastResult = $"{ByteSize.Format(freed)} freed from {TargetRun.Plural(cleaned, "item")}";
         ActivityLog.Write("Schedule", $"Ran '{s.Name}': {s.LastResult}");
+        run.Finish($"Ran '{s.Name}': {s.LastResult}.");
         Settings.Current.Save();
         return s.LastResult;
     }

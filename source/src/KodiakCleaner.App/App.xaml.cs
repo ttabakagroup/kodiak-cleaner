@@ -154,6 +154,7 @@ public partial class App : Application
             window.Show();
         }
         ResourceWatchService.Notifier = _tray;
+        WindowStatus.Start(); // /status can see the window and what its tools are doing (Ted, 2026-12-03)
         // Resource Watch records only while Kodiak Cleaner runs (Ted, 2026-11-27); started once the window is drawn.
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, ResourceWatchService.StartIfOn);
         // Update History checks at start and hourly while Kodiak Cleaner runs, when that's on (Ted, 2026-12-01).
@@ -206,6 +207,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        WindowStatus.Stop();
         ResourceWatchService.Stop();
         _tray?.Dispose();
         TaskManagerTools.Stop();
