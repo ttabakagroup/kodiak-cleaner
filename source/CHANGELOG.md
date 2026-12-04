@@ -5,6 +5,12 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.32 Beta] - 2026-12-04
+
+### Command Line
+- Progress now shows even when another program runs Kodiak Cleaner and captures what it prints (a launcher, a script or a log file), where the live bar can't redraw itself. Kodiak Cleaner then prints progress lines a program can read: each starts with "@progress " followed by JSON with state (running, then done or stopped), done, total, percent for the whole run, step, stepPercent for the current step (empty when Windows' tool can't tell, so show a moving bar), stepSeconds, detail, elapsedSeconds, and exitCode on the last line. A line comes whenever something changes, and at least every 5 seconds.
+- It's on by default. Settings > General > Show a Progress Bar in the Terminal is now Show Progress on the Command Line and turns off both the bar and these lines. /noprogress (or /nobar) leaves progress out for one run, and /progress (or /bar) shows it for one run even when the setting is off; /progress also gives the @progress lines in a terminal.
+
 ## [0.9.31 Beta] - 2026-12-03
 
 ### Portable

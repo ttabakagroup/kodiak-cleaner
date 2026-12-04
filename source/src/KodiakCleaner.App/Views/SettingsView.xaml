@@ -202,8 +202,8 @@
                     <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TerminalBar}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show a Progress Bar in the Terminal" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When you start a cleaning from Command Prompt, PowerShell or Windows Terminal, a live bar on the last line shows the task it's on, how many are done, the percent and the time so far. Each finished task prints above it. Add /nobar or /bar to a command to decide for one run." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Show Progress on the Command Line" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When you start a cleaning from Command Prompt, PowerShell or Windows Terminal, a live bar on the last line shows the task it's on, how many are done, the percent and the time so far, with each finished task printed above it. When another program runs Kodiak Cleaner and reads what it prints, it gets progress lines starting with @progress that it can show as its own bar. Add /noprogress (or /nobar) to a command to leave progress out for one run, or /progress (or /bar) to show it even when this is off." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>

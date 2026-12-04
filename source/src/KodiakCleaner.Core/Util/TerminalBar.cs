@@ -109,6 +109,47 @@ public static class TerminalBar
         return keep >= 6 ? name[..Math.Min(name.Length, keep)].TrimEnd() + dots + ": " + detail : now;
     }
 
+    /// <summary>
+    /// The start of every machine-readable progress line (Ted, 0.9.32, for his Fresh Start launcher): printed automatically when another
+    /// program captures the output, or on request with /progress.
+    /// </summary>
+    public const string ProgressPrefix = "@progress ";
+
+    /// <summary>An @progress line comes at least this often while nothing changes, so a reader can tell Kodiak Cleaner is still working.</summary>
+    public static readonly TimeSpan ProgressEvery = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// One /progress line: <c>@progress {"state":"running","done":29,"total":98,"percent":29.6,"step":"Compress System Installation",
+    /// "stepPercent":null,"stepSeconds":210,"detail":"42,310 files compressed","elapsedSeconds":250}</c>. "percent" is the whole run
+    /// (finished steps plus the share of the current one); "stepPercent" is null when the tool can't tell how far along it is, which
+    /// means show a moving bar. "state" is "running", then "done" (or "stopped") on the last line, which also carries "exitCode"
+    /// (null before). Always one line, ASCII-safe JSON.
+    /// </summary>
+    public static string ProgressLine(string state, int done, int total, string step, string? detail, double? stepPercent,
+        TimeSpan? stepElapsed, TimeSpan elapsed, int? exitCode = null)
+    {
+        double? sp = stepPercent is { } p ? Math.Round(Math.Clamp(p, 0, 100), 1) : null;
+        var d = total > 0 ? Math.Clamp(done, 0, total) : done;
+        double? percent = total > 0
+            ? Math.Round(100.0 * (d + (d < total ? (sp ?? 0) / 100 : 0)) / total, 1)
+            : null;
+        if (state == "done" && total > 0) percent = 100; // finished, even when some steps were skipped
+        var json = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            state,
+            done = d,
+            total,
+            percent,
+            step,
+            stepPercent = sp,
+            stepSeconds = stepElapsed is { } se ? (int)se.TotalSeconds : (int?)null,
+            detail = string.IsNullOrWhiteSpace(detail) ? null : detail.Trim(),
+            elapsedSeconds = (int)elapsed.TotalSeconds,
+            exitCode,
+        });
+        return ProgressPrefix + json;
+    }
+
     /// <summary>"3:05", or "1:02:03" from an hour on.</summary>
     public static string Clock(TimeSpan t) =>
         t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t:mm\\:ss}" : $"{(int)t.TotalMinutes}:{t:ss}";

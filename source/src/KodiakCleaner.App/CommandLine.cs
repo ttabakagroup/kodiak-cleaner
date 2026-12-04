@@ -74,7 +74,11 @@ public static class Cli
                     Value("log"), Elevation.IsAdministrator);
                 _run.Echo = Output.Raw;
                 _run.Changed += Output.Progress;
-                if (ShowBar(Settings.Current.TerminalBar, Has("bar"), Has("nobar"))) Output.StartBar(_run.Status.StartedUtc);
+                // Progress is on unless the setting or /nobar (/noprogress) turns it off: the bar on a terminal, @progress lines when
+                // another program captures the output (Ted, 0.9.32). /progress asks for the lines even on a terminal.
+                var noBar = Has("nobar") || Has("noprogress");
+                if (Has("progress") && !noBar) Output.StartProgress(_run.Status.StartedUtc);
+                else if (ShowBar(Settings.Current.TerminalBar, Has("bar"), noBar)) Output.StartBar(_run.Status.StartedUtc);
                 Output.Raw($"{AppInfo.Name} {AppInfo.VersionName}: {_run.Status.Title}." + (_run.Status.LogFile is { } f ? $" Log: {f}" : ""));
                 if (!silent && !Has("noicon")) icon = WorkingIcon.Show(_run);
             }
@@ -97,6 +101,7 @@ public static class Cli
         {
             if (_run is { } run)
             {
+                Output.EndProgress(Stopping || run.Token.IsCancellationRequested, code);
                 run.Finish((Stopping ? "Stopped from the tray icon before the end. " : "") + $"Exit code {code}: " +
                            (CommandLineHelp.ExitCodes.FirstOrDefault(c => c.Code == code)?.Meaning ?? ""));
                 run.Dispose();
@@ -465,7 +470,13 @@ public static class Cli
             if (!_on) return;
             try
             {
-                if (Console.IsOutputRedirected) return;
+                if (Console.IsOutputRedirected)
+                {
+                    // Captured output (a launcher such as Ted's Fresh Start, a pipe, a log file) can't show a redrawing bar, so it
+                    // gets the /progress lines instead, automatically (Ted, 0.9.32: progress on by default, off only when asked).
+                    StartProgress(startedUtc);
+                    return;
+                }
                 // Block characters need UTF-8 output; the console's own code page is put back at the end.
                 _oldCodePage = GetConsoleOutputCP();
                 if (_oldCodePage != 65001 && SetConsoleOutputCP(65001))
@@ -484,8 +495,61 @@ public static class Cli
 
         public static void Progress(RunStatusEntry s)
         {
-            lock (Gate) { _done = s.Done; _total = s.Total; _now = s.Now; _itemPercent = s.ItemPercent; _itemStarted = s.ItemStartedUtc; }
+            lock (Gate)
+            {
+                if (s.ItemStartedUtc != _itemStarted) _stepName = s.Now;
+                _done = s.Done; _total = s.Total; _now = s.Now; _itemPercent = s.ItemPercent; _itemStarted = s.ItemStartedUtc;
+            }
         }
+
+        private static System.Threading.Timer? _plainTimer;
+        private static bool _progress;
+
+        /// <summary>
+        /// @progress lines (captured output, or /progress): a <see cref="TerminalBar.ProgressLine"/> whenever the step, counts, percent or
+        /// detail change (checked every second) and at least every <see cref="TerminalBar.ProgressEvery"/>, plus a last one at the end.
+        /// </summary>
+        public static void StartProgress(DateTime startedUtc)
+        {
+            if (!_on) return;
+            _barStarted = startedUtc;
+            _progress = true;
+            _plainTimer = new System.Threading.Timer(_ => ProgressTick("running"), null, 0, 1000);
+        }
+
+        /// <summary>The last /progress line, before the run's closing lines: state done (or stopped), every step counted, the exit code.</summary>
+        public static void EndProgress(bool stopped, int exitCode)
+        {
+            if (!_progress) return;
+            _plainTimer?.Dispose();
+            _plainTimer = null;
+            lock (Gate) if (!stopped && _total > 0) _done = _total;
+            ProgressTick(stopped ? "stopped" : "done", exitCode);
+            _progress = false;
+        }
+
+        private static string _progressKey = "";
+        private static DateTime _progressAt;
+
+        private static void ProgressTick(string state, int? exitCode = null)
+        {
+            string line;
+            lock (Gate)
+            {
+                if (!_progress) return;
+                var now = DateTime.UtcNow;
+                var key = $"{state}|{_done}|{_total}|{_now}|{_itemPercent:0.0}";
+                if (state == "running" && key == _progressKey && now - _progressAt < TerminalBar.ProgressEvery) return;
+                _progressKey = key;
+                _progressAt = now;
+                var step = _stepName.Length > 0 ? _stepName : _now;
+                var detail = _stepName.Length > 0 && _now.StartsWith(_stepName + ": ", StringComparison.Ordinal) ? _now[(_stepName.Length + 2)..] : null;
+                line = TerminalBar.ProgressLine(state, _done, _total, step, detail, _itemPercent,
+                    _itemStarted is { } item ? now - item : null, now - _barStarted, exitCode);
+            }
+            Raw(line); // the terminal only, not the run log
+        }
+        private static string _stepName = "";
 
         private static void Redraw()
         {
@@ -520,6 +584,9 @@ public static class Cli
         {
             _barTimer?.Dispose();
             _barTimer = null;
+            _plainTimer?.Dispose();
+            _plainTimer = null;
+            _progress = false;
             lock (Gate)
             {
                 if (!_bar) return;

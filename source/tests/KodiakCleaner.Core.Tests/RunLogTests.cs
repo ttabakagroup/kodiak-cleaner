@@ -207,8 +207,8 @@ public sealed class RunLogTests : IDisposable
         var cli = Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs");
         Assert.Contains("RunLog.Start(", cli);
         Assert.Contains("!silent && !Has(\"noicon\")", cli);
-        // The bar is a setting, with /bar and /nobar for one run (Ted, 2026-12-03).
-        Assert.Contains("ShowBar(Settings.Current.TerminalBar, Has(\"bar\"), Has(\"nobar\"))", cli);
+        // Progress is a setting (read from the ini each run), with /bar or /progress and /nobar or /noprogress for one run (Ted, 2026-12-03/04).
+        Assert.Contains("ShowBar(Settings.Current.TerminalBar, Has(\"bar\"), noBar)", cli);
         Assert.Contains("=> !noBar && (bar || setting)", cli);
         Assert.Matches(new Regex(@"ini\.GetBool\(""General"", ""TerminalBar"""), Repo.Read("src", "KodiakCleaner.App", "Settings.cs"));
         Assert.Contains("IsChecked=\"{Binding TerminalBar}\"", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
@@ -273,6 +273,45 @@ public sealed class TerminalBarTests
 /// <summary>Each step's own bar and clock, and the tools' own progress read from their output (Ted, 2026-12-03, 0.9.30).</summary>
 public sealed class StepProgressTests
 {
+    [Fact]
+    public void Progress_switch_prints_one_json_line_a_program_can_read()
+    {
+        var line = TerminalBar.ProgressLine("running", 29, 98, "Advanced Cleaning: Compress System Installation", "42,310 files compressed", null,
+            TimeSpan.FromSeconds(210), TimeSpan.FromSeconds(250));
+        Assert.StartsWith("@progress {", line);
+        Assert.DoesNotContain('\n', line);
+        using var doc = System.Text.Json.JsonDocument.Parse(line["@progress ".Length..]);
+        var r = doc.RootElement;
+        Assert.Equal("running", r.GetProperty("state").GetString());
+        Assert.Equal(29, r.GetProperty("done").GetInt32());
+        Assert.Equal(98, r.GetProperty("total").GetInt32());
+        Assert.Equal(29.6, r.GetProperty("percent").GetDouble());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, r.GetProperty("stepPercent").ValueKind);
+        Assert.Equal(210, r.GetProperty("stepSeconds").GetInt32());
+        Assert.Equal("42,310 files compressed", r.GetProperty("detail").GetString());
+        Assert.Equal(250, r.GetProperty("elapsedSeconds").GetInt32());
+
+        var dism = TerminalBar.ProgressLine("running", 27, 98, "Advanced Cleaning: Windows Component Store", "60% done", 60, TimeSpan.FromSeconds(48), TimeSpan.FromSeconds(95));
+        using var d = System.Text.Json.JsonDocument.Parse(dism["@progress ".Length..]);
+        Assert.Equal(60, d.RootElement.GetProperty("stepPercent").GetDouble());
+        Assert.Equal(28.2, d.RootElement.GetProperty("percent").GetDouble()); // (27 + 0.6) / 98
+
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, r.GetProperty("exitCode").ValueKind);
+        var end = TerminalBar.ProgressLine("done", 97, 98, "Fix the Registry", null, null, null, TimeSpan.FromMinutes(9), 0);
+        using var e = System.Text.Json.JsonDocument.Parse(end["@progress ".Length..]);
+        Assert.Equal(100, e.RootElement.GetProperty("percent").GetDouble());
+        Assert.Equal(0, e.RootElement.GetProperty("exitCode").GetInt32());
+        Assert.True(TerminalBar.ProgressLine("running", 1, 2, "Caf\u00e9 Caché", null, null, null, TimeSpan.Zero).All(c => c < 128));
+
+        var cli = Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs");
+        Assert.Contains("if (Has(\"progress\") && !noBar) Output.StartProgress(", cli);
+        Assert.Contains("var noBar = Has(\"nobar\") || Has(\"noprogress\");", cli);
+        // Captured output gets the lines automatically (Ted: progress on by default).
+        var redirected = cli[cli.IndexOf("if (Console.IsOutputRedirected)", StringComparison.Ordinal)..];
+        Assert.Contains("StartProgress(startedUtc);", redirected[..400]);
+        Assert.Contains("/progress", CommandLineHelp.RunNote);
+    }
+
     [Fact]
     public void A_narrow_window_keeps_the_live_part_readable()
     {
