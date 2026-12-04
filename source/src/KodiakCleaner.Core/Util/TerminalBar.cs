@@ -123,10 +123,10 @@ public static class TerminalBar
     /// "stepPercent":null,"stepSeconds":210,"detail":"42,310 files compressed","elapsedSeconds":250}</c>. "percent" is the whole run
     /// (finished steps plus the share of the current one); "stepPercent" is null when the tool can't tell how far along it is, which
     /// means show a moving bar. "state" is "running", then "done" (or "stopped") on the last line, which also carries "exitCode"
-    /// (null before). Always one line, ASCII-safe JSON.
+    /// and "problems" (a list of what went wrong, empty when nothing did; both null before). Always one line, ASCII-safe JSON.
     /// </summary>
     public static string ProgressLine(string state, int done, int total, string step, string? detail, double? stepPercent,
-        TimeSpan? stepElapsed, TimeSpan elapsed, int? exitCode = null)
+        TimeSpan? stepElapsed, TimeSpan elapsed, int? exitCode = null, IReadOnlyList<string>? problems = null)
     {
         double? sp = stepPercent is { } p ? Math.Round(Math.Clamp(p, 0, 100), 1) : null;
         var d = total > 0 ? Math.Clamp(done, 0, total) : done;
@@ -146,6 +146,7 @@ public static class TerminalBar
             detail = string.IsNullOrWhiteSpace(detail) ? null : detail.Trim(),
             elapsedSeconds = (int)elapsed.TotalSeconds,
             exitCode,
+            problems, // the last line only: what went wrong, one line each (0.9.33), so exit code 1 comes with its reasons
         });
         return ProgressPrefix + json;
     }

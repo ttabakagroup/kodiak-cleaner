@@ -44,7 +44,8 @@ public static class RegistryScanner
 
     private static string WindowsFolder => Environment.GetFolderPath(Environment.SpecialFolder.Windows);
 
-    public static List<RegistryIssue> Scan(ISet<string> categories, CancellationToken ct = default)
+    /// <param name="progress">Called before each check runs: (checks done, checks to run, category), for a progress bar (0.9.33).</param>
+    public static List<RegistryIssue> Scan(ISet<string> categories, CancellationToken ct = default, Action<int, int, string>? progress = null)
     {
         var checks = new (string Category, Action<List<RegistryIssue>> Run)[]
         {
@@ -54,10 +55,13 @@ public static class RegistryScanner
             (CatTypeLibs, ScanTypeLibs), (CatExtensions, ScanExtensions), (CatServices, ScanServices),
         };
         var issues = new List<RegistryIssue>();
+        int toRun = checks.Count(c => categories.Contains(c.Category)), done = 0;
         foreach (var (category, run) in checks)
         {
             ct.ThrowIfCancellationRequested();
-            if (categories.Contains(category)) Guard(() => run(issues));
+            if (!categories.Contains(category)) continue;
+            progress?.Invoke(done++, toRun, category);
+            Guard(() => run(issues));
         }
         // The same physical key can surface through two views on some systems. Keys Windows protects are its own
         // components, and not even an administrator may change them, so they are never listed (Ted, 0.8.65).

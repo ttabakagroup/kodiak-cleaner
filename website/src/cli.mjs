@@ -51,7 +51,7 @@ export const cliRunOptions = [
   ["/bar", "Shows progress for this run, even when Settings > General > Show Progress on the Command Line is off."],
   ["/nobar", "Prints each step as a plain list, without the live progress bar or progress lines. Same as <code>/noprogress</code>."],
   ["/noprogress", "Leaves progress out for this run: no live bar and no <code>@progress</code> lines."],
-  ["/progress", "Shows progress for this run even when the setting is off, as <code>@progress</code> lines a program can read, in a terminal too. A program that captures Kodiak Cleaner's output gets these lines without asking: <code>@progress</code> and then JSON with state, done, total, percent, step, stepPercent (null when the step can't tell), stepSeconds, detail, elapsedSeconds and, on the last line, exitCode."],
+  ["/progress", "Shows progress for this run even when the setting is off, as <code>@progress</code> lines a program can read, in a terminal too. A program that captures Kodiak Cleaner's output gets these lines without asking: <code>@progress</code> and then JSON with state, done, total, percent, step, stepPercent (null when the step can't tell), stepSeconds, detail, elapsedSeconds and, on the last line, exitCode and problems (what went wrong, one line each)."],
   ["/noicon", "Keeps the output but leaves out the moving icon by the clock."],
   ["/console", "Opens a window with the output when there's no terminal, for example from a shortcut. It closes 30 seconds after the run, or when you press Enter."],
   ["/log:\"C:\\path\\file.log\"", "Also writes the run log to a file you choose, even when Keep an Activity Log is off."],

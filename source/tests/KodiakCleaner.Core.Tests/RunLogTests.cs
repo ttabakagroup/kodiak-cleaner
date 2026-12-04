@@ -274,6 +274,23 @@ public sealed class TerminalBarTests
 public sealed class StepProgressTests
 {
     [Fact]
+    public void Registry_checks_count_and_problems_are_named_at_the_end()
+    {
+        var cli = Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs");
+        // A real count through the registry step: one per check, after Deep Cleaning's items (Ted, 0.9.33).
+        Assert.Contains("RegistryScanner.Scan(cats, progress: (i, _, category) => Step(before + i, total,", cli);
+        Assert.Contains("var grand = chosen.Count + (registry ? registryChecks.Count : 0);", cli);
+        Assert.DoesNotContain("Step(0, 0, $\"Scanning the registry", cli);
+        // No more "see above": the end lists each problem.
+        Assert.DoesNotContain("(see above)", cli);
+        Assert.Contains("Finished(\"Deep Cleaning\");", cli);
+        if (!OperatingSystem.IsWindows()) return; // the scan itself needs Windows' registry
+        var seen = new List<(int, int, string)>();
+        KodiakCleaner.Core.RegistryTools.RegistryScanner.Scan(new HashSet<string> { "Fonts", "Sound Events" }, progress: (d, t, c) => seen.Add((d, t, c)));
+        Assert.Equal(new[] { (0, 2, "Fonts"), (1, 2, "Sound Events") }, seen);
+    }
+
+    [Fact]
     public void Progress_switch_prints_one_json_line_a_program_can_read()
     {
         var line = TerminalBar.ProgressLine("running", 29, 98, "Advanced Cleaning: Compress System Installation", "42,310 files compressed", null,
@@ -297,10 +314,13 @@ public sealed class StepProgressTests
         Assert.Equal(28.2, d.RootElement.GetProperty("percent").GetDouble()); // (27 + 0.6) / 98
 
         Assert.Equal(System.Text.Json.JsonValueKind.Null, r.GetProperty("exitCode").ValueKind);
-        var end = TerminalBar.ProgressLine("done", 97, 98, "Fix the Registry", null, null, null, TimeSpan.FromMinutes(9), 0);
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, r.GetProperty("problems").ValueKind);
+        var end = TerminalBar.ProgressLine("done", 97, 98, "Fix the Registry", null, null, null, TimeSpan.FromMinutes(9), 1,
+            new[] { "Windows: Temporary Files (User): Removed 120 files, 3 in use" });
         using var e = System.Text.Json.JsonDocument.Parse(end["@progress ".Length..]);
+        Assert.Equal("Windows: Temporary Files (User): Removed 120 files, 3 in use", e.RootElement.GetProperty("problems")[0].GetString());
         Assert.Equal(100, e.RootElement.GetProperty("percent").GetDouble());
-        Assert.Equal(0, e.RootElement.GetProperty("exitCode").GetInt32());
+        Assert.Equal(1, e.RootElement.GetProperty("exitCode").GetInt32());
         Assert.True(TerminalBar.ProgressLine("running", 1, 2, "Caf\u00e9 Caché", null, null, null, TimeSpan.Zero).All(c => c < 128));
 
         var cli = Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs");

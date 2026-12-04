@@ -135,6 +135,26 @@ public static class Cli
 
     private static void Step(int done, int total, string now) => _run?.Step(done, total, now);
 
+    /// <summary>
+    /// What went wrong in this run, one line each ("Windows: Temporary Files: Removed 120 files, 3 in use"), so the end of the run
+    /// names them instead of "see above" (Ted, 0.9.33) and the last @progress line carries them as "problems".
+    /// </summary>
+    private static readonly List<string> Problems = new();
+
+    private static void Problem(string text) { lock (Problems) Problems.Add(text); }
+
+    /// <summary>The closing lines: "finished" or "finished, with N problems:" and each one.</summary>
+    private static void Finished(string what)
+    {
+        List<string> list;
+        lock (Problems) list = Problems.ToList();
+        if (list.Count == 0) { Output.Line($"{what} finished."); return; }
+        Output.Line($"{what} finished, with {TargetRun.Plural(list.Count, "problem")}:");
+        foreach (var p in list) Output.Line("  - " + p);
+    }
+
+    internal static IReadOnlyList<string> ProblemList { get { lock (Problems) return Problems.ToList(); } }
+
     private static long Length(string file)
     {
         try { return new FileInfo(file).Length; }
@@ -250,7 +270,7 @@ public static class Cli
         Output.Line($"Cleaning {TargetRun.Plural(list.Count, "item")}.");
         foreach (var t in list)
         {
-            if (Stopping) { Output.Line($"Stopped before {t.Group}: {t.Name}."); failed++; break; }
+            if (Stopping) { Output.Line($"Stopped before {t.Group}: {t.Name}."); Problem($"Stopped before {t.Group}: {t.Name}"); failed++; break; }
             Step(n++, list.Count, $"{t.Group}: {t.Name}");
             if (t.Warning.Length > 0) { Output.Line($"Skipped {t.Group}: {t.Name} (has a caution; clean it from the Cleaner page)"); continue; }
             try
@@ -262,18 +282,20 @@ public static class Cli
                 Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
                 freed += f;
                 cleaned++;
-                if (notRemoved > 0) failed++;
+                if (notRemoved > 0) { failed++; Problem($"{t.Group}: {t.Name}: {status}"); }
             }
             catch (Exception e) when (ItemFailed(e))
             {
                 failed++;
                 Output.Line($"{t.Group}: {t.Name}: {e.Message}");
+                Problem($"{t.Group}: {t.Name}: {e.Message}");
             }
         }
         Settings.Current.Save();
         var line = $"Cleaned {TargetRun.Plural(cleaned, "item")} from the command line, {ByteSize.Format(freed)} freed.";
         Output.Line(line);
         ActivityLog.Write("Cleaner", line);
+        if (failed > 0) Finished("Cleaning");
         return failed > 0 ? Partly : Ok;
     }
 
@@ -301,6 +323,7 @@ public static class Cli
         Output.Line("Nothing will ask a question or open a window. Please wait until it says it's finished.");
 
         int failed = 0;
+        var grand = chosen.Count + (registry ? registryChecks.Count : 0);
         if (chosen.Count > 0)
         {
             Output.Line("");
@@ -309,8 +332,9 @@ public static class Cli
             int cleaned = 0, n = 0;
             foreach (var t in chosen)
             {
-                if (Stopping) { Output.Line($"Stopped before {t.Group}: {t.Name}."); failed++; break; }
-                Step(n, chosen.Count, $"{t.Group}: {t.Name}");
+                if (Stopping) { Output.Line($"Stopped before {t.Group}: {t.Name}."); Problem($"Stopped before {t.Group}: {t.Name}"); failed++; break; }
+                // One count for the whole run: the items, then each registry check (Ted, 0.9.33: a real percent all the way).
+                Step(n, grand, $"{t.Group}: {t.Name}");
                 Output.Line($"[{++n}/{chosen.Count}] {t.Group}: {t.Name}...");
                 try
                 {
@@ -321,12 +345,13 @@ public static class Cli
                     Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
                     freed += f;
                     cleaned++;
-                    if (notRemoved > 0) failed++;
+                    if (notRemoved > 0) { failed++; Problem($"{t.Group}: {t.Name}: {status}"); }
                 }
                 catch (Exception e) when (ItemFailed(e))
                 {
                     failed++;
                     Output.Line($"        {e.Message}");
+                    Problem($"{t.Group}: {t.Name}: {e.Message}");
                 }
             }
             Settings.Current.Save();
@@ -341,14 +366,16 @@ public static class Cli
             Output.Line("");
             Output.Line($"Step {++step} of {steps}: checking the registry ({string.Join(", ", registryChecks)}). " +
                         "Each fix is backed up to a .reg file first.");
-            registryResult = Registry(scanOnly: false, categories: registryChecks.Count == DeepCleaning.RegistryChecks.Count ? null : string.Join(",", registryChecks));
+            registryResult = Registry(scanOnly: false, categories: registryChecks.Count == DeepCleaning.RegistryChecks.Count ? null : string.Join(",", registryChecks),
+                before: chosen.Count, grand: grand);
         }
         Output.Line("");
-        Output.Line(failed > 0 || registryResult != Ok ? "Deep Cleaning finished, with some problems (see above)." : "Deep Cleaning finished.");
+        Finished("Deep Cleaning");
         return failed > 0 || registryResult != Ok ? Partly : Ok;
     }
 
-    private static int Registry(bool scanOnly, string? categories)
+    /// <param name="before">Steps already done in this run (Deep Cleaning's items), so the count runs on; <paramref name="grand"/> the run's total.</param>
+    private static int Registry(bool scanOnly, string? categories, int before = 0, int grand = 0)
     {
         var all = RegistryScanner.Categories;
         HashSet<string> cats;
@@ -361,8 +388,9 @@ public static class Cli
             cats = all.Where(c => asked.Contains(c, StringComparer.OrdinalIgnoreCase)).ToHashSet();
         }
 
-        Step(0, 0, $"Scanning the registry ({string.Join(", ", cats)})");
-        var found = RegistryScanner.Scan(cats);
+        // One step per check, so the bar and @progress have a real count (Ted, 0.9.33; it used to say 0 of 0 for the whole scan).
+        var total = grand > 0 ? grand : cats.Count;
+        var found = RegistryScanner.Scan(cats, progress: (i, _, category) => Step(before + i, total, $"Checking the registry: {category}"));
         foreach (var i in found) Output.Line($"{i.Category}: {i.Description}  [{i.Location.DisplayKeyPath}]");
         if (found.Count == 0 || scanOnly)
         {
@@ -372,9 +400,9 @@ public static class Cli
             return Ok;
         }
 
-        Step(0, 0, $"Fixing {TargetRun.Plural(found.Count, "registry issue")} (backed up first)");
+        Step(Math.Max(0, total - 1), total, $"Fixing {TargetRun.Plural(found.Count, "registry issue")} (backed up first)");
         var (backup, fixedCount, errors) = RegistryScanner.Fix(found, backup: true);
-        foreach (var e in errors) Output.Line("Couldn't fix: " + e);
+        foreach (var e in errors) { Output.Line("Couldn't fix: " + e); Problem("Registry: couldn't fix " + e); }
         var line = $"Fixed {TargetRun.Plural(fixedCount, "registry issue")} from the command line." + (backup is null ? "" : $" Backup: {backup}");
         Output.Line(line);
         ActivityLog.Write("Registry", line);
@@ -545,7 +573,8 @@ public static class Cli
                 var step = _stepName.Length > 0 ? _stepName : _now;
                 var detail = _stepName.Length > 0 && _now.StartsWith(_stepName + ": ", StringComparison.Ordinal) ? _now[(_stepName.Length + 2)..] : null;
                 line = TerminalBar.ProgressLine(state, _done, _total, step, detail, _itemPercent,
-                    _itemStarted is { } item ? now - item : null, now - _barStarted, exitCode);
+                    _itemStarted is { } item ? now - item : null, now - _barStarted, exitCode,
+                    state == "running" ? null : ProblemList);
             }
             Raw(line); // the terminal only, not the run log
         }

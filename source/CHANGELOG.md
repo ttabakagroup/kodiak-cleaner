@@ -5,6 +5,12 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.33 Beta] - 2026-12-04
+
+### Command Line
+- Deep Cleaning's registry step now shows real progress: each of the registry checks counts as a step, so the bar and the @progress lines keep counting through it instead of sitting at 0 of 0.
+- When a run ends with problems, the end of the output now lists each one (for example "Windows: Temporary Files (User): Removed 120 files, 3 in use") instead of "see above". The last @progress line carries the same list as "problems".
+
 ## [0.9.32 Beta] - 2026-12-04
 
 ### Command Line
