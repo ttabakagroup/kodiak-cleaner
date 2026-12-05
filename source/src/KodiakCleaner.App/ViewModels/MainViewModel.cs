@@ -10,6 +10,12 @@ public sealed class MainViewModel : ObservableObject
     {
         Cleaner = new CleanerViewModel();
         Archives = new ArchivesViewModel();
+        // The disc tools (Ted, 0.9.37: each tool stays separate; they were tabs of Archives and Discs).
+        DiscBurner = new DiscBurnerViewModel(Archives.OpenImageFile);
+        UsbWriter = new UsbDrivesViewModel(null, Archives.OpenImageFile);
+        VirtualDrives = new VirtualDrivesViewModel();
+        WindowsImage = new WindowsImageViewModel(null);
+        SectorViewer = new SectorViewerViewModel(null);
         Registry = new RegistryViewModel();
         Startup = new StartupViewModel();
         Programs = new ProgramsViewModel();
@@ -30,6 +36,16 @@ public sealed class MainViewModel : ObservableObject
         BootTimer = new BootTimerViewModel(Startup, Navigate);
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
+        Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
+        Archives.WriteToUsb = (path, bootable) =>
+        {
+            Navigate("usbwriter");
+            if (path is null) return;
+            UsbWriter.IsBootable = UsbWriter.IsBootable || bootable;
+            UsbWriter.ImagePath = path;
+        };
+        Archives.MountImage = path => { Navigate("virtualdrives"); return VirtualDrives.MountAsync(path); };
+        VirtualDrives.BrowseImage = path => { Navigate("archives"); _ = Archives.OpenPathAsync(path); };
         DiskAnalyzer.FindLargeFiles = folder => { Navigate("largefiles"); LargeFiles.SearchIn(folder); };
         Startup.ShowStartupTasks = () => { Navigate("tasks"); ScheduledTasks.ShowStartupTasks(); };
         Programs.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
@@ -54,6 +70,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Boot Timer", "\uE916", BootTimer, OnNavigated, key: "boottimer"));
         Pinnable.Add(new NavPage("Browser Extensions", "\uEA86", Extensions, OnNavigated, key: "extensions"));
         Pinnable.Add(new NavPage("Defrag and TRIM", "\uEC4A", Optimize, OnNavigated, key: "optimize"));
+        Pinnable.Add(new NavPage("Disc Burner", "\uE958", DiscBurner, OnNavigated, key: "burner"));
         Pinnable.Add(new NavPage("Disk Analyzer", "\uEB05", DiskAnalyzer, OnNavigated, key: "disk"));
         Pinnable.Add(new NavPage("Drive Wiper", "\uEDA2", Wiper, OnNavigated, badge: "\uE74D", key: "wiper"));
         Pinnable.Add(new NavPage("Driver Cleaner", "\uE950", DriverCleaner, OnNavigated, key: "drivers"));
@@ -65,9 +82,13 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Mass Rename", "\uE8AC", MassRename, OnNavigated, key: "rename"));
         Pinnable.Add(new NavPage("Resource Watch", "\uE9D2", ResourceWatch, OnNavigated, key: "resources"));
         Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", ScheduledTasks, OnNavigated, key: "tasks"));
+        Pinnable.Add(new NavPage("Sector Viewer", "\uE8A1", SectorViewer, OnNavigated, key: "sectors"));
         Pinnable.Add(new NavPage("System Restore", "\uE777", Restore, OnNavigated, key: "restore"));
         Pinnable.Add(new NavPage("Task Manager", "\uE7C4", TaskManager, OnNavigated, key: "taskmanager"));
         Pinnable.Add(new NavPage("Update History", "\uE81C", UpdateHistory, OnNavigated, key: "updatehistory"));
+        Pinnable.Add(new NavPage("USB Writer", "\uE88E", UsbWriter, OnNavigated, key: "usbwriter"));
+        Pinnable.Add(new NavPage("Virtual Drives", "\uE7B8", VirtualDrives, OnNavigated, key: "virtualdrives"));
+        Pinnable.Add(new NavPage("Windows Image", "\uE770", WindowsImage, OnNavigated, key: "windowsimage"));
         // Settings › Tools lists every one of them with a switch that hides it from the sidebar (Ted, 0.9.1 Beta).
         SettingsPage.SetTools(Pinnable.Select(p => new ToolChoice(p.Key, p.Title, p.Glyph, p.Badge)));
         ArrangeSidebar();
@@ -116,6 +137,11 @@ public sealed class MainViewModel : ObservableObject
 
     public CleanerViewModel Cleaner { get; }
     public ArchivesViewModel Archives { get; }
+    public DiscBurnerViewModel DiscBurner { get; }
+    public UsbDrivesViewModel UsbWriter { get; }
+    public VirtualDrivesViewModel VirtualDrives { get; }
+    public WindowsImageViewModel WindowsImage { get; }
+    public SectorViewerViewModel SectorViewer { get; }
     public RegistryViewModel Registry { get; }
     public StartupViewModel Startup { get; }
     public ProgramsViewModel Programs { get; }
@@ -507,6 +533,11 @@ public sealed class MainViewModel : ObservableObject
     private Dictionary<string, object> PageByKey => _pageByKey ??= new()
     {
         ["archives"] = Archives,
+        ["burner"] = DiscBurner,
+        ["usbwriter"] = UsbWriter,
+        ["virtualdrives"] = VirtualDrives,
+        ["windowsimage"] = WindowsImage,
+        ["sectors"] = SectorViewer,
         ["cleaner"] = Cleaner,
         ["registry"] = Registry,
         ["startup"] = Startup,

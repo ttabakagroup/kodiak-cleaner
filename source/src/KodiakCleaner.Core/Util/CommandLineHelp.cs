@@ -139,6 +139,7 @@ public static class CommandLineHelp
         new("extensions", "Browser Extensions"),
         new("cleaner", "Cleaner"),
         new("optimize", "Defrag and TRIM"),
+        new("burner", "Disc Burner"),
         new("disk", "Disk Analyzer"),
         new("wiper", "Drive Wiper"),
         new("drivers", "Driver Cleaner"),
@@ -152,12 +153,16 @@ public static class CommandLineHelp
         new("registry", "Registry"),
         new("resources", "Resource Watch"),
         new("tasks", "Scheduled Tasks"),
+        new("sectors", "Sector Viewer"),
         new("settings", "Settings"),
         new("startup", "Startup"),
         new("sysinfo", "System Information"),
         new("restore", "System Restore"),
         new("taskmanager", "Task Manager"),
         new("updatehistory", "Update History"),
+        new("usbwriter", "USB Writer"),
+        new("virtualdrives", "Virtual Drives"),
+        new("windowsimage", "Windows Image"),
     };
 
     /// <summary>Settings pages --page= opens, A to Z by name.</summary>

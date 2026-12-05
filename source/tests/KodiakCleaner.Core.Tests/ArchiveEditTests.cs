@@ -147,12 +147,19 @@ public class ArchivesRoundFourTests
     }
 
     [Fact]
-    public void The_tab_strip_stays_on_one_line_and_virtual_drives_wait_for_refresh()
+    public void Each_disc_tool_is_its_own_page_and_virtual_drives_wait_for_refresh()
     {
+        // Ted, 0.9.37: each tool stays separate, so Archives and Discs has no tabs; Burn, Write to USB and Mount open the other tools.
         var view = Repo.Read("src", "KodiakCleaner.App", "Views", "ArchivesView.xaml");
-        Assert.Contains("StretchDirection=\"DownOnly\"", view);
-        var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "ArchivesViewModel.cs");
-        Assert.DoesNotContain("case \"drives\" when", vm);
+        Assert.DoesNotContain("GroupName=\"ArchivesTab\"", view);
+        var main = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "MainViewModel.cs");
+        foreach (var key in new[] { "burner", "sectors", "usbwriter", "virtualdrives", "windowsimage" })
+            Assert.Contains($"key: \"{key}\"", main);
+        Assert.Contains("Archives.BurnImage =", main);
+        Assert.Contains("Archives.WriteToUsb =", main);
+        Assert.Contains("Archives.MountImage =", main);
+        var drives = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "DiscToolsViewModels.cs");
+        Assert.DoesNotContain("ILoadOnFirstVisit", drives[drives.IndexOf("class VirtualDrivesViewModel", StringComparison.Ordinal)..]);
     }
 
     [Fact]

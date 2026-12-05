@@ -1,0 +1,14 @@
+<UserControl x:Class="KodiakCleaner.App.Views.SectorViewerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:KodiakCleaner.App.Views" MinHeight="700">
+    <!-- Sector Viewer (Ted, 0.9.37: its own tool; was a tab of Archives and Discs). -->
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="Sector Viewer" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Look at the raw contents of a drive or image file, one sector at a time, with boot records and partition tables explained. It only reads; nothing is ever written." />
+        </StackPanel>
+        <local:SectorViewerTab />
+    </DockPanel>
+</UserControl>

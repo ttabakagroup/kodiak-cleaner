@@ -5,6 +5,16 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.37 Beta] - 2026-12-05
+
+### Tools
+- Each tool now does its own job, and a tool that needs another one opens it instead of copying it.
+- Disc Burner, USB Writer, Virtual Drives, Windows Image and Sector Viewer are now tools of their own in the sidebar instead of tabs inside Archives and Discs. Disc Burner holds both Disc Image and Audio CD. In Archives and Discs, Burn to Disc, Write to USB and Mount open the right tool with the open image already picked, and Use Image Open in Archives does the same from the other side. Each new tool can be pinned to Favorites, hidden in Settings > Tools, and opened with --page= (burner, sectors, usbwriter, virtualdrives, windowsimage).
+- Boot Timer: Turn Off at Startup is now Open in Startup, which opens Startup filtered to that program, where you can turn it off. Timing restarts works exactly as before.
+- Disk Analyzer: the Largest Files list is gone. Find Large Files Here opens Large Files on the folder you're looking at.
+- Drive Wiper: Check Drive (a health check without wiping) moved to Integrity Check > Drive Health > Scan Every Sector. Check the Drive Afterwards stays in Drive Wiper.
+- Startup: the Scheduled Tasks That Run at Startup card is gone. Scheduled Tasks has a new Only Tasks That Run at Startup switch, and Startup's new Startup Tasks button opens Scheduled Tasks that way. Startup History still records those tasks.
+
 ## [0.9.36 Beta] - 2026-12-05
 
 ### Cleaner

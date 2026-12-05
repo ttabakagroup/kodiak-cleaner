@@ -101,9 +101,9 @@
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
                                     <Button Content="From a Link" Command="{Binding ToggleLinkCommand}" Style="{StaticResource LinkButton}" Margin="0,0,12,0"
                                             ToolTip="Download an image from its web address, then flash it." />
-                                    <Button Content="Use Image from Archives Tab" Command="{Binding UseOpenCommand}" Style="{StaticResource LinkButton}" ToolTipService.ShowOnDisabled="True"
-                                            ToolTip="Use the image open on the Archives and Images tab (saved first)." />
-                                    <Button Command="{Binding AboutOpenImageCommand}" Style="{StaticResource LinkButton}" Margin="4,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="About Use Image from Archives Tab"
+                                    <Button Content="Use Image Open in Archives" Command="{Binding UseOpenCommand}" Style="{StaticResource LinkButton}" ToolTipService.ShowOnDisabled="True"
+                                            ToolTip="Use the image open in Archives and Discs (saved first)." />
+                                    <Button Command="{Binding AboutOpenImageCommand}" Style="{StaticResource LinkButton}" Margin="4,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="About Use Image Open in Archives"
                                             ToolTip="{x:Static vm:DiscTabViewModel.OpenImageHelp}"><TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="13" /></Button>
                                 </StackPanel>
                                 <DockPanel Margin="0,8,0,0" Visibility="{Binding ShowLinkBox, Converter={StaticResource BoolToVis}}">
@@ -319,8 +319,8 @@
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
                                     <Button Content="From a Link" Command="{Binding ToggleLinkCommand}" ToolTip="Download an image from its web address." />
-                                    <Button Content="Use Image from Archives Tab" Command="{Binding UseOpenCommand}" ToolTipService.ShowOnDisabled="True" ToolTip="Use the image open on the Archives and Images tab (saved first)." />
-                                    <Button Command="{Binding AboutOpenImageCommand}" Style="{StaticResource LinkButton}" Margin="4,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="About Use Image from Archives Tab"
+                                    <Button Content="Use Image Open in Archives" Command="{Binding UseOpenCommand}" ToolTipService.ShowOnDisabled="True" ToolTip="Use the image open in Archives and Discs (saved first)." />
+                                    <Button Command="{Binding AboutOpenImageCommand}" Style="{StaticResource LinkButton}" Margin="4,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="About Use Image Open in Archives"
                                             ToolTip="{x:Static vm:DiscTabViewModel.OpenImageHelp}"><TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="13" /></Button>
                                     <Button Content="Select…" Command="{Binding BrowseCommand}" Margin="0" />
                                 </StackPanel>

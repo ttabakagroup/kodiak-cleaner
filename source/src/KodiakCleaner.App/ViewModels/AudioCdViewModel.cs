@@ -32,7 +32,7 @@ public sealed record AudioFileRow(string Path, TimeSpan? Length)
 }
 
 /// <summary>
-/// Archives and Discs › Audio CD (Ted, 2026-11-26): rip an audio CD's tracks (WAV, MP3, AAC or WMA), convert audio files from one
+/// Disc Burner › Audio CD (Ted, 2026-11-26): rip an audio CD's tracks (WAV, MP3, AAC or WMA), convert audio files from one
 /// format to another, and burn an audio CD that plays in any CD player. Ripping reads the drive directly (no administrator rights);
 /// conversion uses Windows' own codecs; burning uses Windows' own disc burning.
 /// </summary>
@@ -40,7 +40,7 @@ public sealed class AudioCdViewModel : DiscTabViewModel
 {
     private bool _read;
 
-    public AudioCdViewModel(object page) : base(page)
+    public AudioCdViewModel(object? page) : base(page)
     {
         foreach (var f in new[] { AudioFormat.Aac, AudioFormat.Mp3, AudioFormat.Wav, AudioFormat.Wma })
             Formats.Add(new Pick<AudioFormat>(AudioConvert.Name(f), f));
@@ -207,7 +207,7 @@ public sealed class AudioCdViewModel : DiscTabViewModel
                         made.Add(target);
                     }
                 }
-                ActivityLog.Write("Archives and Discs", $"ripped {made.Count} CD tracks as {AudioConvert.Name(format)} to {folder}");
+                ActivityLog.Write("Disc Burner", $"ripped {made.Count} CD tracks as {AudioConvert.Name(format)} to {folder}");
                 Elevation.OpenFolder(folder);
                 return $"Saved {made.Count} tracks to {folder}." + (bad > 0 ? $" {bad:N0} damaged sectors couldn't be read and play as silence: clean the disc and rip again." : "");
             }
@@ -242,7 +242,7 @@ public sealed class AudioCdViewModel : DiscTabViewModel
                 log.Line($"Converted {f} to {target}");
                 done++;
             }
-            ActivityLog.Write("Archives and Discs", $"converted {done} audio files to {AudioConvert.Name(format)}");
+            ActivityLog.Write("Disc Burner", $"converted {done} audio files to {AudioConvert.Name(format)}");
             return $"Converted {done} files to {AudioConvert.Name(format)} in {folder}." + (skipped > 0 ? $" {skipped} skipped because a file of that name was already there." : "");
         });
     }
@@ -302,7 +302,7 @@ public sealed class AudioCdViewModel : DiscTabViewModel
                 }
                 await Task.Run(() => DiscBurner.BurnAudio(r.Id, wavs, Share(p, "Burning…"), ct, log), ct);
                 DiscBurner.Eject(r.Id);
-                ActivityLog.Write("Archives and Discs", $"burned an audio CD with {files.Count} tracks");
+                ActivityLog.Write("Disc Burner", $"burned an audio CD with {files.Count} tracks");
                 return $"Burned an audio CD with {files.Count} tracks. It plays in any CD player.";
             }
             finally { try { Directory.Delete(temp, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }

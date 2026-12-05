@@ -8,23 +8,25 @@ namespace KodiakCleaner.App.ViewModels;
 /// <summary>
 /// What every Archives and Discs tab beyond the archive itself shares (Burn, USB Drives, Audio CD, Windows Image, Sector Viewer):
 /// one step at a time off the main thread, a progress bar with the step in words, Cancel, a step-by-step log in
-/// Reports\Archives and Discs, and the result in words. Their work shows in the corner card as the Archives and Discs page's.
+/// Reports\Archives and Discs, and the result in words. Since 0.9.37 (Ted: each tool stays separate) each is its own tool in the
+/// sidebar; Audio CD and Disc Burner share the Disc Burner page.
 /// </summary>
 public abstract class DiscTabViewModel : ObservableObject
 {
     private CancellationTokenSource? _cts;
 
-    /// <summary>What Use Image from Archives Tab does (Ted, 2026-11-28: the old "Use the Open Image" wasn't clear), shown by its small i.</summary>
+    /// <summary>What Use Image Open in Archives does (Ted, 2026-11-28: the old "Use the Open Image" wasn't clear), shown by its small i.</summary>
     public const string OpenImageHelp =
-        "The Archives and Images tab (the first tab of Archives and Discs) opens ISO and disk images so you can look inside or change them. " +
-        "Use Image from Archives Tab picks the image open there, so you don't have to find it again; any changes you made there are saved first. " +
-        "It's grayed out while nothing is open on that tab.";
-    public ICommand AboutOpenImageCommand => _aboutOpenImage ??= new RelayCommand(() => Dialogs.Info(OpenImageHelp, "Use Image from Archives Tab"));
+        "Archives and Discs opens ISO and disk images so you can look inside or change them. " +
+        "Use Image Open in Archives picks the image open there, so you don't have to find it again; any changes you made there are saved first. " +
+        "It's grayed out while nothing is open in Archives and Discs.";
+    public ICommand AboutOpenImageCommand => _aboutOpenImage ??= new RelayCommand(() => Dialogs.Info(OpenImageHelp, "Use Image Open in Archives"));
     private ICommand? _aboutOpenImage;
 
-    protected DiscTabViewModel(object page)
+    /// <param name="page">The page the corner card opens: the tool itself (null), or the page it sits on (Disc Burner's two parts).</param>
+    protected DiscTabViewModel(object? page)
     {
-        Page = page;
+        Page = page ?? this;
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy && CanCancel);
         OpenLastLogCommand = new RelayCommand(() => { JustDone = false; if (LastLog is { } f && File.Exists(f)) Shell.OpenFile(f); }, () => LastLog is not null);
         SeenResultCommand = new RelayCommand(() => JustDone = false);

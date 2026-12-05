@@ -8,7 +8,7 @@ using KodiakCleaner.Core.Util;
 namespace KodiakCleaner.App.ViewModels;
 
 /// <summary>
-/// Archives and Discs › Windows Image (Ted, 2026-11-26): a simple face on Windows' own DISM for install.wim and install.esd files,
+/// Windows Image (Ted, 2026-11-26): a simple face on Windows' own DISM for install.wim and install.esd files,
 /// and split install.swm sets (Ted, 2026-11-30: any piece opens the set; Make One WIM File joins it, or turns an ESD into a WIM).
 /// Lists the editions (read straight from the file, also inside a Windows ISO), and for a WIM or ESD file: export an edition to
 /// its own WIM (an ESD becomes a WIM you can change), remove an edition, add drivers to an edition, and split a WIM into pieces
@@ -16,7 +16,7 @@ namespace KodiakCleaner.App.ViewModels;
 /// </summary>
 public sealed class WindowsImageViewModel : DiscTabViewModel
 {
-    public WindowsImageViewModel(object page) : base(page)
+    public WindowsImageViewModel(object? page) : base(page)
     {
         OpenCommand = new RelayCommand(OpenWithDialog, () => IsIdle);
         ExportCommand = new RelayCommand(ExportAsync, () => IsIdle && CanChange && Edition is not null);
@@ -112,7 +112,7 @@ public sealed class WindowsImageViewModel : DiscTabViewModel
             ArchiveWriter.RequireSpace(Path.GetDirectoryName(target)!, Math.Max(e.SizeBytes / 3, 1L << 30), "the exported edition", log);
             var pattern = IsSplit ? WimParts.DismPattern(source) : null;
             await Task.Run(() => Dism.ExportImage(source, e.Index, target, log, ct, pct => p.Report(new UsbProgress($"Exporting {e.Name}… {pct:0}%", pct / 100)), pattern), ct);
-            ActivityLog.Write("Archives and Discs", $"exported {e.Name} from {source} to {target}");
+            ActivityLog.Write("Windows Image", $"exported {e.Name} from {source} to {target}");
             return $"Exported {e.Name} to {Path.GetFileName(target)}.";
         });
     }
@@ -127,7 +127,7 @@ public sealed class WindowsImageViewModel : DiscTabViewModel
         if (await RunAsync("Remove " + e.Name, async (log, p, ct) =>
             {
                 await Task.Run(() => Dism.DeleteImage(path, e.Index, log, ct), ct);
-                ActivityLog.Write("Archives and Discs", $"removed {e.Name} from {path}");
+                ActivityLog.Write("Windows Image", $"removed {e.Name} from {path}");
                 return $"Removed {e.Name}.";
             }))
             await OpenAsync(path);
@@ -145,7 +145,7 @@ public sealed class WindowsImageViewModel : DiscTabViewModel
         await RunAsync("Add Drivers to " + e.Name, async (log, p, ct) =>
         {
             await Task.Run(() => Dism.AddDrivers(path, e.Index, folder, log, ct, step => p.Report(new UsbProgress(step, null))), ct);
-            ActivityLog.Write("Archives and Discs", $"added drivers from {folder} to {e.Name} in {path}");
+            ActivityLog.Write("Windows Image", $"added drivers from {folder} to {e.Name} in {path}");
             return $"Added the drivers to {e.Name}. Windows installed from it has them from the start.";
         });
     }
@@ -160,7 +160,7 @@ public sealed class WindowsImageViewModel : DiscTabViewModel
         await RunAsync("Split " + Path.GetFileName(path), async (log, p, ct) =>
         {
             await Task.Run(() => Dism.SplitImage(path, swm, 3800, log, ct), ct);
-            ActivityLog.Write("Archives and Discs", $"split {path} into pieces in {dialog.FolderName}");
+            ActivityLog.Write("Windows Image", $"split {path} into pieces in {dialog.FolderName}");
             return $"Split into pieces of 3.8 GB at most ({Path.GetFileName(swm)}, then 2, 3…). Windows Setup reads them from a FAT32 drive.";
         });
     }
@@ -202,7 +202,7 @@ public sealed class WindowsImageViewModel : DiscTabViewModel
                 File.Move(part, target, overwrite: true);
             }
             finally { if (File.Exists(part)) try { File.Delete(part); } catch (IOException) { } }
-            ActivityLog.Write("Archives and Discs", $"made {target} from {source} ({editions.Count} editions)");
+            ActivityLog.Write("Windows Image", $"made {target} from {source} ({editions.Count} editions)");
             return $"Made {Path.GetFileName(target)} with all {editions.Count} {(editions.Count == 1 ? "edition" : "editions")}.";
         });
     }

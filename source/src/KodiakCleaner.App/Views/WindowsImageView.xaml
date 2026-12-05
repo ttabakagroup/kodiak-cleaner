@@ -1,0 +1,14 @@
+<UserControl x:Class="KodiakCleaner.App.Views.WindowsImageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:KodiakCleaner.App.Views" MinHeight="700">
+    <!-- Windows Image (Ted, 0.9.37: its own tool; was a tab of Archives and Discs). -->
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="Windows Image" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Change a Windows installer&apos;s own files: see the editions inside install.wim or install.esd, add drivers, export or remove editions, or split it to fit a FAT32 USB drive." />
+        </StackPanel>
+        <local:WindowsImageTab />
+    </DockPanel>
+</UserControl>

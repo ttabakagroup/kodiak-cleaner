@@ -174,61 +174,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Archives and Discs" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Open, extract, create and convert archives and disc images, burn discs, make USB drives and rip audio CDs. Files only change when you click Save." />
-            <!-- Pinned tabs (Archives and Images, then A to Z), then More… with the rest (Ted, 2026-11-28: keep only the most used in the
-                 bar; 2026-11-29: right-click a tab to pin it to the bar or unpin it). -->
-            <!-- One line always (Ted, 2026-11-27): in a narrow window the row shrinks a little instead of wrapping. -->
-            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,12,0,0">
-            <Border x:Name="TabBar" Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Archives and Images" IsChecked="{Binding ShowOpen}" Tag="open"
-                                 PreviewMouseRightButtonUp="Tab_RightClick" />
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Audio CD" IsChecked="{Binding ShowAudio}" Tag="audio"
-                                 Visibility="{Binding PinAudio, Converter={StaticResource BoolToVis}}" PreviewMouseRightButtonUp="Tab_RightClick" />
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Disc Burner" IsChecked="{Binding ShowBurn}" Tag="burn"
-                                 Visibility="{Binding PinBurn, Converter={StaticResource BoolToVis}}" PreviewMouseRightButtonUp="Tab_RightClick" />
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Sector Viewer" IsChecked="{Binding ShowSectors}" Tag="sectors"
-                                 Visibility="{Binding PinSectors, Converter={StaticResource BoolToVis}}" PreviewMouseRightButtonUp="Tab_RightClick" />
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="USB Writer" IsChecked="{Binding ShowUsb}" Tag="usb"
-                                 Visibility="{Binding PinUsb, Converter={StaticResource BoolToVis}}" PreviewMouseRightButtonUp="Tab_RightClick"
-                                 ToolTip="Makes bootable USB drives and memory cards." />
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Virtual Drives" IsChecked="{Binding ShowDrives}" Tag="drives"
-                                 Visibility="{Binding PinDrives, Converter={StaticResource BoolToVis}}" PreviewMouseRightButtonUp="Tab_RightClick" />
-                    <RadioButton GroupName="ArchivesTab" Style="{StaticResource Segment}" Content="Windows Image" IsChecked="{Binding ShowImage}" Tag="image"
-                                 Visibility="{Binding PinImage, Converter={StaticResource BoolToVis}}" PreviewMouseRightButtonUp="Tab_RightClick" />
-                    <!-- More…: shows the open tab's name when it's one of these, and opens the list of the rest. Right-click one there to pin it. -->
-                    <RadioButton x:Name="MoreTabs" GroupName="ArchivesMore" Style="{StaticResource Segment}" IsChecked="{Binding ShowMore, Mode=OneWay}" Click="MoreTabs_Click"
-                                 Visibility="{Binding HasMore, Converter={StaticResource BoolToVis}}" PreviewMouseRightButtonUp="MoreTabs_RightClick"
-                                 AutomationProperties.Name="More Tools" ToolTip="{Binding MoreTip}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding MoreText}" />
-                            <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10" Margin="8,1,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <RadioButton.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="Audio CD" IsCheckable="True" IsChecked="{Binding ShowAudio, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="audio"
-                                          Visibility="{Binding PinAudio, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
-                                <MenuItem Header="Disc Burner" IsCheckable="True" IsChecked="{Binding ShowBurn, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="burn"
-                                          Visibility="{Binding PinBurn, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
-                                <MenuItem Header="Sector Viewer" IsCheckable="True" IsChecked="{Binding ShowSectors, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="sectors"
-                                          Visibility="{Binding PinSectors, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
-                                <MenuItem Header="USB Writer" IsCheckable="True" IsChecked="{Binding ShowUsb, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="usb"
-                                          Visibility="{Binding PinUsb, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
-                                <MenuItem Header="Virtual Drives" IsCheckable="True" IsChecked="{Binding ShowDrives, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="drives"
-                                          Visibility="{Binding PinDrives, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
-                                <MenuItem Header="Windows Image" IsCheckable="True" IsChecked="{Binding ShowImage, Mode=OneWay}" Command="{Binding ShowTabCommand}" CommandParameter="image"
-                                          Visibility="{Binding PinImage, Converter={StaticResource NotVis}}" PreviewMouseRightButtonUp="MoreItem_RightClick" ToolTip="Right-click to choose which tabs show in the tab bar." />
-                            </ContextMenu>
-                        </RadioButton.ContextMenu>
-                    </RadioButton>
-                </StackPanel>
-            </Border>
-            </Viewbox>
-            <!-- What this tab does (Ted, 2026-11-27). -->
-            <DockPanel Margin="2,10,0,0" MaxWidth="980" HorizontalAlignment="Left">
-                <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource Accent}" Margin="0,1,8,0" VerticalAlignment="Top" />
-                <TextBlock Text="{Binding TabBlurb}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" AutomationProperties.Name="What This Tab Does" />
-            </DockPanel>
+                       Text="Look inside archives (ZIP, 7Z, RAR and more), disc images (ISO, BIN/CUE, VHD and more) and Windows images (WIM, ESD, SWM): take files out, add, change or delete them, or save as another format. Files only change when you click Save. Burn, Write to USB and Mount hand the open image to Disc Burner, USB Writer and Virtual Drives." />
         </StackPanel>
 
         <!-- Busy: what is happening, how far along, Cancel. -->
@@ -245,7 +191,7 @@
 
         <Grid>
             <!-- ============================================================ Archives and Images -->
-            <DockPanel Visibility="{Binding ShowOpen, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
                 <!-- The toolbar (Ted, 2026-11-27): one big button per group, one group open at a time. GroupToolbar lays the groups out in the
                      style picked by right-clicking it or in Settings, Appearance (pop-out panels, More button, icons, scrolling row, side
                      rail), so a narrow window never wraps it or pushes a group off the edge. -->
@@ -270,11 +216,11 @@
                             <Button Style="{StaticResource ToolTile}" Content="Extract All…" Tag="&#xE8B5;" Command="{Binding ExtractAllCommand}"/>
                         </local:ToolGroup>
                         <local:ToolGroup Key="tools" Header="Tools" Icon="&#xE90F;" ToolTip="Burn to a disc, compress, logs, mount and write to USB.">
-                            <Button Style="{StaticResource ToolTile}" Content="Burn to Disc" Tag="&#xE958;" Command="{Binding BurnOpenCommand}" ToolTip="Writes this disc image to a CD, DVD or Blu-ray (the Disc Burner tab)."/>
+                            <Button Style="{StaticResource ToolTile}" Content="Burn to Disc" Tag="&#xE958;" Command="{Binding BurnOpenCommand}" ToolTip="Writes this disc image to a CD, DVD or Blu-ray (opens Disc Burner)."/>
                             <Button Style="{StaticResource ToolTile}" Content="Compress" Tag="&#xF012;" Command="{Binding CompressCommand}" ToolTip="Makes a compressed ZIP: of what's open, or of files you pick when nothing is."/>
                             <Button Style="{StaticResource ToolTile}" Content="Logs" Tag="&#xE9F9;" Command="{Binding OpenLogsCommand}" ToolTip="Opens the folder with a log of every save, burn, extraction and USB drive, step by step."/>
-                            <Button Style="{StaticResource ToolTile}" Content="Mount" Tag="&#xEDA2;" Command="{Binding MountOpenCommand}" ToolTip="Mounts this ISO, VHD or VHDX file as a drive, using Windows' own mounting. Save changes first."/>
-                            <Button Style="{StaticResource ToolTile}" Content="Write to USB" Tag="&#xE88E;" Command="{Binding UsbOpenCommand}" ToolTip="Makes a bootable USB drive from this image, or flashes it as it is (the USB Writer tab)."/>
+                            <Button Style="{StaticResource ToolTile}" Content="Mount" Tag="&#xEDA2;" Command="{Binding MountOpenCommand}" ToolTip="Mounts this ISO, VHD or VHDX file as a drive in Virtual Drives, using Windows' own mounting. Save changes first."/>
+                            <Button Style="{StaticResource ToolTile}" Content="Write to USB" Tag="&#xE88E;" Command="{Binding UsbOpenCommand}" ToolTip="Makes a bootable USB drive from this image, or flashes it as it is (opens USB Writer)."/>
                         </local:ToolGroup>
                         <!-- Close is its own button next to Tools (Ted, 2026-11-27), not inside File. -->
                         <local:ToolGroup Key="close" Header="Close" Icon="&#xE711;" IsCommand="True">
@@ -475,95 +421,6 @@
                 </Grid>
             </DockPanel>
 
-            <!-- ============================================================ the other tools: each tab is its own view and view model -->
-            <Grid Visibility="{Binding ShowAudio, Converter={StaticResource BoolToVis}}"><local:AudioCdTab DataContext="{Binding Audio}" /></Grid>
-            <Grid Visibility="{Binding ShowBurn, Converter={StaticResource BoolToVis}}"><local:BurnTab DataContext="{Binding Burn}" /></Grid>
-            <Grid Visibility="{Binding ShowSectors, Converter={StaticResource BoolToVis}}"><local:SectorViewerTab DataContext="{Binding Sectors}" /></Grid>
-            <Grid Visibility="{Binding ShowUsb, Converter={StaticResource BoolToVis}}"><local:UsbDrivesTab DataContext="{Binding Usb}" /></Grid>
-            <Grid Visibility="{Binding ShowImage, Converter={StaticResource BoolToVis}}"><local:WindowsImageTab DataContext="{Binding WindowsImage}" /></Grid>
-
-            <!-- ============================================================ Virtual Drives -->
-            <DockPanel Visibility="{Binding ShowDrives, Converter={StaticResource BoolToVis}}">
-                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,12">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                            <Button Command="{Binding RefreshDrivesCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                    <TextBlock Text="Refresh" />
-                                </StackPanel>
-                            </Button>
-                            <Button Command="{Binding MountImageCommand}" Style="{StaticResource AccentButton}" Margin="0">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xEDA2;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                    <TextBlock Text="Mount Image…" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="Virtual Drives" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
-                            <TextBlock Text="{Binding DrivesSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                </Border>
-
-                <Border Style="{StaticResource Card}" Padding="8">
-                    <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="8,4,0,8">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Command="{Binding OpenDriveCommand}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                        <TextBlock Text="Open Drive" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding UnmountCommand}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                        <TextBlock Text="Unmount" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding UnmountAllCommand}" Margin="0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                        <TextBlock Text="Unmount All" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                            <TextBlock Text="Mounted Images" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
-                        </DockPanel>
-                        <DataGrid x:Name="DriveGrid" local:Placeholder.Title="No Virtual Drives" local:Placeholder.Action="Mount Image" local:Placeholder.Command="{Binding MountImageCommand}" local:Placeholder.Text="Mounted ISO, VHD and VHDX files show here, whoever mounted them, after you click Refresh. Click Mount Image to add one."
-                                  ItemsSource="{Binding Mounted}" IsReadOnly="True"
-                                  SelectionChanged="DriveGrid_SelectionChanged" MouseDoubleClick="DriveGrid_MouseDoubleClick"
-                                  PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
-                            <DataGrid.ContextMenu>
-                                <ContextMenu>
-                                    <!-- A to Z (Ted's rule). -->
-                                    <MenuItem Header="Browse Image" Command="{Binding BrowseImageCommand}">
-                                        <MenuItem.Icon><TextBlock Text="&#xF012;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem Header="Open Drive" Command="{Binding OpenDriveCommand}">
-                                        <MenuItem.Icon><TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem Header="Show Image in Folder" Command="{Binding ShowImageCommand}">
-                                        <MenuItem.Icon><TextBlock Text="&#xEC50;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem Header="Unmount" Command="{Binding UnmountCommand}">
-                                        <MenuItem.Icon><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                                    </MenuItem>
-                                </ContextMenu>
-                            </DataGrid.ContextMenu>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Drive" Binding="{Binding Letters}" Width="110" />
-                                <DataGridTextColumn Header="Image" Binding="{Binding Name}" Width="2*" />
-                                <DataGridTextColumn Header="Type" Binding="{Binding Kind}" Width="150" />
-                                <DataGridTextColumn Header="Size" Binding="{Binding Size}" SortMemberPath="Bytes" Width="100" />
-                                <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="2*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </DockPanel>
-                </Border>
-            </DockPanel>
         </Grid>
     </DockPanel>
 </UserControl>

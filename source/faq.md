@@ -2,15 +2,15 @@
 
 ## Can I Burn a CD, DVD or Blu-ray?
 
-Yes. In Archives and Discs, open the Disc Burner tab, pick the disc drive and an ISO file (or click Burn on the toolbar with an ISO open) and click Burn. Windows' own disc burning writes it, and Check the Disc Afterwards reads it back to make sure. The tab also erases rewritable discs and copies a data disc to an ISO file. To burn music for a CD player, use the Audio CD tab.
+Yes. Open Disc Burner under Tools, pick the disc drive and an ISO file (or click Burn to Disc on the Archives and Discs toolbar with an ISO open) and click Burn. Windows' own disc burning writes it, and Check the Disc Afterwards reads it back to make sure. The tab also erases rewritable discs and copies a data disc to an ISO file. To burn music for a CD player, use the Audio CD tab.
 
 ## Can I Copy a Drive to a VHD or VHDX File?
 
-Yes. Open Archives and Discs, go to USB Writer, choose Advanced, pick Save Drive as Image and choose VHD or VHDX (or IMG for a plain byte-for-byte copy). Turn on Show Other Drives to list internal drives, including the Windows drive. The drive is only read, never changed. NTFS drives are copied from a snapshot Windows takes for the copy (and removes afterwards), so even the Windows drive you're running can be saved. Copy Only Used Space leaves out free space, so the file is about as large as the files on the drive. Open the result in Hyper-V, or attach it in Disk Management or Virtual Drives to look inside. It needs administrator rights.
+Yes. Open USB Writer under Tools, choose Advanced, pick Save Drive as Image and choose VHD or VHDX (or IMG for a plain byte-for-byte copy). Turn on Show Other Drives to list internal drives, including the Windows drive. The drive is only read, never changed. NTFS drives are copied from a snapshot Windows takes for the copy (and removes afterwards), so even the Windows drive you're running can be saved. Copy Only Used Space leaves out free space, so the file is about as large as the files on the drive. Open the result in Hyper-V, or attach it in Disk Management or Virtual Drives to look inside. It needs administrator rights.
 
 ## Can I Make a Bootable USB Drive?
 
-Yes. In Archives and Discs, open the USB Writer tab. Simple takes three steps: Select Image, Select Target, Flash. Kodiak Cleaner looks at the image and picks the rest, and removes every old partition first. Factory Defaults sets a drive back to how it came. Advanced has every setting: Bootable USB sets a drive up from a Windows or Linux ISO, with the partition scheme, file system and Windows Setup choices (such as removing the TPM check or not requiring a Microsoft account) picked there; Windows To Go installs Windows itself on the drive. Multi-Boot USB puts several Linux or rescue ISOs on one drive with a menu to pick from when the PC starts; copy more into its ISOs folder later. Drive Info, next to Refresh, shows the picked drive's letter, disk number, make, model and serial number, so you know which drive it is. Flash an Image writes any .img or .iso as it is (or one downloaded from a link) and reads it back to check it, and Clone Drive copies one drive onto another. Everything on the drive is replaced, Kodiak Cleaner asks first, and the Windows drive is never offered. Writing a drive needs administrator rights. Download Windows opens Microsoft's own download page.
+Yes. Open USB Writer under Tools. Simple takes three steps: Select Image, Select Target, Flash. Kodiak Cleaner looks at the image and picks the rest, and removes every old partition first. Factory Defaults sets a drive back to how it came. Advanced has every setting: Bootable USB sets a drive up from a Windows or Linux ISO, with the partition scheme, file system and Windows Setup choices (such as removing the TPM check or not requiring a Microsoft account) picked there; Windows To Go installs Windows itself on the drive. Multi-Boot USB puts several Linux or rescue ISOs on one drive with a menu to pick from when the PC starts; copy more into its ISOs folder later. Drive Info, next to Refresh, shows the picked drive's letter, disk number, make, model and serial number, so you know which drive it is. Flash an Image writes any .img or .iso as it is (or one downloaded from a link) and reads it back to check it, and Clone Drive copies one drive onto another. Everything on the drive is replaced, Kodiak Cleaner asks first, and the Windows drive is never offered. Writing a drive needs administrator rights. Download Windows opens Microsoft's own download page.
 
 ## Can I Open ZIP, 7Z, RAR or ISO Files?
 
@@ -18,7 +18,7 @@ Yes. Open Archives and Discs under Tools, click Open (or drop the file on the pa
 
 ## Can I Rip or Burn an Audio CD?
 
-Yes. In Archives and Discs, open the Audio CD tab. Read the CD lists its tracks; Rip Tracks saves the ticked ones as WAV, MP3, AAC or WMA. Convert Audio Files changes files from one of those formats to another, and Burn an Audio CD makes a CD that plays in any CD player. Windows' own codecs and disc burning do the work, so nothing is installed.
+Yes. Open Disc Burner under Tools and choose Audio CD. Read the CD lists its tracks; Rip Tracks saves the ticked ones as WAV, MP3, AAC or WMA. Convert Audio Files changes files from one of those formats to another, and Burn an Audio CD makes a CD that plays in any CD player. Windows' own codecs and disc burning do the work, so nothing is installed.
 
 ## Can I Run Kodiak Cleaner From the Command Line?
 

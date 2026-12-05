@@ -8,16 +8,16 @@ using KodiakCleaner.Core.Tools.Discs;
 namespace KodiakCleaner.App.ViewModels;
 
 /// <summary>
-/// Archives and Discs › Sector Viewer (Ted, 2026-11-26): look at the raw sectors of an image file or a whole disk, one at a time,
+/// Sector Viewer (Ted, 2026-11-26): look at the raw sectors of an image file or a whole disk, one at a time,
 /// in hex and text, with the well-known ones explained (MBR, GPT, FAT, NTFS, exFAT, ISO 9660, El Torito). Read-only: it never
 /// writes. A whole disk needs administrator rights; files don't.
 /// </summary>
-public sealed class SectorViewerViewModel : DiscTabViewModel, IDisposable
+public sealed class SectorViewerViewModel : DiscTabViewModel, ILoadOnFirstVisit, IDisposable
 {
     private SectorSource? _source;
     private bool _read;
 
-    public SectorViewerViewModel(object page) : base(page)
+    public SectorViewerViewModel(object? page) : base(page)
     {
         OpenFileCommand = new RelayCommand(OpenFile, () => IsIdle);
         OpenDiskCommand = new RelayCommand(OpenDisk, () => IsIdle && Disk is not null);

@@ -26,6 +26,11 @@
         <DataTemplate DataType="{x:Type vm:ResourceWatchViewModel}"><views:ResourceWatchView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TaskManagerViewModel}"><views:TaskManagerView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ArchivesViewModel}"><views:ArchivesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DiscBurnerViewModel}"><views:DiscBurnerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SectorViewerViewModel}"><views:SectorViewerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UsbDrivesViewModel}"><views:UsbWriterView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VirtualDrivesViewModel}"><views:VirtualDrivesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WindowsImageViewModel}"><views:WindowsImageView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MassRenameViewModel}"><views:MassRenameView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ScheduledTasksViewModel}"><views:ScheduledTasksView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SystemInfoViewModel}"><views:SystemInfoView /></DataTemplate>

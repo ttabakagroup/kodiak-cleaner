@@ -302,10 +302,13 @@ privacy first, local first, security paramount, convenient, practical and useful
   (UDF, >4 GB, two boot entries), mounting, CAB, RAR.
   Round 2 (Ted, 2026-11-26, review 0.9.10.3): ISO saves keep the original's file systems (`ElTorito.FileSystems`), go UDF-only when a file is
   4 GB+ or folders are deeper than 8 (IMAPI 0xC0AAB132/131), stream files from the original (`ArchiveReader.StreamOf`) and verify file count and
-  boot entries before replacing. Every save, burn and USB job writes `ArchiveLog` (Reports\Archives and Discs, newest 30). Tabs (archive first, then
-  A to Z): Audio CD, Disc Burner (key "burn"), Sector Viewer, USB Writer (key "usb"), Virtual Drives, Windows Image, each with a
-  blurb under the tabs (`ArchivesViewModel.TabBlurbs`); each tab after Virtual Drives is its own `DiscTabViewModel`
-  (owner for BackgroundTasks is the page) and view (`*Tab.xaml`, `DiscTabStatus`). Core `Tools/Discs`: `DiscBurner` (IMAPI2 data + audio TAO,
+  boot entries before replacing. Every save, burn and USB job writes `ArchiveLog` (Reports\Archives and Discs, newest 30). Separate tools
+  (Ted, 0.9.37: each tool stays separate; they were Archives tabs with pins and More… until then): Disc Burner (key `burner`, `DiscBurnerViewModel`
+  with Disc Image | Audio CD segments over `BurnViewModel`/`AudioCdViewModel`), Sector Viewer (`sectors`), USB Writer (`usbwriter`,
+  `UsbDrivesViewModel`), Virtual Drives (`virtualdrives`, `VirtualDrivesViewModel`), Windows Image (`windowsimage`). Each is a
+  `DiscTabViewModel` (Page = itself, or the Disc Burner page) shown by `*Tab.xaml` inside a page view (`DiscBurnerView`, `UsbWriterView`...).
+  Archives' Burn to Disc, Write to USB and Mount call `ArchivesViewModel.BurnImage`/`WriteToUsb`/`MountImage` (set in MainViewModel), which
+  open the tool with the image; "Use Image Open in Archives" reads `ArchivesViewModel.OpenImageFile`. Core `Tools/Discs`: `DiscBurner` (IMAPI2 data + audio TAO,
   erase, copy disc, verify), `UsbWriter` (flash with read-back, save drive, bootable USB, Windows To Go; refuses anything `DriveWiper.ListDisks`
   refuses and re-checks the disk right before writing), `UsbPlans` (diskpart scripts, autounattend.xml, Linux persistence lines; tested),
   `Ext2Image` (persistence file; e2fsck-clean), `Dism` (System32 dism.exe /English; editions read from the WIM header), `AudioCd`
@@ -469,10 +472,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   (`MainViewModel.SetNarrow`, not saved); opening it by hand keeps it open until the window widens. Archives stacks Folders above the
   file list under 620 px (`ArchivesView.Panes_SizeChanged`) and moves the open file's name under the path.
   `PageHost` also takes the mouse wheel for the page unless the pointer is over an inner ScrollViewer that can still scroll that way, an
-  open ComboBox or a multiline TextBox. Archives' tab strip is one StackPanel row in a DownOnly Viewbox (never wraps).
-  Pinned tabs (Ted, 2026-11-29, Core `Util/TabPins`, `[Archives] PinnedTabs`, default open,usb): right-click any bar tab, More… item or More… itself opens
-  Show in the Tab Bar (`ArchivesView.ShowPinList`): every tab with a tick, StaysOpenOnClick, anchored to the whole bar. Pinned tabs show in the bar (Archives and Images, always pinned, first; then A to Z),
-  the rest under More…, which hides when nothing is left in it.
+  open ComboBox or a multiline TextBox.
 - Windows images (Ted, 2026-11-30, `ArchiveReader.Wim.cs`): Archives opens .wim/.esd/.swm (`ArchiveFormat.WindowsImage`, "MSWIM" magic) with wimlib
   1.14.3 via ManagedWimLib 2.5.3 (LGPL-3.0+, its own libwim-15.dll, in THIRD-PARTY-NOTICES and Credits; `WimLibrary.Ensure` loads only the
   bundled copy: beside the exe, runtimes\<rid>\native, else the single-file unpack folder via NativeLibrary.TryLoad + GetModuleFileName).
@@ -508,7 +508,7 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Start-up partition (Ted, 2026-11-28): last on the drive (main = partition 1, which older Windows shows on removable drives); after the check `UsbPlans.HideStartScript` removes its letter (GPT also hidden + no drive letter, 0xC000000000000000). Never give it the EFI system partition type (Ted, 2026-11-29): with a second ESP on the stick, Windows Setup stopped after applying the image with "The boot configuration data store could not be opened ... multiple indistinguishable devices". `AutoPlayGuard` (QueryCancelAutoPlay) cancels AutoPlay while any DiscTab job runs. Opt-in Small (1 MB) (`BootableUsbOptions.SmallStartPartition`, `UsbPlans.UsesSmallStart`: NTFS only, FAT format): UEFI:NTFS loader + NTFS driver from Core/UefiNtfs (GPLv2, MS third-party-CA signed, unchanged, hashes in its README and a test; notice + written offer in THIRD-PARTY-NOTICES; the loader needs its own EFI\Rufus folder name on the hidden partition, never shown in UI text). Default stays Microsoft's files.
 - Arm64 (Ted, 2026-11-28, follows the image): `UsbPlans.ImageArchitecture` (only bootaa64.efi = arm64), shown via `ArchitectureName`; `Auto(..., arch)` makes non-hybrid Arm Linux/other GPT UEFI; LinuxImages has Ubuntu (LTS) for Arm; Download Windows opens the Arm64 page on an Arm PC.
 - Bootable USB drive name (Ted, 2026-11-28): defaults to the image's own volume name (`UsbPlans.DefaultLabel`, through `Label` for the file system); WINSETUP/LIVE USB/USB DRIVE only when the image has none. Editable.
-- Recent drive names (Ted, 2026-11-28): `[USB Writer] RecentNames` (quoted, | separated, `UsbPlans.RememberName`: newest first, 10) fill the editable Drive Name/Volume Label drop-down after each bootable USB; Clear Names asks first. "Use Image from Archives Tab" (was Use the Open Image) has an i button (`DiscTabViewModel.OpenImageHelp`).
+- Recent drive names (Ted, 2026-11-28): `[USB Writer] RecentNames` (quoted, | separated, `UsbPlans.RememberName`: newest first, 10) fill the editable Drive Name/Volume Label drop-down after each bootable USB; Clear Names asks first. "Use Image Open in Archives" (was Use the Open Image, then Use Image from Archives Tab) has an i button (`DiscTabViewModel.OpenImageHelp`).
 - Type FORMAT (Ted, 2026-11-28, `[USB Writer] TypeFormat`, default on, switch in Advanced > Before Writing): flash, bootable, clone, multi-boot and Factory Defaults end with `UsbDrivesViewModel.ConfirmTypedFormat` (drive details + `TextPrompt.Ask(requiredWord: "FORMAT")`, whose button stays disabled until the word is typed).
 - USB Writer non-USB drives (Ted, 2026-11-28): Show Non-USB Drives (`ShowEveryDrive`, a tick box in Simple's Select Target and the switch in
   Advanced) lists every drive `DriveWiper.ListDisks` allows; erasing one that isn't `UsbWriter.IsUsbOrRemovable` (start, Factory Defaults)

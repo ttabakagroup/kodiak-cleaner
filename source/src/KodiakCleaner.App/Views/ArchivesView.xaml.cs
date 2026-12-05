@@ -69,71 +69,6 @@ public partial class ArchivesView : UserControl
     }
 
     /// <summary>New and Save As open their format list under the button.</summary>
-    /// <summary>More…: opens the list of the other tabs under it; it stays checked only while one of them is open.</summary>
-    private void MoreTabs_Click(object sender, RoutedEventArgs e)
-    {
-        MoreTabs.IsChecked = Vm?.ShowMore == true;
-        if (MoreTabs.ContextMenu is not { } menu) return;
-        menu.DataContext = DataContext;
-        menu.PlacementTarget = MoreTabs;
-        menu.Placement = PlacementMode.Bottom;
-        menu.IsOpen = true;
-    }
-
-    // ===== Pinned tabs (Ted, 2026-11-29): right-click any tab, a tab under More… or More… itself for one list of every tab with a
-    // tick for each one in the tab bar. Ticking pins, unticking unpins, and the list stays open (Ted: the one-item menu that closed
-    // felt disjointed), so several can be changed at once and it's always clear which tab is which. =====
-
-    private void Tab_RightClick(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        ShowPinList((sender as FrameworkElement)?.Tag as string);
-    }
-
-    private void MoreItem_RightClick(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        if (MoreTabs.ContextMenu is { } more) more.IsOpen = false;
-        ShowPinList((sender as MenuItem)?.CommandParameter as string);
-    }
-
-    private void MoreTabs_RightClick(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        ShowPinList(null);
-    }
-
-    /// <summary>Show in the Tab Bar: every tab with a tick, staying open; the right-clicked tab gets the keyboard focus.</summary>
-    private void ShowPinList(string? focusKey)
-    {
-        if (Vm is not { } vm) return;
-        // Anchored to the whole bar, so the list doesn't move or close when the tab it came from leaves the bar.
-        var menu = new ContextMenu { PlacementTarget = TabBar, Placement = PlacementMode.Bottom, DataContext = DataContext };
-        menu.Items.Add(new MenuItem { Header = "Show in the Tab Bar", IsEnabled = false, FontWeight = FontWeights.SemiBold });
-        menu.Items.Add(new Separator());
-        MenuItem? focus = null;
-        foreach (var key in KodiakCleaner.Core.Util.TabPins.Order)
-        {
-            var always = key == KodiakCleaner.Core.Util.TabPins.Always;
-            var item = new MenuItem
-            {
-                Header = ArchivesViewModel.TabNames[key],
-                IsCheckable = true,
-                IsChecked = vm.IsPinned(key),
-                IsEnabled = !always,
-                StaysOpenOnClick = true,
-                ToolTip = always ? "Archives and Images always stays in the tab bar." : "Ticked tabs show in the tab bar; the rest are under More….",
-            };
-            if (always) ToolTipService.SetShowOnDisabled(item, true);
-            item.Checked += (_, _) => vm.Pin(key);
-            item.Unchecked += (_, _) => vm.Unpin(key);
-            menu.Items.Add(item);
-            if (key == focusKey && !always) focus = item;
-        }
-        if (focus is not null) menu.Opened += (_, _) => focus.Focus();
-        menu.IsOpen = true;
-    }
-
     private void Menu_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { ContextMenu: { } menu } button) return;
@@ -181,16 +116,6 @@ public partial class ArchivesView : UserControl
         }
     }
 
-    private void DriveGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (Vm is { } vm && sender is DataGrid grid) vm.HighlightedDrives = grid.SelectedItems.OfType<MountedRow>().ToList();
-    }
-
-    private void DriveGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (Vm is { } vm && vm.OpenDriveCommand.CanExecute(null)) vm.OpenDriveCommand.Execute(null);
-    }
-
     private static DataGridRow? RowUnder(DependencyObject? d)
     {
         for (; d is not null; d = System.Windows.Media.VisualTreeHelper.GetParent(d))
@@ -200,7 +125,7 @@ public partial class ArchivesView : UserControl
 
     private void Grid_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e) => GridRightClick.SelectRowUnderMouse(e);
 
-    // Files dropped anywhere on the page: one archive opens (or mounts, on Virtual Drives); otherwise they're added.
+    // Files dropped anywhere on the page: one archive opens; otherwise they're added.
     private void Page_DragOver(object sender, DragEventArgs e)
     {
         if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;

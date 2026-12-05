@@ -1,0 +1,27 @@
+<UserControl x:Class="KodiakCleaner.App.Views.DiscBurnerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:KodiakCleaner.App.Views" MinHeight="700">
+    <!-- Disc Burner (Ted, 0.9.37: its own tool; was the Disc Burner and Audio CD tabs of Archives and Discs). -->
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="Disc Burner" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Burn disc images and music CDs with your PC's disc drive, erase rewritable discs, save a disc as an ISO and copy the songs from a music CD." />
+            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,12,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton GroupName="DiscBurnerPart" Style="{StaticResource Segment}" Content="Disc Image" IsChecked="{Binding ShowBurn}" />
+                    <RadioButton GroupName="DiscBurnerPart" Style="{StaticResource Segment}" Content="Audio CD" IsChecked="{Binding ShowAudio}" />
+                </StackPanel>
+            </Border>
+            <DockPanel Margin="2,10,0,0" MaxWidth="980" HorizontalAlignment="Left">
+                <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource Accent}" Margin="0,1,8,0" VerticalAlignment="Top" />
+                <TextBlock Text="{Binding Blurb}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" AutomationProperties.Name="What This Part Does" />
+            </DockPanel>
+        </StackPanel>
+        <Grid>
+            <Grid Visibility="{Binding ShowBurn, Converter={StaticResource BoolToVis}}"><local:BurnTab DataContext="{Binding Burn}" /></Grid>
+            <Grid Visibility="{Binding ShowAudio, Converter={StaticResource BoolToVis}}"><local:AudioCdTab DataContext="{Binding Audio}" /></Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

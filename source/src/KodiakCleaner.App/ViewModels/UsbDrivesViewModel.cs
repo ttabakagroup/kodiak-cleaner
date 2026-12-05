@@ -17,7 +17,7 @@ public sealed record Pick<T>(string Label, T Value)
 }
 
 /// <summary>
-/// Archives and Discs › USB Drives (Ted, 2026-11-26). Three jobs, picked with segments:
+/// USB Writer (Ted, 2026-11-26). Three jobs, picked with segments:
 /// Flash an Image writes any image byte for byte in three steps (pick the image, pick the drive, flash and check);
 /// Bootable USB makes a Windows or Linux setup drive from an ISO with the partition scheme, file system, Windows Setup choices
 /// and Linux persistence picked here, or installs Windows itself to the drive (Windows To Go);
@@ -25,7 +25,7 @@ public sealed record Pick<T>(string Label, T Value)
 /// (`DiskToVhd`), so it may list every drive, the Windows drive too. Only USB and removable drives are listed unless Show Other
 /// Drives is on, and for writing the Drive Wiper's guard refuses the Windows drive and anything Kodiak Cleaner needs, even then.
 /// </summary>
-public sealed class UsbDrivesViewModel : DiscTabViewModel
+public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
 {
     private readonly Func<string?> _openImage;
     private bool _read;
@@ -35,7 +35,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
     /// <summary>Microsoft's Windows 11 for Arm64 download page, opened on an Arm PC (Ted, 2026-11-28).</summary>
     public const string DownloadWindowsArmUrl = "https://www.microsoft.com/software-download/windows11arm64";
 
-    public UsbDrivesViewModel(object page, Func<string?> openImage) : base(page)
+    public UsbDrivesViewModel(object? page, Func<string?> openImage) : base(page)
     {
         _openImage = openImage;
         RefreshCommand = new RelayCommand(RefreshAsync, () => IsIdle);
@@ -157,7 +157,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             {
                 await ImageDownload.DownloadAsync(link, target, (done, total) => p.Report(new UsbProgress(
                     $"Downloading… {ByteText(done)}{(total is { } t ? $" of {ByteText(t)}" : "")}", total is { } all and > 0 ? done / (double)all : null)), ct, log);
-                ActivityLog.Write("Archives and Discs", $"downloaded {link.Host}/{Path.GetFileName(target)}");
+                ActivityLog.Write("USB Writer", $"downloaded {link.Host}/{Path.GetFileName(target)}");
                 return $"Downloaded {Path.GetFileName(target)} from {link.Host}. Compare its hash with the one on the download page (Calculate Hash).";
             }))
         {
@@ -202,7 +202,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
                 await LinuxImages.DownloadAsync(r, target, (done, total) => p.Report(new UsbProgress(
                         $"Downloading {r.FileName}… {ByteText(done)}{(total is { } t ? $" of {ByteText(t)}" : "")}", total is { } all and > 0 ? done / (double)all : null)),
                     () => p.Report(new UsbProgress($"Checking it against the SHA-256 {distro.Name} publishes…", null)), ct, log);
-                ActivityLog.Write("Archives and Discs", $"downloaded {r.FileName} from {r.Iso.Host}");
+                ActivityLog.Write("USB Writer", $"downloaded {r.FileName} from {r.Iso.Host}");
                 return $"Downloaded {r.FileName} from {r.Iso.Host} and checked it: the SHA-256 matches the one {distro.Name} publishes.";
             }))
             ImagePath = target;
@@ -291,7 +291,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         await RunAsync("Factory Defaults", async (log, p, ct) =>
         {
             await WipeAsync(disk, WipeLevel.Quick, format, log, p, ct);
-            ActivityLog.Write("Archives and Discs", $"reset {disk.Name} to factory defaults");
+            ActivityLog.Write("USB Writer", $"reset {disk.Name} to factory defaults");
             return $"{disk.Name} is back to factory defaults: {text}.";
         });
         await RefreshAsync();
@@ -1101,7 +1101,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
             if (wipe is { } level) await WipeAsync(target, level, null, log, job, ct);
             job.Begin(JobProgress.Placeholder);
             await Task.Run(() => DiskToVhd.Clone(source, target, usedOnly, verify, UsbWriter.Recheck, job, ct, log), ct);
-            ActivityLog.Write("Archives and Discs", $"cloned {source.Name} onto {target.Name}");
+            ActivityLog.Write("USB Writer", $"cloned {source.Name} onto {target.Name}");
             return $"{target.Name} is now a copy of {source.Name}{(verify ? ", checked by reading it back" : "")}. "
                 + (target.Size > source.Size ? "The extra space is left free; Disk Management can stretch the last partition into it. " : "")
                 + "While both drives are plugged in, Windows may keep one offline: they share a disk ID.";
@@ -1126,7 +1126,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel
         await RunAsync(StartLabel.TrimEnd('…'), async (log, p, ct) =>
         {
             await Task.Run(() => DiskToVhd.Save(disk, target, kind, usedOnly, p, ct, log), ct);
-            ActivityLog.Write("Archives and Discs", $"saved {disk.Name} to {target}");
+            ActivityLog.Write("USB Writer", $"saved {disk.Name} to {target}");
             return kind == VirtualDiskKind.Img
                 ? $"Saved {disk.Name} as {Path.GetFileName(target)}. Flash an Image can write it back."
                 : $"Saved {disk.Name} as {Path.GetFileName(target)}. Open it in Hyper-V, or attach it in Disk Management (or Virtual Drives here) to look inside.";

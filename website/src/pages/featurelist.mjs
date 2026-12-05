@@ -62,7 +62,7 @@ const GROUPS = [
     ["Supporter Badge", "A small Supporter badge under the Kodiak Cleaner name. You can hide it.", "WML", S],
   ]],
   ["Tools", [
-    ["Archives and Discs", "Open, extract, make and convert ZIP, 7Z, RAR, TAR, ISO and other archives and disc images, and mount ISO, VHD and VHDX files.", "W"],
+    ["Archives and Discs", "Open, extract, make and convert ZIP, 7Z, RAR, TAR, ISO and other archives and disc images.", "W"],
     ["Audio CD", "Rip music CDs to WAV, MP3, AAC or WMA, convert audio files and burn audio CDs.", "W"],
     ["Boot Timer", "Restart and see how long shutting down, starting Windows and the desktop settling took, and which startup programs, drivers and services slowed it.", "W"],
     ["Browser Extension Controls", "Turn extensions on or off, or remove them, in Chrome, Edge, Brave and Firefox-based browsers.", "W"],
@@ -85,12 +85,15 @@ const GROUPS = [
     ["Point-in-Time Restore", "Turn on and set up Windows' frequent snapshots, see them, take one now and restart to restore (Windows 11 24H2 and later).", "W"],
     ["Resource Watch", "See which programs use the processor, memory, disk and GPU, how much and when, and flag ones that go too far.", "W"],
     ["Scheduled Tasks", "See the programs Windows runs on a schedule and turn them off or back on, with backups before any change.", "W"],
+    ["Sector Viewer", "Look at the raw sectors of a drive or image file, with boot records and partition tables explained. Read-only.", "W"],
     ["System Information", "Your computer's system, processor, memory, drives and up time, with Copy to Clipboard.", "WL"],
     ["System Information Advanced View and Reports", "Serial numbers, memory modules, firmware, TPM, network details and temperatures, and Export Report as Text, HTML or CSV.", "W"],
     ["System Restore", "List, create and remove restore points.", "W"],
     ["Task Manager", "Every running process in a tree with its use, details, network connections and locked files; end, suspend or set priority.", "W"],
     ["Update History", "When each program, Store app and Windows update was installed, updated or removed, with old and new versions.", "W"],
     ["USB Writer", "Make bootable Windows and Linux USB drives in three steps, flash any image, clone a drive or save one as an image file.", "W"],
+    ["Virtual Drives", "Mount ISO, VHD and VHDX files as drives with Windows' own mounting.", "W"],
+    ["Windows Image", "See the editions in a Windows installer image, add drivers, export or remove editions, and split or join it.", "W"],
   ]],
 ];
 

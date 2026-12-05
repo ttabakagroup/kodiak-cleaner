@@ -9,8 +9,8 @@ namespace KodiakCleaner.App.ViewModels;
 
 /// <summary>
 /// Tools › Archives and Discs (Ted, 2026-11-26): open, browse, extract, create, edit and convert archives and disc images, and mount
-/// disc and disk images as virtual drives with Windows' own mounting. Everything is local; files are only changed on Save.
-/// Later phases add disc burning and USB drives as more tabs.
+/// disc and disk images. Mount, Burn and Write to USB hand the image to Virtual Drives, Disc Burner and USB Writer, each its own tool
+/// since 0.9.37 (Ted: each tool stays separate). Everything is local; files are only changed on Save.
 /// </summary>
 public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoadOnFirstVisit, IDisposable
 {
@@ -47,128 +47,25 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         ExtractAllCommand = new RelayCommand(() => ExtractAsync(all: true), () => !IsBusy && _session is not null && HasExtractable(all: true));
         OpenItemCommand = new RelayCommand(() => OpenRowAsync(Highlighted.FirstOrDefault()), () => !IsBusy && Highlighted.Count == 1);
         UpCommand = new RelayCommand(() => ShowFolder(Parent(CurrentFolder)), () => CurrentFolder.Length > 0);
-        MountOpenCommand = new RelayCommand(MountOpenAsync, () => !IsBusy && _session is { FilePath: not null, IsDirty: false } s && ArchiveFormats.CanMount(s.Format));
+        MountOpenCommand = new RelayCommand(MountOpenAsync, () => !IsBusy && MountImage is not null && _session is { FilePath: not null, IsDirty: false } s && ArchiveFormats.CanMount(s.Format));
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         ToggleFolderCommand = new RelayCommand<FolderRow>(ToggleFolder);
-        ShowOpenTabCommand = new RelayCommand(() => ShowDrives = false);
-        Burn = new BurnViewModel(this, OpenImageFile);
-        Usb = new UsbDrivesViewModel(this, OpenImageFile);
-        Audio = new AudioCdViewModel(this);
-        WindowsImage = new WindowsImageViewModel(this);
-        Sectors = new SectorViewerViewModel(this);
-        // The toolbar's Burn and Write to USB: the open image goes straight to that tab (a changed one is saved first).
-        BurnOpenCommand = new RelayCommand(() => { if (OpenImageFile() is { } f) Burn.ImagePath = f; Tab = "burn"; }, () => !IsBusy);
-        UsbOpenCommand = new RelayCommand(() => { if (OpenImageFile() is { } f) { Usb.IsBootable = Usb.IsBootable || _session?.IsBootable == true; Usb.ImagePath = f; } Tab = "usb"; }, () => !IsBusy);
-
-        MountImageCommand = new RelayCommand(MountWithDialog, () => !IsBusy);
-        RefreshDrivesCommand = new RelayCommand(RefreshDrivesAsync, () => !IsBusy);
-        UnmountCommand = new RelayCommand(() => UnmountAsync(HighlightedDrives.ToList()), () => !IsBusy && HighlightedDrives.Count > 0);
-        UnmountAllCommand = new RelayCommand(() => UnmountAsync(Mounted.ToList()), () => !IsBusy && Mounted.Count > 0);
-        OpenDriveCommand = new RelayCommand(() => OpenDrive(HighlightedDrives.FirstOrDefault()), () => HighlightedDrives.Count == 1 && HighlightedDrives[0].Letter.Length > 0);
-        ShowImageCommand = new RelayCommand(() => { if (HighlightedDrives.FirstOrDefault() is { } d && File.Exists(d.ImagePath)) Elevation.ShowInExplorer(d.ImagePath); },
-            () => HighlightedDrives.Count == 1);
-        BrowseImageCommand = new RelayCommand(() => { if (HighlightedDrives.FirstOrDefault() is { } d) OpenPath(d.ImagePath); },
-            () => !IsBusy && HighlightedDrives.Count == 1);
+        // The toolbar's Burn and Write to USB (Ted, 0.9.37: each is its own tool now): open Disc Burner or USB Writer with the open image picked.
+        BurnOpenCommand = new RelayCommand(() => BurnImage?.Invoke(OpenImageFile()), () => !IsBusy && BurnImage is not null);
+        UsbOpenCommand = new RelayCommand(() => WriteToUsb?.Invoke(OpenImageFile(), _session?.IsBootable == true), () => !IsBusy && WriteToUsb is not null);
     }
 
-    // ------------------------------------------------------------------ tabs
+    // ------------------------------------------------------------------ the other disc tools (own tools since 0.9.37)
 
-    private string _tab = "open";
-    /// <summary>The tabs, A to Z after Archives and Images: Audio CD, Burn, Sector Viewer, USB Drives, Virtual Drives, Windows Image.</summary>
-    public string Tab
-    {
-        get => _tab;
-        set
-        {
-            if (!Set(ref _tab, value)) return;
-            foreach (var n in new[] { nameof(ShowArchiveBusy), nameof(ShowOpen), nameof(ShowAudio), nameof(ShowBurn), nameof(ShowSectors), nameof(ShowUsb), nameof(ShowDrives), nameof(ShowImage), nameof(TabBlurb), nameof(ShowMore), nameof(MoreText), nameof(MoreTip) })
-                OnPropertyChanged(n);
-            switch (value)
-            {
-                // Virtual Drives lists only when Refresh is clicked (Ted, 2026-11-27): opening the tab starts nothing.
-                case "audio": Audio.EnsureLoaded(); break;
-                case "burn": Burn.EnsureLoaded(); break;
-                case "sectors": Sectors.EnsureLoaded(); break;
-                case "usb": Usb.EnsureLoaded(); break;
-            }
-        }
-    }
-    /// <summary>What the open tab does, in a sentence or two under the tabs (Ted, 2026-11-27: "a brief blurb that explains what the
-    /// tool or sub-tool will perform").</summary>
-    public string TabBlurb => TabBlurbs.TryGetValue(_tab, out var text) ? text : "";
+    /// <summary>Burn: opens Disc Burner with this image (null when nothing usable is open). Set by the main window.</summary>
+    public Action<string?>? BurnImage { get; set; }
+    /// <summary>Write to USB: opens USB Writer with this image and whether it's bootable. Set by the main window.</summary>
+    public Action<string?, bool>? WriteToUsb { get; set; }
+    /// <summary>Mount: opens Virtual Drives and mounts this image. Set by the main window.</summary>
+    public Func<string, Task>? MountImage { get; set; }
 
-    internal static readonly IReadOnlyDictionary<string, string> TabBlurbs = new Dictionary<string, string>
-    {
-        ["open"] = "Look inside archives (ZIP, 7Z, RAR and more) and disc images (ISO, BIN/CUE, VHD and more), and Windows images (WIM, ESD, SWM): take files out, add, change or delete them, or save as another format.",
-        ["audio"] = "Make a music CD that plays in any CD player from your audio files, or copy the songs from a music CD to your PC as MP3, AAC, WMA or WAV files.",
-        ["burn"] = "Write a disc image (an ISO file) onto a blank CD, DVD or Blu-ray with your PC's disc drive. The disc becomes an exact copy, so a bootable image makes a bootable disc. It also erases rewritable discs and saves a disc as an ISO.",
-        ["sectors"] = "Look at the raw contents of a drive or image file, one sector at a time, with boot records and partition tables explained. It only reads; nothing is ever written.",
-        ["usb"] = "Turn a USB drive or memory card into a Windows or Linux installer or rescue drive from an ISO or IMG file, put several ISOs on one drive, copy a whole drive, or save one as an image file. The drive is erased first.",
-        ["drives"] = "Use an ISO, VHD or VHDX file as if it were a real disc or drive, without writing it to anything. Windows does the mounting, and Unmount takes it away again.",
-        ["image"] = "Change a Windows installer's own files: see the editions inside install.wim or install.esd, add drivers, export or remove editions, or split it to fit a FAT32 USB drive.",
-    };
-
-    public bool ShowOpen { get => _tab == "open"; set { if (value) Tab = "open"; } }
-    public bool ShowAudio { get => _tab == "audio"; set { if (value) Tab = "audio"; } }
-    public bool ShowBurn { get => _tab == "burn"; set { if (value) Tab = "burn"; } }
-    public bool ShowSectors { get => _tab == "sectors"; set { if (value) Tab = "sectors"; } }
-    public bool ShowUsb { get => _tab == "usb"; set { if (value) Tab = "usb"; } }
-    public bool ShowDrives { get => _tab == "drives"; set => Tab = value ? "drives" : "open"; }
-    public bool ShowImage { get => _tab == "image"; set { if (value) Tab = "image"; } }
-
-    /// <summary>Every tab's name, by key.</summary>
-    internal static readonly IReadOnlyDictionary<string, string> TabNames = new Dictionary<string, string>
-    {
-        ["open"] = "Archives and Images", ["audio"] = "Audio CD", ["burn"] = "Disc Burner", ["sectors"] = "Sector Viewer", ["usb"] = "USB Writer",
-        ["drives"] = "Virtual Drives", ["image"] = "Windows Image",
-    };
-
-    // Pinned tabs (Ted, 2026-11-29: right-click a tab and Pin it, so it stays in the bar instead of behind More…). Archives and Images
-    // is always pinned; the rest show in the bar when pinned and under More… when not, A to Z either way.
-    private List<string> _pinned = KodiakCleaner.Core.Util.TabPins.Parse(string.Join(",", Settings.Current.ArchivesPinnedTabs));
-    public bool IsPinned(string key) => _pinned.Contains(key);
-    public bool PinAudio => IsPinned("audio");
-    public bool PinBurn => IsPinned("burn");
-    public bool PinSectors => IsPinned("sectors");
-    public bool PinUsb => IsPinned("usb");
-    public bool PinDrives => IsPinned("drives");
-    public bool PinImage => IsPinned("image");
-    /// <summary>The tabs not pinned, in order (what More… lists).</summary>
-    public IReadOnlyList<string> MoreKeys => KodiakCleaner.Core.Util.TabPins.Order.Where(k => !IsPinned(k)).ToList();
-    /// <summary>More… shows only while some tab isn't pinned.</summary>
-    public bool HasMore => MoreKeys.Count > 0;
-
-    public void Pin(string key) => SetPins(KodiakCleaner.Core.Util.TabPins.Pin(_pinned, key));
-    public void Unpin(string key) => SetPins(KodiakCleaner.Core.Util.TabPins.Unpin(_pinned, key));
-
-    private void SetPins(List<string> pins)
-    {
-        if (pins.SequenceEqual(_pinned)) return;
-        _pinned = pins;
-        Settings.Current.ArchivesPinnedTabs = [.. pins];
-        Settings.Current.Save();
-        foreach (var n in new[] { nameof(PinAudio), nameof(PinBurn), nameof(PinSectors), nameof(PinUsb), nameof(PinDrives), nameof(PinImage),
-                     nameof(MoreKeys), nameof(HasMore), nameof(ShowMore), nameof(MoreText), nameof(MoreTip) })
-            OnPropertyChanged(n);
-    }
-
-    /// <summary>One of the tabs behind More… is open.</summary>
-    public bool ShowMore => !IsPinned(_tab);
-    /// <summary>"More…", or the open tab's name when it's one of those.</summary>
-    public string MoreText => ShowMore && TabNames.TryGetValue(_tab, out var name) ? name : "More…";
-    /// <summary>The tabs More… holds, for its tooltip, and how to pin one.</summary>
-    public string MoreTip => string.Join(", ", MoreKeys.Select(k => TabNames[k])) + ". Right-click any tab to choose which tabs show in the tab bar.";
-    private ICommand? _showTab;
-    public ICommand ShowTabCommand => _showTab ??= new RelayCommand<string>(t => { if (t is { Length: > 0 }) Tab = t; });
-
-    public BurnViewModel Burn { get; }
-    public UsbDrivesViewModel Usb { get; }
-    public AudioCdViewModel Audio { get; }
-    public WindowsImageViewModel WindowsImage { get; }
-    public SectorViewerViewModel Sectors { get; }
-
-    /// <summary>The open file, when it's saved and is a disc image the Burn and USB tabs can use as it is.</summary>
-    private string? OpenImageFile() => _session is { FilePath: { } f, IsDirty: false } s && (ArchiveFormats.IsDiscImage(s.Format) || s.IsBootable) && File.Exists(f) ? f : null;
+    /// <summary>The open file, when it's saved and is a disc image Disc Burner and USB Writer can use as it is.</summary>
+    public string? OpenImageFile() => _session is { FilePath: { } f, IsDirty: false } s && (ArchiveFormats.IsDiscImage(s.Format) || s.IsBootable) && File.Exists(f) ? f : null;
 
     public ICommand BurnOpenCommand { get; }
     public ICommand UsbOpenCommand { get; }
@@ -202,7 +99,6 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     public ICommand MountOpenCommand { get; }
     public ICommand CancelCommand { get; }
     public ICommand ToggleFolderCommand { get; }
-    public ICommand ShowOpenTabCommand { get; }
 
     // ------------------------------------------------------------------ toolbar groups
 
@@ -314,8 +210,8 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) { OnPropertyChanged(nameof(ShowArchiveBusy)); CommandManager.InvalidateRequerySuggested(); } } }
 
-    /// <summary>The archive's own progress card shows on its two tabs; the other tabs show their own.</summary>
-    public bool ShowArchiveBusy => _isBusy && (ShowOpen || ShowDrives);
+    /// <summary>The archive's progress card.</summary>
+    public bool ShowArchiveBusy => _isBusy;
 
     private double _progress;
     public double Progress { get => _progress; private set => Set(ref _progress, value); }
@@ -378,7 +274,6 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         if (!ConfirmLoseChanges()) return;
         CloseSession();
         _session = ArchiveSession.New(format);
-        ShowDrives = false;
         Notice = format == ArchiveFormat.Iso
             ? "Add files and folders, then Save. A disc image can hold up to the size picked at the bottom right."
             : "Add files and folders, then Save.";
@@ -412,7 +307,6 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         if (opened is null) return;
         CloseSession();
         _session = opened;
-        ShowDrives = false;
         _expanded.Clear(); _expanded.Add("");
         Notice = _session.IsBootable ? "This disc image can start a PC. Saving it as an ISO keeps it bootable." : "";
         Reload("");
@@ -763,7 +657,6 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Pick Files to Compress", Multiselect = true, Filter = "All Files (*.*)|*.*" };
         if (dialog.ShowDialog() != true) return;
         _session = ArchiveSession.New(ArchiveFormat.Zip);
-        ShowDrives = false;
         AddPaths(dialog.FileNames);
         await SaveAsAsync(ArchiveFormat.Zip);
     }
@@ -881,7 +774,6 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         if (paths.Count == 0) return;
         // One archive dropped with nothing editable open: open it. Otherwise the drop adds to the open archive.
         bool oneArchive = paths.Count == 1 && File.Exists(paths[0]) && SafeDetect(paths[0]) != ArchiveFormat.Unknown;
-        if (ShowDrives && oneArchive && ArchiveFormats.CanMount(SafeDetect(paths[0]))) { await MountAsync(paths[0]); return; }
         if (oneArchive && (_session is null || !_session.CanEdit || !_session.IsDirty && _session.FileCount == 0 && _session.FilePath is not null))
         {
             await OpenPathAsync(paths[0]);
@@ -893,108 +785,21 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
             Dialogs.Error($"{ArchiveFormats.Name(_session.Format)} files can't be changed. Use Save As to make a ZIP or ISO copy first.");
             return;
         }
-        ShowDrives = false;
         AddPaths(paths);
     }
 
-    private static ArchiveFormat SafeDetect(string path)
+    internal static ArchiveFormat SafeDetect(string path)
     {
         try { return ArchiveFormats.Detect(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ArchiveFormat.Unknown; }
     }
 
-    // ------------------------------------------------------------------ virtual drives
-
-    public ObservableCollection<MountedRow> Mounted { get; } = new();
-
-    private List<MountedRow> _highlightedDrives = new();
-    public List<MountedRow> HighlightedDrives
-    {
-        get => _highlightedDrives;
-        set { _highlightedDrives = value; CommandManager.InvalidateRequerySuggested(); }
-    }
-
-    public ICommand MountImageCommand { get; }
-    public ICommand RefreshDrivesCommand { get; }
-    public ICommand UnmountCommand { get; }
-    public ICommand UnmountAllCommand { get; }
-    public ICommand OpenDriveCommand { get; }
-    public ICommand ShowImageCommand { get; }
-    public ICommand BrowseImageCommand { get; }
-
-    private string _drivesSummary = "Mount an ISO, VHD or VHDX file to use it like a disc or drive. Windows does the mounting; nothing is installed. Click Refresh to list the images mounted now.";
-    public string DrivesSummary { get => _drivesSummary; private set => Set(ref _drivesSummary, value); }
-
-    private async Task RefreshDrivesAsync()
-    {
-        List<MountedImage>? list = null;
-        await RunAsync("Reading Virtual Drives", async (_, ct) => list = await VirtualDrives.ListAsync(ct));
-        if (list is null) return;
-        Mounted.Clear();
-        foreach (var m in list) Mounted.Add(new MountedRow(m));
-        DrivesSummary = Mounted.Count == 0
-            ? "No disc or disk images are mounted. Mount Image adds one; Windows removes them all when the PC restarts."
-            : $"{Mounted.Count} image(s) mounted. Unmount takes a drive away; the image file itself isn't changed.";
-        CommandManager.InvalidateRequerySuggested();
-    }
-
-    private void MountWithDialog()
-    {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = "Mount a Disc or Disk Image",
-            Filter = "Disc and Disk Images (*.iso;*.vhd;*.vhdx)|*.iso;*.vhd;*.vhdx|All Files (*.*)|*.*",
-        };
-        if (dialog.ShowDialog() == true) _ = MountAsync(dialog.FileName);
-    }
-
-    private Task MountOpenAsync() => _session?.FilePath is { } p ? MountAsync(p) : Task.CompletedTask;
-
-    private async Task MountAsync(string path)
-    {
-        if (VirtualDrives.NeedsAdministrator(path) && !Elevation.IsAdministrator)
-        {
-            Elevation.OfferRestart("Windows only lets administrators mount VHD and VHDX files. ISO files mount without it.");
-            return;
-        }
-        if (SafeDetect(path) is var f && !ArchiveFormats.CanMount(f))
-        {
-            Dialogs.Error("Windows can only mount ISO, VHD and VHDX files. Open this one and use Save As ISO to make a copy Windows can mount.");
-            return;
-        }
-        string? letters = null;
-        bool ok = await RunAsync("Mounting " + Path.GetFileName(path), async (_, ct) => letters = await VirtualDrives.MountAsync(path, readOnly: true, ct));
-        if (!ok) return;
-        ActivityLog.Write("Archives and Discs", $"mounted {Path.GetFileName(path)} as {(string.IsNullOrEmpty(letters) ? "a drive" : letters)}");
-        Notice = string.IsNullOrEmpty(letters) ? $"Mounted {Path.GetFileName(path)}." : $"Mounted {Path.GetFileName(path)} as {letters}";
-        ShowDrives = true;
-        await RefreshDrivesAsync();
-        if (!string.IsNullOrEmpty(letters)) DrivesSummary = $"Mounted {Path.GetFileName(path)} as {letters}. Open Drive shows its files in File Explorer.";
-    }
-
-    private async Task UnmountAsync(IReadOnlyList<MountedRow> rows)
-    {
-        if (rows.Count == 0) return;
-        var names = string.Join(", ", rows.Select(r => r.Letter.Length > 0 ? r.Letter : r.Name));
-        bool ok = await RunAsync("Unmounting " + names, async (_, ct) =>
-        {
-            foreach (var r in rows) await VirtualDrives.UnmountAsync(r.ImagePath, ct);
-        });
-        if (ok) ActivityLog.Write("Archives and Discs", $"unmounted {names}");
-        await RefreshDrivesAsync();
-    }
-
-    private static void OpenDrive(MountedRow? row)
-    {
-        if (row is null || row.Letter.Length == 0) return;
-        Elevation.OpenFolder(row.Letter + "\\");
-    }
+    private Task MountOpenAsync() => _session?.FilePath is { } p && MountImage is not null ? MountImage(p) : Task.CompletedTask;
 
     public void Dispose()
     {
         StopEditing();
         _session?.Dispose();
-        Sectors.Dispose();
         ArchiveReader.TidyTemp();
     }
 }
@@ -1059,7 +864,7 @@ public sealed class ArchiveRow(ArchiveItem item)
     }
 }
 
-/// <summary>One mounted image on the Virtual Drives tab.</summary>
+/// <summary>One mounted image in Virtual Drives.</summary>
 public sealed class MountedRow(MountedImage image)
 {
     public string ImagePath { get; } = image.ImagePath;

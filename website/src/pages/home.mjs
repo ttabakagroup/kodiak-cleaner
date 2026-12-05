@@ -33,7 +33,7 @@ export default function home(ctx) {
   // New and rebuilt tools, A to Z. The last field is the tool's anchor on the Features page.
   // A screen shows only once its PNG is in src/assets/images/screens/, so new ones can be added by dropping the file in.
   const recent = [
-    ["archives-and-discs.png", "Archives and Discs", "Open, make and convert archives and disc images, and burn discs.", "archives-and-discs"],
+    ["archives-and-discs.png", "Archives and Discs", "Open, make and convert archives and disc images.", "archives-and-discs"],
     ["boot-timer.png", "Boot Timer", "See how long a restart takes and what slows it.", "boot-timer"],
     ["browser-extensions.png", "Browser Extensions", "Turn extensions on or off, or remove them.", "browser-extensions"],
     ["deep-cleaning.png", "Deep Cleaning", "One click for a long list of items and the registry, backed up first.", "cleaning"],
@@ -51,7 +51,7 @@ export default function home(ctx) {
     ["system-restore.png", "System Restore", "Restore points plus Point-in-Time Restore snapshots.", "system-restore"],
     ["task-manager.png", "Task Manager", "What's running, what it uses, and what's holding a file.", "task-manager"],
     ["update-history.png", "Update History", "When each program and Windows update was installed, updated or removed.", "update-history"],
-    ["usb-writer.png", "USB Writer", "Bootable and multi-boot USB drives in three steps.", "archives-and-discs"],
+    ["usb-writer.png", "USB Writer", "Bootable and multi-boot USB drives in three steps.", "usb-writer"],
   ].filter(([f]) => ctx.imageSizes[f]);
 
   // Color schemes in the standard order: Honey (free), then the Supporter themes Classic, Glacier and Lagoon.
@@ -187,8 +187,8 @@ export default function home(ctx) {
     <div class="showcase reveal">
       <div class="text">
         <span class="eyebrow">Tools</span>
-        <h2>Seventeen Handy Tools, Built In</h2>
-        <p>Archives and Discs, Boot Timer, Browser Extensions, Defrag and TRIM, Disk Analyzer, Drive Wiper, Driver Cleaner, Duplicate Finder, Empty Folders, Hash Checker, Integrity Check, Large Files, Mass Rename, Resource Watch, Scheduled Tasks, System Restore and Task Manager. Anything removed goes to the Recycle Bin or a backup first. System Information has its own page, with an Advanced view and reports you can export.</p>
+        <h2>Twenty-Three Handy Tools, Built In</h2>
+        <p>Archives and Discs, Boot Timer, Browser Extensions, Defrag and TRIM, Disc Burner, Disk Analyzer, Drive Wiper, Driver Cleaner, Duplicate Finder, Empty Folders, Hash Checker, Integrity Check, Large Files, Mass Rename, Resource Watch, Scheduled Tasks, Sector Viewer, System Restore, Task Manager, Update History, USB Writer, Virtual Drives and Windows Image. Anything removed goes to the Recycle Bin or a backup first. System Information has its own page, with an Advanced view and reports you can export.</p>
         <a href="/features/#tools">See all the tools →</a>
       </div>
       ${shot(ctx, "disk-analyzer.png", "Disk Analyzer map of folders and files colored by kind, with the Contents list beside it")}

@@ -215,10 +215,6 @@ public sealed class Settings
     /// <summary>The process list as a parent and child tree (default) or a flat list.</summary>
     public bool TaskManagerFlatList { get; set; }
 
-    // [Archives]
-    /// <summary>Archives and Discs tabs kept in the tab bar (Ted, 2026-11-29); the rest are under More….</summary>
-    public List<string> ArchivesPinnedTabs { get; set; } = [.. KodiakCleaner.Core.Util.TabPins.Default];
-
     // [USB Writer]
     /// <summary>Names drives were made with, newest first (Ted, 2026-11-28), offered again in the Drive Name box.</summary>
     public List<string> UsbRecentNames { get; set; } = new();
@@ -431,7 +427,6 @@ public sealed class Settings
         ScheduledUpdateTaskFor = ini.Get("Updates", "ScheduledTaskFor") is { Length: > 0 } schedFor ? schedFor : null;
 
         ReportFormat = Enum.TryParse<KodiakCleaner.Core.Tools.ReportFormat>(ini.Get("System Information", "ReportFormat"), ignoreCase: true, out var format) ? format : ReportFormat;
-        ArchivesPinnedTabs = KodiakCleaner.Core.Util.TabPins.Parse(ini.Get("Archives", "PinnedTabs"));
         UsbRecentNames = KodiakCleaner.Core.Tools.Discs.UsbPlans.ParseRecentNames(Unquote(ini.Get("USB Writer", "RecentNames")));
         UsbTypeFormat = ini.GetBool("USB Writer", "TypeFormat", UsbTypeFormat);
         DuplicatesMoveToFolder = ini.GetBool("Duplicate Finder", "MoveToFolder", DuplicatesMoveToFolder);
@@ -542,7 +537,6 @@ public sealed class Settings
         ini.Set("Updates", "ScheduledTaskFor", ScheduledUpdateTaskFor ?? "");
 
         ini.Set("System Information", "ReportFormat", ReportFormat.ToString());
-        ini.Set("Archives", "PinnedTabs", KodiakCleaner.Core.Util.TabPins.Save(ArchivesPinnedTabs));
         ini.Set("USB Writer", "RecentNames", Quote(string.Join("|", UsbRecentNames)));
         ini.Set("USB Writer", "TypeFormat", UsbTypeFormat);
         ini.Set("Duplicate Finder", "MoveToFolder", DuplicatesMoveToFolder);

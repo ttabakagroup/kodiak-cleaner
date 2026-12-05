@@ -282,7 +282,7 @@ public static class DiscBurner
         log ??= ArchiveLog.None;
         using var input = OpenDisc(letter);
         long length = DiscLength(input);
-        if (length <= 0) throw new ArchiveException("The disc's size couldn't be read. Is it a data disc? (Audio CDs are copied on the Audio CD tab.)");
+        if (length <= 0) throw new ArchiveException("The disc's size couldn't be read. Is it a data disc? (Audio CDs are copied in Disc Burner's Audio CD part.)");
         log.Line($"Copying the disc in {letter} ({length:N0} bytes) to {isoPath}");
         ArchiveWriter.RequireSpace(Path.GetDirectoryName(Path.GetFullPath(isoPath))!, length, "the disc image", log);
         var temp = isoPath + ".kodiak-part";

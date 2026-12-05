@@ -23,12 +23,6 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
     /// <summary>Pages A to Z by their view model.</summary>
     private static readonly Dictionary<Type, AdminNeed> Pages = new()
     {
-        [typeof(ArchivesViewModel)] = Need(
-            "Mounting VHD and VHDX files as drives (ISO files mount without it).",
-            "Reading a whole disk in the Sector Viewer (image files open without it).",
-            "Changing Windows images (Windows' own DISM).",
-            "Saving a whole drive as an image, VHD or VHDX.",
-            "Writing USB drives: flashing, bootable USB and Windows To Go."),
         [typeof(BootTimerViewModel)] = Need("Windows' own boot measurement and the slowdowns it noticed."),
         [typeof(CleanerViewModel)] = Need("Windows temporary files, memory dumps, the Windows Update and Delivery Optimization caches, Advanced Cleaning's Windows tasks, and most of Deep Cleaning."),
         [typeof(DiskAnalyzerViewModel)] = new(
@@ -47,12 +41,18 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(ResourceWatchViewModel)] = Need("Ending programs that were started as administrator (watching works the same without it)."),
         [typeof(RestoreViewModel)] = Need("Listing, creating and deleting restore points, and Point-in-Time Restore."),
         [typeof(ScheduledTasksViewModel)] = Need("Turning on, turning off, deleting and restoring Windows' tasks and tasks that run for all users."),
-        [typeof(StartupViewModel)] = Need("Changing or removing startup entries and tasks for all users."),
+        [typeof(SectorViewerViewModel)] = Need("Reading a whole disk (image files open without it)."),
+        [typeof(StartupViewModel)] = Need("Changing or removing startup entries for all users."),
         [typeof(SystemInfoViewModel)] = Need("A few details Windows shows only to administrators, such as the TPM and temperatures."),
         [typeof(TaskManagerViewModel)] = Need(
             "Ending, pausing or changing the priority of other accounts' and Windows' processes, and their command lines.",
             "How much each program sends and receives over the network.",
             "Opening the Task Manager with Ctrl+Shift+Esc."),
+        [typeof(UsbDrivesViewModel)] = Need(
+            "Writing USB drives: flashing, bootable USB, Multi-Boot, Windows To Go and Factory Defaults.",
+            "Saving a whole drive as an image, VHD or VHDX, and cloning a drive."),
+        [typeof(VirtualDrivesViewModel)] = Need("Mounting VHD and VHDX files as drives (ISO files mount without it)."),
+        [typeof(WindowsImageViewModel)] = Need("Changing Windows images (Windows' own DISM)."),
         [typeof(WiperViewModel)] = Need("Wiping an entire drive, and Check the Drive Afterwards (reading every sector, and its error counts)."),
     };
 

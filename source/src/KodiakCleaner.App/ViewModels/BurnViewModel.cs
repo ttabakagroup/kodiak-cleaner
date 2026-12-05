@@ -6,7 +6,7 @@ using KodiakCleaner.Core.Tools.Discs;
 namespace KodiakCleaner.App.ViewModels;
 
 /// <summary>
-/// Archives and Discs › Burn (Ted, 2026-11-26): burns an ISO to a CD, DVD or Blu-ray with Windows' own disc burning (IMAPI2),
+/// Disc Burner (Ted, 2026-11-26): burns an ISO to a CD, DVD or Blu-ray with Windows' own disc burning (IMAPI2),
 /// reads it back to check it, erases rewritable discs, copies a data disc to an ISO and ejects. Nothing needs administrator rights.
 /// </summary>
 public sealed class BurnViewModel : DiscTabViewModel
@@ -14,7 +14,7 @@ public sealed class BurnViewModel : DiscTabViewModel
     private readonly Func<string?> _openImage;
     private bool _read;
 
-    public BurnViewModel(object page, Func<string?> openImage) : base(page)
+    public BurnViewModel(object? page, Func<string?> openImage) : base(page)
     {
         _openImage = openImage;
         RefreshCommand = new RelayCommand(RefreshAsync, () => IsIdle);
@@ -136,7 +136,7 @@ public sealed class BurnViewModel : DiscTabViewModel
                 result += " The disc reads back the same as the image.";
             }
             if (eject) DiscBurner.Eject(r.Id);
-            Core.Util.ActivityLog.Write("Archives and Discs", $"burned {Path.GetFileName(image)} to a disc");
+            Core.Util.ActivityLog.Write("Disc Burner", $"burned {Path.GetFileName(image)} to a disc");
             return result;
         });
         await ReadMediaAsync();
@@ -154,7 +154,7 @@ public sealed class BurnViewModel : DiscTabViewModel
         await RunAsync(full ? "Full Erase" : "Quick Erase", async (log, p, ct) =>
         {
             await Task.Run(() => DiscBurner.Erase(r.Id, full, null, ct, log), ct);
-            Core.Util.ActivityLog.Write("Archives and Discs", "erased a rewritable disc");
+            Core.Util.ActivityLog.Write("Disc Burner", "erased a rewritable disc");
             return "The disc is erased and ready to burn.";
         });
         await ReadMediaAsync();
@@ -175,7 +175,7 @@ public sealed class BurnViewModel : DiscTabViewModel
         await RunAsync("Copy Disc to ISO", async (log, p, ct) =>
         {
             await Task.Run(() => DiscBurner.CopyDiscToImage(r.Letter, target, Share(p, "Copying the disc…"), ct, log), ct);
-            Core.Util.ActivityLog.Write("Archives and Discs", $"copied the disc in {r.Letter} to {target}");
+            Core.Util.ActivityLog.Write("Disc Burner", $"copied the disc in {r.Letter} to {target}");
             return $"Saved the disc as {Path.GetFileName(target)}.";
         });
     }
