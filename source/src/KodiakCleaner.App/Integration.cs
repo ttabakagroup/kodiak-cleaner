@@ -268,6 +268,13 @@ public static class Integration
     /// <summary>Re-applies every saved integration setting (paths can change after an update or move).</summary>
     public static void SyncAll()
     {
+        // Settings that couldn't be read are only defaults: acting on them would remove the Recycle Bin menu, scheduled
+        // cleanings and the rest (Ted, 2026-12-05). Leave Windows as it is; the next start that reads the file syncs.
+        if (Settings.LoadProblem is { } problem)
+        {
+            KodiakCleaner.Core.Util.ActivityLog.Write("Start", $"Settings couldn't be read ({problem}); Windows registrations left as they are.");
+            return;
+        }
         var s = Settings.Current;
         TryQuietly(MoveFromOtherChannels);
         TryQuietly(() => SetCleanOnStartup(s.CleanOnStartup));

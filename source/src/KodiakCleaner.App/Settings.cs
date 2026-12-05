@@ -284,23 +284,36 @@ public sealed class Settings
     public TimeSpan? TempMinAge => TempOlderThan24h ? TimeSpan.FromHours(24) : null;
     public TimeSpan? RecycleBinMinAge => RecycleBinOlderThan24h ? TimeSpan.FromHours(24) : null;
 
+    /// <summary>
+    /// Why the settings file couldn't be read at start (locked by another copy for several seconds, or not allowed), or null.
+    /// While set, this copy runs on defaults but never saves over the file and never changes Windows registrations from them
+    /// (<see cref="Integration.SyncAll"/>), so a bad read can't turn off the Recycle Bin menu or scheduled cleanings (Ted, 2026-12-05).
+    /// </summary>
+    public static string? LoadProblem { get; private set; }
+
     public static void Load()
     {
         var s = new Settings();
-        try
-        {
-            if (File.Exists(FilePath)) s.Read(IniFile.Parse(File.ReadAllText(FilePath)));
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        var read = SettingsFile.Read(FilePath);
+        if (read.Ok) s.Read(IniFile.Parse(read.Text));
+        LoadProblem = read.Ok ? null : read.Problem;
         Current = s;
     }
 
     public void Save()
     {
+        if (LoadProblem is not null)
+        {
+            // Saving now would replace the person's real settings with the defaults this copy fell back to.
+            SaveError = $"Settings weren't saved because {FilePath} couldn't be read when Kodiak Cleaner started ({LoadProblem}). " +
+                        "Close every copy of Kodiak Cleaner and open it again.";
+            return;
+        }
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!); // the Store copy's LocalState folder, normally there already
-            File.WriteAllText(FilePath, Write().Serialize(
+            // Locked while written, so a copy starting at the same moment never reads a half-written file (SettingsFile).
+            SettingsFile.Write(FilePath, Write().Serialize(
                 "Kodiak Cleaner settings. Edit with Kodiak Cleaner closed; unknown or invalid values fall back to defaults."));
             SaveError = null;
         }

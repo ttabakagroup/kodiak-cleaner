@@ -10,7 +10,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   because the GitHub repo went private; Ted), off by default and only on request. Any new online feature
   must be off until turned on, explained where it's turned on, and added to PRIVACY.md and store-assets/privacy-policy.html.
 - No remote resources (CDNs, web fonts). Fredoka Regular + SemiBold and its OFL are bundled (`Assets/Fonts`); icons are Segoe Fluent Icons from Windows.
-- Settings go in `KodiakCleaner.ini` next to the exe. Backups and logs go in `Settings.Data` (`DataFolders`, Ted 0.8.36):
+- Settings go in `KodiakCleaner.ini` next to the exe, always read and written through Core `SettingsFile` (Ted, 0.9.35: written locked, read with retries, so a copy starting mid-save never takes defaults; when it can't be read, `Settings.LoadProblem` blocks `Save` and `Integration.SyncAll`, so defaults never turn off Windows registrations). Backups and logs go in `Settings.Data` (`DataFolders`, Ted 0.8.36):
   `Documents\Kodiak Cleaner` for an installed copy (AppData\Local\Kodiak Cleaner only if Documents can't be written), beside
   the exe for a portable copy, with `Backups\{Drivers, Event Logs, Mass Rename, Programs History, Registry, Scheduled Tasks, Settings, Startup History}`, `Logs\` and `Reports\` (System Information exports, Ted 0.8.46).
   Nothing else in AppData. Never write user data into Program Files (only KodiakCleaner.ini is writable there).
