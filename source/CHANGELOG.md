@@ -8,7 +8,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.36 Beta] - 2026-12-05
 
 ### Cleaner
-- New Cleaning Reports page under Tools: every cleaning, newest first, whether it ran from the Cleaner page, Deep Cleaning, a schedule, the tray icon, Windows startup, the jump list or the command line. It shows when it ran, where it started, what it freed and any problems, and each item it cleaned, biggest first. Open Report opens the detailed report when one was saved, and Open Run Log the cleaning's log. Search and filter by where it started or when.
+- New Cleaning Reports button on the Cleaner page: every cleaning, newest first, whether it ran from the Cleaner page, Deep Cleaning, a schedule, the tray icon, Windows startup, the jump list or the command line. It shows when it ran, where it started, what it freed and any problems, and each item it cleaned, biggest first. Open Report opens the detailed report when one was saved, and Open Run Log the cleaning's log. Search and filter by where it started or when.
 - New Save Report button after Analyze, Run Cleaner or Deep Cleaning. It saves a report of what was found or removed, item by item with each item's files biggest first (and the registry issues Deep Cleaning fixed), in the Reports folder's Cleaning Reports folder, and opens it. It uses the format chosen in Settings > General, or an HTML page when that's Off.
 
 ### Command Line

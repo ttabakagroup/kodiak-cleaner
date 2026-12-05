@@ -138,7 +138,6 @@ public static class CommandLineHelp
         new("boottimer", "Boot Timer"),
         new("extensions", "Browser Extensions"),
         new("cleaner", "Cleaner"),
-        new("reports", "Cleaning Reports"),
         new("optimize", "Defrag and TRIM"),
         new("disk", "Disk Analyzer"),
         new("wiper", "Drive Wiper"),

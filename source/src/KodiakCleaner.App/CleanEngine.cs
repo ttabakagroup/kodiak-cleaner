@@ -104,7 +104,7 @@ public static class AutoClean
     /// </summary>
     public static void Run() => Run(CleaningSource.WindowsStart);
 
-    /// <summary>The tray icon's Run Cleaner Now: the same run, recorded as started from the tray icon on the Cleaning Reports page.</summary>
+    /// <summary>The tray icon's Run Cleaner Now: the same run, recorded as started from the tray icon on Cleaning Reports.</summary>
     public static void RunFromTray() => Run(CleaningSource.TrayIcon);
 
     private static void Run(CleaningSource source)
@@ -134,7 +134,7 @@ public static class AutoClean
         var cats = RegistryScanner.Categories.ToHashSet();
         var found = RegistryScanner.Scan(cats, run.Token, progress: (i, _, category) => run.Step(i, cats.Count, $"Checking the registry: {category}"));
         foreach (var i in found) run.Write($"{i.Category}: {i.Description}  [{i.Location.DisplayKeyPath}]");
-        // Recorded for the Cleaning Reports page like any other cleaning (Ted, 2026-12-05).
+        // Recorded for Cleaning Reports like any other cleaning (Ted, 2026-12-05).
         var report = CleanReports.New("Fix Registry Issues");
         report.RegistryChecks.AddRange(RegistryScanner.Categories);
         report.RegistryIssues.AddRange(found.Select(i => new CleanReportRegistryIssue(i.Category, i.Description, i.Location.DisplayKeyPath)));

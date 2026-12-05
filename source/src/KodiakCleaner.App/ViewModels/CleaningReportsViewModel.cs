@@ -58,11 +58,11 @@ public sealed class CleaningItemRow
 }
 
 /// <summary>
-/// Cleaning Reports (Ted, 2026-12-05): every cleaning, from the Cleaner page, Deep Cleaning, scheduled cleanings, Clean When Windows
+/// Cleaner > Cleaning Reports (Ted, 2026-12-05; a window of the Cleaner, not its own tool): every cleaning, from the Cleaner page, Deep Cleaning, scheduled cleanings, Clean When Windows
 /// Starts and the command line, newest first: when it ran, what it removed and any problems. Kept for Settings › General ›
 /// Keep Reports and Logs For (7 to 90 days).
 /// </summary>
-public sealed class CleaningReportsViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed class CleaningReportsViewModel : ObservableObject, IDisposable
 {
     private List<CleaningRecord> _all = new();
 
@@ -72,8 +72,13 @@ public sealed class CleaningReportsViewModel : ObservableObject, ILoadOnFirstVis
         OpenRunLogCommand = new RelayCommand(() => Open(Selected?.Record.RunLog), () => Exists(Selected?.Record.RunLog));
         OpenFolderCommand = new RelayCommand(() => { Directory.CreateDirectory(CleanReports.Folder); Elevation.OpenFolder(CleanReports.Folder); });
         RefreshCommand = new RelayCommand(Reload);
-        CleanReports.RecordSaved += () => System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => { if (_loaded) Reload(); });
+        CleanReports.RecordSaved += OnRecordSaved;
     }
+
+    private void OnRecordSaved() => System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => { if (_loaded) Reload(); });
+
+    /// <summary>Stops following new records once the window closes.</summary>
+    public void Dispose() => CleanReports.RecordSaved -= OnRecordSaved;
 
     private bool _loaded;
     public void EnsureLoaded()

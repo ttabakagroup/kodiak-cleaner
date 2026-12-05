@@ -97,6 +97,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         ResetCommand = new RelayCommand(ResetToDefault, () => !IsBusy);
         SaveReportCommand = new RelayCommand(SaveReport, () => !IsBusy && _report is not null);
+        ReportsCommand = new RelayCommand(CleaningReportsWindow.ShowOrActivate);
         ScheduleCommand = new RelayCommand(() =>
         {
             new ScheduleWindow(Targets.Select(t => t.Target).ToList()).ShowDialog();
@@ -111,6 +112,8 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         };
     }
 
+    /// <summary>Opens Cleaning Reports: every cleaning, when it ran and what it removed (Ted, 2026-12-05).</summary>
+    public ICommand ReportsCommand { get; }
     public ICommand ScheduleCommand { get; }
 
     /// <summary>The Sort By choices above the table (Ted, 0.8.21).</summary>
@@ -616,7 +619,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             if (report.Items.Count > 0)
             {
                 Report = report;
-                // Every cleaning leaves a short record for the Cleaning Reports page (Ted, 2026-12-05).
+                // Every cleaning leaves a short record for Cleaning Reports (Ted, 2026-12-05).
                 if (record) _ = Task.Run(() => CleanReports.Record(report, CleaningSource.CleanerPage, null));
             }
             CleanTask = null;

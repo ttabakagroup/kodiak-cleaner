@@ -54,14 +54,14 @@ public static class ReportRetention
     }
 }
 
-/// <summary>Where a cleaning was started from, for the Cleaning Reports page.</summary>
+/// <summary>Where a cleaning was started from, for Cleaning Reports.</summary>
 public enum CleaningSource { CleanerPage, DeepCleaning, Schedule, WindowsStart, CommandLine, TrayIcon }
 
 /// <summary>One item of a <see cref="CleaningRecord"/>: names, counts and sizes only.</summary>
 public sealed record CleaningRecordItem(string Group, string Name, string Result, long Bytes, long Files, bool Skipped, bool Failed);
 
 /// <summary>
-/// The short record every cleaning leaves in Reports\Cleaning Reports\History (Ted, 2026-12-05), for the Cleaning Reports page: when,
+/// The short record every cleaning leaves in Reports\Cleaning Reports\History (Ted, 2026-12-05), for Cleaning Reports: when,
 /// from where, what each item removed and any problems. Item names, counts and sizes only, never file names or contents (those are in
 /// the detailed report, when one is saved).
 /// </summary>

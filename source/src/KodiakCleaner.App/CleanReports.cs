@@ -15,10 +15,10 @@ public static class CleanReports
     /// <summary>Reports\Cleaning Reports.</summary>
     public static string Folder => Path.Combine(Settings.Data.Reports, CleanReport.FolderName);
 
-    /// <summary>Reports\Cleaning Reports\History: one short record per cleaning, for the Cleaning Reports page (Ted, 2026-12-05).</summary>
+    /// <summary>Reports\Cleaning Reports\History: one short record per cleaning, for Cleaning Reports (Ted, 2026-12-05).</summary>
     public static string RecordsFolder => Path.Combine(Folder, CleaningRecords.FolderName);
 
-    /// <summary>Raised (on any thread) after a cleaning saved its record, so the Cleaning Reports page can show it.</summary>
+    /// <summary>Raised (on any thread) after a cleaning saved its record, so Cleaning Reports can show it.</summary>
     public static event Action? RecordSaved;
 
     /// <summary>
