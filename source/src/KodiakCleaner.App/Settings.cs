@@ -667,7 +667,10 @@ public sealed record StartModeOption(StartMode Mode, string Label)
 
 /// <summary>A choice in Settings > General > Save a Detailed Report of Background Cleanings.</summary>
 /// <summary>A choice in Settings > General > Keep Reports and Logs For.</summary>
-public sealed record KeepDaysOption(int Days, string Label);
+public sealed record KeepDaysOption(int Days, string Label)
+{
+    public override string ToString() => Label; // WPF ignores DisplayMemberPath for records in the closed drop-down
+}
 
 public sealed record DetailedReportOption(KodiakCleaner.Core.Util.DetailedReportFormat Format, string Label)
 {

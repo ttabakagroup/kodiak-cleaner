@@ -47,10 +47,7 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                         <TextBlock Text="Cleanings" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0">
-                            <Run Text="{Binding Summary, Mode=OneWay}" />
-                            <Run Text="{Binding KeptText, Mode=OneWay}" />
-                        </TextBlock>
+                        <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                     </StackPanel>
                     <DataGrid views:Placeholder.Title="No Cleanings Yet"
                               views:Placeholder.Text="Each cleaning shows here once it has run: from the Cleaner page, a schedule, the tray icon, Windows startup or the command line. If you searched or filtered, nothing matches."

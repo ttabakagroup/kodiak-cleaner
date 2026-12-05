@@ -180,9 +180,9 @@ public sealed class CleaningReportsViewModel : ObservableObject, ILoadOnFirstVis
         foreach (var r in shown) Rows.Add(new CleaningRunRow(r));
         Selected = Rows.FirstOrDefault(r => r.Record.File == keep) ?? Rows.FirstOrDefault();
         var freed = shown.Where(r => !r.ScanOnly).Sum(r => r.Bytes);
-        Summary = _all.Count == 0 ? ""
+        Summary = _all.Count == 0 ? KeptText
             : (shown.Count == _all.Count ? $"{TargetRun.Plural(_all.Count, "cleaning")}, newest first"
-                : $"Showing {shown.Count:N0} of {TargetRun.Plural(_all.Count, "cleaning")}") + $". {ByteSize.Format(freed)} freed.";
+                : $"Showing {shown.Count:N0} of {TargetRun.Plural(_all.Count, "cleaning")}") + $". {ByteSize.Format(freed)} freed. {KeptText}";
     }
 
     private static bool Matches(CleaningRecord r, string text) =>

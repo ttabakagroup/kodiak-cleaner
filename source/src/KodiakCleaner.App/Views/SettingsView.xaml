@@ -185,7 +185,7 @@
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding KeepReportsChoices}" DisplayMemberPath="Label" SelectedValuePath="Days"
-                                  SelectedValue="{Binding KeepReportsDays}" MinWidth="200" VerticalAlignment="Center" AutomationProperties.Name="Keep Reports and Logs For" />
+                                  SelectedValue="{Binding KeepReportsDays}" MinWidth="140" VerticalAlignment="Center" AutomationProperties.Name="Keep Reports and Logs For" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Keep Reports and Logs For" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="How long Kodiak Cleaner keeps the record of each cleaning (shown on the Cleaning Reports page), the detailed reports in the Reports folder's Cleaning Reports folder, and each cleaning's run log in Logs, Runs. Older ones are deleted when Kodiak Cleaner starts and after each cleaning; nothing is kept longer than 90 days. The monthly activity log isn't affected." Style="{StaticResource Caption}" TextWrapping="Wrap" />
