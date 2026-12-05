@@ -93,6 +93,8 @@ public static class SystemTasks
                 return RebuildServiceFiles("DPS", SruFiles, "Usage record deleted; Windows starts a new one", ct);
             case "task.netpasswords":
                 return (0, ClearNetworkCredentials(ct));
+            case "task.wipefree":
+                return WipeFreeSpace(ct, progress);
             case "task.storagesense":
                 return StorageSense.Run(ct);
             case var dc when DiskCleanup.Handlers.ContainsKey(dc):
@@ -100,6 +102,41 @@ public static class SystemTasks
             default:
                 return (0, "Unknown task");
         }
+    }
+
+    /// <summary>
+    /// Wipe Free Space (Ted, 2026-12-03: he couldn't tell what it did or whether it was zeroing anything). Was Windows' cipher /w,
+    /// which runs three passes (zeros, ones, random) for hours with no way to tell how far along it is, and kept running after Stop.
+    /// Now Kodiak Cleaner's own free-space wipe, the one Drive Wiper uses: one pass of zeros (NIST SP 800-88 Clear) written as filler
+    /// files in a folder on the Windows drive until it's full, then deleted. Every 64 MB it reports what it's writing, how much of how
+    /// much, the speed and the time left; Stop deletes the filler files at once. Existing files are never touched.
+    /// </summary>
+    private static (long, string) WipeFreeSpace(CancellationToken ct, IProgress<TaskProgress>? progress)
+    {
+        var root = SystemDrive + "\\";
+        var meter = new WipeMeter();
+        progress?.Report(new TaskProgress(WipeMeter.Starting, null));
+        // Reported from the writing thread; the caller's Progress<T> moves it to the window (or the console) itself.
+        var report = progress is null ? null
+            : new InlineProgress<WipeProgress>(p => progress.Report(new TaskProgress(meter.Describe(p), WipeMeter.Percent(p), WipeMeter.Brief(p))));
+        try
+        {
+            var written = FreeSpaceWiper.Wipe(root, 1, () => new DriveInfo(root).AvailableFreeSpace, report, ct);
+            return (0, $"Free space wiped: {ByteSize.Format(written)} of zeros written, then removed");
+        }
+        catch (OperationCanceledException)
+        {
+            return (0, "Stopped; the space was given back");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return (0, "Free space wasn't wiped: " + e.Message);
+        }
+    }
+
+    private sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
+    {
+        public void Report(T value) => report(value);
     }
 
     /// <summary>

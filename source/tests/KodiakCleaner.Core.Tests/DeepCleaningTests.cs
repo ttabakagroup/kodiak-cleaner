@@ -46,7 +46,7 @@ public sealed class DeepCleaningTests
                      "task.dc.wininstall", "task.dc.setuplogs", "task.dc.upgradelogs", "task.dc.updatecleanup", "chrome.downloads",
                      "msedge.lastdownload", "firefox.history", "firefox.compact", "vivaldi.metrics", "helium.metrics", "win.widgets", "adv.gpucache", "zoom.cache" })
             Assert.Contains(id, DeepCleaning.Ids);
-        foreach (var id in new[] { "task.compactos", "task.eventlogs", "task.envpath", "adv.jumplists", "adv.prefetch",
+        foreach (var id in new[] { "task.compactos", "task.eventlogs", "task.wipefree", "task.envpath", "adv.jumplists", "adv.prefetch",
                      "task.netpasswords", "task.iepasswords", "chrome.passwords", "chrome.formdata", "firefox.formdata", "task.shellbags",
                      "brave.cookies", "chrome.session", "firefox.siteprefs", "chrome.bookmarksbackup", "telegram.cache", "adv.notepadpp", "task.netusage" })
         {
@@ -161,13 +161,7 @@ public sealed class DeepCleaningTests
         (items, registry, _) = DeepCleaning.Resolve(catalog, new[] { "win.usertemp" }, all: true, null, null, withDownloads: false);
         Assert.Equal(every, registry);
         Assert.Equal(catalog.Count(t => !DeepCleaning.IsDownloads(t.Id)), items.Count);
-        Assert.Contains(items, t => t.Id == "task.compactos");
-        // Wipe Free Space left the Cleaner (Ted, 0.9.37): /remove:task.wipefree still works, /add: reports it.
-        Assert.DoesNotContain(catalog, t => t.Id == "task.wipefree");
-        (_, _, unknown) = DeepCleaning.Resolve(catalog, null, all: true, null, new[] { "task.wipefree" }, false);
-        Assert.Empty(unknown);
-        (_, _, unknown) = DeepCleaning.Resolve(catalog, null, false, new[] { "task.wipefree" }, null, false);
-        Assert.Equal(new[] { "task.wipefree" }, unknown);
+        Assert.Contains(items, t => t.Id == "task.wipefree");
         (items, _, _) = DeepCleaning.Resolve(catalog, null, all: true, null, new[] { "task.eventlogs" }, withDownloads: true);
         Assert.Equal(catalog.Count - 1, items.Count);
         // Unknown ids are reported, not ignored.

@@ -1035,6 +1035,12 @@ public static partial class CleanCatalog
         yield return Task("task.envpath", "Environment Path",
             "Removes folders that no longer exist from the PATH setting programs are found by (yours, and the system's when running as administrator). It is backed up to a .reg file first. Folders on network or removable drives are kept.",
             warning: "A program that expects one of those folders back later won't be found from a command prompt until it is reinstalled or the backup restored.");
+        yield return Task("task.wipefree", "Wipe Free Space",
+            "Overwrites the free space on the Windows drive with zeros, so deleted files can't be recovered: it fills the free space with temporary files of zeros, " +
+            "then deletes them. Your files aren't touched. It shows how much is written, the speed and the time left; Stop removes the temporary files at once. " +
+            "This can take an hour or more on a big drive.",
+            admin: true,
+            warning: "The drive fills up while it runs, so other programs may report low space until it finishes. On an SSD it adds wear and isn't needed, because the drive already erases deleted data itself.");
         yield return Task("task.compactos", "Compress System Installation",
             "Compresses Windows' own files (compact /compactos) to save several GB. Undo it with 'compact /compactos:never'. This can take a long time.",
             admin: true,

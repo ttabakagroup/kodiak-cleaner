@@ -109,6 +109,7 @@ public static class DeepCleaning
         ["task.netusage"] = "Network Data Usage: Settings' data and battery usage start again from zero.",
         ["task.traynotify"] = "Tray Notifications Cache: your choices of which icons show next to the clock go back to Windows' defaults.",
         ["whatsapp.storage"] = "WhatsApp Storage Files: WhatsApp signs out and anything only on this PC is lost.",
+        ["task.wipefree"] = "Wipe Free Space: takes hours and wears SSDs; it isn't cleaning.",
         ["task.compactos"] = "Compress System Installation: compresses Windows rather than cleaning it, and can slow older PCs.",
         ["downloads"] = "Downloads folder: your own files, not sent to the Recycle Bin. Only with /downloads.",
     };
@@ -144,20 +145,12 @@ public static class DeepCleaning
     /// (<see cref="RegistryIdFor"/>), and "registry" stands for all of them. Downloads
     /// items only with /downloads (or named in /add:). Unknown ids in /add: or /remove: are returned so the caller can refuse the run.
     /// </summary>
-    /// <summary>
-    /// Item ids that were removed from the Cleaner: task.wipefree (Wipe Free Space, Ted 0.9.37: free-space wiping is Drive Wiper's job).
-    /// /remove: accepts them quietly; /add: still reports them as unknown.
-    /// </summary>
-    public static readonly IReadOnlySet<string> Retired = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "task.wipefree" };
-
     public static (IReadOnlyList<CleanTarget> Items, IReadOnlyList<string> RegistryChecks, IReadOnlyList<string> Unknown) Resolve(
         IReadOnlyList<CleanTarget> catalog, IEnumerable<string>? saved, bool all, IEnumerable<string>? add, IEnumerable<string>? remove, bool withDownloads)
     {
         var known = catalog.Select(t => t.Id).Append(RegistryId).Concat(RegistryIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var adds = (add ?? Array.Empty<string>()).ToList();
         var removes = (remove ?? Array.Empty<string>()).ToList();
-        // A retired id in /remove: is already gone, so it's ignored rather than refused (scripts written for older versions keep working).
-        removes.RemoveAll(id => Retired.Contains(id));
         var unknown = adds.Concat(removes).Where(id => !known.Contains(id)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var wanted = all
             ? catalog.Where(t => !IsDownloads(t.Id)).Select(t => t.Id).Concat(RegistryIds).ToHashSet(StringComparer.OrdinalIgnoreCase)
