@@ -5,6 +5,21 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.34 Beta] - 2026-12-05
+
+### Command Line
+- New /scan: see what a cleaning would do without changing anything. Every item is measured the way the Cleaner's Analyze button does, and nothing is removed, fixed or counted as cleaned. On its own it scans the items ticked on the Cleaner page (or /items:); add it to /deepcleaning or /registry to scan those instead.
+- Every /clean, /deepcleaning, /registry and /scan run now ends with a short report in the terminal and at the end of its run log: what was freed (or would be), the five biggest items, the registry issues it found and any problems.
+- Detailed reports are optional. Settings > General > Save a Detailed Report of Command-Line Runs (Off by default) saves one after every run as an HTML page, a .log file or a .txt file in the Reports folder's Cleaning Reports folder: every item with what it found or removed, its files biggest first, and each registry issue. /report saves one for a single run even when the setting is Off (/report:html, /report:log, /report:text, or a full file path), /noreport leaves it out, and /open opens it when the run ends. The HTML page needs nothing from the internet, follows your color scheme and folds each item's file list away until you click it. The newest 100 reports are kept.
+- The run log is optional too: /nolog skips it for one run (Settings > Application > Keep an Activity Log still turns run logs off for good).
+- The last @progress line now carries "report", the detailed report's full path (or null), so a program running Kodiak Cleaner can offer to open it.
+
+## [0.9.33 Beta] - 2026-12-04
+
+### Command Line
+- Deep Cleaning's registry step now shows real progress: each of the registry checks counts as a step, so the bar and the @progress lines keep counting through it instead of sitting at 0 of 0.
+- When a run ends with problems, the end of the output now lists each one (for example "Windows: Temporary Files (User): Removed 120 files, 3 in use") instead of "see above". The last @progress line carries the same list as "problems".
+
 ## [0.9.32 Beta] - 2026-12-04
 
 ### Command Line
