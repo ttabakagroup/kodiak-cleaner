@@ -142,6 +142,7 @@ public partial class App : Application
         TextScale.Register();
         Donation.CountLaunch(countStart);
         UpdateService.CleanUpAfterPortableUpdate();
+        UpdateService.CleanUpOldDownloads(); // installers earlier updates left in Temp (Ted, 2026-12-05)
         var window = new MainWindow { BringToFront = updated };
         MainWindow = window;
         _tray = new TrayIcon(window);

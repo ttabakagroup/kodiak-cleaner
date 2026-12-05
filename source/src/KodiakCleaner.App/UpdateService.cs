@@ -211,6 +211,33 @@ public static class UpdateService
     /// At start, for a portable copy: deletes the files an update replaced. The copy that installed it may still be closing,
     /// so a few tries are made in the background; anything still locked is left for the next start.
     /// </summary>
+    /// <summary>
+    /// Deletes installers and portable downloads earlier updates left in the update folder (this channel's and an earlier
+    /// channel's), in the background at every start (Ted, 2026-12-05). Logged when it frees anything.
+    /// </summary>
+    public static void CleanUpOldDownloads()
+    {
+        var folders = new[] { AppInfo.Id }.Concat(AppInfo.OtherChannels.Select(AppInfo.IdFor))
+            .Select(id => Path.Combine(Path.GetTempPath(), id + "-Update")).ToList();
+        _ = Task.Run(() =>
+        {
+            int files = 0;
+            long bytes = 0;
+            foreach (var folder in folders)
+            {
+                try
+                {
+                    var (f, b) = UpdateDownloads.CleanUp(folder, DateTime.UtcNow);
+                    files += f;
+                    bytes += b;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            }
+            if (files > 0)
+                ActivityLog.Write("Updates", $"Deleted {files} installer{(files == 1 ? "" : "s")} left by earlier updates ({KodiakCleaner.Core.Util.ByteSize.Format(bytes)})");
+        });
+    }
+
     public static void CleanUpAfterPortableUpdate()
     {
         if (!IsPortable) return;

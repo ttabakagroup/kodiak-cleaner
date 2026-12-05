@@ -11,6 +11,9 @@ the changes since your previous version, and About > See All Changes shows the f
 - Fixed: after an update, Open Kodiak Cleaner could vanish from the Recycle Bin's right-click menu until Kodiak Cleaner was started again. When copies of Kodiak Cleaner started at almost the same moment, one could read the settings file while another was saving it, take every setting as its default and turn that menu off.
 - The settings file is now locked while it's saved, and a copy starting at that moment waits for it. If the file still can't be read, Kodiak Cleaner leaves your Windows settings (Recycle Bin menu, start-up entries, scheduled cleanings) and the settings file as they are, and notes it in the activity log.
 
+### Updates
+- Installers left behind by earlier updates are deleted. Every update kept two copies of its installer (about 80 MB each) in your Temp folder; Kodiak Cleaner now removes them when it starts, leaving any from the last 10 minutes alone.
+
 ## [0.9.34 Beta] - 2026-12-05
 
 ### Command Line

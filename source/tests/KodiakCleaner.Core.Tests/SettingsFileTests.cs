@@ -112,3 +112,46 @@ public class SettingsFileTests : IDisposable
         Assert.True(sync.IndexOf("Settings.LoadProblem", StringComparison.Ordinal) < sync.IndexOf("SetRecycleBinMenu", StringComparison.Ordinal));
     }
 }
+
+/// <summary>Installers earlier updates left in Temp are deleted at start (Ted, 2026-12-05), never one still in use.</summary>
+public class UpdateDownloadsTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "kodiak-updatedl-" + Guid.NewGuid().ToString("N"));
+    public UpdateDownloadsTests() => Directory.CreateDirectory(_dir);
+    public void Dispose() { try { Directory.Delete(_dir, recursive: true); } catch (IOException) { } }
+
+    private string Make(string name, TimeSpan age)
+    {
+        var path = Path.Combine(_dir, name);
+        File.WriteAllBytes(path, new byte[100]);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow - age);
+        return path;
+    }
+
+    [Fact]
+    public void OldInstallersGoNewOnesStay()
+    {
+        var old1 = Make("KodiakCleaner.Beta-0.9.25.msi", TimeSpan.FromDays(9));
+        var old2 = Make("abcd1234.xyz.msi", TimeSpan.FromHours(1));
+        var zip = Make("KodiakCleaner.Beta-0.9.30-Portable.zip", TimeSpan.FromDays(2));
+        var fresh = Make("KodiakCleaner.Beta-0.9.35.msi", TimeSpan.FromMinutes(2));
+        var other = Make("notes.txt", TimeSpan.FromDays(9));
+        var (files, bytes) = KodiakCleaner.Core.Updates.UpdateDownloads.CleanUp(_dir, DateTime.UtcNow);
+        Assert.Equal(3, files);
+        Assert.Equal(300, bytes);
+        Assert.False(File.Exists(old1));
+        Assert.False(File.Exists(old2));
+        Assert.False(File.Exists(zip));
+        Assert.True(File.Exists(fresh));
+        Assert.True(File.Exists(other));
+    }
+
+    [Fact]
+    public void EmptyFolderIsRemovedAndMissingFolderIsFine()
+    {
+        Make("a.msi", TimeSpan.FromDays(1));
+        KodiakCleaner.Core.Updates.UpdateDownloads.CleanUp(_dir, DateTime.UtcNow);
+        Assert.False(Directory.Exists(_dir));
+        Assert.Equal((0, 0L), KodiakCleaner.Core.Updates.UpdateDownloads.CleanUp(_dir, DateTime.UtcNow));
+    }
+}
