@@ -81,7 +81,7 @@ public static class ScheduledCleaning
         var (freed, cleaned) = AutoClean.RunItems(Schedulable(TargetRun.Catalog()).Where(t => wanted.Contains(t.Id)), run, report);
         s.LastRunUtc = DateTime.UtcNow;
         s.LastResult = $"{ByteSize.Format(freed)} freed from {TargetRun.Plural(cleaned, "item")}";
-        s.LastReport = CleanReports.Finish(report, run, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok) ?? "";
+        s.LastReport = CleanReports.Finish(report, run, CleaningSource.Schedule, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok) ?? "";
         ActivityLog.Write("Schedule", $"Ran '{s.Name}': {s.LastResult}");
         run.Finish($"Ran '{s.Name}': {s.LastResult}.");
         Settings.Current.Save();

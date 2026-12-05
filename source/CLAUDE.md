@@ -587,13 +587,20 @@ privacy first, local first, security paramount, convenient, practical and useful
   PageByKey and SettingsViewModel's pages.
 - Run logs, /status, terminal bar and the moving icon (Ted, 2026-12-03, 0.9.28): every windowless cleaning (`Cli` jobs /clean
   /deepcleaning /registry /uninstall, `AutoClean.Run`, `ScheduledCleaning.Run`) goes through Core `RunLog`: each item on a timed line in
-  Logs\Runs\<date time> <title>.log (100 kept; follows Keep an Activity Log; /log: adds a copy), echoed to the terminal, and a status file
+  Logs\Runs\<date time> <title>.log (kept for [General] KeepReportsDays, see Cleaning Reports; follows Keep an Activity Log; /log: adds a copy), echoed to the terminal, and a status file
   Logs\Status\<pid>-run-xxxx.json (removed at the end; last.json keeps the last result). The open window writes Logs\Status\<pid>.json
   (`WindowStatus`, from BackgroundTasks). `/status [/follow]` reads them (`RunStatus`; exit 4 when nothing is busy). Echo is automatic only
   when started from a terminal (AttachConsole); never open a console unless /console. On a real console `TerminalBar` draws a bar on the last
   line (UTF-8 code page for the run, restored after; braille spinner only in Windows Terminal, plus its OSC 9;4 taskbar progress).
   Each step gets its own bar and clock after `TerminalBar.StepShownAfter` (2 s; `RunStatusEntry.ItemStartedUtc`, 0.9.30); long tools report `TaskProgress` from their own output through `SystemTasks.Tool(..., onPiece)` + Core `ToolProgress` (DISM percent, compact file count, Disk Cleanup PurgeProgress). Progress follows `[General] TerminalBar` (Settings > General > Show Progress on the Command Line, default on; 0.9.29, renamed 0.9.32) unless /progress or /bar, or /noprogress or /nobar, decides for one run (`Cli.ShowBar`, the no- switches win). A real console gets the bar; captured output (Console.IsOutputRedirected: a launcher such as Ted's Fresh Start, a pipe, a file) gets `TerminalBar.ProgressLine` instead (Ted, 0.9.32): `@progress ` + JSON on every change and at least every `ProgressEvery` (5 s), last line state done/stopped with exitCode, terminal only, not the run log; /progress gives them on a console too. Keep the field names stable: other programs parse them. `WorkingIcon` (own STA thread, scheme Primary/OnPrimary) shows unless `[General] WorkingIcon` is off or /silent or /noicon; Stop After
   This Item cancels `RunLog.Token` between items. /silent with a command = no output, no icon; `--silent` alone still means open in tray.
+- Cleaning Reports (Ted, 2026-12-05, 0.9.36, `CleaningReportsViewModel`, key `reports`, glyph E9F9): every cleaning leaves a short JSON record
+  (Core `CleaningRecord`/`CleaningRecords`, item names, counts and sizes only, never file names) in Reports\Cleaning Reports\History through
+  `CleanReports.Record` (Cleaner page Clean and Deep Cleaning, schedules, /autoclean, tray Run Cleaner Now and Fix Registry Issues Now, every
+  command-line /clean /deepcleaning /registry /scan; page Analyze isn't recorded). `CleaningSource` says where it started. Records, detailed
+  reports and run logs are kept for `[General] KeepReportsDays` (Settings > General > Keep Reports and Logs For: 7/14/30/60/90, default and
+  most 90; `ReportRetention`, by the date in the file name, pruned at start, after each record and on a change). The monthly activity log isn't
+  part of it. Any new kind of cleaning must call `CleanReports.Finish` or `Record`.
 - Kodiak Cleaner never uninstalls itself (Ted, 0.8.54, `SelfGuard`): its own entry (upgrade code's product codes, or "Kodiak Cleaner" by Ted Tabaka,
   or this copy's folder) is left out of Uninstall, batches, Delete Entry and `/uninstall`, with a message pointing to Control Panel.
 - Reset to Default for all settings is the last card in Settings > Advanced (Ted, 0.8.59; was on the Developer page in 0.8.55, removed

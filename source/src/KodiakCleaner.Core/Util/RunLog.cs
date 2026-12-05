@@ -6,15 +6,14 @@ namespace KodiakCleaner.Core.Util;
 
 /// <summary>
 /// The log of one run without a window (Ted, 2026-12-03): a command-line run, a scheduled cleaning, Clean When Windows Starts or the
-/// jump list. Every cleaning action gets its own time-stamped line in <c>Logs\Runs\&lt;date time&gt; &lt;what&gt;.log</c> (the newest
-/// <see cref="Kept"/> files are kept), the same line goes to the terminal when there is one (<see cref="Echo"/>), and the run's
+/// jump list. Every cleaning action gets its own time-stamped line in <c>Logs\Runs\&lt;date time&gt; &lt;what&gt;.log</c> (kept
+/// <see cref="ReportRetention.Days"/> days, Ted 2026-12-05), the same line goes to the terminal when there is one (<see cref="Echo"/>), and the run's
 /// status file in <c>Logs\Status</c> says what it's doing right now, so <c>/status</c> can ask. The run log follows Settings >
 /// Application > Keep an Activity Log (off writes no run log, unless <c>/log:</c> names a file); the status file is always written and
 /// is deleted when the run ends. Like the activity log, lines hold item names, counts and sizes, never the contents of files.
 /// </summary>
 public sealed class RunLog : IDisposable
 {
-    public const int Kept = 100;
     public const string RunsName = "Runs", StatusName = "Status";
 
     private readonly object _gate = new();
@@ -227,19 +226,8 @@ public sealed class RunLog : IDisposable
         System.IO.File.Move(temp, path, overwrite: true);
     }
 
-    /// <summary>Deletes all but the newest <see cref="Kept"/> run logs.</summary>
-    public static void Prune(string runsFolder)
-    {
-        try
-        {
-            foreach (var old in Directory.EnumerateFiles(runsFolder, "????-??-?? ??-??-?? *.log").OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal).Skip(Kept))
-            {
-                try { System.IO.File.Delete(old); }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-    }
+    /// <summary>Deletes run logs dated before the <see cref="ReportRetention.Days"/> days kept (Ted, 2026-12-05; was the newest 100).</summary>
+    public static void Prune(string runsFolder) => ReportRetention.Prune(runsFolder, "????-??-?? ??-??-?? *.log", DateTime.Now, ReportRetention.Days);
 }
 
 /// <summary>What one running copy of Kodiak Cleaner is doing, as its status file says.</summary>

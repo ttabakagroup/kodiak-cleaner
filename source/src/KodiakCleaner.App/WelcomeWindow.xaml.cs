@@ -26,6 +26,7 @@ public partial class WelcomeWindow : Window
         new("Boot Timer", ": restart and time startup, then see what slows it down"),
         new("Browser Extensions", ": every browser's add-ons; turn them off or remove them"),
         new("Cleaner", ": temporary files, browser caches, logs and the Recycle Bin"),
+        new("Cleaning Reports", ": every cleaning, when it ran and what it removed, kept 7 to 90 days"),
         new("Command Line", ": clean, fix the registry and uninstall from scripts, with every switch under Settings, Command Line"),
         new("Defrag and TRIM", ": defragment hard drives and trim SSDs, chosen per drive"),
         new("Disk Analyzer", ": a map of what fills your drives or a folder, colored by kind of file"),

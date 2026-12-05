@@ -99,19 +99,20 @@ public sealed class CleanReportTests
     }
 
     [Fact]
-    public void Save_names_files_by_date_and_keeps_the_newest()
+    public void Save_names_files_by_date_and_keeps_the_chosen_days()
     {
         var folder = Path.Combine(Path.GetTempPath(), "kodiak-report-test-" + Guid.NewGuid().ToString("N"));
         try
         {
             Directory.CreateDirectory(folder);
-            for (int i = 0; i < 3; i++) File.WriteAllText(Path.Combine(folder, $"2020-01-0{i + 1} 000000 Old.html"), "x");
-            File.WriteAllText(Path.Combine(folder, "keep me.txt"), "not ours");
             var file = CleanReportWriter.Save(Sample(), DetailedReportFormat.Html, folder, null, Style);
             Assert.Equal("2026-12-05 163012 Deep Cleaning Scan.html", Path.GetFileName(file));
-            CleanReportWriter.Prune(folder, keep: 2);
+            for (int i = 0; i < 3; i++) File.WriteAllText(Path.Combine(folder, $"2020-01-0{i + 1} 000000 Old.html"), "x");
+            File.WriteAllText(Path.Combine(folder, "keep me.txt"), "not ours");
+            // Kept by days (Ted, 2026-12-05): 7 days up to 8 Jan 2020 start on the 2nd, so the 1st goes.
+            CleanReportWriter.Prune(folder, days: 7, now: new DateTime(2020, 1, 8));
             var left = Directory.GetFiles(folder).Select(Path.GetFileName).OrderBy(n => n).ToList();
-            Assert.Equal(new[] { "2020-01-03 000000 Old.html", "2026-12-05 163012 Deep Cleaning Scan.html", "keep me.txt" }, left);
+            Assert.Equal(new[] { "2020-01-02 000000 Old.html", "2020-01-03 000000 Old.html", "2026-12-05 163012 Deep Cleaning Scan.html", "keep me.txt" }, left);
         }
         finally { Directory.Delete(folder, true); }
     }
@@ -122,5 +123,90 @@ public sealed class CleanReportTests
         var line = TerminalBar.ProgressLine("done", 3, 3, "x", null, null, null, TimeSpan.FromSeconds(5), 0, Array.Empty<string>(), @"C:\r.html");
         Assert.Contains("\"report\":\"C:\\\\r.html\"", line);
         Assert.Contains("\"report\":null", TerminalBar.ProgressLine("running", 1, 3, "x", null, null, null, TimeSpan.Zero));
+    }
+}
+
+/// <summary>Cleaning records for the Cleaning Reports page and Keep Reports and Logs For (Ted, 2026-12-05).</summary>
+public sealed class CleaningRecordsTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "kc-records-" + Guid.NewGuid().ToString("N"));
+    public void Dispose() { try { Directory.Delete(_dir, true); } catch (IOException) { } }
+
+    private static CleanReport Report(DateTime started, string title = "Cleaning")
+    {
+        var r = new CleanReport { AppName = "Kodiak Cleaner", Version = "0.9.36 Beta", Title = title, Started = started, Finished = started.AddMinutes(1) };
+        r.Items.Add(new CleanReportItem { Group = "Windows", Name = "Temporary Files", Result = "Removed 3 files, 3 MB", Bytes = 3_000_000, FileCount = 3 });
+        r.Items.Add(new CleanReportItem { Group = "Google Chrome", Name = "Cache", Result = "Skipped", Skipped = true, Bytes = 99 });
+        r.Problems.Add("Google Chrome was open.");
+        return r;
+    }
+
+    [Fact]
+    public void A_record_saves_and_reads_back_with_names_counts_and_sizes_only()
+    {
+        var report = Report(new DateTime(2026, 12, 5, 16, 30, 12));
+        report.Items[0].SetFiles(new[] { new FoundFile(@"C:\Users\someone\secret.tmp", 3_000_000) });
+        var file = CleaningRecords.Save(CleaningRecord.From(report, CleaningSource.Schedule, @"C:\r.html"), _dir);
+        Assert.Equal("2026-12-05 163012 Cleaning.json", Path.GetFileName(file));
+        Assert.DoesNotContain("secret.tmp", File.ReadAllText(file));
+        Assert.Contains("\"Schedule\"", File.ReadAllText(file));
+        var back = Assert.Single(CleaningRecords.Load(_dir));
+        Assert.Equal(CleaningSource.Schedule, back.Source);
+        Assert.Equal(3_000_000, back.Bytes);
+        Assert.Equal(2, back.Items.Count);
+        Assert.Equal(0, back.Items[1].Bytes); // skipped items count nothing
+        Assert.Equal(@"C:\r.html", back.Report);
+        Assert.Equal("Google Chrome was open.", Assert.Single(back.Problems));
+        Assert.Equal(file, back.File);
+    }
+
+    [Fact]
+    public void Two_records_in_one_second_both_keep_and_load_newest_first()
+    {
+        var t = new DateTime(2026, 12, 5, 16, 30, 12);
+        CleaningRecords.Save(CleaningRecord.From(Report(t), CleaningSource.CleanerPage, null), _dir);
+        CleaningRecords.Save(CleaningRecord.From(Report(t), CleaningSource.CleanerPage, null), _dir);
+        CleaningRecords.Save(CleaningRecord.From(Report(t.AddDays(1), "Later"), CleaningSource.TrayIcon, null), _dir);
+        File.WriteAllText(Path.Combine(_dir, "2026-12-01 000000 broken.json"), "{ not json");
+        var all = CleaningRecords.Load(_dir);
+        Assert.Equal(3, all.Count);
+        Assert.Equal("Later", all[0].Title);
+    }
+
+    [Fact]
+    public void PruneAll_keeps_the_chosen_days_of_records_reports_and_run_logs()
+    {
+        var now = new DateTime(2026, 12, 31, 12, 0, 0);
+        var history = Path.Combine(_dir, CleaningRecords.FolderName);
+        var runs = Path.Combine(_dir, "Runs");
+        Directory.CreateDirectory(history);
+        Directory.CreateDirectory(runs);
+        foreach (var day in new[] { 1, 10, 20, 31 })
+        {
+            var d = new DateTime(2026, 12, day);
+            File.WriteAllText(Path.Combine(history, $"{d:yyyy-MM-dd} 120000 Cleaning.json"), "{}");
+            File.WriteAllText(Path.Combine(_dir, $"{d:yyyy-MM-dd} 120000 Cleaning.html"), "x");
+            File.WriteAllText(Path.Combine(runs, $"{d:yyyy-MM-dd} 12-00-00 Clean.log"), "x");
+        }
+        File.WriteAllText(Path.Combine(_dir, "my notes.txt"), "never dated, never deleted");
+        Assert.Equal(6, CleaningRecords.PruneAll(_dir, runs, now, 14)); // Dec 1 and 10 of each kind
+        Assert.Equal(2, Directory.GetFiles(history).Length);
+        Assert.Equal(2, Directory.GetFiles(runs).Length);
+        Assert.True(File.Exists(Path.Combine(_dir, "my notes.txt")));
+        Assert.True(File.Exists(Path.Combine(_dir, "2026-12-20 120000 Cleaning.html")));
+    }
+
+    [Fact]
+    public void Retention_choices_and_dates()
+    {
+        Assert.Equal(new[] { 7, 14, 30, 60, 90 }, ReportRetention.Choices);
+        Assert.Equal(90, ReportRetention.Normalize(0));
+        Assert.Equal(90, ReportRetention.Normalize(365));
+        Assert.Equal(30, ReportRetention.Normalize(30));
+        Assert.Equal("14 Days", ReportRetention.Label(14));
+        Assert.Equal(new DateTime(2026, 12, 5), ReportRetention.DateInName("2026-12-05 163012 Clean.html"));
+        Assert.Equal(new DateTime(2026, 12, 5), ReportRetention.DateInName("2026-12-05 16-30-12 Clean.log"));
+        Assert.Null(ReportRetention.DateInName("notes 2026-12-05.txt"));
+        Assert.Equal(new DateTime(2026, 12, 25), ReportRetention.Cutoff(new DateTime(2026, 12, 31, 23, 0, 0), 7));
     }
 }

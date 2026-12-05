@@ -541,6 +541,27 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>Keep Reports and Logs For (Ted, 2026-12-05): 7, 14, 30, 60 or 90 days.</summary>
+    public IReadOnlyList<KeepDaysOption> KeepReportsChoices { get; } =
+        KodiakCleaner.Core.Util.ReportRetention.Choices.Select(d => new KeepDaysOption(d, KodiakCleaner.Core.Util.ReportRetention.Label(d))).ToList();
+
+    public int KeepReportsDays
+    {
+        get => S.KeepReportsDays;
+        set
+        {
+            value = KodiakCleaner.Core.Util.ReportRetention.Normalize(value);
+            if (S.KeepReportsDays == value) return;
+            S.KeepReportsDays = value;
+            KodiakCleaner.Core.Util.ReportRetention.Days = value;
+            S.Save();
+            CleanReports.PruneNow();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SaveError));
+            OnPropertyChanged(nameof(HasSaveError));
+        }
+    }
+
     public bool TerminalBar
     {
         get => S.TerminalBar;

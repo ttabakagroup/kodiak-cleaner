@@ -15,6 +15,37 @@ public static class CleanReports
     /// <summary>Reports\Cleaning Reports.</summary>
     public static string Folder => Path.Combine(Settings.Data.Reports, CleanReport.FolderName);
 
+    /// <summary>Reports\Cleaning Reports\History: one short record per cleaning, for the Cleaning Reports page (Ted, 2026-12-05).</summary>
+    public static string RecordsFolder => Path.Combine(Folder, CleaningRecords.FolderName);
+
+    /// <summary>Raised (on any thread) after a cleaning saved its record, so the Cleaning Reports page can show it.</summary>
+    public static event Action? RecordSaved;
+
+    /// <summary>
+    /// Saves the short record of a cleaning (every cleaning, whatever the detailed-report setting says; item names, counts and sizes only)
+    /// and prunes what's older than Keep Reports and Logs For. Never throws.
+    /// </summary>
+    public static void Record(CleanReport report, CleaningSource source, string? detailedReport)
+    {
+        try
+        {
+            CleaningRecords.Save(CleaningRecord.From(report, source, detailedReport), RecordsFolder);
+            PruneNow();
+            RecordSaved?.Invoke();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            ActivityLog.Write("Cleaner", "The cleaning record couldn't be saved: " + e.Message);
+        }
+    }
+
+    /// <summary>Deletes records, detailed reports and run logs older than Keep Reports and Logs For (at start, after each cleaning, on a change).</summary>
+    public static void PruneNow()
+    {
+        var gone = CleaningRecords.PruneAll(Folder, Path.Combine(Settings.Data.Logs, RunLog.RunsName), DateTime.Now, ReportRetention.Days);
+        if (gone > 0) ActivityLog.Write("Cleaner", $"Deleted {gone:N0} report and run log file(s) older than {ReportRetention.Days} days.");
+    }
+
     public static CleanReport New(string title, bool scanOnly = false, string command = "") => new()
     {
         AppName = AppInfo.Name,
@@ -54,26 +85,29 @@ public static class CleanReports
     /// The end of a cleaning with no window: the short summary at the end of its run log, then the detailed report file when
     /// Settings > General > Save a Detailed Report asks for one. Returns the file's path, or null.
     /// </summary>
-    public static string? Finish(CleanReport report, RunLog? log, int exitCode = 0)
+    public static string? Finish(CleanReport report, RunLog? log, CleaningSource source, int exitCode = 0)
     {
         report.Finished = DateTime.Now;
         report.ExitCode = exitCode;
         report.RunLog = log?.Status.LogFile;
         if (log is not null)
             foreach (var line in report.Summary()) log.Write(line);
-        if (Settings.Current.DetailedReport == DetailedReportFormat.Off) return null;
-        try
+        string? file = null;
+        if (Settings.Current.DetailedReport != DetailedReportFormat.Off)
         {
-            var file = Save(report, Settings.Current.DetailedReport);
-            log?.Write($"Detailed report: {file}");
-            return file;
+            try
+            {
+                file = Save(report, Settings.Current.DetailedReport);
+                log?.Write($"Detailed report: {file}");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                log?.Write("The detailed report couldn't be saved: " + e.Message);
+                ActivityLog.Write("Cleaner", "The detailed report couldn't be saved: " + e.Message);
+            }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            log?.Write("The detailed report couldn't be saved: " + e.Message);
-            ActivityLog.Write("Cleaner", "The detailed report couldn't be saved: " + e.Message);
-            return null;
-        }
+        Record(report, source, file);
+        return file;
     }
 
     /// <summary>A report line for one item after an analysis: what it would remove and its files. Nothing is changed.</summary>

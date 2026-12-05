@@ -23,6 +23,7 @@
         <DataTemplate DataType="{x:Type vm:LargeFilesViewModel}"><views:LargeFilesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:HashCheckerViewModel}"><views:HashCheckerView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:UpdateHistoryViewModel}"><views:UpdateHistoryView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CleaningReportsViewModel}"><views:CleaningReportsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ResourceWatchViewModel}"><views:ResourceWatchView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TaskManagerViewModel}"><views:TaskManagerView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ArchivesViewModel}"><views:ArchivesView /></DataTemplate>

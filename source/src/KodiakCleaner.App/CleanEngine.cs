@@ -102,7 +102,12 @@ public static class AutoClean
     /// Runs the cleaner with the saved selections and no window (Clean When Windows Starts, the jump list's Run Cleaner, the tray's
     /// Run Cleaner Now). Each item goes in a run log, and the moving icon shows while it works (Ted, 2026-12-03).
     /// </summary>
-    public static void Run()
+    public static void Run() => Run(CleaningSource.WindowsStart);
+
+    /// <summary>The tray icon's Run Cleaner Now: the same run, recorded as started from the tray icon on the Cleaning Reports page.</summary>
+    public static void RunFromTray() => Run(CleaningSource.TrayIcon);
+
+    private static void Run(CleaningSource source)
     {
         var selected = Settings.Current.CheckedTargets?.ToHashSet();
         using var run = StartRun("Without a Window", "Run Cleaner");
@@ -113,7 +118,7 @@ public static class AutoClean
         var (freed, cleaned) = RunItems(TargetRun.Catalog().Where(t => selected?.Contains(t.Id) ?? t.EnabledByDefault), run, report);
         var line = $"Cleaned {cleaned} item(s) without a window (Windows startup or jump list), {ByteSize.Format(freed)} freed.";
         ActivityLog.Write("Cleaner", line);
-        CleanReports.Finish(report, run, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok);
+        CleanReports.Finish(report, run, source, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok);
         run.Finish(line);
     }
 
@@ -129,6 +134,11 @@ public static class AutoClean
         var cats = RegistryScanner.Categories.ToHashSet();
         var found = RegistryScanner.Scan(cats, run.Token, progress: (i, _, category) => run.Step(i, cats.Count, $"Checking the registry: {category}"));
         foreach (var i in found) run.Write($"{i.Category}: {i.Description}  [{i.Location.DisplayKeyPath}]");
+        // Recorded for the Cleaning Reports page like any other cleaning (Ted, 2026-12-05).
+        var report = CleanReports.New("Fix Registry Issues");
+        report.RegistryChecks.AddRange(RegistryScanner.Categories);
+        report.RegistryIssues.AddRange(found.Select(i => new CleanReportRegistryIssue(i.Category, i.Description, i.Location.DisplayKeyPath)));
+        var exit = Cli.Ok;
         string line;
         if (found.Count == 0 || run.Token.IsCancellationRequested)
             line = run.Token.IsCancellationRequested ? "Registry check stopped; nothing was changed." : "Registry check from the tray icon found no issues.";
@@ -136,11 +146,16 @@ public static class AutoClean
         {
             run.Step(cats.Count, cats.Count, $"Fixing {TargetRun.Plural(found.Count, "registry issue")} (backed up first)");
             var (backup, fixedCount, errors) = RegistryScanner.Fix(found, backup: true);
-            foreach (var e in errors) run.Write("Couldn't fix: " + e);
+            foreach (var e in errors) { run.Write("Couldn't fix: " + e); report.Problems.Add("Couldn't fix: " + e); }
+            report.RegistryFixed = fixedCount;
+            report.RegistryBackup = backup;
+            if (errors.Count > 0) exit = Cli.Partly;
             line = $"Fixed {TargetRun.Plural(fixedCount, "registry issue")} from the tray icon" +
                    (errors.Count > 0 ? $", {errors.Count} couldn't be fixed" : "") + "." + (backup is null ? "" : $" Backup: {backup}");
         }
+        if (run.Token.IsCancellationRequested) report.Problems.Add("Stopped before anything was fixed.");
         ActivityLog.Write("Registry", line);
+        CleanReports.Finish(report, run, CleaningSource.TrayIcon, exit);
         run.Finish(line);
     }
 

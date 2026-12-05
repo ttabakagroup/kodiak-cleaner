@@ -8,6 +8,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.36 Beta] - 2026-12-05
 
 ### Cleaner
+- New Cleaning Reports page under Tools: every cleaning, newest first, whether it ran from the Cleaner page, Deep Cleaning, a schedule, the tray icon, Windows startup, the jump list or the command line. It shows when it ran, where it started, what it freed and any problems, and each item it cleaned, biggest first. Open Report opens the detailed report when one was saved, and Open Run Log the cleaning's log. Search and filter by where it started or when.
 - New Save Report button after Analyze, Run Cleaner or Deep Cleaning. It saves a report of what was found or removed, item by item with each item's files biggest first (and the registry issues Deep Cleaning fixed), in the Reports folder's Cleaning Reports folder, and opens it. It uses the format chosen in Settings > General, or an HTML page when that's Off.
 
 ### Command Line
@@ -18,6 +19,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - With Settings > General > Save a Detailed Report of Background Cleanings on, each scheduled cleaning also saves a detailed report, and the new Open Report button under Cleaner > Schedule opens the last one for the selected schedule.
 
 ### Settings
+- New Keep Reports and Logs For in Settings > General: 7, 14, 30, 60 or 90 days (90 by default). Cleaning records, detailed reports and run logs older than that are deleted when Kodiak Cleaner starts and after each cleaning; nothing is kept longer than 90 days. This replaces keeping the newest 100. The monthly activity log isn't affected.
 - Open Kodiak Cleaner on the Recycle Bin menu now stays put. While Kodiak Cleaner is open or in the system tray it puts the entry back the moment another program removes it, and the activity log notes when that happened and which programs had just started, so the cause can be found. Every time Kodiak Cleaner adds or removes the entry itself, the log says why.
 - The tray icon's right-click menu now has the everyday jobs: Open Kodiak Cleaner, Run Cleaner Now, Fix Registry Issues Now (every registry check, fixes backed up first, the result in the run log) and Exit.
 - Save a Detailed Report of Command-Line Runs is now Save a Detailed Report of Background Cleanings: besides the command line it covers scheduled cleanings, Clean When Windows Starts and Run Cleaner from the taskbar or the tray icon, which also end their run logs with the short report. Your choice is kept.

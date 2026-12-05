@@ -138,6 +138,7 @@ public static class CommandLineHelp
         new("boottimer", "Boot Timer"),
         new("extensions", "Browser Extensions"),
         new("cleaner", "Cleaner"),
+        new("reports", "Cleaning Reports"),
         new("optimize", "Defrag and TRIM"),
         new("disk", "Disk Analyzer"),
         new("wiper", "Drive Wiper"),
@@ -202,12 +203,12 @@ public static class CommandLineHelp
     public const string ReportNote =
         "Every /clean, /deepcleaning, /registry and /scan run ends with a short report in the terminal and at the end of its run log (scheduled cleanings and /autoclean end their run logs with it too): what was freed (or would be, for /scan), the five biggest items, the registry issues and any problems. " +
         "A detailed report is optional: Settings > General > Save a Detailed Report of Background Cleanings saves one after every run (HTML, Log or Text), and after scheduled cleanings and /autoclean too, /report saves one for this run even when that's Off, and /noreport leaves it out. " +
-        "Reports list file and registry names from this PC, never what's inside the files; the newest 100 are kept. The run log is optional too: /nolog skips it for one run, and Settings > Application > Keep an Activity Log turns it off. A program reading the @progress lines gets the report's path as report on the last line.";
+        "Reports list file and registry names from this PC, never what's inside the files; they're kept for Settings > General > Keep Reports and Logs For (90 days unless you choose fewer). The run log is optional too: /nolog skips it for one run, and Settings > Application > Keep an Activity Log turns it off. A program reading the @progress lines gets the report's path as report on the last line.";
 
     /// <summary>Echo, logs, the moving tray icon and the silent switches (Ted, 2026-12-03).</summary>
     public const string RunNote =
         "Started from a terminal, /clean, /deepcleaning, /registry and /uninstall print each step there as they go, with a live progress bar on the last line (the task it's on, how many are done, the percent and the time; Settings > General > Show Progress on the Command Line, or /noprogress and /progress for one run; /nobar and /bar do the same; when another program captures the output, it gets @progress lines instead of the bar, see below); started any other way (a shortcut, Task Scheduler), nothing opens. " +
-        "Every step is also written, with the time, to its own run log in the Logs folder's Runs folder (the newest 100 are kept; Settings > Application > Keep an Activity Log turns them off), and /log:\"C:\\path\\file.log\" writes a copy where you like. " +
+        "Every step is also written, with the time, to its own run log in the Logs folder's Runs folder (kept for Settings > General > Keep Reports and Logs For; Settings > Application > Keep an Activity Log turns them off), and /log:\"C:\\path\\file.log\" writes a copy where you like. " +
         "While a run works, a moving Kodiak Cleaner icon by the clock says what it's on; right-click it to open the log or stop after the current item. " +
         "Add /silent for a fully silent run (no output, no icon; the log is still written), /noicon to keep the output but leave out the icon, or /console to open a window with the output when there's no terminal. A program that runs Kodiak Cleaner and reads its output gets progress lines it can show as its own bar, whenever something changes and at least every 5 seconds: @progress followed by JSON with state (running, then done or stopped), done, total, percent, step, stepPercent (empty when the step can't tell), stepSeconds, detail, elapsedSeconds, and exitCode and problems (what went wrong, one line each) on the last line. /progress gives these lines in a terminal too.";
 

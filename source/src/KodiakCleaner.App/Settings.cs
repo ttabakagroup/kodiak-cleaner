@@ -102,6 +102,8 @@ public sealed class Settings
     /// <summary>The detailed report each command-line cleaning, Deep Cleaning, registry run or /scan saves to Reports\Cleaning Reports
     /// (Ted, 2026-12-05), and since 0.9.36 each scheduled cleaning and /autoclean: Off (default), HTML, Log or Text. /report and /noreport decide for one run.</summary>
     public KodiakCleaner.Core.Util.DetailedReportFormat DetailedReport { get; set; } = KodiakCleaner.Core.Util.DetailedReportFormat.Off;
+    /// <summary>Days cleaning reports, cleaning records and run logs are kept (Ted, 2026-12-05): 7, 14, 30, 60 or 90 (default; never longer).</summary>
+    public int KeepReportsDays { get; set; } = KodiakCleaner.Core.Util.ReportRetention.Default;
     /// <summary>How many times the window has opened (command-line and scheduled runs don't count). Kept by Reset.</summary>
     public int LaunchCount { get; set; }
     /// <summary>The donation pop-up at startup (Ted, 0.8.55). It can only be turned off after <see cref="Donation.LaunchesBeforeOptOut"/> launches.</summary>
@@ -379,6 +381,8 @@ public sealed class Settings
         TerminalBar = ini.GetBool("General", "TerminalBar", TerminalBar);
         DetailedReport = Enum.TryParse<KodiakCleaner.Core.Util.DetailedReportFormat>(ini.Get("General", "DetailedReport"), true, out var report) && Enum.IsDefined(report)
             ? report : KodiakCleaner.Core.Util.DetailedReportFormat.Off;
+        KeepReportsDays = KodiakCleaner.Core.Util.ReportRetention.Normalize(ini.GetInt("General", "KeepReportsDays", KodiakCleaner.Core.Util.ReportRetention.Default));
+        KodiakCleaner.Core.Util.ReportRetention.Days = KeepReportsDays;
         LaunchCount = Math.Max(0, ini.GetInt("General", "LaunchCount", LaunchCount));
         ShowDonationPrompt = ini.GetBool("General", "ShowDonationPrompt", ShowDonationPrompt);
         LastSeenVersion = ini.Get("General", "LastSeenVersion");
@@ -497,6 +501,7 @@ public sealed class Settings
         ini.Set("General", "WorkingIcon", WorkingIcon);
         ini.Set("General", "TerminalBar", TerminalBar);
         ini.Set("General", "DetailedReport", DetailedReport.ToString());
+        ini.Set("General", "KeepReportsDays", KeepReportsDays);
         ini.Set("General", "LaunchCount", LaunchCount);
         ini.Set("General", "ShowDonationPrompt", ShowDonationPrompt);
         ini.Set("General", "LastSeenVersion", LastSeenVersion ?? "");
@@ -661,6 +666,9 @@ public sealed record StartModeOption(StartMode Mode, string Label)
 }
 
 /// <summary>A choice in Settings > General > Save a Detailed Report of Background Cleanings.</summary>
+/// <summary>A choice in Settings > General > Keep Reports and Logs For.</summary>
+public sealed record KeepDaysOption(int Days, string Label);
+
 public sealed record DetailedReportOption(KodiakCleaner.Core.Util.DetailedReportFormat Format, string Label)
 {
     public override string ToString() => Label;

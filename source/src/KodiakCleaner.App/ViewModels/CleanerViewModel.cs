@@ -283,15 +283,21 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
 
         var before = Targets.Where(t => t.IsChecked).Select(t => t.Target.Id).ToHashSet();
         var advancedWasShown = ShowAdvanced;
+        CleanReport? recordThis = null;
         _bulk = true;
         try { foreach (var t in Targets) t.IsChecked = picks.Contains(t.Target.Id); }
         finally { _bulk = false; }
         ShowAdvanced = true;
         try
         {
-            if (items.Count > 0 && !await CleanAsync(askFirst: false, saveTicks: false, title: "Deep Cleaning")) return;
-            if (!fixRegistry) return;
+            if (items.Count > 0 && !await CleanAsync(askFirst: false, saveTicks: false, title: "Deep Cleaning", record: false))
+            {
+                if (Report is { Title: "Deep Cleaning" } stopped) recordThis = stopped; // cancelled part way: still record what it did
+                return;
+            }
             var report = items.Count > 0 && Report is { } cleaned ? cleaned : CleanReports.New("Deep Cleaning");
+            recordThis = report;
+            if (!fixRegistry) return;
             report.RegistryChecks.AddRange(RegistryScanner.Categories.Where(registryChecks.Contains));
             var cleanSummary = items.Count > 0 ? Summary : "";
             IsBusy = true;
@@ -317,6 +323,8 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         }
         finally
         {
+            if (recordThis is { } done && (done.Items.Count > 0 || done.RegistryChecks.Count > 0))
+                _ = Task.Run(() => CleanReports.Record(done, CleaningSource.DeepCleaning, null));
             IsBusy = false;
             _bulk = true;
             try { foreach (var t in Targets) t.IsChecked = before.Contains(t.Target.Id); }
@@ -535,7 +543,8 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
     /// <param name="saveTicks">False for Deep Cleaning, which puts your own ticks back afterwards.</param>
     /// <returns>True when the cleaning ran to the end (not stopped, nothing to do or declined).</returns>
     /// <param name="title">The report's title: "Cleaning", or "Deep Cleaning".</param>
-    private async Task<bool> CleanAsync(bool askFirst = true, bool saveTicks = true, string title = "Cleaning")
+    /// <param name="record">False for Deep Cleaning, which saves its record itself once the registry is done too.</param>
+    private async Task<bool> CleanAsync(bool askFirst = true, bool saveTicks = true, string title = "Cleaning", bool record = true)
     {
         var selected = Targets.Where(t => t.IsChecked).ToList();
         if (selected.Count == 0) return false;
@@ -604,7 +613,12 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         finally
         {
             report.Finished = DateTime.Now;
-            if (report.Items.Count > 0) Report = report;
+            if (report.Items.Count > 0)
+            {
+                Report = report;
+                // Every cleaning leaves a short record for the Cleaning Reports page (Ted, 2026-12-05).
+                if (record) _ = Task.Run(() => CleanReports.Record(report, CleaningSource.CleanerPage, null));
+            }
             CleanTask = null;
             IsBusy = false;
             Settings.Current.Save();

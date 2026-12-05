@@ -143,17 +143,18 @@ public sealed class RunLogTests : IDisposable
     }
 
     [Fact]
-    public void Old_run_logs_are_pruned_to_the_newest_hundred()
+    public void Old_run_logs_are_pruned_by_the_days_kept()
     {
         var runs = Path.Combine(_logs, RunLog.RunsName);
         Directory.CreateDirectory(runs);
-        for (int i = 0; i < RunLog.Kept + 5; i++)
-            File.WriteAllText(Path.Combine(runs, RunLog.FileName(Now.AddMinutes(-i - 1), "Clean")), "x");
+        for (int day = 0; day < 20; day++)
+            File.WriteAllText(Path.Combine(runs, RunLog.FileName(Now.AddDays(-day), "Clean")), "x");
         File.WriteAllText(Path.Combine(runs, "notes.txt"), "kept: not a run log");
-        RunLog.Prune(runs);
-        Assert.Equal(RunLog.Kept, Directory.EnumerateFiles(runs, "*.log").Count());
+        ReportRetention.Prune(runs, "*.log", Now, 7);
+        Assert.Equal(7, Directory.EnumerateFiles(runs, "*.log").Count());
         Assert.True(File.Exists(Path.Combine(runs, "notes.txt")));
-        Assert.False(File.Exists(Path.Combine(runs, RunLog.FileName(Now.AddMinutes(-RunLog.Kept - 5), "Clean"))));
+        Assert.True(File.Exists(Path.Combine(runs, RunLog.FileName(Now.AddDays(-6), "Clean"))));
+        Assert.False(File.Exists(Path.Combine(runs, RunLog.FileName(Now.AddDays(-7), "Clean"))));
     }
 
     [Fact]

@@ -56,7 +56,7 @@ public sealed class TrayIcon : IDisposable
         _icon.ContextMenuStrip.Items.Add($"Open {AppInfo.Name}", null, (_, _) => Restore());
         // Ted (2026-12-05): the everyday jobs from the tray: open, run a clean, fix the registry, exit.
         _icon.ContextMenuStrip.Items.Add(new WinForms.ToolStripSeparator());
-        _icon.ContextMenuStrip.Items.Add("Run Cleaner Now", null, (_, _) => Task.Run(AutoClean.Run));
+        _icon.ContextMenuStrip.Items.Add("Run Cleaner Now", null, (_, _) => Task.Run(AutoClean.RunFromTray));
         _icon.ContextMenuStrip.Items.Add("Fix Registry Issues Now", null, (_, _) => Task.Run(AutoClean.RunRegistry));
         _icon.ContextMenuStrip.Items.Add(new WinForms.ToolStripSeparator());
         _icon.ContextMenuStrip.Items.Add("Exit", null, (_, _) =>

@@ -30,6 +30,7 @@ public sealed class MainViewModel : ObservableObject
         BootTimer = new BootTimerViewModel(Startup, Navigate);
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
+        CleaningReports = new CleaningReportsViewModel();
         Programs.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
         TaskManager = new TaskManagerViewModel(Navigate, id => { Navigate("resources"); ResourceWatch.ShowProgram(id); });
         SettingsPage = new SettingsViewModel(Cleaner.ReloadTargets);
@@ -51,6 +52,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Archives and Discs", "\uF012", Archives, OnNavigated, key: "archives"));
         Pinnable.Add(new NavPage("Boot Timer", "\uE916", BootTimer, OnNavigated, key: "boottimer"));
         Pinnable.Add(new NavPage("Browser Extensions", "\uEA86", Extensions, OnNavigated, key: "extensions"));
+        Pinnable.Add(new NavPage("Cleaning Reports", "\uE9F9", CleaningReports, OnNavigated, key: "reports"));
         Pinnable.Add(new NavPage("Defrag and TRIM", "\uEC4A", Optimize, OnNavigated, key: "optimize"));
         Pinnable.Add(new NavPage("Disk Analyzer", "\uEB05", DiskAnalyzer, OnNavigated, key: "disk"));
         Pinnable.Add(new NavPage("Drive Wiper", "\uEDA2", Wiper, OnNavigated, badge: "\uE74D", key: "wiper"));
@@ -127,6 +129,7 @@ public sealed class MainViewModel : ObservableObject
     public MassRenameViewModel MassRename { get; }
     public ResourceWatchViewModel ResourceWatch { get; }
     public UpdateHistoryViewModel UpdateHistory { get; }
+    public CleaningReportsViewModel CleaningReports { get; }
     public ScheduledTasksViewModel ScheduledTasks { get; }
     public SystemInfoViewModel SystemInfo { get; }
     public ExtensionsViewModel Extensions { get; }
@@ -527,6 +530,7 @@ public sealed class MainViewModel : ObservableObject
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,
+        ["reports"] = CleaningReports,
         ["settings"] = SettingsPage,
         ["about"] = SettingsPage.About,
     };

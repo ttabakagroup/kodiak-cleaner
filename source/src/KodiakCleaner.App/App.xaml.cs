@@ -42,6 +42,8 @@ public partial class App : Application
         }
         Settings.PrepareDataFolders();
         RegistryBackup.BackupFolder = Settings.Data.Registry;
+        // Reports, cleaning records and run logs older than Keep Reports and Logs For go (Ted, 2026-12-05), off the start-up path.
+        _ = Task.Run(CleanReports.PruneNow);
         var args = startArgs;
 
         // Startup / jump-list clean: no window at all.

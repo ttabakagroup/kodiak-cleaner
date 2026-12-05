@@ -55,8 +55,6 @@ public sealed class CleanReport
 {
     /// <summary>Files listed per item; the rest are counted ("and 3,204 more files, 1.2 GB").</summary>
     public const int FilesShown = 2000;
-    /// <summary>Detailed reports kept in Reports\Cleaning Reports.</summary>
-    public const int Kept = 100;
     public const string FolderName = "Cleaning Reports";
 
     public required string AppName { get; init; }
@@ -167,7 +165,7 @@ public static class CleanReportWriter
     public static bool Wanted(DetailedReportFormat setting, bool report, bool noReport) =>
         !noReport && (report || setting != DetailedReportFormat.Off);
 
-    /// <summary>Writes the report and returns its path. <paramref name="path"/> null puts it in <paramref name="folder"/> (keeping the newest <see cref="CleanReport.Kept"/>).</summary>
+    /// <summary>Writes the report and returns its path. <paramref name="path"/> null puts it in <paramref name="folder"/> (keeping <see cref="ReportRetention.Days"/> days).</summary>
     public static string Save(CleanReport report, DetailedReportFormat format, string folder, string? path, ReportStyle style)
     {
         var target = path ?? System.IO.Path.Combine(folder, FileName(report.Started, report.Title, format));
@@ -179,17 +177,12 @@ public static class CleanReportWriter
         return target;
     }
 
-    /// <summary>Keeps the newest <see cref="CleanReport.Kept"/> reports in the folder (only ones this writer names).</summary>
-    public static void Prune(string folder, int keep = CleanReport.Kept)
+    /// <summary>Keeps <paramref name="days"/> days of reports in the folder (Ted, 2026-12-05; only files this writer names, by the date in
+    /// the name). Default: <see cref="ReportRetention.Days"/>.</summary>
+    public static void Prune(string folder, int? days = null, DateTime? now = null)
     {
-        try
-        {
-            var old = new DirectoryInfo(folder).GetFiles()
-                .Where(f => f.Extension is ".html" or ".txt" or ".log" && System.Text.RegularExpressions.Regex.IsMatch(f.Name, @"^\d{4}-\d{2}-\d{2} \d{6} "))
-                .OrderByDescending(f => f.Name, StringComparer.Ordinal).Skip(keep);
-            foreach (var f in old) f.Delete();
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        foreach (var ext in new[] { "*.html", "*.txt", "*.log" })
+            ReportRetention.Prune(folder, ext, now ?? DateTime.Now, days ?? ReportRetention.Days);
     }
 
     private static string Plural(long n, string noun) => $"{n:N0} {noun}{(n == 1 ? "" : "s")}";

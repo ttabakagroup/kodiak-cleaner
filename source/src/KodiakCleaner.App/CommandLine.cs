@@ -169,17 +169,23 @@ public static class Cli
         report.Problems.AddRange(ProblemList);
         Output.Line("");
         foreach (var line in report.Summary()) Output.Line(line);
-        if (_detailed is not { } detailed) return null;
+        if (_detailed is not { } detailed)
+        {
+            CleanReports.Record(report, CleaningSource.CommandLine, null);
+            return null;
+        }
         try
         {
             var file = CleanReports.Save(report, detailed.Format, detailed.Path);
             Output.Line($"Detailed report: {file}");
+            CleanReports.Record(report, CleaningSource.CommandLine, file);
             if (open) Shell.OpenFile(file);
             return file;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             Output.Line("The detailed report couldn't be saved: " + e.Message);
+            CleanReports.Record(report, CleaningSource.CommandLine, null);
             return null;
         }
     }
