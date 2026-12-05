@@ -18,6 +18,8 @@ unset TMPDIR  # Wine crashes ("free(): invalid pointer") when TMPDIR is set
 if ! dotnet --list-sdks 2>/dev/null | grep -q '^8\.'; then
   apt-get update -qq && apt-get install -y -qq dotnet-sdk-8.0 >/dev/null
 fi
+# The bundled Linux wimlib (Windows image tests) needs libfuse3; without it 8 WindowsImageTests fail here only.
+dpkg -s libfuse3-3 >/dev/null 2>&1 || { apt-get update -qq; apt-get install -y -qq libfuse3-3 >/dev/null; }
 SDK=$(dotnet --list-sdks | awk '/^8\./{print $1}' | tail -1)
 SDKDIR=$(dotnet --list-sdks | awk '/^8\./{gsub(/[\[\]]/,"",$2); print $2}' | tail -1)/$SDK
 if [ ! -d "$SDKDIR/Sdks/Microsoft.NET.Sdk.WindowsDesktop" ]; then

@@ -128,6 +128,21 @@ public class TaskManagerTests
         Assert.False(TaskManagerKey.IsOurs(null));
     }
 
+    [Fact]
+    public void Another_programs_value_is_kept_in_the_admin_only_key_never_the_ini()
+    {
+        // Only another program's value comes back; one of ours (or nothing) means the Debugger value is removed.
+        Assert.Equal(@"""C:\Tools\other.exe""", TaskManagerKey.Restore(@"""C:\Tools\other.exe"""));
+        Assert.Null(TaskManagerKey.Restore(TaskManagerKey.ValueFor(@"C:\Program Files\Kodiak Cleaner\KodiakCleaner.exe")));
+        Assert.Null(TaskManagerKey.Restore(""));
+        Assert.Null(TaskManagerKey.Restore(null));
+        // KodiakCleaner.ini can be edited by every account, so nothing that Windows runs as administrator may come from it.
+        var settings = Repo.Read("src", "KodiakCleaner.App", "Settings.cs");
+        Assert.DoesNotContain("PreviousDebugger", settings);
+        var tools = Repo.Read("src", "KodiakCleaner.App", "TaskManagerTools.cs");
+        Assert.Contains("PreviousValueName", tools);
+    }
+
     [Theory]
     [InlineData(@"C:\WINDOWS\system32\taskmgr.exe", true)]
     [InlineData(@"""C:\Windows\System32\Taskmgr.exe""", true)]

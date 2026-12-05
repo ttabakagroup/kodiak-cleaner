@@ -7,4 +7,5 @@ dist/
 dist-store/
 # Ted's supporter signing key. Never commit it.
 keys/supporter-private.pem
+keys/update-private.pem
 __pycache__/

@@ -50,25 +50,32 @@ public static class TaskManagerTools
         using var root = Root;
         if (on)
         {
-            // Another program's value is kept in the ini and put back when this is turned off.
-            if (before is not null && !TaskManagerKey.IsOurs(before)) Settings.Current.TaskManagerPreviousDebugger = before;
+            // Another program's value is kept beside it in this administrator-only key (never in the ini, which every account may
+            // edit) and put back when this is turned off.
             using var key = root.CreateSubKey(TaskManagerKey.SubKey, writable: true);
+            if (before is not null && !TaskManagerKey.IsOurs(before)) key.SetValue(TaskManagerKey.PreviousValueName, before);
             key.SetValue(TaskManagerKey.ValueName, TaskManagerKey.ValueFor(Integration.ExePath));
             ActivityLog.Write("Task Manager", "Ctrl+Shift+Esc now opens Kodiak Cleaner's Task Manager");
         }
         else
         {
             using var key = root.OpenSubKey(TaskManagerKey.SubKey, writable: true);
-            if (key is not null && TaskManagerKey.IsOurs(key.GetValue(TaskManagerKey.ValueName) as string))
-            {
-                if (Settings.Current.TaskManagerPreviousDebugger is { Length: > 0 } previous)
-                    key.SetValue(TaskManagerKey.ValueName, previous);
-                else key.DeleteValue(TaskManagerKey.ValueName, throwOnMissingValue: false);
-            }
-            Settings.Current.TaskManagerPreviousDebugger = "";
+            if (key is not null) GiveBack(key);
             ActivityLog.Write("Task Manager", "Ctrl+Shift+Esc opens Windows Task Manager again");
         }
-        Settings.Current.Save();
+    }
+
+    /// <summary>Takes Kodiak Cleaner's Debugger value out of <paramref name="key"/>, putting back another program's value
+    /// kept beside it; another program's value in place is never touched.</summary>
+    private static void GiveBack(RegistryKey key)
+    {
+        if (TaskManagerKey.IsOurs(key.GetValue(TaskManagerKey.ValueName) as string))
+        {
+            if (TaskManagerKey.Restore(key.GetValue(TaskManagerKey.PreviousValueName) as string) is { } previous)
+                key.SetValue(TaskManagerKey.ValueName, previous);
+            else key.DeleteValue(TaskManagerKey.ValueName, throwOnMissingValue: false);
+        }
+        key.DeleteValue(TaskManagerKey.PreviousValueName, throwOnMissingValue: false);
     }
 
     /// <summary>Uninstall and Remove Windows Changes: deletes a Kodiak Cleaner Debugger value (any channel's), never another
@@ -78,7 +85,7 @@ public static class TaskManagerTools
         using var root = Root;
         using var key = root.OpenSubKey(TaskManagerKey.SubKey, writable: true);
         if (key is null || !TaskManagerKey.IsOurs(key.GetValue(TaskManagerKey.ValueName) as string)) return;
-        key.DeleteValue(TaskManagerKey.ValueName, throwOnMissingValue: false);
+        GiveBack(key); // another program's value goes back, as when the switch is turned off
         // The key itself is Windows' own (other values can live there); only delete it when we left it empty.
         if (key.ValueCount == 0 && key.SubKeyCount == 0)
         {
@@ -140,14 +147,19 @@ public static class TaskManagerTools
         _tray = null;
     }
 
+    private static readonly int OwnSession = System.Diagnostics.Process.GetCurrentProcess().SessionId;
+
     private static void OnSample(LiveSnapshot snapshot)
     {
         var rules = Settings.Current.TaskManagerRules;
         // Rules are applied once to each process that starts after Kodiak Cleaner did (the first sample only records), so a
-        // choice made by hand in this session isn't undone every five seconds.
+        // choice made by hand in this session isn't undone every five seconds. Only to programs in this sign-in session and never
+        // to Windows' own critical ones: the rules come from KodiakCleaner.ini, which every account may edit, so an administrator
+        // copy must not let them slow services such as antivirus (audit, 2026-12-05).
         foreach (var p in snapshot.Processes)
         {
             if (!_seen.Add(p.Key) || _firstSample) continue;
+            if (p.SessionId != OwnSession || ProcessControl.WindowsCritical.Contains(p.ImageName)) continue;
             if (ProcessRules.For(rules, p.Path) is not { } rule) continue;
             if (rule.Priority is { } priority) Log(ProcessControl.SetPriority(p.Pid, p.CreateTime, p.ImageName, priority), "priority");
             if (rule.Affinity is { } mask) Log(ProcessControl.SetAffinity(p.Pid, p.CreateTime, p.ImageName, mask), "processor cores");

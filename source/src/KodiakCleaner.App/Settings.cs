@@ -210,8 +210,6 @@ public sealed class Settings
     public List<KodiakCleaner.Core.Tools.TaskManager.ProcessRule> TaskManagerRules { get; set; } = new();
     /// <summary>Show CPU and Memory by the Clock: a second tray icon with the processor percentage (off by default).</summary>
     public bool TaskManagerTrayReadout { get; set; }
-    /// <summary>Another program's Debugger value on taskmgr.exe, put back when Open with Ctrl+Shift+Esc is turned off.</summary>
-    public string TaskManagerPreviousDebugger { get; set; } = "";
     /// <summary>The process list as a parent and child tree (default) or a flat list.</summary>
     public bool TaskManagerFlatList { get; set; }
 
@@ -341,7 +339,6 @@ public sealed class Settings
             History = Current.History,
             Schedules = Current.Schedules,
             // Kept: it is another program's Windows setting, put back when Ctrl+Shift+Esc goes back to Windows.
-            TaskManagerPreviousDebugger = Current.TaskManagerPreviousDebugger,
             // Kept: Update History's daily check has a Windows task; it's turned off on its own page.
             UpdateHistoryDaily = Current.UpdateHistoryDaily,
             UpdateHistoryTaskFor = Current.UpdateHistoryTaskFor,
@@ -435,7 +432,6 @@ public sealed class Settings
         TaskManagerRules = Enumerable.Range(1, 500).Select(i => ini.Get("Task Manager", $"Rule{i}")).TakeWhile(v => v is not null)
             .Select(KodiakCleaner.Core.Tools.TaskManager.ProcessRules.Parse).OfType<KodiakCleaner.Core.Tools.TaskManager.ProcessRule>().ToList();
         TaskManagerTrayReadout = ini.GetBool("Task Manager", "TrayReadout", TaskManagerTrayReadout);
-        TaskManagerPreviousDebugger = ini.GetString("Task Manager", "PreviousDebugger", TaskManagerPreviousDebugger);
         TaskManagerFlatList = string.Equals(ini.Get("Task Manager", "View"), "List", StringComparison.OrdinalIgnoreCase);
 
         TempOlderThan24h = ini.GetBool("Advanced", "TempOlderThan24h", TempOlderThan24h);
@@ -545,7 +541,6 @@ public sealed class Settings
         for (int i = 0; i < TaskManagerRules.Count; i++)
             ini.Set("Task Manager", $"Rule{i + 1}", KodiakCleaner.Core.Tools.TaskManager.ProcessRules.Format(TaskManagerRules[i]));
         ini.Set("Task Manager", "TrayReadout", TaskManagerTrayReadout);
-        if (TaskManagerPreviousDebugger.Length > 0) ini.Set("Task Manager", "PreviousDebugger", TaskManagerPreviousDebugger);
         ini.Set("Task Manager", "View", TaskManagerFlatList ? "List" : "Tree");
 
         ini.Set("Advanced", "TempOlderThan24h", TempOlderThan24h);

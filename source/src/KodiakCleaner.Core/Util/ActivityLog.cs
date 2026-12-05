@@ -46,7 +46,26 @@ public static class ActivityLog
         }
     }
 
-    public static void Error(string area, Exception e) => Write(area, $"Error: {e.GetType().Name}: {e.Message}");
+    public static void Error(string area, Exception e) => Write(area, ErrorText(e));
+
+    /// <summary>
+    /// The error's type and message, plus the first few code locations (method names only) for an unexpected one, so a bug
+    /// report has something to go on (audit, 2026-12-05). Never file contents.
+    /// </summary>
+    public static string ErrorText(Exception e)
+    {
+        var text = $"Error: {e.GetType().Name}: {e.Message}";
+        if (!IsUnexpected(e)) return text;
+        var frames = new System.Diagnostics.StackTrace(e, fNeedFileInfo: false).GetFrames()
+            .Select(f => f.GetMethod()).Where(m => m is not null)
+            .Select(m => $"{m!.DeclaringType?.Name}.{m.Name}").Take(6).ToList();
+        return frames.Count == 0 ? text : text + " (at " + string.Join(" < ", frames) + ")";
+    }
+
+    /// <summary>A mistake in Kodiak Cleaner itself rather than something Windows or the person's files refused.</summary>
+    public static bool IsUnexpected(Exception e) =>
+        e is NullReferenceException or InvalidCastException or IndexOutOfRangeException or ArgumentException or KeyNotFoundException
+            or FormatException or OverflowException or DivideByZeroException;
 
     private static string Header(DateTime when) =>
         $"Kodiak Cleaner activity log for {when:MMMM yyyy}. It stays on this PC and is never sent anywhere.\r\n" +

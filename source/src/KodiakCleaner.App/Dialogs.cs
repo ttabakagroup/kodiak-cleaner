@@ -73,4 +73,17 @@ public static class Dialogs
 
     public static void Error(string message, string? title = null) =>
         Show(MessageKind.Problem, title ?? "Something Needs Attention", message, null, new[] { "OK" }, 0, 0);
+
+    /// <summary>
+    /// An error nothing else handled (audit, 2026-12-05): always written to the activity log, and a mistake in Kodiak Cleaner
+    /// itself is shown in plain words instead of .NET's own text ("Object reference not set...").
+    /// </summary>
+    public static void Problem(Exception e)
+    {
+        try { KodiakCleaner.Core.Util.ActivityLog.Error("Error", e); } catch (Exception) { } // logging must never hide the message
+        Error(KodiakCleaner.Core.Util.ActivityLog.IsUnexpected(e)
+            ? $"Something went wrong inside {AppInfo.Name}, so that step stopped. Nothing else was changed.\n\n" +
+              "The details were saved to the activity log (Settings > Application). Settings > Help > Contact & Feedback > Report a Bug helps get it fixed."
+            : e.Message);
+    }
 }

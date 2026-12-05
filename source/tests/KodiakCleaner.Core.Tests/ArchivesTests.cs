@@ -436,6 +436,9 @@ public sealed class ArchivesTests : IDisposable
     public void Powershell_quoting_cant_be_broken_out_of()
     {
         Assert.Equal("'C:\\it''s; Remove-Item x'", VirtualDrives.Quote("C:\\it's; Remove-Item x"));
+        // PowerShell ends a single-quoted string at curly quotes too, so they are doubled as well (audit, 2026-12-05).
+        Assert.Equal("'C:\\it\u2019\u2019s; calc; \u2018\u2018x'", VirtualDrives.Quote("C:\\it\u2019s; calc; \u2018x"));
+        Assert.Equal("'a\u201A\u201Ab\u201B\u201Bc'", VirtualDrives.Quote("a\u201Ab\u201Bc"));
         Assert.True(VirtualDrives.NeedsAdministrator("disk.vhdx"));
         Assert.False(VirtualDrives.NeedsAdministrator("disc.ISO"));
     }

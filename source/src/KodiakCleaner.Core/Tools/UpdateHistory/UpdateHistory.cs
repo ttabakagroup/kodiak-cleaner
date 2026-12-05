@@ -436,7 +436,7 @@ public static class UpdateHistoryReader
     /// <summary>The records as CSV (Excel opens it), newest first.</summary>
     public static string ToCsv(IEnumerable<HistoryEntry> shown)
     {
-        static string Q(string s) => s.IndexOfAny([',', '"', '\n', '\r']) >= 0 ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+        static string Q(string s) => Util.CsvCell.Of(s);
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("When,Between,Change,Type,Name,Publisher,From Version,To Version,Details,Source");
         foreach (var e in shown)

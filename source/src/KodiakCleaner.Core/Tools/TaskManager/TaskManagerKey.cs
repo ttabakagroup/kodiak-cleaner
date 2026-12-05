@@ -12,6 +12,16 @@ public static class TaskManagerKey
 {
     public const string SubKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe";
     public const string ValueName = "Debugger";
+
+    /// <summary>
+    /// Another program's Debugger value, kept beside it in the same administrator-only key while Kodiak Cleaner's is in place,
+    /// and put back when the switch goes off or on uninstall (audit, 2026-12-05). It used to live in KodiakCleaner.ini, which
+    /// every account may edit, so a program without administrator rights could have planted a path there for Windows to run.
+    /// </summary>
+    public const string PreviousValueName = "KodiakCleanerPreviousDebugger";
+
+    /// <summary>The value to put back: another program's (never one of ours), or null to remove the Debugger value.</summary>
+    public static string? Restore(string? kept) => kept is { Length: > 0 } && !IsOurs(kept) ? kept : null;
     public const string PageKey = "taskmanager";
 
     /// <summary>The Debugger value that opens <paramref name="exe"/> on the Task Manager page.</summary>

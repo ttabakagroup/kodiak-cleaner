@@ -27,6 +27,9 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Signs updates/*.json (audit, 2026-12-05). Made with tools/SupporterCodes make-update-key; builds that carry
+      # source/keys/update-public.pem refuse unsigned update files.
+      UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
     steps:
       - name: Check the Cloudflare secrets
         id: secrets
@@ -141,6 +144,26 @@ jobs:
                --arg u "https://www.kodiakcleaner.app/download/$R2_INSTALLER" \
                --arg zh "$zhash" --arg zu "https://www.kodiakcleaner.app/download/$R2_PORTABLE" \
                '{channel: $c, version: $v, msi: {url: $u, sha256: $h}, portable: {url: $zu, sha256: $zh}}' > "src/static/updates/$c.json"
+            # The signature covers exactly these lines (UpdateSignature.Payload in the app's Core).
+            if [ -n "${UPDATE_SIGNING_KEY:-}" ]; then
+              f="src/static/updates/$c.json"
+              printf '%s\n' kodiak-cleaner-update-1 "$c" "$WIN_VER" \
+                "$(jq -r .msi.url "$f")" "$(jq -r .msi.sha256 "$f" | tr A-F a-f)" \
+                "$(jq -r .portable.url "$f")" "$(jq -r .portable.sha256 "$f" | tr A-F a-f)" > /tmp/update-payload
+              printf '%s\n' "$UPDATE_SIGNING_KEY" > /tmp/update-key.pem
+              sig=$(openssl dgst -sha256 -sign /tmp/update-key.pem /tmp/update-payload | base64 -w0)
+              openssl pkey -in /tmp/update-key.pem -pubout > /tmp/update-key.pub
+              openssl dgst -sha256 -verify /tmp/update-key.pub -signature <(base64 -d <<<"$sig") /tmp/update-payload
+              rm -f /tmp/update-key.pem
+              if [ -f ../source/keys/update-public.pem ] && ! diff -q <(openssl pkey -pubin -in ../source/keys/update-public.pem) <(openssl pkey -pubin -in /tmp/update-key.pub) >/dev/null; then
+                echo "::error::UPDATE_SIGNING_KEY doesn't match source/keys/update-public.pem, so installed copies would refuse this update."; exit 1
+              fi
+              jq --arg s "$sig" '. + {signature: $s}' "$f" > "$f.new" && mv "$f.new" "$f"
+            elif [ -f ../source/keys/update-public.pem ]; then
+              echo "::error::source/keys/update-public.pem is in the app but the UPDATE_SIGNING_KEY secret is missing, so installed copies would refuse this update."; exit 1
+            else
+              echo "::warning::No UPDATE_SIGNING_KEY secret yet: updates/$c.json is unsigned."
+            fi
             echo "updates/$c.json:"; cat "src/static/updates/$c.json"
           done
           node build.mjs

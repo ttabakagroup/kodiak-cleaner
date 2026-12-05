@@ -74,8 +74,20 @@ public static class VirtualDrives
         return list.OrderBy(m => m.FirstLetter.Length == 0 ? "\uffff" : m.FirstLetter, StringComparer.Ordinal).ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>A PowerShell single-quoted string ('' doubles a quote; nothing inside is expanded).</summary>
-    public static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
+    /// <summary>
+    /// A PowerShell single-quoted string (nothing inside is expanded). PowerShell also ends a single-quoted string at the curly
+    /// quotes ‘ ’ ‚ ‛, so every one of them is doubled too, or a file name holding one could add commands (audit, 2026-12-05).
+    /// </summary>
+    public static string Quote(string s)
+    {
+        var sb = new System.Text.StringBuilder(s.Length + 2).Append('\'');
+        foreach (var c in s)
+        {
+            if (c is '\'' or '\u2018' or '\u2019' or '\u201A' or '\u201B') sb.Append(c);
+            sb.Append(c);
+        }
+        return sb.Append('\'').ToString();
+    }
 
     private static async Task<string> RunAsync(string script, CancellationToken ct)
     {

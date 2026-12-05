@@ -131,7 +131,11 @@ public static class ScheduledUpdateCheck
         var result = Task.Run(() => UpdateService.CheckAsync()).GetAwaiter().GetResult();
         ActivityLog.Write("Updates", "Scheduled check: " + result.Message);
         if (!result.Available || result.Info is not { } info) return null;
-        if (!s.ScheduledUpdateInstall)
+        // Nobody at the PC: Windows' permission prompt would pop up with no one to answer it and the install would quietly
+        // fail, so the update waits in the system tray instead (audit, 2026-12-05).
+        bool away = s.ScheduledUpdateInstall && IdleTime() >= AwayAfter;
+        if (away) ActivityLog.Write("Updates", "Scheduled check: nobody has used the PC for a while, so the update waits in the system tray.");
+        if (!s.ScheduledUpdateInstall || away)
             return UpdateService.CanInstall(info)
                 ? $"{result.Message} Click here to install it from Settings > Updates."
                 : $"{result.Message} Download it from the Kodiak Cleaner website.";
@@ -150,6 +154,24 @@ public static class ScheduledUpdateCheck
             return $"{AppInfo.Name} {info.Version.ToString(3)} is available, but it could not be downloaded: {e.Message}";
         }
     }
+
+    /// <summary>No keyboard or mouse use for this long means nobody is there to answer Windows' permission prompt.</summary>
+    public static readonly TimeSpan AwayAfter = TimeSpan.FromMinutes(3);
+
+    /// <summary>How long since the keyboard or mouse was last used in this session (zero when Windows can't say).</summary>
+    private static TimeSpan IdleTime()
+    {
+        var info = new LastInputInfo { Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf<LastInputInfo>() };
+        if (!GetLastInputInfo(ref info)) return TimeSpan.Zero;
+        return TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - info.Time));
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct LastInputInfo { public uint Size; public uint Time; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool GetLastInputInfo(ref LastInputInfo info);
 
     /// <summary>The task ran while Kodiak Cleaner was open: this copy checks, and downloads the update when that's on.</summary>
     public static async Task RunInOpenCopyAsync(Action<string> notify)

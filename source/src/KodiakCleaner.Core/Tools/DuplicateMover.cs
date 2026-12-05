@@ -164,6 +164,5 @@ public static class DuplicateMover
         return sb.ToString();
     }
 
-    private static string Csv(string value) =>
-        value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0 ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
+    private static string Csv(string value) => Util.CsvCell.Of(value);
 }

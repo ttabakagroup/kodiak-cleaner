@@ -42,6 +42,9 @@ public static class UpdateService
 
     public static string? PendingVersion { get; private set; }
 
+    /// <summary>Ted's update key (keys/update-public.pem), or null in a build made before it existed.</summary>
+    private static readonly string? UpdatePublicKey = AppInfo.ReadResource("update-public.pem");
+
     /// <summary>Kodiak Cleaner opens again once its update is installed; not after Scheduled Update Check's, which ran with no window.</summary>
     public static bool ReopenAfterInstall { get; set; } = true;
 
@@ -69,6 +72,13 @@ public static class UpdateService
             var info = UpdateManifest.Parse(await resp.Content.ReadAsStringAsync(ct), AppInfo.Channel);
             MarkChecked();
             if (info is null) return new(false, null, "The website's update information couldn't be used, so nothing was downloaded.");
+            // A build that carries the update key only trusts an update file that key signed (audit, 2026-12-05), so a
+            // taken-over website can't send an installer of its own.
+            if (UpdatePublicKey is { } key && !UpdateSignature.Verify(key, UpdateSignature.Payload(AppInfo.Channel.ToString(), info), info.Signature))
+            {
+                ActivityLog.Write("Updates", "The update file's signature didn't check out, so it was ignored.");
+                return new(false, null, "The website's update information isn't signed by Kodiak Cleaner, so nothing was downloaded. Please try again later.");
+            }
             var newName = ReleaseChannels.VersionName(info.Version, AppInfo.Channel, AppInfo.TargetStable);
             return UpdateManifest.IsNewer(info, AppInfo.Version)
                 ? new(true, info, $"{AppInfo.Name} {newName} is available. You have {AppInfo.VersionName}.")
@@ -169,9 +179,7 @@ public static class UpdateService
             KodiakCleaner.Core.Util.ActivityLog.Write("Updates", $"Installing the update {Path.GetFileName(msi)}");
             var exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "KodiakCleaner.exe");
             var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
-            var reopen = ReopenAfterInstall ? $" & if not errorlevel 1 start \"\" \"{exe}\" {UpdatedArg}" : "";
-            Process.Start(new ProcessStartInfo(cmd,
-                $"/d /s /c \"start \"\" /wait msiexec.exe /i \"{run}\" /passive /norestart{reopen}\"")
+            Process.Start(new ProcessStartInfo(cmd, UpdateCommand.InstallThenReopen(run, ReopenAfterInstall ? exe : null, UpdatedArg))
             { UseShellExecute = false, CreateNoWindow = true });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { }

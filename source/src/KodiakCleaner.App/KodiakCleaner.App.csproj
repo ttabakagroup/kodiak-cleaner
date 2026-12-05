@@ -38,6 +38,8 @@
     <EmbeddedResource Include="..\..\PRIVACY.md" LogicalName="PRIVACY.md" />
     <EmbeddedResource Include="..\..\why-it-was-made.md" LogicalName="why-it-was-made.md" />
     <EmbeddedResource Include="..\..\keys\withdrawn-codes.txt" LogicalName="withdrawn-codes.txt" />
+    <!-- Ted's update key (audit, 2026-12-05): once it is in keys/, the app only accepts signed update files. -->
+    <EmbeddedResource Include="..\..\keys\update-public.pem" LogicalName="update-public.pem" Condition="Exists('..\..\keys\update-public.pem')" />
     <!-- Ted's public key once he has made one (tools/SupporterCodes make-key); until then the test key. -->
     <EmbeddedResource Include="..\..\keys\supporter-public.pem" LogicalName="supporter-public.pem"
                       Condition="Exists('..\..\keys\supporter-public.pem')" />

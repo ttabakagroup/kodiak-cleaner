@@ -83,7 +83,7 @@ public sealed class PageHost : Grid
     private static void WheelPage(ScrollViewer page, MouseWheelEventArgs e)
     {
         if (e.Handled || page.ScrollableHeight <= 0) return;
-        for (var o = e.OriginalSource as DependencyObject; o is not null && !ReferenceEquals(o, page); o = Parent(o))
+        for (var o = e.OriginalSource as DependencyObject; o is not null && !ReferenceEquals(o, page); o = UpParent(o))
         {
             // Inner first (Ted, 2026-11-27): a list or scroll area under the mouse scrolls until it reaches its end, then the page
             // takes over. A row that scrolls sideways (the toolbar's Scrolling Row) works the same way.
@@ -97,7 +97,7 @@ public sealed class PageHost : Grid
         e.Handled = true;
     }
 
-    private static DependencyObject? Parent(DependencyObject o) =>
+    private static DependencyObject? UpParent(DependencyObject o) =>
         o is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(o) ?? LogicalTreeHelper.GetParent(o) : LogicalTreeHelper.GetParent(o);
 
     private static FrameworkElement? View(ContentPresenter presenter) =>

@@ -78,14 +78,7 @@ public static class SystemReport
         return sb.ToString();
     }
 
-    internal static string Cell(string value)
-    {
-        // A leading = + - @ (or tab/return) makes Excel treat the cell as a formula; a leading ' keeps it text.
-        if (value.Length > 0 && "=+-@\t\r".Contains(value[0])) value = "'" + value;
-        return value.IndexOfAny(new[] { ',', '"', '\r', '\n' }) >= 0 || value != value.Trim()
-            ? "\"" + value.Replace("\"", "\"\"") + "\""
-            : value;
-    }
+    internal static string Cell(string value) => Util.CsvCell.Of(value);
 
     /// <summary>A single self-contained page (no scripts, no remote fonts or images) in Kodiak Cleaner's colors.</summary>
     public static string ToHtml(IEnumerable<SystemFact> facts, string title, DateTime created, ReportStyle style)

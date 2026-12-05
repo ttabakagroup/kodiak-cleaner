@@ -168,7 +168,7 @@ public static class JobHistory
     /// <summary>Every job and step as CSV (one line per step), for a spreadsheet.</summary>
     public static string ToCsv(IEnumerable<JobRecord> records)
     {
-        static string Q(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
+        static string Q(string? v) => Util.CsvCell.Of(v, alwaysQuote: true);
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder("When,Job,Image,Image Bytes,Drive,Drive Bytes,Choices,Outcome,Total Seconds,Step,Step Seconds,Step Bytes,MB per Second\r\n");
         foreach (var r in records)

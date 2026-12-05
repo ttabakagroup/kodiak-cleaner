@@ -6,7 +6,8 @@ namespace KodiakCleaner.Core.Updates;
 
 /// <summary>The newest release for a channel, as the website's update file describes it.</summary>
 /// <param name="PortableUrl">The Portable ZIP (since 0.9.15 Beta), so portable copies can update themselves; null in older update files.</param>
-public sealed record UpdateInfo(Version Version, string MsiUrl, string Sha256, string? PortableUrl = null, string? PortableSha256 = null);
+/// <param name="Signature">The update file's "signature" (base64), checked by <see cref="UpdateSignature"/>; null when the file has none.</param>
+public sealed record UpdateInfo(Version Version, string MsiUrl, string Sha256, string? PortableUrl = null, string? PortableSha256 = null, string? Signature = null);
 
 /// <summary>
 /// Reads the update file Kodiak Cleaner's website publishes for each channel, for example
@@ -15,7 +16,8 @@ public sealed record UpdateInfo(Version Version, string MsiUrl, string Sha256, s
 /// <code>
 /// { "channel": "dev", "version": "0.8.40",
 ///   "msi": { "url": "https://www.kodiakcleaner.app/download/KodiakCleaner-Installer.msi", "sha256": "64 hex digits" },
-///   "portable": { "url": "https://www.kodiakcleaner.app/download/KodiakCleanerPortable.zip", "sha256": "64 hex digits" } }
+///   "portable": { "url": "https://www.kodiakcleaner.app/download/KodiakCleanerPortable.zip", "sha256": "64 hex digits" },
+///   "signature": "base64 ECDSA signature of UpdateSignature.Payload" }
 /// </code>
 /// </summary>
 public static class UpdateManifest
@@ -44,7 +46,7 @@ public static class UpdateManifest
         if (root.TryGetProperty("portable", out var zip) && zip.ValueKind == JsonValueKind.Object &&
             Text(zip, "url") is { } zu && IsOurs(zu, ".zip") && Text(zip, "sha256") is { } zs && Regex.IsMatch(zs, "^[0-9A-Fa-f]{64}$"))
             (zipUrl, zipSha) = (zu, zs.ToUpperInvariant());
-        return new UpdateInfo(version, url, sha.ToUpperInvariant(), zipUrl, zipSha);
+        return new UpdateInfo(version, url, sha.ToUpperInvariant(), zipUrl, zipSha, Text(root, "signature"));
     }
 
     private static string? Text(JsonElement e, string name) =>

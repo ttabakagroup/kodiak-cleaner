@@ -221,8 +221,7 @@ public partial class App : Application
     // Show unexpected errors instead of closing the app; nothing is sent anywhere.
     private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        ActivityLog.Error("Error", e.Exception);
-        Dialogs.Error("Something went wrong:\n\n" + e.Exception.Message);
+        Dialogs.Problem(e.Exception);
         e.Handled = true;
     }
 

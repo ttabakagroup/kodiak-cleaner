@@ -54,7 +54,7 @@ public sealed class RelayCommand : ICommand
         _running = true;
         CommandManager.InvalidateRequerySuggested();
         try { await _execute(); }
-        catch (Exception e) { Dialogs.Error(e.Message); }
+        catch (Exception e) { Dialogs.Problem(e); }
         finally
         {
             _running = false;
@@ -81,6 +81,6 @@ public sealed class RelayCommand<T> : ICommand
     {
         if (parameter is not T value) return;
         try { _execute(value); }
-        catch (Exception e) { Dialogs.Error(e.Message); }
+        catch (Exception e) { Dialogs.Problem(e); }
     }
 }

@@ -5,6 +5,23 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.38 Beta] - 2026-12-05
+
+### Security
+- Turning off Open with Ctrl+Shift+Esc (Task Manager) puts back another program's earlier setting from a place only administrators can change. It used to be kept in the settings file, which every account on the PC can edit. Uninstalling now puts that program's setting back too.
+- Remembered priorities and processor cores (Task Manager) only apply to programs in your own sign-in session, never to Windows services or Windows' own programs.
+- Virtual Drives: a disk image whose name holds a curly quote (‘ or ’) can no longer change the command Kodiak Cleaner gives Windows to mount it.
+- Getting ready for signed updates: Kodiak Cleaner can now check that an update file was signed by Kodiak Cleaner's own key before downloading anything. It switches on once the key is in place.
+
+### Updates
+- Install Updates the Scheduled Check Finds: when nobody has used the PC for a few minutes, the update waits in the system tray instead of showing Windows' permission prompt with no one there to answer it.
+- After an update that asks for a restart, Kodiak Cleaner now opens again as usual.
+
+### Exports
+- Duplicate Finder's Duplicate Report, Update History's CSV and the USB and disc job history CSV now keep a name that starts with = + - or @ as plain text, so a spreadsheet never runs it as a formula (System Information's report already did).
+
+### Errors
+- Every unexpected error is now written to the activity log with where it happened, and the message shown is plain words instead of .NET's own text.
 ## [0.9.37 Beta] - 2026-12-05
 
 ### Tools

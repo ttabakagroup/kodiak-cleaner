@@ -31,6 +31,14 @@ privacy first, local first, security paramount, convenient, practical and useful
   No Windows 11 short-menu command: a packaged IExplorerCommand (0.9.3 Beta) never showed on the Recycle Bin (Ted's test,
   2026-10-26), and ExplorerCommandHandler on the verb hid it from Show More Options too. Don't try either again.
 - Every registry change is backed up to a `.reg` file first. Removed files go to the Recycle Bin where possible.
+- The installed copy's KodiakCleaner.ini is writable by every account (the MSI's PermissionEx on that one file only; nothing else in
+  Program Files is), so an administrator copy treats it as untrusted (audit, 2026-12-05): nothing Windows later runs with full rights
+  (IFEO, HKLM Run, task commands) may come from it, and Task Manager's remembered priorities only touch programs in this sign-in session.
+- Update files are signed (audit, 2026-12-05, Core `UpdateSignature`): the publish workflow signs updates/*.json with the
+  UPDATE_SIGNING_KEY secret (`printf '%s\n'` lines = `UpdateSignature.Payload`); once keys/update-public.pem exists the app
+  embeds it and ignores an update file without a valid signature (and publish fails if the secret is missing). Ted makes the key
+  with `tools/SupporterCodes make-update-key`; never make or hold his private key.
+- CSV exports go through Core `CsvCell.Of` (formula guard); a test fails on hand-rolled CSV quoting.
 
 ## Interface
 - Colors only from the Honey (default), Classic, Glacier and Lagoon theme dictionaries in `Themes/` and the accent shades
@@ -356,7 +364,7 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Scheduled Update Check (Ted, 2026-12-01, `ScheduledUpdateCheck`, Settings > Updates, off by default): task `<Id>\Update Check`
   (`/kcupdate`, renamed from /updatecheck in 0.9.36 with no alias, Ted; every 1/3/7/14/30 days at a chosen hour, StartWhenAvailable,
   RunOnlyIfNetworkAvailable). No window: website check for Kodiak Cleaner itself only (no Update History check since 0.9.36), then close; a found version is a tray balloon (app stays in the tray) or, with ScheduledInstall, is downloaded
-  and installed on exit with `UpdateService.ReopenAfterInstall = false`. An open copy does it instead. Removed on uninstall.
+  and installed on exit with `UpdateService.ReopenAfterInstall = false`, unless nobody has used the PC for `AwayAfter` (3 min, GetLastInputInfo): then it waits in the tray like ScheduledInstall off, so Windows' permission prompt never pops up with nobody there (audit, 2026-12-05). An open copy does it instead. Removed on uninstall.
 - Resource Watch (Ted, 2026-11-27, Core `Tools/ResourceWatch`, `ResourceWatchViewModel`, key `resources`): per-program processor, memory,
   disk read/write and GPU history, flags and start alerts. Records ONLY while Kodiak Cleaner is open or in the tray (Ted's choice: no separate
   watcher process or service), off until turned on (`[Resource Watch] Enabled`). `ResourceWatcher` is the app's one sampler (5 s timer, only while
@@ -380,7 +388,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   (`ProcessNetwork.Describe`), never looked up; bytes per connection only as administrator (EStats). Locked Files uses Restart Manager
   (Ask to Close = RmShutdown without force); never close single handles inside another process (it corrupts their work). Ctrl+Shift+Esc
   (off by default, installed copy only, `CanReplaceTaskManager => Integration.IsInstalled`): the IFEO `Debugger` value on taskmgr.exe
-  (`TaskManagerKey`), backed up to .reg first; another program's value is kept in `[Task Manager] PreviousDebugger` and put back; removed by
+  (`TaskManagerKey`), backed up to .reg first; another program's value is kept beside it in the same HKLM key (`TaskManagerKey.PreviousValueName`, never the ini: audit 2026-12-05) and put back, also on uninstall; removed by
   `--uninstall-system` and Remove Windows Changes; `IsTaskManagerArg` drops Windows' extra arguments before the archive-open check. The tray
   readout is a second NotifyIcon (`TaskManagerTray`), off by default. Never name the third-party process tools it resembles.
 - Integrity Check (Ted, 2026-10-12, `IntegrityCheck` in Core, `IntegrityCheckViewModel`): cards A to Z, each with Check (read-only)
@@ -621,7 +629,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   on (`ShowBetaNotice`, also a switch under Settings > General). Stable builds never show it.
 - Automatic updates (0.8.40): read `updates/<channel>.json` ({channel, version, msi: {url, sha256}}) from the website, accept only an
   .msi on https://www.kodiakcleaner.app (no redirects followed), verify its SHA-256 and start msiexec on exit without waiting (so the exe isn't
-  locked); every start deletes .msi/.zip downloads older than 10 minutes from %TEMP%\<Id>-Update for every channel (Core `UpdateDownloads`, Ted 0.9.35); a hidden cmd.exe reopens Kodiak Cleaner when msiexec exits with 0 (Ted, 0.8.43). Two switches (Ted, 0.8.51): Check for Updates Automatically (`[Updates] AutoUpdate`) only checks and shows a notice; Download and Install Updates Automatically (`AutoInstall`, greyed out while checking is off; defaults to the old AutoUpdate value so earlier opt-ins keep installing) also downloads and installs. With checking on, the check follows `UpdateSchedule` ([Updates] Interval, Ted 0.8.44: On Startup (default), Every Hour, Every 4 Hours, Daily, Every 3 Days, Weekly, Twice a Month (15 days), Monthly; listed in that order, not A to Z), checked at start and by a 5-minute timer while open. Every release must refresh the website's update
+  locked); every start deletes .msi/.zip downloads older than 10 minutes from %TEMP%\<Id>-Update for every channel (Core `UpdateDownloads`, Ted 0.9.35); a hidden cmd.exe reopens Kodiak Cleaner when msiexec exits with 0 or 3010 (restart needed) (Ted, 0.8.43; 3010 since the 2026-12-05 audit; Core `UpdateCommand`). Two switches (Ted, 0.8.51): Check for Updates Automatically (`[Updates] AutoUpdate`) only checks and shows a notice; Download and Install Updates Automatically (`AutoInstall`, greyed out while checking is off; defaults to the old AutoUpdate value so earlier opt-ins keep installing) also downloads and installs. With checking on, the check follows `UpdateSchedule` ([Updates] Interval, Ted 0.8.44: On Startup (default), Every Hour, Every 4 Hours, Daily, Every 3 Days, Weekly, Twice a Month (15 days), Monthly; listed in that order, not A to Z), checked at start and by a 5-minute timer while open. Every release must refresh the website's update
   file with the new version and the MSI's SHA-256 (release-<ver>/updates/beta.json). `UpdateManifest.Parse` only accepts a file whose
   "channel" is the app's own, so Dev 0.8.x installs read updates/dev.json with "channel": "dev"; that file points them at the newest Beta MSI
   (Dev 0.8.121 shows it as "0.9.0 Dev is available"; the MSI's name doesn't matter, only https://www.kodiakcleaner.app/...msi and its SHA-256).
@@ -708,7 +716,7 @@ After each completed, tested change:
    Every release package also carries the newest Linux app ZIPs (Ted, 2026-10-05): KodiakCleaner-Dev-AppImage.zip and
    KodiakCleaner-Dev-Deb.zip from /mnt/project-files/kodiak-linux/dist (built by the Linux thread; Linux and Mac stay Dev), listed in FILE-LIST.md.
    The changelog resets only when Ted moves to Beta or Stable (it reset at 0.9.0 Beta); ChangelogComplete.txt is the running history.
-Push each valid build to the private repo without asking, then have the PC copy synced (Ted, 2026-10-09).
+Never push on your own (Ted, 2026-10-26, replaces the old push-without-asking rule): post a review build for Ted and push only after he says "push"; then have the PC copy synced.
 
 ## Testing on Linux
 The app builds on Linux (WindowsDesktop SDK copied in) and runs under Wine for screenshots: `sudo tools/container/setup.sh` sets up
