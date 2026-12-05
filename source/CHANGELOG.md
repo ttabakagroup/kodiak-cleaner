@@ -19,6 +19,7 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ### Settings
 - Open Kodiak Cleaner on the Recycle Bin menu now stays put. While Kodiak Cleaner is open or in the system tray it puts the entry back the moment another program removes it, and the activity log notes when that happened and which programs had just started, so the cause can be found. Every time Kodiak Cleaner adds or removes the entry itself, the log says why.
+- The tray icon's right-click menu now has the everyday jobs: Open Kodiak Cleaner, Run Cleaner Now, Fix Registry Issues Now (every registry check, fixes backed up first, the result in the run log) and Exit.
 - Save a Detailed Report of Command-Line Runs is now Save a Detailed Report of Background Cleanings: besides the command line it covers scheduled cleanings, Clean When Windows Starts and Run Cleaner from the taskbar or the tray icon, which also end their run logs with the short report. Your choice is kept.
 
 ### Updates

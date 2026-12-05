@@ -1,3 +1,4 @@
+using KodiakCleaner.Core.RegistryTools;
 using System.Diagnostics;
 using KodiakCleaner.Core.Cleaning;
 using KodiakCleaner.Core.Tools;
@@ -113,6 +114,33 @@ public static class AutoClean
         var line = $"Cleaned {cleaned} item(s) without a window (Windows startup or jump list), {ByteSize.Format(freed)} freed.";
         ActivityLog.Write("Cleaner", line);
         CleanReports.Finish(report, run, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok);
+        run.Finish(line);
+    }
+
+    /// <summary>
+    /// The tray icon's Fix Registry Issues Now (Ted, 2026-12-05): every registry check, then the issues found fixed with a backup
+    /// first, the same as /registry on the command line. No window; the moving icon shows while it works and the run log says what
+    /// was fixed and where the backup is.
+    /// </summary>
+    public static void RunRegistry()
+    {
+        using var run = StartRun("Without a Window", "Fix Registry Issues");
+        using var icon = WorkingIcon.Show(run);
+        var cats = RegistryScanner.Categories.ToHashSet();
+        var found = RegistryScanner.Scan(cats, run.Token, progress: (i, _, category) => run.Step(i, cats.Count, $"Checking the registry: {category}"));
+        foreach (var i in found) run.Write($"{i.Category}: {i.Description}  [{i.Location.DisplayKeyPath}]");
+        string line;
+        if (found.Count == 0 || run.Token.IsCancellationRequested)
+            line = run.Token.IsCancellationRequested ? "Registry check stopped; nothing was changed." : "Registry check from the tray icon found no issues.";
+        else
+        {
+            run.Step(cats.Count, cats.Count, $"Fixing {TargetRun.Plural(found.Count, "registry issue")} (backed up first)");
+            var (backup, fixedCount, errors) = RegistryScanner.Fix(found, backup: true);
+            foreach (var e in errors) run.Write("Couldn't fix: " + e);
+            line = $"Fixed {TargetRun.Plural(fixedCount, "registry issue")} from the tray icon" +
+                   (errors.Count > 0 ? $", {errors.Count} couldn't be fixed" : "") + "." + (backup is null ? "" : $" Backup: {backup}");
+        }
+        ActivityLog.Write("Registry", line);
         run.Finish(line);
     }
 

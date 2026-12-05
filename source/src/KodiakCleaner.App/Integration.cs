@@ -94,6 +94,18 @@ public static class Integration
         return command?.GetValue("") is string text && text.Length > 0;
     }
 
+    /// <summary>Raised after the Recycle Bin menu setting changed (Settings switch or the tray icon's menu), so both show it.</summary>
+    public static event Action? RecycleBinMenuSettingChanged;
+
+    /// <summary>Turns the Recycle Bin menu entry and its setting on or off together and saves the settings (Settings and the tray icon).</summary>
+    public static void ChangeRecycleBinMenuSetting(bool on, string why)
+    {
+        SetRecycleBinMenu(on, why);
+        Settings.Current.RecycleBinMenu = on;
+        Settings.Current.Save();
+        RecycleBinMenuSettingChanged?.Invoke();
+    }
+
     /// <summary>Adds or removes Open Kodiak Cleaner on the Recycle Bin menu; every real change is logged with <paramref name="why"/>.</summary>
     public static void SetRecycleBinMenu(bool on, string why = "")
     {

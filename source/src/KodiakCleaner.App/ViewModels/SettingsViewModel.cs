@@ -71,6 +71,8 @@ public sealed class SettingsViewModel : ObservableObject
 
     public SettingsViewModel(Action cleanerOptionsChanged)
     {
+        // The tray icon's menu can turn the Recycle Bin menu entry on or off too (Ted, 2026-12-05).
+        Integration.RecycleBinMenuSettingChanged += () => OnPropertyChanged(nameof(RecycleBinMenu));
         _cleanerOptionsChanged = cleanerOptionsChanged;
         About = new AboutViewModel(this);
         Feedback = new FeedbackViewModel();
@@ -500,7 +502,7 @@ public sealed class SettingsViewModel : ObservableObject
     public bool RecycleBinMenu
     {
         get => S.RecycleBinMenu;
-        set => Apply(value, v => { Integration.SetRecycleBinMenu(v, "turned " + (v ? "on" : "off") + " in Settings"); S.RecycleBinMenu = v; });
+        set => Apply(value, v => Integration.ChangeRecycleBinMenuSetting(v, "turned " + (v ? "on" : "off") + " in Settings"));
     }
 
     /// <summary>Settings > General's donation switch: on shows the reminder at startup; it can only go off after 10 launches.</summary>
