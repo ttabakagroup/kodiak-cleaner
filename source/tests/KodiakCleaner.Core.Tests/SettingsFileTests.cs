@@ -155,3 +155,20 @@ public class UpdateDownloadsTests : IDisposable
         Assert.Equal((0, 0L), KodiakCleaner.Core.Updates.UpdateDownloads.CleanUp(_dir, DateTime.UtcNow));
     }
 }
+
+/// <summary>The Recycle Bin entry is watched while Kodiak Cleaner runs and every add or remove is logged (Ted, 2026-12-05).</summary>
+public class RecycleBinMenuWatchTests
+{
+    [Fact]
+    public void WatchStartsFromSyncAllAndEveryChangeSaysWhy()
+    {
+        var integration = Repo.Read("src", "KodiakCleaner.App", "Integration.cs");
+        Assert.Contains("RecycleBinMenuWatch.Start()", integration);
+        Assert.Contains("RecentlyRemovedOnPurpose", integration);
+        var watch = Repo.Read("src", "KodiakCleaner.App", "RecycleBinMenuWatch.cs");
+        Assert.Contains("RegNotifyChangeKeyValue", watch);
+        Assert.Contains("Settings.LoadProblem is not null || !s.RecycleBinMenu || Integration.RecentlyRemovedOnPurpose", watch);
+        foreach (var file in new[] { "UninstallCleanup.cs", "ViewModels/SettingsViewModel.cs" })
+            Assert.DoesNotContain("SetRecycleBinMenu(false)", Repo.Read(new[] { "src", "KodiakCleaner.App" }.Concat(file.Split('/')).ToArray()));
+    }
+}

@@ -79,16 +79,33 @@ public static class Integration
 
     // ---- Recycle Bin context menu ---------------------------------------------------------------
     // Per-user registration (HKCU\Software\Classes), so it needs no administrator rights.
+    /// <summary>The Recycle Bin's per-user menu keys, which <see cref="RecycleBinMenuWatch"/> watches.</summary>
+    public const string RecycleBinShellParent = @"Software\Classes\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\shell";
     private static string RecycleBinShell => RecycleBinShellFor(AppInfo.Id);
-    private static string RecycleBinShellFor(string id) => @"Software\Classes\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\shell\" + id;
+    private static string RecycleBinShellFor(string id) => RecycleBinShellParent + @"\" + id;
+    private static DateTime _removedOnPurposeUtc = DateTime.MinValue;
 
-    public static void SetRecycleBinMenu(bool on)
+    /// <summary>True for a few seconds after Kodiak Cleaner itself removed the entry, so the watch never puts it back then.</summary>
+    public static bool RecentlyRemovedOnPurpose => DateTime.UtcNow - _removedOnPurposeUtc < TimeSpan.FromSeconds(10);
+
+    public static bool RecycleBinMenuExists()
     {
+        using var command = Registry.CurrentUser.OpenSubKey(RecycleBinShell + @"\command");
+        return command?.GetValue("") is string text && text.Length > 0;
+    }
+
+    /// <summary>Adds or removes Open Kodiak Cleaner on the Recycle Bin menu; every real change is logged with <paramref name="why"/>.</summary>
+    public static void SetRecycleBinMenu(bool on, string why = "")
+    {
+        bool had = RecycleBinMenuExists();
         if (!on)
         {
+            _removedOnPurposeUtc = DateTime.UtcNow;
             Registry.CurrentUser.DeleteSubKeyTree(RecycleBinShell, throwOnMissingSubKey: false);
+            if (had) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Removed the Recycle Bin menu entry{(why.Length > 0 ? " (" + why + ")" : "")}.");
             return;
         }
+        if (!had) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Added the Recycle Bin menu entry{(why.Length > 0 ? " (" + why + ")" : "")}.");
         using var verb = Registry.CurrentUser.CreateSubKey(RecycleBinShell, writable: true);
         verb.SetValue("", $"Open {AppInfo.Name}...");
         // The icon comes from the exe itself; SyncAll sets it again at each start, so a Store update's new folder is picked up.
@@ -279,7 +296,7 @@ public static class Integration
         TryQuietly(MoveFromOtherChannels);
         TryQuietly(() => SetCleanOnStartup(s.CleanOnStartup));
         TryQuietly(() => SetStartWithWindows(s.StartWithWindows));
-        TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu));
+        TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu, "the setting is " + (s.RecycleBinMenu ? "on" : "off") + " at start"));
         // Only when on or still listed, so a PC that never used it never gets its PATH touched (a moved portable copy is followed).
         if (s.CommandLine || s.CommandLinePathEntry is not null) TryQuietly(() => SetCommandLine(s.CommandLine && CanAddToPath));
         // A portable copy that doesn't use the command line removes a kodiak.cmd left by an older Portable ZIP (Ted, 0.9.31).
@@ -290,6 +307,7 @@ public static class Integration
         TryQuietly(ScheduledUpdateCheck.SyncTask);
         TryQuietly(TaskManagerTools.Sync); // Ctrl+Shift+Esc follows a moved installed copy
         TryQuietly(TaskManagerTools.UpdateListening); // remembered priorities and the CPU readout by the clock
+        RecycleBinMenuWatch.Start(); // puts the entry back if another program removes it while Kodiak Cleaner runs (Ted, 2026-12-05)
     }
 
     /// <summary>

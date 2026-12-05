@@ -500,7 +500,7 @@ public sealed class SettingsViewModel : ObservableObject
     public bool RecycleBinMenu
     {
         get => S.RecycleBinMenu;
-        set => Apply(value, v => { Integration.SetRecycleBinMenu(v); S.RecycleBinMenu = v; });
+        set => Apply(value, v => { Integration.SetRecycleBinMenu(v, "turned " + (v ? "on" : "off") + " in Settings"); S.RecycleBinMenu = v; });
     }
 
     /// <summary>Settings > General's donation switch: on shows the reminder at startup; it can only go off after 10 launches.</summary>
