@@ -57,6 +57,7 @@ public static class UninstallCleanup
             Try(DeleteScheduledTasks);
             Try(DriverTools.RemoveSafeModeStart); // the Driver Cleaner's one-time Safe Mode start, if it never ran
             Try(TaskManagerTools.RemoveReplacement); // Ctrl+Shift+Esc goes back to Windows Task Manager
+            Try(Integration.RemoveMachineRecycleBinMenu); // the machine-wide Recycle Bin menu entry (Ted, 2026-12-05)
             return true;
         }
         var (uiLevel, delete) = Read(args);

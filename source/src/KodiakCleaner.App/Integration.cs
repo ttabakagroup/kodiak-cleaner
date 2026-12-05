@@ -83,6 +83,42 @@ public static class Integration
     public const string RecycleBinShellParent = @"Software\Classes\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\shell";
     private static string RecycleBinShell => RecycleBinShellFor(AppInfo.Id);
     private static string RecycleBinShellFor(string id) => RecycleBinShellParent + @"\" + id;
+
+    /// <summary>
+    /// The machine-wide copy of the entry (Ted, 2026-12-05). On Ted's PC something outside Kodiak Cleaner kept deleting the per-user
+    /// entry after updates, while Kodiak Cleaner was closed. The installed (MSI) copy, when it runs as administrator, also writes the
+    /// same verb under HKLM; Windows shows HKCU and HKLM verbs of the same name as one entry, so the menu stays even when the per-user
+    /// one is deleted. Turning the setting off, Remove Windows Changes and uninstalling (--uninstall-system) remove it.
+    /// </summary>
+    public const string MachineRecycleBinShellParent = @"SOFTWARE\Classes\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\shell";
+    private static string MachineRecycleBinShellFor(string id) => MachineRecycleBinShellParent + @"\" + id;
+    private static bool UsesMachineRecycleBinMenu => Kind == InstallKind.Installed;
+
+    public static bool MachineRecycleBinMenuExists()
+    {
+        using var command = Registry.LocalMachine.OpenSubKey(MachineRecycleBinShellFor(AppInfo.Id) + @"\command");
+        return command?.GetValue("") is string text && text.Length > 0;
+    }
+
+    /// <summary>Removes the machine-wide entry of this channel and the others (needs administrator rights; uninstall and Remove Windows Changes).</summary>
+    public static void RemoveMachineRecycleBinMenu()
+    {
+        foreach (var id in new[] { AppInfo.Id }.Concat(AppInfo.OtherChannels.Select(AppInfo.IdFor)))
+            Registry.LocalMachine.DeleteSubKeyTree(MachineRecycleBinShellFor(id), throwOnMissingSubKey: false);
+    }
+
+    private static void WriteRecycleBinVerb(RegistryKey root, string path)
+    {
+        using var verb = root.CreateSubKey(path, writable: true);
+        verb.SetValue("", $"Open {AppInfo.Name}...");
+        // The icon comes from the exe itself; SyncAll sets it again at each start, so a Store update's new folder is picked up.
+        verb.SetValue("Icon", $"\"{ExePath}\",0");
+        using var cmd = verb.CreateSubKey("command", writable: true);
+        cmd.SetValue("", $"\"{LaunchPath}\"");
+        // 0.9.3 Beta's Store copy pointed the verb at a Windows 11 menu command (ExplorerCommandHandler), which hid the entry
+        // from both menus on Ted's PC (2026-10-26). That command is gone; the value is removed from copies that set it.
+        verb.DeleteValue("ExplorerCommandHandler", throwOnMissingValue: false);
+    }
     private static DateTime _removedOnPurposeUtc = DateTime.MinValue;
 
     /// <summary>True for a few seconds after Kodiak Cleaner itself removed the entry, so the watch never puts it back then.</summary>
@@ -110,23 +146,49 @@ public static class Integration
     public static void SetRecycleBinMenu(bool on, string why = "")
     {
         bool had = RecycleBinMenuExists();
+        var because = why.Length > 0 ? " (" + why + ")" : "";
         if (!on)
         {
             _removedOnPurposeUtc = DateTime.UtcNow;
             Registry.CurrentUser.DeleteSubKeyTree(RecycleBinShell, throwOnMissingSubKey: false);
-            if (had) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Removed the Recycle Bin menu entry{(why.Length > 0 ? " (" + why + ")" : "")}.");
+            if (had) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Removed the Recycle Bin menu entry{because}.");
+            RemoveMachineCopy(because);
             return;
         }
-        if (!had) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Added the Recycle Bin menu entry{(why.Length > 0 ? " (" + why + ")" : "")}.");
-        using var verb = Registry.CurrentUser.CreateSubKey(RecycleBinShell, writable: true);
-        verb.SetValue("", $"Open {AppInfo.Name}...");
-        // The icon comes from the exe itself; SyncAll sets it again at each start, so a Store update's new folder is picked up.
-        verb.SetValue("Icon", $"\"{ExePath}\",0");
-        using var cmd = verb.CreateSubKey("command", writable: true);
-        cmd.SetValue("", $"\"{LaunchPath}\"");
-        // 0.9.3 Beta's Store copy pointed the verb at a Windows 11 menu command (ExplorerCommandHandler), which hid the entry
-        // from both menus on Ted's PC (2026-10-26). That command is gone; the value is removed from copies that set it.
-        verb.DeleteValue("ExplorerCommandHandler", throwOnMissingValue: false);
+        if (!had) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Added the Recycle Bin menu entry{because}.");
+        WriteRecycleBinVerb(Registry.CurrentUser, RecycleBinShell);
+        if (UsesMachineRecycleBinMenu && Elevation.IsAdministrator)
+        {
+            bool machineHad = MachineRecycleBinMenuExists();
+            try
+            {
+                WriteRecycleBinVerb(Registry.LocalMachine, MachineRecycleBinShellFor(AppInfo.Id));
+                if (!machineHad) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Added the machine-wide Recycle Bin menu entry{because}.");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                KodiakCleaner.Core.Util.ActivityLog.Write("Windows", "The machine-wide Recycle Bin menu entry couldn't be written: " + e.Message);
+            }
+        }
+    }
+
+    private static void RemoveMachineCopy(string because)
+    {
+        if (!MachineRecycleBinMenuExists()) return;
+        if (!Elevation.IsAdministrator)
+        {
+            KodiakCleaner.Core.Util.ActivityLog.Write("Windows", "The machine-wide Recycle Bin menu entry stays until Kodiak Cleaner runs as administrator, which removes it.");
+            return;
+        }
+        try
+        {
+            RemoveMachineRecycleBinMenu();
+            KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Removed the machine-wide Recycle Bin menu entry{because}.");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            KodiakCleaner.Core.Util.ActivityLog.Write("Windows", "The machine-wide Recycle Bin menu entry couldn't be removed: " + e.Message);
+        }
     }
 
     // ---- Command line on PATH (Ted, 0.9.23) -------------------------------------------------------------

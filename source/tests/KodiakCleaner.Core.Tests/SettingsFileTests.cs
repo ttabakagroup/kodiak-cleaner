@@ -171,4 +171,17 @@ public class RecycleBinMenuWatchTests
         foreach (var file in new[] { "UninstallCleanup.cs", "ViewModels/SettingsViewModel.cs" })
             Assert.DoesNotContain("SetRecycleBinMenu(false)", Repo.Read(new[] { "src", "KodiakCleaner.App" }.Concat(file.Split('/')).ToArray()));
     }
+
+    [Fact]
+    public void MachineWideCopyOnlyForTheInstalledCopyAsAdminAndUninstallRemovesIt()
+    {
+        var integration = Repo.Read("src", "KodiakCleaner.App", "Integration.cs");
+        Assert.Contains("UsesMachineRecycleBinMenu => Kind == InstallKind.Installed", integration);
+        Assert.Contains("if (UsesMachineRecycleBinMenu && Elevation.IsAdministrator)", integration);
+        Assert.Contains("RemoveMachineCopy(because);", integration);
+        Assert.Contains(@"SOFTWARE\Classes\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\shell", integration);
+        var uninstall = Repo.Read("src", "KodiakCleaner.App", "UninstallCleanup.cs");
+        var system = uninstall[uninstall.IndexOf("if (args[0].Equals(SystemArg", StringComparison.Ordinal)..];
+        Assert.Contains("Integration.RemoveMachineRecycleBinMenu", system[..system.IndexOf("return true;", StringComparison.Ordinal)]);
+    }
 }
