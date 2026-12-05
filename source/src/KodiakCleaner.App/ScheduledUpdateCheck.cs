@@ -10,14 +10,15 @@ namespace KodiakCleaner.App;
 
 /// <summary>
 /// Scheduled Update Check (Ted, 2026-12-01; off by default): a Windows task starts Kodiak Cleaner with <see cref="Arg"/> on a
-/// schedule (every day to every 30 days, at the hour chosen). It opens no window: it notes changes for Update History, checks
-/// the website for a new version and closes again. A new version is downloaded and installed then when Install Updates Found
+/// schedule (every day to every 30 days, at the hour chosen). It opens no window: it checks the website for a new version of
+/// Kodiak Cleaner itself and closes again. Update History's checks of other programs and Windows are /updatehistory's job
+/// (Ted, 2026-12-05: "/kcupdate", so the app's own update isn't confused with them; /updatecheck was dropped, no alias). A new version is downloaded and installed then when Install Updates Found
 /// by the Scheduled Check is on (Windows asks for permission, as for any install); otherwise Kodiak Cleaner stays in the
 /// system tray and says a new version is ready. When Kodiak Cleaner is already open, that copy does the check.
 /// </summary>
 public static class ScheduledUpdateCheck
 {
-    public const string Arg = "/updatecheck";
+    public const string Arg = "/kcupdate";
 
     private static string TaskName => TaskNameFor(AppInfo.Id);
     private static string TaskNameFor(string id) => $@"{id}\Update Check";
@@ -72,7 +73,7 @@ public static class ScheduledUpdateCheck
         var s = Settings.Current;
         var start = UpdateTaskSchedule.FirstRun(DateTime.Now, s.ScheduledUpdateHour);
         var xml = TaskXml(Integration.LaunchPath, Arg, WindowsIdentity.GetCurrent().Name, start, s.ScheduledUpdateEvery);
-        var file = Path.Combine(Path.GetTempPath(), $"kodiakcleaner-updatecheck-{Guid.NewGuid():N}.xml");
+        var file = Path.Combine(Path.GetTempPath(), $"kodiakcleaner-kcupdate-{Guid.NewGuid():N}.xml");
         try
         {
             File.WriteAllText(file, xml, Encoding.Unicode);
@@ -124,11 +125,6 @@ public static class ScheduledUpdateCheck
     {
         if (SingleInstance.IsRunning) { SingleInstance.SendToFirst(new[] { Arg }); return null; }
         var s = Settings.Current;
-        if (s.UpdateHistoryWhileOpen || s.UpdateHistoryDaily)
-        {
-            try { UpdateHistoryService.CheckNow(); }
-            catch (Exception e) { ActivityLog.Write("Update History", "Check failed: " + e.Message); }
-        }
         if (!Available) return null;
 
         // Off the UI thread: the website check and the download are async and this start has no window yet.
@@ -159,7 +155,6 @@ public static class ScheduledUpdateCheck
     public static async Task RunInOpenCopyAsync(Action<string> notify)
     {
         var s = Settings.Current;
-        if (s.UpdateHistoryWhileOpen || s.UpdateHistoryDaily) _ = UpdateHistoryService.CheckAsync();
         if (!Available || UpdateService.PendingVersion is not null) return;
         var result = await UpdateService.CheckAsync();
         ActivityLog.Write("Updates", "Scheduled check: " + result.Message);

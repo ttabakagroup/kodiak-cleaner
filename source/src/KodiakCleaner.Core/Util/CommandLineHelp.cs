@@ -107,14 +107,14 @@ public static class CommandLineHelp
         new("autoclean", new[] { "KodiakCleaner.exe /autoclean" },
             new[] { "Cleans the ticked items with no window: what Clean When Windows Starts and the jump list's Run Cleaner run. Each item goes in a run log, and a moving icon by the clock shows while it works (Settings > General > Show a Moving Icon While Cleaning Without a Window)." },
             "KodiakCleaner.exe /autoclean"),
+        new("kcupdate", new[] { "KodiakCleaner.exe /kcupdate" },
+            new[] { "Kodiak Cleaner update: checks the website for a new version of Kodiak Cleaner itself with no window, then closes, or says from the system tray that one is ready (and installs it when Install Updates Found by the Scheduled Check is on). What Settings > Updates' Scheduled Update Check task runs. Other programs' and Windows updates are /updatehistory." },
+            "KodiakCleaner.exe /kcupdate"),
         new("schedule", new[] { "KodiakCleaner.exe /schedule:ID" },
             new[] { "Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like /autoclean. Make schedules on the Cleaner page with Schedule." },
             "KodiakCleaner.exe /schedule:ID"),
-        new("updatecheck", new[] { "KodiakCleaner.exe /updatecheck" },
-            new[] { "Checks for a new version with no window, then closes, or says from the system tray that one is ready: what Settings > Updates' Scheduled Update Check task runs." },
-            "KodiakCleaner.exe /updatecheck"),
         new("updatehistory", new[] { "KodiakCleaner.exe /updatehistory" },
-            new[] { "Looks for program and Windows updates for Update History with no window: what its Check Once a Day task runs." },
+            new[] { "Looks for program and Windows updates for Update History with no window: what its Check Once a Day task runs. It never updates Kodiak Cleaner itself (that's /kcupdate)." },
             "KodiakCleaner.exe /updatehistory"),
     };
 

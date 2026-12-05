@@ -408,7 +408,7 @@
                                   AutomationProperties.Name="Check for Updates on a Schedule" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Check for Updates on a Schedule" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="A Windows task starts Kodiak Cleaner without a window at the times you pick below, even when it's closed. It checks the Kodiak Cleaner website for a new version, notes program changes for Update History, and closes again. If a new version is found, a notice comes up from the system tray. This goes online only at those times." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="A Windows task starts Kodiak Cleaner without a window at the times you pick below, even when it's closed. It checks the Kodiak Cleaner website for a new version of Kodiak Cleaner itself and closes again (Update History has its own Check Once a Day). If a new version is found, a notice comes up from the system tray. This goes online only at those times." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <StackPanel IsEnabled="{Binding ScheduledUpdateCheck}">

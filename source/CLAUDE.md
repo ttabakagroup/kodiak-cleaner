@@ -349,8 +349,8 @@ privacy first, local first, security paramount, convenient, practical and useful
   (narrowed by "Installing the update" lines) plus [Update History] SelfLastVersion/SelfUpdate* noted by `UpdateHistoryService.NoteStart`
   at every start, and First Use (settings file creation or first logged start). About shows `SelfSummary` with a link to its records.
 - Scheduled Update Check (Ted, 2026-12-01, `ScheduledUpdateCheck`, Settings > Updates, off by default): task `<Id>\Update Check`
-  (`/updatecheck`, every 1/3/7/14/30 days at a chosen hour, StartWhenAvailable, RunOnlyIfNetworkAvailable). No window: Update History
-  check, website check, then close; a found version is a tray balloon (app stays in the tray) or, with ScheduledInstall, is downloaded
+  (`/kcupdate`, renamed from /updatecheck in 0.9.36 with no alias, Ted; every 1/3/7/14/30 days at a chosen hour, StartWhenAvailable,
+  RunOnlyIfNetworkAvailable). No window: website check for Kodiak Cleaner itself only (no Update History check since 0.9.36), then close; a found version is a tray balloon (app stays in the tray) or, with ScheduledInstall, is downloaded
   and installed on exit with `UpdateService.ReopenAfterInstall = false`. An open copy does it instead. Removed on uninstall.
 - Resource Watch (Ted, 2026-11-27, Core `Tools/ResourceWatch`, `ResourceWatchViewModel`, key `resources`): per-program processor, memory,
   disk read/write and GPU history, flags and start alerts. Records ONLY while Kodiak Cleaner is open or in the tray (Ted's choice: no separate

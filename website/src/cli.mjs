@@ -19,9 +19,9 @@ export const cliCommands = [
 /** Switches Kodiak Cleaner sets up in Windows by itself. They work typed by hand too. */
 export const cliSetUp = [
   ["KodiakCleaner.exe /autoclean", "Cleans the ticked items with no window. This is what Clean When Windows Starts and the jump list's Run Cleaner run. Each item goes in a run log, and a moving icon by the clock shows while it works."],
+  ["KodiakCleaner.exe /kcupdate", "Kodiak Cleaner update: checks the website for a new version of Kodiak Cleaner itself with no window, then closes, or says from the system tray that one is ready (and installs it when Install Updates Found by the Scheduled Check is on). This is what Settings &gt; Updates' Scheduled Update Check task runs. Other programs' and Windows updates are <code>/updatehistory</code>."],
   ["KodiakCleaner.exe /schedule:ID", "Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like <code>/autoclean</code>. Make schedules on the Cleaner page with Schedule."],
-  ["KodiakCleaner.exe /updatecheck", "Checks for a new version with no window, then closes, or says from the system tray that one is ready. This is what Settings &gt; Updates' Scheduled Update Check task runs."],
-  ["KodiakCleaner.exe /updatehistory", "Looks for program and Windows updates for Update History with no window. This is what its Check Once a Day task runs."],
+  ["KodiakCleaner.exe /updatehistory", "Looks for program and Windows updates for Update History with no window. This is what its Check Once a Day task runs. It never updates Kodiak Cleaner itself."],
 ];
 
 /** How one start opens the window (CommandLineHelp.OpenNote, Core OpenSwitches.cs). Either / or - works. */

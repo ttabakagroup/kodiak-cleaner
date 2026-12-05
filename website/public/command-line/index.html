@@ -29,9 +29,9 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/images/logo-512.png">
 <link rel="preload" href="/fonts/Fredoka-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/css/theme.css?v=mxaq7xt0">
-<link rel="stylesheet" href="/css/site.css?v=mxaq7xt0">
-<script src="/js/theme-init.js?v=mxaq7xt0"></script>
+<link rel="stylesheet" href="/css/theme.css?v=mxarkglt">
+<link rel="stylesheet" href="/css/site.css?v=mxarkglt">
+<script src="/js/theme-init.js?v=mxarkglt"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to Content</a>
@@ -279,7 +279,7 @@ kodiak /status /follow</code></pre><p>Clean in PowerShell, then read ExitCode:</
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">Windows</span><h2>Set Up by Kodiak Cleaner</h2><p class="lead">Kodiak Cleaner adds these to Windows itself, for Clean When Windows Starts, the jump list, scheduled cleanings, the Scheduled Update Check and Update History's daily check. They run with no window, and work typed by hand too.</p></div>
     <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Switches Kodiak Cleaner sets up"><table class="cli"><thead><tr><th scope="col">Command</th><th scope="col">What It Does</th></tr></thead><tbody>
-      <tr><td><code>KodiakCleaner.exe /autoclean</code></td><td>Cleans the ticked items with no window. This is what Clean When Windows Starts and the jump list's Run Cleaner run. Each item goes in a run log, and a moving icon by the clock shows while it works.</td></tr><tr><td><code>KodiakCleaner.exe /schedule:ID</code></td><td>Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like <code>/autoclean</code>. Make schedules on the Cleaner page with Schedule.</td></tr><tr><td><code>KodiakCleaner.exe /updatecheck</code></td><td>Checks for a new version with no window, then closes, or says from the system tray that one is ready. This is what Settings &gt; Updates' Scheduled Update Check task runs.</td></tr><tr><td><code>KodiakCleaner.exe /updatehistory</code></td><td>Looks for program and Windows updates for Update History with no window. This is what its Check Once a Day task runs.</td></tr>
+      <tr><td><code>KodiakCleaner.exe /autoclean</code></td><td>Cleans the ticked items with no window. This is what Clean When Windows Starts and the jump list's Run Cleaner run. Each item goes in a run log, and a moving icon by the clock shows while it works.</td></tr><tr><td><code>KodiakCleaner.exe /kcupdate</code></td><td>Kodiak Cleaner update: checks the website for a new version of Kodiak Cleaner itself with no window, then closes, or says from the system tray that one is ready (and installs it when Install Updates Found by the Scheduled Check is on). This is what Settings &gt; Updates' Scheduled Update Check task runs. Other programs' and Windows updates are <code>/updatehistory</code>.</td></tr><tr><td><code>KodiakCleaner.exe /schedule:ID</code></td><td>Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like <code>/autoclean</code>. Make schedules on the Cleaner page with Schedule.</td></tr><tr><td><code>KodiakCleaner.exe /updatehistory</code></td><td>Looks for program and Windows updates for Update History with no window. This is what its Check Once a Day task runs. It never updates Kodiak Cleaner itself.</td></tr>
     </tbody></table></div>
   </div>
 </section>
@@ -375,7 +375,7 @@ kodiak /status /follow</code></pre><p>Clean in PowerShell, then read ExitCode:</
   </div>
 </dialog>
 <dialog class="lightbox" id="lightbox" aria-label="Screenshot"><button class="icon-btn close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img src="data:," alt=""><p></p></dialog>
-<script src="/js/site.js?v=mxaq7xt0" defer></script>
+<script src="/js/site.js?v=mxarkglt" defer></script>
 
 </body>
 </html>

@@ -10,12 +10,18 @@ the changes since your previous version, and About > See All Changes shows the f
 ### Cleaner
 - New Save Report button after Analyze, Run Cleaner or Deep Cleaning. It saves a report of what was found or removed, item by item with each item's files biggest first (and the registry issues Deep Cleaning fixed), in the Reports folder's Cleaning Reports folder, and opens it. It uses the format chosen in Settings > General, or an HTML page when that's Off.
 
+### Command Line
+- /updatecheck is now /kcupdate (Kodiak Cleaner update), so Kodiak Cleaner's own update check can't be mistaken for Update History's checks of your other programs and Windows. Settings > Updates > Scheduled Update Check makes its task with /kcupdate; /updatecheck is no longer recognized.
+
 ### Scheduled Cleaning
 - Scheduled cleanings now end their run logs with the same short report as the command line: what was freed, the five biggest items and any problems.
 - With Settings > General > Save a Detailed Report of Background Cleanings on, each scheduled cleaning also saves a detailed report, and the new Open Report button under Cleaner > Schedule opens the last one for the selected schedule.
 
 ### Settings
 - Save a Detailed Report of Command-Line Runs is now Save a Detailed Report of Background Cleanings: besides the command line it covers scheduled cleanings, Clean When Windows Starts and Run Cleaner from the taskbar or the tray icon, which also end their run logs with the short report. Your choice is kept.
+
+### Updates
+- The Scheduled Update Check now only checks for a new version of Kodiak Cleaner. It no longer also notes program changes for Update History, which has its own Check Once a Day (/updatehistory).
 
 ## [0.9.35 Beta] - 2026-12-05
 

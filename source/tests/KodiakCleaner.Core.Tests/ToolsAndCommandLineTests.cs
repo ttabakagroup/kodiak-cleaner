@@ -137,8 +137,10 @@ public sealed class CommandLineHelpTests
         Assert.Contains("AutoCleanArg = \"/autoclean\"", Repo.Read("src", "KodiakCleaner.App", "Integration.cs"));
         Assert.Contains("Arg = \"/schedule:\"", Repo.Read("src", "KodiakCleaner.App", "ScheduledCleaning.cs"));
         Assert.Contains("Arg = \"/updatehistory\"", Repo.Read("src", "KodiakCleaner.App", "UpdateHistoryService.cs"));
-        Assert.Contains("Arg = \"/updatecheck\"", Repo.Read("src", "KodiakCleaner.App", "ScheduledUpdateCheck.cs"));
-        Assert.Equal(new[] { "autoclean", "schedule", "updatecheck", "updatehistory" }, CommandLineHelp.SetUpByKodiakCleaner.Select(s => s.Name));
+        Assert.Contains("Arg = \"/kcupdate\"", Repo.Read("src", "KodiakCleaner.App", "ScheduledUpdateCheck.cs"));
+        Assert.DoesNotContain("\"/updatecheck\"", Repo.Read("src", "KodiakCleaner.App", "ScheduledUpdateCheck.cs"));
+        Assert.DoesNotContain("UpdateHistoryService", Repo.Read("src", "KodiakCleaner.App", "ScheduledUpdateCheck.cs"));
+        Assert.Equal(new[] { "autoclean", "kcupdate", "schedule", "updatehistory" }, CommandLineHelp.SetUpByKodiakCleaner.Select(s => s.Name));
         foreach (var s in CommandLineHelp.Switches.Concat(CommandLineHelp.SetUpByKodiakCleaner))
         {
             Assert.All(s.Usages, u => Assert.StartsWith("KodiakCleaner.exe /" + s.Name, u));
