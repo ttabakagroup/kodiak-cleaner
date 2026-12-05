@@ -133,3 +133,27 @@ test("the Command Line page lists every argument, is in the sitemap and is linke
   assert.deepEqual(codes, ["0", "1", "2", "3"]);
   assert.deepEqual(t.match(/[\w.+-]+@[\w-]+\.[\w.]{2,}/g) || [], [], "no email address");
 });
+
+// Keeps the page in step with the app (Ted, 2026-12-05): every usage line, page key and open switch in the app's own
+// CommandLineHelp.cs and OpenSwitches.cs must be on the Command Line page, so a new switch can't be left off the website.
+test("the Command Line page names every switch, page key and open switch the Windows app knows", () => {
+  const util = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "source", "src", "KodiakCleaner.Core", "Util");
+  let help, open;
+  try {
+    help = readFileSync(join(util, "CommandLineHelp.cs"), "utf8");
+    open = readFileSync(join(util, "OpenSwitches.cs"), "utf8");
+  } catch {
+    return; // The website copied on its own, without the app's source beside it.
+  }
+  const t = text(main(page("/command-line/index.html")));
+  const unescape = (s) => s.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+  const usages = [...help.matchAll(/new\("[\w-]+", new\[\]\s*\{([^}]*)\}/g)]
+    .flatMap((m) => [...m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((u) => unescape(u[1])));
+  assert.ok(usages.length >= 14, `found only ${usages.length} usage lines in CommandLineHelp.cs`);
+  for (const u of usages) assert.ok(t.includes(u), `Command Line page is missing the app's usage: ${u}`);
+  const keys = [...help.matchAll(/new\("([a-z]+)", "(?:Settings > )?[^"]+"\)/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 35, `found only ${keys.length} page keys`);
+  for (const k of keys) assert.ok(t.includes(`--page=${k} `), `Command Line page is missing --page=${k}`);
+  for (const [, name] of open.matchAll(/\("(\w+)", OpenMode\./g)) assert.ok(t.includes(`--${name}`), `Command Line page is missing --${name}`);
+  for (const code of [...help.matchAll(/new\((\d), "/g)].map((m) => m[1])) assert.match(main(page("/command-line/index.html")), new RegExp(`<li><code>${code}</code>`), `exit code ${code}`);
+});

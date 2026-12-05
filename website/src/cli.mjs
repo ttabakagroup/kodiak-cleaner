@@ -11,7 +11,7 @@ export const cliCommands = [
   ["KodiakCleaner.exe /list-items", "Lists every Cleaner item ID and registry check ID for <code>/items:</code>, <code>/add:</code> and <code>/remove:</code>, marking the ones ticked on the Cleaner page and for Deep Cleaning."],
   ["KodiakCleaner.exe /list-programs", "Lists installed programs with their version and product code, for <code>/uninstall:</code>."],
   ["KodiakCleaner.exe /registry [/scan-only] [/categories:\"Fonts,Help Files\"]", "Scans the registry (every check, or the ones listed) and fixes what it finds. Every fix is backed up to a .reg file first. <code>/scan-only</code> lists the issues and changes nothing."],
-  ["KodiakCleaner.exe /scan [/items:ID,ID] [/report[:FORMAT]] [/open]<br>KodiakCleaner.exe /scan /deepcleaning [/all] [/report]", "Looks without changing anything: every item is measured the way the Cleaner's Analyze does, and the end of the run says what a cleaning would free, the biggest items, and the registry issues it found. Nothing is removed, fixed or counted as cleaned. On its own it scans the items ticked on the Cleaner page (or <code>/items:</code>). Add it to <code>/deepcleaning</code> (with <code>/all</code>, <code>/add:</code> and <code>/remove:</code> as usual) or <code>/registry</code> to scan those instead. <code>/report</code> also saves a detailed report: every item, its files biggest first and each registry issue, in the Reports folder's Cleaning Reports folder. FORMAT is <code>html</code> (the default), <code>log</code> or <code>text</code>, or a full file path such as <code>/report:\"C:\\Reports\\scan.html\"</code>. <code>/open</code> opens it when the run ends. <code>/report</code> works on real cleanings too."],
+  ["KodiakCleaner.exe /scan [/items:ID,ID] [/report[:FORMAT]] [/open]<br>KodiakCleaner.exe /scan /deepcleaning [/all] [/report]", "Looks without changing anything: every item is measured the way the Cleaner's Analyze does, and the end of the run says what a cleaning would free, the biggest items, and the registry issues it found. Nothing is removed, fixed or counted as cleaned. On its own it scans the items ticked on the Cleaner page (or <code>/items:</code>). Add it to <code>/deepcleaning</code> (with <code>/all</code>, <code>/add:</code> and <code>/remove:</code> as usual) or <code>/registry</code> to scan those instead. <code>/report</code> also saves a detailed report: every item, its files biggest first and each registry issue, in the Reports folder's Cleaning Reports folder. FORMAT is <code>html</code> (the default), <code>log</code> or <code>text</code>, or a full file path such as <code>/report:\"C:\\Reports\\scan.html\"</code>. <code>/open</code> opens it when the run ends. <code>/report</code> works on real cleanings too. <code>/scan-only</code> is the same as <code>/scan</code>."],
   ["KodiakCleaner.exe /status [/follow]", "Asks every running Kodiak Cleaner what it's doing (a command-line run, a scheduled cleaning, Clean When Windows Starts, or the open window and its tools) and exits at once: the item it's on (such as <code>12 of 48: Microsoft Edge: Cache</code>), how far along it is, when it started and where its log is. With nothing running it shows how the last run went. <code>/follow</code> keeps printing each new line of the running job's log until it ends (Ctrl+C stops following, not the job)."],
   ["KodiakCleaner.exe /uninstall:\"Program Name\" [/quiet]<br>KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} [/quiet]", "Backs up the program's registry entries, then runs its uninstaller and waits for it. <code>/quiet</code> asks it not to show anything (<code>msiexec /x {GUID} /qn</code>, or the program's own quiet uninstall). Leftover files aren't removed from here; use Programs &gt; Uninstall for that. Kodiak Cleaner never uninstalls itself; remove it from Control Panel."],
 ];
@@ -20,6 +20,16 @@ export const cliCommands = [
 export const cliSetUp = [
   ["KodiakCleaner.exe /autoclean", "Cleans the ticked items with no window. This is what Clean When Windows Starts and the jump list's Run Cleaner run. Each item goes in a run log, and a moving icon by the clock shows while it works."],
   ["KodiakCleaner.exe /schedule:ID", "Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like <code>/autoclean</code>. Make schedules on the Cleaner page with Schedule."],
+  ["KodiakCleaner.exe /updatecheck", "Checks for a new version with no window, then closes, or says from the system tray that one is ready. This is what Settings &gt; Updates' Scheduled Update Check task runs."],
+  ["KodiakCleaner.exe /updatehistory", "Looks for program and Windows updates for Update History with no window. This is what its Check Once a Day task runs."],
+];
+
+/** How one start opens the window (CommandLineHelp.OpenNote, Core OpenSwitches.cs). Either / or - works. */
+export const cliOpen = [
+  ["--tray", "Opens straight to the system tray with nothing on screen, whatever Settings &gt; General &gt; Open Kodiak Cleaner As says."],
+  ["--silent", "The same as <code>--tray</code> when it's used on its own. (Added to a command such as <code>/clean</code>, <code>/silent</code> means a run with no output and no icon instead.)"],
+  ["--minimized", "Opens minimized on the taskbar."],
+  ["--window", "Opens a normal window, even when Open Kodiak Cleaner As is set to the tray or minimized."],
 ];
 
 export const exitCodes = [
@@ -82,6 +92,7 @@ export const cliPages = [
   ["integrity", "Integrity Check"], ["largefiles", "Large Files"], ["rename", "Mass Rename"], ["programs", "Programs"],
   ["registry", "Registry"], ["resources", "Resource Watch"], ["tasks", "Scheduled Tasks"], ["settings", "Settings"],
   ["startup", "Startup"], ["sysinfo", "System Information"], ["restore", "System Restore"], ["taskmanager", "Task Manager"],
+  ["updatehistory", "Update History"],
 ];
 
 /** Settings pages --page= opens, A to Z by name (CommandLineHelp.SettingsPages). */

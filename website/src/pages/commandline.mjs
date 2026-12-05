@@ -1,6 +1,6 @@
 import { icons } from "../icons.mjs";
 import { pageHead } from "../layout.mjs";
-import { cliCommands, cliSetUp, exitCodes, cliExamples, cliRunOptions, cliRunSample, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cleanItems, cmd, pre } from "../cli.mjs";
+import { cliCommands, cliSetUp, cliOpen, exitCodes, cliExamples, cliRunOptions, cliRunSample, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cleanItems, cmd, pre } from "../cli.mjs";
 
 // Command Line (Ted, 2026-11-28): every command-line argument in one easy-to-find place, linked from the footer, the FAQ,
 // the Features page's Command Line section and the Download page. The lists live in src/cli.mjs.
@@ -20,7 +20,7 @@ ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understan
   <a class="chip-link" href="#items">Item IDs</a>
   <a class="chip-link" href="#status">Progress, Logs and Status</a>
   <a class="chip-link" href="#examples">Examples and Exit Codes</a>
-  <a class="chip-link" href="#open-a-page">Open a Page</a>
+  <a class="chip-link" href="#open-a-page">Open a Page or a File</a>
   <a class="chip-link" href="#set-up-by-kodiak-cleaner">Set Up by Kodiak Cleaner</a>
   <a class="chip-link" href="#installer">Silent Install</a>
   <a class="chip-link" href="#linux">Linux</a>
@@ -40,6 +40,7 @@ ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understan
         <li><code>kodiak /deepcleaning</code> cleans your Deep Cleaning ticks (change them in the Cleaner's Deep Cleaning window), then fixes the registry.</li>
         <li><code>kodiak /deepcleaning /all</code> cleans every item and runs every registry check. Leave items out with <code>/remove:</code>, for example <code>/remove:task.eventlogs,registry</code>, or add ones with <code>/add:</code>.</li>
         <li><code>kodiak /registry /scan-only</code> only lists registry issues; <code>kodiak /registry</code> fixes them, backed up first.</li>
+        <li><code>kodiak /scan /deepcleaning /report /open</code> shows what Deep Cleaning would free and the registry issues it would fix, changes nothing, and opens a detailed HTML report. <code>/scan</code> works the same with <code>/clean</code>'s ticks or <code>/items:</code>, and <code>/report</code> works on real cleanings too.</li>
       </ul></li>
       <li><h3>Watch It Work</h3><p>It never asks a question or opens a window. Each step is printed as it goes, and the last line says when it's finished:</p>
 <pre><code>Deep Cleaning (everything, /all): 182 items, then 15 registry checks.
@@ -55,7 +56,7 @@ Step 2 of 2: checking the registry (...). Each fix is backed up to a .reg file f
 Fixed 27 registry issues from the command line. Backup: ...
 
 Deep Cleaning finished.</code></pre></li>
-      <li><h3>Check the Result</h3><p>The exit code says how it went: <code>0</code> done, <code>1</code> done with some failures, <code>2</code> a wrong switch or unknown ID. In Command Prompt type <code>echo %ERRORLEVEL%</code> afterwards; in PowerShell, <code>$LASTEXITCODE</code>. Everything is also written to the activity log in Kodiak Cleaner.</p></li>
+      <li><h3>Check the Result</h3><p>The exit code says how it went: <code>0</code> done, <code>1</code> done with some failures, <code>2</code> a wrong switch or unknown ID. In Command Prompt type <code>echo %ERRORLEVEL%</code> afterwards; in PowerShell, <code>$LASTEXITCODE</code>. Every run also ends with a short report (what was freed, the biggest items, registry issues and any problems), and everything is written to its run log in the Logs folder's Runs folder.</p></li>
       <li><h3>Run It on a Schedule (Optional)</h3><p>Kodiak Cleaner's own Schedule button on the Cleaner page is the easy way. For your own task in Task Scheduler: Create Task, tick Run with Highest Privileges, and add an action with Program <code>C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe</code> and Arguments such as <code>/deepcleaning /all /remove:task.eventlogs</code>.</p></li>
     </ol>
     <div class="card pad mt-xl reveal"><span class="icon">${icons.info}</span><h3>If Something Goes Wrong</h3><ul>
@@ -93,6 +94,7 @@ Deep Cleaning finished.</code></pre></li>
         <li><code>/clean</code> cleans the items ticked on the Cleaner page, or just the IDs in <code>/items:</code>. Items with a caution are always skipped.</li>
         <li><code>/deepcleaning</code> cleans your Deep Cleaning ticks; <code>/all</code> cleans every item below and runs every registry check. Add or take out any ID with <code>/add:</code> and <code>/remove:</code>, caution items included.</li>
         <li><code>/registry</code> runs the registry checks on their own (or the ones in <code>/categories:</code>), with <code>/scan-only</code> to change nothing.</li>
+        <li><code>/scan</code> measures any of these without changing anything and says what a cleaning would free; <code>/report</code> saves every item, file and registry issue as an HTML, log or text report.</li>
         <li>Every registry fix and every registry list (such as the Run box history) is backed up to a .reg file first. Files go to the Recycle Bin where Windows allows it.</li>
       </ul></div>
       <div class="card reveal"><span class="icon">${icons.info}</span><h3>What It Can't Do</h3><ul>
@@ -145,12 +147,15 @@ Deep Cleaning finished.</code></pre></li>
       <div><h3>Settings Pages</h3>${keys("Settings pages that --page= opens", cliSettingsPages)}</div>
     </div>
     <div class="card pad mt-xl reveal"><span class="icon">${icons.archive}</span><h3>Open a File</h3><p>Give the full path of an archive or disc image, such as <code>KodiakCleaner.exe "D:\\Downloads\\disc.iso"</code>, and it opens in Archives and Discs. Open With and dropping a file on <code>KodiakCleaner.exe</code> do the same.</p></div>
+    <h3 class="mt-xl">How It Opens</h3>
+    <p>Add one of these to choose how this start opens, with or without <code>--page=</code>. When Kodiak Cleaner is already open, they leave it as it is.</p>
+    ${table("Switches that choose how Kodiak Cleaner opens", cliOpen, "Switch")}
   </div>
 </section>
 
 <section class="feature-group" id="set-up-by-kodiak-cleaner">
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">Windows</span><h2>Set Up by Kodiak Cleaner</h2><p class="lead">Kodiak Cleaner adds these to Windows itself, for Clean When Windows Starts, the jump list and Task Scheduler. They run with no window, and work typed by hand too.</p></div>
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Set Up by Kodiak Cleaner</h2><p class="lead">Kodiak Cleaner adds these to Windows itself, for Clean When Windows Starts, the jump list, scheduled cleanings, the Scheduled Update Check and Update History's daily check. They run with no window, and work typed by hand too.</p></div>
     ${table("Switches Kodiak Cleaner sets up", cliSetUp)}
   </div>
 </section>
@@ -189,7 +194,7 @@ Deep Cleaning finished.</code></pre></li>
     out: "command-line/index.html",
     title: "Command Line",
     seoTitle: "Kodiak Cleaner Command Line Switches and Silent Install",
-    description: "Every Kodiak Cleaner command-line switch: clean, registry and uninstall with no window, --page=, exit codes, silent MSI install and Linux.",
+    description: "Every Kodiak Cleaner command-line switch: clean, scan with reports, registry and uninstall with no window, --page=, exit codes, silent MSI install and Linux.",
     body,
   };
 }
