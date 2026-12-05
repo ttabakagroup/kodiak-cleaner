@@ -126,7 +126,8 @@ public static class TerminalBar
     /// and "problems" (a list of what went wrong, empty when nothing did; both null before). Always one line, ASCII-safe JSON.
     /// </summary>
     public static string ProgressLine(string state, int done, int total, string step, string? detail, double? stepPercent,
-        TimeSpan? stepElapsed, TimeSpan elapsed, int? exitCode = null, IReadOnlyList<string>? problems = null)
+        TimeSpan? stepElapsed, TimeSpan elapsed, int? exitCode = null, IReadOnlyList<string>? problems = null,
+        string? report = null)
     {
         double? sp = stepPercent is { } p ? Math.Round(Math.Clamp(p, 0, 100), 1) : null;
         var d = total > 0 ? Math.Clamp(done, 0, total) : done;
@@ -147,6 +148,7 @@ public static class TerminalBar
             elapsedSeconds = (int)elapsed.TotalSeconds,
             exitCode,
             problems, // the last line only: what went wrong, one line each (0.9.33), so exit code 1 comes with its reasons
+            report, // the last line only: the detailed report's full path when one was saved (2026-12-05), else null
         });
         return ProgressPrefix + json;
     }

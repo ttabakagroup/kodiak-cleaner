@@ -99,6 +99,9 @@ public sealed class Settings
 
     /// <summary>The live progress bar on the last line of the terminal during a command-line run (Ted, 2026-12-03). /bar and /nobar decide for one run.</summary>
     public bool TerminalBar { get; set; } = true;
+    /// <summary>The detailed report each command-line cleaning, Deep Cleaning, registry run or /scan saves to Reports\Cleaning Reports
+    /// (Ted, 2026-12-05): Off (default), HTML, Log or Text. /report and /noreport decide for one run.</summary>
+    public KodiakCleaner.Core.Util.DetailedReportFormat DetailedReport { get; set; } = KodiakCleaner.Core.Util.DetailedReportFormat.Off;
     /// <summary>How many times the window has opened (command-line and scheduled runs don't count). Kept by Reset.</summary>
     public int LaunchCount { get; set; }
     /// <summary>The donation pop-up at startup (Ted, 0.8.55). It can only be turned off after <see cref="Donation.LaunchesBeforeOptOut"/> launches.</summary>
@@ -361,6 +364,8 @@ public sealed class Settings
         NotifyNewStartup = ini.GetBool("General", "NotifyNewStartup", NotifyNewStartup);
         WorkingIcon = ini.GetBool("General", "WorkingIcon", WorkingIcon);
         TerminalBar = ini.GetBool("General", "TerminalBar", TerminalBar);
+        DetailedReport = Enum.TryParse<KodiakCleaner.Core.Util.DetailedReportFormat>(ini.Get("General", "DetailedReport"), true, out var report) && Enum.IsDefined(report)
+            ? report : KodiakCleaner.Core.Util.DetailedReportFormat.Off;
         LaunchCount = Math.Max(0, ini.GetInt("General", "LaunchCount", LaunchCount));
         ShowDonationPrompt = ini.GetBool("General", "ShowDonationPrompt", ShowDonationPrompt);
         LastSeenVersion = ini.Get("General", "LastSeenVersion");
@@ -478,6 +483,7 @@ public sealed class Settings
         ini.Set("General", "NotifyNewStartup", NotifyNewStartup);
         ini.Set("General", "WorkingIcon", WorkingIcon);
         ini.Set("General", "TerminalBar", TerminalBar);
+        ini.Set("General", "DetailedReport", DetailedReport.ToString());
         ini.Set("General", "LaunchCount", LaunchCount);
         ini.Set("General", "ShowDonationPrompt", ShowDonationPrompt);
         ini.Set("General", "LastSeenVersion", LastSeenVersion ?? "");
@@ -639,4 +645,13 @@ public sealed record StartModeOption(StartMode Mode, string Label)
         new(StartMode.Minimized, "Minimized on the Taskbar"),
         new(StartMode.Window, "Normal Window"),
     };
+}
+
+/// <summary>A choice in Settings > General > Save a Detailed Report of Command-Line Runs.</summary>
+public sealed record DetailedReportOption(KodiakCleaner.Core.Util.DetailedReportFormat Format, string Label)
+{
+    public override string ToString() => Label;
+
+    public static IReadOnlyList<DetailedReportOption> All { get; } =
+        KodiakCleaner.Core.Util.CleanReportWriter.Formats.Select(f => new DetailedReportOption(f.Format, f.Label)).ToList();
 }

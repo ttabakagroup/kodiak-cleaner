@@ -444,7 +444,7 @@ public sealed class SystemInfoViewModel : ObservableObject, ILoadOnFirstVisit
     }
 
     /// <summary>The colors and font in use right now, so an HTML report looks like Kodiak Cleaner.</summary>
-    private static ReportStyle CurrentStyle()
+    internal static ReportStyle CurrentStyle()
     {
         static string Hex(string key) =>
             System.Windows.Application.Current.TryFindResource(key) is System.Windows.Media.SolidColorBrush b

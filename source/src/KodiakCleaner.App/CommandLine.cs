@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 using KodiakCleaner.Core.Cleaning;
 using KodiakCleaner.Core.Programs;
 using KodiakCleaner.Core.RegistryTools;
+using KodiakCleaner.Core.Tools;
+using KodiakCleaner.App.ViewModels;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
@@ -17,13 +19,17 @@ public static class Cli
 {
     public const int Ok = 0, Partly = 1, BadArgs = 2, NotFinished = 3, NothingRunning = 4;
 
-    private static readonly string[] Commands = { "help", "?", "clean", "deepcleaning", "list-items", "registry", "status", "uninstall", "list-programs" };
+    private static readonly string[] Commands = { "help", "?", "clean", "deepcleaning", "list-items", "registry", "status", "uninstall", "list-programs", "scan" };
 
     /// <summary>The commands that do work, so they get a run log, a status file and the moving tray icon (Ted, 2026-12-03).</summary>
     private static readonly string[] Jobs = { "deepcleaning", "clean", "registry", "uninstall" };
 
     /// <summary>The run going on now (null for /help, /status and the lists); every <see cref="Output.Line"/> goes into its log.</summary>
     private static RunLog? _run;
+
+    /// <summary>What this run found or did, for the basic report at the end of the run log and the detailed report file (Ted, 2026-12-05).
+    /// Null for /uninstall and the commands that aren't jobs.</summary>
+    private static CleanReport? _report;
 
     /// <summary>True when the arguments ask for a command-line run.</summary>
     public static bool IsCommand(string[] args) => args.Any(a => Commands.Contains(Switch(a).Name));
@@ -67,11 +73,30 @@ public static class Cli
             if (Has("list-programs")) return code = ListPrograms();
 
             // A job: its own run log, status file and (unless /silent or /noicon) the moving icon by the clock.
-            var job = Jobs.FirstOrDefault(Has);
+            // /scan (Ted, 2026-12-05): look only, change nothing, and report what a cleaning would do. On its own it scans the
+            // Cleaner page's ticks; with /deepcleaning or /registry it scans those. /scan-only (the old /registry switch) is the same.
+            scan = Has("scan") || Has("scan-only");
+            var job = Jobs.FirstOrDefault(Has) ?? (Has("scan") ? "clean" : null);
             if (job is not null)
             {
-                _run = RunLog.Start(Settings.Data.Logs, Settings.Current.KeepActivityLog, "Command Line", JobTitle(job, Value(job) ?? ""),
-                    Value("log"), Elevation.IsAdministrator);
+                // /nolog: no run log file this time (the setting Keep an Activity Log turns them off for good); /log: still writes its copy.
+                _run = RunLog.Start(Settings.Data.Logs, Settings.Current.KeepActivityLog && !Has("nolog"), "Command Line",
+                    JobTitle(job, Value(job) ?? "", scan), Value("log"), Elevation.IsAdministrator);
+                if (job != "uninstall")
+                {
+                    _report = new CleanReport
+                    {
+                        AppName = AppInfo.Name,
+                        Version = AppInfo.VersionName,
+                        Title = _run.Status.Title,
+                        Command = string.Join(" ", args),
+                        ScanOnly = scan,
+                        Administrator = Elevation.IsAdministrator,
+                        Started = DateTime.Now,
+                    };
+                    if (CleanReportWriter.Wanted(Settings.Current.DetailedReport, Has("report"), Has("noreport")))
+                        _detailed = CleanReportWriter.Parse(Value("report"), Settings.Current.DetailedReport);
+                }
                 _run.Echo = Output.Raw;
                 _run.Changed += Output.Progress;
                 // Progress is on unless the setting or /nobar (/noprogress) turns it off: the bar on a terminal, @progress lines when
@@ -86,7 +111,7 @@ public static class Cli
             {
                 "deepcleaning" => DeepClean(Has("all"), Value("add"), Value("remove"), Has("downloads")),
                 "clean" => Clean(Value("items")),
-                "registry" => Registry(Has("scan-only"), Value("categories")),
+                "registry" => Registry(scan, Value("categories")),
                 "uninstall" => Uninstall(Value("uninstall") ?? "", quiet),
                 _ => Fail(BadArgs, "Nothing to do. Run KodiakCleaner.exe /help for the switches."),
             };
@@ -101,26 +126,130 @@ public static class Cli
         {
             if (_run is { } run)
             {
-                Output.EndProgress(Stopping || run.Token.IsCancellationRequested, code);
+                var reportFile = FinishReport(code, Has("open"));
+                Output.EndProgress(Stopping || run.Token.IsCancellationRequested, code, reportFile);
                 run.Finish((Stopping ? "Stopped from the tray icon before the end. " : "") + $"Exit code {code}: " +
                            (CommandLineHelp.ExitCodes.FirstOrDefault(c => c.Code == code)?.Meaning ?? ""));
                 run.Dispose();
                 _run = null;
+                _report = null;
+                _detailed = null;
             }
             icon?.Dispose();
             Output.Done();
         }
     }
 
-    /// <summary>The run's name, for its log file and /status: "Deep Cleaning", "Uninstall Program Name".</summary>
-    private static string JobTitle(string job, string value) => job switch
+    /// <summary>The run's name, for its log file, report and /status: "Deep Cleaning", "Deep Cleaning Scan", "Uninstall Program Name".</summary>
+    private static string JobTitle(string job, string value, bool scan = false) => job switch
     {
-        "clean" => "Clean",
-        "deepcleaning" => "Deep Cleaning",
-        "registry" => "Registry",
+        "clean" => scan ? "Cleaner Scan" : "Clean",
+        "deepcleaning" => scan ? "Deep Cleaning Scan" : "Deep Cleaning",
+        "registry" => scan ? "Registry Scan" : "Registry",
         "uninstall" => value.Length > 0 ? "Uninstall " + value : "Uninstall",
         _ => job,
     };
+
+    /// <summary>True for /scan: every item is analyzed, nothing is removed, fixed or recorded.</summary>
+    private static bool scan;
+
+    /// <summary>The detailed report file this run saves (format, and a path from /report:"file"), or null for none.</summary>
+    private static (DetailedReportFormat Format, string? Path)? _detailed;
+
+    /// <summary>
+    /// The end of a job (Ted, 2026-12-05): the basic report (a few lines: what was or would be freed, the biggest items, the registry)
+    /// into the terminal and the run log, then the detailed report file when the setting or /report asks for one. Returns its path.
+    /// </summary>
+    private static string? FinishReport(int code, bool open)
+    {
+        if (_report is not { } report || _run is not { } run) return null;
+        report.Finished = DateTime.Now;
+        report.ExitCode = code;
+        report.RunLog = run.Status.LogFile;
+        report.Problems.AddRange(ProblemList);
+        Output.Line("");
+        foreach (var line in report.Summary()) Output.Line(line);
+        if (_detailed is not { } detailed) return null;
+        try
+        {
+            ReportStyle style;
+            try { ThemeManager.Apply(); style = SystemInfoViewModel.CurrentStyle(); }
+            catch (Exception e) when (e is InvalidOperationException or IOException or NullReferenceException) { style = new ReportStyle("", "", "", "", "", "", "", ""); }
+            var file = CleanReportWriter.Save(report, detailed.Format, Path.Combine(Settings.Data.Reports, CleanReport.FolderName), detailed.Path, style);
+            Output.Line($"Detailed report: {file}");
+            if (open) Shell.OpenFile(file);
+            return file;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            Output.Line("The detailed report couldn't be saved: " + e.Message);
+            return null;
+        }
+    }
+
+    /// <summary>A report line for one item, or null when there's no report.</summary>
+    private static CleanReportItem? ReportItem(CleanTarget t)
+    {
+        if (_report is null) return null;
+        var item = new CleanReportItem { Group = t.Group, Name = t.Name, Id = t.Id };
+        _report.Items.Add(item);
+        return item;
+    }
+
+    /// <summary>
+    /// /scan for one item: analyze it (as the Cleaner page's Analyze does) and say what cleaning would remove. Nothing changes.
+    /// Returns the status line.
+    /// </summary>
+    private static string ScanItem(CleanTarget t, CleanReportItem? item)
+    {
+        var run = new TargetRun(t);
+        run.Analyze(_run?.Token ?? CancellationToken.None);
+        string status;
+        if (run.SkippedBecause is { } why)
+        {
+            status = why;
+            if (item is not null) item.Skipped = true;
+        }
+        else if (run.Plan is { } plan)
+            status = plan.Bytes > 0 ? $"Would free about {ByteSize.Format(plan.Bytes)} ({plan.Note})" : plan.Note;
+        else
+            status = run.Count == 0 ? "Nothing to remove"
+                : $"Would remove {TargetRun.Plural(run.Count, t.Kind == CleanTargetKind.RecycleBin ? "item" : "file")}, {ByteSize.Format(run.Bytes)}";
+        if (item is not null)
+        {
+            item.Result = status;
+            if (!item.Skipped)
+            {
+                item.Bytes = run.Bytes;
+                item.FileCount = run.Count;
+                if (run.Files is { } files) item.SetFiles(files.Files);
+            }
+        }
+        return status;
+    }
+
+    /// <summary>A real clean of one item, with what it found going into the report first. Returns the same as <see cref="TargetRun.Clean"/>.</summary>
+    private static (TargetRun Run, long Freed, int NotRemoved, string Status) CleanItem(CleanTarget t, CleanReportItem? item)
+    {
+        var run = new TargetRun(t);
+        List<FoundFile>? found = null;
+        if (item is not null)
+        {
+            run.Analyze(CancellationToken.None);
+            found = run.Files?.Files.ToList();
+        }
+        var (f, notRemoved, status) = run.Clean(CancellationToken.None, _run?.ItemProgress);
+        if (item is not null)
+        {
+            item.Result = status;
+            item.Skipped = !run.Ran;
+            item.Bytes = f;
+            item.FileCount = found?.Count ?? 0;
+            item.Failed = notRemoved > 0;
+            if (found is not null) item.SetFiles(found);
+        }
+        return (run, f, notRemoved, status);
+    }
 
     /// <summary>
     /// An error that ends one item but not the whole run (Ted, 2026-12-03): files in use or protected, and a Windows component
@@ -267,16 +396,17 @@ public static class Cli
         long freed = 0;
         int cleaned = 0, failed = 0, n = 0;
         var list = chosen.ToList();
-        Output.Line($"Cleaning {TargetRun.Plural(list.Count, "item")}.");
+        Output.Line(scan ? $"Scanning {TargetRun.Plural(list.Count, "item")}. Nothing will be removed (/scan)." : $"Cleaning {TargetRun.Plural(list.Count, "item")}.");
         foreach (var t in list)
         {
             if (Stopping) { Output.Line($"Stopped before {t.Group}: {t.Name}."); Problem($"Stopped before {t.Group}: {t.Name}"); failed++; break; }
             Step(n++, list.Count, $"{t.Group}: {t.Name}");
             if (t.Warning.Length > 0) { Output.Line($"Skipped {t.Group}: {t.Name} (has a caution; clean it from the Cleaner page)"); continue; }
+            var item = ReportItem(t);
             try
             {
-                var run = new TargetRun(t);
-                var (f, notRemoved, status) = run.Clean(CancellationToken.None, _run?.ItemProgress);
+                if (scan) { Output.Line($"{t.Group}: {t.Name}: {ScanItem(t, item)}"); continue; }
+                var (run, f, notRemoved, status) = CleanItem(t, item);
                 Output.Line($"{t.Group}: {t.Name}: {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
                 if (!run.Ran) continue;
                 Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
@@ -289,7 +419,15 @@ public static class Cli
                 failed++;
                 Output.Line($"{t.Group}: {t.Name}: {e.Message}");
                 Problem($"{t.Group}: {t.Name}: {e.Message}");
+                if (item is not null) { item.Failed = true; item.Result = e.Message; }
             }
+        }
+        if (scan)
+        {
+            var found = $"Scanned {TargetRun.Plural(list.Count, "item")} from the command line: {ByteSize.Format(_report?.TotalBytes ?? 0)} could be freed. Nothing was changed.";
+            Output.Line(found);
+            ActivityLog.Write("Cleaner", found);
+            return failed > 0 ? Partly : Ok;
         }
         Settings.Current.Save();
         var line = $"Cleaned {TargetRun.Plural(cleaned, "item")} from the command line, {ByteSize.Format(freed)} freed.";
@@ -315,6 +453,7 @@ public static class Cli
             return Fail(BadArgs, "Nothing to do: no Deep Cleaning items are ticked. Tick some in the Cleaner's Deep Cleaning window, or use /all or /add:.");
         var steps = (chosen.Count > 0 ? 1 : 0) + (registry ? 1 : 0);
         var step = 0;
+        if (scan) Output.Line("Scan only (/scan): every item is looked at and nothing is removed or fixed.");
         Output.Line($"Deep Cleaning ({(all ? "everything, /all" : "your Deep Cleaning ticks")}): " +
                     $"{TargetRun.Plural(chosen.Count, "item")}{(chosen.Any(t => DeepCleaning.IsDownloads(t.Id)) ? ", including the Downloads folder" : "")}" +
                     $"{(registry ? $", then {TargetRun.Plural(registryChecks.Count, "registry check")}" : "; the registry is left alone")}.");
@@ -327,7 +466,9 @@ public static class Cli
         if (chosen.Count > 0)
         {
             Output.Line("");
-            Output.Line($"Step {++step} of {steps}: cleaning {TargetRun.Plural(chosen.Count, "item")}. Windows' own tasks (Storage Sense, Disk Cleanup items, DISM) can take several minutes each.");
+            Output.Line(scan
+                ? $"Step {++step} of {steps}: scanning {TargetRun.Plural(chosen.Count, "item")}."
+                : $"Step {++step} of {steps}: cleaning {TargetRun.Plural(chosen.Count, "item")}. Windows' own tasks (Storage Sense, Disk Cleanup items, DISM) can take several minutes each.");
             long freed = 0;
             int cleaned = 0, n = 0;
             foreach (var t in chosen)
@@ -336,10 +477,11 @@ public static class Cli
                 // One count for the whole run: the items, then each registry check (Ted, 0.9.33: a real percent all the way).
                 Step(n, grand, $"{t.Group}: {t.Name}");
                 Output.Line($"[{++n}/{chosen.Count}] {t.Group}: {t.Name}...");
+                var item = ReportItem(t);
                 try
                 {
-                    var run = new TargetRun(t);
-                    var (f, notRemoved, status) = run.Clean(CancellationToken.None, _run?.ItemProgress);
+                    if (scan) { Output.Line("        " + ScanItem(t, item)); continue; }
+                    var (run, f, notRemoved, status) = CleanItem(t, item);
                     Output.Line($"        {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
                     if (!run.Ran) continue;
                     Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
@@ -352,12 +494,22 @@ public static class Cli
                     failed++;
                     Output.Line($"        {e.Message}");
                     Problem($"{t.Group}: {t.Name}: {e.Message}");
+                    if (item is not null) { item.Failed = true; item.Result = e.Message; }
                 }
             }
+            if (scan)
+            {
+                var found = $"Deep Cleaning scan from the command line: {ByteSize.Format(_report?.TotalBytes ?? 0)} could be freed from {TargetRun.Plural(chosen.Count, "item")}. Nothing was changed.";
+                Output.Line(found);
+                ActivityLog.Write("Cleaner", found);
+            }
+            else
+            {
             Settings.Current.Save();
             var line = $"Deep Cleaning from the command line cleaned {TargetRun.Plural(cleaned, "item")}, {ByteSize.Format(freed)} freed.";
             Output.Line(line);
             ActivityLog.Write("Cleaner", line);
+            }
         }
 
         var registryResult = Ok;
@@ -365,12 +517,12 @@ public static class Cli
         {
             Output.Line("");
             Output.Line($"Step {++step} of {steps}: checking the registry ({string.Join(", ", registryChecks)}). " +
-                        "Each fix is backed up to a .reg file first.");
-            registryResult = Registry(scanOnly: false, categories: registryChecks.Count == DeepCleaning.RegistryChecks.Count ? null : string.Join(",", registryChecks),
+                        (scan ? "Nothing is fixed (/scan)." : "Each fix is backed up to a .reg file first."));
+            registryResult = Registry(scanOnly: scan, categories: registryChecks.Count == DeepCleaning.RegistryChecks.Count ? null : string.Join(",", registryChecks),
                 before: chosen.Count, grand: grand);
         }
         Output.Line("");
-        Finished("Deep Cleaning");
+        Finished(scan ? "Deep Cleaning scan" : "Deep Cleaning");
         return failed > 0 || registryResult != Ok ? Partly : Ok;
     }
 
@@ -392,9 +544,14 @@ public static class Cli
         var total = grand > 0 ? grand : cats.Count;
         var found = RegistryScanner.Scan(cats, progress: (i, _, category) => Step(before + i, total, $"Checking the registry: {category}"));
         foreach (var i in found) Output.Line($"{i.Category}: {i.Description}  [{i.Location.DisplayKeyPath}]");
+        if (_report is { } report)
+        {
+            report.RegistryChecks.AddRange(all.Where(cats.Contains));
+            report.RegistryIssues.AddRange(found.Select(i => new CleanReportRegistryIssue(i.Category, i.Description, i.Location.DisplayKeyPath)));
+        }
         if (found.Count == 0 || scanOnly)
         {
-            var summary = $"Registry scan from the command line found {TargetRun.Plural(found.Count, "issue")}{(scanOnly && found.Count > 0 ? "; nothing was changed (/scan-only)" : "")}.";
+            var summary = $"Registry scan from the command line found {TargetRun.Plural(found.Count, "issue")}{(scanOnly && found.Count > 0 ? "; nothing was changed (/scan)" : "")}.";
             Output.Line(summary);
             ActivityLog.Write("Registry", summary);
             return Ok;
@@ -403,6 +560,7 @@ public static class Cli
         Step(Math.Max(0, total - 1), total, $"Fixing {TargetRun.Plural(found.Count, "registry issue")} (backed up first)");
         var (backup, fixedCount, errors) = RegistryScanner.Fix(found, backup: true);
         foreach (var e in errors) { Output.Line("Couldn't fix: " + e); Problem("Registry: couldn't fix " + e); }
+        if (_report is { } done) { done.RegistryFixed = fixedCount; done.RegistryBackup = backup; }
         var line = $"Fixed {TargetRun.Plural(fixedCount, "registry issue")} from the command line." + (backup is null ? "" : $" Backup: {backup}");
         Output.Line(line);
         ActivityLog.Write("Registry", line);
@@ -546,20 +704,20 @@ public static class Cli
         }
 
         /// <summary>The last /progress line, before the run's closing lines: state done (or stopped), every step counted, the exit code.</summary>
-        public static void EndProgress(bool stopped, int exitCode)
+        public static void EndProgress(bool stopped, int exitCode, string? report = null)
         {
             if (!_progress) return;
             _plainTimer?.Dispose();
             _plainTimer = null;
             lock (Gate) if (!stopped && _total > 0) _done = _total;
-            ProgressTick(stopped ? "stopped" : "done", exitCode);
+            ProgressTick(stopped ? "stopped" : "done", exitCode, report);
             _progress = false;
         }
 
         private static string _progressKey = "";
         private static DateTime _progressAt;
 
-        private static void ProgressTick(string state, int? exitCode = null)
+        private static void ProgressTick(string state, int? exitCode = null, string? report = null)
         {
             string line;
             lock (Gate)
@@ -574,7 +732,7 @@ public static class Cli
                 var detail = _stepName.Length > 0 && _now.StartsWith(_stepName + ": ", StringComparison.Ordinal) ? _now[(_stepName.Length + 2)..] : null;
                 line = TerminalBar.ProgressLine(state, _done, _total, step, detail, _itemPercent,
                     _itemStarted is { } item ? now - item : null, now - _barStarted, exitCode,
-                    state == "running" ? null : ProblemList);
+                    state == "running" ? null : ProblemList, report);
             }
             Raw(line); // the terminal only, not the run log
         }

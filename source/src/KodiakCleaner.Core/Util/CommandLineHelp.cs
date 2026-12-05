@@ -70,6 +70,18 @@ public static class CommandLineHelp
                 "Every fix is backed up to a .reg file first. /scan-only lists the issues and changes nothing.",
             },
             "KodiakCleaner.exe /registry /scan-only"),
+        new("scan", new[]
+            {
+                "KodiakCleaner.exe /scan [/items:ID,ID] [/report[:FORMAT]] [/open]",
+                "KodiakCleaner.exe /scan /deepcleaning [/all] [/report]",
+            },
+            new[]
+            {
+                "Looks without changing anything: every item is measured the way the Cleaner's Analyze does, and the end of the run says what a cleaning would free, the biggest items, and the registry issues it found. Nothing is removed, fixed or counted as cleaned.",
+                "On its own it scans the items ticked on the Cleaner page (or /items:). Add it to /deepcleaning (with /all, /add: and /remove: as usual) or /registry to scan those instead.",
+                "/report also saves a detailed report: every item, its files biggest first and each registry issue, in the Reports folder's Cleaning Reports folder. FORMAT is html (the default), log or text, or a full file path such as /report:\"C:\\Reports\\scan.html\". /open opens it when the run ends. /report works on real cleanings too.",
+            },
+            "KodiakCleaner.exe /scan /deepcleaning /report /open"),
         new("status", new[] { "KodiakCleaner.exe /status [/follow]" },
             new[]
             {
@@ -183,7 +195,14 @@ public static class CommandLineHelp
         "Hiding a tool in Settings > Tools only takes it off the sidebar: the command line, scheduled cleanings and Clean When Windows Starts keep working.",
         OpenNote,
         RunNote,
+        ReportNote,
     };
+
+    /// <summary>The basic and detailed reports, /report, /noreport and /nolog (Ted, 2026-12-05).</summary>
+    public const string ReportNote =
+        "Every /clean, /deepcleaning, /registry and /scan run ends with a short report in the terminal and at the end of its run log: what was freed (or would be, for /scan), the five biggest items, the registry issues and any problems. " +
+        "A detailed report is optional: Settings > General > Save a Detailed Report of Command-Line Runs saves one after every run (HTML, Log or Text), /report saves one for this run even when that's Off, and /noreport leaves it out. " +
+        "Reports list file and registry names from this PC, never what's inside the files; the newest 100 are kept. The run log is optional too: /nolog skips it for one run, and Settings > Application > Keep an Activity Log turns it off. A program reading the @progress lines gets the report's path as report on the last line.";
 
     /// <summary>Echo, logs, the moving tray icon and the silent switches (Ted, 2026-12-03).</summary>
     public const string RunNote =

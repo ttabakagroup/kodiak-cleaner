@@ -522,6 +522,23 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(value, v => S.WorkingIcon = v);
     }
 
+    /// <summary>Save a Detailed Report of Command-Line Runs (Ted, 2026-12-05): Off, HTML, Log or Text.</summary>
+    public IReadOnlyList<DetailedReportOption> DetailedReportFormats => DetailedReportOption.All;
+
+    public KodiakCleaner.Core.Util.DetailedReportFormat DetailedReport
+    {
+        get => S.DetailedReport;
+        set
+        {
+            if (S.DetailedReport == value) return;
+            S.DetailedReport = value;
+            S.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SaveError));
+            OnPropertyChanged(nameof(HasSaveError));
+        }
+    }
+
     public bool TerminalBar
     {
         get => S.TerminalBar;

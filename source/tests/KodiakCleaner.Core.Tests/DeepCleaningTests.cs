@@ -177,7 +177,8 @@ public sealed class DeepCleaningTests
         Assert.Equal(RegistryScanner.Categories, DeepCleaning.RegistryChecks);
         Assert.Equal(15, DeepCleaning.RegistryChecks.Count);
         var cli = Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs");
-        Assert.Matches(@"Registry\(scanOnly: false, categories: registryChecks.Count == DeepCleaning.RegistryChecks.Count \? null", cli);
+        Assert.Matches(@"Registry\(scanOnly: scan, categories: registryChecks.Count == DeepCleaning.RegistryChecks.Count \? null", cli);
+        Assert.Contains("scan = Has(\"scan\") || Has(\"scan-only\");", cli); // only /scan turns the fixes off
         var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "CleanerViewModel.cs");
         Assert.Contains("RegistryScanner.Fix(issues, backup: true)", vm);
         Assert.Contains("DeepCleaning.RegistryChecks", vm);

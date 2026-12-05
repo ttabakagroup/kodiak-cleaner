@@ -283,7 +283,7 @@ public sealed class StepProgressTests
         Assert.DoesNotContain("Step(0, 0, $\"Scanning the registry", cli);
         // No more "see above": the end lists each problem.
         Assert.DoesNotContain("(see above)", cli);
-        Assert.Contains("Finished(\"Deep Cleaning\");", cli);
+        Assert.Contains("Finished(scan ? \"Deep Cleaning scan\" : \"Deep Cleaning\");", cli);
         if (!OperatingSystem.IsWindows()) return; // the scan itself needs Windows' registry
         var seen = new List<(int, int, string)>();
         KodiakCleaner.Core.RegistryTools.RegistryScanner.Scan(new HashSet<string> { "Fonts", "Sound Events" }, progress: (d, t, c) => seen.Add((d, t, c)));

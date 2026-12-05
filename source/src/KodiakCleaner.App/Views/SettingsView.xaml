@@ -192,6 +192,15 @@
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding DetailedReportFormats}" DisplayMemberPath="Label" SelectedValuePath="Format"
+                                  SelectedValue="{Binding DetailedReport}" MinWidth="200" VerticalAlignment="Center" AutomationProperties.Name="Save a Detailed Report of Command-Line Runs" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Save a Detailed Report of Command-Line Runs" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="After each cleaning, Deep Cleaning or registry run from the command line, including a /scan that only looks, Kodiak Cleaner saves a report in the Reports folder's Cleaning Reports folder: every item with what it found or removed, its files biggest first, and the registry issues. HTML opens in your browser; Log and Text are plain text. A short summary always goes at the end of the run log. Add /report to a command to save one even when this is off, or /noreport to leave it out for one run." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WorkingIcon}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Show a Moving Icon While Cleaning Without a Window" Style="{StaticResource SettingTitle}" />
