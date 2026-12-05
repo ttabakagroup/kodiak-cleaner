@@ -100,7 +100,7 @@ public sealed class Settings
     /// <summary>The live progress bar on the last line of the terminal during a command-line run (Ted, 2026-12-03). /bar and /nobar decide for one run.</summary>
     public bool TerminalBar { get; set; } = true;
     /// <summary>The detailed report each command-line cleaning, Deep Cleaning, registry run or /scan saves to Reports\Cleaning Reports
-    /// (Ted, 2026-12-05): Off (default), HTML, Log or Text. /report and /noreport decide for one run.</summary>
+    /// (Ted, 2026-12-05), and since 0.9.36 each scheduled cleaning and /autoclean: Off (default), HTML, Log or Text. /report and /noreport decide for one run.</summary>
     public KodiakCleaner.Core.Util.DetailedReportFormat DetailedReport { get; set; } = KodiakCleaner.Core.Util.DetailedReportFormat.Off;
     /// <summary>How many times the window has opened (command-line and scheduled runs don't count). Kept by Reset.</summary>
     public int LaunchCount { get; set; }
@@ -660,7 +660,7 @@ public sealed record StartModeOption(StartMode Mode, string Label)
     };
 }
 
-/// <summary>A choice in Settings > General > Save a Detailed Report of Command-Line Runs.</summary>
+/// <summary>A choice in Settings > General > Save a Detailed Report of Background Cleanings.</summary>
 public sealed record DetailedReportOption(KodiakCleaner.Core.Util.DetailedReportFormat Format, string Label)
 {
     public override string ToString() => Label;

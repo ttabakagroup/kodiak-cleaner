@@ -200,8 +200,8 @@ public static class CommandLineHelp
 
     /// <summary>The basic and detailed reports, /report, /noreport and /nolog (Ted, 2026-12-05).</summary>
     public const string ReportNote =
-        "Every /clean, /deepcleaning, /registry and /scan run ends with a short report in the terminal and at the end of its run log: what was freed (or would be, for /scan), the five biggest items, the registry issues and any problems. " +
-        "A detailed report is optional: Settings > General > Save a Detailed Report of Command-Line Runs saves one after every run (HTML, Log or Text), /report saves one for this run even when that's Off, and /noreport leaves it out. " +
+        "Every /clean, /deepcleaning, /registry and /scan run ends with a short report in the terminal and at the end of its run log (scheduled cleanings and /autoclean end their run logs with it too): what was freed (or would be, for /scan), the five biggest items, the registry issues and any problems. " +
+        "A detailed report is optional: Settings > General > Save a Detailed Report of Background Cleanings saves one after every run (HTML, Log or Text), and after scheduled cleanings and /autoclean too, /report saves one for this run even when that's Off, and /noreport leaves it out. " +
         "Reports list file and registry names from this PC, never what's inside the files; the newest 100 are kept. The run log is optional too: /nolog skips it for one run, and Settings > Application > Keep an Activity Log turns it off. A program reading the @progress lines gets the report's path as report on the last line.";
 
     /// <summary>Echo, logs, the moving tray icon and the silent switches (Ted, 2026-12-03).</summary>

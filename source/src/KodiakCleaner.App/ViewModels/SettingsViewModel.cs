@@ -522,7 +522,7 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(value, v => S.WorkingIcon = v);
     }
 
-    /// <summary>Save a Detailed Report of Command-Line Runs (Ted, 2026-12-05): Off, HTML, Log or Text.</summary>
+    /// <summary>Save a Detailed Report of Background Cleanings (Ted, 2026-12-05): Off, HTML, Log or Text.</summary>
     public IReadOnlyList<DetailedReportOption> DetailedReportFormats => DetailedReportOption.All;
 
     public KodiakCleaner.Core.Util.DetailedReportFormat DetailedReport

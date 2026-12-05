@@ -76,9 +76,12 @@ public static class ScheduledCleaning
         // Each item goes in a run log, and the moving icon shows while it works (Ted, 2026-12-03).
         using var run = AutoClean.StartRun("Scheduled Cleaning", s.Name);
         using var icon = WorkingIcon.Show(run);
-        var (freed, cleaned) = AutoClean.RunItems(Schedulable(TargetRun.Catalog()).Where(t => wanted.Contains(t.Id)), run);
+        // Its report (Ted, 0.9.36): a summary at the end of the run log, and the detailed file when the setting asks for one.
+        var report = CleanReports.New($"Scheduled Cleaning: {s.Name}", command: Arg + s.Id);
+        var (freed, cleaned) = AutoClean.RunItems(Schedulable(TargetRun.Catalog()).Where(t => wanted.Contains(t.Id)), run, report);
         s.LastRunUtc = DateTime.UtcNow;
         s.LastResult = $"{ByteSize.Format(freed)} freed from {TargetRun.Plural(cleaned, "item")}";
+        s.LastReport = CleanReports.Finish(report, run, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok) ?? "";
         ActivityLog.Write("Schedule", $"Ran '{s.Name}': {s.LastResult}");
         run.Finish($"Ran '{s.Name}': {s.LastResult}.");
         Settings.Current.Save();

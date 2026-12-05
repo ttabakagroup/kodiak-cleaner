@@ -172,10 +172,7 @@ public static class Cli
         if (_detailed is not { } detailed) return null;
         try
         {
-            ReportStyle style;
-            try { ThemeManager.Apply(); style = SystemInfoViewModel.CurrentStyle(); }
-            catch (Exception e) when (e is InvalidOperationException or IOException or NullReferenceException) { style = new ReportStyle("", "", "", "", "", "", "", ""); }
-            var file = CleanReportWriter.Save(report, detailed.Format, Path.Combine(Settings.Data.Reports, CleanReport.FolderName), detailed.Path, style);
+            var file = CleanReports.Save(report, detailed.Format, detailed.Path);
             Output.Line($"Detailed report: {file}");
             if (open) Shell.OpenFile(file);
             return file;

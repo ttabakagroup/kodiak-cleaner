@@ -106,9 +106,13 @@ public static class AutoClean
         var selected = Settings.Current.CheckedTargets?.ToHashSet();
         using var run = StartRun("Without a Window", "Run Cleaner");
         using var icon = WorkingIcon.Show(run);
-        var (freed, cleaned) = RunItems(TargetRun.Catalog().Where(t => selected?.Contains(t.Id) ?? t.EnabledByDefault), run);
+        // The same report as a command-line clean (Ted, 0.9.36): a summary at the end of the run log, and the detailed file when
+        // Settings > General > Save a Detailed Report asks for one.
+        var report = CleanReports.New("Run Cleaner", command: Integration.AutoCleanArg);
+        var (freed, cleaned) = RunItems(TargetRun.Catalog().Where(t => selected?.Contains(t.Id) ?? t.EnabledByDefault), run, report);
         var line = $"Cleaned {cleaned} item(s) without a window (Windows startup or jump list), {ByteSize.Format(freed)} freed.";
         ActivityLog.Write("Cleaner", line);
+        CleanReports.Finish(report, run, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok);
         run.Finish(line);
     }
 
@@ -119,9 +123,10 @@ public static class AutoClean
     /// <summary>
     /// Cleans <paramref name="targets"/> unattended and records each one in the Cleaner history. Items with a warning only run
     /// when you click Run Cleaner yourself, never unattended. Each item and its result go in <paramref name="log"/> when given,
-    /// and Stop After This Item (the moving icon) ends it between items. Returns the bytes freed and how many items ran.
+    /// and Stop After This Item (the moving icon) ends it between items. Each item also goes in <paramref name="report"/> when given,
+    /// with the files its analysis found just before cleaning. Returns the bytes freed and how many items ran.
     /// </summary>
-    public static (long Freed, int Cleaned) RunItems(IEnumerable<CleanTarget> targets, RunLog? log = null)
+    public static (long Freed, int Cleaned) RunItems(IEnumerable<CleanTarget> targets, RunLog? log = null, CleanReport? report = null)
     {
         long freed = 0;
         int cleaned = 0, n = 0;
@@ -135,7 +140,15 @@ public static class AutoClean
             try
             {
                 var run = new TargetRun(t);
-                var (f, _, status) = run.Clean(CancellationToken.None, log?.ItemProgress);
+                List<FoundFile>? found = null;
+                if (report is not null)
+                {
+                    // Analyze first so the report can list the files; Clean then uses this analysis rather than reading again.
+                    run.Analyze(CancellationToken.None);
+                    found = run.Files?.Files.ToList();
+                }
+                var (f, notRemoved, status) = run.Clean(CancellationToken.None, log?.ItemProgress);
+                report?.Items.Add(CleanReports.Cleaned(run, found, f, notRemoved, status));
                 log?.Write($"[{n}/{list.Count}] {t.Group}: {t.Name}: {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
                 if (!run.Ran) continue;
                 Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
@@ -145,6 +158,8 @@ public static class AutoClean
             catch (Exception e) when (Cli.ItemFailed(e))
             {
                 log?.Write($"[{n}/{list.Count}] {t.Group}: {t.Name}: {e.Message}");
+                report?.Items.Add(new CleanReportItem { Group = t.Group, Name = t.Name, Id = t.Id, Result = e.Message, Failed = true });
+                report?.Problems.Add($"{t.Group}: {t.Name}: {e.Message}");
             }
         }
         Settings.Current.Save();

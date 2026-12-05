@@ -96,6 +96,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         DeepCleanCommand = new RelayCommand(DeepCleanAsync, () => !IsBusy);
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         ResetCommand = new RelayCommand(ResetToDefault, () => !IsBusy);
+        SaveReportCommand = new RelayCommand(SaveReport, () => !IsBusy && _report is not null);
         ScheduleCommand = new RelayCommand(() =>
         {
             new ScheduleWindow(Targets.Select(t => t.Target).ToList()).ShowDialog();
@@ -217,6 +218,38 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
     public ICommand CancelCommand { get; }
     public ICommand ResetCommand { get; }
     public ICommand DeepCleanCommand { get; }
+    public ICommand SaveReportCommand { get; }
+
+    private CleanReport? _report;
+    /// <summary>
+    /// What the last Analyze, Run Cleaner or Deep Cleaning found or did (Ted, 0.9.36), for Save Report. The same report a
+    /// command-line run saves; null until one of them has run.
+    /// </summary>
+    private CleanReport? Report
+    {
+        get => _report;
+        set { _report = value; OnPropertyChanged(nameof(HasReport)); OnPropertyChanged(nameof(SaveReportTip)); }
+    }
+    public bool HasReport => _report is not null;
+    public string SaveReportTip => _report is { ScanOnly: true }
+        ? "Saves what the last analysis found, item by item with its files, and opens it. Nothing is changed."
+        : "Saves what the last cleaning removed, item by item with its files, and opens it.";
+
+    /// <summary>Save Report: writes the report in Reports\Cleaning Reports, in the setting's format (HTML when it's Off), and opens it.</summary>
+    private void SaveReport()
+    {
+        if (_report is not { } report) return;
+        try
+        {
+            var file = CleanReports.Save(report, CleanReports.ButtonFormat);
+            ActivityLog.Write("Cleaner", $"Saved a report: {file}");
+            Shell.OpenFile(file);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            Dialogs.Error("The report couldn't be saved: " + e.Message, "Save Report");
+        }
+    }
 
     /// <summary>
     /// Deep Cleaning (Ted, 0.9.14 Beta): after one warning that names every item with a caution, ticks the Deep Cleaning items
@@ -256,8 +289,10 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         ShowAdvanced = true;
         try
         {
-            if (items.Count > 0 && !await CleanAsync(askFirst: false, saveTicks: false)) return;
+            if (items.Count > 0 && !await CleanAsync(askFirst: false, saveTicks: false, title: "Deep Cleaning")) return;
             if (!fixRegistry) return;
+            var report = items.Count > 0 && Report is { } cleaned ? cleaned : CleanReports.New("Deep Cleaning");
+            report.RegistryChecks.AddRange(RegistryScanner.Categories.Where(registryChecks.Contains));
             var cleanSummary = items.Count > 0 ? Summary : "";
             IsBusy = true;
             using var task = BackgroundTasks.Start(this, "Fixing the Registry");
@@ -265,6 +300,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             var (found, backup, fixedCount, errors) = await Task.Run(() =>
             {
                 var issues = RegistryScanner.Scan(registryChecks.ToHashSet()); // DeepCleaning.RegistryChecks when every one is ticked
+                report.RegistryIssues.AddRange(issues.Select(i => new CleanReportRegistryIssue(i.Category, i.Description, i.Location.DisplayKeyPath)));
                 if (issues.Count == 0) return (0, (string?)null, 0, new List<string>());
                 var (b, f, e) = RegistryScanner.Fix(issues, backup: true);
                 return (issues.Count, b, f, e);
@@ -273,6 +309,11 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
                 : $"Fixed {TargetRun.Plural(fixedCount, "registry issue")}" + (errors.Count > 0 ? $" ({errors.Count:N0} couldn't be fixed)" : "") + "; backup saved.";
             Summary = (cleanSummary + " " + registryLine).Trim();
             ActivityLog.Write("Registry", "Deep Cleaning: " + registryLine + (backup is null ? "" : $" Backup: {backup}"));
+            report.RegistryFixed = fixedCount;
+            report.RegistryBackup = backup;
+            report.Problems.AddRange(errors);
+            report.Finished = DateTime.Now;
+            Report = report;
         }
         finally
         {
@@ -410,6 +451,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             var targets = Targets.ToList(); // a settings change can rebuild the list mid-analysis
             foreach (var item in targets) { item.Status = item.Size = ""; item.Found = 0; }
             var chosen = targets.Where(t => t.IsChecked).ToList();
+            var report = CleanReports.New("Cleaner Analysis", scanOnly: true);
             int done = 0;
             foreach (var item in chosen)
             {
@@ -420,13 +462,18 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
                 if (item.Run.SkippedBecause is { } why)
                 {
                     item.Status = why;
+                    report.Items.Add(CleanReports.Analyzed(item.Run, why));
                     continue;
                 }
+                report.Items.Add(CleanReports.Analyzed(item.Run, item.Run.Plan is { } plan ? plan.Note
+                    : item.Run.Count == 0 ? "Nothing to remove" : $"Would remove {item.Run.AnalyzedStatus}, {ByteSize.Format(item.Run.Bytes)}"));
                 item.Size = item.Run.Plan is { Bytes: 0 } ? "" : ByteSize.Format(item.Run.Bytes); // a task whose size Windows doesn't say
                 item.Found = item.Run.Bytes;
                 item.Status = item.Run.AnalyzedStatus;
                 total += item.Run.Bytes;
             }
+            report.Finished = DateTime.Now;
+            Report = report;
             Summary = $"Analysis complete. Click Run Cleaner to remove {ByteSize.Format(total)}.";
             TotalText = ByteSize.Format(total);
             TotalLabel = "can be freed";
@@ -487,7 +534,8 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
     /// <param name="askFirst">False for Deep Cleaning, which asked already.</param>
     /// <param name="saveTicks">False for Deep Cleaning, which puts your own ticks back afterwards.</param>
     /// <returns>True when the cleaning ran to the end (not stopped, nothing to do or declined).</returns>
-    private async Task<bool> CleanAsync(bool askFirst = true, bool saveTicks = true)
+    /// <param name="title">The report's title: "Cleaning", or "Deep Cleaning".</param>
+    private async Task<bool> CleanAsync(bool askFirst = true, bool saveTicks = true, string title = "Cleaning")
     {
         var selected = Targets.Where(t => t.IsChecked).ToList();
         if (selected.Count == 0) return false;
@@ -506,6 +554,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         var ct = _cts.Token;
         long freed = 0;
         int failed = 0;
+        var report = CleanReports.New(title);
         try
         {
             int done = 0;
@@ -523,7 +572,9 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
                     Summary = $"{item.Name}: {p.Text}";
                     if (p.Percent is { } percent) task.Percent = (index + percent / 100) * 100 / toClean.Count;
                 });
+                var found = item.Run.Files?.Files.ToList(); // what the analysis found, for the report (Clean clears it)
                 var (f, fail, status) = await Task.Run(() => item.Run.Clean(ct, progress), ct);
+                report.Items.Add(CleanReports.Cleaned(item.Run, found, f, fail, status));
                 freed += f;
                 failed += fail;
                 if (item.Run.Ran)
@@ -546,11 +597,14 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         catch (OperationCanceledException)
         {
             Summary = $"Cleaning cancelled after freeing {ByteSize.Format(freed)}.";
+            report.Problems.Add($"Cancelled after {TargetRun.Plural(report.Items.Count, "item")} of {toClean.Count:N0}.");
             ActivityLog.Write("Cleaner", Summary);
             return false;
         }
         finally
         {
+            report.Finished = DateTime.Now;
+            if (report.Items.Count > 0) Report = report;
             CleanTask = null;
             IsBusy = false;
             Settings.Current.Save();

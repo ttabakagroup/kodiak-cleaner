@@ -33,6 +33,8 @@ public sealed class CleaningSchedule
     public bool AsAdmin { get; set; }
     public DateTime? LastRunUtc { get; set; }
     public string LastResult { get; set; } = "";
+    /// <summary>The detailed report of the last run (Ted, 0.9.36), or empty when none was saved.</summary>
+    public string LastReport { get; set; } = "";
     /// <summary>The exe the task was made for; a different one at startup means the task is made again.</summary>
     public string RegisteredFor { get; set; } = "";
 
@@ -106,6 +108,7 @@ public sealed class CleaningSchedule
                 ? t : new TimeSpan(9, 0, 0),
             AsAdmin = ini.GetBool(section, "AsAdmin", false),
             LastResult = ini.GetString(section, "LastResult", ""),
+            LastReport = ini.GetString(section, "LastReport", ""),
             RegisteredFor = ini.GetString(section, "RegisteredFor", ""),
         };
         if (DateTime.TryParse(ini.Get(section, "LastRunUtc"), CultureInfo.InvariantCulture,
@@ -126,6 +129,7 @@ public sealed class CleaningSchedule
         ini.Set(section, "AsAdmin", AsAdmin);
         ini.Set(section, "LastRunUtc", LastRunUtc?.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture) ?? "");
         ini.Set(section, "LastResult", LastResult);
+        ini.Set(section, "LastReport", LastReport);
         ini.Set(section, "RegisteredFor", RegisteredFor);
     }
 

@@ -39,9 +39,22 @@ public partial class ScheduleWindow : Window
         Grid.ItemsSource = rows;
         Grid.SelectedItem = rows.FirstOrDefault(r => r.Schedule == select) ?? rows.FirstOrDefault();
         Empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        UpdateButtons();
     }
 
     private CleaningSchedule? Selected => (Grid.SelectedItem as ScheduleRow)?.Schedule;
+
+    /// <summary>Open Report works when the selected schedule's last run saved a report that's still there (Ted, 0.9.36).</summary>
+    private void UpdateButtons() =>
+        OpenReport.IsEnabled = Selected is { LastReport.Length: > 0 } s && System.IO.File.Exists(s.LastReport);
+
+    private void Grid_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e) => UpdateButtons();
+
+    private void OpenReport_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is { LastReport.Length: > 0 } s && System.IO.File.Exists(s.LastReport)) Shell.OpenFile(s.LastReport);
+        else UpdateButtons();
+    }
 
     private void New_Click(object sender, RoutedEventArgs e)
     {

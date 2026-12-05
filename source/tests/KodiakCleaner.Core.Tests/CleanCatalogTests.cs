@@ -174,7 +174,7 @@ public class CleanerSortAndScheduleTests
         var s = new CleaningSchedule
         {
             Name = "Browsers", Targets = { "chrome.cache", "msedge.cache" }, Days = { DayOfWeek.Friday, DayOfWeek.Monday },
-            Time = new TimeSpan(21, 30, 0),
+            Time = new TimeSpan(21, 30, 0), LastReport = @"C:\Users\Alex\Documents\Kodiak Cleaner\Reports\Cleaning Reports\2026-12-05 090000 Scheduled Cleaning Browsers.html",
         };
         Assert.Null(s.Problem());
         Assert.Equal("Every Monday and Friday at 9:30 PM", s.Describe());
@@ -185,6 +185,7 @@ public class CleanerSortAndScheduleTests
         Assert.Equal(s.Targets, back.Targets);
         Assert.Equal(new[] { DayOfWeek.Monday, DayOfWeek.Friday }, back.Days);
         Assert.Equal(s.Time, back.Time);
+        Assert.Equal(s.LastReport, back.LastReport); // Open Report under Cleaner > Schedule (0.9.36)
 
         var monthly = new CleaningSchedule { Name = "General", Targets = { "win.usertemp" }, Repeat = ScheduleRepeat.Monthly, DayOfMonth = CleaningSchedule.LastDay };
         Assert.Equal("Monthly on the last day at 9:00 AM", monthly.Describe());

@@ -193,10 +193,10 @@
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding DetailedReportFormats}" DisplayMemberPath="Label" SelectedValuePath="Format"
-                                  SelectedValue="{Binding DetailedReport}" MinWidth="200" VerticalAlignment="Center" AutomationProperties.Name="Save a Detailed Report of Command-Line Runs" />
+                                  SelectedValue="{Binding DetailedReport}" MinWidth="200" VerticalAlignment="Center" AutomationProperties.Name="Save a Detailed Report of Background Cleanings" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Save a Detailed Report of Command-Line Runs" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="After each cleaning, Deep Cleaning or registry run from the command line, including a /scan that only looks, Kodiak Cleaner saves a report in the Reports folder's Cleaning Reports folder: every item with what it found or removed, its files biggest first, and the registry issues. HTML opens in your browser; Log and Text are plain text. A short summary always goes at the end of the run log. Add /report to a command to save one even when this is off, or /noreport to leave it out for one run." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Save a Detailed Report of Background Cleanings" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="After each cleaning that runs without a window, Kodiak Cleaner saves a report in the Reports folder's Cleaning Reports folder: every item with what it found or removed, its files biggest first, and any registry issues. That means command-line runs (cleaning, Deep Cleaning, the registry, and /scan, which only looks), scheduled cleanings, Clean When Windows Starts, and Run Cleaner from the taskbar or the tray icon. HTML opens in your browser; Log and Text are plain text. A short summary always goes at the end of the run log. On the command line, /report saves one even when this is off and /noreport leaves it out for one run. The Cleaner page's Save Report button saves one whenever you like." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
