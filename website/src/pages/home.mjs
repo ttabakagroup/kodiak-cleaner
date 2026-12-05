@@ -50,6 +50,7 @@ export default function home(ctx) {
     ["scheduled-tasks.png", "Scheduled Tasks", "See what Windows runs on a schedule, and turn it off.", "scheduled-tasks"],
     ["system-restore.png", "System Restore", "Restore points plus Point-in-Time Restore snapshots.", "system-restore"],
     ["task-manager.png", "Task Manager", "What's running, what it uses, and what's holding a file.", "task-manager"],
+    ["update-history.png", "Update History", "When each program and Windows update was installed, updated or removed.", "update-history"],
     ["usb-writer.png", "USB Writer", "Bootable and multi-boot USB drives in three steps.", "archives-and-discs"],
   ].filter(([f]) => ctx.imageSizes[f]);
 

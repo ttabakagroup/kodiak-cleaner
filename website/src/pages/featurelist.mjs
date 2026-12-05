@@ -89,6 +89,7 @@ const GROUPS = [
     ["System Information Advanced View and Reports", "Serial numbers, memory modules, firmware, TPM, network details and temperatures, and Export Report as Text, HTML or CSV.", "W"],
     ["System Restore", "List, create and remove restore points.", "W"],
     ["Task Manager", "Every running process in a tree with its use, details, network connections and locked files; end, suspend or set priority.", "W"],
+    ["Update History", "When each program, Store app and Windows update was installed, updated or removed, with old and new versions.", "W"],
     ["USB Writer", "Make bootable Windows and Linux USB drives in three steps, flash any image, clone a drive or save one as an image file.", "W"],
   ]],
 ];

@@ -40,7 +40,7 @@ export default function features(ctx) {
       text: ul(["Programs that start when you sign in, per user and for all users, each with its icon.", "Turn them off or on one at a time or in a batch, just like Task Manager.", "Add a program or shortcut to your Startup folder.", "Removed entries are backed up first, and History can restore them, on or off as they were."]) },
   ];
 
-  // Tools, A to Z. "isNew" marks the ones added in the newest Beta (0.9.10): Archives and Discs, Resource Watch, Task Manager.
+  // Tools, A to Z. "isNew" marks the newest ones: Archives and Discs, Resource Watch and Task Manager (0.9.10) and Update History (0.9.24).
   // A tool without "img" shows src/assets/images/screens/<id>.png once that file is there.
   const tools = [
     { id: "archives-and-discs", icon: "archive", title: "Archives and Discs", isNew: true, img: ["archives-and-discs.png", "Archives and Discs with a ZIP file open, its folder tree and the files inside"],
@@ -77,6 +77,8 @@ export default function features(ctx) {
       text: ul(["Lists, creates and removes restore points, and opens System Restore to roll back. Create Restore Point always makes a new point, even when Windows made one that day.", "Point-in-Time Restore (Windows 11 24H2 and later): turn it on, choose how often Windows takes a snapshot and how long it keeps them, Snapshot Now, and Restart to Recovery to restore.", "Settings are backed up before each change."]) },
     { id: "task-manager", icon: "monitor", title: "Task Manager", isNew: true, img: ["task-manager.png", "Task Manager showing running processes in a tree with their processor, memory and disk use, and one process's details"],
       text: ul(["Every running process in a tree under the program that started it, with processor, memory, disk, GPU and network use.", "Details for each one: location, publisher and signature, command line, the services inside it and whether it starts with Windows.", "End Process, End Process Tree, Suspend, priority and processor cores, remembered per program if you like. Windows' critical processes are never ended.", "Network lists every connection by program, and Locked Files shows which program is holding a file open.", "Can open with Ctrl+Shift+Esc instead of Windows' own (off by default)."]) },
+    { id: "update-history", icon: "restore", title: "Update History", isNew: true, img: ["update-history.png", "Update History listing when programs, Store apps and Windows updates were installed, updated or removed, with old and new versions"],
+      text: ul(["When each program, Store app and Windows update was installed, updated or removed, newest first, with the old and new version and Windows updates' KB numbers.", "Reads Windows Update's history, Windows Installer's log and install dates, then notes every program's version while Kodiak Cleaner is open, so programs that update themselves show too.", "Click a program to see only its history, also from the Programs page's right-click menu. Search, filter by type, change and time, and Save Report.", "Check Once a Day from a Windows task if you like. Kept on your PC only."]) },
   ];
   const newBadge = `<span class="new-badge">New</span>`;
 
@@ -132,7 +134,7 @@ ${pageHead("Features", `Everything Kodiak Cleaner can do, from everyday cleaning
 
 <section class="alt feature-group" id="tools">
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">Tools</span><h2>${tools.length} Built-In Tools</h2><p class="lead">Find what's taking space, spot what doesn't belong and look after Windows and your drives. Anything removed goes to the Recycle Bin or a backup first. Tools marked New were added or rebuilt in the Dev builds before the Beta.</p></div>
+    <div class="section-head"><span class="eyebrow">Tools</span><h2>${tools.length} Built-In Tools</h2><p class="lead">Find what's taking space, spot what doesn't belong and look after Windows and your drives. Anything removed goes to the Recycle Bin or a backup first. Tools marked New are the newest ones.</p></div>
     <nav class="chips tool-jump" aria-label="Tools">${tools.map((t) => `<a class="chip-link" href="#${t.id}">${t.title}</a>`).join("")}</nav>
     ${tools.map((t) => ({ ...t, img: t.img || (ctx.imageSizes[`${t.id}.png`] ? [`${t.id}.png`, `${t.title} in Kodiak Cleaner`] : null) })).map((t) => `<article class="feature reveal${t.img ? "" : " no-shot"}" id="${t.id}">
       <div><h3><span class="icon">${icons[t.icon]}</span>${t.title}${t.isNew ? newBadge : ""}</h3>${t.text}</div>
