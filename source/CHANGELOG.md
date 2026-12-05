@@ -5,6 +5,8 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.39 Beta] - 2026-12-05
+
 ### Settings
 - Open Kodiak Cleaner on the Recycle Bin menu is sturdier. When the installed copy runs as administrator, it also adds the entry for the whole PC. Another program can delete the per-user entry while Kodiak Cleaner is closed, which on one PC happened after updates, and now the menu stays anyway. Turning the setting off and uninstalling remove both.
 
