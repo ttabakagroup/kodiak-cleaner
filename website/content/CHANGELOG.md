@@ -5,6 +5,38 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.37 Beta] - 2026-12-05
+
+### Tools
+- Each tool now does its own job, and a tool that needs another one opens it instead of copying it.
+- Disc Burner, USB Writer, Virtual Drives, Windows Image and Sector Viewer are now tools of their own in the sidebar instead of tabs inside Archives and Discs. Disc Burner holds both Disc Image and Audio CD. In Archives and Discs, Burn to Disc, Write to USB and Mount open the right tool with the open image already picked, and Use Image Open in Archives does the same from the other side. Each new tool can be pinned to Favorites, hidden in Settings > Tools, and opened with --page= (burner, sectors, usbwriter, virtualdrives, windowsimage).
+- Boot Timer: Turn Off at Startup is now Open in Startup, which opens Startup filtered to that program, where you can turn it off. Timing restarts works exactly as before.
+- Disk Analyzer: the Largest Files list is gone. Find Large Files Here opens Large Files on the folder you're looking at.
+- Drive Wiper: Check Drive (a health check without wiping) moved to Integrity Check > Drive Health > Scan Every Sector. Check the Drive Afterwards stays in Drive Wiper.
+- Startup: the Scheduled Tasks That Run at Startup card is gone. Scheduled Tasks has a new Only Tasks That Run at Startup switch, and Startup's new Startup Tasks button opens Scheduled Tasks that way. Startup History still records those tasks.
+
+## [0.9.36 Beta] - 2026-12-05
+
+### Cleaner
+- New Cleaning Reports button on the Cleaner page: every cleaning, newest first, whether it ran from the Cleaner page, Deep Cleaning, a schedule, the tray icon, Windows startup, the jump list or the command line. It shows when it ran, where it started, what it freed and any problems, and each item it cleaned, biggest first. Open Report opens the detailed report when one was saved, and Open Run Log the cleaning's log. Search and filter by where it started or when.
+- New Save Report button after Analyze, Run Cleaner or Deep Cleaning. It saves a report of what was found or removed, item by item with each item's files biggest first (and the registry issues Deep Cleaning fixed), in the Reports folder's Cleaning Reports folder, and opens it. It uses the format chosen in Settings > General, or an HTML page when that's Off.
+
+### Command Line
+- /updatecheck is now /kcupdate (Kodiak Cleaner update), so Kodiak Cleaner's own update check can't be mistaken for Update History's checks of your other programs and Windows. Settings > Updates > Scheduled Update Check makes its task with /kcupdate; /updatecheck is no longer recognized.
+
+### Scheduled Cleaning
+- Scheduled cleanings now end their run logs with the same short report as the command line: what was freed, the five biggest items and any problems.
+- With Settings > General > Save a Detailed Report of Background Cleanings on, each scheduled cleaning also saves a detailed report, and the new Open Report button under Cleaner > Schedule opens the last one for the selected schedule.
+
+### Settings
+- New Keep Reports and Logs For in Settings > General: 7, 14, 30, 60 or 90 days (90 by default). Cleaning records, detailed reports and run logs older than that are deleted when Kodiak Cleaner starts and after each cleaning; nothing is kept longer than 90 days. This replaces keeping the newest 100. The monthly activity log isn't affected.
+- Open Kodiak Cleaner on the Recycle Bin menu now stays put. While Kodiak Cleaner is open or in the system tray it puts the entry back the moment another program removes it, and the activity log notes when that happened and which programs had just started, so the cause can be found. Every time Kodiak Cleaner adds or removes the entry itself, the log says why.
+- The tray icon's right-click menu now has the everyday jobs: Open Kodiak Cleaner, Run Cleaner Now, Fix Registry Issues Now (every registry check, fixes backed up first, the result in the run log) and Exit.
+- Save a Detailed Report of Command-Line Runs is now Save a Detailed Report of Background Cleanings: besides the command line it covers scheduled cleanings, Clean When Windows Starts and Run Cleaner from the taskbar or the tray icon, which also end their run logs with the short report. Your choice is kept.
+
+### Updates
+- The Scheduled Update Check now only checks for a new version of Kodiak Cleaner. It no longer also notes program changes for Update History, which has its own Check Once a Day (/updatehistory).
+
 ## [0.9.35 Beta] - 2026-12-05
 
 ### Settings
