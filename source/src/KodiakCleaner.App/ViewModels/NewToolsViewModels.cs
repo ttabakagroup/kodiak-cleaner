@@ -112,6 +112,14 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows
         OnPropertyChanged(nameof(AllChecked));
     }
 
+    /// <summary>Disk Analyzer's Find Large Files Here (Ted, 0.9.37): search this folder or drive now.</summary>
+    public void SearchIn(string folder)
+    {
+        if (IsBusy) return;
+        Root = folder;
+        _ = SearchAsync();
+    }
+
     private async Task SearchAsync()
     {
         if (!Directory.Exists(Root))
@@ -777,6 +785,21 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
         set { if (Set(ref _showWindowsTasks, value)) Filter(); }
     }
 
+    private bool _onlyStartup;
+    /// <summary>Only tasks that start a program when you sign in or Windows starts (Ted, 0.9.37: moved here from the Startup page's card).</summary>
+    public bool OnlyStartupTasks
+    {
+        get => _onlyStartup;
+        set { if (Set(ref _onlyStartup, value)) Filter(); }
+    }
+
+    /// <summary>Startup's Startup Tasks button: this page with only the tasks that run at startup.</summary>
+    public void ShowStartupTasks()
+    {
+        OnlyStartupTasks = true;
+        EnsureLoaded();
+    }
+
     private string _summary = "";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
@@ -818,13 +841,14 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
     private void Filter(bool keepSummary = false)
     {
         Items.Clear();
-        foreach (var t in _all.Where(t => ShowWindowsTasks || !t.IsWindowsTask)) Items.Add(t);
+        foreach (var t in _all.Where(t => (ShowWindowsTasks || !t.IsWindowsTask) && (!OnlyStartupTasks || t.RunsAtStartup))) Items.Add(t);
         OnPropertyChanged(nameof(AllChecked));
         FileIcons.LoadInto(Items.Where(i => i.NoIcon && i.HasProgram).ToList(), i => i.ProgramPath, (i, icon) => i.Icon = icon);
         if (keepSummary) return;
         var hidden = _all.Count - Items.Count;
         Summary = Items.Count == 0 && hidden == 0 ? "No scheduled tasks found." :
-            $"{Items.Count} task(s) shown" + (hidden > 0 ? $"; {hidden} Windows task(s) hidden." : ".") +
+            $"{Items.Count} task(s) shown" + (hidden > 0 ? $"; {hidden} hidden by the switches above." : ".") +
+            (OnlyStartupTasks ? " These start a program when you sign in or when Windows starts; removing a program's startup entry doesn't stop them." : "") +
             " Turning a task off is reversible. Deleted tasks are backed up first and can be put back with Restore.";
     }
 

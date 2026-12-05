@@ -3192,20 +3192,6 @@
       "leftOut": "",
       "downloads": false,
       "whenInstalled": false
-    },
-    {
-      "id": "task.wipefree",
-      "group": "Advanced Cleaning",
-      "name": "Wipe Free Space",
-      "description": "Overwrites the free space on the Windows drive with zeros, so deleted files can't be recovered: it fills the free space with temporary files of zeros, then deletes them. Your files aren't touched. It shows how much is written, the speed and the time left; Stop removes the temporary files at once. This can take an hour or more on a big drive.",
-      "advanced": true,
-      "caution": "The drive fills up while it runs, so other programs may report low space until it finishes. On an SSD it adds wear and isn't needed, because the drive already erases deleted data itself.",
-      "admin": true,
-      "ticked": false,
-      "deep": false,
-      "leftOut": "Takes hours and wears SSDs; it isn't cleaning.",
-      "downloads": false,
-      "whenInstalled": false
     }
   ],
   "registry": [

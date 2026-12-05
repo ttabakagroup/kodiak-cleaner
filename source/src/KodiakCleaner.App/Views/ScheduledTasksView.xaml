@@ -52,7 +52,10 @@
                 </StackPanel>
             </Button>
             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="Show Windows Tasks" Style="{StaticResource SettingTitle}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock Text="Only Tasks That Run at Startup" Style="{StaticResource SettingTitle}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding OnlyStartupTasks}" AutomationProperties.Name="Only Tasks That Run at Startup"
+                          ToolTip="Only tasks that start a program when you sign in or when Windows starts." />
+                <TextBlock Text="Show Windows Tasks" Style="{StaticResource SettingTitle}" VerticalAlignment="Center" Margin="24,0,10,0" />
                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowWindowsTasks}" AutomationProperties.Name="Show Windows Tasks" />
             </StackPanel>
         </DockPanel>

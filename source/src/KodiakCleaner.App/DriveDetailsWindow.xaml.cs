@@ -6,7 +6,7 @@ namespace KodiakCleaner.App;
 
 /// <summary>
 /// Drive Details (Ted, 0.8.116): the info button on each Drive Wiper row. Shows the drive's model, serial number, type, connection,
-/// size, firmware, partition style and partitions, its own health report (the same values Check Drive reads) and the disk errors
+/// size, firmware, partition style and partitions, its own health report (the same values Integrity Check's Scan Every Sector reads) and the disk errors
 /// Windows logged for it, with Copy. Read in the background when it opens; only queries, nothing is written to the drive.
 /// </summary>
 public partial class DriveDetailsWindow : Window

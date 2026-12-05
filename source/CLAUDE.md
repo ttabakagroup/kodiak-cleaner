@@ -76,14 +76,14 @@ privacy first, local first, security paramount, convenient, practical and useful
   Progress (Ted, 0.8.113) has its own card at the top of the page, above the scrolling area and only for the wipe: drive, pass/step,
   big bar and percent, elapsed and time left (from the wipe's `RunningTask`), Stop; afterwards the result until the next wipe or Refresh.
   Drive check (Ted, 0.8.114, `DriveHealthCheck`/`SurfaceScan` in Core): Check the Drive Afterwards (default off since 0.8.116) after each wipe and
-  setup, and Check Drive (ticked drives, no erase), Entire Drive only. Health from `IntegrityCheck.ReadStorageRows` (MSFT_PhysicalDisk +
+  setup, Entire Drive only. The same check without a wipe is Integrity Check > Drive Health > Scan Every Sector (`IntegrityCheckViewModel.ScanDiskAsync`; moved from Drive Wiper's Check Drive, Ted 0.9.37: each tool keeps its own job). Health from `IntegrityCheck.ReadStorageRows` (MSFT_PhysicalDisk +
   StorageReliabilityCounter) plus ATA attributes 5/197/198 and PredictFailure from root\wmi, the disk's own System log events
   (`ParseDriveEvents(xml, disk)`, 30 days), and a read-only scan of \\.\PhysicalDriveN (GenericRead only, 1 MB aligned reads, failed
   blocks re-read in 64 KB pieces, slow = 1 s or 10x typical and 200 ms, gives up at 100 areas or 64 MB). A wipe that verified its last
   pass skips the scan (the read-back counts). Verdict Healthy/Warning/Failing with plain reasons, shown in the progress card, logged and
   saved to Reports\Integrity Check. Never write during a check; a test keeps GenericWrite and writes out of DriveHealthCheck.cs.
   Layout (Ted, 0.8.115; Step 4 0.8.119): Entire Drive is four numbered step cards (1 Select the Drive, 2 Wipe and Format, 3 After the
-  Wipe, 4 Actions: warning, Wipe, Check Drive, Open Reports); Free Space Only keeps one card. Users see `WipeMethod.Firmware` as "Built-In Secure Erase", never
+  Wipe, 4 Actions: warning, Wipe, Open Reports); Free Space Only keeps one card. Users see `WipeMethod.Firmware` as "Built-In Secure Erase", never
   "firmware erase" (people read it as erasing the firmware); say it wipes the data and the drive keeps working. Open Reports opens
   Reports\Integrity Check (progress card after a check, Step 4: Actions, and Integrity Check's details card). A PaneRows divider ("wiper")
   sits between the progress card and the settings; it and the card hide together and the settings then span all rows.
@@ -95,7 +95,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   `DiskFormat.SafeLabel`: 32 characters on NTFS, 11 on exFAT/FAT32, capitals on FAT32. Step 1's table grows to ~10 rows (MaxHeight 460)
   and the wheel scrolls the page unless the table itself still has rows to scroll; a click anywhere on a row ticks it (the shared RowActions
   since 0.9.25); two or more ticked shows `WipeMethods.SelectedWarning` in Step 1 and Step 4. Each row's info button
-  opens `DriveDetailsWindow` (`DriveDetails` in Core: MSFT_PhysicalDisk/MSFT_Disk/MSFT_Partition, the Check Drive health report,
+  opens `DriveDetailsWindow` (`DriveDetails` in Core: MSFT_PhysicalDisk/MSFT_Disk/MSFT_Partition, the drive health report,
   ParseDriveEvents; queries only, never opens the disk), with Copy.
 - Defrag and TRIM (2026-10-12, `DriveOptimizer`): Windows' own defrag.exe only; hard drives /D (NTFS/FAT), SSD and NVMe /L, unknown /O, flash
   drives Not Needed. Analyze (/A) only for hard drives. One drive at a time; needs administrator rights.
@@ -187,6 +187,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   a plain Segoe glyph when nothing is found. Cleaner groups take the icon from `CleanTarget.AppFiles`, then App Paths.
 - Cleaner Advanced Cleaning (Ted, 0.8.16): `CleanTarget.Advanced` items sit in one group, hidden behind the Advanced Cleaning button, never ticked
   by default, unticked again when hidden. After an analysis they are measured quietly and suggested only per `AdvancedAdvice` (1 GB, or 200 MB on a nearly full drive).
+- Startup lists startup entries only; scheduled tasks that run at startup are in Scheduled Tasks (Only Tasks That Run at Startup; Startup's Startup Tasks button opens it so, Ted 0.9.37). Startup History still records them (`StartupHistoryStore.RecordTasksNow` after each read).
 - Startup (Ted, 0.8.17): Add makes a .lnk in the Startup folder (`ShellLink`; a picked shortcut is moved unless Move the Shortcut is off).
   `StartupHistory` (Backups\Startup History\history.json + shortcut copies) is updated whenever the list is read, never in the background;
   every removal (Startup page or Uninstall leftovers) is backed up and marked; History restores removed entries. Back Up Settings copies it too.
@@ -214,11 +215,9 @@ privacy first, local first, security paramount, convenient, practical and useful
   Never name or reference any third-party driver removal tool in the app, docs or replies.
 - Advanced Cleaning tasks (0.8.18, `CleanTargetKind.Task`, `SystemTasks`): only Windows' own tools from System32 (DISM, powercfg, compact,
   vssadmin, wevtutil, netsh, Disk Cleanup's VolumeCaches handlers, DnsFlushResolverCache); registry changes backed up first; event logs exported and checked before clearing;
-  shadow copies keep the newest. One exception (Ted, 2026-12-03): Wipe Free Space (`task.wipefree`) was cipher /w (three passes, hours, no
-  progress, kept running after Stop); it now runs Drive Wiper's `FreeSpaceWiper` on the Windows drive (one pass of zeros) and reports
-  `TaskProgress` through `TargetRun.Clean(ct, progress)`/`SystemTasks.Run(id, ct, progress)`, worded by Core `WipeMeter` ("Writing zeros:
-  12.4 GB of 80.0 GB (pass 1 of 1) · 95 MB/s · about 14 min left"); the Cleaner shows it in the row, summary and bar. Drive Wiper's
-  free-space card uses the same `WipeMeter` (time left is the card's own line). `CleanTarget.Warning` items: caution text, confirm on tick, skipped by Select All and by AutoClean.
+  shadow copies keep the newest. Long tasks report `TaskProgress` through `TargetRun.Clean(ct, progress)`/`SystemTasks.Run(id, ct, progress)`;
+  the Cleaner shows it in the row, summary and bar. Wipe Free Space (`task.wipefree`) was removed from the Cleaner (Ted, 0.9.37: free-space
+  wiping is Drive Wiper's job; `DeepCleaning.Retired` lets /remove:task.wipefree still work). Drive Wiper's free-space card uses `WipeMeter`. `CleanTarget.Warning` items: caution text, confirm on tick, skipped by Select All and by AutoClean.
   Never add the Windows Installer cache itself (C:\Windows\Installer's .msi/.msp files; only its $PatchCache$, 0.9.14) or the Security
   event log, and never delete Defender or File History files directly.
 - Disk Cleanup items (Ted, 0.8.61, `task.dc.*`): items whose files only Windows may judge (Defender, Diagnostic Data Viewer, Feedback Hub,
@@ -238,14 +237,14 @@ privacy first, local first, security paramount, convenient, practical and useful
   only under Advanced Cleaning with a warning. Programs (AMD, AnyDesk, Discord, FileZilla, OneDrive, Node.js, NVIDIA, Steam, Telegram,
   VLC, WhatsApp, Zoom) are listed only when their folder exists and only offer caches, logs and installer leftovers. Broken Start Menu/
   Desktop shortcuts use `ShellLink.IsBroken` (fixed, ready drives only). Downloads items (by kind, top level only, `CleanRule.Filter`)
-  and Jump Lists, Folder views (shellbags), Environment Path and Wipe Free Space ask first. Registry history lists
+  and Jump Lists, Folder views (shellbags), Environment Path ask first. Registry history lists
   (`SystemTasks.RegistryLists`) are backed up to .reg before clearing. Left out on purpose: databases compaction, browsers' last download
   location and separate download history (Chromium's is in History, which Browsing History deletes; Firefox's sits with bookmarks in
   places.sqlite), tray icon cache (Explorer writes its copy back), Sticky Notes' notes, Notepad++ backups (unsaved work), WhatsApp's
   storage (chat media), Custom Files and Folders.
 - Deep Cleaning (Ted, 0.9.14 Beta; reworked 0.9.23): `Core/Cleaning/DeepCleaning.cs`. `Ids` is the recommended list: every Cleaner item
   plus `RegistryId` ("registry" = Fix the Registry) except those in `LeftOut`, each with its reason (sign-ins, passwords, sessions, site
-  choices, Telegram media, Prefetch, jump lists, event logs, shellbags, PATH, network passwords/usage, Wipe Free Space, CompactOS,
+  choices, Telegram media, Prefetch, jump lists, event logs, shellbags, PATH, network passwords/usage, CompactOS,
   Downloads); `DeepCleaningTests` fails when a catalog item is in neither (new items must pick a side). The Cleaner's Deep Cleaning
   button opens `DeepCleaningWindow` (every item + Fix the Registry, ticks from `[Deep Cleaning] Items`, recommended until saved; Use
   Recommended / Select All (skips caution) / Clear; Save or Start), then asks once naming caution items, cleans, runs every registry
@@ -391,7 +390,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   after the report, on Cancel Timing and by `--uninstall-user`) and runs `shutdown /r /t 0`. After sign-in it waits for the processor to stay
   under 15% for 5 s (at most 4 min after sign-in), then records startup programs' processor time and disk use (Task Manager's impact
   thresholds) and, as administrator, Windows' Diagnostics-Performance events 100 to 110 via wevtutil. Only Windows' own information, nothing
-  installed; the report table is slowest first (a stated priority, not A to Z). Turn Off at Startup only disables (reversible).
+  installed; the report table is slowest first (a stated priority, not A to Z). Open in Startup goes to Startup filtered to the program; Boot Timer itself never turns anything off (Ted, 0.9.37: each tool keeps its own job).
 - Settings cards A to Z (Ted, 0.8.63): every Settings card, and every setting inside a card, is A to Z (a test checks); Reset to
   Default stays the last card in Advanced. Row hover details (0.8.63): Registry, Startup and Programs rows use the DetailsRow style,
   whose tooltip is the item's Details (DetailText.Lines).
@@ -427,7 +426,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   dropdown (Ted, 2026-10-22; fixed 760x660 window, the drive cards scroll, Select All/Clear); drives are read in the background with 5 s each. `DiskAnalyzer.Scan` keeps folders only (paths worked out from the parent, per-kind byte totals), reads
   drives and top folders side by side, and the open folder's files are read again on opening (`FilesIn`). `TreemapView` (squarified,
   `Treemap.Layout`, up to 3 levels) and `KindBarView` color by `FileKind` with `DiskColors`, which follow the scheme and accent (Ted, 2026-10-12):
-  the current Accent's hue turned per kind (`AccentShades.ChartShade`), lightness fitted so OnPrimary reads on it (4.5:1). Removing a file updates every folder above it (`DiskNode.FileRemoved`).
+  the current Accent's hue turned per kind (`AccentShades.ChartShade`), lightness fitted so OnPrimary reads on it (4.5:1). Removing a file updates every folder above it (`DiskNode.FileRemoved`). The largest files are Large Files' job: Find Large Files Here (`LargeFilesViewModel.SearchIn`) opens it on the open folder (Ted, 0.9.37; the Largest Files list was removed).
   Fast scan (Ted, 2026-10-13, `NtfsFileTable`): a whole local NTFS drive, as administrator, is read from its master file table through a
   read-only `\\.\X:` handle (whole-cluster reads); records 0-15, reparse points and the short 8.3 names are left out, hard links count once.
   Anything unexpected returns false and `ScanTop` walks the folders instead, so the fast scan must never fail a scan. Tests use the two

@@ -201,11 +201,11 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Show in Startup" Command="{Binding ShowInStartupCommand}" />
-                            <Button Command="{Binding DisableCommand}" Margin="0">
+                            <Button Command="{Binding ShowInStartupCommand}" Margin="0"
+                                    ToolTip="Opens Startup on this program, where you can turn it off.">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                    <TextBlock Text="Turn Off at Startup" />
+                                    <TextBlock Text="&#xE8A7;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Open in Startup" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -218,11 +218,8 @@
                               PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown" SelectionChanged="Grid_SelectionChanged">
                         <DataGrid.ContextMenu>
                             <ContextMenu>
-                                <MenuItem Header="Show in Startup" Command="{Binding ShowInStartupCommand}">
+                                <MenuItem Header="Open in Startup" Command="{Binding ShowInStartupCommand}">
                                     <MenuItem.Icon><TextBlock Text="&#xE8A7;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                                </MenuItem>
-                                <MenuItem Header="Turn Off at Startup" Command="{Binding DisableCommand}">
-                                    <MenuItem.Icon><TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                 </MenuItem>
                             </ContextMenu>
                         </DataGrid.ContextMenu>
@@ -268,7 +265,6 @@
                             <DataGridTextColumn Header="Processor Time" Binding="{Binding Processor}" Width="110" SortMemberPath="Item.CpuMs" />
                             <DataGridTextColumn Header="Disk Use" Binding="{Binding Disk}" Width="90" SortMemberPath="Item.DiskBytes" />
                             <DataGridTextColumn Header="Windows Delay" Binding="{Binding Delay}" Width="110" SortMemberPath="Item.DelayMs" />
-                            <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="90" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

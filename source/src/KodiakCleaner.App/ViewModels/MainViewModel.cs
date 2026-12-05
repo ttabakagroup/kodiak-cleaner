@@ -30,6 +30,8 @@ public sealed class MainViewModel : ObservableObject
         BootTimer = new BootTimerViewModel(Startup, Navigate);
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
+        DiskAnalyzer.FindLargeFiles = folder => { Navigate("largefiles"); LargeFiles.SearchIn(folder); };
+        Startup.ShowStartupTasks = () => { Navigate("tasks"); ScheduledTasks.ShowStartupTasks(); };
         Programs.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
         TaskManager = new TaskManagerViewModel(Navigate, id => { Navigate("resources"); ResourceWatch.ShowProgram(id); });
         SettingsPage = new SettingsViewModel(Cleaner.ReloadTargets);

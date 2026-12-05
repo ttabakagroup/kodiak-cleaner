@@ -113,7 +113,7 @@ public sealed record KindShare(FileKind Kind, long Bytes, double Share)
 
 /// <summary>
 /// Disk Analyzer (Ted, 2026-10-12): pick one drive, several, all of them or a folder; then a map of what's using the space, colored by
-/// kind of file, that you click through folder by folder, with a list of the same and the largest files. Read-only, except that
+/// kind of file, that you click through folder by folder, with a list of the same (Find Large Files Here hands the folder to Large Files). Read-only, except that
 /// a file can be moved to the Recycle Bin after a confirm.
 /// </summary>
 public sealed class DiskAnalyzerViewModel : ObservableObject
@@ -146,13 +146,11 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
         CopyPathCommand = new RelayCommand(() => ClipboardHelper.CopyOrExplain(string.Join(Environment.NewLine, Targets.Select(t => t.FullPath).OfType<string>())),
                                            () => Targets.Any(t => t.FullPath is not null));
         RecycleCommand = new RelayCommand(RecycleAsync, () => Targets.Any(t => t.File is not null) && !IsScanning);
-        ShowContentsCommand = new RelayCommand(() => ShowLargest = false);
-        ShowLargestCommand = new RelayCommand(() => ShowLargest = true);
+        FindLargeFilesCommand = new RelayCommand(() => FindLargeFiles?.Invoke(Current!.Path), () => Current is { IsGroup: false } && !IsScanning);
     }
 
     public ObservableCollection<DiskNode> Trail { get; } = new();
     public ObservableCollection<DiskEntry> Entries { get; } = new();
-    public ObservableCollection<DiskEntry> LargestFiles { get; } = new();
     public ObservableCollection<KindShare> Kinds { get; } = new();
 
     public ICommand ChooseCommand { get; }
@@ -165,8 +163,10 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
     public ICommand ShowInExplorerCommand { get; }
     public ICommand CopyPathCommand { get; }
     public ICommand RecycleCommand { get; }
-    public ICommand ShowContentsCommand { get; }
-    public ICommand ShowLargestCommand { get; }
+    /// <summary>Find Large Files Here (Ted, 0.9.37; replaces the Largest Files list): Large Files searches the open folder or drive.</summary>
+    public ICommand FindLargeFilesCommand { get; }
+    /// <summary>Opens Large Files on a folder (set by MainViewModel).</summary>
+    public Action<string>? FindLargeFiles { get; set; }
 
     private bool _isScanning;
     public bool IsScanning
@@ -208,8 +208,6 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
     private FileKind? _highlightKind;
     public FileKind? HighlightKind { get => _highlightKind; set => Set(ref _highlightKind, value); }
 
-    private bool _showLargest;
-    public bool ShowLargest { get => _showLargest; set => Set(ref _showLargest, value); }
 
     private string _title = "";
     public string Title { get => _title; private set => Set(ref _title, value); }
@@ -314,7 +312,7 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
         ScanFolder = p.Current;
     }
 
-    /// <summary>Shows a folder: its folders and files in the map and list, its kinds of files, and its largest files.</summary>
+    /// <summary>Shows a folder: its folders and files in the map and list, and its kinds of files.</summary>
     private async Task OpenAsync(DiskNode node)
     {
         int version = ++_openVersion;
@@ -346,10 +344,6 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
         foreach (var k in FileKinds.All.Where(k => node.KindBytes[(int)k] > 0).OrderByDescending(k => node.KindBytes[(int)k]))
             Kinds.Add(new KindShare(k, node.KindBytes[(int)k], 100.0 * node.KindBytes[(int)k] / total));
 
-        LargestFiles.Clear();
-        if (_scan is not null)
-            foreach (var f in _scan.LargestFiles.Where(f => DiskAnalyzer.IsUnder(f.Path, node)).Take(200))
-                LargestFiles.Add(new DiskEntry(f, node.Bytes));
 
         Title = node.IsGroup ? DiskAnalyzer.AllDrivesName : node.IsDrive ? node.Name : node.Path;
         Stats = $"{ByteSize.Format(node.Bytes)} in {(node.Files == 1 ? "1 file" : $"{node.Files:N0} files")} and {(node.Folders == 1 ? "1 folder" : $"{node.Folders:N0} folders")}" +

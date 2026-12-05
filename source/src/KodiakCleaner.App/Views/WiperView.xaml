@@ -569,14 +569,14 @@
                                           IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" AutomationProperties.Name="Check the Drive Afterwards" />
                                 <StackPanel Margin="0,0,24,0">
                                     <TextBlock Text="Check the Drive Afterwards" Style="{StaticResource SettingTitle}" />
-                                    <TextBlock Text="After the wipe and setup, each drive is checked: its own health report (errors, wear, temperature), the disk errors Windows logged for it, and a read of every sector to find areas that are unreadable or unusually slow. When Verify the Last Pass ran, that read-back already tested every sector, so it isn't read again. Check Drive in Step 4 runs the same check now, without erasing anything, and Open Reports shows the saved reports."
+                                    <TextBlock Text="After the wipe and setup, each drive is checked: its own health report (errors, wear, temperature), the disk errors Windows logged for it, and a read of every sector to find areas that are unreadable or unusually slow. When Verify the Last Pass ran, that read-back already tested every sector, so it isn't read again. Integrity Check's Scan Every Sector runs the same check without erasing anything, and Open Reports shows the saved reports."
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
                         </StackPanel>
                     </Border>
 
-                    <!-- Entire Drive, Step 4: Actions (Ted, 0.8.119): the warning, then Wipe, Check Drive and Open Reports. -->
+                    <!-- Entire Drive, Step 4: Actions (Ted, 0.8.119): the warning, then Wipe and Open Reports. Checking a drive without wiping it is Integrity Check's Scan Every Sector (Ted, 0.9.37). -->
                     <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding EntireDrive, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <DockPanel>
@@ -585,7 +585,7 @@
                                 </Border>
                                 <StackPanel>
                                     <TextBlock Text="Actions" Style="{StaticResource SectionTitle}" />
-                                    <TextBlock Text="Wipe the ticked drives, check them without erasing anything, or open the saved check reports."
+                                    <TextBlock Text="Wipe the ticked drives, or open the saved check reports. To check a drive without wiping it, use Integrity Check, Drive Health, Scan Every Sector."
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                 </StackPanel>
                             </DockPanel>
@@ -605,14 +605,6 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                         <TextBlock Text="Wipe" />
-                                    </StackPanel>
-                                </Button>
-                                <!-- Read-only: checks the ticked drives' health and reads every sector, nothing is written. -->
-                                <Button Command="{Binding CheckCommand}" Margin="10,0,0,0" AutomationProperties.Name="Check Drive"
-                                        ToolTip="Check the ticked drives for errors without erasing them">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                        <TextBlock Text="Check Drive" />
                                     </StackPanel>
                                 </Button>
                                 <!-- Open Reports (Ted, 0.8.115): the drive check reports, saved in Reports\Integrity Check. -->

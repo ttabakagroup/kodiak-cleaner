@@ -4,13 +4,6 @@
              xmlns:local="clr-namespace:KodiakCleaner.App.Views">
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
-            <!-- Hides the Scheduled Tasks That Run at Startup card so the startup list gets the whole page (Ted, 0.8.102). -->
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="16,4,0,0" VerticalAlignment="Top"
-                        ToolTip="Show or hide Scheduled Tasks That Run at Startup. Hidden tasks still show in History.">
-                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowTasks}"
-                          AutomationProperties.Name="Show Scheduled Tasks" VerticalAlignment="Center" />
-                <TextBlock Text="Show Scheduled Tasks" VerticalAlignment="Center" Margin="8,0,0,0" />
-            </StackPanel>
             <StackPanel>
                 <TextBlock Text="Startup" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
@@ -48,6 +41,13 @@
                         <TextBlock Text="Add" />
                     </StackPanel>
                 </Button>
+                <Button Command="{Binding OpenTasksCommand}" Margin="8,0,0,8"
+                        ToolTip="Scheduled tasks can start programs when you sign in too. Opens Scheduled Tasks showing only those.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Startup Tasks" />
+                    </StackPanel>
+                </Button>
                 <Button Command="{Binding HistoryCommand}" Margin="8,0,0,8"
                         ToolTip="Every startup entry Kodiak Cleaner has seen. Put removed ones back from here.">
                     <StackPanel Orientation="Horizontal">
@@ -69,82 +69,8 @@
 
         <local:SearchBox DockPanel.Dock="Top" Margin="0,0,0,16" Text="{Binding Filter}" Placeholder="Search by name, command or location" />
 
-        <!-- Scheduled tasks that start a program at sign-in or when Windows starts (Ted, 0.8.89). They aren't startup
-             entries, so they have their own card; turning one off or deleting it works like Tools > Scheduled Tasks. -->
-        <!-- Both cards grow and shrink with the window; the startup list keeps two thirds of the room (Ted, 0.8.95) until
-             the divider between them is dragged. -->
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="2*" MinHeight="180" />
-                <RowDefinition Height="16" />
-                <RowDefinition Height="*" MinHeight="150" />
-            </Grid.RowDefinitions>
-            <!-- Drag the grip between the cards to give either one more room (Ted, 0.8.99). -->
-            <GridSplitter x:Name="TasksSplitter" Grid.Row="1" Style="{StaticResource PaneRows}" local:PaneSplitter.Remember="startup" />
-            <Border x:Name="TasksCard" Grid.Row="2" Style="{StaticResource Card}" Padding="16,12">
-                <DockPanel>
-                    <!-- The button keeps its size; in a narrow window the title shortens with "..." instead of covering it. -->
-                    <DockPanel DockPanel.Dock="Top">
-                        <Button DockPanel.Dock="Right" Command="{Binding OpenTasksCommand}" Margin="12,0,0,0"
-                                ToolTip="See every scheduled task, back them up and restore deleted ones.">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                <TextBlock Text="Open Scheduled Tasks" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Text="Scheduled Tasks That Run at Startup" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" ToolTip="Scheduled Tasks That Run at Startup" />
-                    </DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding TasksSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,8" />
-                    <DataGrid local:Placeholder.Title="No Startup Tasks" local:Placeholder.Text="Scheduled tasks that start a program with Windows show here." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding StartupTasks}" SelectedItem="{Binding SelectedTask}"
-                              IsSynchronizedWithCurrentItem="False" SelectionChanged="Tasks_SelectionChanged"
-                              PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
-                        <DataGrid.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="Enable" Command="{Binding TaskOnCommand}">
-                                    <MenuItem.Icon><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                                </MenuItem>
-                                <MenuItem Header="Disable" Command="{Binding TaskOffCommand}">
-                                    <MenuItem.Icon><TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                                </MenuItem>
-                                <Separator />
-                                <MenuItem Header="Delete Task" Command="{Binding TaskDeleteCommand}">
-                                    <MenuItem.Icon><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                                </MenuItem>
-                            </ContextMenu>
-                        </DataGrid.ContextMenu>
-                        <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="Task" Width="2*" MinWidth="160" SortMemberPath="Name">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Grid Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
-                                                <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
-                                                <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="16" HorizontalAlignment="Center"
-                                                           Foreground="{DynamicResource Muted}"
-                                                           Visibility="{Binding NoIcon, Converter={StaticResource BoolToVis}}" />
-                                            </Grid>
-                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Program" Binding="{Binding Program}" Width="2*" MinWidth="140" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Starts" Binding="{Binding StartsWith}" Width="150" MinWidth="150" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="*" MinWidth="100" IsReadOnly="True" />
-                            <DataGridTemplateColumn Header="On" Width="80" MinWidth="80" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </DockPanel>
-            </Border>
-
-            <Border x:Name="StartupCard" Grid.Row="0" Style="{StaticResource Card}" Padding="8">
+        <!-- Scheduled tasks that start a program at sign-in are listed by Tools > Scheduled Tasks (Startup Tasks button; Ted, 0.9.37). -->
+            <Border x:Name="StartupCard" Style="{StaticResource Card}" Padding="8">
                 <DataGrid local:Placeholder.Title="No Startup Programs" local:Placeholder.Text="Programs that start with Windows show here. If you searched, none match." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding View}" IsSynchronizedWithCurrentItem="False" SelectedItem="{Binding Selected}" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
                           SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged">
                     <!-- Right-click an entry to turn it on or off, or remove it. Ctrl-click and Shift-click highlight several entries
@@ -203,6 +129,5 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
-        </Grid>
     </DockPanel>
 </UserControl>

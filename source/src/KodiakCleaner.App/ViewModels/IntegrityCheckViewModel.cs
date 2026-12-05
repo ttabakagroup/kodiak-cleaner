@@ -141,6 +141,7 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
 
         CheckHistoryCommand = new RelayCommand(() => Run(CheckHistoryAsync), () => !IsBusy);
         CheckDisksCommand = new RelayCommand(() => Run(CheckDisksAsync), () => !IsBusy);
+        ScanDiskCommand = new RelayCommand(() => Run(ScanDiskAsync), () => !IsBusy && SelectedDisk is not null);
         RefreshDrivesCommand = new RelayCommand(RefreshDrivesAsync, () => !IsBusy);
         CheckFileSystemCommand = new RelayCommand(() => Run(() => FileSystemAsync(repair: false)), () => !IsBusy && Drives.Any(d => d.IsChecked));
         RepairFileSystemCommand = new RelayCommand(RepairFileSystemAsync, () => !IsBusy && Drives.Any(d => d.IsChecked));
@@ -205,6 +206,11 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
     public ICommand RestartCommand { get; }
     public ICommand CheckHistoryCommand { get; }
     public ICommand CheckDisksCommand { get; }
+    /// <summary>Scan Every Sector: Drive Wiper's Check Drive, moved here (Ted, 0.9.37: drive health lives in one tool).</summary>
+    public ICommand ScanDiskCommand { get; }
+
+    private DiskHealth? _selectedDisk;
+    public DiskHealth? SelectedDisk { get => _selectedDisk; set => Set(ref _selectedDisk, value); }
     public ICommand RefreshDrivesCommand { get; }
     public ICommand CheckFileSystemCommand { get; }
     public ICommand RepairFileSystemCommand { get; }
@@ -401,6 +407,48 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
                 _ => "The drives didn't share their health.",
             } + extra, "Checked");
         }
+        Status = "";
+    }
+
+    /// <summary>
+    /// Scan Every Sector (Ted, 0.9.37; was Drive Wiper's Check Drive, 0.8.114): the chosen drive's health report, the disk errors
+    /// Windows logged for it and a read-only read of every sector. Never writes. Saves a report in Reports\Integrity Check.
+    /// </summary>
+    private async Task ScanDiskAsync()
+    {
+        if (SelectedDisk is not { } disk || !int.TryParse(disk.Id, out var number)) return;
+        if (!Elevation.IsAdministrator)
+        {
+            Elevation.OfferRestart("Scan Every Sector reads the drive straight from the disk and asks it for its error counts, which needs administrator rights.");
+            return;
+        }
+        DiskHealthCard.Start($"Checking {disk.Name}…");
+        Status = $"Reading every sector of {disk.Name}. Nothing is written.";
+        var status = new Progress<string>(s => DiskHealthCard.Summary = s);
+        var progress = new Progress<SurfaceProgress>(p =>
+        {
+            DiskHealthCard.HasPercent = p.Total > 0;
+            DiskHealthCard.Percent = p.Total > 0 ? 100.0 * p.Done / p.Total : 0;
+            var found = p.UnreadableAreas + p.SlowAreas == 0 ? "" : $" · {p.UnreadableAreas} unreadable, {p.SlowAreas} slow so far";
+            DiskHealthCard.Summary = $"Reading every sector (nothing is written): {ByteSize.Format(p.Done)} of {ByteSize.Format(p.Total)}{found}";
+        });
+        var result = await DriveHealthCheck.CheckAsync(number, null, status, progress, _cts?.Token ?? CancellationToken.None);
+        var verdict = result.Verdict switch
+        {
+            DriveVerdict.Healthy => IntegrityResult.Healthy,
+            DriveVerdict.Warning => IntegrityResult.Attention,
+            DriveVerdict.Failing => IntegrityResult.ProblemsFound,
+            _ => IntegrityResult.CouldNotCheck,
+        };
+        var name = $"{disk.Name} ({disk.SizeText}, {disk.Type})";
+        ActivityLog.Write("Integrity Check", $"Scanned {name}: {result.VerdictName}" + (result.Reasons.Count > 0 ? " (" + string.Join(" ", result.Reasons) + ")" : ""));
+        var lines = DriveHealthCheck.ReportLines(name, result);
+        BeginDetails("Scan Every Sector");
+        foreach (var l in lines) AddDetail(l);
+        try { IntegrityCheck.SaveReport(Settings.Data.Reports, $"Drive Check Disk {number}", name, lines, verdict, DateTime.Now); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        DiskHealthCard.Finish(verdict, $"{disk.Name}: {result.VerdictName}. " + (result.Reasons.Count > 0 ? string.Join(" ", result.Reasons) : "Every sector read back fine.") +
+                              " Nothing was written; the report is saved in Reports\\Integrity Check.", "Checked");
         Status = "";
     }
 

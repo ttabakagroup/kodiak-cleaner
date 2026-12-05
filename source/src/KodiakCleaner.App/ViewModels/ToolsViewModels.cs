@@ -476,7 +476,6 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         RefreshCommand = new RelayCommand(() => { ClearResult(); return RefreshAsync(); }, () => !IsBusy);
         WipeCommand = new RelayCommand(WipeAsync, () => !IsBusy && (EntireDrive ? Disks.Any(d => d.IsChecked) : SelectedDrive is not null));
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
-        CheckCommand = new RelayCommand(CheckDisksAsync, () => !IsBusy && EntireDrive && Disks.Any(d => d.IsChecked));
         // Open Reports (Ted, 0.8.115): every drive check is saved there; the folder is made if it isn't there yet.
         OpenReportsCommand = new RelayCommand(() => Elevation.OpenFolder(ReportsFolder));
         UseRecommendedCommand = new RelayCommand(UseRecommended, () => !IsBusy && IsCustomFormat);
@@ -692,8 +691,6 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand RefreshCommand { get; }
     public ICommand WipeCommand { get; }
     public ICommand CancelCommand { get; }
-    /// <summary>Check Drive: the ticked drives' health check, without erasing anything (Ted, 0.8.114).</summary>
-    public ICommand CheckCommand { get; }
     /// <summary>Opens Reports\Integrity Check in File Explorer, where each drive check's report is saved (Ted, 0.8.115).</summary>
     public ICommand OpenReportsCommand { get; }
     /// <summary>Opens Drive Details for a row: model, serial number, layout, health report and logged errors (Ted, 0.8.116).</summary>
@@ -737,7 +734,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
 
     private bool _checkAfterwards; // off by default (Ted, 0.8.116)
     /// <summary>
-    /// Check the Drive Afterwards (Ted, 0.8.114; off by default since 0.8.116): after the wipe and setup, each drive gets the same health check as Check Drive.
+    /// Check the Drive Afterwards (Ted, 0.8.114; off by default since 0.8.116): after the wipe and setup, each drive gets the health check that Integrity Check's Scan Every Sector runs.
     /// When the wipe already read its last pass back, that counts as the surface test and the sectors aren't read again.
     /// </summary>
     public bool CheckAfterwards { get => _checkAfterwards; set => Set(ref _checkAfterwards, value); }
@@ -1115,51 +1112,6 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
             await RefreshAsync();
         }
         if (done.Count > 0) Dialogs.Info(string.Join("\n\n", done), "Drive Wiper");
-    }
-
-    /// <summary>Check Drive: the ticked drives' health report, logged errors and a read-only scan of every sector. Never writes.</summary>
-    private async Task CheckDisksAsync()
-    {
-        var chosen = Disks.Where(d => d.IsChecked && d.CanWipe).ToList();
-        if (chosen.Count == 0) return;
-        if (!Elevation.IsAdministrator)
-        {
-            Elevation.OfferRestart("Checking a drive reads every sector straight from the disk and asks it for its error counts, which needs administrator rights.");
-            return;
-        }
-
-        IsBusy = true;
-        using var task = BackgroundTasks.Start(this, chosen.Count == 1 ? "Checking a Drive" : "Checking Drives");
-        BeginWipe(task, chosen.Count == 1 ? "Checking Drive Health" : $"Checking Drive Health ({chosen.Count} Drives)", "");
-        StopName = "Stop the Check";
-        _cts = new CancellationTokenSource();
-        var verdicts = new List<DriveVerdict>();
-        bool stopped = false;
-        try
-        {
-            foreach (var row in chosen)
-            {
-                if (_cts.IsCancellationRequested) break;
-                var check = await RunCheckAsync(row, null, chosen.IndexOf(row), chosen.Count, task, _cts.Token);
-                if (check is null)
-                {
-                    stopped = true;
-                    break;
-                }
-                verdicts.Add(check.Verdict);
-            }
-            Status = verdicts.Count == 0 ? "The check was stopped before any drive was finished. Nothing was written."
-                : $"Checked {verdicts.Count} {(verdicts.Count == 1 ? "drive" : "drives")}" + (stopped ? " before the check was stopped" : "") +
-                  $". Nothing was written to {(verdicts.Count == 1 ? "it" : "them")}; a report is saved in Reports\\Integrity Check.";
-        }
-        finally
-        {
-            EndWipe(stopped ? "Check Stopped" : verdicts.Contains(DriveVerdict.Failing) ? "Check Finished: Problems Found"
-                    : verdicts.Contains(DriveVerdict.Warning) ? "Check Finished: Worth Watching" : "Check Finished",
-                stopped ? GlyphStopped : verdicts.Contains(DriveVerdict.Failing) ? GlyphFailed
-                    : verdicts.Contains(DriveVerdict.Warning) ? GlyphWarning : GlyphDone);
-            IsBusy = false;
-        }
     }
 
     /// <summary>

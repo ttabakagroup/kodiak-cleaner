@@ -30,10 +30,6 @@ public sealed class BootItemViewModel : ObservableObject
     private System.Windows.Media.ImageSource? _icon;
     public System.Windows.Media.ImageSource? Icon { get => _icon; set { if (Set(ref _icon, value)) OnPropertyChanged(nameof(NoIcon)); } }
     public bool NoIcon => _icon is null;
-
-    private string _note = "";
-    /// <summary>"Turned Off" once disabled from here.</summary>
-    public string Note { get => _note; set => Set(ref _note, value); }
 }
 
 /// <summary>A bar in the Recent Restarts chart.</summary>
@@ -58,7 +54,6 @@ public sealed class BootTimerViewModel : ObservableObject, ILoadOnFirstVisit
         CancelCommand = new RelayCommand(CancelTiming, () => IsWaiting || IsMeasuring);
         RefreshCommand = new RelayCommand(RefreshWindowsLog, () => HasReport && !IsMeasuring);
         ShowInStartupCommand = new RelayCommand(ShowInStartup, () => Selected is { IsStartupEntry: true });
-        DisableCommand = new RelayCommand(DisableSelected, () => Highlighted.Any(r => r is { IsStartupEntry: true, Note: "" }));
         ClearHistoryCommand = new RelayCommand(ClearHistory, () => HasReport || _state.History.Count > 0);
     }
 
@@ -66,7 +61,6 @@ public sealed class BootTimerViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand CancelCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand ShowInStartupCommand { get; }
-    public ICommand DisableCommand { get; }
     public ICommand ClearHistoryCommand { get; }
 
     public ObservableCollection<BootItemViewModel> Items { get; } = new();
@@ -75,7 +69,7 @@ public sealed class BootTimerViewModel : ObservableObject, ILoadOnFirstVisit
     private BootItemViewModel? _selected;
     public BootItemViewModel? Selected { get => _selected; set => Set(ref _selected, value); }
 
-    /// <summary>Rows highlighted with Ctrl-click, Shift-click or a drag (0.8.90); Turn Off at Startup acts on all of them.</summary>
+    /// <summary>Rows highlighted with Ctrl-click, Shift-click or a drag (0.8.90).</summary>
     public IReadOnlyList<BootItemViewModel> Highlighted { get; set; } = Array.Empty<BootItemViewModel>();
 
     public bool IsAdministrator => Elevation.IsAdministrator;
@@ -327,7 +321,7 @@ public sealed class BootTimerViewModel : ObservableObject, ILoadOnFirstVisit
         int slow = r.Items.Count(i => i.Impact == BootImpact.High);
         Summary = r.Items.Count == 0 ? "Nothing slowed this start down that Windows lets Kodiak Cleaner see."
             : $"{r.Items.Count} item{(r.Items.Count == 1 ? "" : "s")}, slowest first. {slow} had a high impact. " +
-              "Turning off startup programs you don't need right away makes the next start quicker.";
+              "Open in Startup to turn off the ones you don't need right away; that makes the next start quicker.";
         WindowsLine = r.WindowsBootMs > 0
             ? $"Windows' own measurement: {BootTimer.Format(TimeSpan.FromMilliseconds(r.WindowsBootMs))} to start, " +
               $"{BootTimer.Format(TimeSpan.FromMilliseconds(r.WindowsMainPathMs))} until the desktop showed and " +
@@ -350,34 +344,12 @@ public sealed class BootTimerViewModel : ObservableObject, ILoadOnFirstVisit
         OnPropertyChanged(nameof(HasHistory));
     }
 
+    /// <summary>Opens Startup on the chosen program, where it can be turned off (Ted, 0.9.37: each tool keeps its own job).</summary>
     private void ShowInStartup()
     {
         if (Selected is not { IsStartupEntry: true } row) return;
         _navigate("startup");
         _startup.Filter = row.Item.StartupName;
-    }
-
-    /// <summary>Turns off the startup entry of every highlighted row (Ctrl-click, Shift-click or drag, 0.8.90).</summary>
-    private void DisableSelected()
-    {
-        var rows = Highlighted.Where(r => r is { IsStartupEntry: true, Note: "" }).ToList();
-        if (rows.Count == 0) return;
-        var entries = StartupManager.List();
-        var needAdmin = false;
-        foreach (var row in rows)
-        {
-            var entry = entries.FirstOrDefault(i => i.Enabled && i.Name == row.Item.StartupName);
-            if (entry is null) { row.Note = "Turned Off"; continue; }
-            try
-            {
-                StartupManager.SetEnabled(entry, false);
-                ActivityLog.Write("Startup", $"Turned off '{entry.Name}' (Boot Timer)");
-                row.Note = "Turned Off";
-            }
-            catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException) { needAdmin = true; }
-        }
-        _startup.RefreshCommand.Execute(null);
-        if (needAdmin) Elevation.OfferRestart("Changing this entry needs administrator rights.");
     }
 
     private void ClearHistory()

@@ -76,12 +76,11 @@ public sealed class CleaningItemsTests : IDisposable
     public void NewRiskyItemsAskFirstAndSafeOnesDont()
     {
         var catalog = CleanCatalog.Build().ToDictionary(t => t.Id);
-        foreach (var id in new[] { "adv.jumplists", "task.shellbags", "task.envpath", "task.wipefree" })
+        foreach (var id in new[] { "adv.jumplists", "task.shellbags", "task.envpath" })
             Assert.True(catalog[id].Advanced && catalog[id].Warning.Length > 0, id);
         foreach (var id in new[] { "task.explorermru", "task.typedurls", "task.userassist", "task.menuorder", "task.regedit", "task.7zip",
                      "adv.etl", "adv.driverlogs", "adv.iislogs", "adv.inetcookies" })
             Assert.True(catalog[id].Advanced && catalog[id].Warning.Length == 0, id);
-        Assert.True(catalog["task.wipefree"].RequiresAdmin);
         var downloads = catalog.Values.Where(t => t.Id.StartsWith("downloads.", StringComparison.Ordinal)).ToList();
         Assert.Equal(6, downloads.Count);
         Assert.All(downloads, t => Assert.True(t.Advanced && t.Warning.Length > 0 && t.Rules.All(r => !r.Recursive && r.Filter is not null)));

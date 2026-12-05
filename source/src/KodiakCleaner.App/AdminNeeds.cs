@@ -40,7 +40,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(ExtensionsViewModel)] = Need("Turning off or removing Chrome, Edge and Brave extensions, which uses the browsers' policies."),
         [typeof(IntegrityCheckViewModel)] = Need(
             "Drive File System, Windows Component Store and Windows System Files.",
-            "Drive Health's temperature, wear and error counts."),
+            "Drive Health's Scan Every Sector, temperature, wear and error counts."),
         [typeof(OptimizeViewModel)] = Need("Defragmenting, trimming and analyzing drives (Windows' own optimizer)."),
         [typeof(ProgramsViewModel)] = Need("Renaming, deleting the entry of, and removing leftovers of programs installed for all users."),
         [typeof(RegistryViewModel)] = Need("Fixing entries saved for all users (HKEY_LOCAL_MACHINE)."),
@@ -53,7 +53,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
             "Ending, pausing or changing the priority of other accounts' and Windows' processes, and their command lines.",
             "How much each program sends and receives over the network.",
             "Opening the Task Manager with Ctrl+Shift+Esc."),
-        [typeof(WiperViewModel)] = Need("Wiping an entire drive, and checking a drive's health (reading every sector, and its error counts)."),
+        [typeof(WiperViewModel)] = Need("Wiping an entire drive, and Check the Drive Afterwards (reading every sector, and its error counts)."),
     };
 
     /// <summary>The page's entry, or null when it works the same either way.</summary>

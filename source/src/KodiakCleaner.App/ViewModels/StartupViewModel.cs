@@ -99,86 +99,15 @@ public sealed class StartupViewModel : ObservableObject, ILoadOnFirstVisit
         DisableSelectedCommand = new RelayCommand(() => SetPicked(false), () => Picked().Any(i => i.Enabled));
         AddCommand = new RelayCommand(Add);
         HistoryCommand = new RelayCommand(() => { if (StartupHistoryWindow.Show(null)) Refresh(); });
-        TaskOnCommand = new RelayCommand(() => SetTask(true), () => HighlightedTasks.Any(t => !t.Enabled));
-        TaskOffCommand = new RelayCommand(() => SetTask(false), () => HighlightedTasks.Any(t => t.Enabled));
-        TaskDeleteCommand = new RelayCommand(DeleteTask, () => HighlightedTasks.Count > 0);
-        OpenTasksCommand = new RelayCommand(() => (System.Windows.Application.Current as App)?.ShowPage("tasks"));
+        OpenTasksCommand = new RelayCommand(() => ShowStartupTasks?.Invoke());
     }
 
-    // ------------------------------------------------ Scheduled tasks that start with Windows (Ted, 0.8.89)
+    // Scheduled tasks that start a program with Windows (Ted, 0.8.89) are listed by Tools > Scheduled Tasks, not here (Ted, 0.9.37:
+    // each tool keeps its own job). The Startup Tasks button opens it with Only Tasks That Run at Startup on.
 
-    /// <summary>
-    /// Scheduled tasks (not Windows' own) with a sign-in or startup trigger. They start programs with Windows too, but they
-    /// aren't startup entries, so they get their own card below the list.
-    /// </summary>
-    public ObservableCollection<ScheduledTaskItem> StartupTasks { get; } = new();
-
-    private ScheduledTaskItem? _selectedTask;
-    public ScheduledTaskItem? SelectedTask { get => _selectedTask; set => Set(ref _selectedTask, value); }
-
-    /// <summary>Task rows highlighted with Ctrl-click, Shift-click or a drag (0.8.90); the right-click menu acts on all of them.</summary>
-    public IReadOnlyList<ScheduledTaskItem> HighlightedTasks { get; set; } = Array.Empty<ScheduledTaskItem>();
-
-    private string _tasksSummary = "Reading scheduled tasks...";
-    /// <summary>The Show Scheduled Tasks switch on the toolbar (Ted, 0.8.102); remembered in Settings.</summary>
-    public bool ShowTasks
-    {
-        get => Settings.Current.ShowStartupTasks;
-        set
-        {
-            if (Settings.Current.ShowStartupTasks == value) return;
-            Settings.Current.ShowStartupTasks = value;
-            Settings.Current.Save();
-            OnPropertyChanged();
-        }
-    }
-
-    public string TasksSummary { get => _tasksSummary; private set => Set(ref _tasksSummary, value); }
-
-    public ICommand TaskOnCommand { get; }
-    public ICommand TaskOffCommand { get; }
-    public ICommand TaskDeleteCommand { get; }
+    /// <summary>Opens Scheduled Tasks showing only the tasks that run at startup (set by MainViewModel).</summary>
+    public Action? ShowStartupTasks { get; set; }
     public ICommand OpenTasksCommand { get; }
-
-    private void LoadTasks()
-    {
-        StartupTasks.Clear();
-        List<ScheduledTaskItem> all;
-        try { all = ScheduledTaskTools.ReadAll(); }
-        catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e))
-        {
-            TasksSummary = "Scheduled tasks couldn't be read on this PC.";
-            return;
-        }
-        foreach (var t in all.Where(StartupHistoryStore.IsStartupTask)) StartupTasks.Add(t);
-        StartupHistoryStore.RecordTasks(StartupTasks);
-        TasksSummary = StartupTasks.Count == 0
-            ? "No scheduled tasks start a program when you sign in or when Windows starts."
-            : $"{StartupTasks.Count} scheduled task{(StartupTasks.Count == 1 ? "" : "s")} start{(StartupTasks.Count == 1 ? "s" : "")} a program when you sign in " +
-              "or when Windows starts. These come from Windows Task Scheduler, not from a startup entry, so removing a program's startup " +
-              "entry doesn't stop them. Turning a task off is reversible; Delete backs it up first.";
-        FileIcons.LoadInto(StartupTasks.Where(i => i.NoIcon && i.HasProgram).ToList(), i => i.ProgramPath, (i, icon) => i.Icon = icon);
-    }
-
-    private void SetTask(bool enabled)
-    {
-        var failed = HighlightedTasks.Where(t => t.Enabled != enabled).Count(t => !t.TrySetEnabled(enabled));
-        if (failed > 0)
-            Elevation.OfferRestart("Changing this task needs administrator rights.");
-    }
-
-    private void DeleteTask()
-    {
-        var tasks = HighlightedTasks.ToList();
-        if (tasks.Count == 0) return;
-        var what = tasks.Count == 1 ? $"the scheduled task '{tasks[0].Name}'" : $"these {tasks.Count} scheduled tasks";
-        if (!Dialogs.Warn($"Delete {what}?\n\nKodiak Cleaner backs them up first, and you can put them back from " +
-                          "Tools > Scheduled Tasks > Restore. Turning them off instead is reversible.", "Delete Scheduled Task",
-                          tasks.Any(t => t.UsesPassword) ? ScheduledTaskTools.PasswordCaution : null)) return;
-        var problems = tasks.Select(ScheduledTaskTools.Delete).OfType<string>().ToList();
-        if (problems.Count > 0) Dialogs.Error(string.Join("\n\n", problems));
-        LoadTasks();
-    }
 
     private bool _loaded;
     /// <summary>Reads the list the first time the page is shown, so starting Kodiak Cleaner stays quick.</summary>
@@ -274,8 +203,9 @@ public sealed class StartupViewModel : ObservableObject, ILoadOnFirstVisit
         }
         OnPropertyChanged(nameof(AllChecked));
         FileIcons.LoadInto(Items.ToList(), i => FileIcons.ProgramOf(i.Command), (i, icon) => i.Icon = icon);
-        // Reading every task takes a moment, so the startup list shows first.
-        System.Windows.Application.Current?.Dispatcher.BeginInvoke(LoadTasks, System.Windows.Threading.DispatcherPriority.Background);
+        // Startup History still notes scheduled tasks that run at startup (so one that comes back is spotted); reading them takes
+        // a moment, so the startup list shows first.
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(StartupHistoryStore.RecordTasksNow, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private void Delete() => Remove(Picked());

@@ -184,7 +184,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <ContentControl Content="{Binding DiskHealthCard}" ContentTemplate="{StaticResource CardHead}" Tag="&#xE95E;" Focusable="False" />
-                        <DataGrid ItemsSource="{Binding Disks}" Margin="30,12,0,0" MaxHeight="260" PreviewMouseWheel="Inner_PreviewMouseWheel"
+                        <DataGrid ItemsSource="{Binding Disks}" SelectedItem="{Binding SelectedDisk}" Margin="30,12,0,0" MaxHeight="260" PreviewMouseWheel="Inner_PreviewMouseWheel"
                                   Visibility="{Binding HasDisks, Converter={StaticResource BoolToVis}}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Drive" Binding="{Binding Name}" Width="2*" IsReadOnly="True" />
@@ -207,6 +207,14 @@
                         </DataGrid>
                         <StackPanel Style="{StaticResource CardButtons}">
                             <Button Content="Check" Command="{Binding CheckDisksCommand}" />
+                            <!-- Read-only (Ted, 0.9.37; was Drive Wiper's Check Drive): the chosen drive's report, logged errors and every sector. -->
+                            <Button Command="{Binding ScanDiskCommand}"
+                                    ToolTip="Choose a drive in the list, then read every sector to find unreadable or slow areas. Nothing is written. Needs administrator rights.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Scan Every Sector" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </Border>

@@ -126,9 +126,6 @@ public sealed class Settings
     /// <see cref="KodiakCleaner.Core.Util.WindowSize.Placement"/>). Empty until the first close: the window then opens at the
     /// comfortable size, or maximized on a screen too small for it (Ted, 2026-11-28).</summary>
     public string WindowPlacement { get; set; } = "";
-    /// <summary>The Scheduled Tasks That Run at Startup card on the Startup page (Ted, 0.8.102). Off hides it and gives the
-    /// startup list the whole page; the tasks are still read, so Startup History keeps tracking them.</summary>
-    public bool ShowStartupTasks { get; set; } = true;
     /// <summary>Off: the sidebar always keeps the default width and the paperclip is hidden (Settings › General, 0.8.12).</summary>
     public bool SidebarAdjustable { get; set; } = true;
     /// <summary>Off hides the paperclip button; the sidebar keeps whatever width and lock it had.</summary>
@@ -390,7 +387,6 @@ public sealed class Settings
         SidebarWidth = Math.Clamp(ini.GetInt("General", "SidebarWidth", SidebarWidth), MinSidebarWidth, MaxSidebarWidth);
         PaneSizes = ini.Get("Layout", "Panes") ?? "";
         WindowPlacement = ini.Get("Layout", "Window") ?? "";
-        ShowStartupTasks = ini.GetBool("Layout", "ShowStartupTasks", ShowStartupTasks);
         HiddenTools = (ini.Get("Layout", "HiddenTools") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         SidebarLocked = ini.GetBool("General", "SidebarLocked", SidebarLocked);
         SidebarCollapsed = ini.GetBool("General", "SidebarCollapsed", SidebarCollapsed);
@@ -509,7 +505,6 @@ public sealed class Settings
         ini.Set("General", "SidebarWidth", SidebarWidth);
         ini.Set("Layout", "Panes", PaneSizes);
         ini.Set("Layout", "Window", WindowPlacement);
-        ini.Set("Layout", "ShowStartupTasks", ShowStartupTasks);
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
         ini.Set("General", "SidebarLocked", SidebarLocked);
         ini.Set("General", "SidebarCollapsed", SidebarCollapsed);
