@@ -123,7 +123,7 @@ Deep Cleaning finished.</code></pre></li>
 
 <section class="feature-group" id="status">
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">Windows</span><h2>Watch It Work: Progress, Logs and Status</h2><p class="lead">Every cleaning without a window (the command line, scheduled cleanings, Clean When Windows Starts and the jump list) writes each item and its result, with the time, to its own log in <code>Documents\\Kodiak Cleaner\\Logs\\Runs</code> (the newest 100 are kept), and a moving Kodiak Cleaner icon by the clock shows what it's cleaning; right-click it to open the log or stop after the current item. Type <code>KodiakCleaner.exe /status</code> in any terminal to ask a running Kodiak Cleaner what it's doing.</p></div>
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Watch It Work: Progress, Logs and Status</h2><p class="lead">Every cleaning without a window (the command line, scheduled cleanings, Clean When Windows Starts and the jump list) writes each item and its result, with the time, to its own log in <code>Documents\\Kodiak Cleaner\\Logs\\Runs</code> (kept for Settings &gt; General &gt; Keep Reports and Logs For, 90 days unless you choose fewer), and a moving Kodiak Cleaner icon by the clock shows what it's cleaning; right-click it to open the log or stop after the current item. Type <code>KodiakCleaner.exe /status</code> in any terminal to ask a running Kodiak Cleaner what it's doing.</p></div>
     <div class="card reveal"><span class="icon">${icons.terminal}</span><h3>What You See in the Terminal</h3><pre><code>${pre(cliRunSample)}</code></pre></div>
     ${table("Output and log switches", cliRunOptions, "Switch")}
   </div>
