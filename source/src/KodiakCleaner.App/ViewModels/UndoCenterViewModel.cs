@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -69,6 +69,8 @@ public sealed class UndoCenterViewModel : ObservableObject, ILoadOnFirstVisit
         var owner = Application.Current?.MainWindow;
         var places = new List<UndoPlace>
         {
+            new("Big Cleanings", "\uE7B8", "Files a big cleaning removed, saved in a ZIP first when Big Cleaning Safeguard backs up (kept 7 days). Open the ZIP and copy files back to where their folder names say.",
+                Status(Settings.Data.BigCleanings, "*.zip"), "Open Big Cleaning Backups", () => Elevation.OpenFolder(Settings.Data.BigCleanings)),
             new("Drivers", "", "Drivers Driver Cleaner removed: it makes a restore point first, and keeps a copy of each driver.",
                 Status(Settings.Data.Drivers), "Open Driver Cleaner", () => _navigate("drivers")),
             new("Duplicate Files", "", "Copies Duplicate Finder moved to a folder instead of deleting, put back where they were.",
