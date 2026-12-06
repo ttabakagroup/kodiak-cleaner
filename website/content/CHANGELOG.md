@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.46 Beta] - 2026-12-06
+
+### Fixed
+- Recycle Bin menu: when another program removes Open Kodiak Cleaner while the app is closed, it now comes back by itself a minute after you sign in and three minutes after an update, without opening the app. The activity log notes each time it had to put it back.
+
 ## [0.9.45 Beta] - 2026-12-06
 
 ### Fixed
