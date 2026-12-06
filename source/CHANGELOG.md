@@ -8,6 +8,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.42 Beta] - 2026-12-06
 
 ### New
+- Built-In Apps, a new tool under Speed and Startup: remove the apps that came with Windows and you never use, such as Clipchamp, News or Solitaire. Apps Windows needs are marked Keep, and every removed app is listed with a Get It Again button that opens it in the Microsoft Store.
 - Program Updates, a new tool under Repair and History: see which of your programs have a newer version and update one, or all at once, with Windows Package Manager. It goes online only after you turn it on there.
 - Cookies to Keep (Settings > Cleaning): add the sites you want to stay signed in to, and clearing a browser's cookies removes every other site's cookies but leaves theirs. Works for Chrome, Edge, Brave, Firefox and the other supported browsers.
 - Restore Settings, next to Back Up Settings (Settings > Application): puts a settings backup back, with its Programs and Startup histories, and restarts. Your current settings are backed up first. Copy a backup to a new PC to bring your setup with you.

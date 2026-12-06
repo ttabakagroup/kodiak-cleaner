@@ -149,6 +149,8 @@ public sealed class Settings
     public List<string> CookiesToKeep { get; set; } = new();
     /// <summary>Program Updates (0.9.43, <c>[Programs] UpdatesAllowed</c>): winget checks online, so off until the page's Turn On.</summary>
     public bool ProgramUpdatesAllowed { get; set; }
+    /// <summary>Built-In Apps (0.9.43, <c>[Built-In Apps] Removed</c>): apps removed there, newest first, for Get It Again.</summary>
+    public List<RemovedApp> RemovedApps { get; set; } = new();
     /// <summary>Settings' Sort By dropdown: A to Z instead of the Default order (General, then the most used).</summary>
     public bool SettingsAToZ { get; set; }
     public bool ShowBetaNotice { get; set; } = true;
@@ -399,6 +401,7 @@ public sealed class Settings
             .Select(KodiakCleaner.Core.Cleaning.CookieKeep.Normalize).OfType<string>().Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
         KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
         ProgramUpdatesAllowed = ini.GetBool("Programs", "UpdatesAllowed", false);
+        RemovedApps = RemovedApp.ParseList(ini.Get("Built-In Apps", "Removed"));
         SidebarLocked = ini.GetBool("General", "SidebarLocked", SidebarLocked);
         SidebarCollapsed = ini.GetBool("General", "SidebarCollapsed", SidebarCollapsed);
         SidebarAdjustable = ini.GetBool("General", "SidebarAdjustable", SidebarAdjustable);
@@ -519,6 +522,7 @@ public sealed class Settings
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
         ini.Set("Cleaning", "CookiesToKeep", string.Join(",", CookiesToKeep));
         ini.Set("Programs", "UpdatesAllowed", ProgramUpdatesAllowed);
+        ini.Set("Built-In Apps", "Removed", RemovedApp.FormatList(RemovedApps));
         KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
         ini.Set("General", "SidebarLocked", SidebarLocked);
         ini.Set("General", "SidebarCollapsed", SidebarCollapsed);
@@ -675,6 +679,21 @@ public sealed record StartModeOption(StartMode Mode, string Label)
 
 /// <summary>A choice in Settings > General > Save a Detailed Report of Background Cleanings.</summary>
 /// <summary>A choice in Settings > General > Keep Reports and Logs For.</summary>
+/// <summary>An app Built-In Apps removed: its name, Store family name (for Get It Again) and when.</summary>
+public sealed record RemovedApp(string Title, string FamilyName, DateTime When)
+{
+    public string WhenText => When.ToString("d");
+
+    /// <summary>"Title|Family|yyyy-MM-dd;..." (at most 50 kept).</summary>
+    public static string FormatList(IEnumerable<RemovedApp> list) =>
+        string.Join(";", list.Take(50).Select(r => $"{r.Title.Replace("|", " ").Replace(";", " ")}|{r.FamilyName}|{r.When:yyyy-MM-dd}"));
+
+    public static List<RemovedApp> ParseList(string? text) =>
+        (text ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(e => e.Split('|')).Where(p => p.Length == 3)
+            .Select(p => new RemovedApp(p[0], p[1], DateTime.TryParse(p[2], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? d : DateTime.MinValue))
+            .ToList();
+}
+
 /// <summary>A Warn Me When a Drive Is Almost Full choice (0 = Off).</summary>
 public sealed record LowSpaceOption(int Gb, string Label);
 

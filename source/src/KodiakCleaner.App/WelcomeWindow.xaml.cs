@@ -25,6 +25,7 @@ public partial class WelcomeWindow : Window
         new("Archives and Discs", ": open, extract, create and convert ZIP, 7Z, RAR, ISO and more"),
         new("Boot Timer", ": restart and time startup, then see what slows it down"),
         new("Browser Extensions", ": every browser's add-ons; turn them off or remove them"),
+        new("Built-In Apps", ": the apps that came with Windows, with what each is for; remove the ones you don't use"),
         new("Check My PC", ": a quick look at free space, startup programs, restore points and more, with a button to fix each one"),
         new("Cleaner", ": temporary files, browser caches, logs and the Recycle Bin, with Cleaning Reports of every cleaning"),
         new("Command Line", ": clean, fix the registry and uninstall from scripts, with every switch under Settings, Command Line"),

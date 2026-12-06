@@ -39,6 +39,7 @@ public sealed class MainViewModel : ObservableObject
         Checkup = new CheckupViewModel(Navigate);
         UndoCenter = new UndoCenterViewModel(Navigate, Duplicates.RestoreCommand);
         ProgramUpdates = new ProgramUpdatesViewModel();
+        BuiltInApps = new BuiltInAppsViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -65,6 +66,7 @@ public sealed class MainViewModel : ObservableObject
 
         // Glyphs from Segoe Fluent Icons / Segoe MDL2 Assets. Every page here can be pinned to Favorites (Ted, 2026-10-23);
         // the rest show under Tools, A to Z (Ted's choice). The key is the page's --page= name.
+        Pinnable.Add(new NavPage("Built-In Apps", "\uE71D", BuiltInApps, OnNavigated, key: "builtinapps"));
         Pinnable.Add(new NavPage("Check My PC", "\uE9D9", Checkup, OnNavigated, key: "checkup"));
         Pinnable.Add(new NavPage("Cleaner", "\uE74D", Cleaner, OnNavigated, key: "cleaner"));
         Pinnable.Add(new NavPage("Program Updates", "\uE895", ProgramUpdates, OnNavigated, key: "programupdates"));
@@ -170,6 +172,7 @@ public sealed class MainViewModel : ObservableObject
     public CheckupViewModel Checkup { get; }
     public UndoCenterViewModel UndoCenter { get; }
     public ProgramUpdatesViewModel ProgramUpdates { get; }
+    public BuiltInAppsViewModel BuiltInApps { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -623,6 +626,7 @@ public sealed class MainViewModel : ObservableObject
         ["checkup"] = Checkup,
         ["undo"] = UndoCenter,
         ["programupdates"] = ProgramUpdates,
+        ["builtinapps"] = BuiltInApps,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

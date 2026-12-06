@@ -309,10 +309,11 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 
 | Key | Page | Key | Page |
 |---|---|---|---|
-| `about` | About | `programupdates` | Program Updates |
-| `archives` | Archives and Discs | `programs` | Programs |
-| `boottimer` | Boot Timer | `registry` | Registry |
-| `extensions` | Browser Extensions | `resources` | Resource Watch |
+| `about` | About | `rename` | Mass Rename |
+| `archives` | Archives and Discs | `programupdates` | Program Updates |
+| `boottimer` | Boot Timer | `programs` | Programs |
+| `extensions` | Browser Extensions | `registry` | Registry |
+| `builtinapps` | Built-In Apps | `resources` | Resource Watch |
 | `checkup` | Check My PC | `tasks` | Scheduled Tasks |
 | `cleaner` | Cleaner | `sectors` | Sector Viewer |
 | `optimize` | Defrag and TRIM | `settings` | Settings |
@@ -325,7 +326,6 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 | `hash` | Hash Checker | `usbwriter` | USB Writer |
 | `integrity` | Integrity Check | `virtualdrives` | Virtual Drives |
 | `largefiles` | Large Files | `windowsimage` | Windows Image |
-| `rename` | Mass Rename |  |  |
 
 Settings pages open the same way:
 
@@ -384,6 +384,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | **Archives and Discs** | Opens ZIP, 7Z, RAR, TAR (plain, GZ, BZ2, XZ), GZ, BZ2, XZ and CAB archives, ISO disc images (UDF too, as on DVD and Blu-ray images), BIN/CUE, MDF and IMG images, VHD and VHDX virtual disks, and Windows images (install.wim, install.esd and split install.swm sets, one folder per edition), in a File Explorer style view with a folder tree. Extract everything or just what you pick; double-click a file to open it without extracting. Creates and edits ZIP, TAR, TAR.GZ and ISO files (add files and folders, new folders, delete), and Save As converts between them, keeping a bootable ISO bootable for BIOS and UEFI. 7Z and RAR are open and extract only. A Total bar shows how much of a CD, DVD or Blu-ray the files fill. Files only change when you click Save, and saving builds a new file before replacing the old one, with a step-by-step log. Burn, Write to USB and Mount hand the open image to Disc Burner, USB Writer and Virtual Drives. |
 | **Boot Timer** | Restarts the PC and times it: shutting down, Windows starting, and the desktop settling after sign-in. Then lists what slowed the start, slowest first (startup programs with their processor time and disk use, plus drivers, services and devices Windows itself found slow when run as administrator), with Open in Startup, which opens Startup on that program to turn it off there. Keeps the last 10 timings as a chart. |
 | **Browser Extensions** | Lists the extensions in Ablaze Floorp, Brave, Google Chrome, Helium, Microsoft Edge, Mozilla Firefox, Mullvad Browser and Vivaldi, with their icons, versions and on or off state. Right-click to turn one off or on, or remove it, or use its On switch. Chrome, Edge and Brave are changed through their own extension policies (needs administrator); Firefox-based add-ons can be removed while the browser is closed. |
+| **Built-In Apps** | Lists the apps that came with Windows, such as Clipchamp, News, Solitaire and Xbox, with a short note on each (apps Windows needs, such as the Store and Calculator, are marked Keep and need a second yes). Tick one or more and remove them for your account; each removal is recorded under Removed Apps with a Get It Again button that opens the app in the Microsoft Store. |
 | **Check My PC** | A quick, read-only look at what most often slows a PC or puts it at risk: free space on the Windows drive, the last cleaning, how many programs start with Windows, the newest restore point (as administrator), the Recycle Bin, how long since the last restart (and whether Windows is waiting for one), and a laptop's battery health. Worst first, each with a button to the tool that deals with it. Nothing is changed and nothing leaves the PC. |
 | **Defrag and TRIM** | Lists your drives with their type (Hard Drive, SSD, NVMe SSD, Flash Drive) and gives each the right step with Windows' own optimizer: hard drives are defragmented (Analyze shows how fragmented they are first), SSDs are trimmed, flash drives are left alone. Tick one drive or all of them. Needs administrator rights. |
 | **Disc Burner** | Writes ISO images to CDs, DVDs and Blu-ray discs with Windows' own disc burning and reads them back, erases rewritable discs and copies data discs to ISO files. Its Audio CD part rips CDs to WAV, MP3, AAC or WMA, converts audio files and burns audio CDs. |

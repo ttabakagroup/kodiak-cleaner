@@ -26,7 +26,7 @@ public static class ToolGroups
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
         ["drivers"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["programupdates"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
-        ["boottimer"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
+        ["boottimer"] = Speed, ["builtinapps"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
     /// <summary>Extra words Find a Tool matches besides the page's own name (what people call the job).</summary>
@@ -38,6 +38,7 @@ public static class ToolGroups
         ["startup"] = "startup start boot slow login sign-in autorun",
         ["programs"] = "programs apps uninstall remove software installed",
         ["archives"] = "zip 7z rar tar iso extract compress archive unzip open image",
+        ["builtinapps"] = "built-in apps store bloat bloatware remove preinstalled xbox weather news",
         ["boottimer"] = "boot slow start startup time how long",
         ["extensions"] = "browser extensions add-ons addons plugins chrome edge firefox",
         ["optimize"] = "defrag defragment trim ssd speed optimize",
