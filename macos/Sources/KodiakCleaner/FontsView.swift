@@ -90,7 +90,8 @@ struct FontsView: View {
             PageHeader(title: "Fonts", subtitle: "The fonts on this Mac, each shown in its own letters. Fonts you added and don't use can go to the Trash; fonts that came with macOS stay.")
             HStack(spacing: 10) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
-                Toggle("Show Fonts for Everyone", isOn: $state.showAll).toggleStyle(KCCheckboxStyle())
+                Button("Show Fonts for Everyone") { state.showAll.toggle() }.kcButton(state.showAll ? .accent : .secondary)
+                    .accessibilityAddTraits(state.showAll ? .isSelected : [])
                     .help("Also list the fonts in /Library/Fonts and the ones that came with macOS (they can't be removed here)")
                 Spacer()
                 Button("Open Fonts Folder") {

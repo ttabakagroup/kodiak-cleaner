@@ -44,7 +44,8 @@ struct ExtensionsView: View {
                        subtitle: "The extensions in each browser on this Mac, with their versions and whether they're on, so you can spot ones you don't recognize.")
             HStack(spacing: 10) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
-                Toggle("Turned Off Only", isOn: $state.offOnly).toggleStyle(KCCheckboxStyle())
+                Button("Turned Off Only") { state.offOnly.toggle() }.kcButton(state.offOnly ? .accent : .secondary)
+                    .accessibilityAddTraits(state.offOnly ? .isSelected : [])
                 Spacer()
                 Button("Refresh") { state.load() }.kcButton(.secondary).disabled(state.working)
             }
