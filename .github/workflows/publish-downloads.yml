@@ -1,17 +1,20 @@
 name: Publish Downloads and Website
 
-# Uploads the newest Windows, Linux and Mac downloads in releases/ to the R2 bucket behind www.kodiakcleaner.app/download/
-# and deploys the website, so a push to main is all a new release needs.
+# Uploads the newest Windows, Linux and Mac downloads to the R2 bucket behind www.kodiakcleaner.app/download/ and deploys
+# the website, so a push to main is all a new release needs. Linux and Mac files come from releases/ in git; the Windows MSI
+# and Portable ZIP come from the Build MSI run for the same commit (.github/scripts/fetch-windows-build.sh), so they are no
+# longer committed (2026-12-06: they added ~150 MB to the repository every release).
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 
 on:
   push:
     branches: [main]
-    paths: ['releases/**', 'website/**', '.github/workflows/publish-downloads.yml']
+    paths: ['releases/**', 'website/**', 'source/version.json', '.github/workflows/publish-downloads.yml', '.github/scripts/fetch-windows-build.sh']
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read # the Windows build's artifact
 
 concurrency:
   group: publish-downloads
@@ -48,6 +51,12 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         with:
           node-version: 22
+
+      - name: Get the Windows build for this commit
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/fetch-windows-build.sh
 
       # The newest Windows folder (Windows-<ver>-beta or Windows-<ver>-dev), the newest Linux-<ver>-dev and Mac-<ver>-dev
       # folders, and the names the website links to (site.config.json).

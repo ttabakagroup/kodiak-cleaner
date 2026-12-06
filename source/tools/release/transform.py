@@ -50,7 +50,7 @@ root_layout = """### Project Layout
 .github/workflows/      GitHub Actions build and release (builds from source/)
 assets/logo/            the logo and every file made from it (README.txt explains each)
 macos/                  Kodiak Cleaner for Mac (SwiftUI), built and tested on a GitHub Mac
-releases/               the newest Windows (MSI and Portable ZIP), Linux (AppImage and .deb ZIPs) and Mac (DMG and ZIP) downloads
+releases/               the newest Linux (AppImage and .deb ZIPs) and Mac (DMG and ZIP) downloads (Windows comes from the Build MSI workflow)
 source/                 the Windows app: everything needed to build Kodiak Cleaner
 website/                the Kodiak Cleaner website (Cloudflare Pages)
 website/github/         this page's screenshots and the release notes for GitHub releases
@@ -72,7 +72,7 @@ import re
 m_ = re.search(r"^Both are a single self-contained program.*\n", root, re.M)
 assert m_
 anchor = m_.group(0)
-root = root.replace(anchor, anchor + "\nCopies of the newest Windows and Linux downloads are also kept in the [releases](releases/) folder of this repository. Older versions are on the Releases page.\n", 1)
+root = root.replace(anchor, anchor + "\nCopies of the newest Linux and Mac downloads are also kept in the [releases](releases/) folder of this repository; Windows builds come from the Build MSI workflow. Older versions are on the Releases page.\n", 1)
 (R/'README.md').write_text(root)
 s = src.replace("docs/images/", "../website/github/images/")
 s = "\n".join(l for l in s.split("\n") if not l.startswith(("docs/images/  ", ".github/workflows/  ", "../website/github/images/  ")))

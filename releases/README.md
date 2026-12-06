@@ -1,8 +1,8 @@
 # Releases
 
-The newest downloads of Kodiak Cleaner, kept here as copies. Only the newest build of each app is kept, so the repository stays small. Every release is on the [Releases page](https://github.com/ttabakagroup/kodiak-cleaner/releases), and the website has the same downloads at [www.kodiakcleaner.app](https://www.kodiakcleaner.app/).
+The newest Linux and Mac downloads of Kodiak Cleaner, kept here as copies. Only the newest build of each app is kept, so the repository stays small. Every release is on the [Releases page](https://github.com/ttabakagroup/kodiak-cleaner/releases), and the website has the same downloads at [www.kodiakcleaner.app](https://www.kodiakcleaner.app/).
 
-**Windows** (`Windows-<version>-beta/`, for example `Windows-0.9.0-beta/`)
+**Windows** is no longer kept here: the Build MSI workflow builds it from each commit, and publishing takes it from there. The [Releases page](https://github.com/ttabakagroup/kodiak-cleaner/releases) and the website carry:
 
 - `KodiakCleaner-Beta-Setup.msi`: the installer
 - `KodiakCleaner-Beta-Portable.zip`: the portable version plus its Docs folder

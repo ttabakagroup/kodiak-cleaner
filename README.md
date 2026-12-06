@@ -81,7 +81,7 @@ Get the newest build from the **[download page](https://www.kodiakcleaner.app/do
 
 Both are a single self-contained program, so there's nothing else to install. The file names stay the same every release (the version is in the release name), and the Portable ZIP has a `Docs` folder with the changelog, read me, license, privacy policy, Terms of Use and links to the website and the newest download, as plain text. The installer puts the same folder in `Program Files\Kodiak Cleaner\Docs`.
 
-Copies of the newest Windows and Linux downloads are also kept in the [releases](releases/) folder of this repository. Older versions are on the Releases page.
+Copies of the newest Linux and Mac downloads are also kept in the [releases](releases/) folder of this repository; Windows builds come from the Build MSI workflow. Older versions are on the Releases page.
 
 ### System Requirements
 
@@ -524,7 +524,7 @@ On Linux, publish the exe and run `bash installer/package-linux.sh publish dist`
 .github/workflows/      GitHub Actions build and release (builds from source/)
 assets/logo/            the logo and every file made from it (README.txt explains each)
 macos/                  Kodiak Cleaner for Mac (SwiftUI), built and tested on a GitHub Mac
-releases/               the newest Windows (MSI and Portable ZIP), Linux (AppImage and .deb ZIPs) and Mac (DMG and ZIP) downloads
+releases/               the newest Linux (AppImage and .deb ZIPs) and Mac (DMG and ZIP) downloads (Windows comes from the Build MSI workflow)
 source/                 the Windows app: everything needed to build Kodiak Cleaner
 website/                the Kodiak Cleaner website (Cloudflare Pages)
 website/github/         this page's screenshots and the release notes for GitHub releases

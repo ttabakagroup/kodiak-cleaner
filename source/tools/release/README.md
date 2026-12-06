@@ -21,3 +21,11 @@ Paths inside are written for the build container (Source at `/home/claude/k/Kodi
 6. `git push origin main` and wait for Build MSI and Publish Downloads and Website to go green.
 7. `KC_WORKING_COPY=<the project folder's working copy of the app> bash sync-after.sh V PV` updates the project's website, repo copy and
    that working copy (changed files and dist/). Keep only the newest two release-<ver> folders.
+
+## Windows files are no longer committed (2026-12-06)
+
+releases/Windows-<ver>-<channel>/ isn't committed any more (each release added ~150 MB to the repository). On a push to main,
+Publish Downloads and Website runs `.github/scripts/fetch-windows-build.sh`, which waits for the Build MSI run of the same commit
+and takes its MSI and Portable ZIP from the artifact (kept 14 days); Create GitHub Release does the same. A version bump in
+source/version.json starts the publish. The scripts here that still copy Windows files into releases/ should skip that step.
+Linux and Mac files stay in releases/ (about 6 MB).

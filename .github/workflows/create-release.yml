@@ -1,6 +1,7 @@
 name: Create GitHub Release
 
-# Makes a pre-release for the newest builds in releases/ when you click Run workflow. If that version's release
+# Makes a pre-release for the newest builds when you click Run workflow (Windows from this commit's Build MSI artifact,
+# kept 14 days; Linux and Mac from releases/). If that version's release
 # already exists, it updates its title, notes and files instead (run it again after a Linux or Mac build lands).
 # Tag: v<windows version>-<channel>, for example v0.9.0-beta (v0.8.121-dev before the Beta).
 # Notes: website/github/release-notes/<version>-<channel>.md, for example 0.9.0-beta.md.
@@ -13,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # the Windows build's artifact
 
 jobs:
   release:
@@ -22,6 +24,11 @@ jobs:
       created: ${{ steps.create.outputs.created }}
     steps:
       - uses: actions/checkout@v5
+
+      - name: Get the Windows build for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/fetch-windows-build.sh
 
       - name: Create the release
         id: create
