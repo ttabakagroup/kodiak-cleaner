@@ -367,6 +367,17 @@ public sealed record DriveHealthSnapshot
     public DriveOutlook Outlook { get; init; }
     public List<string> Reasons { get; init; } = [];
     public string Estimate { get; init; } = "";
+    /// <summary>The normalized Current value of the attributes that have a failure threshold, by id (for the forecast).</summary>
+    public Dictionary<int, int>? Normalized { get; init; }
+    /// <summary>Those attributes' thresholds, by id.</summary>
+    public Dictionary<int, int>? Limits { get; init; }
+    /// <summary>Errors the drive logged in its own error log over its whole life (ATA summary error log or NVMe error log).</summary>
+    public long? DriveErrorCount { get; init; }
+    /// <summary>Where the drive, its self-tests or the surface test found blocks it couldn't read.</summary>
+    public List<BadBlock>? BadBlocks { get; init; }
+    /// <summary>The hash of the line before this one in the drive's log, and this line's own hash (tamper evidence).</summary>
+    public string? Prev { get; init; }
+    public string? Hash { get; init; }
     /// <summary>Not kept in the history file (it's in the report).</summary>
     [JsonIgnore] public IReadOnlyList<SmartAttribute> Attributes { get; init; } = [];
     [JsonIgnore] public NvmeHealth? Nvme { get; init; }
@@ -440,7 +451,14 @@ public static class DriveHealthAdvisor
                 Add(DriveOutlook.ReplaceSoon, $"Pending sectors grew from {N(p0)} to {N(p)} since {first.When:d MMM yyyy}.");
             if (s.MediaErrors is { } m && first.MediaErrors is { } m0 && m > m0)
                 Add(DriveOutlook.ReplaceSoon, $"Data integrity errors grew from {N(m0)} to {N(m)} since {first.When:d MMM yyyy}.");
+            var last = previous[^1];
+            if (s.DriveErrorCount is { } de && last.DriveErrorCount is { } de0 && de > de0)
+                Add(DriveOutlook.Watch, $"The drive logged {N(de - de0)} new {Plural(de - de0, "error", "errors")} in its own error log since {last.When:d MMM yyyy}.");
+            if (s.ReportedUncorrectable is { } ru && last.ReportedUncorrectable is { } ru0 && ru > ru0)
+                Add(DriveOutlook.ReplaceSoon, $"Reads it couldn't correct grew from {N(ru0)} to {N(ru)} since {last.When:d MMM yyyy}.");
         }
+        if (s.BadBlocks?.Count(b => b.Source != "Surface Test") is int own and > 0)
+            Add(DriveOutlook.Watch, $"The drive's own logs name {own} {Plural(own, "block", "blocks")} it couldn't read (see Bad Blocks).");
 
         if (s.Reallocated > 0 && !found.Any(f => f.Text.StartsWith("Replaced sectors grew", StringComparison.Ordinal)))
             Add(DriveOutlook.Watch, $"{N(s.Reallocated.Value)} worn {Plural(s.Reallocated.Value, "sector was", "sectors were")} already replaced with spares. Watch whether this grows.");
@@ -511,14 +529,17 @@ public static class DriveHealthAdvisor
 }
 
 /// <summary>
-/// Each drive's history (Reports\Drive Health\History\&lt;model&gt; &lt;serial&gt;.jsonl): one line per check with the
-/// numbers that matter and the recommendation, so a later check sees what changed and the person has a record.
+/// Each drive's log (Ted, 2026-12-06): a folder per drive under the protected Drive Health log folder, holding History.jsonl
+/// (one line per check, oldest first) and Reports\ (a copy of every report). Every line carries the previous line's hash
+/// and its own, so a changed or removed line shows up when the log is checked. On Windows the folder only lets accounts add
+/// to it (<see cref="DriveHealthLog"/>); deleting or rewriting it means changing its permissions first.
 /// </summary>
 public static class DriveHealthHistory
 {
     private static readonly JsonSerializerOptions Json = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull, Converters = { new JsonStringEnumConverter() } };
+    public const string FileName = "History.jsonl";
 
-    /// <summary>A file name for a drive that stays the same as long as its model and serial do (and never contains a path character).</summary>
+    /// <summary>A folder name for a drive that stays the same as long as its model and serial do (and never contains a path character).</summary>
     public static string Key(string model, string serial)
     {
         var raw = (model.Trim() + " " + (serial.Trim().Length > 0 ? serial.Trim() : "No Serial")).Trim();
@@ -526,34 +547,89 @@ public static class DriveHealthHistory
         return clean.Length > 100 ? clean[..100] : clean.Length == 0 ? "Drive" : clean;
     }
 
-    public static string FileOf(string folder, DriveHealthSnapshot s) => Path.Combine(folder, Key(s.Model, s.Serial) + ".jsonl");
+    public static string FolderOf(string root, string model, string serial) => Path.Combine(root, Key(model, serial));
+    public static string FileOf(string root, DriveHealthSnapshot s) => Path.Combine(FolderOf(root, s.Model, s.Serial), FileName);
 
-    public static string Line(DriveHealthSnapshot s) => JsonSerializer.Serialize(s, Json);
-
-    public static void Append(string folder, DriveHealthSnapshot s)
+    /// <summary>The line as stored: <paramref name="prev"/> chained in and the line's own SHA-256 (over the line with Hash empty).</summary>
+    public static string Line(DriveHealthSnapshot s, string? prev = null)
     {
-        Directory.CreateDirectory(folder);
-        File.AppendAllText(FileOf(folder, s), Line(s) + "\n", new UTF8Encoding(false));
+        var body = JsonSerializer.Serialize(s with { Prev = prev ?? "", Hash = null }, Json);
+        return body[..^1] + ",\"Hash\":\"" + HashOf(body) + "\"}";
+    }
+
+    /// <summary>The line without its trailing Hash field, as it was hashed; null when it doesn't end in one.</summary>
+    private static string? Body(string line)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(line.TrimEnd(), "^(.*),\"Hash\":\"([0-9a-f]{64})\"}$");
+        return m.Success ? m.Groups[1].Value + "}" : null;
+    }
+
+    private static string HashOf(string text) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
+
+    /// <summary>Adds a check to the drive's log, chained to the last line.</summary>
+    public static void Append(string root, DriveHealthSnapshot s)
+    {
+        var path = FileOf(root, s);
+        DriveHealthLog.EnsureFolder(Path.GetDirectoryName(path)!);
+        string? prev = null;
+        if (File.Exists(path))
+            prev = File.ReadLines(path).Where(l => !string.IsNullOrWhiteSpace(l)).Select(TryRead).LastOrDefault(x => x is not null)?.Hash;
+        DriveHealthLog.AppendText(path, Line(s, prev) + "\n");
     }
 
     /// <summary>Every earlier check of this drive, oldest first; lines that don't read are skipped.</summary>
-    public static List<DriveHealthSnapshot> Load(string folder, string model, string serial)
+    public static List<DriveHealthSnapshot> Load(string root, string model, string serial)
     {
-        var path = Path.Combine(folder, Key(model, serial) + ".jsonl");
+        var path = Path.Combine(FolderOf(root, model, serial), FileName);
         if (!File.Exists(path)) return [];
         return Parse(File.ReadAllLines(path));
     }
 
-    public static List<DriveHealthSnapshot> Parse(IEnumerable<string> lines)
+    private static DriveHealthSnapshot? TryRead(string line)
     {
-        var list = new List<DriveHealthSnapshot>();
-        foreach (var line in lines)
+        try { return JsonSerializer.Deserialize<DriveHealthSnapshot>(line, Json); }
+        catch (JsonException) { return null; }
+    }
+
+    public static List<DriveHealthSnapshot> Parse(IEnumerable<string> lines) =>
+        lines.Where(l => !string.IsNullOrWhiteSpace(l)).Select(TryRead).OfType<DriveHealthSnapshot>().OrderBy(s => s.When).ToList();
+
+    /// <summary>
+    /// Checks a log's chain: every line must hash to its own Hash and name the line before it. Returns how many lines were
+    /// checked and, when something was changed, removed or added out of order, a sentence saying where.
+    /// </summary>
+    public static (int Lines, string? Problem) Verify(IEnumerable<string> lines)
+    {
+        string prev = "";
+        int n = 0;
+        foreach (var line in lines.Where(l => !string.IsNullOrWhiteSpace(l)))
         {
-            if (string.IsNullOrWhiteSpace(line)) continue;
-            try { if (JsonSerializer.Deserialize<DriveHealthSnapshot>(line, Json) is { } s) list.Add(s); }
-            catch (JsonException) { }
+            n++;
+            var s = TryRead(line);
+            if (s is null) return (n, $"Line {n} of the log can't be read: it was changed.");
+            if (s.Hash is null) return (n, $"Line {n} has no check mark: it was added by hand or by an older version.");
+            if ((s.Prev ?? "") != prev) return (n, $"A line before line {n} was removed or changed.");
+            if (Body(line) is not { } body || HashOf(body) != s.Hash) return (n, $"Line {n} was changed after it was written.");
+            prev = s.Hash;
         }
-        return list.OrderBy(s => s.When).ToList();
+        return (n, null);
+    }
+
+    /// <summary>Copies an older version's history file (Reports\Drive Health\History\&lt;key&gt;.jsonl) into the log once.</summary>
+    public static int Import(string oldFolder, string root)
+    {
+        if (!Directory.Exists(oldFolder)) return 0;
+        int count = 0;
+        foreach (var file in Directory.EnumerateFiles(oldFolder, "*.jsonl"))
+        {
+            var lines = Parse(File.ReadAllLines(file));
+            if (lines.Count == 0) continue;
+            var target = FileOf(root, lines[0]);
+            if (File.Exists(target)) continue;
+            foreach (var s in lines) { Append(root, s with { Prev = null, Hash = null }); count++; }
+        }
+        return count;
     }
 }
 
@@ -603,6 +679,8 @@ public static class DriveHealthReportFile
         Add("Self-Test", s.SelfTest);
         Add("Surface Test", s.Surface);
         Add($"Logged Disk Errors ({DriveHealthCheck.EventDays} Days)", s.LoggedErrors.ToString(CultureInfo.CurrentCulture));
+        Add("Drive's Own Error Log", Num(s.DriveErrorCount) is { } de ? de + " in its life" : null);
+        Add("Bad Blocks Found", s.BadBlocks is { Count: > 0 } bb ? bb.Count.ToString(CultureInfo.CurrentCulture) : null);
         return list;
     }
 
@@ -625,6 +703,25 @@ public static class DriveHealthReportFile
         sb.AppendLine();
         sb.AppendLine("Details");
         foreach (var (n, v) in Facts(s)) sb.AppendLine($"  {n}: {v}");
+        var prevCheck = history.Where(h => h.When < s.When).OrderBy(h => h.When).LastOrDefault();
+        if (prevCheck is not null)
+        {
+            sb.AppendLine();
+            sb.AppendLine($"Changes Since the Last Check ({prevCheck.WhenText})");
+            sb.AppendLine("  " + DriveHealthChanges.Summary(prevCheck, s));
+            foreach (var c in DriveHealthChanges.Compare(prevCheck, s)) sb.AppendLine($"  {c.Name}: {c.Before} -> {c.After} ({c.Change})");
+        }
+        var forecast = DriveHealthForecast.Forecast(s, history);
+        sb.AppendLine();
+        sb.AppendLine($"Failure Forecast: {forecast.RiskName}");
+        sb.AppendLine("  " + forecast.RiskText);
+        foreach (var l in forecast.Lines) sb.AppendLine("  - " + l);
+        if (s.BadBlocks is { Count: > 0 } bad)
+        {
+            sb.AppendLine();
+            sb.AppendLine("Bad Blocks");
+            foreach (var b in bad) sb.AppendLine($"  {b.Source}: {b.Where}, {b.What}" + (b.Hour is null ? "" : $", at {b.HourText} powered on"));
+        }
         if (s.Nvme is { } nv)
         {
             sb.AppendLine();
@@ -722,6 +819,40 @@ public static class DriveHealthReportFile
             sb.Append("</ul>\n");
         }
         sb.Append("</section>\n");
+
+        var prevCheck = history.Where(h => h.When < s.When).OrderBy(h => h.When).LastOrDefault();
+        if (prevCheck is not null)
+        {
+            sb.Append("<section>\n<h2>").Append(E($"Changes Since the Last Check ({prevCheck.WhenText})")).Append("</h2>\n<p>")
+              .Append(E(DriveHealthChanges.Summary(prevCheck, s))).Append("</p>\n");
+            var changes = DriveHealthChanges.Compare(prevCheck, s);
+            if (changes.Count > 0)
+            {
+                sb.Append("<table>\n<tr><th>Value</th><th class=\"num\">Last Check</th><th class=\"num\">Now</th><th class=\"num\">Change</th></tr>\n");
+                foreach (var c in changes)
+                    sb.Append("<tr><td>").Append(c.Worse ? "<strong>" : "").Append(E(c.Name)).Append(c.Worse ? "</strong>" : "").Append("</td><td class=\"num\">")
+                      .Append(E(c.Before)).Append("</td><td class=\"num\">").Append(E(c.After)).Append("</td><td class=\"num\">").Append(E(c.Change)).Append("</td></tr>\n");
+                sb.Append("</table>\n");
+            }
+            sb.Append("</section>\n");
+        }
+        var forecast = DriveHealthForecast.Forecast(s, history);
+        sb.Append("<section>\n<h2>Failure Forecast</h2>\n<p class=\"verdict\">").Append(E(forecast.RiskName)).Append("</p>\n<p>").Append(E(forecast.RiskText)).Append("</p>\n");
+        if (forecast.Lines.Count > 0)
+        {
+            sb.Append("<ul>");
+            foreach (var l in forecast.Lines) sb.Append("<li>").Append(E(l)).Append("</li>");
+            sb.Append("</ul>\n");
+        }
+        sb.Append("</section>\n");
+        if (s.BadBlocks is { Count: > 0 } bad)
+        {
+            sb.Append("<section>\n<h2>Bad Blocks</h2>\n<table>\n<tr><th>Found By</th><th>Where</th><th>What</th><th>When</th></tr>\n");
+            foreach (var b in bad)
+                sb.Append("<tr><td>").Append(E(b.Source)).Append("</td><td>").Append(E(b.Where)).Append("</td><td>").Append(E(b.What)).Append("</td><td>")
+                  .Append(E(b.Hour is null ? "" : b.HourText + " powered on")).Append("</td></tr>\n");
+            sb.Append("</table>\n</section>\n");
+        }
 
         sb.Append("<section>\n<h2>Drive Details</h2>\n<table class=\"facts\">\n");
         foreach (var (n, v) in Facts(s)) sb.Append("<tr><th>").Append(E(n)).Append("</th><td>").Append(E(v)).Append("</td></tr>\n");

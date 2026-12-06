@@ -64,6 +64,26 @@ public static class DriveHealthReader
         int? wear = report.WearPercent ?? nvme?.PercentUsed;
         var selfTest = data is null ? "" : SmartAttributes.SelfTest(data) is { Result: not SelfTestResult.Unknown } st ? st.Text : "";
 
+        // Where the drive itself says blocks couldn't be read (Ted, 2026-12-06): its error log and self-test log (ATA, administrator
+        // only) or the NVMe error information log.
+        var bad = new List<BadBlock>();
+        long? driveErrors = null;
+        if (attributes.Count > 0 && administrator)
+        {
+            var (total, unreadable) = DriveLogs.ErrorLog(DriveSelfTest.ReadLog(d.Number, 0x01));
+            driveErrors = total;
+            bad.AddRange(unreadable);
+            foreach (var e in DriveLogs.SelfTests(DriveSelfTest.ReadLog(d.Number, 0x06)).Where(e => e.FailingLba is not null))
+                bad.Add(new BadBlock($"{e.Test} Self-Test", e.FailingLba!.Value, e.Result, e.Hours));
+        }
+        if (nvme is not null)
+        {
+            driveErrors = nvme.ErrorLogEntries;
+            bad.AddRange(DriveLogs.NvmeErrors(ReadNvmeErrorLog(d.Number)));
+        }
+        var limits = attributes.Where(a => a.Threshold > 0).ToDictionary(a => a.Id, a => a.Threshold);
+        var normalized = attributes.Where(a => a.Threshold > 0).ToDictionary(a => a.Id, a => a.Current);
+
         return new DriveHealthSnapshot
         {
             When = when,
@@ -101,6 +121,10 @@ public static class DriveHealthReader
             LoggedErrors = events.Sum(e => e.Count),
             Attributes = attributes,
             Nvme = nvme,
+            DriveErrorCount = driveErrors,
+            BadBlocks = bad.Count > 0 ? bad.DistinctBy(b => (b.Source, b.Lba)).ToList() : null,
+            Limits = limits.Count > 0 ? limits : null,
+            Normalized = normalized.Count > 0 ? normalized : null,
         };
     }
 
@@ -135,6 +159,14 @@ public static class DriveHealthReader
         return null;
     }
 
+    /// <summary>The NVMe error information log (log page 1), the newest 16 entries of 64 bytes. Only asks.</summary>
+    public static byte[]? ReadNvmeErrorLog(int number)
+    {
+        using var h = DriveMedia.Native.Open($@"\\.\PhysicalDrive{number}", 0);
+        if (h.IsInvalid) return null;
+        return NvmeLog(h, 50, 1, 64 * 16) ?? NvmeLog(h, 51, 1, 64 * 16);
+    }
+
     internal static byte[]? NvmeLog(SafeFileHandle h, int propertyId, int logId, int length)
     {
         const int Header = 8, Specific = 40;
@@ -160,7 +192,8 @@ public static class DriveHealthReader
 /// Starts and stops an ATA drive's own self-test (SMART EXECUTE OFFLINE IMMEDIATE through SMART_SEND_DRIVE_COMMAND). The
 /// drive tests itself: a short test (about 2 minutes) checks its electronics, heads and a sample of the surface; an
 /// extended test reads the whole surface (hours on a large hard drive). Self-tests only read; the drive keeps working and
-/// your files aren't touched. NVMe drives and most USB enclosures don't take this command through Windows.
+/// your files aren't touched. NVMe drives and most USB enclosures don't take this command through Windows. Also reads the
+/// drive's own error and self-test logs, which Windows only hands over on the same kind of handle.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public static class DriveSelfTest
@@ -194,6 +227,38 @@ public static class DriveSelfTest
         var output = new byte[16 + 512];
         return DriveMedia.Native.DeviceIoControl(h, SmartSendDriveCommand, input, input.Length, output, output.Length, out _, IntPtr.Zero)
                && output[4] == 0; // DRIVERSTATUS.bDriverError
+    }
+
+    /// <summary>
+    /// Reads one of the drive's own logs (SMART READ LOG, subcommand 0xD5, through SMART_RCV_DRIVE_DATA): 0x01 the summary error
+    /// log, 0x06 the self-test log. A read; Windows only accepts the request on a handle opened for reading and writing, which is
+    /// why it lives here beside the self-test. Null when the drive or its enclosure doesn't answer.
+    /// </summary>
+    public static byte[]? ReadLog(int number, byte address)
+    {
+        using var h = DriveMedia.Native.Open($@"\\.\PhysicalDrive{number}", DriveMedia.Native.GenericRead | DriveMedia.Native.GenericWrite);
+        if (h.IsInvalid) return null;
+        var input = LogCommand(address);
+        var output = new byte[16 + 512];
+        return DriveMedia.Native.DeviceIoControl(h, SmartRcvDriveData, input, input.Length, output, output.Length, out var got, IntPtr.Zero)
+               && output[4] == 0 && got >= 16 + 512 ? output[16..] : null;
+    }
+
+    private const uint SmartRcvDriveData = 0x7C088;
+
+    /// <summary>SENDCMDINPARAMS for SMART READ LOG of one 512-byte sector at <paramref name="address"/>.</summary>
+    public static byte[] LogCommand(byte address)
+    {
+        var b = new byte[33];
+        BinaryPrimitives.WriteInt32LittleEndian(b, 512); // cBufferSize
+        b[4] = 0xD5;      // READ LOG
+        b[5] = 1;         // one sector
+        b[6] = address;   // log address
+        b[7] = 0x4F;
+        b[8] = 0xC2;
+        b[9] = 0xA0;
+        b[10] = 0xB0;
+        return b;
     }
 
     /// <summary>The self-test state and the drive's own time estimates, from the data sector.</summary>

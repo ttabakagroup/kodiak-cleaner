@@ -1,4 +1,5 @@
 using System.IO;
+using KodiakCleaner.Core.Tools;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
@@ -10,8 +11,10 @@ namespace KodiakCleaner.App;
 /// (clean at Windows startup, the Recycle Bin menu), the downloaded-update folder, and asks whether to delete the backups
 /// and logs in Documents\Kodiak Cleaner. A quiet uninstall (msiexec /qn) doesn't ask: it keeps them unless
 /// DELETEUSERDATA=1 is given.</item>
-/// <item><c>--uninstall-system</c>, elevated: deletes Kodiak Cleaner's Task Scheduler folder (Skip UAC and every
-/// scheduled cleaning).</item>
+/// <item><c>--uninstall-system [DELETEDRIVELOGS]</c>, elevated: deletes Kodiak Cleaner's Task Scheduler folder (Skip UAC and every
+/// scheduled cleaning), and Drive Health's protected drive logs when DELETEDRIVELOGS=1 or the person answered Delete Them.</item>
+/// <item>Drive Health's logs (Ted, 2026-12-06: ask during uninstall): <c>--uninstall-user</c> asks whether to keep them (Keep
+/// is the default); a quiet uninstall keeps them unless DELETEDRIVELOGS=1.</item>
 /// </list>
 /// </summary>
 public static class UninstallCleanup
@@ -58,14 +61,25 @@ public static class UninstallCleanup
             Try(DriverTools.RemoveSafeModeStart); // the Driver Cleaner's one-time Safe Mode start, if it never ran
             Try(TaskManagerTools.RemoveReplacement); // Ctrl+Shift+Esc goes back to Windows Task Manager
             Try(Integration.RemoveMachineRecycleBinMenu); // the machine-wide Recycle Bin menu entry (Ted, 2026-12-05)
+            Try(() =>
+            {
+                var logs = DriveHealthLog.DefaultRoot;
+                bool asked = DriveHealthLog.TakeRequest(logs, DateTime.UtcNow);
+                if ((asked || (args.Length > 1 && args[1] == "1")) && OperatingSystem.IsWindows() && DriveHealthLog.Remove(logs))
+                {
+                    var parent = Path.GetDirectoryName(logs)!;
+                    if (Directory.Exists(parent) && !Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent);
+                }
+            });
             return true;
         }
-        var (uiLevel, delete) = Read(args);
-        if (delete is null && uiLevel > 2) return false; // it will ask, which needs WPF: App.Start calls TryRun
+        var (uiLevel, delete, deleteLogs) = Read(args);
+        if ((delete is null || (deleteLogs is null && DriveHealthLog.HasLogs(DriveHealthLog.DefaultRoot))) && uiLevel > 2)
+            return false; // it will ask, which needs WPF: App.Start calls TryRun
         Try(() =>
         {
             Settings.Load();
-            RunForUser(uiLevel, delete);
+            RunForUser(uiLevel, delete, deleteLogs);
         });
         return true;
     }
@@ -75,18 +89,21 @@ public static class UninstallCleanup
     {
         if (!IsCleanupArg(args)) return false;
         if (IsUpgrading()) return true;
-        var (uiLevel, delete) = Read(args);
-        Try(() => RunForUser(uiLevel, delete));
+        var (uiLevel, delete, deleteLogs) = Read(args);
+        Try(() => RunForUser(uiLevel, delete, deleteLogs));
         return true;
     }
 
-    // msiexec UILevel: 2 = no UI (/qn); 3 and up show a window, so a question can be asked. DELETEUSERDATA: 1 deletes, 0 keeps.
-    private static (int UiLevel, bool? Delete) Read(string[] args) =>
+    // msiexec UILevel: 2 = no UI (/qn); 3 and up show a window, so a question can be asked. DELETEUSERDATA and DELETEDRIVELOGS
+    // (quoted in Package.wxs so an empty one keeps its place): 1 deletes, 0 keeps, empty asks.
+    private static (int UiLevel, bool? Delete, bool? DeleteLogs) Read(string[] args) =>
         (args.Length > 1 && int.TryParse(args[1], out var l) ? l : 5,
-         args.Length > 2 && args[2].Length > 0 ? args[2] == "1" : null);
+         args.Length > 2 && args[2].Length > 0 ? args[2] == "1" : null,
+         args.Length > 3 && args[3].Length > 0 ? args[3] == "1" : null);
 
-    private static void RunForUser(int uiLevel, bool? delete)
+    private static void RunForUser(int uiLevel, bool? delete, bool? deleteLogs)
     {
+        Try(() => AskAboutDriveLogs(uiLevel, deleteLogs));
         Try(() => Integration.SetCleanOnStartup(false));
         Try(() => Integration.SetStartWithWindows(false));
         Try(() => Integration.SetRecycleBinMenu(false, "uninstall"));
@@ -157,6 +174,30 @@ public static class UninstallCleanup
         s.Save();
         ActivityLog.Write("Settings", "Removed Kodiak Cleaner's Windows changes before uninstalling" + (left ? " (administrator schedules kept)" : ""));
         return left;
+    }
+
+    /// <summary>
+    /// Drive Health's permanent drive logs (Ted, 2026-12-06): asked separately, Keep Them by default, because they are the
+    /// drives' history and a reinstall picks it up again. Deleting them needs administrator rights, so the answer is left for
+    /// the elevated part of the uninstall (<see cref="DriveHealthLog.RequestRemoval"/>).
+    /// </summary>
+    private static void AskAboutDriveLogs(int uiLevel, bool? deleteLogs)
+    {
+        var root = DriveHealthLog.DefaultRoot;
+        if (!DriveHealthLog.HasLogs(root)) return;
+        bool remove = deleteLogs ?? (uiLevel > 2 && AskDriveLogs(root));
+        if (remove) DriveHealthLog.RequestRemoval(root, DateTime.UtcNow);
+        ActivityLog.Write("Uninstall", "Drive Health's drive logs " + (remove ? "deleted." : $"kept in {root}."));
+    }
+
+    private static bool AskDriveLogs(string root)
+    {
+        ThemeManager.Apply();
+        return Dialogs.Choose(MessageKind.Question, "Keep Your Drive Health Logs?",
+            $"Drive Health keeps a permanent log of every check of your drives in:\n\n{root}\n\n" +
+            "Keep it so the drives' history is still there if you install Kodiak Cleaner again, or delete it now?",
+            "Once deleted, the drives' history and the reports saved with it can't be brought back.",
+            new[] { "Keep Them", "Delete Them" }, defaultButton: 0, cancelButton: 0) == 1;
     }
 
     private static bool Ask(DataFolders data)

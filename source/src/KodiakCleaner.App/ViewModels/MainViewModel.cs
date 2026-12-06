@@ -35,6 +35,7 @@ public sealed class MainViewModel : ObservableObject
         Wiper = new WiperViewModel();
         DriveHealth = new DriveHealthViewModel();
         Integrity.OpenDriveHealth = () => Navigate("drivehealth");
+        DriveHealth.RepairBadBlocks = async letters => { Navigate("integrity"); await Integrity.PrepareBadSectorRepairAsync(letters); };
         BootTimer = new BootTimerViewModel(Startup, Navigate);
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();

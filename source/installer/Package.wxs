@@ -97,10 +97,12 @@
 
     <!-- Removing Kodiak Cleaner (not upgrading it) leaves nothing behind (Ted, 0.8.36). As the person removing it:
          per-user registrations, and a question whether to delete the backups and logs in Documents\Kodiak Cleaner
-         (a quiet msiexec /qn keeps them unless DELETEUSERDATA=1). Elevated: the Task Scheduler folder. -->
-    <CustomAction Id="UninstallUserCleanup" FileRef="KodiakCleanerExe" ExeCommand="--uninstall-user [UILevel] [DELETEUSERDATA]"
+         (a quiet msiexec /qn keeps them unless DELETEUSERDATA=1), and whether to keep Drive Health's protected drive logs in
+         ProgramData (Ted 2026-12-06; Keep is the default, quiet keeps them unless DELETEDRIVELOGS=1). Elevated: the Task
+         Scheduler folder, and the drive logs when the answer was Delete Them. -->
+    <CustomAction Id="UninstallUserCleanup" FileRef="KodiakCleanerExe" ExeCommand="--uninstall-user [UILevel] &quot;[DELETEUSERDATA]&quot; &quot;[DELETEDRIVELOGS]&quot;"
                   Execute="immediate" Return="ignore" />
-    <CustomAction Id="UninstallSystemCleanup" FileRef="KodiakCleanerExe" ExeCommand="--uninstall-system"
+    <CustomAction Id="UninstallSystemCleanup" FileRef="KodiakCleanerExe" ExeCommand="--uninstall-system &quot;[DELETEDRIVELOGS]&quot;"
                   Execute="deferred" Impersonate="no" Return="ignore" />
     <InstallExecuteSequence>
       <Custom Action="UninstallUserCleanup" Before="InstallInitialize" Condition='REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE' />

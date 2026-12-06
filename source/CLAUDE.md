@@ -90,6 +90,13 @@ privacy first, local first, security paramount, convenient, practical and useful
   blocks re-read in 64 KB pieces, slow = 1 s or 10x typical and 200 ms, gives up at 100 areas or 64 MB). A wipe that verified its last
   pass skips the scan (the read-back counts). Verdict Healthy/Warning/Failing with plain reasons, shown in the progress card, logged and
   saved to Reports\Integrity Check. Never write during a check; a test keeps GenericWrite and writes out of DriveHealthCheck.cs.
+  Drive Health page (Ted 2026-12-06, key `drivehealth`; Core `DriveHealthTool.cs`, `DriveHealthReader.cs`, `DriveHealthInsights.cs`,
+  `DriveHealthLog.cs`): per-drive log `<root>\<Model Serial>\History.jsonl` in %ProgramData%\Kodiak Cleaner\Drive Health (portable:
+  data folder\Drive Health Logs). Folder ACL is protected: SYSTEM full, Administrators/Users read + create + AppendData, nobody Delete;
+  write only through `DriveHealthLog.AppendText`/`WriteNew`. Each line has Prev + Hash (SHA-256 of the raw line without its Hash
+  field); `DriveHealthHistory.Verify` reports changed/removed lines. Never rewrite or trim the log. The only GenericWrite handles are
+  in `DriveSelfTest` (0xD4 self-test, 0xD5 READ LOG); a test checks this. Repair Bad Blocks only opens Integrity Check
+  (`PrepareBadSectorRepairAsync`); it never writes sectors itself.
   Layout (Ted, 0.8.115; Step 4 0.8.119): Entire Drive is four numbered step cards (1 Select the Drive, 2 Wipe and Format, 3 After the
   Wipe, 4 Actions: warning, Wipe, Open Reports); Free Space Only keeps one card. Users see `WipeMethod.Firmware` as "Built-In Secure Erase", never
   "firmware erase" (people read it as erasing the firmware); say it wipes the data and the drive keeps working. Open Reports opens

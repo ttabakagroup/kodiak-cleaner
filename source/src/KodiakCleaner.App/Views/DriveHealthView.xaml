@@ -94,6 +94,25 @@
                     </StackPanel>
                 </Border>
 
+                <!-- New errors since the last check (Ted 07:08Z: "There are now this many more SMART errors," and run another scan) -->
+                <Border Background="{DynamicResource WarnBg}" CornerRadius="8" Padding="16,12" Margin="0,0,0,16"
+                        Visibility="{Binding HasNewErrors, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Top"
+                                   Foreground="{DynamicResource WarnText}" />
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                            <Button Content="Check Again" Command="{Binding CheckCommand}"
+                                    ToolTip="Reads every drive again to see whether the count keeps growing" />
+                            <Button Content="Run Surface Test" Command="{Binding SurfaceTestCommand}"
+                                    ToolTip="Reads every sector to find where the damage is. Nothing is written. Needs administrator rights." />
+                        </WrapPanel>
+                        <StackPanel>
+                            <TextBlock Text="New Drive Errors" FontWeight="SemiBold" Foreground="{DynamicResource WarnText}" />
+                            <TextBlock Text="{Binding ChangesSummary}" TextWrapping="Wrap" Foreground="{DynamicResource WarnText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
                 <Grid Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -180,6 +199,90 @@
                     </Border>
                 </Grid>
 
+                <!-- Changes since the last check -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding CompareChoices}" SelectedItem="{Binding CompareTo}"
+                                      DisplayMemberPath="WhenText" AutomationProperties.Name="Compare With"
+                                      Visibility="{Binding HasCompare, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock DockPanel.Dock="Right" Text="Compare With" VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Visibility="{Binding HasCompare, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentText}" />
+                            <TextBlock Text="Changes Since the Last Check" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding ChangesSummary}" TextWrapping="Wrap" Margin="30,8,0,10" />
+                        <DataGrid ItemsSource="{Binding Changes}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="300"
+                                  PreviewMouseWheel="Inner_PreviewMouseWheel"
+                                  views:Placeholder.Title="Nothing Changed"
+                                  views:Placeholder.Text="What changed between this check and the one you compare it with shows here. Check the drive twice to see changes.">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Value" Binding="{Binding Name}" SortMemberPath="Name" Width="2*" />
+                                <DataGridTextColumn Header="Before" Binding="{Binding Before}" Width="*" />
+                                <DataGridTextColumn Header="Now" Binding="{Binding After}" Width="*" />
+                                <DataGridTemplateColumn Header="Change" Width="*" SortMemberPath="Change">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource OutlookChip}" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Change}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Failure forecast from the drive's history -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <DockPanel DataContext="{Binding Forecast}">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource OutlookChip}" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding RiskName}" />
+                            </Border>
+                            <TextBlock Text="&#xE9D2;" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentText}" />
+                            <TextBlock Text="Failure Forecast" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding Forecast.Text}" TextWrapping="Wrap" Margin="30,10,0,0" />
+                        <TextBlock Text="Worked out from this drive's own history: how fast its values move toward the maker's limits, and how often drives with the same warning signs fail. It's an estimate, not a promise."
+                                   TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="30,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Bad blocks -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Command="{Binding RepairCommand}" Margin="0"
+                                    ToolTip="Opens Integrity Check with this drive ticked and Look for Bad Sectors on. Windows moves files off damaged sectors and marks them so they aren't used again.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Repair Bad Blocks" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentText}" />
+                            <TextBlock Text="Bad Blocks" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="Places on the drive that couldn't be read, from the drive's own error and self-test logs and from the Surface Test. A drive that keeps finding new ones should be replaced."
+                                   TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="30,4,0,10" />
+                        <DataGrid ItemsSource="{Binding BadBlocks}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="300"
+                                  PreviewMouseWheel="Inner_PreviewMouseWheel"
+                                  views:Placeholder.Title="No Bad Blocks Found"
+                                  views:Placeholder.Text="Unreadable places show here when the drive's logs name them or a Surface Test finds them.">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Found By" Binding="{Binding Source}" SortMemberPath="Source" Width="170" />
+                                <DataGridTextColumn Header="Where" Binding="{Binding Where}" SortMemberPath="Lba" Width="2*" />
+                                <DataGridTextColumn Header="What" Binding="{Binding What}" Width="2*" />
+                                <DataGridTextColumn Header="When" Binding="{Binding HourText}" SortMemberPath="Hour" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
                 <!-- Self-monitoring values (ATA drives) -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasAttributes, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
@@ -245,6 +348,18 @@
                                 <DataGridTextColumn Header="Pending Sectors" Binding="{Binding Pending, StringFormat=N0}" SortMemberPath="Pending" Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>
+                        <DockPanel Margin="0,12,0,0">
+                            <Button DockPanel.Dock="Right" Command="{Binding OpenLogCommand}" Margin="0"
+                                    ToolTip="Opens the folder that holds this drive's permanent log">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Open Log" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Muted}" />
+                            <TextBlock Text="{Binding LogText}" TextWrapping="Wrap" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        </DockPanel>
                     </StackPanel>
                 </Border>
 

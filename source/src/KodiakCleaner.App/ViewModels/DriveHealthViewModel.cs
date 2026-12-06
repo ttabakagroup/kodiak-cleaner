@@ -36,10 +36,85 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         StopCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy && CanStop);
         SaveReportCommand = new RelayCommand(() => SaveReport(Selected, quiet: false), () => Selected is not null);
         OpenReportsCommand = new RelayCommand(() => { Directory.CreateDirectory(ReportsFolder); Elevation.OpenFolder(ReportsFolder); });
+        OpenLogCommand = new RelayCommand(OpenLog);
+        RepairCommand = new RelayCommand(RepairAsync, () => !IsBusy && Selected is { BadBlocks.Count: > 0 } or { Pending: > 0 } or { Uncorrectable: > 0 } or { UnreadableAreas: > 0 });
+    }
+
+    public ICommand OpenLogCommand { get; }
+    public ICommand RepairCommand { get; }
+
+    public ObservableCollection<DriveChange> Changes { get; } = new();
+    public ObservableCollection<BadBlock> BadBlocks { get; } = new();
+    /// <summary>Earlier checks to compare with, newest first (the last check is chosen by default).</summary>
+    public ObservableCollection<DriveHealthSnapshot> CompareChoices { get; } = new();
+
+    private DriveHealthSnapshot? _compareTo;
+    public DriveHealthSnapshot? CompareTo
+    {
+        get => _compareTo;
+        set { if (Set(ref _compareTo, value)) ShowChanges(); }
+    }
+
+    private string _changesSummary = "";
+    public string ChangesSummary { get => _changesSummary; private set => Set(ref _changesSummary, value); }
+
+    private bool _hasNewErrors;
+    /// <summary>The banner: more errors than at the last check, with Check Again and Run Surface Test.</summary>
+    public bool HasNewErrors { get => _hasNewErrors; private set => Set(ref _hasNewErrors, value); }
+
+    public bool HasCompare => CompareChoices.Count > 0;
+    public bool HasChanges => Changes.Count > 0;
+    public bool HasBadBlocks => BadBlocks.Count > 0;
+
+    private DriveForecast? _forecast;
+    public DriveForecast? Forecast { get => _forecast; private set => Set(ref _forecast, value); }
+
+    private string _logText = "";
+    /// <summary>Where the selected drive's log is and whether its chain checks out.</summary>
+    public string LogText { get => _logText; private set => Set(ref _logText, value); }
+
+    private void OpenLog()
+    {
+        var folder = Selected is { } s ? DriveHealthHistory.FolderOf(HistoryFolder, s.Model, s.Serial) : HistoryFolder;
+        if (!Directory.Exists(folder)) folder = HistoryFolder;
+        if (Directory.Exists(folder)) Elevation.OpenFolder(folder);
+    }
+
+    private async Task RepairAsync()
+    {
+        if (Selected is not { } s || RepairBadBlocks is null) return;
+        var letters = s.Letters.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (letters.Length == 0)
+        {
+            Dialogs.Error("This drive has no drive letter, so Windows can't repair it. Copy what you need off it and replace it.", "Repair Bad Blocks");
+            return;
+        }
+        var ssd = s.Kind != MediaKindText.Name(MediaKind.HardDrive);
+        if (!Dialogs.Confirm(
+                $"Integrity Check will open with {string.Join(", ", letters)} ticked and Look for Bad Sectors on. When you click Repair, Windows reads every part of the drive, "
+                + "moves what it can off the damaged spots and marks them so they're never used again. The drive itself swaps a pending sector for a spare the next time it's written."
+                + (ssd ? " On an SSD this mostly confirms the damage; it can't make worn flash healthy again." : "")
+                + "\n\nRepair can't undo damage that's already there, and a drive with bad blocks usually gets more. Copy anything you need off it first.",
+                "Repair Bad Blocks")) return;
+        ActivityLog.Write("Drive Health", $"Opened Integrity Check to repair bad blocks on {s.Name} ({string.Join(", ", letters)}).");
+        await RepairBadBlocks(letters);
     }
 
     public static string ReportsFolder => Path.Combine(Settings.Data.Reports, "Drive Health");
-    public static string HistoryFolder => Path.Combine(ReportsFolder, "History");
+
+    /// <summary>
+    /// The permanent, protected log folder (Ted, 2026-12-06): C:\ProgramData\Kodiak Cleaner\Drive Health for an installed or Store
+    /// copy, "Drive Health Logs" beside the exe for a portable copy. One folder per drive, add-only (see DriveHealthLog).
+    /// </summary>
+    public static string HistoryFolder => Integration.Kind == InstallKind.Portable
+        ? Path.Combine(Settings.Data.Root, "Drive Health Logs")
+        : DriveHealthLog.DefaultRoot;
+
+    /// <summary>The 0.9.42.4 review build kept history in Reports\Drive Health\History; it's copied into the log once.</summary>
+    private static string OldHistoryFolder => Path.Combine(ReportsFolder, "History");
+
+    /// <summary>Set by MainViewModel: opens Integrity Check ready to repair these drive letters with Look for Bad Sectors.</summary>
+    public Func<IReadOnlyCollection<string>, Task>? RepairBadBlocks { get; set; }
 
     public ObservableCollection<DriveHealthSnapshot> Drives { get; } = new();
     public ObservableCollection<DriveFact> Facts { get; } = new();
@@ -129,8 +204,16 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         }
     }
 
+    private static bool _imported;
+
     private async Task CheckAllAsync()
     {
+        if (!_imported)
+        {
+            _imported = true;
+            try { DriveHealthHistory.Import(OldHistoryFolder, HistoryFolder); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
         Status = "Asking each drive for its health…";
         var when = DateTime.Now;
         bool admin = Elevation.IsAdministrator;
@@ -138,7 +221,9 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         var drives = await Task.Run(() => DriveHealthReader.ReadAll(admin, when, _cts?.Token ?? default));
         Drives.Clear();
         foreach (var d in drives) Drives.Add(Judge(d, record: true));
+        if (Drives.FirstOrDefault(d => d.Outlook >= DriveOutlook.Watch && NewErrors(d) > 0) is { } worse) keep = worse.Disk;
         Selected = Drives.FirstOrDefault(d => d.Disk == keep) ?? Drives.FirstOrDefault(d => d.Outlook >= DriveOutlook.Watch) ?? Drives.FirstOrDefault();
+        ShowDetails();
         UpdateSummary();
         Status = admin ? "" : "Run Kodiak Cleaner as administrator to read wear, temperature, error counts and the self-monitoring values.";
     }
@@ -168,6 +253,17 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         return s;
     }
 
+    /// <summary>Errors added since this drive's previous check (0 when there isn't one).</summary>
+    private static long NewErrors(DriveHealthSnapshot s)
+    {
+        try
+        {
+            var before = DriveHealthHistory.Load(HistoryFolder, s.Model, s.Serial).LastOrDefault(h => h.When < s.When);
+            return before is null ? 0 : DriveHealthChanges.Errors(s) - DriveHealthChanges.Errors(before);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
+    }
+
     private void UpdateSummary()
     {
         if (Drives.Count == 0) { Summary = "Windows didn't list any drives."; return; }
@@ -188,6 +284,11 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         Facts.Clear();
         Attributes.Clear();
         History.Clear();
+        BadBlocks.Clear();
+        CompareChoices.Clear();
+        _compareTo = null;
+        Forecast = null;
+        LogText = "";
         SurfaceText = "";
         if (Selected is { } s)
         {
@@ -196,8 +297,16 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
                 foreach (var (n, v) in DriveHealthReportFile.NvmeLines(nv).Where(l => l.Name is "Critical Warnings" or "Error Log Entries" or "Busy Time" or "Minutes Above Warning Temperature" or "Minutes Above Critical Temperature"))
                     Facts.Add(new DriveFact(n, v));
             foreach (var a in s.Attributes) Attributes.Add(a);
-            try { foreach (var h in DriveHealthHistory.Load(HistoryFolder, s.Model, s.Serial).AsEnumerable().Reverse()) History.Add(h); }
+            List<DriveHealthSnapshot> all = [];
+            try { all = DriveHealthHistory.Load(HistoryFolder, s.Model, s.Serial); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            foreach (var h in all.AsEnumerable().Reverse()) History.Add(h);
+            foreach (var h in all.Where(h => h.When < s.When).Reverse()) CompareChoices.Add(h);
+            _compareTo = CompareChoices.FirstOrDefault();
+            OnPropertyChanged(nameof(CompareTo));
+            foreach (var b in s.BadBlocks ?? []) BadBlocks.Add(b);
+            Forecast = DriveHealthForecast.Forecast(s, all);
+            LogText = LogStatus(s);
             if (!SelfTestRunning)
                 SelfTestText = s.Attributes.Count == 0
                     ? (s.Kind == MediaKindText.Name(MediaKind.NvmeSsd)
@@ -205,9 +314,45 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
                         : "This drive doesn't share self-monitoring values through Windows, so it can't be asked to test itself. The Surface Test still works.")
                     : "The drive tests itself while you keep working. Short takes about 2 minutes; Extended reads the whole surface and can take hours on a large hard drive.";
         }
+        ShowChanges();
         OnPropertyChanged(nameof(HasSelected));
         OnPropertyChanged(nameof(HasAttributes));
         OnPropertyChanged(nameof(HasHistory));
+        OnPropertyChanged(nameof(HasCompare));
+        OnPropertyChanged(nameof(HasBadBlocks));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void ShowChanges()
+    {
+        Changes.Clear();
+        if (Selected is { } s && CompareTo is { } before)
+        {
+            foreach (var c in DriveHealthChanges.Compare(before, s)) Changes.Add(c);
+            ChangesSummary = DriveHealthChanges.Summary(before, s);
+            HasNewErrors = ReferenceEquals(before, CompareChoices.FirstOrDefault()) && DriveHealthChanges.Errors(s) > DriveHealthChanges.Errors(before);
+        }
+        else
+        {
+            ChangesSummary = Selected is null ? "" : "This is the first check of this drive. The next check shows what changed.";
+            HasNewErrors = false;
+        }
+        OnPropertyChanged(nameof(HasChanges));
+    }
+
+    /// <summary>"Kept in C:\ProgramData\…\&lt;drive&gt; · 12 checks, unchanged since written" or what was changed.</summary>
+    private static string LogStatus(DriveHealthSnapshot s)
+    {
+        var file = DriveHealthHistory.FileOf(HistoryFolder, s);
+        if (!File.Exists(file)) return $"This drive's log will be kept in {Path.GetDirectoryName(file)}.";
+        try
+        {
+            var (lines, problem) = DriveHealthHistory.Verify(File.ReadLines(file));
+            return $"Kept in {Path.GetDirectoryName(file)}. {lines} {(lines == 1 ? "check" : "checks")}, "
+                   + (problem is null ? "each unchanged since it was written. The folder can only be added to; removing it takes an administrator changing its permissions."
+                                      : "but the log was changed: " + problem);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return $"Kept in {Path.GetDirectoryName(file)}."; }
     }
 
     private void Replace(DriveHealthSnapshot s)
@@ -307,7 +452,11 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         var surface = (scan.Finished ? "Every Sector Read" : $"Stopped after {ByteSize.Format(scan.Read)} of {ByteSize.Format(scan.Total)}")
                       + $": {scan.Unreadable.Count} unreadable, {scan.Slow.Count} slow" + (scan.TypicalMegabytesPerSecond is { } mbs ? $", about {mbs:0} MB/s" : "");
         var fresh = await Task.Run(() => DriveHealthReader.ReadOne(s.Disk, true, DateTime.Now)) ?? s with { When = DateTime.Now };
-        fresh = fresh with { Surface = surface, UnreadableAreas = scan.Unreadable.Count, SlowAreas = scan.Slow.Count };
+        fresh = fresh with
+        {
+            Surface = surface, UnreadableAreas = scan.Unreadable.Count, SlowAreas = scan.Slow.Count,
+            BadBlocks = (fresh.BadBlocks ?? []).Concat(DriveLogs.FromScan(scan.Unreadable)).ToList() is { Count: > 0 } all ? all : null,
+        };
         ActivityLog.Write("Drive Health", $"Surface Test of {s.Name}: {surface}.");
         Replace(Judge(fresh, record: true));
         SurfaceText = $"Surface Test: {surface}.";
@@ -325,7 +474,17 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
             var history = DriveHealthHistory.Load(HistoryFolder, s.Model, s.Serial).Where(h => h.When < s.When).ToList();
             var html = Path.Combine(ReportsFolder, DriveHealthReportFile.FileName(s, ".html"));
             File.WriteAllText(html, DriveHealthReportFile.Html(s, history, AppInfo.Name, SystemInfoViewModel.CurrentStyle()));
-            File.WriteAllText(Path.ChangeExtension(html, ".txt"), DriveHealthReportFile.Text(s, history, AppInfo.Name));
+            var text = DriveHealthReportFile.Text(s, history, AppInfo.Name);
+            File.WriteAllText(Path.ChangeExtension(html, ".txt"), text);
+            // A copy in the drive's protected log, so the record survives a cleared Reports folder.
+            try
+            {
+                var logReports = Path.Combine(DriveHealthHistory.FolderOf(HistoryFolder, s.Model, s.Serial), "Reports");
+                DriveHealthLog.EnsureFolder(logReports);
+                DriveHealthLog.WriteNew(Path.Combine(logReports, Path.GetFileName(html)), File.ReadAllText(html));
+                DriveHealthLog.WriteNew(Path.Combine(logReports, Path.ChangeExtension(Path.GetFileName(html), ".txt")), text);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             if (!quiet)
             {
                 ActivityLog.Write("Drive Health", $"Saved a report for {s.Name}.");

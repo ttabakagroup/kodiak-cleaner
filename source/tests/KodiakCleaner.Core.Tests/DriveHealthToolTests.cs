@@ -262,14 +262,222 @@ public sealed class DriveHealthToolTests
     }
 
     [Fact]
-    public void Drive_health_never_writes_to_a_disk_except_the_self_test_command()
+    public void Drive_health_never_writes_data_to_a_disk()
     {
         var tool = Repo.Read("src/KodiakCleaner.Core/Tools/DriveHealthTool.cs");
         Assert.DoesNotContain("GenericWrite", tool, StringComparison.Ordinal);
+        var insights = Repo.Read("src/KodiakCleaner.Core/Tools/DriveHealthInsights.cs");
+        Assert.DoesNotContain("GenericWrite", insights, StringComparison.Ordinal);
         var reader = Repo.Read("src/KodiakCleaner.Core/Tools/DriveHealthReader.cs");
-        // The only write-access handle is the self-test's, which sends SMART subcommand 0xD4 (the drive tests itself; no data is written).
-        Assert.Equal(1, reader.Split("GenericWrite").Length - 1);
+        // Windows asks for a read/write handle for SMART commands. The only two live in DriveSelfTest: the self-test (0xD4, the
+        // drive tests itself) and READ LOG (0xD5, the drive's own logs come back). No data is ever written.
+        var selfTest = reader[reader.IndexOf("public static class DriveSelfTest", StringComparison.Ordinal)..];
+        Assert.Equal(2, reader.Split("GenericWrite").Length - 1);
+        Assert.Equal(2, selfTest.Split("GenericWrite").Length - 1);
         Assert.DoesNotContain("WriteFile", reader, StringComparison.Ordinal);
-        Assert.DoesNotContain("0x7C088", reader, StringComparison.Ordinal);
+        Assert.DoesNotContain("0xD6", reader, StringComparison.Ordinal);   // SMART WRITE LOG
+        Assert.DoesNotContain("0x7C08C", reader, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_drive_log_is_a_chain_and_any_change_or_removal_is_found()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "kodiak-health-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var t = new DateTime(2026, 11, 1, 9, 0, 0);
+            DriveHealthHistory.Append(dir, Drive(t) with { Reallocated = 2 });
+            DriveHealthHistory.Append(dir, Drive(t.AddDays(10)) with { Reallocated = 5, Model = "Example HDD 4TB" });
+            DriveHealthHistory.Append(dir, Drive(t.AddDays(20)) with { Reallocated = 9 });
+            var path = DriveHealthHistory.FileOf(dir, Drive(t));
+            Assert.EndsWith(Path.Combine("Example HDD 4TB ZX12 34_56", "History.jsonl"), path, StringComparison.Ordinal);
+            var lines = File.ReadAllLines(path);
+            Assert.Equal((3, (string?)null), DriveHealthHistory.Verify(lines));
+
+            var changed = lines.ToArray();
+            changed[1] = changed[1].Replace("\"Reallocated\":5", "\"Reallocated\":0", StringComparison.Ordinal);
+            Assert.Contains("changed", DriveHealthHistory.Verify(changed).Problem, StringComparison.Ordinal);
+            Assert.Contains("removed", DriveHealthHistory.Verify([lines[0], lines[2]]).Problem, StringComparison.Ordinal);
+            Assert.NotNull(DriveHealthHistory.Verify([lines[1], lines[2]]).Problem);
+            Assert.Contains("no check mark", DriveHealthHistory.Verify([.. lines, "{\"When\":\"2026-12-01T00:00:00\"}"]).Problem, StringComparison.Ordinal);
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void An_older_version_s_history_is_imported_once_into_the_log()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "kodiak-health-" + Guid.NewGuid().ToString("N"));
+        var old = Path.Combine(root, "old");
+        var log = Path.Combine(root, "log");
+        try
+        {
+            Directory.CreateDirectory(old);
+            var a = Drive(new DateTime(2026, 11, 1)) with { Reallocated = 1 };
+            File.WriteAllLines(Path.Combine(old, "Example HDD 4TB ZX12 34_56.jsonl"),
+                [System.Text.Json.JsonSerializer.Serialize(a), System.Text.Json.JsonSerializer.Serialize(a with { When = a.When.AddDays(3) })]);
+            Assert.Equal(2, DriveHealthHistory.Import(old, log));
+            Assert.Equal(0, DriveHealthHistory.Import(old, log));
+            Assert.Null(DriveHealthHistory.Verify(File.ReadAllLines(DriveHealthHistory.FileOf(log, a))).Problem);
+            Assert.Equal(2, DriveHealthHistory.Load(log, a.Model, a.Serial).Count);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public void Reads_bad_blocks_from_the_ata_error_and_self_test_logs()
+    {
+        var err = new byte[512];
+        int e = 2 + 60;                                    // first entry's error record
+        err[e + 1] = 0x40;                                 // uncorrectable
+        err[e + 3] = 0x78; err[e + 4] = 0x56; err[e + 5] = 0x34; err[e + 6] = 0xE2;   // LBA 0x2345678
+        BinaryPrimitives.WriteUInt16LittleEndian(err.AsSpan(e + 28), 12_345);
+        int e2 = 2 + 90 + 60;
+        err[e2 + 1] = 0x04;                                // aborted, not a bad block
+        err[e2 + 3] = 1;
+        BinaryPrimitives.WriteUInt16LittleEndian(err.AsSpan(452), 37);
+        var (total, bad) = DriveLogs.ErrorLog(err);
+        Assert.Equal(37, total);
+        var b = Assert.Single(bad);
+        Assert.Equal(0x2345678, b.Lba);
+        Assert.Equal(12_345, b.Hour);
+        Assert.StartsWith("Sector ", b.Where, StringComparison.Ordinal);
+
+        var st = new byte[512];
+        st[2] = 2; st[3] = 0x70;                           // extended, failed with read element
+        BinaryPrimitives.WriteUInt16LittleEndian(st.AsSpan(4), 9_000);
+        BinaryPrimitives.WriteUInt32LittleEndian(st.AsSpan(7), 1_000_000);
+        st[26] = 1; st[27] = 0x00;                         // short, passed
+        BinaryPrimitives.WriteUInt16LittleEndian(st.AsSpan(28), 9_500);
+        var tests = DriveLogs.SelfTests(st);
+        Assert.Equal(2, tests.Count);
+        Assert.Equal(9_500, tests[0].Hours);               // newest first
+        Assert.False(tests[0].Failed);
+        Assert.True(tests[1].Failed);
+        Assert.Equal(1_000_000, tests[1].FailingLba);
+        Assert.Empty(DriveLogs.SelfTests(null));
+        Assert.Equal((0, 0), (DriveLogs.ErrorLog(new byte[10]).Total, DriveLogs.ErrorLog(null).Unreadable.Count));
+    }
+
+    [Fact]
+    public void Reads_media_errors_from_the_nvme_error_log()
+    {
+        var log = new byte[64 * 3];
+        BinaryPrimitives.WriteUInt64LittleEndian(log.AsSpan(0), 5);
+        BinaryPrimitives.WriteUInt16LittleEndian(log.AsSpan(12), (ushort)((2 << 9) | (0x81 << 1)));   // media error: unrecovered read
+        BinaryPrimitives.WriteUInt64LittleEndian(log.AsSpan(16), 4_096);
+        BinaryPrimitives.WriteUInt64LittleEndian(log.AsSpan(64), 4);
+        BinaryPrimitives.WriteUInt16LittleEndian(log.AsSpan(76), (ushort)((0 << 9) | (0x02 << 1)));   // generic error, not a block
+        var bad = DriveLogs.NvmeErrors(log);
+        var b = Assert.Single(bad);
+        Assert.Equal(4_096, b.Lba);
+        Assert.Equal("Couldn't Be Read", b.What);
+        Assert.Equal("Surface Test", Assert.Single(DriveLogs.FromScan([new DriveRange(1_048_576, 65_536)])).Source);
+    }
+
+    [Fact]
+    public void Says_how_many_more_errors_since_the_last_check()
+    {
+        var before = Drive(new DateTime(2026, 12, 1, 9, 0, 0)) with { Reallocated = 8, Pending = 0, PowerOnHours = 10_000, Outlook = DriveOutlook.Watch };
+        var after = before with { When = before.When.AddDays(5), Reallocated = 12, Pending = 2, PowerOnHours = 10_120, Outlook = DriveOutlook.ReplaceSoon };
+        var changes = DriveHealthChanges.Compare(before, after);
+        Assert.Contains(changes, c => c.Name == "Replaced Sectors" && c.Change == "+4" && c.Worse);
+        Assert.Contains(changes, c => c.Name == "Powered On (h)" && !c.Worse);
+        Assert.Contains(changes, c => c.Name == "Recommendation" && c.Change == "Worse");
+        Assert.True(changes[0].Worse);                     // worse changes first
+        var text = DriveHealthChanges.Summary(before, after);
+        Assert.StartsWith("6 more drive errors since 1 Dec 2026", text, StringComparison.Ordinal);
+        Assert.Contains("Surface Test", text, StringComparison.Ordinal);
+        Assert.StartsWith("No new errors since", DriveHealthChanges.Summary(before, before with { PowerOnHours = 10_200 }), StringComparison.Ordinal);
+        Assert.Empty(DriveHealthChanges.Compare(before, before));
+    }
+
+    [Fact]
+    public void Forecasts_a_date_from_values_trending_toward_the_maker_s_limit()
+    {
+        var t = new DateTime(2026, 9, 1, 9, 0, 0);
+        var limits = new Dictionary<int, int> { [5] = 10 };
+        var history = new List<DriveHealthSnapshot>
+        {
+            Drive(t) with { Reallocated = 10, Normalized = new() { [5] = 100 }, Limits = limits, Outlook = DriveOutlook.Watch },
+            Drive(t.AddDays(30)) with { Reallocated = 40, Normalized = new() { [5] = 90 }, Limits = limits, Outlook = DriveOutlook.Watch },
+        };
+        var now = Drive(t.AddDays(60)) with { Reallocated = 70, Normalized = new() { [5] = 80 }, Limits = limits, Outlook = DriveOutlook.ReplaceSoon };
+        var f = DriveHealthForecast.Forecast(now, history);
+        Assert.Equal(FailureRisk.High, f.Risk);
+        Assert.Equal("bad", f.Tone);
+        // 80 → 10 at 1/3 a day = 210 days after the last check.
+        Assert.Equal(now.When.AddDays(210).Date, f.FailurePoint!.Value.Date);
+        Assert.Contains(f.Lines, l => l.Contains("failure threshold (10)", StringComparison.Ordinal));
+        Assert.Contains(f.Lines, l => l.StartsWith("About 30 more replaced sectors a month", StringComparison.Ordinal));
+
+        var single = DriveHealthForecast.Forecast(Drive(t) with { Outlook = DriveOutlook.Good }, []);
+        Assert.Equal(FailureRisk.Low, single.Risk);
+        Assert.Null(single.FailurePoint);
+        Assert.Contains(single.Lines, l => l.StartsWith("A date can be estimated once", StringComparison.Ordinal));
+        Assert.Equal(FailureRisk.VeryHigh, DriveHealthForecast.Forecast(now with { Outlook = DriveOutlook.ReplaceNow }, history).Risk);
+        Assert.Null(DriveHealthForecast.Trend([(t, 1), (t.AddDays(3), 5)]));          // under a week apart
+    }
+
+    [Fact]
+    public void New_errors_and_bad_blocks_raise_the_recommendation()
+    {
+        var then = new DateTime(2026, 12, 1, 9, 0, 0);
+        var prev = Drive(then) with { DriveErrorCount = 3, ReportedUncorrectable = 0, Reallocated = 0, Pending = 0 };
+        var more = DriveHealthAdvisor.Judge(Drive(then.AddDays(2)) with { DriveErrorCount = 5, ReportedUncorrectable = 0, Reallocated = 0, Pending = 0 }, [prev]);
+        Assert.True(more.Outlook >= DriveOutlook.Watch);
+        var unc = DriveHealthAdvisor.Judge(Drive(then.AddDays(2)) with { DriveErrorCount = 3, ReportedUncorrectable = 2, Reallocated = 0, Pending = 0 }, [prev]);
+        Assert.True(unc.Outlook >= DriveOutlook.ReplaceSoon);
+        var blocks = DriveHealthAdvisor.Judge(Drive(then.AddDays(2)) with
+        {
+            Reallocated = 0, Pending = 0, BadBlocks = [new BadBlock("Drive's Error Log", 1234, "Couldn't Be Read")],
+        }, []);
+        Assert.True(blocks.Outlook >= DriveOutlook.Watch);
+        Assert.Contains(blocks.Reasons, r => r.Contains("Bad Blocks", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Reports_hold_the_changes_the_forecast_and_the_bad_blocks()
+    {
+        var then = new DateTime(2026, 11, 1, 9, 0, 0);
+        var prev = Drive(then) with { Reallocated = 8, Outlook = DriveOutlook.Watch };
+        var s = Drive(then.AddDays(30)) with
+        {
+            Reallocated = 24, Outlook = DriveOutlook.ReplaceSoon, Reasons = ["x"],
+            BadBlocks = [new BadBlock("Surface Test", 2048, "Couldn't Be Read <x>", null, 65_536)],
+        };
+        var style = new ReportStyle("#FFFFFF", "#FAFAFA", "#111111", "#666666", "#DDDDDD", "#2563EB", "#1558E9", "Fredoka");
+        var html = DriveHealthReportFile.Html(s, [prev], "Kodiak Cleaner", style);
+        var text = DriveHealthReportFile.Text(s, [prev], "Kodiak Cleaner");
+        foreach (var doc in new[] { html, text })
+        {
+            Assert.Contains("Changes Since the Last Check", doc, StringComparison.Ordinal);
+            Assert.Contains("Failure Forecast", doc, StringComparison.Ordinal);
+            Assert.Contains("Bad Blocks", doc, StringComparison.Ordinal);
+            Assert.Contains("Sector 2,048", doc.Replace('.', ',').Replace(' ', ' '), StringComparison.Ordinal);
+        }
+        Assert.Contains("&lt;x&gt;", html, StringComparison.Ordinal);
+        Assert.Contains("Bad Blocks Found", string.Join("|", DriveHealthReportFile.Facts(s).Select(f => f.Name)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_uninstall_removal_request_only_counts_while_fresh_and_is_used_once()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "kodiak-health-" + Guid.NewGuid().ToString("N"), "Drive Health");
+        try
+        {
+            var now = new DateTime(2026, 12, 6, 8, 0, 0, DateTimeKind.Utc);
+            Assert.False(DriveHealthLog.HasLogs(root));
+            Assert.False(DriveHealthLog.TakeRequest(root, now));
+            DriveHealthLog.RequestRemoval(root, now);
+            Assert.Equal("Remove Drive Health Logs.txt", Path.GetFileName(DriveHealthLog.RequestFile(root)));
+            Assert.True(DriveHealthLog.TakeRequest(root, now.AddMinutes(5)));
+            Assert.False(DriveHealthLog.TakeRequest(root, now.AddMinutes(5)));     // used up
+            DriveHealthLog.RequestRemoval(root, now);
+            Assert.False(DriveHealthLog.TakeRequest(root, now.AddHours(2)));       // stale: left from an earlier try
+            DriveHealthHistory.Append(root, Drive(now));
+            Assert.True(DriveHealthLog.HasLogs(root));
+        }
+        finally { var top = Path.GetDirectoryName(root)!; if (Directory.Exists(top)) Directory.Delete(top, true); }
     }
 }

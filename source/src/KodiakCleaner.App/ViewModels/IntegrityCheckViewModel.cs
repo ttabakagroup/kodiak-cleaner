@@ -416,6 +416,25 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
 
     // ---------- Drive File System ----------
 
+    /// <summary>
+    /// From Drive Health's Repair Bad Blocks (Ted, 2026-12-06): ticks only the given drive letters in Drive File System and turns on
+    /// Look for Bad Sectors, so Repair reads every cluster, moves what it can off damaged spots and marks them so Windows never
+    /// uses them again. Nothing starts until the person clicks Repair.
+    /// </summary>
+    public async Task PrepareBadSectorRepairAsync(IReadOnlyCollection<string> letters)
+    {
+        _loaded = true;
+        await RefreshDrivesAsync();
+        foreach (var row in Drives)
+            row.IsChecked = letters.Any(l => l.Length > 0 && char.ToUpperInvariant(l[0]) == row.Drive.Letter[0]);
+        LookForBadSectors = true;
+        FileSystem.Summary = Drives.Any(d => d.IsChecked)
+            ? $"Ready to repair {string.Join(", ", Drives.Where(d => d.IsChecked).Select(d => d.Drive.Letter + ":"))} with Look for Bad Sectors on. Click Repair to start; it can take hours on a large hard drive."
+            : "That drive has no drive letter Windows can repair. Give it a letter in Disk Management, or replace the drive.";
+        OnPropertyChanged(nameof(AllDrivesChecked));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
     private async Task RefreshDrivesAsync()
     {
         var drives = await Task.Run(DriveOptimizer.ListDrives);

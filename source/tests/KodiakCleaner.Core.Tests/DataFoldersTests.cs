@@ -147,11 +147,14 @@ public class UninstallTests
     {
         foreach (var action in new[] { "UninstallUserCleanup", "UninstallSystemCleanup" })
             Assert.Contains($"<Custom Action=\"{action}\" Before=\"", Wxs);
-        Assert.Contains("ExeCommand=\"--uninstall-user [UILevel] [DELETEUSERDATA]\"", Wxs);
-        Assert.Contains("ExeCommand=\"--uninstall-system\"", Wxs);
+        // The answers are quoted so an empty one keeps its place (DELETEDRIVELOGS: Drive Health's logs, Ted 2026-12-06).
+        Assert.Contains("ExeCommand=\"--uninstall-user [UILevel] &quot;[DELETEUSERDATA]&quot; &quot;[DELETEDRIVELOGS]&quot;\"", Wxs);
+        Assert.Contains("ExeCommand=\"--uninstall-system &quot;[DELETEDRIVELOGS]&quot;\"", Wxs);
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(Wxs, "Condition='REMOVE~=\"ALL\" AND NOT UPGRADINGPRODUCTCODE'").Count);
         var app = Repo.Read("src", "KodiakCleaner.App", "UninstallCleanup.cs");
         Assert.Contains("UserArg = \"--uninstall-user\", SystemArg = \"--uninstall-system\"", app);
+        // The drive-log question defaults to Keep Them.
+        Assert.Contains("new[] { \"Keep Them\", \"Delete Them\" }, defaultButton: 0, cancelButton: 0) == 1", app);
     }
 
     [Fact]
