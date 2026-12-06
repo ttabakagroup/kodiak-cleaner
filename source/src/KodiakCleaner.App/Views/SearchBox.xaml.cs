@@ -47,6 +47,32 @@ public partial class SearchBox : UserControl
         e.Handled = true; // don't let the click move the cursor
     }
 
+    /// <summary>Shows the clear X only while something is typed.</summary>
+    public static readonly System.Windows.Data.IValueConverter HasTextToVisibility = new HasTextConverter();
+
+    private sealed class HasTextConverter : System.Windows.Data.IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+            string.IsNullOrEmpty(value as string) ? Visibility.Collapsed : Visibility.Visible;
+        public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    // The X: empties the box and leaves the cursor in it, ready for the next search.
+    private void Clear_Click(object sender, RoutedEventArgs e)
+    {
+        Box.Clear();
+        if (!Box.IsKeyboardFocused) FocusBox();
+    }
+
+    // Esc empties a box that has text in it (an empty one lets Esc through, so pop-ups still close).
+    private void Box_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || Box.Text.Length == 0) return;
+        Box.Clear();
+        e.Handled = true;
+    }
+
     private void Box_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         Box.Clear();

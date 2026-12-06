@@ -27,6 +27,18 @@ public sealed class NavPage : ObservableObject
     /// <summary>Being dragged in the sidebar: the row is outlined so it's clear what is moving.</summary>
     public bool IsDragging { get => _isDragging; set => Set(ref _isDragging, value); }
 
+    private string _groupHeader = "";
+    /// <summary>
+    /// The tool group's name ("Files and Space"...) on the first tool of each group when Settings › General › Group the Tools is
+    /// on (0.9.42), shown as a small heading above it; "" on every other entry.
+    /// </summary>
+    public string GroupHeader
+    {
+        get => _groupHeader;
+        set { if (Set(ref _groupHeader, value)) OnPropertyChanged(nameof(HasGroupHeader)); }
+    }
+    public bool HasGroupHeader => GroupHeader.Length > 0;
+
     public string Title { get; }
     public string Glyph { get; }
     /// <summary>A small second icon drawn over the bottom right of <see cref="Glyph"/> (Drive Wiper: a drive with a bin).</summary>

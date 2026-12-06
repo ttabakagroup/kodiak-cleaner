@@ -46,6 +46,11 @@
             <!-- Hovering any entry shows its name, which matters most when the sidebar is collapsed to icons. -->
             <!-- Right-click (or the menu key) pins, unpins and moves. Dragging moves an entry within Favorites or Tools, or between them;
                  the entry being dragged is outlined in the accent color (Ted, 2026-10-23). -->
+            <StackPanel>
+            <!-- Group the Tools (0.9.42): the heading above the first tool of each group; hidden when collapsed to icons. -->
+            <TextBlock x:Name="GroupHeading" Text="{Binding GroupHeader}" Style="{StaticResource Caption}" FontWeight="SemiBold"
+                       Margin="24,10,22,4" Visibility="{Binding HasGroupHeader, Converter={StaticResource BoolToVis}}"
+                       AutomationProperties.HeadingLevel="Level3" />
             <Grid>
             <!-- Behind the entry, so it never changes the row's size; shown only while dragging. -->
             <Border x:Name="DragFrame" CornerRadius="{DynamicResource Radius}" BorderThickness="1.5" Margin="10,1"
@@ -65,6 +70,7 @@
                 </StackPanel>
             </RadioButton>
             </Grid>
+            </StackPanel>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsDragging}" Value="True">
                     <Setter TargetName="DragFrame" Property="Visibility" Value="Visible" />
@@ -75,6 +81,7 @@
                     <Setter TargetName="IconBox" Property="Margin" Value="0" />
                     <Setter TargetName="IconText" Property="FontSize" Value="20" />
                     <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="GroupHeading" Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -194,6 +201,11 @@
                     <!-- Each sidebar list is one Tab stop; the arrow keys move between its pages and Space opens one (WCAG 2.1.1, 2026-10-24). -->
                     <ItemsControl ItemsSource="{Binding FooterPages}" views:TypeAhead.Group="Sidebar" ItemTemplate="{StaticResource NavItem}" KeyboardNavigation.TabNavigation="Once" VerticalAlignment="Bottom" />
                 </DockPanel>
+                <!-- Find a Tool (0.9.42, Ctrl+K): Favorites and Tools show only the matches; Enter opens the first one. -->
+                <views:SearchBox x:Name="FindTool" DockPanel.Dock="Top" Margin="22,0,22,12" Placeholder="Find a Tool (Ctrl+K)"
+                                 Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="FindTool_PreviewKeyDown"
+                                 AutomationProperties.Name="Find a Tool"
+                                 Visibility="{Binding SidebarCollapsed, Converter={StaticResource NotVis}}" />
                 <!-- Favorites stay put at the top (Ted, 2026-10-23); only the Tools list below them scrolls. -->
                 <StackPanel x:Name="FavoritesZone" DockPanel.Dock="Top" Background="Transparent">
                     <!-- Same size as the Tools heading below it (Ted, 0.8.110): the Tools label is the toggle's own content, so it takes the
@@ -205,6 +217,10 @@
                     <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="24,0,22,4"
                                Text="Right-click a tool and pick Pin to Favorites, or drag it here."
                                Visibility="{Binding ShowFavoritesHint, Converter={StaticResource BoolToVis}}" />
+                    <!-- Find a Tool matched nothing. -->
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="24,0,22,4"
+                               Text="No tool matches that. Try another word, like space, slow, wipe or driver."
+                               Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVis}}" />
                     <!-- Every tool hidden in Settings › Tools (Ted, 0.9.1 Beta): say where to turn them back on. -->
                     <StackPanel Margin="24,0,22,4" Visibility="{Binding ShowNoToolsHint, Converter={StaticResource BoolToVis}}">
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"

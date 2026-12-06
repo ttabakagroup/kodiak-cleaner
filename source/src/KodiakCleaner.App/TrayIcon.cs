@@ -26,6 +26,7 @@ public sealed class TrayIcon : IDisposable
         e.Cancel = true;
         Show();
         _window.Hide();
+        IdleMemory.WindowHidden();
         if (!_toldAboutTray && _icon is not null)
         {
             _toldAboutTray = true;
@@ -41,6 +42,7 @@ public sealed class TrayIcon : IDisposable
         if (_window.WindowState != WindowState.Minimized || !Settings.Current.MinimizeToTray) return;
         Show();
         _window.Hide();
+        IdleMemory.WindowHidden();
     }
 
     private void Show()
@@ -75,6 +77,7 @@ public sealed class TrayIcon : IDisposable
     {
         _toldAboutTray = true; // the person chose this; no "still running" balloon
         Show();
+        IdleMemory.WindowHidden();
     }
 
     private Action? _onBalloonClick;
@@ -104,6 +107,7 @@ public sealed class TrayIcon : IDisposable
 
     public void Restore()
     {
+        IdleMemory.WindowShown();
         _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = _restoreState;
         _window.Activate();

@@ -794,6 +794,12 @@ public sealed class SettingsViewModel : ObservableObject
     public bool IsDefaultTextSize => S.TextSize == KodiakCleaner.Core.Util.TextSize.Default;
     public ICommand DefaultTextSizeCommand { get; }
 
+    public bool GroupTools
+    {
+        get => S.GroupTools;
+        set => Apply(value, v => { S.GroupTools = v; MainViewModel.NotifySidebarSettingsChanged(); });
+    }
+
     public bool SidebarAdjustable
     {
         get => S.SidebarAdjustable;

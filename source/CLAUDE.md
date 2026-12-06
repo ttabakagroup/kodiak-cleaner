@@ -420,7 +420,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   scheduled; Run as Administrator only for an administrator on the installed copy. Settings > Reset keeps schedules and history.
 - Startup speed (Ted, 0.8.33): only the Cleaner page loads at startup. Other pages read their lists on first visit through
   `ILoadOnFirstVisit.EnsureLoaded` (MainViewModel.OnNavigated); never call Refresh in a page view model's constructor. Grouped tables
-  keep `VirtualizingPanel.IsVirtualizingWhenGrouping="True"`. Uncompressed or ReadyToRun single-file builds don't start under Wine.
+  keep `VirtualizingPanel.IsVirtualizingWhenGrouping="True"`. Releases are uncompressed single files (review, 2026-12-06: Windows maps the assemblies instead of unpacking them into memory; the ZIP and MSI compress anyway); Wine can't start those, so Wine smoke tests and screenshots publish with -p:EnableCompressionInSingleFile=true. ReadyToRun was measured: +12 MB, no faster start; don't use it. While hidden in the tray for 30 s, `IdleMemory` compacts .NET memory and hands the working set back (EmptyWorkingSet), skipped while a background task runs; it logs before/after, and a "Memory 30 s after start" line is logged at every start.
   First paint comes first (0.8.47, Ted's "not responding after an update" report): pop-ups (Beta notice, What's New, Getting Started)
   and the update check run on the main window's first ContentRendered; `Integration.SyncAll` runs at ApplicationIdle. Starts of 5 s
   or more are logged. The copy reopened after an update gets `--updated` and brings itself to the front (Topmost flip).

@@ -128,6 +128,8 @@ public sealed class Settings
     public string WindowPlacement { get; set; } = "";
     /// <summary>Off: the sidebar always keeps the default width and the paperclip is hidden (Settings › General, 0.8.12).</summary>
     public bool SidebarAdjustable { get; set; } = true;
+    /// <summary>Tools sit under five headings (Discs and Images, Drives, ...) instead of one A to Z list (clarity review, 2026-12-06).</summary>
+    public bool GroupTools { get; set; } = true;
     /// <summary>Off hides the paperclip button; the sidebar keeps whatever width and lock it had.</summary>
     public bool ShowSidebarLock { get; set; } = true;
     /// <summary>Sidebar Favorites (Ted, 2026-10-23): page keys in the order they show; null until changed, which means
@@ -384,6 +386,7 @@ public sealed class Settings
         SidebarLocked = ini.GetBool("General", "SidebarLocked", SidebarLocked);
         SidebarCollapsed = ini.GetBool("General", "SidebarCollapsed", SidebarCollapsed);
         SidebarAdjustable = ini.GetBool("General", "SidebarAdjustable", SidebarAdjustable);
+        GroupTools = ini.GetBool("General", "GroupTools", GroupTools);
         ShowSidebarLock = ini.GetBool("General", "ShowSidebarLock", ShowSidebarLock);
         Favorites = ini.Get("General", "Favorites")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         FavoritesAToZ = string.Equals(ini.Get("General", "FavoritesOrder"), "AToZ", StringComparison.OrdinalIgnoreCase);
@@ -500,6 +503,7 @@ public sealed class Settings
         ini.Set("General", "SidebarLocked", SidebarLocked);
         ini.Set("General", "SidebarCollapsed", SidebarCollapsed);
         ini.Set("General", "SidebarAdjustable", SidebarAdjustable);
+        ini.Set("General", "GroupTools", GroupTools);
         ini.Set("General", "ShowSidebarLock", ShowSidebarLock);
         if (Favorites is not null) ini.Set("General", "Favorites", string.Join(",", Favorites));
         ini.Set("General", "FavoritesOrder", FavoritesAToZ ? "AToZ" : "Default");

@@ -1,0 +1,87 @@
+namespace KodiakCleaner.Core.Util;
+
+/// <summary>
+/// The sidebar's tool headings and the words Find a Tool matches (clarity review, Ted 2026-12-06). With Group the Tools on
+/// (Settings > General > Sidebar, the default), the Tools list shows these five headings A to Z, each tool under its own; inside a
+/// heading the tools keep the Tools order (A to Z until dragged). Every page key that can sit in the sidebar has a heading;
+/// Cleaner and Registry (default Favorites) get a Cleaning heading of their own when unpinned; Startup and Programs join a heading.
+/// </summary>
+public static class ToolGroups
+{
+    public const string Discs = "Discs and Images";
+    public const string Drives = "Drives";
+    public const string Files = "Files and Space";
+    public const string Repair = "Repair and History";
+    public const string Speed = "Speed and Startup";
+    public const string Cleaning = "Cleaning";
+
+    /// <summary>Headings A to Z, as the sidebar shows them.</summary>
+    public static readonly string[] Order = { Cleaning, Discs, Drives, Files, Repair, Speed };
+
+    /// <summary>Page key to heading.</summary>
+    public static readonly IReadOnlyDictionary<string, string> ByKey = new Dictionary<string, string>
+    {
+        ["cleaner"] = Cleaning, ["registry"] = Cleaning,
+        ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
+        ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
+        ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
+        ["drivers"] = Repair, ["restore"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
+        ["boottimer"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
+    };
+
+    /// <summary>Extra words Find a Tool matches besides the page's own name (what people call the job).</summary>
+    public static readonly IReadOnlyDictionary<string, string> Keywords = new Dictionary<string, string>
+    {
+        ["cleaner"] = "junk temp temporary cache browser cookies history space clean",
+        ["registry"] = "registry fix errors broken entries",
+        ["startup"] = "startup start boot slow login sign-in autorun",
+        ["programs"] = "programs apps uninstall remove software installed",
+        ["archives"] = "zip 7z rar tar iso extract compress archive unzip open image",
+        ["boottimer"] = "boot slow start startup time how long",
+        ["extensions"] = "browser extensions add-ons addons plugins chrome edge firefox",
+        ["optimize"] = "defrag defragment trim ssd speed optimize",
+        ["burner"] = "burn cd dvd blu-ray disc audio",
+        ["disk"] = "space full drive usage what takes treemap size",
+        ["wiper"] = "wipe erase shred secure delete sell give away free space",
+        ["drivers"] = "driver graphics gpu nvidia amd intel realtek sound display",
+        ["duplicates"] = "duplicate copies same identical similar photos pictures",
+        ["emptyfolders"] = "empty folders",
+        ["hash"] = "hash checksum sha md5 verify download",
+        ["integrity"] = "sfc dism chkdsk repair check health errors memory test",
+        ["largefiles"] = "large big biggest files space",
+        ["rename"] = "rename bulk batch files names",
+        ["resources"] = "cpu processor memory ram disk gpu usage history watch",
+        ["tasks"] = "scheduled tasks task scheduler",
+        ["sectors"] = "sector hex raw disk bytes",
+        ["restore"] = "restore point system restore undo snapshot",
+        ["taskmanager"] = "task manager processes end kill running network locked files",
+        ["updatehistory"] = "updates windows update installed history versions",
+        ["usbwriter"] = "usb bootable flash stick iso linux windows install clone",
+        ["virtualdrives"] = "mount iso vhd vhdx virtual drive",
+        ["windowsimage"] = "wim esd swm dism windows image editions",
+    };
+
+    /// <summary>The heading for a page key ("" when it has none).</summary>
+    public static string For(string key) => ByKey.TryGetValue(key, out var g) ? g : "";
+
+    /// <summary>The heading's place in <see cref="Order"/> (unknown headings last).</summary>
+    public static int Rank(string group)
+    {
+        int i = Array.IndexOf(Order, group);
+        return i < 0 ? Order.Length : i;
+    }
+
+    /// <summary>
+    /// True when every word typed starts a word of the page's name or its <see cref="Keywords"/> (case ignored), so "dup" finds
+    /// Duplicate Finder and "slow start" finds Boot Timer and Startup. An empty query matches everything.
+    /// </summary>
+    public static bool Matches(string key, string title, string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return true;
+        var words = Split(title + " " + (Keywords.TryGetValue(key, out var k) ? k : "") + " " + For(key));
+        return Split(query).All(q => words.Any(w => w.StartsWith(q, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private static string[] Split(string text) =>
+        text.Split(new[] { ' ', '-', ',', '.', '/' }, StringSplitOptions.RemoveEmptyEntries);
+}

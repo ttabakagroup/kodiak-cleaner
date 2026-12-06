@@ -175,13 +175,13 @@ public sealed class MainViewModel : ObservableObject
     private IEnumerable<NavPage> AllPages => Pinnable.Concat(FooterPages);
 
     /// <summary>With nothing pinned, Favorites says how to pin something (not when collapsed to icons, nor with every tool hidden).</summary>
-    public bool ShowFavoritesHint => FavoritePages.Count == 0 && ToolPages.Count > 0 && !SidebarCollapsed;
+    public bool ShowFavoritesHint => FavoritePages.Count == 0 && ToolPages.Count > 0 && !SidebarCollapsed && !IsFinding;
     /// <summary>Every tool is hidden in Settings › Tools: the sidebar says where to turn them back on.</summary>
-    public bool NoToolsShown => FavoritePages.Count == 0 && ToolPages.Count == 0;
+    public bool NoToolsShown => FavoritePages.Count == 0 && ToolPages.Count == 0 && !IsFinding;
     public bool ShowNoToolsHint => NoToolsShown && !SidebarCollapsed;
     public bool FavoritesAToZ => Settings.Current.FavoritesAToZ;
     /// <summary>Reset Tools Order shows under the open Tools list (not when collapsed to icons, nor with every tool hidden).</summary>
-    public bool ShowResetToolsOrder => ToolsExpanded && !SidebarCollapsed && !NoToolsShown;
+    public bool ShowResetToolsOrder => ToolsExpanded && !SidebarCollapsed && !NoToolsShown && !IsFinding;
 
     private List<string> SavedFavorites() =>
         SidebarFavorites.Normalize(Settings.Current.Favorites, Pinnable.Select(p => p.Key).ToList());
@@ -205,14 +205,59 @@ public sealed class MainViewModel : ObservableObject
         var favorites = SavedFavorites();
         var hidden = HiddenTools();
         var byKey = Pinnable.ToDictionary(p => p.Key);
-        Refill(FavoritePages, SidebarFavorites.Arrange(favorites.Where(k => !hidden.Contains(k)), byKey, p => p.Title, Settings.Current.FavoritesAToZ));
-        Refill(ToolPages, ArrangedTools(favorites).Where(k => !hidden.Contains(k)).Select(k => byKey[k]).ToList());
+        bool Shown(string k) => !hidden.Contains(k) && ToolGroups.Matches(k, byKey[k].Title, FindText);
+        Refill(FavoritePages, SidebarFavorites.Arrange(favorites.Where(Shown), byKey, p => p.Title, Settings.Current.FavoritesAToZ));
+        var tools = ArrangedTools(favorites).Where(Shown).Select(k => byKey[k]).ToList();
+        // Group the Tools (0.9.42): headings A to Z, each tool under its own, keeping the Tools order inside a heading.
+        var grouped = Settings.Current.GroupTools; // collapsed to icons the headings hide but the order stays
+        if (grouped) tools = tools.OrderBy(p => ToolGroups.Rank(ToolGroups.For(p.Key))).ToList(); // OrderBy is stable
+        Refill(ToolPages, tools);
+        string last = "";
+        foreach (var p in Pinnable) p.GroupHeader = "";
+        foreach (var p in tools)
+        {
+            var g = ToolGroups.For(p.Key);
+            if (grouped && g != last) p.GroupHeader = g;
+            last = g;
+        }
         foreach (var p in Pinnable) p.IsFavorite = favorites.Contains(p.Key);
         OnPropertyChanged(nameof(ShowFavoritesHint));
         OnPropertyChanged(nameof(NoToolsShown));
         OnPropertyChanged(nameof(ShowNoToolsHint));
         OnPropertyChanged(nameof(ShowResetToolsOrder));
         OnPropertyChanged(nameof(FavoritesAToZ));
+        OnPropertyChanged(nameof(ShowNoMatches));
+    }
+
+    private string _findText = "";
+    /// <summary>
+    /// Find a Tool, under the logo (0.9.42, Ctrl+K): Favorites and Tools show only the tools whose name, heading or everyday words
+    /// (<see cref="ToolGroups.Keywords"/>) start with what's typed. Dragging is off while it filters, so the order can't be saved
+    /// from a partial list.
+    /// </summary>
+    public string FindText
+    {
+        get => _findText;
+        set
+        {
+            if (!Set(ref _findText, value ?? "")) return;
+            if (IsFinding && !ToolsExpanded) ToolsExpanded = true; // the matches may be in folded Tools
+            ArrangeSidebar();
+            OnPropertyChanged(nameof(IsFinding));
+        }
+    }
+    public bool IsFinding => !string.IsNullOrWhiteSpace(FindText);
+    /// <summary>Find a Tool matched nothing that's showing.</summary>
+    public bool ShowNoMatches => IsFinding && FavoritePages.Count == 0 && ToolPages.Count == 0 && !SidebarCollapsed;
+
+    /// <summary>Enter in Find a Tool: opens the first match and clears the box.</summary>
+    public bool OpenFirstMatch()
+    {
+        var first = FavoritePages.FirstOrDefault() ?? ToolPages.FirstOrDefault();
+        if (first is null) return false;
+        FindText = "";
+        first.IsSelected = true;
+        return true;
     }
 
     /// <summary>
@@ -308,6 +353,14 @@ public sealed class MainViewModel : ObservableObject
     public void MoveTool(NavPage page, int index)
     {
         var tools = ToolPages.Select(p => p.Key).ToList();
+        if (Settings.Current.GroupTools)
+        {
+            // Grouped, a tool moves only inside its own heading (a drag past the heading stops at its edge).
+            var g = ToolGroups.For(page.Key);
+            var first = tools.FindIndex(k => ToolGroups.For(k) == g);
+            var last = tools.FindLastIndex(k => ToolGroups.For(k) == g);
+            index = Math.Clamp(index, first, last);
+        }
         if (!SidebarFavorites.Move(tools, page.Key, index)) return;
         Settings.Current.ToolsOrder = SidebarFavorites.MergeHidden(tools, ArrangedTools(SavedFavorites()), HiddenTools());
         Settings.Current.Save();
@@ -317,7 +370,8 @@ public sealed class MainViewModel : ObservableObject
     public bool CanMoveTool(NavPage page, int by)
     {
         var at = ToolPages.IndexOf(page);
-        return at >= 0 && at + by >= 0 && at + by < ToolPages.Count;
+        if (IsFinding || at < 0 || at + by < 0 || at + by >= ToolPages.Count) return false;
+        return !Settings.Current.GroupTools || ToolGroups.For(ToolPages[at + by].Key) == ToolGroups.For(page.Key);
     }
 
     /// <summary>

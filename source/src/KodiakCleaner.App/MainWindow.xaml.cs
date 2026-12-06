@@ -162,17 +162,35 @@ public partial class MainWindow : Window
     private const double CollapsedSidebarWidth = 84;
     private const double NarrowWidth = 1040, WideAgainWidth = 1100;
 
-    /// <summary>Sizes the sidebar: icons only when collapsed, the default width when the paperclip is locked or
-    /// Adjustable Sidebar Width is off, otherwise the saved width with a draggable edge.</summary>
-    /// <summary>Ctrl+F jumps to the open page's search box (Hash Checker, Cleaner, Programs...), as in most Windows programs.</summary>
+    /// <summary>
+    /// Ctrl+F jumps to the open page's search box (Hash Checker, Cleaner, Programs...), as in most Windows programs. Ctrl+K jumps to
+    /// Find a Tool in the sidebar (0.9.42), opening the sidebar first when it's folded to icons.
+    /// </summary>
     private void FindShortcut(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control) return;
+        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        if (e.Key == Key.K)
+        {
+            if (_vm.SidebarCollapsed) _vm.SidebarCollapsed = false;
+            Dispatcher.BeginInvoke(() => FindTool.FocusBox(), System.Windows.Threading.DispatcherPriority.Input);
+            e.Handled = true;
+            return;
+        }
+        if (e.Key != Key.F) return;
         if (Views.SearchBox.FirstShownIn(Pages) is not { } box) return;
         box.FocusBox();
         e.Handled = true;
     }
 
+    // Find a Tool: Enter opens the first match, Esc empties the box (and Down moves into the list, like Tab).
+    private void FindTool_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && _vm.OpenFirstMatch()) e.Handled = true;
+        else if (e.Key == Key.Escape && _vm.IsFinding) { _vm.FindText = ""; e.Handled = true; }
+    }
+
+    /// <summary>Sizes the sidebar: icons only when collapsed, the default width when the paperclip is locked or
+    /// Adjustable Sidebar Width is off, otherwise the saved width with a draggable edge.</summary>
     private void ApplySidebar()
     {
         var s = Settings.Current;
@@ -259,6 +277,7 @@ public partial class MainWindow : Window
     private void Nav_PreviewMouseMove(object sender, MouseEventArgs e)
     {
         if (_pressed is null || _dragging is not null || e.LeftButton != MouseButtonState.Pressed) return;
+        if (_vm.IsFinding) return; // Find a Tool shows part of the list, so an order dragged now would be saved wrong
         var moved = e.GetPosition(this) - _dragStart;
         if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance &&
             Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance) return;

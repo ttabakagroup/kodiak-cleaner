@@ -166,6 +166,8 @@ public partial class App : Application
         // Windows registrations (startup entry, Recycle Bin menu, jump list, scheduled cleanings) are checked once the
         // window is drawn, so they never hold up the first paint (0.8.47).
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Integration.SyncAll);
+        // One line with the memory in use once start-up has settled, so a PC's own numbers can be read from its log (review, 2026-12-06).
+        _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => IdleMemory.LogNow("Memory 30 s after start"));
         SingleInstance.Listen(a =>
         {
             // A scheduled cleaning or Update History's daily check runs quietly; anything else brings the window back.

@@ -103,6 +103,16 @@
                         </Border>
                     </StackPanel>
                     <Border Style="{StaticResource RowDivider}" />
+                    <!-- Group the Tools (0.9.42, clarity review): headings A to Z in the Tools list. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GroupTools}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Group the Tools" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Shows the tools under headings by job, like Files and Space or Speed and Startup. Off shows one list. Either way, Find a Tool (Ctrl+K) at the top of the sidebar finds a tool by name or by what it does."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <Button DockPanel.Dock="Right" Command="{Binding RestoreFavoritesOrderCommand}" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
