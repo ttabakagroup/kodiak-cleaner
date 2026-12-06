@@ -4,7 +4,7 @@ import SwiftUI
 /// Getting Started's feature list: kept A to Z and current.
 let features: [(String, String)] = [
     ("Advanced Cleaning", "The whole cache folder, Xcode archives and device support files, each with a caution."),
-    ("Archives", "See inside a ZIP, TAR, 7Z, RAR or ISO, extract it in one click, or make a ZIP or TAR."),
+    ("Archives", "Open a ZIP, TAR, 7Z, RAR or ISO, add, rename or delete files inside, extract them, or save it as another format."),
     ("Browser Cleaning", "Cache, cookies, history and sessions for Arc, Brave, Chrome, Chromium, Edge, Firefox, Floorp, Helium, "
         + "LibreWolf, Opera, Safari, Vivaldi and Zen."),
     ("Browser Extensions", "Every extension in each browser, with its version and whether it's on."),

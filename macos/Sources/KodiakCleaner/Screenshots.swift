@@ -154,6 +154,31 @@ enum Screenshots {
         wiper.selectAll(false)
         wiper.mode = "free"
         wiper.simple = true
+        // Archives editor (as Windows): a sample ZIP made with bsdtar, the Edit group open and one row picked.
+        let sampleFolder = NSTemporaryDirectory() + "kc-archive-sample"
+        try? FileManager.default.removeItem(atPath: sampleFolder)
+        for (rel, size) in [("Photos/Beach.jpg", 240_000), ("Photos/Mountains.jpg", 310_000), ("Photos/2025/Party.png", 120_000),
+                            ("Documents/Budget.numbers", 42_000), ("Documents/Letter.pages", 18_000), ("Documents/Notes/Ideas.txt", 3_000),
+                            ("Music/Theme.m4a", 900_000), ("README.txt", 2_400), ("setup.sh", 5_100), ("logo.svg", 7_800)] {
+            let path = sampleFolder + "/in/" + rel
+            try? FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+            FileManager.default.createFile(atPath: path, contents: Data(String(repeating: rel, count: size / rel.count + 1).utf8.prefix(size)))
+        }
+        Run.program(Archives.bsdtar, ["--format", "zip", "-cf", sampleFolder + "/Project Backup.zip", "-C", sampleFolder + "/in", "Documents", "Music", "Photos", "README.txt", "logo.svg", "setup.sh"])
+        let archives = ArchivesState.shared
+        model.page = .archives
+        await capture(MainLayout(), dark: false, to: "\(folder)/archives-empty.png", model: model)
+        if let session = try? ArchiveSession(open: sampleFolder + "/Project Backup.zip") {
+            archives.session = session
+            archives.openGroup = "edit"
+            archives.selection = ["README.txt"]
+            archives.changed()
+            await capture(MainLayout(), dark: false, to: "\(folder)/archives-editor.png", model: model)
+            archives.go("Photos")
+            await capture(MainLayout(), dark: true, to: "\(folder)/archives-folder-dark.png", model: model)
+            archives.session = nil
+            archives.openGroup = "file"
+        }
         // Tools That Are Due: the pop-up with both tools due.
         model.dueList = [DueTools.DueNow(tool: DueTools.all[0], lastRun: nil, days: 14),
                          DueTools.DueNow(tool: DueTools.all[1], lastRun: Date().addingTimeInterval(-47 * 86400), days: 30)]

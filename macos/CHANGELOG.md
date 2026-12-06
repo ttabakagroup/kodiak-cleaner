@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.20 Dev] - 2026-12-06
+
+### Archives
+- **An editor, as on Windows** (Ted, 2026-12-06): the same toolbar groups, one open at a time (File: New ISO, TAR, TAR.GZ or ZIP, Open…, Save, Save As; Edit: Add Files…, Add Folder…, New Folder, Rename, Edit File, Delete; Extract: Extract…, Extract All…; Tools: Compress, Logs, Mount, Write to USB), an address bar with Up, the format and a Bootable Image chip, a folders tree beside the files (Name, Size, Packed, Type, Modified, Status; Command/Shift-click to pick several, double-click opens a folder or file), right-click Delete, Edit, Extract…, Open and Rename, and a status bar with the total, how much of a CD, DVD or Blu-ray it fills and what's picked. Nothing changes until Save: the new file is made beside the old one with macOS's own bsdtar (ZIP, TAR, TAR.GZ) or hdiutil (ISO), checked, and only then put in its place. 7Z, RAR and the others open and extract; Save As makes an editable copy. Every save is written to Logs/Archives. Not on Mac: Burn to Disc (Kodiak Cleaner for Mac has no Disc Burner tool).
+
 ## [0.8.19 Dev] - 2026-12-06
 
 ### Added
