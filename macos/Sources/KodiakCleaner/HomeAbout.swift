@@ -25,6 +25,7 @@ let features: [(String, String)] = [
     ("Scheduled Cleaning", "Clean on chosen days at a set time, or each time you sign in."),
     ("System Information", "This Mac's model, processor, memory, drives and battery health."),
     ("System Junk", "Crash reports, logs, temporary files, Quick Look thumbnails, saved window state and the Trash."),
+    ("Task Manager", "The programs running now with their processor and memory use. End or slow down your own."),
     ("Triggers", "Every launch agent, launch daemon, cron job and shell startup file in one list, with notes on anything "
         + "worth a look."),
     ("Triggers History", "Every change is backed up first and can be restored."),

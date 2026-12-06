@@ -45,6 +45,9 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 - **Scheduled Cleaning:** clean on chosen days at a set time, weekly or monthly, with any of the Cleaner's items. Each schedule is a launch agent that cleans without opening a window. Settings > Cleaning > Clean When You Sign In cleans the Cleaner's ticked items at each sign-in.
 - **Programs:** every app with its version, source and size. Uninstall moves it to the Trash, then offers the files it left in your Library. History puts an app back while it's still in the Trash.
 
+### Tools: Task Manager
+- The programs running now with processor and memory use, updated every two seconds. End Task, Force End and lower priority for your own programs.
+
 ### Tools: Browser Extensions
 - Every extension in each browser and profile with its version and whether it's on. Read-only: turn extensions off or remove them in the browser itself.
 
