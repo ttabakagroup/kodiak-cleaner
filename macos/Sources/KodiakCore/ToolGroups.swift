@@ -19,7 +19,7 @@ public enum ToolGroups {
         "checkup": cleaning, "cleaner": cleaning, "schedule": cleaning,
         "archives": discs, "burner": discs, "usbwriter": discs, "virtualdrives": discs,
         "wiper": drives, "integrity": drives, "sectors": drives,
-        "disk": files, "duplicates": files, "empty": files, "hash": files, "large": files, "rename": files,
+        "disk": files, "duplicates": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
         "programs": repair, "undo": repair, "updatehistory": repair,
         "boottimer": speed, "extensions": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
     ]
@@ -40,6 +40,7 @@ public enum ToolGroups {
         "wiper": "wipe erase shred secure delete sell give away free space",
         "duplicates": "duplicate copies same identical similar photos pictures",
         "empty": "empty folders",
+        "fonts": "fonts typefaces installed remove preview text letters font book",
         "hash": "hash checksum sha md5 verify download",
         "integrity": "smart repair check health errors first aid verify",
         "large": "large big biggest files space",

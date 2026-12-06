@@ -16,6 +16,7 @@ let features: [(String, String)] = [
     ("Duplicate Finder", "Files with exactly the same contents, with one copy of each always kept."),
     ("Empty Folders", "Folders with nothing in them, never your own folders, your Library or system folders."),
     ("Find a Tool", "Press Command-K and type a few letters or what you want to do. Hide tools you don't use."),
+    ("Fonts", "Every font on this Mac shown in its own letters; fonts you added can go to the Trash."),
     ("Hash Checker", "MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any file, checked against a pasted or downloaded list."),
     ("Large Files", "The biggest files in a folder, largest first."),
     ("Low Space Alert", "A notification when a drive is almost full."),
