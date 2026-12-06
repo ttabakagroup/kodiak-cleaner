@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.44 Beta] - 2026-12-06
+
+### Fixed
+- Drive Health's protected drive logs: the account that wrote a log could change its permissions and then delete it. Now only an administrator can unlock a log, and logs made by 0.9.42 and 0.9.43 are locked down again the next time a drive is checked.
+
 ## [0.9.43 Beta] - 2026-12-06
 
 ### Improved
