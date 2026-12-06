@@ -52,7 +52,23 @@
                     <DataGrid views:Placeholder.Title="No Cleanings Yet"
                               views:Placeholder.Text="Each cleaning shows here once it has run: from the Cleaner page, a schedule, the tray icon, Windows startup or the command line. If you searched or filtered, nothing matches."
                               RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
-                              IsSynchronizedWithCurrentItem="False" IsReadOnly="True" SelectionChanged="Runs_SelectionChanged">
+                              IsSynchronizedWithCurrentItem="False" IsReadOnly="True" SelectionChanged="Runs_SelectionChanged" PreviewMouseRightButtonDown="Runs_PreviewMouseRightButtonDown">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                    <MenuItem Header="Open Report" Command="{Binding OpenReportCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Open Run Log" Command="{Binding OpenRunLogCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE9F9;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Compare the Two Highlighted" Command="{Binding ShowCompareCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Open Reports Folder" Command="{Binding OpenFolderCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Cleaning" Binding="{Binding What}" SortMemberPath="What" Width="1.4*" MinWidth="160" />
                             <DataGridTextColumn Header="When" Binding="{Binding WhenText}" SortMemberPath="Started" Width="190" />

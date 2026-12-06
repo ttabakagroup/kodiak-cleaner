@@ -5,6 +5,15 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.43 Beta] - 2026-12-06
+
+### Improved
+- Right-click menus on the last tables that had only the shared Select and Copy entries: Drive Health's drive list (Save Report, Open Drive Log, Short and Extended Self-Test, Surface Test, Repair Bad Blocks), Cleaning Reports (Open Report, Open Run Log, Compare the Two Highlighted, Open Reports Folder) and Defrag and TRIM (Optimize or Analyze the ticked drives, Refresh).
+
+### Fixed
+- Updates: anyone who tried a 0.9.42 test build is offered this version by the update check (it counted those test builds as newer than 0.9.42), so the Fit to Screen button above the sidebar paperclip and the rest of 0.9.42 arrive the usual way.
+- Drive Health: the protected drive logs are tested on Windows itself: adding to a log works, overwriting or deleting it is refused, and the chain of checks still holds.
+
 ## [0.9.42 Beta] - 2026-12-06
 
 ### New

@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.18 Dev] - 2026-12-06
+
+### Fixed
+- **Keep List:** the Ask About Turned-Off Items choices (After 3 Days to Never) have their own row, so their names are no longer cut off.
+
 ## [0.8.17 Dev] - 2026-12-06
 
 ### Added

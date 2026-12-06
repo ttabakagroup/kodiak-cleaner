@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -8,6 +8,14 @@ namespace KodiakCleaner.App.Views;
 public partial class DriveHealthView : UserControl
 {
     public DriveHealthView() => InitializeComponent();
+
+    // Right-click picks the row under the mouse; the menu acts on every highlighted drive (Ted, 2026-12-06).
+    private void Drives_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DataContext is ViewModels.DriveHealthViewModel vm && sender is DataGrid grid) vm.Highlighted = grid.SelectedItems.Cast<object>().ToList();
+    }
+
+    private void Drives_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e) => GridRightClick.SelectRowUnderMouse(e);
 
 
     /// <summary>

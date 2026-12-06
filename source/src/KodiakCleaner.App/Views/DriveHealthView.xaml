@@ -161,9 +161,32 @@
                         <TextBlock Text="Your Drives" Style="{StaticResource SectionTitle}" />
                         <TextBlock Text="Click a drive to see its recommendation and the reasons below." TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,10" />
                         <DataGrid ItemsSource="{Binding Drives}" SelectedItem="{Binding Selected}" MaxHeight="300"
+                                  SelectionChanged="Drives_SelectionChanged" PreviewMouseRightButtonDown="Drives_PreviewMouseRightButtonDown"
                                   IsReadOnly="True" AutoGenerateColumns="False" PreviewMouseWheel="Inner_PreviewMouseWheel"
                                   views:Placeholder.Title="No Drives Yet"
                                   views:Placeholder.Text="Your drives show here after you click Check Drives.">
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Save Report" Command="{Binding SaveReportCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Open Drive Log" Command="{Binding OpenLogCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Short Self-Test" Command="{Binding ShortTestCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Extended Self-Test" Command="{Binding ExtendedTestCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Surface Test" Command="{Binding SurfaceTestCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Repair Bad Blocks" Command="{Binding RepairCommand}">
+                                        <MenuItem.Icon><TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Drive" Binding="{Binding Name}" SortMemberPath="Name" Width="2*" />
                                 <DataGridTextColumn Header="Letters" Binding="{Binding Letters}" Width="90" />

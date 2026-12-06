@@ -1,4 +1,4 @@
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 
 namespace KodiakCleaner.App.Views;
 
@@ -11,4 +11,6 @@ public partial class CleaningReportsView : UserControl
     {
         if (DataContext is ViewModels.CleaningReportsViewModel vm && sender is DataGrid grid) vm.Highlighted = grid.SelectedItems;
     }
+
+    private void Runs_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => GridRightClick.SelectRowUnderMouse(e);
 }

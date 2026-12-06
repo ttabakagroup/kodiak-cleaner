@@ -221,7 +221,8 @@ public sealed class DriveHealthToolTests
             };
             DriveHealthHistory.Append(dir, b);
             DriveHealthHistory.Append(dir, a);
-            DriveHealthLog.AppendText(DriveHealthHistory.FileOf(dir, a), "{not json\n");   // the log only grants append on Windows
+            // On Windows the log folder only lets anyone add to a file (that's the point), so the damaged line is appended the same way.
+            DriveHealthLog.AppendText(DriveHealthHistory.FileOf(dir, a), "{not json\n");
             var back = DriveHealthHistory.Load(dir, a.Model, a.Serial);
             Assert.Equal(2, back.Count);
             Assert.Equal(a.When, back[0].When);                 // oldest first
@@ -232,32 +233,7 @@ public sealed class DriveHealthToolTests
             Assert.Equal("Example HDD 4TB ZX12 34_56", DriveHealthHistory.Key(a.Model, a.Serial));
             Assert.Equal("Drive_ No Serial", DriveHealthHistory.Key("Drive/", ""));
         }
-        finally { RemoveProtected(dir); }
-    }
-
-    /// <summary>Deletes a test folder that may hold protected Drive Health logs: as their owner, open the permissions first.</summary>
-    private static void RemoveProtected(string dir)
-    {
-        if (!Directory.Exists(dir)) return;
-        try
-        {
-            if (OperatingSystem.IsWindows())
-                foreach (var d in Directory.GetDirectories(dir, "*", SearchOption.AllDirectories).Prepend(dir))
-                {
-                    var info = new DirectoryInfo(d);
-                    var sec = new System.Security.AccessControl.DirectorySecurity();
-                    sec.SetAccessRuleProtection(false, false);
-                    info.SetAccessControl(sec);
-                    foreach (var f in info.GetFiles())
-                    {
-                        var fsec = new System.Security.AccessControl.FileSecurity();
-                        fsec.SetAccessRuleProtection(false, false);
-                        f.SetAccessControl(fsec);
-                    }
-                }
-            Directory.Delete(dir, true);
-        }
-        catch (Exception e) when (e is UnauthorizedAccessException or IOException) { }   // a temp folder left behind isn't a failure
+        finally { Clean(dir); }
     }
 
     [Fact]
@@ -326,7 +302,7 @@ public sealed class DriveHealthToolTests
             Assert.NotNull(DriveHealthHistory.Verify([lines[1], lines[2]]).Problem);
             Assert.Contains("no check mark", DriveHealthHistory.Verify([.. lines, "{\"When\":\"2026-12-01T00:00:00\"}"]).Problem, StringComparison.Ordinal);
         }
-        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+        finally { Clean(dir); }
     }
 
     [Fact]
@@ -346,7 +322,7 @@ public sealed class DriveHealthToolTests
             Assert.Null(DriveHealthHistory.Verify(File.ReadAllLines(DriveHealthHistory.FileOf(log, a))).Problem);
             Assert.Equal(2, DriveHealthHistory.Load(log, a.Model, a.Serial).Count);
         }
-        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        finally { Clean(root); }
     }
 
     [Fact]
@@ -503,7 +479,7 @@ public sealed class DriveHealthToolTests
             DriveHealthHistory.Append(root, Drive(now));
             Assert.True(DriveHealthLog.HasLogs(root));
         }
-        finally { var top = Path.GetDirectoryName(root)!; if (Directory.Exists(top)) Directory.Delete(top, true); }
+        finally { Clean(Path.GetDirectoryName(root)!); }
     }
 
     [Fact]
@@ -563,5 +539,37 @@ public sealed class DriveHealthToolTests
         Assert.Contains("SSD (C:): 3 more drive errors since the last scan.", text, StringComparison.Ordinal);
         Assert.Contains("USB: Keep an Eye on It.", text, StringComparison.Ordinal);
         Assert.EndsWith("Open Drive Health for the reasons.", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Deletes a test folder that may hold a protected drive log. On Windows nobody can delete inside one until its permissions
+    /// are reset (DriveHealthLog.Protect), so it goes the way the uninstall removes the real log; the test's own account owns
+    /// the files, so it may reset them. A folder that still won't go is left in Temp rather than failing the test.
+    /// </summary>
+    private static void Clean(string dir)
+    {
+        if (!Directory.Exists(dir)) return;
+        if (OperatingSystem.IsWindows() && DriveHealthLog.Remove(dir)) return;
+        try { Directory.Delete(dir, true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    [Fact]
+    public void On_windows_the_log_can_be_added_to_but_not_changed_or_deleted()
+    {
+        if (!OperatingSystem.IsWindows()) return;   // the folder's permissions are Windows' own
+        var dir = Path.Combine(Path.GetTempPath(), "kodiak-health-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var t = new DateTime(2026, 12, 6, 9, 0, 0);
+            DriveHealthHistory.Append(dir, Drive(t));
+            DriveHealthHistory.Append(dir, Drive(t.AddDays(1)));
+            var file = DriveHealthHistory.FileOf(dir, Drive(t));
+            Assert.Equal(2, DriveHealthHistory.Load(dir, Drive(t).Model, Drive(t).Serial).Count);
+            Assert.ThrowsAny<UnauthorizedAccessException>(() => File.WriteAllText(file, "replaced"));
+            Assert.ThrowsAny<UnauthorizedAccessException>(() => File.Delete(file));
+            Assert.Null(DriveHealthHistory.Verify(File.ReadAllLines(file)).Problem);
+        }
+        finally { Clean(dir); }
     }
 }

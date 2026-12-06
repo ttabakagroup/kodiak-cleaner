@@ -100,6 +100,7 @@ public sealed class CleaningReportsViewModel : ObservableObject, IDisposable
         OpenRunLogCommand = new RelayCommand(() => Open(Selected?.Record.RunLog), () => Exists(Selected?.Record.RunLog));
         OpenFolderCommand = new RelayCommand(() => { Directory.CreateDirectory(CleanReports.Folder); Elevation.OpenFolder(CleanReports.Folder); });
         RefreshCommand = new RelayCommand(Reload);
+        ShowCompareCommand = new RelayCommand(() => ShowCompare = true, () => _highlighted.Count == 2);
         CleanReports.RecordSaved += OnRecordSaved;
     }
 
@@ -250,6 +251,7 @@ public sealed class CleaningReportsViewModel : ObservableObject, IDisposable
     public ICommand OpenRunLogCommand { get; }
     public ICommand OpenFolderCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand ShowCompareCommand { get; }
 
     private static bool Exists(string? file) => !string.IsNullOrEmpty(file) && File.Exists(file);
     private static void Open(string? file) { if (Exists(file)) Shell.OpenFile(file!); }

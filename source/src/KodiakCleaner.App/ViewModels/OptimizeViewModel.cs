@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using KodiakCleaner.Core.Tools;
@@ -74,6 +74,10 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
 
     public ObservableCollection<OptimizeRow> Drives { get; } = new();
     public ICommand RefreshCommand { get; }
+
+    /// <summary>The drives highlighted in the list, for the right-click menu's Tick Highlighted.</summary>
+    public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
+    private System.Collections.IList _highlighted = new List<object>();
     public ICommand AnalyzeCommand { get; }
     public ICommand OptimizeCommand { get; }
     public ICommand CancelCommand { get; }

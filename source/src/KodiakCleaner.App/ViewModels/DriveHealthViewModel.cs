@@ -33,7 +33,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         StopSelfTestCommand = new RelayCommand(StopSelfTest, () => SelfTestRunning);
         SurfaceTestCommand = new RelayCommand(() => Run("Surface Test", SurfaceTestAsync, canStop: true), () => !IsBusy && Selected is not null);
         StopCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy && CanStop);
-        SaveReportCommand = new RelayCommand(() => SaveReport(Selected, quiet: false), () => Selected is not null);
+        SaveReportCommand = new RelayCommand(() => { foreach (var s in ReportTargets()) SaveReport(s, quiet: false); }, () => Selected is not null);
         OpenReportsCommand = new RelayCommand(() => { Directory.CreateDirectory(ReportsFolder); Elevation.OpenFolder(ReportsFolder); });
         OpenLogCommand = new RelayCommand(OpenLog);
         RepairCommand = new RelayCommand(RepairAsync, () => !IsBusy && Selected is { BadBlocks.Count: > 0 } or { Pending: > 0 } or { Uncorrectable: > 0 } or { UnreadableAreas: > 0 });
@@ -117,6 +117,16 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand SurfaceTestCommand { get; }
     public ICommand StopCommand { get; }
     public ICommand SaveReportCommand { get; }
+
+    /// <summary>The drives highlighted in the list (right-click menu); Save Report saves one for each.</summary>
+    public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
+    private System.Collections.IList _highlighted = new List<object>();
+
+    private List<DriveHealthSnapshot> ReportTargets()
+    {
+        var many = _highlighted.OfType<DriveHealthSnapshot>().ToList();
+        return many.Count > 1 ? many : Selected is { } one ? [one] : [];
+    }
     public ICommand OpenReportsCommand { get; }
 
     public bool IsAdministrator => Elevation.IsAdministrator;
