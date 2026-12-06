@@ -145,7 +145,18 @@ public sealed class WindowsImageTests : IDisposable
     [Fact]
     public void Editions_list_reads_a_split_piece()
     {
-        using var fs = File.OpenRead(Path.Combine(_root, "split", "install2.swm"));
+        using var fs = OpenShared(Path.Combine(_root, "split", "install2.swm"));
         Assert.Equal(new[] { "Windows 11 Home", "Windows 11 Pro" }, Dism.ReadEditions(fs).Select(e => e.Name));
+    }
+
+    /// <summary>Opens a file the fixture just wrote. On the Windows runner a virus scan can still hold it for a moment
+    /// ("being used by another process", 0.9.46 build), so share it and retry briefly.</summary>
+    private static FileStream OpenShared(string path)
+    {
+        for (int tries = 1; ; tries++)
+        {
+            try { return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete); }
+            catch (IOException) when (tries < 20) { Thread.Sleep(250); }
+        }
     }
 }
