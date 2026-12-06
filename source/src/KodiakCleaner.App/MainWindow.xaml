@@ -39,6 +39,7 @@
         <DataTemplate DataType="{x:Type vm:BootTimerViewModel}"><views:BootTimerView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CheckupViewModel}"><views:CheckupView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:UndoCenterViewModel}"><views:UndoCenterView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProgramUpdatesViewModel}"><views:ProgramUpdatesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:OptimizeViewModel}"><views:OptimizeView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:IntegrityCheckViewModel}"><views:IntegrityCheckView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>

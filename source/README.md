@@ -309,7 +309,7 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 
 | Key | Page | Key | Page |
 |---|---|---|---|
-| `about` | About | `rename` | Mass Rename |
+| `about` | About | `programupdates` | Program Updates |
 | `archives` | Archives and Discs | `programs` | Programs |
 | `boottimer` | Boot Timer | `registry` | Registry |
 | `extensions` | Browser Extensions | `resources` | Resource Watch |
@@ -325,6 +325,7 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 | `hash` | Hash Checker | `usbwriter` | USB Writer |
 | `integrity` | Integrity Check | `virtualdrives` | Virtual Drives |
 | `largefiles` | Large Files | `windowsimage` | Windows Image |
+| `rename` | Mass Rename |  |  |
 
 Settings pages open the same way:
 
@@ -351,6 +352,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | **Advanced Cleaning** | Deeper items, shown only after a warning: more temp folders and caches, old Windows logs, Prefetch, the print queue, Internet Explorer and Windows web caches, the Windows Installer patch cache, saved network passwords, Remote Desktop's recent connections, the logs and temporary files of programs such as Notepad++, VMware, WhatsApp and Store apps (shown only when installed), and Windows tasks run with Windows' own tools (DNS cache, clipboard, Run history, Windows Update cleanup, event logs, older shadow copies, hibernation file, CompactOS, font cache, network data usage). Never ticked by default. Risky items carry a caution, ask before they're ticked and never run on a schedule. |
 | **Cleaner** | Windows temp files, Recycle Bin, thumbnail cache, error reports, crash dumps, DirectX shader cache, Windows Update and Delivery Optimization caches, and the recent documents list. Browser cache, history and cookies for Ablaze Floorp, Brave, Google Chrome, Helium, Microsoft Edge, Mozilla Firefox, Mullvad Browser, Opera, Opera GX, Vivaldi and Waterfox, each shown with the browser's own icon. Search, Sort By, a Last Cleaned column, Reset to Default, and **Clean Everything**: one button that cleans a long list of Windows, browser, program and Advanced Cleaning items (cautions included, after one warning that names them) and then fixes the registry with every check, backed up first. |
 | **Cleaning Reports** | The Cleaner's **Cleaning Reports** button: every cleaning, newest first, from the Cleaner page, Clean Everything, scheduled cleanings, the tray icon, Clean When Windows Starts, the jump list and the command line. Shows when it ran, where it started, what it freed and whether anything went wrong; pick one to see each item it cleaned, biggest first, with Open Report (the detailed report, when one was saved) and Open Run Log. Search and filter by where it started or when. Records hold item names, counts and sizes only and are kept for **Settings > General > Keep Reports and Logs For** (7, 14, 30, 60 or 90 days, 90 by default), together with the detailed reports and run logs. |
+| **Program Updates** | Lists the installed programs that have a newer version, through Windows Package Manager (winget, part of Windows), and updates one with Update or all with Update All. winget checks Microsoft's online package list, so the page asks once before the first check (off until then). |
 | **Programs** | Searchable list of installed programs with their icons. Uninstall several at once (one at a time, with leftover removal), Repair, Rename and Delete Entry. A Product Code column with Copy Product Code and Copy Uninstall Command for administrators. History records everything removed or changed and can restore it. |
 | **Registry** | Finds entries that point at files or programs that no longer exist, across 15 checks: ActiveX and class issues, applications, application paths, fonts, help files, installer, missing shared DLLs, MUI cache, obsolete software, run at startup, sound events, Start menu ordering, type libraries, unused file extensions and Windows services. Fix all, a selection (click a row to tick it, Shift-click to tick a range), or Ctrl-click to highlight several and right-click them. Every fix is backed up first. |
 | **Scheduled Cleaning** | Named cleanings that run on chosen weekdays or a day of the month, through Windows Task Scheduler. A cleaning missed while the PC was off runs at the next chance. |

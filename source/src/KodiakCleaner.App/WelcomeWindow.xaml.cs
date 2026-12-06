@@ -40,6 +40,7 @@ public partial class WelcomeWindow : Window
         new("Large Files", ": find the files taking the most space"),
         new("Mass Rename", ": rename many files at once by a pattern, see every new name first, undo it after"),
         new("Private", ": no ads, no tracking, nothing leaves your PC"),
+        new("Program Updates", ": which programs have a newer version, updated one by one or all at once"),
         new("Programs", ": uninstall several at once, clear leftovers, restore from History"),
         new("Registry", ": finds leftovers and backs up before every fix"),
         new("Resource Watch", ": see which programs use the processor, memory, disk and GPU, and when; flags and alerts for the ones that go too far"),

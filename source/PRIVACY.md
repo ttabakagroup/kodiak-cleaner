@@ -1,6 +1,6 @@
 # Kodiak Cleaner Privacy Policy
 
-**Effective date:** December 3, 2026
+**Effective date:** December 6, 2026
 
 Kodiak Cleaner is a free Windows cleaner made by Ted Tabaka, an independent developer. This policy explains exactly what Kodiak Cleaner does with information. In short: everything stays on your computer.
 
@@ -46,6 +46,8 @@ Archives and Discs' Flash from a Link (USB Writer) downloads a disc or drive ima
 Download Linux (USB Writer) contacts a Linux project's own download server only when you pick that system from the list: it reads the server's folder listing and checksum list to find the newest release, then downloads the ISO into a file you pick and checks it against the SHA-256 the project publishes (a file that doesn't match is deleted). Only https is used. Kodiak Cleaner sends no cookies and nothing about you or your PC; the project's server sees your IP address, as with any download.
 
 Integrity Check's Repair for the Windows Component Store asks Windows to repair itself, and Windows may download clean copies of its own files from Windows Update to do it, as it does for its own updates. Kodiak Cleaner sends nothing.
+
+Program Updates asks Windows Package Manager (winget, part of Windows) which of your programs have newer versions, only after you click Turn On and Check on that page (off until then), and again only when you click Check Again. winget compares your installed programs with Microsoft's online package list; when you click Update or Update All, it downloads each new version from its publisher and installs it. Kodiak Cleaner sends nothing itself; Microsoft's privacy statement covers winget and its package list.
 
 ## Feedback
 

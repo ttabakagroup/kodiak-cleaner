@@ -38,6 +38,7 @@ public sealed class MainViewModel : ObservableObject
         UpdateHistory = new UpdateHistoryViewModel();
         Checkup = new CheckupViewModel(Navigate);
         UndoCenter = new UndoCenterViewModel(Navigate, Duplicates.RestoreCommand);
+        ProgramUpdates = new ProgramUpdatesViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -66,6 +67,7 @@ public sealed class MainViewModel : ObservableObject
         // the rest show under Tools, A to Z (Ted's choice). The key is the page's --page= name.
         Pinnable.Add(new NavPage("Check My PC", "\uE9D9", Checkup, OnNavigated, key: "checkup"));
         Pinnable.Add(new NavPage("Cleaner", "\uE74D", Cleaner, OnNavigated, key: "cleaner"));
+        Pinnable.Add(new NavPage("Program Updates", "\uE895", ProgramUpdates, OnNavigated, key: "programupdates"));
         Pinnable.Add(new NavPage("Registry", "\uE943", Registry, OnNavigated, key: "registry"));
         Pinnable.Add(new NavPage("Startup", "\uE7E8", Startup, OnNavigated, key: "startup"));
         Pinnable.Add(new NavPage("Programs", "\uE71D", Programs, OnNavigated, key: "programs"));
@@ -167,6 +169,7 @@ public sealed class MainViewModel : ObservableObject
     public BootTimerViewModel BootTimer { get; }
     public CheckupViewModel Checkup { get; }
     public UndoCenterViewModel UndoCenter { get; }
+    public ProgramUpdatesViewModel ProgramUpdates { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -619,6 +622,7 @@ public sealed class MainViewModel : ObservableObject
         ["boottimer"] = BootTimer,
         ["checkup"] = Checkup,
         ["undo"] = UndoCenter,
+        ["programupdates"] = ProgramUpdates,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

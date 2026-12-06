@@ -25,7 +25,7 @@ public static class ToolGroups
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
-        ["drivers"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
+        ["drivers"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["programupdates"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
         ["boottimer"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
@@ -56,6 +56,7 @@ public static class ToolGroups
         ["sectors"] = "sector hex raw disk bytes",
         ["restore"] = "restore point system restore undo snapshot",
         ["taskmanager"] = "task manager processes end kill running network locked files",
+        ["programupdates"] = "update updates upgrade new version outdated winget programs apps",
         ["undo"] = "undo restore put back backup backups revert mistake recover",
         ["updatehistory"] = "updates windows update installed history versions",
         ["usbwriter"] = "usb bootable flash stick iso linux windows install clone",

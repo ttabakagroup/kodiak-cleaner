@@ -147,6 +147,8 @@ public sealed class Settings
     public List<string> HiddenTools { get; set; } = new();
     /// <summary>Cookies to Keep (0.9.43, <c>[Cleaning] CookiesToKeep</c>): sites whose cookies the Cleaner leaves alone.</summary>
     public List<string> CookiesToKeep { get; set; } = new();
+    /// <summary>Program Updates (0.9.43, <c>[Programs] UpdatesAllowed</c>): winget checks online, so off until the page's Turn On.</summary>
+    public bool ProgramUpdatesAllowed { get; set; }
     /// <summary>Settings' Sort By dropdown: A to Z instead of the Default order (General, then the most used).</summary>
     public bool SettingsAToZ { get; set; }
     public bool ShowBetaNotice { get; set; } = true;
@@ -396,6 +398,7 @@ public sealed class Settings
         CookiesToKeep = (ini.Get("Cleaning", "CookiesToKeep") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(KodiakCleaner.Core.Cleaning.CookieKeep.Normalize).OfType<string>().Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
         KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
+        ProgramUpdatesAllowed = ini.GetBool("Programs", "UpdatesAllowed", false);
         SidebarLocked = ini.GetBool("General", "SidebarLocked", SidebarLocked);
         SidebarCollapsed = ini.GetBool("General", "SidebarCollapsed", SidebarCollapsed);
         SidebarAdjustable = ini.GetBool("General", "SidebarAdjustable", SidebarAdjustable);
@@ -515,6 +518,7 @@ public sealed class Settings
         ini.Set("Layout", "Window", WindowPlacement);
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
         ini.Set("Cleaning", "CookiesToKeep", string.Join(",", CookiesToKeep));
+        ini.Set("Programs", "UpdatesAllowed", ProgramUpdatesAllowed);
         KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
         ini.Set("General", "SidebarLocked", SidebarLocked);
         ini.Set("General", "SidebarCollapsed", SidebarCollapsed);
