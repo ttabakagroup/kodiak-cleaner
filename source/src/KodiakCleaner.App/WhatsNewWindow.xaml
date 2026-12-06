@@ -1,4 +1,4 @@
-<Window x:Class="KodiakCleaner.App.WhatsNewWindow"
+﻿<Window x:Class="KodiakCleaner.App.WhatsNewWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="680" Height="660" MinWidth="560" MinHeight="360"
@@ -15,18 +15,19 @@
             <TextBlock x:Name="Subheading" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" />
         </StackPanel>
 
+        <!-- The switch has its own line above the buttons, so it never runs into Copy All on a narrow window (Ted, 2026-12-06). -->
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel x:Name="ShowAgainRow" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+                <CheckBox x:Name="ShowAgain" Style="{StaticResource ToggleSwitch}" />
+                <TextBlock Text="Show What's New After Updates" Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="CopyAllButton" Content="Copy All" Click="CopyAll_Click" ToolTip="Copy every change listed here as text" />
                 <Button x:Name="FullChangelogButton" Content="View Full Changelog" Click="FullChangelog_Click" />
                 <Button x:Name="NotNowButton" Content="Not Now" Visibility="Collapsed" Click="Close_Click" />
                 <Button x:Name="CloseButton" Content="Got It" Style="{StaticResource AccentButton}" Margin="0" IsDefault="True" IsCancel="True" Click="Close_Click" />
                 <Button x:Name="InstallButton" Content="Install Update" Style="{StaticResource AccentButton}" Margin="0"
                         Visibility="Collapsed" Click="Install_Click" />
-            </StackPanel>
-            <StackPanel x:Name="ShowAgainRow" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox x:Name="ShowAgain" Style="{StaticResource ToggleSwitch}" />
-                <TextBlock Text="Show What's New After Updates" Margin="10,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
         </DockPanel>
 
