@@ -125,7 +125,7 @@ final class IntegrityCheckState: ObservableObject {
         }
         queue = nil
         let titles = [("apps", "Apps"), ("history", "Drive Error History"), ("filesystem", "Drive File System"), ("health", "Drive Health"), ("protection", "System Protection")]
-        var sections = titles.map { key, title in (title, result(key).0, [result(key).1]) }
+        var sections: [(String, IntegrityCheck.Result, [String])] = titles.map { key, title in (title, result(key).0, [result(key).1]) }
         sections[0].2 += found.filter { $0.kind == "App" && $0.status == .problem }.map { "\($0.name): \($0.detail)" }
         sections[1].2 += errors.map { "\($0.lastSeen)  \($0.device)  \($0.times)x  \($0.meaning)" }
         sections[3].2 += drives.map { "\($0.name) (\($0.device)): \($0.outlook.name)" }
@@ -157,49 +157,65 @@ struct IntegrityCheckView: View {
                     }
                 }
                 appsCard
-                checkCard("history", "Drive Error History", "Read and write errors macOS logged for your drives in the last 30 days. A few now and then is normal; many, or more each week, points to a cable or a failing drive.",
-                          buttons: AnyView(Button("Check") { state.checkErrors() }.kcButton(.secondary).disabled(state.busy.contains("history")))) {
-                    KCTable(columns: [("Last Seen", 130), ("Device", 90), ("Times", 60), ("What It Means", 0)],
-                            rows: state.errors.map { ($0.id, [$0.lastSeen, $0.device, "\($0.times)", $0.meaning]) },
-                            empty: state.result("history").0 == .notChecked ? "Click Check to read the system log. It can take a minute." : "No drive errors in the last 30 days.",
-                            selection: $state.errorSelection,
-                            menu: { keys in
-                                let items = state.errors.filter { keys.contains($0.id) }
-                                return [("Copy Details", true, { copy(items.map { "\($0.lastSeen) \($0.device) \($0.times)x: \($0.meaning)" }.joined(separator: "\n")) }),
-                                        ("Open Drive Health", true, { AppModel.shared.page = .drivehealth })]
-                            })
-                    .frame(height: 150)
-                }
-                checkCard("filesystem", "Drive File System", "Checks the startup disk's file system with diskutil verifyVolume, read-only. A problem is fixed with First Aid in macOS Recovery.",
-                          buttons: AnyView(HStack(spacing: 8) {
-                              Button("Check") { state.checkDisk() }.kcButton(.secondary).disabled(state.busy.contains("filesystem"))
-                              if state.found.contains(where: IntegrityCheck.needsAdmin) {
-                                  Button("Check as Administrator") { state.checkDisk(asAdministrator: true) }.kcButton(.secondary).disabled(state.busy.contains("filesystem"))
-                              }
-                          })) { EmptyView() }
-                checkCard("health", "Drive Health", "What each drive's own self-monitoring says. Drive Health has the details and the surface test.",
-                          buttons: AnyView(HStack(spacing: 8) {
-                              Button("Check") { state.checkHealth() }.kcButton(.secondary).disabled(state.busy.contains("health"))
-                              Button { AppModel.shared.page = .drivehealth } label: { Label("Open Drive Health", systemImage: "internaldrive") }.kcButton(.secondary)
-                          })) {
-                    KCTable(columns: [("Drive", 0), ("Type", 100), ("Size", 90), ("Health", 150)],
-                            rows: state.drives.map { ($0.key, [$0.name + " (\($0.device))", $0.kind, $0.size > 0 ? formatBytes($0.size) : "", $0.outlook.name]) },
-                            empty: "Click Check to read each drive's self-monitoring.",
-                            selection: $state.driveSelection,
-                            menu: { keys in
-                                let items = state.drives.filter { keys.contains($0.key) }
-                                return [("Copy Details", true, { copy(items.map { "\($0.name) (\($0.device)): \($0.outlook.name)" }.joined(separator: "\n")) }),
-                                        ("Open Drive Health", true, { AppModel.shared.page = .drivehealth })]
-                            },
-                            activate: { _ in AppModel.shared.page = .drivehealth })
-                    .frame(height: 130)
-                }
-                checkCard("protection", "System Protection", "Checks that System Integrity Protection and the Sealed System Volume are on. macOS checks its own files against Apple's signature at every start, so they can't be put back one by one; turn protection back on from macOS Recovery.",
-                          buttons: AnyView(Button("Check") { state.checkProtection() }.kcButton(.secondary).disabled(state.busy.contains("protection")))) { EmptyView() }
+                historyCard
+                fileSystemCard
+                healthCard
+                protectionCard
                 Caption("Not on Mac: Memory Test (Apple Diagnostics: hold D, or the power button on Apple silicon, while the Mac starts) and Package Database (macOS has none).")
             }
             .padding(28)
         }
+    }
+
+    private var historyCard: some View {
+        checkCard("history", "Drive Error History", "Read and write errors macOS logged for your drives in the last 30 days. A few now and then is normal; many, or more each week, points to a cable or a failing drive.",
+                  buttons: AnyView(Button("Check") { state.checkErrors() }.kcButton(.secondary).disabled(state.busy.contains("history")))) {
+            KCTable(columns: [("Last Seen", 130), ("Device", 90), ("Times", 60), ("What It Means", 0)],
+                    rows: state.errors.map { ($0.id, [$0.lastSeen, $0.device, "\($0.times)", $0.meaning]) },
+                    empty: state.result("history").0 == .notChecked ? "Click Check to read the system log. It can take a minute." : "No drive errors in the last 30 days.",
+                    selection: $state.errorSelection,
+                    menu: { (keys: [String]) -> [(String, Bool, () -> Void)] in
+                        let items = state.errors.filter { keys.contains($0.id) }
+                        return [("Copy Details", true, { copy(items.map { "\($0.lastSeen) \($0.device) \($0.times)x: \($0.meaning)" }.joined(separator: "\n")) }),
+                                ("Open Drive Health", true, { AppModel.shared.page = .drivehealth })]
+                    })
+            .frame(height: 150)
+        }
+    }
+
+    private var fileSystemCard: some View {
+        checkCard("filesystem", "Drive File System", "Checks the startup disk's file system with diskutil verifyVolume, read-only. A problem is fixed with First Aid in macOS Recovery.",
+                  buttons: AnyView(HStack(spacing: 8) {
+                      Button("Check") { state.checkDisk() }.kcButton(.secondary).disabled(state.busy.contains("filesystem"))
+                      if state.found.contains(where: IntegrityCheck.needsAdmin) {
+                          Button("Check as Administrator") { state.checkDisk(asAdministrator: true) }.kcButton(.secondary).disabled(state.busy.contains("filesystem"))
+                      }
+                  })) { EmptyView() }
+    }
+
+    private var healthCard: some View {
+        checkCard("health", "Drive Health", "What each drive's own self-monitoring says. Drive Health has the details and the surface test.",
+                  buttons: AnyView(HStack(spacing: 8) {
+                      Button("Check") { state.checkHealth() }.kcButton(.secondary).disabled(state.busy.contains("health"))
+                      Button { AppModel.shared.page = .drivehealth } label: { Label("Open Drive Health", systemImage: "internaldrive") }.kcButton(.secondary)
+                  })) {
+            KCTable(columns: [("Drive", 0), ("Type", 100), ("Size", 90), ("Health", 150)],
+                    rows: state.drives.map { ($0.key, [$0.name + " (\($0.device))", $0.kind, $0.size > 0 ? formatBytes($0.size) : "", $0.outlook.name]) },
+                    empty: "Click Check to read each drive's self-monitoring.",
+                    selection: $state.driveSelection,
+                    menu: { (keys: [String]) -> [(String, Bool, () -> Void)] in
+                        let items = state.drives.filter { keys.contains($0.key) }
+                        return [("Copy Details", true, { copy(items.map { "\($0.name) (\($0.device)): \($0.outlook.name)" }.joined(separator: "\n")) }),
+                                ("Open Drive Health", true, { AppModel.shared.page = .drivehealth })]
+                    },
+                    activate: { _ in AppModel.shared.page = .drivehealth })
+            .frame(height: 130)
+        }
+    }
+
+    private var protectionCard: some View {
+        checkCard("protection", "System Protection", "Checks that System Integrity Protection and the Sealed System Volume are on. macOS checks its own files against Apple's signature at every start, so they can't be put back one by one; turn protection back on from macOS Recovery.",
+                  buttons: AnyView(Button("Check") { state.checkProtection() }.kcButton(.secondary).disabled(state.busy.contains("protection")))) { EmptyView() }
     }
 
     private var appsCard: some View {
@@ -215,7 +231,7 @@ struct IntegrityCheckView: View {
                     rows: shown.map { ($0.id, [$0.name, $0.status.rawValue, $0.detail]) },
                     empty: !state.checked ? "Click Check. Every app is read, so this can take a minute or two." : "No problems found.",
                     selection: $state.selection,
-                    menu: { keys in
+                    menu: { (keys: [String]) -> [(String, Bool, () -> Void)] in
                         let items = apps.filter { keys.contains($0.id) }
                         return [("Copy Details", true, { copy(items.map { "\($0.name): \($0.status.rawValue). \($0.detail)" }.joined(separator: "\n")) }),
                                 ("Show in Finder", !items.isEmpty, { NSWorkspace.shared.activateFileViewerSelecting(items.map { URL(fileURLWithPath: $0.path) }) })]
@@ -229,8 +245,7 @@ struct IntegrityCheckView: View {
         return Card {
             HStack(spacing: 10) {
                 Text(title).font(theme.display(17)).foregroundStyle(theme.text)
-                Chip(text: state.busy.contains(key) ? "Checking…" : result.rawValue,
-                     icon: result == .noProblems ? "checkmark" : result == .problems ? "exclamationmark.triangle.fill" : nil)
+                Chip(text: state.busy.contains(key) ? "Checking…" : result.rawValue, icon: chipIcon(result))
                 Spacer()
                 buttons
             }
@@ -238,6 +253,14 @@ struct IntegrityCheckView: View {
             if !summary.isEmpty { Text(summary).font(theme.body(13)).foregroundStyle(result == .problems ? theme.danger : theme.text) }
             Caption(lastRun)
             content()
+        }
+    }
+
+    private func chipIcon(_ result: IntegrityCheck.Result) -> String? {
+        switch result {
+        case .noProblems: return "checkmark"
+        case .problems: return "exclamationmark.triangle.fill"
+        default: return nil
         }
     }
 
