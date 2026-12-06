@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using KodiakCleaner.Core.Util;
@@ -53,6 +53,32 @@ internal static class MainWindowSize
             // The size is already the one the person chose, Text Size included: it isn't grown again.
             TextScale.KeepSize(w);
             if (place.Maximized && w.WindowState == WindowState.Normal) w.WindowState = WindowState.Maximized;
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+    }
+
+    /// <summary>The Fit to Screen button (Ted, 2026-12-06): the size a first start would pick for the screen the window is on now,
+    /// Text Size included, centered on that screen; maximized when the comfortable size doesn't fit it.</summary>
+    public static void FitToScreen(Window w)
+    {
+        var hwnd = new WindowInteropHelper(w).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        try
+        {
+            if (!WorkAreaOf(hwnd, out var work)) return;
+            var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(w);
+            var areaW = work.Right - work.Left;
+            var areaH = work.Bottom - work.Top;
+            var scale = TextScale.Factor;
+            var (width, height, maximized) = WindowSize.Default(areaW / dpi.DpiScaleX, areaH / dpi.DpiScaleY, scale);
+            if (!maximized) { width *= scale; height *= scale; }
+            if (w.WindowState != WindowState.Normal) w.WindowState = WindowState.Normal;
+            var pxW = Math.Min(areaW, (int)Math.Round(width * dpi.DpiScaleX));
+            var pxH = Math.Min(areaH, (int)Math.Round(height * dpi.DpiScaleY));
+            var left = work.Left + (areaW - pxW) / 2;
+            var top = work.Top + (areaH - pxH) / 2;
+            SetWindowPos(hwnd, IntPtr.Zero, left, top, pxW, pxH, SWP_NOZORDER);
+            if (maximized) w.WindowState = WindowState.Maximized;
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
     }

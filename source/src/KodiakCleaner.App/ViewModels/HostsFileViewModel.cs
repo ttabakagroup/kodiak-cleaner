@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -35,6 +35,8 @@ public sealed class HostsFileViewModel : ObservableObject, ILoadOnFirstVisit
 {
     public HostsFileViewModel()
     {
+        TurnOnCommand = new RelayCommand(() => { SetRows(true); });
+        TurnOffCommand = new RelayCommand(() => { SetRows(false); });
         RefreshCommand = new RelayCommand(Load);
         AddCommand = new RelayCommand(Add);
         RemoveCommand = new RelayCommand<IList>(Remove);
@@ -45,6 +47,21 @@ public sealed class HostsFileViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand RefreshCommand { get; }
     public ICommand AddCommand { get; }
     public ICommand RemoveCommand { get; }
+
+    private System.Collections.IList _highlighted = Array.Empty<object>();
+    /// <summary>The rows highlighted in the table (Ctrl/Shift-click); the right-click menu acts on all of them.</summary>
+    public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
+    public ICommand TurnOnCommand { get; }
+    public ICommand TurnOffCommand { get; }
+
+    /// <summary>The right-click menu's Turn On/Turn Off for every highlighted entry (one administrator offer, not one per row).</summary>
+    private void SetRows(bool on)
+    {
+        var rows = Highlighted.OfType<HostsRow>().Where(r => r.IsOn != on).ToList();
+        if (rows.Count == 0) return;
+        if (!Elevation.IsAdministrator) { Elevation.OfferRestart("Windows lets only administrators change the hosts file."); return; }
+        foreach (var r in rows) r.IsOn = on;
+    }
     public ICommand OpenBackupsCommand { get; }
 
     private string _newAddress = "0.0.0.0";

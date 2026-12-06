@@ -1,4 +1,4 @@
-using System.Runtime.Versioning;
+﻿using System.Runtime.Versioning;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using KodiakCleaner.Core.RegistryTools;
@@ -225,6 +225,7 @@ public static class RightClickMenu
     }
 
     /// <summary>The .reg text that puts one value back as it was (deleting it when it wasn't there).</summary>
+    [SupportedOSPlatform("windows")]
     public static string BackupText(MenuEntry e, string fullKey, string valueName, object? now)
     {
         var w = new RegFileWriter();

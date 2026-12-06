@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -33,6 +33,7 @@ public sealed class ProgramUpdatesViewModel : ObservableObject
 {
     public ProgramUpdatesViewModel()
     {
+        UpdateHighlightedCommand = new RelayCommand(() => { var rows = Highlighted.OfType<UpgradeRow>().ToList(); if (rows.Count > 0 && !IsBusy) _ = UpdateAsync(rows); });
         CheckCommand = new RelayCommand(() => _ = CheckAsync(), () => !IsBusy);
         TurnOnCommand = new RelayCommand(() =>
         {
@@ -50,6 +51,11 @@ public sealed class ProgramUpdatesViewModel : ObservableObject
     public ICommand CheckCommand { get; }
     public ICommand TurnOnCommand { get; }
     public ICommand UpdateCommand { get; }
+
+    private System.Collections.IList _highlighted = Array.Empty<object>();
+    /// <summary>The rows highlighted in the table (Ctrl/Shift-click); the right-click menu acts on all of them.</summary>
+    public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
+    public ICommand UpdateHighlightedCommand { get; }
     public ICommand UpdateAllCommand { get; }
     public ICommand GetWingetCommand { get; }
 

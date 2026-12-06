@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using KodiakCleaner.App.ViewModels;
@@ -159,6 +159,8 @@ public partial class MainWindow : Window
 
     // The sidebar logo dances on hover (LogoDance.Attach) and when the Home button is clicked.
     private void Logo_Click(object sender, RoutedEventArgs e) => LogoDance.Play(Logo);
+
+    private void FitWindow_Click(object sender, RoutedEventArgs e) => MainWindowSize.FitToScreen(this);
 
     private const double CollapsedSidebarWidth = 84;
     private const double NarrowWidth = 1040, WideAgainWidth = 1100;

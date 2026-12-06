@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
@@ -30,6 +30,10 @@ public sealed class FontsViewModel : ObservableObject, ILoadOnFirstVisit
     public ICollectionView View { get; }
     public ICommand RefreshCommand { get; }
     public ICommand RemoveCommand { get; }
+
+    private System.Collections.IList _highlighted = Array.Empty<object>();
+    /// <summary>The rows highlighted in the table (Ctrl/Shift-click); the right-click menu acts on all of them.</summary>
+    public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
     public ICommand OpenFolderCommand { get; }
 
     private string _sample = "The quick brown fox jumps over the lazy dog 0123456789";

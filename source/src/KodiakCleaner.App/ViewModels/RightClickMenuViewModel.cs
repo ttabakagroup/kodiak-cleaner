@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Security;
@@ -46,6 +46,8 @@ public sealed class RightClickMenuViewModel : ObservableObject, ILoadOnFirstVisi
 {
     public RightClickMenuViewModel()
     {
+        TurnOnCommand = new RelayCommand(() => SetRows(true));
+        TurnOffCommand = new RelayCommand(() => SetRows(false));
         RefreshCommand = new RelayCommand(() => _ = RefreshAsync());
         RestartExplorerCommand = new RelayCommand(RestartExplorer);
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.Registry));
@@ -61,6 +63,22 @@ public sealed class RightClickMenuViewModel : ObservableObject, ILoadOnFirstVisi
     public ICommand RefreshCommand { get; }
     public ICommand RestartExplorerCommand { get; }
     public ICommand OpenBackupsCommand { get; }
+
+    private System.Collections.IList _highlighted = Array.Empty<object>();
+    /// <summary>The rows highlighted in the table (Ctrl/Shift-click); the right-click menu acts on all of them.</summary>
+    public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
+    public ICommand TurnOnCommand { get; }
+    public ICommand TurnOffCommand { get; }
+
+    /// <summary>The right-click menu's Turn On/Turn Off for every highlighted entry; one administrator offer for those that need it.</summary>
+    private void SetRows(bool on)
+    {
+        var rows = Highlighted.OfType<MenuRow>().Where(r => r.IsOn != on).ToList();
+        var needAdmin = Elevation.IsAdministrator ? new List<MenuRow>() : rows.Where(r => r.Entry.NeedsAdmin).ToList();
+        foreach (var r in rows.Except(needAdmin)) r.IsOn = on;
+        if (needAdmin.Count > 0)
+            Elevation.OfferRestart($"{needAdmin.Count} of these {(needAdmin.Count == 1 ? "entry was" : "entries were")} added for every account, so changing {(needAdmin.Count == 1 ? "it" : "them")} needs administrator rights.");
+    }
 
     private string _filter = "";
     public string Filter { get => _filter; set { if (Set(ref _filter, value)) View.Refresh(); } }

@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using KodiakCleaner.Core.Util;
 
@@ -37,9 +37,6 @@ public sealed class MainViewModel : ObservableObject
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
         Checkup = new CheckupViewModel(Navigate);
-        UndoCenter = SettingsPage.Undo;
-        UndoCenter.Navigate = Navigate;
-        UndoCenter.DuplicatesRestore = Duplicates.RestoreCommand;
         ProgramUpdates = new ProgramUpdatesViewModel();
         BuiltInApps = new BuiltInAppsViewModel();
         RightClickMenu = new RightClickMenuViewModel();
@@ -65,6 +62,9 @@ public sealed class MainViewModel : ObservableObject
         Programs.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
         TaskManager = new TaskManagerViewModel(Navigate, id => { Navigate("resources"); ResourceWatch.ShowProgram(id); });
         SettingsPage = new SettingsViewModel(Cleaner.ReloadTargets);
+        UndoCenter = SettingsPage.Undo;
+        UndoCenter.Navigate = Navigate;
+        UndoCenter.DuplicatesRestore = Duplicates.RestoreCommand;
         SettingsPage.About.ShowUpdateHistory = () => { Navigate("updatehistory"); UpdateHistory.ShowProgram(AppInfo.Name); };
         // Entering a Supporter code turns the donation reminder off and hides the banner.
         Supporter.Changed += () =>

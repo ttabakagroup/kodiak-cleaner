@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows.Input;
@@ -27,6 +27,10 @@ public sealed class BuiltInAppsViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand RefreshCommand { get; }
     /// <summary>Takes the grid's highlighted rows.</summary>
     public ICommand RemoveCommand { get; }
+
+    private System.Collections.IList _highlighted = Array.Empty<object>();
+    /// <summary>The rows highlighted in the table (Ctrl/Shift-click); the right-click menu acts on all of them.</summary>
+    public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
     public ICommand ReinstallCommand { get; }
 
     private bool _isBusy;

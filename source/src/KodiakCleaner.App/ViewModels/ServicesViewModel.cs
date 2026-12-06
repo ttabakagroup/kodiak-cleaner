@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -22,6 +22,7 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
 {
     public ServicesViewModel()
     {
+        SetStartCommand = new RelayCommand<StartChoice>(c => { if (c is null) return; NewStart = c; _ = ChangeStartAsync(Highlighted); });
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
         StartCommand = new RelayCommand<IList>(i => Run(i, "start"));
         StopCommand = new RelayCommand<IList>(i => Run(i, "stop"));
@@ -40,6 +41,11 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand StartCommand { get; }
     public ICommand StopCommand { get; }
     public ICommand ApplyStartCommand { get; }
+
+    private System.Collections.IList _highlighted = Array.Empty<object>();
+    /// <summary>The rows highlighted in the table (Ctrl/Shift-click); the right-click menu acts on all of them.</summary>
+    public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
+    public ICommand SetStartCommand { get; }
     public ICommand OpenBackupsCommand { get; }
 
     /// <summary>The start types offered, in the order Windows' own Services window lists them.</summary>
