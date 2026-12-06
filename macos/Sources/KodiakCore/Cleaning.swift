@@ -495,3 +495,24 @@ public enum Cleaner {
         return results
     }
 }
+
+// MARK: Clean Everything (Ted, 2026-12-06; the Windows edition's Deep Cleaning, called Clean Everything since 0.9.42)
+
+extension Cleaner {
+    /// The items Clean Everything ticks out of the box: every item found on this Mac except those with a caution.
+    public static func everythingRecommended(_ targets: [CleanTarget]) -> [String] {
+        targets.filter { $0.warning.isEmpty }.map(\.id)
+    }
+
+    /// The items left unticked out of the box, with their caution as the reason.
+    public static func everythingLeftOut(_ targets: [CleanTarget]) -> [String: String] {
+        Dictionary(uniqueKeysWithValues: targets.filter { !$0.warning.isEmpty }.map { ($0.id, $0.warning) })
+    }
+
+    /// The ticks Clean Everything starts with: the saved ones (only items still here), or the recommended ones.
+    public static func everythingChosen(_ targets: [CleanTarget], saved: [String]?) -> [String] {
+        guard let saved else { return everythingRecommended(targets) }
+        let known = Set(targets.map(\.id))
+        return saved.filter { known.contains($0) }
+    }
+}

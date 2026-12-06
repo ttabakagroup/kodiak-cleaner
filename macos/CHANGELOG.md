@@ -1,5 +1,21 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.17 Dev] - 2026-12-06
+
+### Added
+- **Check My Mac:** a new page that looks at free space, the last cleaning, startup programs, the Trash, how long since the last restart (and updates waiting for one) and battery health, worst first, with a button to the page that helps. Nothing is changed.
+- **Clean Everything:** a new button on the Cleaner. It lists every item on this Mac with the recommended ones ticked and the reason each other one is left out, keeps your ticks for next time, and cleans them after one question.
+- **Find a Tool:** a search box at the top of the sidebar (Command-K). Type a few letters or what you want to do, such as "erase" or "slow start", and press Return to open the first match.
+- **Low Space Alert:** a notification when a drive is almost full (Settings > General). Pick Off or Under 5, 10, 20 or 50 GB Free; it warns once until the drive has room again. Click it to open the Cleaner.
+- **System Information:** this Mac's model, processor, memory, graphics, drives and battery health, with Copy All. It sits above Settings in the sidebar.
+- **Text Size:** Settings > Appearance can make every word bigger or smaller, from 80% to 200%.
+- **Undo Center:** one page with every way to put back what Kodiak Cleaner changed (the Trash and Triggers History), with how many backups each holds.
+
+### Changed
+- **Sidebar:** now has Favorites (right-click a page to add or remove it) and Tools under headings by job, such as Cleaning, Drives, Repair and History, and Speed and Startup, as in the Windows edition. Settings > General > Sidebar > Group the Tools turns the headings off.
+- **Settings > Tools:** a new page to choose which tools show in the sidebar. Right-click a tool and pick Hide from Sidebar to hide it; Show Every Tool brings them all back.
+- **Search boxes:** every search box now has an X to clear it, and Escape clears it too.
+
 ## [0.8.16 Dev] - 2026-10-26
 
 ### Changed

@@ -35,6 +35,8 @@ struct KodiakCleanerApp: App {
             // Cmd+F jumps to the page's search box (Ted, 2026-10-23, as Ctrl+F in the Windows edition).
             CommandGroup(after: .pasteboard) {
                 Button("Find") { model.findRequest += 1 }.keyboardShortcut("f")
+                // Cmd+K: Find a Tool in the sidebar (Ctrl+K in the Windows edition).
+                Button("Find a Tool") { model.findToolRequest += 1 }.keyboardShortcut("k")
             }
             CommandGroup(replacing: .help) {
                 Button("Getting Started") { model.page = .home }

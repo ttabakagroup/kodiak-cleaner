@@ -5,22 +5,13 @@ import SwiftUI
 struct TriggersView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
-    @FocusState private var searchFocused: Bool
     @StateObject private var drag = TickDrag()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Triggers", subtitle: "Everything that starts by itself on this Mac. Every change is backed up first.")
             HStack(spacing: 10) {
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(theme.muted)
-                    TextField("Search", text: $model.triggerSearch, prompt: Text("Search")).textFieldStyle(.plain).foregroundStyle(theme.text)
-                        .focused($searchFocused)
-                }
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .frame(width: 220)
-                .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surface))
-                .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.controlBorder, lineWidth: 1))
+                SearchField(text: $model.triggerSearch, focusRequest: model.findRequest)
                 Segmented(options: [("all", "All"), ("look", "Needs a Look"), ("off", "Turned Off")], selection: $model.triggerFilter)
                 Spacer()
                 Button("Login Items") { openLink(AppModel.loginItemsURL) }.kcButton(.secondary)
@@ -48,7 +39,6 @@ struct TriggersView: View {
         .padding(.top, 28)
         .padding(.bottom, 18)
         .onAppear { if !model.triggersLoaded { model.loadTriggers() } }
-        .onChange(of: model.findRequest) { searchFocused = true }
         .onChange(of: model.settings.hideProtected) { model.loadTriggers() }
         .onChange(of: model.settings.showSystemTriggers) { model.loadTriggers() }
     }

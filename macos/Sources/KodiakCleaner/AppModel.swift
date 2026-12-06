@@ -2,10 +2,43 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
-enum Page: String, CaseIterable { case home, cleaner, triggers, wiper, settings, about }
+enum Page: String, CaseIterable {
+    case home, checkup, cleaner, triggers, undo, wiper, sysinfo, settings, about
+
+    /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
+    static let tools: [Page] = [.checkup, .cleaner, .triggers, .undo, .wiper]
+
+    var title: String {
+        switch self {
+        case .home: return "Getting Started"
+        case .checkup: return "Check My Mac"
+        case .cleaner: return "Cleaner"
+        case .triggers: return "Triggers"
+        case .undo: return "Undo Center"
+        case .wiper: return "Drive Wiper"
+        case .sysinfo: return "System Information"
+        case .settings: return "Settings"
+        case .about: return "About"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .home: return "house"
+        case .checkup: return "checkmark.seal"
+        case .cleaner: return "sparkles"
+        case .triggers: return "bolt.horizontal.circle"
+        case .undo: return "arrow.uturn.backward.circle"
+        case .wiper: return "externaldrive.badge.xmark"
+        case .sysinfo: return "desktopcomputer"
+        case .settings: return "gearshape"
+        case .about: return "info.circle"
+        }
+    }
+}
 
 enum SettingsPage: String, CaseIterable {
-    case general, cleaning, triggers, appearance, supporter, feedback, changelog, privacy, terms, developer
+    case general, cleaning, triggers, tools, appearance, supporter, feedback, changelog, privacy, terms, developer
 }
 
 /// A themed pop-up. Risky choices use the danger style, and Cancel stays the default.
@@ -20,11 +53,12 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck)
+    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything
     var id: String {
         switch self {
         case .beta: return "beta"
         case .donation: return "donation"
+        case .cleanEverything: return "clean-everything"
         case .whatsNew(let previous): return "whatsnew-\(previous)"
         case .changelog: return "changelog"
         case .triggersHistory: return "history"
@@ -66,6 +100,12 @@ final class AppModel: ObservableObject {
     /// Goes up each time Find (Cmd+F) is picked; the page on screen moves to its search box.
     @Published var findRequest = 0
     @Published var summary = ""
+    /// A short line at the bottom of the window (a tool hidden, a drive almost full); goes away after 8 seconds.
+    @Published var notice: String?
+    /// The Find a Tool box in the sidebar (Cmd+K focuses it).
+    @Published var toolSearch = ""
+    @Published var findToolRequest = 0
+    var lowSpaceTimer: Timer?
 
     // Triggers
     @Published var triggers: [Trigger] = []
@@ -88,7 +128,8 @@ final class AppModel: ObservableObject {
     var scheme: String { plan.scheme(settings.scheme) }
 
     func theme(dark: Bool) -> Theme {
-        Theme(scheme: scheme, dark: forcedDark ?? dark, accent: settings.accent, systemAccent: systemAccent)
+        Theme(scheme: scheme, dark: forcedDark ?? dark, accent: settings.accent, systemAccent: systemAccent,
+              scale: CGFloat(settings.textSize) / 100)
     }
 
     func applyAppearance() {
@@ -123,6 +164,7 @@ final class AppModel: ObservableObject {
         applyAppearance()
         guard !startedUp else { return }
         startedUp = true
+        if !AppModel.isAutomatedRun { startLowSpaceChecks() }
         let previous = settings.lastVersionRun
         settings.lastVersionRun = AppInfo.version
         let counted = !AppModel.isAutomatedRun
@@ -295,6 +337,10 @@ final class AppModel: ObservableObject {
     func analyze(then: (() -> Void)? = nil) {
         let chosen = chosenTargets()
         if chosen.isEmpty { tell("Nothing Ticked", "Tick at least one item first."); return }
+        analyzeTargets(chosen, then: then)
+    }
+
+    func analyzeTargets(_ chosen: [CleanTarget], then: (() -> Void)? = nil) {
         working = "Analyzing…"
         results = [:]
         let keepRecent = settings.keepRecentTempFiles
@@ -327,15 +373,15 @@ final class AppModel: ObservableObject {
                 let files = ready.reduce(0) { $0 + $1.count }
                 self.ask(DialogRequest(title: "Clean Now?",
                                        message: "Kodiak Cleaner will remove \(files) file\(files == 1 ? "" : "s") (\(formatBytes(total))) from \(ready.count) item\(ready.count == 1 ? "" : "s"). Files it removes can't be brought back.",
-                                       confirm: "Clean", danger: true) { self.clean(chosen) })
+                                       confirm: "Clean", danger: true) { self.cleanTargets(chosen) })
             } else {
-                self.clean(chosen)
+                self.cleanTargets(chosen)
             }
         }
         if chosen.allSatisfy({ findings[$0.id] != nil }) { go() } else { analyze(then: go) }
     }
 
-    private func clean(_ chosen: [CleanTarget]) {
+    func cleanTargets(_ chosen: [CleanTarget]) {
         let findings = chosen.compactMap { self.findings[$0.id] }
         // Programs may have been opened since Analyze: check again right before cleaning.
         let running = settings.skipOpenPrograms ? AppModel.runningPrograms() : nil

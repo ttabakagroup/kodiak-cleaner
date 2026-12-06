@@ -33,6 +33,14 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 - Turn launch agents, launch daemons and cron jobs off or on, and remove your own. Every change is backed up first and can be restored from Triggers History.
 - Hover over an entry to see everything about it: its name, kind, program and full command, file, when it runs, who it runs for, whether it's on, and any notes.
 
+### Check My Mac, Undo Center and System Information
+- **Check My Mac:** free space, the last cleaning, startup programs, the Trash, restarts and battery health, worst first, with a button to the page that helps. Nothing is changed.
+- **Undo Center:** every way to put back what Kodiak Cleaner changed (the Trash and Triggers History), with how many backups each holds.
+- **System Information:** model, processor, memory, graphics, drives and battery health, with Copy All. No names or serial numbers are read.
+- **Clean Everything** (on the Cleaner): every item in one list with the recommended ones ticked and the reason for the rest.
+- **Low Space Alert:** a notification when a drive is almost full (Off, or under 5, 10, 20 or 50 GB free).
+- **Sidebar:** Find a Tool (Command-K), Favorites, tools under headings by job, and Settings > Tools to hide the ones you don't use. Text Size from 80% to 200%.
+
 ### Tools: Drive Wiper
 - **Free Space Only:** overwrites a drive's free space with 1 Pass (Zeros), DoD 3 Passes, DoD 7 Passes or 30 Passes, so deleted files can't be recovered. Your files stay; filler files are removed after each pass, on Stop and on quit. 1 GB stays free on the startup drive. On SSDs and APFS it mostly adds wear, and the page says so.
 - **Entire Drive:** erases whole external drives and memory cards (never the startup disk, internal disks, or the drive with macOS, Kodiak Cleaner or your home folder). Quick removes the partition map; Thorough writes zeros over every sector (one pass of random data on SSDs, since macOS has no firmware erase for external SSDs); Secure runs the chosen passes.

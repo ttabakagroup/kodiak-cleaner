@@ -90,9 +90,11 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
 - Title Case for page names, card titles, headings, labels, column headers, buttons, switches, options and chips; help text
   stays sentence case. `tests/check_source.py` checks it.
 - Pop-ups go through `DialogRequest`/`DialogView` (themed); risky choices use the danger style and Cancel stays the default.
-- Main sidebar: logo and two-tone wordmark (home), Cleaning heading (Cleaner, Triggers), Tools heading (Drive Wiper; new tools
-  go here), then Settings and About. Settings has
-  its own sidebar: General, Cleaning, Triggers, Appearance, Supporter, Contact & Feedback, Help (Changelog, Privacy Policy,
+- Main sidebar (0.8.17, same as Windows 0.9.42 and Linux): logo and two-tone wordmark (home), Find a Tool (Cmd+K,
+  `ToolGroups.matches`), Favorites (`SidebarOrder`, right-click to add/remove), Tools under `ToolGroups` headings A to Z
+  (Group the Tools off: A to Z), right-click Hide from Sidebar (Settings > Tools brings them back), then System Information,
+  Settings and About. New pages go in `Page.tools` with a key in `ToolGroups.byKey` and keywords. Settings has
+  its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact & Feedback, Help (Changelog, Privacy Policy,
   Terms of Use), Developer last in development builds only.
 - Settings footer: `Copyright © <year> TED TABAKA.` then `Free and open source under the MIT License.`
 - Name: "Kodiak Cleaner for Mac" in full, "Kodiak Cleaner" in running text and as the app's name in Finder and the Dock; never

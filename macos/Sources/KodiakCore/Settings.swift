@@ -13,6 +13,16 @@ public struct AppSettings: Codable, Equatable {
     public var showDonationPrompt = true
     /// The Settings list's Sort By: "default" (General first, as listed) or "a-z" (Ted, 2026-10-23).
     public var settingsSort = "default"
+    // Sidebar (Ted, 2026-12-06, as the Windows and Linux editions): Favorites (nil = the default four), their order A to Z or
+    // as moved, the Tools order (nil = A to Z), tools hidden in Settings > Tools, and Group the Tools (headings by job).
+    public var favorites: [String]? = nil
+    public var favoritesAToZ = false
+    public var toolsOrder: [String]? = nil
+    public var hiddenTools: [String] = []
+    public var groupTools = true
+    /// Low Space Alert: 0 (Off) or warn under 5, 10, 20 or 50 GB free; the drives already warned about.
+    public var lowSpaceGB = 10
+    public var lowSpaceWarned: [String] = []
     // Cleaning
     public var confirmBeforeCleaning = true
     public var skipOpenPrograms = true
@@ -20,6 +30,8 @@ public struct AppSettings: Codable, Equatable {
     /// The ticked Cleaner items; nil until the person changes them (then the defaults apply).
     public var selected: [String]? = nil
     public var sortBy = "default"
+    /// Clean Everything's own ticks (nil = the recommended ones).
+    public var cleanEverything: [String]? = nil
     public var cleanerHistory: [String: Cleaner.History] = [:]
     // Triggers
     public var hideProtected = true
@@ -30,6 +42,8 @@ public struct AppSettings: Codable, Equatable {
     public var mode = "system"
     public var accent = ""
     public var animations = true
+    /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
+    public var textSize = 100
     // Supporter
     public var supporterCode = ""
     public var showBadge = true
@@ -51,6 +65,15 @@ public struct AppSettings: Codable, Equatable {
         launchCount = max(0, get(.launchCount, d.launchCount))
         showDonationPrompt = get(.showDonationPrompt, d.showDonationPrompt)
         settingsSort = get(.settingsSort, d.settingsSort)
+        favorites = (try? c.decodeIfPresent([String].self, forKey: .favorites)) ?? nil
+        favoritesAToZ = get(.favoritesAToZ, d.favoritesAToZ)
+        toolsOrder = (try? c.decodeIfPresent([String].self, forKey: .toolsOrder)) ?? nil
+        hiddenTools = get(.hiddenTools, d.hiddenTools)
+        groupTools = get(.groupTools, d.groupTools)
+        lowSpaceGB = LowSpace.normalize(get(.lowSpaceGB, d.lowSpaceGB))
+        lowSpaceWarned = get(.lowSpaceWarned, d.lowSpaceWarned)
+        cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil
+        textSize = min(200, max(80, get(.textSize, d.textSize)))
         if !["default", "a-z"].contains(settingsSort) { settingsSort = "default" }
         confirmBeforeCleaning = get(.confirmBeforeCleaning, d.confirmBeforeCleaning)
         skipOpenPrograms = get(.skipOpenPrograms, d.skipOpenPrograms)

@@ -2,7 +2,7 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
-/// Settings, with its own sidebar: General, Cleaning, Triggers, Appearance, Supporter, Contact & Feedback, then Help
+/// Settings, with its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact & Feedback, then Help
 /// (Changelog, Privacy Policy, Terms of Use), and Developer last in development builds.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -14,6 +14,7 @@ struct SettingsView: View {
             (.general, "General", "gearshape"),
             (.cleaning, "Cleaning", "sparkles"),
             (.triggers, "Triggers", "bolt.horizontal.circle"),
+            (.tools, "Tools", "square.grid.2x2"),
             (.appearance, "Appearance", "paintpalette"),
             (.supporter, "Supporter", "heart"),
             (.feedback, "Contact & Feedback", "envelope"),
@@ -92,6 +93,7 @@ struct SettingsView: View {
         case .general: GeneralSettings()
         case .cleaning: CleaningSettings()
         case .triggers: TriggersSettings()
+        case .tools: ToolsSettings()
         case .appearance: AppearanceSettings()
         case .supporter: SupporterSettings()
         case .feedback: FeedbackSettings()
@@ -124,6 +126,15 @@ private struct GeneralSettings: View {
                 Spacer()
                 Button("Open Privacy Settings") { openLink(AppModel.fullDiskAccessURL) }.kcButton(.secondary)
             }
+        }
+        Card(title: "Low Space Alert", subtitle: "Warns once when a drive gets low on free space, with a notification you can click to open the Cleaner. A small drive warns when a fifth of it is left. Checked every 10 minutes while Kodiak Cleaner is open.") {
+            Segmented(options: [("0", "Off")] + LowSpace.choicesGB.map { ("\($0)", "Under \($0) GB Free") },
+                      selection: Binding(get: { "\(model.settings.lowSpaceGB)" },
+                                         set: { model.settings.lowSpaceGB = LowSpace.normalize(Int($0) ?? LowSpace.defaultGB) }))
+        }
+        Card(title: "Sidebar") {
+            SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
+                      isOn: $model.settings.groupTools)
         }
         Card(title: "Startup") {
             // Greyed out until Kodiak Cleaner has started 10 times; Supporters have it off for good.
@@ -207,11 +218,35 @@ private struct TriggersSettings: View {
     }
 }
 
+/// Which tools show in the sidebar (Ted, 2026-12-06, as Settings > Tools in the Windows edition 0.9.42).
+private struct ToolsSettings: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        PageHeader(title: "Tools", subtitle: "Choose which tools show in the sidebar. Hidden tools keep their settings.")
+        Card(title: "Tools in the Sidebar", subtitle: shownText) {
+            ForEach(Page.tools.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }, id: \.self) { page in
+                SwitchRow(title: page.title, help: ToolGroups.group(for: page.rawValue),
+                          isOn: Binding(get: { !model.hiddenTools.contains(page.rawValue) }, set: { model.setToolHidden(page, !$0, notify: false) }))
+            }
+            Button("Show Every Tool") { model.settings.hiddenTools = [] }.kcButton(.secondary).disabled(model.settings.hiddenTools.isEmpty)
+        }
+    }
+
+    private var shownText: String {
+        let hidden = model.hiddenTools.intersection(Page.tools.map(\.rawValue)).count
+        let total = Page.tools.count
+        return hidden == 0 ? "All \(total) tools are shown. Right-click a tool in the sidebar to hide it."
+                           : "\(total - hidden) of \(total) tools are shown."
+    }
+}
+
 private struct AppearanceSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     /// The largest scheme tile text panel, so every panel is drawn that size (Ted, 0.8.16).
     @State private var schemeLabelSize = CGSize.zero
+    @State private var textSize = 100.0
 
     var body: some View {
         PageHeader(title: "Appearance", subtitle: "Colors, light or dark, and motion.")
@@ -246,6 +281,23 @@ private struct AppearanceSettings: View {
         Card(title: "Motion") {
             SwitchRow(title: "Animations", help: "Fades and slides between pages. Turn off for a calmer, faster feel.",
                       isOn: $model.settings.animations)
+        }
+        Card(title: "Text Size", subtitle: "Makes every word in Kodiak Cleaner bigger or smaller, from 80% to 200%.") {
+            HStack(spacing: 14) {
+                Slider(value: $textSize, in: 80...200, step: 10) { editing in
+                    if !editing { model.settings.textSize = Int(textSize) }
+                }
+                .frame(maxWidth: 360)
+                .accessibilityLabel("Text Size")
+                .accessibilityValue("\(Int(textSize)) percent")
+                Text("\(Int(textSize))%").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text).frame(width: 52, alignment: .leading)
+                Button("Default Size") {
+                    textSize = 100
+                    model.settings.textSize = 100
+                }
+                .kcButton(.secondary).disabled(model.settings.textSize == 100 && textSize == 100)
+            }
+            .onAppear { textSize = Double(model.settings.textSize) }
         }
     }
 

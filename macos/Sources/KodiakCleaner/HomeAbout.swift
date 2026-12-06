@@ -6,14 +6,20 @@ let features: [(String, String)] = [
     ("Advanced Cleaning", "The whole cache folder, Xcode archives and device support files, each with a caution."),
     ("Browser Cleaning", "Cache, cookies, history and sessions for Arc, Brave, Chrome, Chromium, Edge, Firefox, Floorp, Helium, "
         + "LibreWolf, Opera, Safari, Vivaldi and Zen."),
+    ("Check My Mac", "Free space, the last cleaning, startup programs, the Trash, restarts and battery health at a glance."),
+    ("Clean Everything", "Every item on this Mac in one list, with the recommended ones ticked and the reason for each one left out."),
     ("Developer Caches", "Homebrew, npm, pip, Yarn, Go, CocoaPods and Xcode Derived Data."),
     ("Drive Wiper", "Overwrite a drive's free space, or securely erase whole external drives with three checks first, then "
         + "format them or leave them uninitialized."),
+    ("Find a Tool", "Press Command-K and type a few letters or what you want to do. Hide tools you don't use."),
+    ("Low Space Alert", "A notification when a drive is almost full."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
+    ("System Information", "This Mac's model, processor, memory, drives and battery health."),
     ("System Junk", "Crash reports, logs, temporary files, Quick Look thumbnails, saved window state and the Trash."),
     ("Triggers", "Every launch agent, launch daemon, cron job and shell startup file in one list, with notes on anything "
         + "worth a look."),
     ("Triggers History", "Every change is backed up first and can be restored."),
+    ("Undo Center", "Every way to put back what Kodiak Cleaner changed, in one place."),
 ]
 
 struct HomeView: View {

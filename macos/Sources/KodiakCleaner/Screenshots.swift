@@ -34,7 +34,8 @@ enum Screenshots {
         wiper.loaded = true
 
         let pages: [(String, Page, SettingsPage?)] = [
-            ("home", .home, nil), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
+            ("settings-tools", .settings, .tools), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),
@@ -73,6 +74,30 @@ enum Screenshots {
         wiper.leaveUninitialized = false
         wiper.selectAll(false)
         wiper.mode = "free"
+        // Parity with Windows 0.9.42 (2026-12-06): Find a Tool, a hidden tool's notice, no headings, Text Size 150%, Clean Everything.
+        model.settings.scheme = "honey"
+        model.page = .cleaner
+        model.toolSearch = "erase"
+        await capture(MainLayout(), dark: false, to: "\(folder)/find-a-tool.png", model: model)
+        model.toolSearch = ""
+        model.settings.hiddenTools = ["undo"]
+        model.notice = "Undo Center is hidden from the sidebar. Turn it back on in Settings > Tools."
+        await capture(MainLayout(), dark: false, to: "\(folder)/hidden-tool.png", model: model)
+        model.notice = LowSpace.message(name: "Macintosh HD", free: 8_200_000_000, total: 494_380_000_000)
+        model.settings.hiddenTools = []
+        model.settings.groupTools = false
+        await capture(MainLayout(), dark: true, to: "\(folder)/low-space-ungrouped.png", model: model)
+        model.notice = nil
+        model.settings.groupTools = true
+        model.settings.textSize = 150
+        model.page = .settings
+        model.settingsPage = .appearance
+        await capture(MainLayout(), dark: false, to: "\(folder)/text-size-150.png", model: model)
+        model.settingsPage = .general
+        await capture(MainLayout(), dark: false, to: "\(folder)/settings-general-150.png", model: model)
+        model.settings.textSize = 100
+        await capture(CleanEverythingView(), dark: false, to: "\(folder)/clean-everything.png", model: model, fit: true)
+        await capture(CleanEverythingView(), dark: true, to: "\(folder)/clean-everything-dark.png", model: model, fit: true)
         // Accent colors on Honey light.
         model.settings.scheme = "honey"
         model.page = .settings
