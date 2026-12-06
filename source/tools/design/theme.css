@@ -14,6 +14,7 @@
   --success:#7C9463; --control-border:#B27C4B;
   --warn-bg:#F7DDD4; --warn-text:#A6452F; --warn-border:#F7DDD4;
   --danger:#B4432E; --danger-bg:#B4432E; --danger-fg:#FFFFFF; --danger-border:#B4432E;
+  --hazard-yellow:#F5C400; --hazard-black:#1A1A1A;
   --chip-bg:#F6E6C8; --chip-text:#8A5A16; --brand-1:#6B4A34; --brand-2:#86611E;
   --focus-ring:#86611E; --focus-glow:0 0 0 3px var(--accent-tint);
   --on-success:#FFFFFF; --toggle-on:var(--success);

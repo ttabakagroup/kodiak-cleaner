@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:app="clr-namespace:KodiakCleaner.App"
                     xmlns:views="clr-namespace:KodiakCleaner.App.Views"
@@ -322,6 +322,18 @@
             <Trigger Property="IsPressed" Value="True">
                 <Setter Property="Background" Value="{DynamicResource DangerBg}" />
             </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Strong Danger Warnings (Settings > Appearance, Ted 2026-12-06): a plain button that turns into a danger button when it's on. -->
+    <Style x:Key="DangerCueButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Strong, Source={x:Static app:DangerCues.Instance}}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource DangerBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource DangerBorder}" />
+                <Setter Property="Foreground" Value="{DynamicResource DangerFg}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </DataTrigger>
         </Style.Triggers>
     </Style>
 

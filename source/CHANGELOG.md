@@ -20,6 +20,8 @@ the changes since your previous version, and About > See All Changes shows the f
 - Check My PC, a new tool at the top of the Cleaning heading: a quick look at free space, the last cleaning, startup programs, restore points, the Recycle Bin, restarts and a laptop's battery, worst first, each with a button to the tool that fixes it. It only reads; nothing is changed.
 - Battery Health: on a laptop, System Information shows how much charge the battery holds compared with when it was new (Good, Worn or Replace Soon). Advanced adds its capacity when new and now, and how many charge cycles it has been through.
 - Low Space Alert: when a drive in your PC is almost full, Kodiak Cleaner tells you once, and clicking the notification opens the Cleaner. Choose the amount, or turn it off, in Settings > General > Warn Me When a Drive Is Almost Full (under 10 GB free unless you change it).
+- Fit to Screen: a small button next to the sidebar's paperclip puts the window back at the size every tool was laid out for, centered on the screen it's on, or maximized on a screen too small for it.
+- Strong Danger Warnings (Settings > Appearance > Danger Warnings, off unless you turn it on): Clean Everything turns red, and while Advanced Cleaning is open the list gets a red frame and a striped warning.
 
 ### Sidebar
 - The tools now sit under headings by job: Cleaning, Discs and Images, Drives, Files and Space, Repair and History, and Speed and Startup. Settings > General > Group the Tools switches back to one list.
@@ -32,6 +34,8 @@ the changes since your previous version, and About > See All Changes shows the f
 - Settings > General: Open Kodiak Cleaner As now has both choices in one place, From the Start Menu or a Shortcut and When Windows Starts (it was split between two settings). The report and background cleaning settings have their own card, Reports and Background Cleanings.
 - Shorter answers in the FAQ.
 - Every search box has a small X that clears it in one click, and Esc clears it too.
+- Drive Wiper: Entire Drive now looks dangerous on purpose. Its four steps sit inside a red frame with black-and-yellow stripes and a red X warning, and the button says Wipe Entire Drive in red.
+- The tables in Apps and Updates, Fonts, Privacy Switches, Right-Click Menu Cleanup and Services scroll, highlight several rows with Ctrl-click and Shift-click, and have a right-click menu (Remove, Update, Turn On, Turn Off, Start, Stop, Set Start Type) that acts on every highlighted row.
 
 ### Speed and Memory
 - When Kodiak Cleaner has been hidden in the system tray for 30 seconds, it hands the memory it doesn't need back to Windows. The activity log shows how much.

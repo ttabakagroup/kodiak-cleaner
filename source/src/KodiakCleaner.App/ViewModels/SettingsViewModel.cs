@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using KodiakCleaner.Core.About;
@@ -855,6 +855,12 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(value, v => { S.Animations = v; Motion.Instance.Refresh(); });
     }
 
+    public bool StrongDangerCues
+    {
+        get => S.StrongDangerCues;
+        set => Apply(value, v => { S.StrongDangerCues = v; DangerCues.Instance.Refresh(); });
+    }
+
     public bool RainbowProgress
     {
         get => S.RainbowProgress;
@@ -1155,6 +1161,7 @@ public sealed class SettingsViewModel : ObservableObject
         Donation.SupporterTurnsPromptOff(); // the reminder comes back with the count at 0, but never for Supporters
         ThemeManager.Apply();
         Motion.Instance.Refresh();
+        DangerCues.Instance.Refresh();
         TextScale.Refresh();
         MainViewModel.NotifySidebarSettingsChanged(); // the sidebar's width, lock and collapse follow the reset
         SortSections();

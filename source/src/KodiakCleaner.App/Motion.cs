@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -31,6 +31,23 @@ public sealed class Motion : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Rainbow)));
     }
+}
+
+/// <summary>
+/// Strong Danger Warnings (Settings › Appearance, Ted 2026-12-06, off by default): when on, Clean Everything turns red and Advanced
+/// Cleaning gets hazard stripes and a red frame. Drive Wiper's Entire Drive always has them. Styles bind to <see cref="Instance"/>.
+/// </summary>
+public sealed class DangerCues : INotifyPropertyChanged
+{
+    public static DangerCues Instance { get; } = new();
+
+    private DangerCues() { }
+
+    public bool Strong => Settings.Current.StrongDangerCues;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Strong)));
 }
 
 /// <summary>The bear logo's little dance: a hop and a wiggle on hover and click, used in the sidebar and Getting Started.</summary>

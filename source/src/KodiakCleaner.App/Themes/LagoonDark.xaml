@@ -1,4 +1,4 @@
-<!-- Lagoon: pale sky-blue paper, deep navy text, ocean-blue buttons and aqua highlights (dark mode). Colors come only from the
+﻿<!-- Lagoon: pale sky-blue paper, deep navy text, ocean-blue buttons and aqua highlights (dark mode). Colors come only from the
      theme tables in Ted's app standard; every control uses these keys, so nothing else holds a color. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -30,6 +30,9 @@
     <SolidColorBrush x:Key="DangerBg" Color="#C2362B" />
     <SolidColorBrush x:Key="DangerFg" Color="#FFFFFF" />
     <SolidColorBrush x:Key="DangerBorder" Color="#C2362B" />
+    <!-- Hazard stripes (Ted, 2026-12-06): the same yellow and black in every scheme, like a warning sign. -->
+    <SolidColorBrush x:Key="HazardYellow" Color="#F5C400" />
+    <SolidColorBrush x:Key="HazardBlack" Color="#1A1A1A" />
     <SolidColorBrush x:Key="ChipBg" Color="#12324A" />
     <SolidColorBrush x:Key="ChipText" Color="#8EDCF5" />
     <SolidColorBrush x:Key="Brand1" Color="#E8F1F8" />

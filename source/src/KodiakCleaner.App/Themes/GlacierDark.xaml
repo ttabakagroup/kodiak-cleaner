@@ -1,4 +1,4 @@
-<!-- Glacier: calm, low-contrast blue-grey stone (dark mode). Colors come only from the theme tables in Ted's app standard;
+﻿<!-- Glacier: calm, low-contrast blue-grey stone (dark mode). Colors come only from the theme tables in Ted's app standard;
      every control uses these keys, so nothing else holds a color. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -30,6 +30,9 @@
     <SolidColorBrush x:Key="DangerBg" Color="#252D31" />
     <SolidColorBrush x:Key="DangerFg" Color="#B39690" />
     <SolidColorBrush x:Key="DangerBorder" Color="#333D42" />
+    <!-- Hazard stripes (Ted, 2026-12-06): the same yellow and black in every scheme, like a warning sign. -->
+    <SolidColorBrush x:Key="HazardYellow" Color="#F5C400" />
+    <SolidColorBrush x:Key="HazardBlack" Color="#1A1A1A" />
     <SolidColorBrush x:Key="ChipBg" Color="#A9BDB4" />
     <SolidColorBrush x:Key="ChipText" Color="#26301F" />
     <SolidColorBrush x:Key="Brand1" Color="#EAEEEE" />
