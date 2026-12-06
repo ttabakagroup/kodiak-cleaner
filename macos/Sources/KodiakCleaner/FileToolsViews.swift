@@ -345,7 +345,12 @@ struct DuplicatesView: View {
                 Caption("At least:")
                 Segmented(options: DuplicatesView.sizes.map { ("\($0.0)", $0.1) },
                           selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
-                Toggle("Skip Hidden Files", isOn: $state.skipHidden).toggleStyle(KCCheckboxStyle())
+                HStack(spacing: 6) {
+                    Toggle("Skip Hidden Files", isOn: $state.skipHidden).toggleStyle(KCCheckboxStyle())
+                    Text("Skip Hidden Files").font(theme.body(13)).foregroundStyle(theme.text)
+                        .onTapGesture { state.skipHidden.toggle() }.accessibilityHidden(true)
+                }
+                .padding(.leading, 8)
                 Spacer()
             }
             HStack(spacing: 8) {
