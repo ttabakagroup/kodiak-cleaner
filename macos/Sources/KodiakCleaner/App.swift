@@ -12,6 +12,9 @@ enum Launcher {
         if DriveHealthSchedule.wants(arguments) {
             exit(DriveHealthHeadless.run(arguments))
         }
+        if ToolCommand.wants(arguments) {
+            exit(ToolCommand.run(arguments))
+        }
         if Headless.wants(arguments) {
             exit(Headless.run(arguments))
         }

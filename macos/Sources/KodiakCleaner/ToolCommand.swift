@@ -1,0 +1,378 @@
+import AppKit
+import KodiakCore
+
+/// A command for every tool (Ted, 2026-12-06, as the Windows edition's tool commands and the Linux edition's tool_cli):
+/// `KodiakCleaner --KEY [action] [targets] [--options]`, KEY being the tool's page key. With no action a tool only lists or
+/// reports and changes nothing; changes are words typed after the key and follow the page's own rules (backups first,
+/// macOS's own entries left alone, the Trash for files). --json prints a list as JSON. The Cleaner, Scheduled Cleaning and
+/// Drive Health keep their own options (--clean-now, --run-schedule, --drive-health).
+///
+/// Exit status, as on Windows and Linux: 0 done, 1 done with some problems (or something needs a look), 2 a wrong option
+/// or nothing found by that name.
+enum ToolCommand {
+    static let ok: Int32 = 0, partly: Int32 = 1, badArgs: Int32 = 2
+
+    struct Args {
+        var key: String
+        var words: [String]
+        var options: [String: String]
+        func has(_ name: String) -> Bool { options[name] != nil }
+        func value(_ name: String) -> String? { options[name].flatMap { $0.isEmpty ? nil : $0 } }
+        var json: Bool { has("json") }
+        func action(_ fallback: String, _ actions: [String]) -> String {
+            if let first = words.first?.lowercased(), actions.contains(first) { return first }
+            return fallback
+        }
+        func targets(_ action: String) -> [String] { words.first?.lowercased() == action ? Array(words.dropFirst()) : words }
+        func number(_ name: String, _ fallback: Int, _ low: Int, _ high: Int) -> Int? {
+            guard let raw = value(name) else { return fallback }
+            guard let n = Int(raw), (low...high).contains(n) else { return nil }
+            return n
+        }
+    }
+
+    static func parse(_ argv: [String]) -> Args? {
+        let args = Array(argv.dropFirst())
+        for (i, arg) in args.enumerated() where arg.hasPrefix("--") && !arg.contains("=") && tools[String(arg.dropFirst(2))] != nil {
+            var words: [String] = [], options: [String: String] = [:]
+            for rest in args[(i + 1)...] {
+                if rest.hasPrefix("--") {
+                    let parts = rest.dropFirst(2).split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+                    options[String(parts[0])] = parts.count > 1 ? String(parts[1]) : ""
+                } else {
+                    words.append(rest)
+                }
+            }
+            return Args(key: String(arg.dropFirst(2)), words: words, options: options)
+        }
+        return nil
+    }
+
+    static func wants(_ argv: [String]) -> Bool { argv.contains("--help-tools") || parse(argv) != nil }
+
+    static func fail(_ message: String, _ code: Int32 = badArgs) -> Int32 {
+        FileHandle.standardError.write(Data((message + "\n").utf8))
+        return code
+    }
+
+    // MARK: Output
+
+    static func table(_ a: Args, _ headers: [String], _ rows: [[String]], empty: String, footer: String? = nil) -> Int32 {
+        if a.json {
+            let keys = headers.map { h in h.lowercased().replacingOccurrences(of: " ", with: "_").filter { $0.isLetter || $0.isNumber || $0 == "_" } }
+            let list = rows.map { Dictionary(uniqueKeysWithValues: zip(keys, $0)) }
+            if let data = try? JSONSerialization.data(withJSONObject: list, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
+                print(String(decoding: data, as: UTF8.self))
+            }
+            return ok
+        }
+        if rows.isEmpty { print(empty); return ok }
+        var widths = headers.map(\.count)
+        for row in rows { for (i, cell) in row.enumerated() where i < widths.count - 1 { widths[i] = min(48, max(widths[i], cell.count)) } }
+        func line(_ cells: [String]) -> String {
+            cells.enumerated().map { i, c in
+                i == cells.count - 1 ? c : (c.count > widths[i] ? String(c.prefix(widths[i] - 1)) + "…" : c.padding(toLength: widths[i], withPad: " ", startingAt: 0))
+            }.joined(separator: "  ")
+        }
+        print(line(headers))
+        rows.forEach { print(line($0)) }
+        if let footer { print(footer) }
+        return ok
+    }
+
+    static func size(_ text: String?, _ fallback: Int64) -> Int64? {
+        guard let text = text?.uppercased().replacingOccurrences(of: " ", with: "") else { return fallback }
+        let units: [(String, Double)] = [("TB", 1e12), ("GB", 1e9), ("MB", 1e6), ("KB", 1e3), ("B", 1)]
+        for (unit, factor) in units where text.hasSuffix(unit) {
+            return Double(text.dropLast(unit.count)).map { Int64($0 * factor) }
+        }
+        return Double(text).map { Int64($0 * 1e6) }
+    }
+
+    static func folder(_ a: Args) -> String? {
+        let path = Paths.expandTilde(a.words.first ?? Paths.home)
+        var dir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &dir), dir.boolValue else { return nil }
+        return (path as NSString).standardizingPath
+    }
+
+    static func trash(_ paths: [String], what: String) -> Int32 {
+        let (moved, failed) = FileTools.moveToTrash(paths)
+        print("Moved \(moved) \(what)\(moved == 1 ? "" : "s") to the Trash." + (failed.isEmpty ? "" : " \(failed.count) couldn't be moved."))
+        return failed.isEmpty ? ok : partly
+    }
+
+    // MARK: Tools
+
+    static func checkup(_ a: Args) -> Int32 {
+        let results = AppModel.checkup(history: AppSettings.load().cleanerHistory)
+        let levels: [CheckLevel: String] = [.good: "Good", .notice: "Worth a Look", .warning: "Needs Attention"]
+        let code = table(a, ["Check", "Result", "Details"], results.map { [$0.title, levels[$0.level] ?? "", $0.detail] }, empty: "Nothing to check.")
+        return results.contains { $0.level == .warning } ? partly : code
+    }
+
+    static func sysinfo(_ a: Args) -> Int32 {
+        let sections = SystemInfo.sections()
+        if a.json {
+            return table(a, ["Section", "Name", "Value"], sections.flatMap { s in s.rows.map { [s.title, $0.0, $0.1] } }, empty: "")
+        }
+        print(SystemInfo.asText(sections))
+        return ok
+    }
+
+    static func extensions(_ a: Args) -> Int32 {
+        var found = Extensions.scan()
+        if let browser = a.value("browser")?.lowercased() { found = found.filter { $0.browser.lowercased().contains(browser) } }
+        return table(a, ["Browser", "Profile", "Extension", "Version", "State", "ID"],
+                     found.map { [$0.browser, $0.profile, $0.name, $0.version, $0.state, $0.extensionID] },
+                     empty: "No browser extensions found.")
+    }
+
+    static func disk(_ a: Args) -> Int32 {
+        guard let root = folder(a), let top = a.number("top", 20, 1, 1000) else { return fail("Name a folder that exists, and --top from 1 to 1000.") }
+        let report = FileTools.analyzeDisk(root)
+        return table(a, ["Size", "Share", "Files", "Name"],
+                     report.entries.prefix(top).map { [Bytes.format($0.size), FileTools.share($0.size, of: report.total), "\($0.files)", $0.name + ($0.isFolder ? "/" : "")] },
+                     empty: "Nothing in \(Paths.display(root)).", footer: "\(Bytes.format(report.total)) in \(report.files) files in \(Paths.display(root)).")
+    }
+
+    static func large(_ a: Args) -> Int32 {
+        guard let root = folder(a), let min = size(a.value("min"), 100_000_000), let top = a.number("top", 50, 1, 10000) else {
+            return fail("Name a folder that exists, a size such as --min=500MB, and --top from 1 to 10000.")
+        }
+        let files = Array(FileTools.findLargeFiles(root, minSize: min).prefix(top))
+        if a.has("trash") { return trash(files.map(\.path), what: "file") }
+        return table(a, ["Size", "File"], files.map { [Bytes.format($0.size), Paths.display($0.path)] }, empty: "No files that big.")
+    }
+
+    static func empty(_ a: Args) -> Int32 {
+        guard let root = folder(a) else { return fail("Name a folder that exists.") }
+        if let problem = FileTools.emptySearchProblem(root) { return fail(problem) }
+        let found = FileTools.findEmptyFolders(root).filter { FileTools.canOfferEmpty($0.path) }
+        if a.has("trash") { return trash(found.map(\.path).filter(FileTools.stillEmpty), what: "folder") }
+        return table(a, ["Folder", "Empty Folders Inside"], found.map { [Paths.display($0.path), "\($0.nested)"] }, empty: "No empty folders.")
+    }
+
+    static func duplicates(_ a: Args) -> Int32 {
+        guard let root = folder(a), let min = size(a.value("min"), 1_000_000) else { return fail("Name a folder that exists and a size such as --min=1MB.") }
+        let groups = FileTools.findDuplicates(root, minSize: min, skipHidden: !a.has("hidden"))
+        if a.has("trash") {
+            return trash(FileTools.allButOne(groups, keep: a.has("keep-oldest") ? "oldest" : "newest"), what: "copy")
+        }
+        var rows: [[String]] = []
+        for (n, g) in groups.enumerated() { for f in g.files { rows.append(["\(n + 1)", Bytes.format(g.size), Paths.display(f.path)]) } }
+        return table(a, ["Set", "Size", "File"], rows, empty: "No duplicates.",
+                     footer: "\(groups.count) sets; \(Bytes.format(groups.reduce(0) { $0 + $1.wasted })) could be freed.")
+    }
+
+    static func hash(_ a: Args) -> Int32 {
+        guard !a.words.isEmpty else { return fail("Name at least one file.") }
+        let kind = (a.value("algorithm") ?? "sha256").lowercased()
+        guard kind == "all" || HashChecker.kinds.contains(kind) else { return fail("--algorithm is md5, sha1, sha256, sha384, sha512 or all.") }
+        var expected: [HashChecker.Expected] = []
+        var listFolder: String?
+        if let verify = a.value("verify") {
+            let path = Paths.expandTilde(verify)
+            if let text = try? String(contentsOfFile: path, encoding: .utf8) {
+                expected = HashChecker.parseList(text)
+                listFolder = (path as NSString).deletingLastPathComponent
+            } else {
+                expected = HashChecker.parseList(verify)
+            }
+            if expected.isEmpty { return fail("--verify needs a hash or a checksum file.") }
+        }
+        var rows: [[String]] = [], code = ok
+        for word in a.words {
+            let path = Paths.expandTilde(word)
+            guard let f = HashChecker.compute(path) else {
+                rows.append(expected.isEmpty ? [word, "", "Couldn't read it"] : [word, "", "", "Couldn't read it"]); code = partly; continue
+            }
+            let kinds = kind == "all" ? HashChecker.kinds : [kind]
+            var verdict = ""
+            if !expected.isEmpty {
+                let c = HashChecker.check(f, expected, listFolder: listFolder)
+                verdict = HashChecker.verdictText[c.verdict] ?? ""
+                if c.verdict != .verified { code = partly }
+            }
+            for k in kinds {
+                let row = [word, HashChecker.names[k] ?? k, f.hashes[k] ?? ""]
+                rows.append(expected.isEmpty ? row : row + [verdict])
+                if a.has("save"), let digest = f.hashes[k] { _ = try? HashChecker.writeHashFile(path, kind: k, digest: digest) }
+            }
+        }
+        _ = table(a, expected.isEmpty ? ["File", "Kind", "Hash"] : ["File", "Kind", "Hash", "Result"], rows, empty: "")
+        return code
+    }
+
+    static func rename(_ a: Args) -> Int32 {
+        if a.words.first?.lowercased() == "undo" {
+            guard let journal = MassRename.loadJournal() else { return fail("No renaming to undo.", partly) }
+            let outcome = MassRename.undo(journal, path: MassRename.journalPath)
+            print("Put back \(outcome.done.count) names." + (outcome.failed.isEmpty ? "" : " \(outcome.failed.count) couldn't be."))
+            return outcome.failed.isEmpty ? ok : partly
+        }
+        guard let root = folder(a) else { return fail("Name the folder to rename in.") }
+        if let problem = MassRename.folderProblem(root) { return fail(problem) }
+        var rules = MassRename.Rules()
+        rules.pattern = a.value("pattern") ?? rules.pattern
+        rules.find = a.value("find") ?? ""
+        rules.replace = a.options["replace"] ?? ""
+        rules.useRegex = a.has("regex")
+        rules.letterCase = a.value("case") ?? "asis"
+        rules.order = a.value("order") ?? "name"
+        guard let start = a.number("start", 1, 0, 1_000_000), let digits = a.number("digits", 1, 1, 9) else { return fail("--start and --digits must be numbers.") }
+        rules.start = start
+        rules.digits = digits
+        let (files, existing) = MassRename.collect(root, deep: a.has("subfolders"), patterns: MassRename.filterPatterns(a.value("filter") ?? ""))
+        let plan = MassRename.plan(files, rules, existing: existing)
+        if a.has("apply") {
+            let moves = plan.filter { $0.state == .ready }.map { MassRename.Move(from: $0.file.path, to: $0.newPath) }
+            let outcome = MassRename.rename(moves, journal: MassRename.journalPath)
+            print("Renamed \(outcome.done.count) files." + (outcome.failed.isEmpty ? "" : " \(outcome.failed.count) couldn't be.") + " KodiakCleaner --rename undo puts them back.")
+            return outcome.failed.isEmpty ? ok : partly
+        }
+        return table(a, ["Now", "New Name", "State"], plan.map { [$0.file.name, $0.newName, $0.state.rawValue + ($0.note.isEmpty ? "" : ": " + $0.note)] },
+                     empty: "No files to rename.", footer: "Nothing changed. Add --apply to rename.")
+    }
+
+    static func fonts(_ a: Args) -> Int32 {
+        let all = Fonts.sorted(Fonts.scan(includeSystem: a.has("system")))
+        if a.action("list", ["list", "remove"]) == "remove" {
+            let names = a.targets("remove")
+            let chosen = all.filter { f in f.removable && names.contains { $0.caseInsensitiveCompare(f.name) == .orderedSame || $0 == f.path } }
+            guard !chosen.isEmpty else { return fail("None of your own fonts has that name. Fonts for everyone and macOS's stay.") }
+            return trash(chosen.map(\.path), what: "font")
+        }
+        return table(a, ["Font", "For", "Size", "File"], all.map { [$0.name, $0.owner, Bytes.format($0.size), Paths.display($0.path)] }, empty: "You haven't added any fonts.")
+    }
+
+    static func hosts(_ a: Args) -> Int32 {
+        guard let text = HostsFile.read() else { return fail("Couldn't read /etc/hosts.", partly) }
+        let action = a.action("list", ["list", "block", "add", "on", "off", "remove"])
+        let entries = HostsFile.parse(text)
+        if action == "list" {
+            return table(a, ["Address", "Names", "On", "What", "Note"], entries.map { [$0.address, $0.hosts, $0.isOn ? "Yes" : "No", $0.what, $0.comment] }, empty: "No entries.")
+        }
+        let targets = a.targets(action)
+        var newText = text
+        switch action {
+        case "block", "add":
+            let (address, names) = action == "block" ? ("0.0.0.0", targets.joined(separator: " ")) : (targets.first ?? "", targets.dropFirst().joined(separator: " "))
+            let problem = HostsFile.problem(address: address, hosts: names)
+            guard problem.isEmpty else { return fail(problem) }
+            newText = HostsFile.add(text, address: address, hosts: names)
+        default:
+            let chosen = entries.filter { e in !e.isSystem && targets.contains { t in e.hosts.split(separator: " ").contains { $0.caseInsensitiveCompare(t) == .orderedSame } } }
+            guard !chosen.isEmpty else { return fail("No entry for that name (macOS's own lines never change).") }
+            newText = action == "remove" ? HostsFile.remove(text, chosen) : HostsFile.setOn(text, chosen, action == "on")
+        }
+        let (saved, message) = HostsFile.save(newText, old: text)
+        print(saved ? "Saved /etc/hosts (the old one is in Backups/Hosts File)." : message)
+        return saved ? ok : partly
+    }
+
+    static func programs(_ a: Args) -> Int32 {
+        table(a, ["App", "Version", "From", "Path"], Programs.scan().map { [$0.name, $0.version, $0.source, $0.path] }, empty: "No apps found.")
+    }
+
+    static func triggers(_ a: Args) -> Int32 {
+        let all = Triggers.list(includeSystem: a.has("system"), includeApple: false)
+        let action = a.action("list", ["list", "on", "off"])
+        if action == "list" {
+            return table(a, ["Name", "Kind", "On", "Notes", "Path"],
+                         all.map { [$0.name, $0.group, $0.enabled.map { $0 ? "Yes" : "No" } ?? "", $0.notes.map(\.text).joined(separator: "; "), Paths.display($0.path)] },
+                         empty: "Nothing starts by itself.")
+        }
+        let names = a.targets(action)
+        let chosen = all.filter { t in t.canToggle && names.contains { $0.caseInsensitiveCompare(t.name) == .orderedSame || $0 == t.label } }
+        guard !chosen.isEmpty else { return fail("No trigger that can be turned on or off has that name.") }
+        let problems = Triggers.change(chosen, to: action == "on" ? .turnedOn : .turnedOff)
+        print("Turned \(action) \(chosen.count - problems.count) of \(chosen.count)." + problems.values.map { " " + $0 }.joined())
+        return problems.isEmpty ? ok : partly
+    }
+
+    static func wiper(_ a: Args) -> Int32 {
+        table(a, ["Volume", "Type", "Free", "Wipeable", "Folder"],
+              WipeDisks.volumes().map { [$0.name, $0.kindName, Bytes.format($0.free), Bytes.format($0.wipeable), Paths.display($0.folder)] },
+              empty: "No volumes found.", footer: a.json ? nil : "Wiping free space or a whole drive stays in the window, where it asks you to confirm.")
+    }
+
+    static func taskmanager(_ a: Args) -> Int32 {
+        let all = Processes.sorted(Processes.snapshot(), by: "memory")
+        if a.action("list", ["list", "end"]) == "end" {
+            let targets = a.targets("end")
+            let chosen = all.filter { p in targets.contains { Int32($0) == p.pid || $0.caseInsensitiveCompare(p.name) == .orderedSame } }
+            guard !chosen.isEmpty else { return fail("No running program has that name or number.") }
+            var code = ok
+            for p in chosen {
+                if let why = Processes.whyNotEnd(p) ?? Processes.end(p, force: a.has("force")) { print("\(p.name) (\(p.pid)): \(why)"); code = partly }
+                else { print("Asked \(p.name) (\(p.pid)) to \(a.has("force") ? "stop" : "close").") }
+            }
+            return code
+        }
+        guard let top = a.number("top", 30, 1, 10000) else { return fail("--top is a number.") }
+        return table(a, ["PID", "Program", "Memory", "CPU %", "User"],
+                     all.prefix(top).map { ["\($0.pid)", $0.name, Bytes.format($0.memory), String(format: "%.1f", $0.cpu), $0.user] }, empty: "Nothing running.")
+    }
+
+    static func resources(_ a: Args) -> Int32 {
+        guard let seconds = a.number("seconds", 5, 1, 3600), let top = a.number("top", 15, 1, 1000) else { return fail("--seconds and --top are numbers.") }
+        var acc = ResourceWatch.Accumulator()
+        let start = Date()
+        while Date().timeIntervalSince(start) < Double(seconds) {
+            acc.add(ResourceWatch.samples(Processes.snapshot()), now: Date().timeIntervalSince1970)
+            Thread.sleep(forTimeInterval: 1)
+        }
+        let found = ResourceWatch.summarize(Double(seconds), extra: acc.current)
+        return table(a, ["Program", "Processor Time", "Peak Memory"],
+                     ResourceWatch.busiest(found, order: a.value("sort") == "memory" ? "memory" : "cpu").prefix(top).map {
+                         [$0.1.name, ResourceWatch.durationText($0.1.cpuSeconds), Bytes.format($0.1.memoryPeak)]
+                     }, empty: "Nothing used the processor.")
+    }
+
+    static func updatehistory(_ a: Args) -> Int32 {
+        guard let days = a.number("days", 0, 0, 36500) else { return fail("--days is a number.") }
+        let since = days > 0 ? Date().addingTimeInterval(-Double(days) * 86400) : nil
+        let entries = UpdateHistory.read().filter { UpdateHistory.matches($0, query: a.value("search") ?? "", since: since) }
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        return table(a, ["When", "Name", "Version", "From"], entries.map { [f.string(from: $0.date), $0.name, $0.version, $0.source] }, empty: "No updates found.")
+    }
+
+    static let tools: [String: ((Args) -> Int32, [String], String)] = [
+        "checkup": (checkup, ["KodiakCleaner --checkup"], "Check My Mac: free space, the last cleaning, startup programs, the Trash, restarts and the battery. Nothing is changed; exit status 1 when something needs attention."),
+        "disk": (disk, ["KodiakCleaner --disk [FOLDER] [--top=N]"], "Disk Analyzer: what takes the space in a folder (your home folder unless you name one)."),
+        "duplicates": (duplicates, ["KodiakCleaner --duplicates [FOLDER] [--min=SIZE] [--hidden] [--keep-oldest] [--trash]"], "Duplicate Finder: files with exactly the same contents, in sets. --trash sends every copy but the newest (or --keep-oldest) to the Trash; one of each set always stays."),
+        "empty": (empty, ["KodiakCleaner --empty [FOLDER] [--trash]"], "Empty Folders: folders with nothing in them. --trash sends them to the Trash. Your own folders, your Library and system folders are never offered."),
+        "extensions": (extensions, ["KodiakCleaner --extensions [--browser=NAME]"], "Browser Extensions: every extension in each browser and profile. Remove them from the browser's own Extensions page."),
+        "fonts": (fonts, ["KodiakCleaner --fonts [list] [--system]", "KodiakCleaner --fonts remove \"Font Name\""], "Fonts: the fonts you added (--system lists everyone's too). remove sends one of yours to the Trash."),
+        "hash": (hash, ["KodiakCleaner --hash FILE [FILE...] [--algorithm=md5|sha1|sha256|sha384|sha512|all] [--verify=HASH-OR-LIST-FILE] [--save]"], "Hash Checker: the SHA-256 (or the kind asked for) of each file; --verify checks against a hash or a checksum file (exit status 1 when one doesn't match); --save writes a .sha256 file beside each."),
+        "hosts": (hosts, ["KodiakCleaner --hosts [list]", "KodiakCleaner --hosts block SITE", "KodiakCleaner --hosts add ADDRESS SITE", "KodiakCleaner --hosts on|off|remove SITE"], "Hosts File: the entries in /etc/hosts. Changes back up the old file first and ask for the administrator password; macOS's own lines are never changed."),
+        "large": (large, ["KodiakCleaner --large [FOLDER] [--min=SIZE] [--top=N] [--trash]"], "Large Files: the biggest files in a folder (your home folder unless you name one), 100 MB and up unless --min says."),
+        "programs": (programs, ["KodiakCleaner --programs"], "Programs: every app with its version and where it came from (App Store, Downloaded or Apple)."),
+        "rename": (rename, ["KodiakCleaner --rename FOLDER [--pattern=TEXT] [--find=TEXT] [--replace=TEXT] [--regex] [--case=lower|upper|title|sentence] [--start=N] [--digits=N] [--order=name|modified|created|size] [--filter=jpg,png] [--subfolders] [--apply]", "KodiakCleaner --rename undo"], "Mass Rename: shows the new names; nothing changes until --apply. undo puts the last renaming back."),
+        "resources": (resources, ["KodiakCleaner --resources [--seconds=N] [--top=N] [--sort=cpu|memory]"], "Resource Watch: watches for a few seconds (5 unless --seconds says) and lists the busiest programs."),
+        "sysinfo": (sysinfo, ["KodiakCleaner --sysinfo"], "System Information: this Mac's hardware, drives and macOS details."),
+        "taskmanager": (taskmanager, ["KodiakCleaner --taskmanager [list] [--top=N]", "KodiakCleaner --taskmanager end NAME|PID [--force]"], "Task Manager: running programs by memory. end asks a program to close (--force stops it at once); macOS's own processes and other users' are never ended."),
+        "triggers": (triggers, ["KodiakCleaner --triggers [list] [--system]", "KodiakCleaner --triggers on|off \"Name\""], "Triggers: what starts by itself (launch agents and daemons, cron). on and off change one, with a backup and a History entry."),
+        "updatehistory": (updatehistory, ["KodiakCleaner --updatehistory [--search=TEXT] [--days=N]"], "Update History: macOS updates, App Store apps and installers, newest first."),
+        "wiper": (wiper, ["KodiakCleaner --wiper [list]"], "Drive Wiper: the volumes whose free space can be wiped, with how much. Wiping stays in the window."),
+    ]
+
+    static func helpText() -> String {
+        var lines = ["Tools (on its own a command only lists or reports; add --json for JSON):", ""]
+        for key in tools.keys.sorted() {
+            let (_, usages, text) = tools[key]!
+            lines += usages.map { "  " + $0 }
+            lines.append("      " + text)
+        }
+        lines += ["", "Also: KodiakCleaner --clean-now, --run-schedule ID, --drive-health (see the README)."]
+        return lines.joined(separator: "\n")
+    }
+
+    static func run(_ argv: [String]) -> Int32 {
+        if argv.contains("--help-tools") { print(helpText()); return ok }
+        guard let a = parse(argv), let tool = tools[a.key] else { return fail("No tool named. Run KodiakCleaner --help-tools.") }
+        return MainActor.assumeIsolated { tool.0(a) }
+    }
+}
