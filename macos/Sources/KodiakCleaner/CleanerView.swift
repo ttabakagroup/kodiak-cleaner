@@ -38,7 +38,14 @@ struct CleanerView: View {
                     Button("Open Privacy Settings") { openLink(AppModel.fullDiskAccessURL) }.kcButton(.secondary)
                 }
             }
-            list
+            // Strong Danger Warnings (Settings > Appearance, off by default): a striped red warning and a red frame while
+            // Advanced Cleaning is open (as the Windows edition's 0.9.42).
+            let strongAdvanced = model.settings.strongDangerWarnings && model.showAdvanced
+            if strongAdvanced {
+                HazardStripe()
+                DangerBanner(text: "Advanced Cleaning is open: these deeper items include files macOS and your apps still use. Check every ticked item before you clean.")
+            }
+            list.dangerFrame(strongAdvanced)
             footer
         }
         .padding(.horizontal, 28)
@@ -135,7 +142,8 @@ struct CleanerView: View {
                     .font(theme.body(13)).foregroundStyle(theme.text)
             }
             Spacer()
-            Button("Clean Everything") { model.sheet = .cleanEverything }.kcButton(.secondary).disabled(model.working != nil)
+            Button("Clean Everything") { model.sheet = .cleanEverything }
+                .kcButton(model.settings.strongDangerWarnings ? .danger : .secondary).disabled(model.working != nil)
                 .help("Every item on this Mac in one list, with the recommended ones ticked.")
             Button("Analyze") { model.analyze() }.kcButton(.secondary).disabled(model.working != nil)
             Button("Clean") { model.cleanClicked() }.kcButton(.primary).disabled(model.working != nil)

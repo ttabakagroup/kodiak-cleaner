@@ -3,10 +3,10 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, extensions, checkup, fonts, hosts, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, undo, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, extensions, checkup, fonts, hosts, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .duplicates, .empty, .fonts, .hash, .hosts, .large, .triggers, .undo, .wiper]
+    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .duplicates, .empty, .fonts, .hash, .hosts, .large, .triggers, .wiper]
 
     var title: String {
         switch self {
@@ -22,7 +22,6 @@ enum Page: String, CaseIterable {
         case .cleaner: return "Cleaner"
         case .schedule: return "Scheduled Cleaning"
         case .triggers: return "Triggers"
-        case .undo: return "Undo Center"
         case .wiper: return "Drive Wiper"
         case .disk: return "Disk Analyzer"
         case .duplicates: return "Duplicate Finder"
@@ -50,7 +49,6 @@ enum Page: String, CaseIterable {
         case .cleaner: return "sparkles"
         case .schedule: return "alarm"
         case .triggers: return "bolt.horizontal.circle"
-        case .undo: return "arrow.uturn.backward.circle"
         case .wiper: return "externaldrive.badge.xmark"
         case .disk: return "chart.pie"
         case .duplicates: return "doc.on.doc"
@@ -66,7 +64,7 @@ enum Page: String, CaseIterable {
 }
 
 enum SettingsPage: String, CaseIterable {
-    case general, cleaning, triggers, tools, appearance, supporter, feedback, changelog, privacy, terms, developer
+    case general, cleaning, triggers, tools, appearance, supporter, feedback, undo, changelog, privacy, terms, developer
 }
 
 /// A themed pop-up. Risky choices use the danger style, and Cancel stays the default.

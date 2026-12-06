@@ -436,3 +436,69 @@ extension View {
             }
     }
 }
+
+// MARK: Danger cues (as the Windows edition's 0.9.42)
+
+/// A thin black-and-yellow striped bar.
+struct HazardStripe: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(theme.hazardYellow))
+            var x: CGFloat = -size.height
+            while x < size.width + size.height {
+                var band = Path()
+                band.move(to: CGPoint(x: x, y: size.height))
+                band.addLine(to: CGPoint(x: x + size.height, y: 0))
+                band.addLine(to: CGPoint(x: x + size.height + 10, y: 0))
+                band.addLine(to: CGPoint(x: x + 10, y: size.height))
+                band.closeSubpath()
+                context.fill(band, with: .color(theme.hazardBlack))
+                x += 20
+            }
+        }
+        .frame(height: 10)
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .accessibilityHidden(true)
+    }
+}
+
+/// A red-framed warning with a red X: the title in red, the reason under it.
+struct DangerBanner: View {
+    var title: String = ""
+    var text: String
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(theme.dangerFg)
+                .frame(width: 26, height: 26).background(Circle().fill(theme.dangerBg))
+            VStack(alignment: .leading, spacing: 2) {
+                if !title.isEmpty { Text(title).font(theme.body(14, weight: .semibold)).foregroundStyle(theme.danger) }
+                Text(text).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.danger.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.danger, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A red frame, used around Drive Wiper's Entire Drive (always) and Advanced Cleaning (with Strong Danger Warnings).
+struct DangerFrame: ViewModifier {
+    var on: Bool
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .padding(on ? 12 : 0)
+            .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(on ? theme.danger : Color.clear, lineWidth: 2))
+    }
+}
+
+extension View {
+    func dangerFrame(_ on: Bool = true) -> some View { modifier(DangerFrame(on: on)) }
+}

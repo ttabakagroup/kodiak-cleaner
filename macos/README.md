@@ -35,7 +35,7 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 
 ### Check My Mac, Undo Center and System Information
 - **Check My Mac:** free space, the last cleaning, startup programs, the Trash, restarts and battery health, worst first, with a button to the page that helps. Nothing is changed.
-- **Undo Center:** every way to put back what Kodiak Cleaner changed (Mass Rename, Programs History, the Trash and Triggers History), with how many backups each holds.
+- **Undo Center** (Settings > Undo Center): every way to put back what Kodiak Cleaner changed (Hosts File backups, Mass Rename, Programs History, the Trash and Triggers History), with how many backups each holds.
 - **System Information:** model, processor, memory, graphics, drives and battery health, with Copy All. No names or serial numbers are read.
 - **Clean Everything** (on the Cleaner): every item in one list with the recommended ones ticked and the reason for the rest.
 - **Low Space Alert:** a notification when a drive is almost full (Off, or under 5, 10, 20 or 50 GB free).

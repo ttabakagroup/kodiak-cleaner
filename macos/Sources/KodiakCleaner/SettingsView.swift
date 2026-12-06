@@ -18,6 +18,8 @@ struct SettingsView: View {
             (.appearance, "Appearance", "paintpalette"),
             (.supporter, "Supporter", "heart"),
             (.feedback, "Contact & Feedback", "envelope"),
+            (nil, "Protect", ""),
+            (.undo, "Undo Center", "arrow.uturn.backward.circle"),
             (nil, "Help", ""),
             (.changelog, "Changelog", "clock.arrow.circlepath"),
             (.privacy, "Privacy Policy", "hand.raised"),
@@ -97,6 +99,7 @@ struct SettingsView: View {
         case .appearance: AppearanceSettings()
         case .supporter: SupporterSettings()
         case .feedback: FeedbackSettings()
+        case .undo: UndoView(embedded: true)
         case .changelog:
             PageHeader(title: "Changelog", subtitle: "Every change, newest first.")
             MarkdownView(text: Changelog.text())
@@ -287,7 +290,7 @@ private struct AppearanceSettings: View {
     @State private var textSize = 100.0
 
     var body: some View {
-        PageHeader(title: "Appearance", subtitle: "Colors, light or dark, and motion.")
+        PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion and text size.")
         Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings.") {
             HStack(spacing: 12) {
                 let scheme = model.scheme
@@ -312,6 +315,11 @@ private struct AppearanceSettings: View {
                     .font(theme.body(12)).foregroundStyle(theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+        Card(title: "Danger Warnings") {
+            SwitchRow(title: "Strong Danger Warnings",
+                      help: "Makes risky cleaning stand out: Clean Everything turns red, and Advanced Cleaning gets black-and-yellow stripes, a red frame and a red warning while it's open. Drive Wiper's Entire Drive always shows these, because it erases whole drives.",
+                      isOn: $model.settings.strongDangerWarnings)
         }
         Card(title: "Light or Dark") {
             Segmented(options: [("system", "Match Device"), ("light", "Light"), ("dark", "Dark")], selection: $model.settings.mode)

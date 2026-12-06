@@ -65,6 +65,9 @@ struct Theme {
     var chipText: Color { self["chip_text"] }
     var brand1: Color { self["brand_1"] }
     var brand2: Color { self["brand_2"] }
+    /// Hazard stripes are the same black and yellow in every scheme (as the Windows edition's HazardYellow/HazardBlack).
+    var hazardYellow: Color { Theme.color("#F5C400") }
+    var hazardBlack: Color { Theme.color("#1A1A1A") }
 
     /// Headings and text use the bundled Fredoka in every color scheme (Ted, 0.8.16), so switching never changes sizes.
     /// Bold text uses the real SemiBold face rather than a made-up bold.

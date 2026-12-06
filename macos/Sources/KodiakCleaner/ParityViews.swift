@@ -248,7 +248,9 @@ struct CheckupView: View {
 
 // MARK: Undo Center
 
+/// Shown in Settings > Undo Center (under Protect, as the Windows edition's 0.9.42).
 struct UndoView: View {
+    var embedded = false
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @State private var statuses: [String: String] = [:]
@@ -284,8 +286,12 @@ struct UndoView: View {
     }
 
     var body: some View {
-        PageScroll {
-            PageHeader(title: "Undo Center", subtitle: "Every way to put back what Kodiak Cleaner changed, in one place.")
+        if embedded { content } else { PageScroll { content } }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            PageHeader(title: "Undo Center", subtitle: "Every way to put back what Kodiak Cleaner changed, in one place, with how many backups each holds.")
             ForEach(places, id: \.title) { place in
                 Card(title: place.title, subtitle: place.about) {
                     HStack(spacing: 10) {

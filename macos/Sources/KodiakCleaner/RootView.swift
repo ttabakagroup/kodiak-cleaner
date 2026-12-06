@@ -83,7 +83,6 @@ struct MainLayout: View {
         case .cleaner: CleanerView()
         case .schedule: SchedulesView()
         case .triggers: TriggersView()
-        case .undo: UndoView()
         case .wiper: WiperView()
         case .disk: DiskAnalyzerView()
         case .duplicates: DuplicatesView()

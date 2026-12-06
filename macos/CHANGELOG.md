@@ -21,9 +21,11 @@
 - **Task Manager:** the programs running now with their processor and memory use, updated every two seconds (Pause holds the list still), with the Mac's totals at the top. End Task asks a program to quit, Force End stops it at once, and the right-click menu lowers a program's priority, shows it in Finder or copies its path. Your own programs only; the parts of macOS that keep the Mac running are never ended.
 - **Update History:** every macOS update, App Store app and installer package this Mac installed, newest first, from macOS's own record. Search it, show one source or a recent time, and Save as CSV. Read-only.
 - **Text Size:** Settings > Appearance can make every word bigger or smaller, from 80% to 200%.
-- **Undo Center:** one page with every way to put back what Kodiak Cleaner changed (Programs History, the Trash and Triggers History), with how many each holds.
+- **Undo Center:** a page in Settings (under Protect, as in the Windows edition) with every way to put back what Kodiak Cleaner changed (Hosts File backups, Mass Rename, Programs History, the Trash and Triggers History), with how many each holds.
 
 ### Changed
+- **Drive Wiper:** Entire Drive now looks dangerous on purpose. Its card has a red frame, black-and-yellow stripes and a red X warning, and the button says Wipe Entire Drive.
+- **Strong Danger Warnings:** a new switch in Settings > Appearance > Danger Warnings (off unless you turn it on). Clean Everything turns red, and while Advanced Cleaning is open the list gets a red frame and a striped warning.
 - **Sidebar:** now has Favorites (right-click a page to add or remove it) and Tools under headings by job, such as Cleaning, Drives, Repair and History, and Speed and Startup, as in the Windows edition. Settings > General > Sidebar > Group the Tools turns the headings off.
 - **Settings > Tools:** a new page to choose which tools show in the sidebar. Right-click a tool and pick Hide from Sidebar to hide it; Show Every Tool brings them all back.
 - **Search boxes:** every search box now has an X to clear it, and Escape clears it too.

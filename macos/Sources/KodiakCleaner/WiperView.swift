@@ -22,7 +22,16 @@ struct WiperView: View {
                     Segmented(options: [("free", "Free Space Only"), ("entire", "Entire Drive")], selection: $wiper.mode)
                         .disabled(wiper.busy)
                 }
-                if wiper.entireDrive { entireDrive } else { freeSpace }
+                if wiper.entireDrive {
+                    // Entire Drive always looks dangerous (as the Windows edition's 0.9.42): stripes, a red X warning
+                    // and a red frame around the card.
+                    HazardStripe()
+                    DangerBanner(title: "Danger: Entire Drive Erases Everything",
+                                 text: "Every file, folder, partition and system on the ticked drives is destroyed. It can't be undone, and nothing goes to the Trash. Back up anything you want to keep first.")
+                    entireDrive
+                } else {
+                    freeSpace
+                }
                 if !wiper.entireDrive || wiper.level == .secure {
                     label("Security")
                     Segmented(options: WipeMethod.allCases.map { ($0.rawValue, WipeMethods.name($0)) },
@@ -34,13 +43,15 @@ struct WiperView: View {
                 if wiper.entireDrive { afterWiping }
                 if !wiper.driveNote.isEmpty { WarnBox(text: wiper.driveNote).padding(.top, 6) }
                 HStack(spacing: 10) {
-                    Button { wiper.wipeClicked() } label: { Label("Wipe", systemImage: "xmark.bin") }
+                    Button { wiper.wipeClicked() } label: { Label(wiper.entireDrive ? "Wipe Entire Drive" : "Wipe", systemImage: "xmark.bin") }
                         .kcButton(.danger).disabled(!wiper.canWipe)
                     if wiper.busy { Button("Stop") { wiper.stopClicked() }.kcButton(.secondary).disabled(wiper.stopping && !wiper.entireDrive) }
                 }
                 .padding(.top, 6)
                 if !wiper.busy && !wiper.status.isEmpty { Caption(wiper.status).textSelection(.enabled) }
+                if wiper.entireDrive { HazardStripe().padding(.top, 4) }
             }
+            .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(wiper.entireDrive ? theme.danger : Color.clear, lineWidth: 2))
             if wiper.busy { progressCard }
             howCard
         }

@@ -105,7 +105,7 @@ enum Screenshots {
         model.checkupAt = Date()
 
         let pages: [(String, Page, SettingsPage?)] = [
-            ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
+            ("home", .home, nil), ("checkup", .checkup, nil), ("settings-undo", .settings, .undo), ("sysinfo", .sysinfo, nil),
             ("settings-tools", .settings, .tools),
             ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("fonts", .fonts, nil), ("hash", .hash, nil), ("hosts", .hosts, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("rename", .rename, nil), ("taskmanager", .taskmanager, nil), ("resources", .resources, nil), ("updatehistory", .updatehistory, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
@@ -152,8 +152,18 @@ enum Screenshots {
         model.toolSearch = "erase"
         await capture(MainLayout(), dark: false, to: "\(folder)/find-a-tool.png", model: model)
         model.toolSearch = ""
-        model.settings.hiddenTools = ["undo"]
-        model.notice = "Undo Center is hidden from the sidebar. Turn it back on in Settings > Tools."
+        model.settings.strongDangerWarnings = true
+        model.showAdvanced = true
+        model.page = .cleaner
+        await capture(MainLayout(), dark: false, to: "\(folder)/strong-danger-cleaner.png", model: model)
+        model.page = .settings
+        model.settingsPage = .appearance
+        await capture(MainLayout(), dark: false, to: "\(folder)/strong-danger-setting.png", model: model, tall: true)
+        model.settings.strongDangerWarnings = false
+        model.showAdvanced = false
+        model.page = .cleaner
+        model.settings.hiddenTools = ["fonts"]
+        model.notice = "Fonts is hidden from the sidebar. Turn it back on in Settings > Tools."
         await capture(MainLayout(), dark: false, to: "\(folder)/hidden-tool.png", model: model)
         model.notice = LowSpace.message(name: "Macintosh HD", free: 8_200_000_000, total: 494_380_000_000)
         model.settings.hiddenTools = []

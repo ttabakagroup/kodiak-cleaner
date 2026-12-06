@@ -20,7 +20,7 @@ public enum ToolGroups {
         "archives": discs, "burner": discs, "usbwriter": discs, "virtualdrives": discs,
         "wiper": drives, "integrity": drives, "sectors": drives,
         "disk": files, "duplicates": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
-        "programs": repair, "undo": repair, "updatehistory": repair,
+        "programs": repair, "updatehistory": repair,
         "boottimer": speed, "extensions": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
     ]
 
@@ -31,7 +31,6 @@ public enum ToolGroups {
         "schedule": "schedule timer automatic every day week clean later",
         "triggers": "startup start boot slow login sign-in launch agents daemons login items cron",
         "programs": "programs apps uninstall remove software installed applications",
-        "undo": "undo restore back history put back recover mistake",
         "archives": "zip 7z rar tar iso dmg extract compress archive unzip open image",
         "boottimer": "boot slow start startup time how long",
         "extensions": "browser extensions add-ons addons plugins chrome edge firefox brave safari",
