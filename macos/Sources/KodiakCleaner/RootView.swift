@@ -77,6 +77,7 @@ struct MainLayout: View {
         case .taskmanager: TaskManagerView()
         case .updatehistory: UpdateHistoryView()
         case .fonts: FontsView()
+        case .hosts: HostsFileView()
         case .resources: ResourceWatchView()
         case .extensions: ExtensionsView()
         case .cleaner: CleanerView()

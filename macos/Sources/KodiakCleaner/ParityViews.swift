@@ -256,6 +256,12 @@ struct UndoView: View {
     /// Every way to undo what Kodiak Cleaner changed, A to Z.
     private var places: [(title: String, about: String, folder: String, noun: String, button: String, action: () -> Void)] {
         [
+            ("Hosts File", "A copy of /etc/hosts is kept before Hosts File changes it, so the last one can be put back.",
+             HostsFile.backupsFolder, "backup", "Restore Last Backup", {
+                 model.page = .hosts
+                 HostsFileState.shared.load()
+                 HostsFileState.shared.restoreLast()
+             }),
             ("Mass Rename", "The last rename Mass Rename did, so the old names can be put back.",
              MassRename.journalPath, "file", "Undo Last Rename", {
                  model.page = .rename

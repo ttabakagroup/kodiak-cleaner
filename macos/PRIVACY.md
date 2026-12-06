@@ -8,7 +8,7 @@ Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This pol
 
 - Your settings are saved in `~/Library/Application Support/Kodiak Cleaner/Settings.json`.
 - Triggers History and its backup copies are saved in `~/Library/Application Support/Kodiak Cleaner/Backups`.
-- Programs History, Mass Rename's last rename (old and new names, for Undo Last Rename) and scheduled cleanings (`Schedules.json`, run by your own launch agents in `~/Library/LaunchAgents`) are saved there too.
+- Programs History, copies of /etc/hosts kept by Hosts File (the newest 20), Mass Rename's last rename (old and new names, for Undo Last Rename) and scheduled cleanings (`Schedules.json`, run by your own launch agents in `~/Library/LaunchAgents`) are saved there too.
 - Resource Watch, when you turn it on, saves how much processor time and memory each program used, one row per program per hour, in `~/Library/Application Support/Kodiak Cleaner/Resource Watch`, kept for the days you choose (7 to 90). Clear History deletes it.
 - The Cleaner's history (when each item was last cleaned and how much it freed) is saved with your settings.
 - How many times Kodiak Cleaner has started is saved with your settings, for the support reminder. It is never sent anywhere.

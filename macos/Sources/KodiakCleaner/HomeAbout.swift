@@ -18,6 +18,7 @@ let features: [(String, String)] = [
     ("Find a Tool", "Press Command-K and type a few letters or what you want to do. Hide tools you don't use."),
     ("Fonts", "Every font on this Mac shown in its own letters; fonts you added can go to the Trash."),
     ("Hash Checker", "MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any file, checked against a pasted or downloaded list."),
+    ("Hosts File", "Block sites or send names elsewhere in /etc/hosts, with a copy kept before each change."),
     ("Large Files", "The biggest files in a folder, largest first."),
     ("Low Space Alert", "A notification when a drive is almost full."),
     ("Mass Rename", "Rename many files at once by a pattern, with every new name shown first and Undo Last Rename."),
