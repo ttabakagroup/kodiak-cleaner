@@ -6,7 +6,13 @@ final class ToolViewsTests: XCTestCase {
         XCTAssertTrue(ToolViews.startsSimple("wiper", openIn: "last", last: [:]))
         XCTAssertFalse(ToolViews.startsSimple("wiper", openIn: "last", last: ["wiper": false]))
         XCTAssertTrue(ToolViews.startsSimple("wiper", openIn: "simple", last: ["wiper": false]))
-        XCTAssertFalse(ToolViews.startsSimple("wiper", openIn: "advanced", last: [:]))
+        XCTAssertTrue(ToolViews.startsSimple("wiper", openIn: "advanced", last: [:]))  // old Advanced = Last Used
+        XCTAssertFalse(ToolViews.startsSimple("wiper", openIn: "advanced", last: ["wiper": false]))
+        XCTAssertEqual(ToolViews.openInChoices.map(\.1), ["Last Used", "Recommended"])
+        XCTAssertEqual(ToolViews.hint("wiper", last: [:]), "Recommended: Simple")
+        XCTAssertEqual(ToolViews.hint("wiper", last: ["wiper": false]), "Recommended: Simple · Last used: Advanced")
+        XCTAssertEqual(ToolViews.tuneUpSteps(trashSuggested: true, keepListSetUp: true).count, 3)
+        XCTAssertTrue(ToolViews.tuneUpSteps(trashSuggested: false, keepListSetUp: false)[0].contains("left alone"))
         XCTAssertEqual(ToolViews.normalizeOpenIn("Nonsense"), "last")
     }
 

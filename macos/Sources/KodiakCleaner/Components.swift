@@ -515,9 +515,12 @@ struct SimpleHeader: View {
         HStack(alignment: .top) {
             PageHeader(title: title, subtitle: subtitle)
             Spacer()
-            Segmented(options: [("simple", "Simple"), ("advanced", "Advanced")],
-                      selection: Binding(get: { simple ? "simple" : "advanced" },
-                                         set: { simple = $0 == "simple"; AppModel.shared.rememberView(key, simple: simple) }))
+            VStack(alignment: .trailing, spacing: 4) {
+                Segmented(options: [("simple", "Simple"), ("advanced", "Advanced")],
+                          selection: Binding(get: { simple ? "simple" : "advanced" },
+                                             set: { simple = $0 == "simple"; AppModel.shared.rememberView(key, simple: simple) }))
+                Caption(ToolViews.hint(key, last: AppModel.shared.settings.toolViews))
+            }
         }
     }
 }

@@ -158,6 +158,24 @@ enum Screenshots {
         model.dueList = [DueTools.DueNow(tool: DueTools.all[0], lastRun: nil, days: 14),
                          DueTools.DueNow(tool: DueTools.all[1], lastRun: Date().addingTimeInterval(-47 * 86400), days: 30)]
         await capture(DueToolsView(), dark: false, to: "\(folder)/tools-due.png", model: model, fit: true)
+        // Keep List and its review, with sample launch agents.
+        let keepState = KeepListState.shared
+        let sample = [("com.example.chathelper", "Chat Helper", true), ("com.example.cloudsync", "Cloud Sync", true),
+                      ("com.example.printerhelper", "Printer Helper", false), ("com.example.updater", "Updater", true)]
+            .map { KeepList.Candidate(kind: "userAgent", key: $0.0, name: $0.1, program: "/Applications/\($0.1).app", on: $0.2, isSystem: false) }
+        keepState.sample = sample
+        var keep = KeepList()
+        keep.keep(sample[1], true, now: Date())
+        keep.noteTurnedOff(sample[2], why: KeepList.whyNotKept, now: Date().addingTimeInterval(-8 * 86400))
+        keep.noteTurnedOff(sample[0], why: KeepList.whyNotKept, now: Date().addingTimeInterval(-3 * 86400))
+        keep.observe([sample[0]], now: Date())
+        keepState.keep = keep
+        keepState.loaded = true
+        await capture(KeepListView(), dark: false, to: "\(folder)/keep-list.png", model: model, fit: true)
+        keepState.review = keep.toReview(now: Date())
+        await capture(KeepReviewView(), dark: false, to: "\(folder)/keep-review.png", model: model, fit: true)
+        keepState.sample = nil
+        keepState.keep = KeepList.load()
         model.page = .duplicates
         DuplicatesState.shared.simple = false
         await capture(MainLayout(), dark: false, to: "\(folder)/duplicates-advanced.png", model: model)

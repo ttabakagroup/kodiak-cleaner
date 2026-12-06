@@ -136,8 +136,9 @@ private struct GeneralSettings: View {
                       selection: Binding(get: { "\(model.settings.lowSpaceGB)" },
                                          set: { model.settings.lowSpaceGB = LowSpace.normalize(Int($0) ?? LowSpace.defaultGB) }))
         }
-        Card(title: "Open Tools In", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting. Last Used opens each one the way you left it; a tool you haven't opened yet starts in Simple.") {
-            Segmented(options: ToolViews.openInChoices, selection: $model.settings.openToolsIn)
+        Card(title: "Open Tools In", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting. Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple).") {
+            Segmented(options: ToolViews.openInChoices,
+                      selection: Binding(get: { ToolViews.normalizeOpenIn(model.settings.openToolsIn) }, set: { model.settings.openToolsIn = $0 }))
         }
         Card(title: "Settings Backup", subtitle: "Saves a copy of your settings in Backups, to keep or bring back later.") {
             HStack(spacing: 10) {

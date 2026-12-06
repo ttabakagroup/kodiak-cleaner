@@ -39,6 +39,7 @@ extension AppModel {
     /// Looks once: runs the due tools by themselves (when that's on) or shows the pop-up. Returns what was due.
     @discardableResult
     func lookForDueTools(includeNew: Bool = false, fromSettings: Bool = false) -> [DueTools.DueNow] {
+        if !fromSettings { KeepListState.shared.look() }   // the Keep List review rides this timer (at most every 6 hours)
         DueTools.startTracking()
         let due = DueTools.find(settings, runs: DueTools.loadRuns(), includeNew: includeNew).filter { watchedDueTools.contains($0.tool.key) }
         guard !due.isEmpty else { return due }

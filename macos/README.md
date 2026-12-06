@@ -59,6 +59,7 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 
 ### Tools: Files and Space
 - **Mass Rename:** many files renamed by a pattern, with every new name shown first and Undo Last Rename.
+- **Keep List** (Triggers): tick the launch agents that should start with this Mac; Turn Off What's Not Kept turns the rest off in one click (never deleted). After 7 days it asks whether anything turned off should come back. **Full Tune-Up** on Check My Mac runs the Keep List, the Trash and the Cleaner after one question.
 - **Privacy Switches:** macOS privacy choices from several Settings panels in one list (personalized ads, Siri recordings, recent documents, Dock and Finder recents, Look Up suggestions, saving new documents to iCloud). Tick for the private choice, untick for macOS's default, or Make Everything Private. Your account only, no password. `KodiakCleaner --privacyswitches`.
 - **Hosts File:** the entries in /etc/hosts: add one (0.0.0.0 blocks a site), turn entries off and on, or remove them. A copy is kept before each change; needs the administrator password.
 - **Big Cleaning Safeguard** (Settings > Cleaning): a cleaning bigger than the size you pick (or 3 times your usual one) asks first, backs its files up to a ZIP first (kept 7 days), or stops. After each cleaning the Cleaner says how it compares with the usual amount.

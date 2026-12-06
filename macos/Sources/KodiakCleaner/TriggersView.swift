@@ -14,6 +14,8 @@ struct TriggersView: View {
                 SearchField(text: $model.triggerSearch, focusRequest: model.findRequest)
                 Segmented(options: [("all", "All"), ("look", "Needs a Look"), ("off", "Turned Off")], selection: $model.triggerFilter)
                 Spacer()
+                Button("Keep List") { model.sheet = .keepList }.kcButton(.primary)
+                    .help("Pick what should start with this Mac and turn the rest off in one click")
                 Button("Login Items") { openLink(AppModel.loginItemsURL) }.kcButton(.secondary)
                     .help("Opens Login Items & Extensions in System Settings, where macOS lists apps that open at login")
                 Button("History") { model.sheet = .triggersHistory }.kcButton(.secondary)

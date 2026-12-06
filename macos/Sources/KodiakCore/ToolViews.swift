@@ -8,18 +8,24 @@ import Foundation
 public enum ToolViews {
     /// The tools with the switch (page keys). Drive Health keeps driveHealthAdvanced as its last view.
     public static let keys = ["drivehealth", "duplicates", "rename", "wiper"]
-    public static let openInChoices = [("last", "Last Used"), ("simple", "Simple"), ("advanced", "Advanced")]
+    /// Last Used or Recommended (= Simple; Ted, 2026-12-06: "keep it simple"). An older "advanced" reads as Last Used.
+    public static let openInChoices = [("last", "Last Used"), ("simple", "Recommended")]
 
     public static func normalizeOpenIn(_ text: String) -> String {
         let t = text.lowercased()
         return openInChoices.contains { $0.0 == t } ? t : "last"
     }
 
+    /// The line under each tool's Simple/Advanced switch: what's recommended and what was used last time.
+    public static func hint(_ key: String, last: [String: Bool]) -> String {
+        guard let simple = last[key] else { return "Recommended: Simple" }
+        return "Recommended: Simple · Last used: \(simple ? "Simple" : "Advanced")"
+    }
+
     /// True when the tool should open in Simple. A tool never opened yet starts in Simple.
     public static func startsSimple(_ key: String, openIn: String, last: [String: Bool]) -> Bool {
         switch normalizeOpenIn(openIn) {
         case "simple": return true
-        case "advanced": return false
         default: return last[key] ?? true
         }
     }
@@ -64,6 +70,21 @@ public enum ToolViews {
         if titles.contains("Trash") { found.append(.emptyTrash) }
         if titles.contains("Last Cleaning") { found.append(.clean) }
         return found
+    }
+
+    /// Full Tune-Up (the Windows edition's PcCheckup.TuneUpSteps): what one click does, in order. The Keep List step runs
+    /// only once the Keep List has been set up (it would otherwise turn off every launch agent).
+    public static func tuneUpSteps(trashSuggested: Bool, keepListSetUp: Bool) -> [String] {
+        var steps = [keepListSetUp ? "Turn off launch agents that aren't on your Keep List (never deleted)"
+                                   : "Startup is left alone until you set up your Keep List (Triggers > Keep List)"]
+        if trashSuggested { steps.append("Empty the Trash, as Check My Mac suggests") }
+        steps.append("Run the Cleaner with the items ticked on its page")
+        return steps
+    }
+
+    public static func tuneUpText(trashSuggested: Bool, keepListSetUp: Bool) -> String {
+        tuneUpSteps(trashSuggested: trashSuggested, keepListSetUp: keepListSetUp).map { "• " + $0 }.joined(separator: "\n")
+            + "\n\nIt can take a while; you can keep using your Mac."
     }
 
     public static func fixesText(_ fixes: [Fix]) -> String {

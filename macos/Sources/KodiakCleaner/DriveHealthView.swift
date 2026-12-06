@@ -230,9 +230,12 @@ struct DriveHealthView: View {
             HStack(alignment: .top) {
                 PageHeader(title: "Drive Health", subtitle: "How healthy each drive is, in plain words, with what to do about it. Nothing is ever written to your drives.")
                 Spacer()
-                Segmented(options: [("simple", "Simple"), ("advanced", "Advanced")],
-                          selection: Binding(get: { model.settings.driveHealthAdvanced ? "advanced" : "simple" },
-                                             set: { model.settings.driveHealthAdvanced = $0 == "advanced" }))
+                VStack(alignment: .trailing, spacing: 4) {
+                    Segmented(options: [("simple", "Simple"), ("advanced", "Advanced")],
+                              selection: Binding(get: { model.settings.driveHealthAdvanced ? "advanced" : "simple" },
+                                                 set: { model.settings.driveHealthAdvanced = $0 == "advanced" }))
+                    Caption(ToolViews.hint("drivehealth", last: ["drivehealth": !model.settings.driveHealthAdvanced]))
+                }
             }
             HStack(spacing: 10) {
                 Button { state.scan() } label: { Label("Scan for Drive Health", systemImage: "stethoscope").font(theme.display(16)).padding(.horizontal, 10).padding(.vertical, 6) }

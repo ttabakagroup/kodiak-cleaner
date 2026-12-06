@@ -208,7 +208,9 @@ struct CheckupView: View {
         PageScroll {
             PageHeader(title: "Check My Mac", subtitle: "A quick look at what keeps this Mac fast and healthy. Checking changes nothing; Fix What It Can acts only after you say yes.")
             HStack(spacing: 10) {
-                Button(checking ? "Checking…" : "Check Again") { run() }.kcButton(.primary).disabled(checking)
+                Button { model.fullTuneUp(results) } label: { Label("Full Tune-Up", systemImage: "star.fill") }
+                    .kcButton(.primary).disabled(checking)
+                Button(checking ? "Checking…" : "Check Again") { run() }.kcButton(.secondary).disabled(checking)
                 let fixes = ToolViews.fixes(results)
                 if !fixes.isEmpty && !checking {
                     Button { model.fixWhatItCan(fixes) } label: { Label("Fix What It Can", systemImage: "checkmark") }.kcButton(.secondary)
