@@ -28,6 +28,8 @@ public struct AppSettings: Codable, Equatable {
     /// Tools That Are Due (DueTools): the pop-up (on), running them by themselves (off), each tool's days, and no pop-up before.
     public var dueRemind = true
     public var dueAutoRun = false
+    /// Program Updates asks before its first online check (Homebrew, mas and Software Update look versions up online).
+    public var programUpdatesAllowed = false
     public var dueDays: [String: Int] = [:]
     public var dueQuietUntil: Double? = nil
     public var lowSpaceWarned: [String] = []
@@ -97,6 +99,7 @@ public struct AppSettings: Codable, Equatable {
         toolViews = get(.toolViews, d.toolViews)
         dueRemind = get(.dueRemind, d.dueRemind)
         dueAutoRun = get(.dueAutoRun, d.dueAutoRun)
+        programUpdatesAllowed = get(.programUpdatesAllowed, d.programUpdatesAllowed)
         dueDays = get(.dueDays, d.dueDays)
         dueQuietUntil = (try? c.decodeIfPresent(Double.self, forKey: .dueQuietUntil)) ?? nil
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil

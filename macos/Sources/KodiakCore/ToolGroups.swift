@@ -20,7 +20,7 @@ public enum ToolGroups {
         "archives": discs, "burner": discs, "usbwriter": discs, "virtualdrives": discs,
         "drivehealth": drives, "wiper": drives, "integrity": drives, "sectors": drives,
         "disk": files, "duplicates": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
-        "programs": repair, "updatehistory": repair,
+        "programs": repair, "programupdates": repair, "updatehistory": repair,
         "boottimer": speed, "extensions": speed, "rightclick": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
     ]
 
@@ -51,6 +51,7 @@ public enum ToolGroups {
         "resources": "cpu processor memory ram disk usage history watch",
         "sectors": "sector hex raw disk bytes",
         "taskmanager": "task manager activity processes end quit force running",
+        "programupdates": "update updates upgrade new version outdated homebrew brew app store mas software update programs",
         "updatehistory": "updates software update installed history versions",
         "usbwriter": "usb bootable flash stick iso linux windows install",
         "virtualdrives": "mount iso dmg img virtual drive disk image",

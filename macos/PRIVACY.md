@@ -24,6 +24,8 @@ Kodiak Cleaner for Mac has no telemetry, analytics, crash reporting, ads or acco
 
 Kodiak Cleaner for Mac never goes online by itself. When you click a link (such as Website, Source Code, Ko-fi or Star on GitHub), it opens in your own browser. Contact & Feedback opens the contact form on the Kodiak Cleaner website in your own browser, with the topic and the Kodiak Cleaner version filled in; nothing is sent until you send it there.
 
+Program Updates is off until you turn it on. When it's on and you check, Homebrew, the App Store (through mas) and Software Update look up the newest versions online, exactly as when you update them yourself; Kodiak Cleaner itself sends nothing.
+
 ## Administrator Rights
 
 Cleaning never needs administrator rights. Turning a launch daemon off or on does, and Drive Wiper may when macOS needs it to erase a drive: Kodiak Cleaner asks through macOS's own password prompt each time and never sees or keeps your password.

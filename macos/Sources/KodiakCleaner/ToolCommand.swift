@@ -352,6 +352,29 @@ enum ToolCommand {
         return problems.isEmpty ? ok : partly
     }
 
+    static func programupdates(_ a: Args) -> Int32 {
+        guard AppSettings.load().programUpdatesAllowed || a.has("online") else {
+            return fail("Program Updates is off: Homebrew, mas and Software Update look versions up online. Turn it on in the window, or add --online.")
+        }
+        let action = a.action("list", ["list", "update", "update-all"])
+        var found = ProgramUpdates.check()
+        if action == "list" {
+            return table(a, ["Program", "From", "ID", "Installed", "New Version"], found.map { [$0.name, $0.source.rawValue, $0.key, $0.version, $0.available] }, empty: "Everything is up to date.")
+        }
+        if action == "update" {
+            let wanted = Set(a.targets(action).map { $0.lowercased() })
+            guard !wanted.isEmpty else { return fail("Name the program: --programupdates update ID (--programupdates lists them).") }
+            found = found.filter { wanted.contains($0.key.lowercased()) || wanted.contains($0.name.lowercased()) }
+            guard !found.isEmpty else { return fail("No update for that program.") }
+        }
+        found = found.filter { $0.source != .macOS }
+        guard !found.isEmpty else { print("Nothing to update here (macOS updates install through Software Update)."); return ok }
+        let problems = ProgramUpdates.update(found)
+        problems.forEach { FileHandle.standardError.write(Data(($0 + "\n").utf8)) }
+        print(problems.isEmpty ? "Updated \(found.count)." : "Some didn't update.")
+        return problems.isEmpty ? ok : partly
+    }
+
     static func rightclick(_ a: Args) -> Int32 {
         let action = a.action("list", ["list", "on", "off"])
         let found = RightClickMenu.scan()
@@ -391,6 +414,7 @@ enum ToolCommand {
         "large": (large, ["KodiakCleaner --large [FOLDER] [--min=SIZE] [--top=N] [--trash]"], "Large Files: the biggest files in a folder (your home folder unless you name one), 100 MB and up unless --min says."),
         "rightclick": (rightclick, ["KodiakCleaner --rightclick [list] [--everyone]", "KodiakCleaner --rightclick on|off \"Name\""], "Right-Click Menu Cleanup: Finder extensions and Quick Actions. off switches an extension off (pluginkit) or moves one of your Quick Actions into Backups/Right-Click Menus; on puts it back. Apple's and everyone's are only listed."),
         "privacyswitches": (privacyswitches, ["KodiakCleaner --privacyswitches [list]", "KodiakCleaner --privacyswitches on|off ID [ID...]", "KodiakCleaner --privacyswitches all-on|all-off"], "Privacy Switches: macOS's privacy choices for your account. on makes the private choice; off puts macOS's default back; all-on is Make Everything Private."),
+        "programupdates": (programupdates, ["KodiakCleaner --programupdates [list] [--online]", "KodiakCleaner --programupdates update ID [ID...]", "KodiakCleaner --programupdates update-all"], "Program Updates: programs with a newer version (Homebrew, App Store through mas, Software Update). Off until turned on in the window (or --online), because they look versions up online. macOS updates install through Software Update."),
         "programs": (programs, ["KodiakCleaner --programs"], "Programs: every app with its version and where it came from (App Store, Downloaded or Apple)."),
         "rename": (rename, ["KodiakCleaner --rename FOLDER [--pattern=TEXT] [--find=TEXT] [--replace=TEXT] [--regex] [--case=lower|upper|title|sentence] [--start=N] [--digits=N] [--order=name|modified|created|size] [--filter=jpg,png] [--subfolders] [--apply]", "KodiakCleaner --rename undo"], "Mass Rename: shows the new names; nothing changes until --apply. undo puts the last renaming back."),
         "resources": (resources, ["KodiakCleaner --resources [--seconds=N] [--top=N] [--sort=cpu|memory]"], "Resource Watch: watches for a few seconds (5 unless --seconds says) and lists the busiest programs."),

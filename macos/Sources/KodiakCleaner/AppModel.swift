@@ -3,10 +3,10 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, extensions, checkup, drivehealth, fonts, hosts, privacyswitches, rightclick, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, extensions, checkup, drivehealth, fonts, hosts, privacyswitches, programupdates, rightclick, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .large, .privacyswitches, .rightclick, .triggers, .wiper]
+    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .large, .privacyswitches, .programupdates, .rightclick, .triggers, .wiper]
 
     var title: String {
         switch self {
@@ -17,6 +17,7 @@ enum Page: String, CaseIterable {
         case .hosts: return "Hosts File"
         case .privacyswitches: return "Privacy Switches"
         case .rightclick: return "Right-Click Menu Cleanup"
+        case .programupdates: return "Program Updates"
         case .rename: return "Mass Rename"
         case .taskmanager: return "Task Manager"
         case .updatehistory: return "Update History"
@@ -47,6 +48,7 @@ enum Page: String, CaseIterable {
         case .hosts: return "network"
         case .privacyswitches: return "hand.raised"
         case .rightclick: return "contextualmenu.and.cursorarrow"
+        case .programupdates: return "arrow.down.app"
         case .rename: return "pencil.and.list.clipboard"
         case .taskmanager: return "list.bullet.rectangle"
         case .updatehistory: return "clock.arrow.circlepath"
@@ -606,6 +608,7 @@ final class AppModel: ObservableObject {
     }
 
     static let fullDiskAccessURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+    static let softwareUpdateURL = URL(string: "x-apple.systempreferences:com.apple.Software-Update-Settings.extension")
     static let loginItemsURL = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")
 
     /// macOS only lets Kodiak Cleaner into Safari, Mail and the Trash with Full Disk Access.

@@ -25,6 +25,7 @@ let features: [(String, String)] = [
     ("Mass Rename", "Rename many files at once by a pattern, with every new name shown first and Undo Last Rename."),
     ("Privacy Switches", "macOS's own privacy choices in one list: personalized ads, Siri recordings, recent documents and more, with Make Everything Private."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
+    ("Program Updates", "Programs with a newer version from Homebrew, the App Store and Software Update, with Update All in one click."),
     ("Programs", "Uninstall apps to the Trash, then clear the files they left in your Library. History puts an app back."),
     ("Resource Watch", "Which programs used the most processor time and memory over the last hour, day, week or month."),
     ("Right-Click Menu Cleanup", "Finder's right-click extensions and Quick Actions in one list. Turn off the ones you never use; nothing is deleted."),

@@ -84,6 +84,7 @@ struct MainLayout: View {
         case .hosts: HostsFileView()
         case .privacyswitches: PrivacySwitchesView()
         case .rightclick: RightClickMenuView()
+        case .programupdates: ProgramUpdatesView()
         case .resources: ResourceWatchView()
         case .extensions: ExtensionsView()
         case .cleaner: CleanerView()
