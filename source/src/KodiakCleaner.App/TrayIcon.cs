@@ -3,17 +3,32 @@ using WinForms = System.Windows.Forms;
 
 namespace KodiakCleaner.App;
 
-/// <summary>"Minimize to System Tray" and "Close to System Tray": hide the window and show an icon by the clock.</summary>
+/// <summary>
+/// The icon by the clock: "Minimize to System Tray" and "Close to System Tray" hide the window there, and Always Show the Tray Icon
+/// (Ted, 2026-12-06, on by default) keeps it the whole time Kodiak Cleaner runs. A click brings the window forward.
+/// </summary>
 public sealed class TrayIcon : IDisposable
 {
     private readonly Window _window;
     private WinForms.NotifyIcon? _icon;
+
+    /// <summary>The main window's icon (Settings turns Always Show the Tray Icon on and off through it).</summary>
+    public static TrayIcon? Current { get; private set; }
 
     public TrayIcon(Window window)
     {
         _window = window;
         _window.StateChanged += OnStateChanged;
         _window.Closing += OnClosing;
+        Current = this;
+        SyncWithSetting();
+    }
+
+    /// <summary>Shows the icon when Always Show the Tray Icon is on; when it's off, keeps it only while the window is hidden there.</summary>
+    public void SyncWithSetting()
+    {
+        if (Settings.Current.AlwaysShowTrayIcon) Show();
+        else if (_icon is not null && _window.IsVisible && _window.WindowState != WindowState.Minimized) _icon.Visible = false;
     }
 
     private bool _exiting;
@@ -69,6 +84,7 @@ public sealed class TrayIcon : IDisposable
             _exiting = true;
             Application.Current.Shutdown();
         });
+        _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) Restore(); };
         _icon.DoubleClick += (_, _) => Restore();
         _icon.BalloonTipClicked += (_, _) => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
         _icon.BalloonTipClosed += (_, _) => OnBalloonClosed();
@@ -103,7 +119,7 @@ public sealed class TrayIcon : IDisposable
     private void OnBalloonClosed()
     {
         _onBalloonClick = null;
-        if (_iconOnlyForBalloon && _window.IsVisible && _icon is not null) _icon.Visible = false;
+        if (_iconOnlyForBalloon && _window.IsVisible && _icon is not null && !Settings.Current.AlwaysShowTrayIcon) _icon.Visible = false;
         _iconOnlyForBalloon = false;
     }
 
@@ -113,11 +129,12 @@ public sealed class TrayIcon : IDisposable
         _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = _restoreState;
         _window.Activate();
-        if (_icon is not null) _icon.Visible = false;
+        if (_icon is not null && !Settings.Current.AlwaysShowTrayIcon) _icon.Visible = false;
     }
 
     public void Dispose()
     {
+        if (Current == this) Current = null;
         _window.StateChanged -= OnStateChanged;
         _window.Closing -= OnClosing;
         if (_icon is null) return;

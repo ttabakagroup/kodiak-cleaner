@@ -40,7 +40,11 @@ public static class TrayMenu
             menu.ForeColor = t.Text;
             menu.MinimumSize = new Size(Px(menu, 190 * t.Scale), 0);
             foreach (WinForms.ToolStripItem item in menu.Items)
+            {
                 if (item is WinForms.ToolStripMenuItem m) Size(menu, m, t);
+                // The app's separators: a 1 px line with 4 above and below.
+                else if (item is WinForms.ToolStripSeparator line) { line.AutoSize = false; line.Height = Px(menu, 9 * t.Scale); }
+            }
             if (menu.IsHandleCreated) Rounded(menu, t);
         };
         menu.HandleCreated += (_, _) => Rounded(menu, renderer.Theme);
@@ -207,7 +211,11 @@ internal sealed class TrayMenuRenderer : WinForms.ToolStripRenderer
         using (var back = new SolidBrush(Theme.Surface)) g.FillRectangle(back, bounds);
         if (!e.Item.Selected || !e.Item.Enabled) return;
         var scale = e.ToolStrip?.DeviceDpi / 96.0 ?? 1;
-        var r = Rectangle.Inflate(bounds, -(int)Math.Round(2 * scale), 0);
+        // The same 4 px gap to the menu's edge on both sides, as in the app (Windows makes the item run under the right edge).
+        var inset = (int)Math.Round(4 * scale);
+        var left = e.Item.Bounds.X;
+        var width = e.ToolStrip is { } strip ? strip.Width - 2 * (left + inset) : bounds.Width - 2 * inset;
+        var r = new Rectangle(inset, 0, Math.Max(1, width), bounds.Height);
         using var path = Round(r, (float)(Theme.Radius * scale));
         using var hover = new SolidBrush(Theme.Hover);
         var mode = g.SmoothingMode;
@@ -219,7 +227,9 @@ internal sealed class TrayMenuRenderer : WinForms.ToolStripRenderer
     protected override void OnRenderItemText(WinForms.ToolStripItemTextRenderEventArgs e)
     {
         var color = e.Item.Enabled ? Theme.Text : Theme.Muted;
-        WinForms.TextRenderer.DrawText(e.Graphics, e.Text, Theme.Font, e.TextRectangle, color,
+        // Centered on the whole row, not on Windows' text box inside it (which sat Fredoka a few pixels high, Ted 2026-12-06).
+        var row = new Rectangle(e.TextRectangle.X, 0, Math.Max(1, e.Item.Width - e.TextRectangle.X), e.Item.Height);
+        WinForms.TextRenderer.DrawText(e.Graphics, e.Text, Theme.Font, row, color,
             WinForms.TextFormatFlags.Left | WinForms.TextFormatFlags.VerticalCenter | WinForms.TextFormatFlags.SingleLine
             | WinForms.TextFormatFlags.NoPrefix | WinForms.TextFormatFlags.EndEllipsis);
     }
@@ -232,7 +242,8 @@ internal sealed class TrayMenuRenderer : WinForms.ToolStripRenderer
         using var format = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
         var hint = e.Graphics.TextRenderingHint;
         e.Graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        e.Graphics.DrawString(glyph, Theme.IconFont, brush, e.ImageRectangle, format);
+        var box = new RectangleF(e.ImageRectangle.X, 0, e.ImageRectangle.Width, e.Item.Height);
+        e.Graphics.DrawString(glyph, Theme.IconFont, brush, box, format);
         e.Graphics.TextRenderingHint = hint;
     }
 

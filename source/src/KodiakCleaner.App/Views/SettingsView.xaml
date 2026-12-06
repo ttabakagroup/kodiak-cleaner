@@ -310,6 +310,14 @@
                 <StackPanel>
                     <TextBlock Text="Window and System Tray" Style="{StaticResource SectionTitle}" />
                     <DockPanel Margin="0,10,0,0" Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AlwaysShowTrayIcon}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Always Show the Tray Icon" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Keep Kodiak Cleaner's icon in the notification area by the clock the whole time it's running. Click it to bring the window forward; right-click it for Run Cleaner Now, Fix Registry Issues Now and Exit. When off, the icon only shows while Kodiak Cleaner is hidden there." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloseToTray}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Close to System Tray" Style="{StaticResource SettingTitle}" />

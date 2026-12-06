@@ -267,6 +267,9 @@ public sealed class Settings
     public bool PromptRegistryBackup { get; set; } = true;
     public bool MinimizeToTray { get; set; }
     public bool CloseToTray { get; set; }
+    /// <summary>Always Show the Tray Icon (Ted, 2026-12-06; on by default): the icon by the clock stays the whole time Kodiak
+    /// Cleaner runs, not only while it's hidden there.</summary>
+    public bool AlwaysShowTrayIcon { get; set; } = true;
     public bool SkipUac { get; set; }
     public bool AlwaysAdmin { get; set; }
     public bool JumpList { get; set; } = true;
@@ -522,6 +525,7 @@ public sealed class Settings
         PromptRegistryBackup = ini.GetBool("Advanced", "PromptRegistryBackup", PromptRegistryBackup);
         MinimizeToTray = ini.GetBool("Advanced", "MinimizeToTray", MinimizeToTray);
         CloseToTray = ini.GetBool("Advanced", "CloseToTray", CloseToTray);
+        AlwaysShowTrayIcon = ini.GetBool("Advanced", "AlwaysShowTrayIcon", AlwaysShowTrayIcon);
         SkipUac = ini.GetBool("Advanced", "SkipUac", SkipUac);
         AlwaysAdmin = ini.GetBool("Advanced", "AlwaysAdmin", AlwaysAdmin);
         JumpList = ini.GetBool("Advanced", "JumpList", JumpList);
@@ -654,6 +658,7 @@ public sealed class Settings
         ini.Set("Advanced", "PromptRegistryBackup", PromptRegistryBackup);
         ini.Set("Advanced", "MinimizeToTray", MinimizeToTray);
         ini.Set("Advanced", "CloseToTray", CloseToTray);
+        ini.Set("Advanced", "AlwaysShowTrayIcon", AlwaysShowTrayIcon);
         ini.Set("Advanced", "SkipUac", SkipUac);
         ini.Set("Advanced", "AlwaysAdmin", AlwaysAdmin);
         ini.Set("Advanced", "JumpList", JumpList);
