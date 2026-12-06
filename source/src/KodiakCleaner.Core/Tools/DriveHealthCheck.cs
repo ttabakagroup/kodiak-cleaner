@@ -509,7 +509,7 @@ public static class DriveHealthCheck
 
     /// <summary>The disk opened for reading only (no write access is ever asked for) and scanned.</summary>
     [SupportedOSPlatform("windows")]
-    private static SurfaceScanResult ScanDisk(int number, IProgress<SurfaceProgress>? progress, CancellationToken ct)
+    public static SurfaceScanResult ScanDisk(int number, IProgress<SurfaceProgress>? progress, CancellationToken ct)
     {
         using var h = DriveMedia.Native.Open($@"\\.\PhysicalDrive{number}", DriveMedia.Native.GenericRead, 0x20000000 /* FILE_FLAG_NO_BUFFERING */);
         if (h.IsInvalid) throw new UnauthorizedAccessException("Windows wouldn't open the disk for reading. Kodiak Cleaner needs administrator rights.");

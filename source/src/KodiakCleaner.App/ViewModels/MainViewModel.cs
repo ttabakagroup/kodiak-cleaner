@@ -33,6 +33,8 @@ public sealed class MainViewModel : ObservableObject
         Extensions = new ExtensionsViewModel();
         Restore = new RestoreViewModel();
         Wiper = new WiperViewModel();
+        DriveHealth = new DriveHealthViewModel();
+        Integrity.OpenDriveHealth = () => Navigate("drivehealth");
         BootTimer = new BootTimerViewModel(Startup, Navigate);
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
@@ -89,6 +91,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Defrag and TRIM", "\uEC4A", Optimize, OnNavigated, key: "optimize"));
         Pinnable.Add(new NavPage("Disc Burner", "\uE958", DiscBurner, OnNavigated, key: "burner"));
         Pinnable.Add(new NavPage("Disk Analyzer", "\uEB05", DiskAnalyzer, OnNavigated, key: "disk"));
+        Pinnable.Add(new NavPage("Drive Health", "\uE95E", DriveHealth, OnNavigated, key: "drivehealth"));
         Pinnable.Add(new NavPage("Drive Wiper", "\uEDA2", Wiper, OnNavigated, badge: "\uE74D", key: "wiper"));
         Pinnable.Add(new NavPage("Driver Cleaner", "\uE950", DriverCleaner, OnNavigated, key: "drivers"));
         Pinnable.Add(new NavPage("Duplicate Finder", "\uE8C8", Duplicates, OnNavigated, key: "duplicates"));
@@ -180,6 +183,7 @@ public sealed class MainViewModel : ObservableObject
     public ExtensionsViewModel Extensions { get; }
     public RestoreViewModel Restore { get; }
     public WiperViewModel Wiper { get; }
+    public DriveHealthViewModel DriveHealth { get; }
     public BootTimerViewModel BootTimer { get; }
     public CheckupViewModel Checkup { get; }
     public UndoCenterViewModel UndoCenter { get; }
@@ -640,6 +644,7 @@ public sealed class MainViewModel : ObservableObject
         ["extensions"] = Extensions,
         ["restore"] = Restore,
         ["wiper"] = Wiper,
+        ["drivehealth"] = DriveHealth,
         ["boottimer"] = BootTimer,
         ["checkup"] = Checkup,
         ["programupdates"] = ProgramUpdates,

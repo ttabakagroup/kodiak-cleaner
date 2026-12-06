@@ -32,6 +32,7 @@ public partial class WelcomeWindow : Window
         new("Defrag and TRIM", ": defragment hard drives and trim SSDs, chosen per drive"),
         new("Disc Burner", ": burn disc images and music CDs, erase rewritable discs, copy a disc to an ISO"),
         new("Disk Analyzer", ": a map of what fills your drives or a folder, colored by kind of file"),
+        new("Drive Health", ": each drive's health, self-monitoring values and self-tests, with a plain replace-or-keep recommendation and a history"),
         new("Drive Wiper", ": DoD wipes and built-in secure erase, matched to each drive type"),
         new("Driver Cleaner", ": remove old graphics drivers completely before a fresh install"),
         new("Duplicate Finder", ": spot copies of the same file on any drive, and files that are alike"),

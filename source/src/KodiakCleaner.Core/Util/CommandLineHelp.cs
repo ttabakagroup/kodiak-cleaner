@@ -144,6 +144,7 @@ public static class CommandLineHelp
         new("optimize", "Defrag and TRIM"),
         new("burner", "Disc Burner"),
         new("disk", "Disk Analyzer"),
+        new("drivehealth", "Drive Health"),
         new("wiper", "Drive Wiper"),
         new("drivers", "Driver Cleaner"),
         new("duplicates", "Duplicate Finder"),

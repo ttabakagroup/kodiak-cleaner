@@ -207,12 +207,12 @@
                         </DataGrid>
                         <StackPanel Style="{StaticResource CardButtons}">
                             <Button Content="Check" Command="{Binding CheckDisksCommand}" />
-                            <!-- Read-only (Ted, 0.9.37; was Drive Wiper's Check Drive): the chosen drive's report, logged errors and every sector. -->
-                            <Button Command="{Binding ScanDiskCommand}"
-                                    ToolTip="Choose a drive in the list, then read every sector to find unreadable or slow areas. Nothing is written. Needs administrator rights.">
+                            <!-- Ted, 2026-12-06: this card is a quick look; details, tests, history and reports live in Drive Health. -->
+                            <Button Command="{Binding OpenDriveHealthCommand}"
+                                    ToolTip="Full details, the drive's own self-tests, a surface test, its history and a saved report">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                    <TextBlock Text="Scan Every Sector" />
+                                    <TextBlock Text="&#xE95E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Open Drive Health" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>

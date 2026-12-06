@@ -84,7 +84,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   Progress (Ted, 0.8.113) has its own card at the top of the page, above the scrolling area and only for the wipe: drive, pass/step,
   big bar and percent, elapsed and time left (from the wipe's `RunningTask`), Stop; afterwards the result until the next wipe or Refresh.
   Drive check (Ted, 0.8.114, `DriveHealthCheck`/`SurfaceScan` in Core): Check the Drive Afterwards (default off since 0.8.116) after each wipe and
-  setup, Entire Drive only. The same check without a wipe is Integrity Check > Drive Health > Scan Every Sector (`IntegrityCheckViewModel.ScanDiskAsync`; moved from Drive Wiper's Check Drive, Ted 0.9.37: each tool keeps its own job). Health from `IntegrityCheck.ReadStorageRows` (MSFT_PhysicalDisk +
+  setup, Entire Drive only. The same scan without a wipe is Drive Health's Run Surface Test (`DriveHealthViewModel.SurfaceTestAsync`, `DriveHealthCheck.ScanDisk`; Ted 2026-12-06, was Integrity Check's Scan Every Sector since 0.9.37). Health from `IntegrityCheck.ReadStorageRows` (MSFT_PhysicalDisk +
   StorageReliabilityCounter) plus ATA attributes 5/197/198 and PredictFailure from root\wmi, the disk's own System log events
   (`ParseDriveEvents(xml, disk)`, 30 days), and a read-only scan of \\.\PhysicalDriveN (GenericRead only, 1 MB aligned reads, failed
   blocks re-read in 64 KB pieces, slow = 1 s or 10x typical and 200 ms, gives up at 100 areas or 64 MB). A wipe that verified its last

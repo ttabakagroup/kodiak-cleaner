@@ -29,6 +29,9 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(DiskAnalyzerViewModel)] = new(
             ["Folders that belong to other users or to Windows, which are left out of the map."],
             ["Whole NTFS drives are read straight from the drive's file table in seconds, instead of folder by folder."]),
+        [typeof(DriveHealthViewModel)] = new(
+            ["The drive's own self-tests and the Surface Test."],
+            ["Wear, temperature, error counts and each drive's self-monitoring values, which Windows shares only with administrators."]),
         [typeof(DriverCleanerViewModel)] = Need("Removing drivers, restarting in Safe Mode, BitLocker, and letting Windows Update install drivers."),
         [typeof(DuplicatesViewModel)] = new([],
             ["Whole NTFS drives are listed straight from the drive's file table, instead of folder by folder."]),
@@ -37,7 +40,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(HostsFileViewModel)] = Need("Saving any change to the hosts file (reading it works without)."),
         [typeof(IntegrityCheckViewModel)] = Need(
             "Drive File System, Windows Component Store and Windows System Files.",
-            "Drive Health's Scan Every Sector, temperature, wear and error counts."),
+            "Drive Health's temperature, wear and error counts."),
         [typeof(OptimizeViewModel)] = Need("Defragmenting, trimming and analyzing drives (Windows' own optimizer)."),
         [typeof(PrivacySwitchesViewModel)] = Need("Switches that are Windows policies for every account: diagnostic data, activity history and Recall snapshots.", "Saving changes to the hosts file (Hosts File tab)."),
         [typeof(ProgramsViewModel)] = Need("Renaming, deleting the entry of, and removing leftovers of programs installed for all users."),

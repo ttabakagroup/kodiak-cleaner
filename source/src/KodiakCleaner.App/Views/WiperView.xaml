@@ -596,14 +596,14 @@
                                           IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" AutomationProperties.Name="Check the Drive Afterwards" />
                                 <StackPanel Margin="0,0,24,0">
                                     <TextBlock Text="Check the Drive Afterwards" Style="{StaticResource SettingTitle}" />
-                                    <TextBlock Text="After the wipe and setup, each drive is checked: its own health report (errors, wear, temperature), the disk errors Windows logged for it, and a read of every sector to find areas that are unreadable or unusually slow. When Verify the Last Pass ran, that read-back already tested every sector, so it isn't read again. Integrity Check's Scan Every Sector runs the same check without erasing anything, and Open Reports shows the saved reports."
+                                    <TextBlock Text="After the wipe and setup, each drive is checked: its own health report (errors, wear, temperature), the disk errors Windows logged for it, and a read of every sector to find areas that are unreadable or unusually slow. When Verify the Last Pass ran, that read-back already tested every sector, so it isn't read again. Drive Health runs the same check without erasing anything, and Open Reports shows the saved reports."
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
                         </StackPanel>
                     </Border>
 
-                    <!-- Entire Drive, Step 4: Actions (Ted, 0.8.119): the warning, then Wipe and Open Reports. Checking a drive without wiping it is Integrity Check's Scan Every Sector (Ted, 0.9.37). -->
+                    <!-- Entire Drive, Step 4: Actions (Ted, 0.8.119): the warning, then Wipe and Open Reports. Checking a drive without wiping it is Drive Health (Ted, 2026-12-06). -->
                     <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding EntireDrive, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <DockPanel>
@@ -612,7 +612,7 @@
                                 </Border>
                                 <StackPanel>
                                     <TextBlock Text="Actions" Style="{StaticResource SectionTitle}" />
-                                    <TextBlock Text="Wipe the ticked drives, or open the saved check reports. To check a drive without wiping it, use Integrity Check, Drive Health, Scan Every Sector."
+                                    <TextBlock Text="Wipe the ticked drives, or open the saved check reports. To check a drive without wiping it, use Drive Health."
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                 </StackPanel>
                             </DockPanel>

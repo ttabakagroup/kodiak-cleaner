@@ -23,7 +23,7 @@ public static class ToolGroups
     {
         ["checkup"] = Cleaning, ["cleaner"] = Cleaning, ["privacyswitches"] = Cleaning, ["registry"] = Cleaning,
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
-        ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
+        ["optimize"] = Drives, ["drivehealth"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["fonts"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
         ["drivers"] = Repair, ["restore"] = Repair, ["apps"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
         ["boottimer"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
@@ -43,6 +43,7 @@ public static class ToolGroups
         ["optimize"] = "defrag defragment trim ssd speed optimize",
         ["burner"] = "burn cd dvd blu-ray disc audio",
         ["disk"] = "space full drive usage what takes treemap size",
+        ["drivehealth"] = "drive health smart failing failure dying replace hard disk ssd nvme temperature wear bad sectors self test surface",
         ["wiper"] = "wipe erase shred secure delete sell give away free space",
         ["drivers"] = "driver graphics gpu nvidia amd intel realtek sound display",
         ["duplicates"] = "duplicate copies same identical similar photos pictures",

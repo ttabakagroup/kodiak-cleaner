@@ -764,7 +764,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
 
     private bool _checkAfterwards; // off by default (Ted, 0.8.116)
     /// <summary>
-    /// Check the Drive Afterwards (Ted, 0.8.114; off by default since 0.8.116): after the wipe and setup, each drive gets the health check that Integrity Check's Scan Every Sector runs.
+    /// Check the Drive Afterwards (Ted, 0.8.114; off by default since 0.8.116): after the wipe and setup, each drive gets the health check Drive Health's Surface Test runs.
     /// When the wipe already read its last pass back, that counts as the surface test and the sectors aren't read again.
     /// </summary>
     public bool CheckAfterwards { get => _checkAfterwards; set => Set(ref _checkAfterwards, value); }
