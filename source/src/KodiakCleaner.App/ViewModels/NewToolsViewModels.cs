@@ -469,6 +469,9 @@ public sealed class SystemInfoViewModel : ObservableObject, ILoadOnFirstVisit
     private static async Task<List<SystemFact>> CollectSummaryAsync(CancellationToken ct)
     {
         var facts = await Task.Run(() => Basics().ToList(), ct).WaitAsync(ct);
+        // Battery Health (0.9.43): on a laptop the summary says how much charge the battery still holds; Advanced has the rest.
+        try { facts.AddRange(await Task.Run(() => SystemDetails.Battery().Where(f => f.Name is "Health" or "Charge").ToList(), ct).WaitAsync(ct)); }
+        catch (Exception e) when (e is not OperationCanceledException) { ActivityLog.Write("System Information", $"Battery couldn't be read: {e.Message}"); }
         var drives = await Task.Run(DriveInfo.GetDrives, ct).WaitAsync(ct);
         var lines = await Task.WhenAll(drives.Select(async d =>
         {

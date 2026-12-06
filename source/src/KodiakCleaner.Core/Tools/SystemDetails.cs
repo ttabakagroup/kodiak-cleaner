@@ -30,7 +30,7 @@ public static partial class SystemDetails
     {
         var parts = new (string Group, Func<IEnumerable<SystemFact>> Read)[]
         {
-            ("Audio", Audio), ("Graphics", Graphics), ("Memory", Memory), ("Motherboard and BIOS", Board), ("Network", Network),
+            ("Audio", Audio), ("Battery", Battery), ("Graphics", Graphics), ("Memory", Memory), ("Motherboard and BIOS", Board), ("Network", Network),
             ("Processor", Processor), ("Storage", Storage), ("Temperatures", Temperatures), ("Windows Settings", WindowsSettings),
         };
         var facts = new List<SystemFact>();
@@ -62,6 +62,25 @@ public static partial class SystemDetails
             .Select(d => (Name: Text(d, "Name"), Maker: Text(d, "Manufacturer")))
             .Where(d => d.Name is not null).Distinct().OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
             .Select(d => new SystemFact("Audio", d.Name!, d.Maker ?? "Unknown maker"));
+
+    /// <summary>
+    /// Battery Health (0.9.43): laptops only (a desktop has no battery rows). Capacity and cycles come from root\WMI, which the
+    /// battery driver fills; some batteries don't report them, and then only the charge shows.
+    /// </summary>
+    public static IEnumerable<SystemFact> Battery()
+    {
+        var batteries = Query("SELECT Name, EstimatedChargeRemaining FROM Win32_Battery");
+        if (batteries.Count == 0) yield break;
+        var designed = Query("SELECT DesignedCapacity FROM BatteryStaticData", @"root\WMI").Select(r => Number(r, "DesignedCapacity")).FirstOrDefault(n => n > 0);
+        var full = Query("SELECT FullChargedCapacity FROM BatteryFullChargedCapacity", @"root\WMI").Select(r => Number(r, "FullChargedCapacity")).FirstOrDefault(n => n > 0);
+        var cycles = Query("SELECT CycleCount FROM BatteryCycleCount", @"root\WMI").Select(r => Number(r, "CycleCount")).FirstOrDefault(n => n > 0);
+        var name = Text(batteries[0], "Name") ?? "Battery";
+        if (BatteryHealth.Percent(designed, full) is { } percent) yield return new("Battery", "Health", BatteryHealth.Describe(percent), name);
+        if (designed is > 0) yield return new("Battery", "Capacity When New", BatteryHealth.Wh(designed.Value), name);
+        if (full is > 0) yield return new("Battery", "Capacity Now", BatteryHealth.Wh(full.Value), name);
+        if (Number(batteries[0], "EstimatedChargeRemaining") is { } charge) yield return new("Battery", "Charge", $"{charge}%", name);
+        if (cycles is > 0) yield return new("Battery", "Charge Cycles", cycles.Value.ToString(CultureInfo.InvariantCulture), name);
+    }
 
     private static IEnumerable<SystemFact> Graphics()
     {
