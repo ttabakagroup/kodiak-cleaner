@@ -21,7 +21,7 @@ public enum ToolGroups {
         "drivehealth": drives, "wiper": drives, "integrity": drives, "sectors": drives,
         "disk": files, "duplicates": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
         "programs": repair, "updatehistory": repair,
-        "boottimer": speed, "extensions": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
+        "boottimer": speed, "extensions": speed, "rightclick": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
     ]
 
     /// Extra words Find a Tool matches besides the page's own name (what people call the job).
@@ -42,6 +42,7 @@ public enum ToolGroups {
         "empty": "empty folders",
         "fonts": "fonts typefaces installed remove preview text letters font book",
         "hosts": "hosts file block sites ads redirect domain etc hosts 0.0.0.0",
+        "rightclick": "right-click context menu finder extensions quick actions services cluttered",
         "privacyswitches": "privacy private ads siri recent documents dock icloud look up tracking personalized",
         "hash": "hash checksum sha md5 verify download",
         "integrity": "smart repair check health errors first aid verify",

@@ -352,6 +352,24 @@ enum ToolCommand {
         return problems.isEmpty ? ok : partly
     }
 
+    static func rightclick(_ a: Args) -> Int32 {
+        let action = a.action("list", ["list", "on", "off"])
+        let found = RightClickMenu.scan()
+        if action == "list" {
+            let shown = found.filter { $0.canChange || a.has("everyone") }
+            return table(a, ["Entry", "Kind", "From", "On", "ID"], shown.map { [$0.name, $0.kind.rawValue, $0.from, $0.on ? "Yes" : "No", $0.key] },
+                         empty: "No right-click entries of yours (--everyone lists Apple's and everyone's).")
+        }
+        let wanted = Set(a.targets(action).map { $0.lowercased() })
+        guard !wanted.isEmpty else { return fail("Name the entry: --rightclick \(action) \"Name\" (--rightclick lists them).") }
+        let chosen = found.filter { $0.canChange && (wanted.contains($0.name.lowercased()) || wanted.contains($0.key.lowercased())) }
+        guard !chosen.isEmpty else { return fail("None of your own right-click entries has that name. Apple's and everyone's aren't changed.") }
+        let problems = RightClickMenu.set(chosen, on: action == "on")
+        for e in chosen { print("\(e.name): \(action == "on" ? "On" : "Off")") }
+        problems.forEach { FileHandle.standardError.write(Data(($0 + "\n").utf8)) }
+        return problems.isEmpty ? ok : partly
+    }
+
     static func updatehistory(_ a: Args) -> Int32 {
         guard let days = a.number("days", 0, 0, 36500) else { return fail("--days is a number.") }
         let since = days > 0 ? Date().addingTimeInterval(-Double(days) * 86400) : nil
@@ -371,6 +389,7 @@ enum ToolCommand {
         "hash": (hash, ["KodiakCleaner --hash FILE [FILE...] [--algorithm=md5|sha1|sha256|sha384|sha512|all] [--verify=HASH-OR-LIST-FILE] [--save]"], "Hash Checker: the SHA-256 (or the kind asked for) of each file; --verify checks against a hash or a checksum file (exit status 1 when one doesn't match); --save writes a .sha256 file beside each."),
         "hosts": (hosts, ["KodiakCleaner --hosts [list]", "KodiakCleaner --hosts block SITE", "KodiakCleaner --hosts add ADDRESS SITE", "KodiakCleaner --hosts on|off|remove SITE"], "Hosts File: the entries in /etc/hosts. Changes back up the old file first and ask for the administrator password; macOS's own lines are never changed."),
         "large": (large, ["KodiakCleaner --large [FOLDER] [--min=SIZE] [--top=N] [--trash]"], "Large Files: the biggest files in a folder (your home folder unless you name one), 100 MB and up unless --min says."),
+        "rightclick": (rightclick, ["KodiakCleaner --rightclick [list] [--everyone]", "KodiakCleaner --rightclick on|off \"Name\""], "Right-Click Menu Cleanup: Finder extensions and Quick Actions. off switches an extension off (pluginkit) or moves one of your Quick Actions into Backups/Right-Click Menus; on puts it back. Apple's and everyone's are only listed."),
         "privacyswitches": (privacyswitches, ["KodiakCleaner --privacyswitches [list]", "KodiakCleaner --privacyswitches on|off ID [ID...]", "KodiakCleaner --privacyswitches all-on|all-off"], "Privacy Switches: macOS's privacy choices for your account. on makes the private choice; off puts macOS's default back; all-on is Make Everything Private."),
         "programs": (programs, ["KodiakCleaner --programs"], "Programs: every app with its version and where it came from (App Store, Downloaded or Apple)."),
         "rename": (rename, ["KodiakCleaner --rename FOLDER [--pattern=TEXT] [--find=TEXT] [--replace=TEXT] [--regex] [--case=lower|upper|title|sentence] [--start=N] [--digits=N] [--order=name|modified|created|size] [--filter=jpg,png] [--subfolders] [--apply]", "KodiakCleaner --rename undo"], "Mass Rename: shows the new names; nothing changes until --apply. undo puts the last renaming back."),
