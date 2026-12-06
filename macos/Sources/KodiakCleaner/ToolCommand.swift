@@ -375,6 +375,14 @@ enum ToolCommand {
         return problems.isEmpty ? ok : partly
     }
 
+    static func integrity(_ a: Args) -> Int32 {
+        let found = IntegrityCheck.check(asAdministrator: a.has("admin"))
+        let shown = a.has("all") ? found : found.filter { $0.status != .ok }
+        let code = table(a, ["Name", "Kind", "Result", "Details"], shown.map { [$0.name, $0.kind, $0.status.rawValue, $0.detail] },
+                         empty: "No problems found.", footer: IntegrityCheck.summary(found))
+        return code != ok ? code : (found.contains { $0.status == .problem } ? partly : ok)
+    }
+
     static func virtualdrives(_ a: Args) -> Int32 {
         let action = a.action("list", ["list", "open", "eject"])
         if action == "list" {
@@ -442,6 +450,7 @@ enum ToolCommand {
         "hash": (hash, ["KodiakCleaner --hash FILE [FILE...] [--algorithm=md5|sha1|sha256|sha384|sha512|all] [--verify=HASH-OR-LIST-FILE] [--save]"], "Hash Checker: the SHA-256 (or the kind asked for) of each file; --verify checks against a hash or a checksum file (exit status 1 when one doesn't match); --save writes a .sha256 file beside each."),
         "hosts": (hosts, ["KodiakCleaner --hosts [list]", "KodiakCleaner --hosts block SITE", "KodiakCleaner --hosts add ADDRESS SITE", "KodiakCleaner --hosts on|off|remove SITE"], "Hosts File: the entries in /etc/hosts. Changes back up the old file first and ask for the administrator password; macOS's own lines are never changed."),
         "large": (large, ["KodiakCleaner --large [FOLDER] [--min=SIZE] [--top=N] [--trash]"], "Large Files: the biggest files in a folder (your home folder unless you name one), 100 MB and up unless --min says."),
+        "integrity": (integrity, ["KodiakCleaner --integrity [--all] [--admin]"], "Integrity Check: System Integrity Protection, the sealed system volume, the startup disk (diskutil verifyVolume; --admin asks for the administrator password) and every app's signature. Lists problems (--all lists everything); exit status 1 when one is found. Changes nothing."),
         "virtualdrives": (virtualdrives, ["KodiakCleaner --virtualdrives [list]", "KodiakCleaner --virtualdrives open|eject FILE [FILE...]"], "Virtual Drives: open a disk image read-only as a drive (hdiutil), list open ones, eject."),
         "rightclick": (rightclick, ["KodiakCleaner --rightclick [list] [--everyone]", "KodiakCleaner --rightclick on|off \"Name\""], "Right-Click Menu Cleanup: Finder extensions and Quick Actions. off switches an extension off (pluginkit) or moves one of your Quick Actions into Backups/Right-Click Menus; on puts it back. Apple's and everyone's are only listed."),
         "privacyswitches": (privacyswitches, ["KodiakCleaner --privacyswitches [list]", "KodiakCleaner --privacyswitches on|off ID [ID...]", "KodiakCleaner --privacyswitches all-on|all-off"], "Privacy Switches: macOS's privacy choices for your account. on makes the private choice; off puts macOS's default back; all-on is Make Everything Private."),

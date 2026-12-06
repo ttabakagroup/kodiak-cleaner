@@ -20,6 +20,7 @@ let features: [(String, String)] = [
     ("Fonts", "Every font on this Mac shown in its own letters; fonts you added can go to the Trash."),
     ("Hash Checker", "MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any file, checked against a pasted or downloaded list."),
     ("Hosts File", "Block sites or send names elsewhere in /etc/hosts, with a copy kept before each change."),
+    ("Integrity Check", "macOS's protection, the startup disk and every app's signature checked, read-only."),
     ("Large Files", "The biggest files in a folder, largest first."),
     ("Low Space Alert", "A notification when a drive is almost full."),
     ("Mass Rename", "Rename many files at once by a pattern, with every new name shown first and Undo Last Rename."),

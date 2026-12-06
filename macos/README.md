@@ -60,6 +60,7 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 ### Tools: Files and Space
 - **Mass Rename:** many files renamed by a pattern, with every new name shown first and Undo Last Rename.
 - **Keep List** (Triggers): tick the launch agents that should start with this Mac; Turn Off What's Not Kept turns the rest off in one click (never deleted). After 7 days it asks whether anything turned off should come back. **Full Tune-Up** on Check My Mac runs the Keep List, the Trash and the Cleaner after one question.
+- **Integrity Check:** System Integrity Protection, the sealed system volume, the startup disk (verified read-only) and every app's signature in one check; problems say how to fix them. `KodiakCleaner --integrity`.
 - **Virtual Drives:** open a disk image (DMG, ISO, IMG, CDR, sparse) as a drive, read-only, and eject it again. `KodiakCleaner --virtualdrives`.
 - **Program Updates:** programs with a newer version from Homebrew, the App Store (mas) and Software Update, with Update All. Off until you turn it on, because those tools look versions up online. `KodiakCleaner --programupdates`.
 - **Right-Click Menu Cleanup:** Finder extensions and your Quick Actions in one list; turn off the ones you never use (extensions through pluginkit, Quick Actions moved into Backups), and back on. Apple's and everyone's are listed only. `KodiakCleaner --rightclick`.

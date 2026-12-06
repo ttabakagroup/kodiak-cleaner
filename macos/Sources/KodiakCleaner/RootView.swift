@@ -86,6 +86,7 @@ struct MainLayout: View {
         case .rightclick: RightClickMenuView()
         case .programupdates: ProgramUpdatesView()
         case .virtualdrives: VirtualDrivesView()
+        case .integrity: IntegrityCheckView()
         case .resources: ResourceWatchView()
         case .extensions: ExtensionsView()
         case .cleaner: CleanerView()
