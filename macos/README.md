@@ -4,7 +4,7 @@ Not a Crap Cleaner. A Cleaner App, Built Around What Matters.
 
 Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a small, honest cleaner for caches, logs, temporary files and browser data, plus Triggers, one list of everything that starts by itself on your Mac, and Drive Wiper. No telemetry, no ads, no upsells, no background services. Free and open source under the MIT License.
 
-**Status:** 0.8.19 Dev, beta software. Use at your own risk and keep your own backups.
+**Status:** 0.8.20 Dev, beta software. Use at your own risk and keep your own backups.
 
 ## Contents
 
@@ -60,8 +60,8 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 ### Tools: Files and Space
 - **Mass Rename:** many files renamed by a pattern, with every new name shown first and Undo Last Rename.
 - **Keep List** (Triggers): tick the launch agents that should start with this Mac; Turn Off What's Not Kept turns the rest off in one click (never deleted). After 7 days it asks whether anything turned off should come back. **Full Tune-Up** on Check My Mac runs the Keep List, the Trash and the Cleaner after one question.
-- **Integrity Check:** System Integrity Protection, the sealed system volume, the startup disk (verified read-only) and every app's signature in one check; problems say how to fix them. `KodiakCleaner --integrity`.
-- **Archives:** see what's inside a ZIP, TAR, 7Z, RAR or ISO, Extract All (or Extract To) in one click, and Create Archive (ZIP, TAR, TAR.GZ). Never writes outside the folder you extract to; files already there are kept unless you tick Replace Files Already There. `KodiakCleaner --archives`.
+- **Integrity Check:** laid out like the Windows edition: Check Everything runs every check and saves a report. Apps (every app's signature), Drive Error History (drive errors in the system log over 30 days), Drive File System (the startup disk, verified read-only), Drive Health (each drive's self-monitoring) and System Protection (System Integrity Protection and the sealed system volume); problems say how to fix them. `KodiakCleaner --integrity`.
+- **Archives:** an archive editor laid out like the Windows edition's: File (New ISO, TAR, TAR.GZ or ZIP, Open, Save, Save As), Edit (Add Files, Add Folder, New Folder, Rename, Edit File, Delete), Extract (Extract, Extract All) and Tools (Compress, Logs, Mount, Write to USB), a folders tree beside the files and a status bar that shows how much of a CD, DVD or Blu-ray it fills. Nothing changes until Save, and the original is replaced only after the new file is checked. `KodiakCleaner --archives`.
 - **USB Writer:** make a USB drive or memory card a computer can start from (Linux or Windows Setup), clone a drive or save one as an image, laid out like the Windows edition: Simple's three steps (Select Image, Select Target, Flash) or Advanced, with History. Only external drives unless Show Non-USB Drives is on, three checks like Drive Wiper, one administrator prompt, Stop at any time. `KodiakCleaner --usbwriter` lists the drives.
 - **Virtual Drives:** open a disk image (DMG, ISO, IMG, CDR, sparse) as a drive, read-only, and eject it again. `KodiakCleaner --virtualdrives`.
 - **Program Updates:** programs with a newer version from Homebrew, the App Store (mas) and Software Update, with Update All. Off until you turn it on, because those tools look versions up online. `KodiakCleaner --programupdates`.

@@ -12,6 +12,8 @@ struct KCTable: View {
     @Binding var selection: Set<String>
     /// Right-click items for the rows it acts on: (label, enabled, action).
     var menu: (([String]) -> [(String, Bool, () -> Void)])? = nil
+    /// Double-click (Archives opens a folder or file, as Windows).
+    var activate: ((String) -> Void)? = nil
     @State private var anchor: String?
     @Environment(\.theme) private var theme
 
@@ -28,6 +30,7 @@ struct KCTable: View {
                             .background(on ? theme.accentTint : index % 2 == 1 ? theme.rowAlt : Color.clear)
                             .contentShape(Rectangle())
                             .onTapGesture { click(row.0) }
+                            .simultaneousGesture(TapGesture(count: 2).onEnded { activate?(row.0) })
                             .contextMenu {
                                 if let items = menu?(menuKeys(row.0)) {
                                     ForEach(items.indices, id: \.self) { i in

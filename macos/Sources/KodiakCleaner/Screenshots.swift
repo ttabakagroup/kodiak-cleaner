@@ -154,6 +154,47 @@ enum Screenshots {
         wiper.selectAll(false)
         wiper.mode = "free"
         wiper.simple = true
+        // Archives editor (as Windows): a sample ZIP made with bsdtar, the Edit group open and one row picked.
+        let sampleFolder = NSTemporaryDirectory() + "kc-archive-sample"
+        try? FileManager.default.removeItem(atPath: sampleFolder)
+        for (rel, size) in [("Photos/Beach.jpg", 240_000), ("Photos/Mountains.jpg", 310_000), ("Photos/2025/Party.png", 120_000),
+                            ("Documents/Budget.numbers", 42_000), ("Documents/Letter.pages", 18_000), ("Documents/Notes/Ideas.txt", 3_000),
+                            ("Music/Theme.m4a", 900_000), ("README.txt", 2_400), ("setup.sh", 5_100), ("logo.svg", 7_800)] {
+            let path = sampleFolder + "/in/" + rel
+            try? FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+            FileManager.default.createFile(atPath: path, contents: Data(String(repeating: rel, count: size / rel.count + 1).utf8.prefix(size)))
+        }
+        Run.program(Archives.bsdtar, ["--format", "zip", "-cf", sampleFolder + "/Project Backup.zip", "-C", sampleFolder + "/in", "Documents", "Music", "Photos", "README.txt", "logo.svg", "setup.sh"])
+        let archives = ArchivesState.shared
+        model.page = .archives
+        await capture(MainLayout(), dark: false, to: "\(folder)/archives-empty.png", model: model)
+        if let session = try? ArchiveSession(open: sampleFolder + "/Project Backup.zip") {
+            archives.session = session
+            archives.openGroup = "edit"
+            archives.selection = ["README.txt"]
+            archives.changed()
+            await capture(MainLayout(), dark: false, to: "\(folder)/archives-editor.png", model: model)
+            archives.go("Photos")
+            await capture(MainLayout(), dark: true, to: "\(folder)/archives-folder-dark.png", model: model)
+            archives.session = nil
+            archives.openGroup = "file"
+        }
+        // Integrity Check cards (as Windows), with sample results.
+        let integrity = IntegrityCheckState.shared
+        integrity.found = [IntegrityCheck.Finding(name: "Zed", kind: "App", status: .problem, detail: "A sealed resource is missing or invalid.", path: "/Applications/Zed.app"),
+                           IntegrityCheck.Finding(name: "Safari", kind: "App", status: .ok, detail: "Matches its developer's signature.", path: "/Applications/Safari.app")]
+        integrity.errors = [IntegrityCheck.DiskError(device: "disk4s1", meaning: "A read or write failed. Once is often a loose cable; again and again means the drive is failing.", times: 14, lastSeen: "2026-12-05 22:41")]
+        var ssd = DriveHealth.Snapshot(device: "/dev/disk0")
+        ssd.model = "APPLE SSD AP1024Z"; ssd.kind = "NVMe SSD"; ssd.size = 1_000_555_581_440; ssd.outlook = .good
+        integrity.drives = [ssd]
+        integrity.results = ["apps": (.problems, "1 app no longer matches its developer's signature.", "Last checked 2026-12-06 21:30."),
+                             "history": (.problems, "14 errors on 1 device in the last 30 days.", "Last checked 2026-12-06 21:30."),
+                             "filesystem": (.noProblems, "The startup disk's file system is sound.", "Last checked 2026-12-06 21:30."),
+                             "health": (.noProblems, "1 drive checked; none needs replacing.", "Last checked 2026-12-06 21:30."),
+                             "protection": (.noProblems, "System Integrity Protection and the Sealed System Volume are on.", "Last checked 2026-12-06 21:30.")]
+        integrity.status = "Problems found in Apps, Drive Error History. Report saved."
+        model.page = .integrity
+        await capture(MainLayout(), dark: false, to: "\(folder)/integrity-cards.png", model: model, tall: true)
         // Tools That Are Due: the pop-up with both tools due.
         model.dueList = [DueTools.DueNow(tool: DueTools.all[0], lastRun: nil, days: 14),
                          DueTools.DueNow(tool: DueTools.all[1], lastRun: Date().addingTimeInterval(-47 * 86400), days: 30)]

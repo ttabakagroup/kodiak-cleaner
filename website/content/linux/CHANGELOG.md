@@ -1,5 +1,11 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.28 Dev] - 2026-12-06
+
+### Added
+- **Archives is now an editor, as on Windows** (Ted, 2026-12-06): the same toolbar groups (File: New ISO, TAR, TAR.GZ or ZIP, Open…, Save, Save As; Edit: Add Files…, Add Folder…, New Folder, Rename (F2), Edit File, Delete; Extract: Extract…, Extract All…; Tools: Compress, Logs, Mount, Write to USB), an address bar with Up (Backspace), the format and a Bootable Image chip, a folders tree beside the files (Name, Size, Packed, Type, Modified, Status; Ctrl/Shift-click to pick several, double-click to open a folder or file), right-click Delete, Edit, Extract…, Open and Rename, and a status bar with the total, how much of a CD, DVD or Blu-ray it fills and what's picked. Nothing changes until you click Save; the new file is written beside the old one, checked, and only then put in its place. Saves ZIP, TAR, TAR.GZ and ISO (ISO needs xorriso or genisoimage); 7Z, RAR and the others open and extract. Every save is written to Logs/Archives. Not on Linux: Burn to Disc (Linux has no Disc Burner tool yet).
+- **Integrity Check laid out like Windows:** a Check and Repair card with Check Everything (runs every check and saves a report in Reports/Integrity Check) and Open Reports, then one card per check with its result, what it found and when it last ran: Drive Error History (drive read and write errors in the system journal over 30 days), Drive Health (each drive's self-monitoring through udisks, no password; Open Drive Health), Package Database (dpkg --audit, rpm -qa or pacman -Dk; Repair runs dpkg --configure -a through the helper's new configure-packages job) and System Files (as before). Right-click menus on every table. Not on Linux: Drive File System (checked at start-up, never while in use) and Memory Test (memtest86+ is in the start-up menu).
+
 ## [0.8.27 Dev] - 2026-12-06
 
 ### Added

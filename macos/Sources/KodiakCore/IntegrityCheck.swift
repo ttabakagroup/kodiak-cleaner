@@ -147,3 +147,76 @@ public enum IntegrityCheck {
         return text + ")."
     }
 }
+
+/// The cards of Integrity Check, laid out like the Windows edition's (Drive Error History, Drive File System, Drive Health,
+/// System Files) and Check Everything's report.
+extension IntegrityCheck {
+    public enum Result: String, Sendable {
+        case notChecked = "Not Checked", noProblems = "No Problems", problems = "Problems Found", couldnt = "Couldn't Check"
+    }
+
+    public struct DiskError: Equatable, Sendable, Identifiable {
+        public var device: String
+        public var meaning: String
+        public var times: Int
+        public var lastSeen: String
+        public var id: String { device + meaning }
+        public init(device: String, meaning: String, times: Int, lastSeen: String) {
+            self.device = device; self.meaning = meaning; self.times = times; self.lastSeen = lastSeen
+        }
+    }
+
+    /// Kernel messages that mean a drive had trouble, and what each means.
+    static let diskErrorKinds: [(String, String)] = [
+        ("i/o error", "A read or write failed. Once is often a loose cable; again and again means the drive is failing."),
+        ("media error", "The drive couldn't read part of itself."),
+        ("apfs: ", "APFS found damage. First Aid in Disk Utility repairs it."),
+        ("hfs: ", "The Mac OS Extended file system found damage. First Aid in Disk Utility repairs it."),
+        ("disk error", "The drive reported an error."),
+    ]
+
+    /// The `log show` arguments for the last `days` days of kernel drive errors.
+    public static func diskErrorArguments(days: Int = 30) -> [String] {
+        ["show", "--last", "\(days)d", "--style", "compact", "--predicate",
+         "process == \"kernel\" AND (eventMessage CONTAINS[c] \"I/O error\" OR eventMessage CONTAINS[c] \"media error\" OR eventMessage CONTAINS[c] \"disk error\" OR (eventMessage CONTAINS \"apfs\" AND eventMessage CONTAINS[c] \"corrupt\"))"]
+    }
+
+    /// `log show --style compact` lines -> one DiskError per (device, meaning), most recent first.
+    public static func parseDiskErrors(_ text: String) -> [DiskError] {
+        var found: [String: DiskError] = [:]
+        for raw in text.split(separator: "\n") {
+            let line = String(raw), lower = line.lowercased()
+            guard line.first?.isNumber == true, let kind = diskErrorKinds.first(where: { lower.contains($0.0) }) else { continue }
+            let device = line.range(of: #"disk[0-9]+(s[0-9]+)*"#, options: .regularExpression).map { String(line[$0]) } ?? "Unknown"
+            let when = String(line.prefix(16))
+            let key = device + "|" + kind.1
+            var e = found[key] ?? DiskError(device: device, meaning: kind.1, times: 0, lastSeen: when)
+            e.times += 1
+            if when > e.lastSeen { e.lastSeen = when }
+            found[key] = e
+        }
+        return found.values.sorted { $0.lastSeen > $1.lastSeen }
+    }
+
+    public static func diskErrors(days: Int = 30, run: Runner = system) -> ([DiskError], String?) {
+        let (code, text) = run("/usr/bin/log", diskErrorArguments(days: days))
+        if code != 0 && parseDiskErrors(text).isEmpty { return ([], "The system log couldn't be read.") }
+        return (parseDiskErrors(text), nil)
+    }
+
+    public static var reportsFolder: String { Paths.appSupport + "/Reports/Integrity Check" }
+
+    /// Check Everything's report: one text file per run. sections = (title, result, lines).
+    @discardableResult
+    public static func writeReport(_ sections: [(String, Result, [String])], folder: String = reportsFolder, now: Date = Date()) throws -> String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH-mm-ss"
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let path = folder + "/Integrity Check \(f.string(from: now)).txt"
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        var out = ["Integrity Check, \(f.string(from: now))", ""]
+        for (title, result, lines) in sections { out += ["\(title): \(result.rawValue)"] + lines.map { "  " + $0 } + [""] }
+        try out.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
+        return path
+    }
+}
