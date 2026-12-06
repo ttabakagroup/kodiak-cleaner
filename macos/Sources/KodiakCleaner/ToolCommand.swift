@@ -383,6 +383,32 @@ enum ToolCommand {
         return code != ok ? code : (found.contains { $0.status == .problem } ? partly : ok)
     }
 
+    static func archives(_ a: Args) -> Int32 {
+        let action = a.action("list", ["list", "extract", "create"])
+        let targets = a.targets(action).map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath).standardizedFileURL.path }
+        do {
+            switch action {
+            case "create":
+                guard targets.count >= 2 else { return fail("Name the new archive and what goes in it: --archives create NEW.zip FILE-OR-FOLDER [...]") }
+                try Archives.create(targets[0], Array(targets.dropFirst()))
+                print("Created \(targets[0]).")
+                return ok
+            case "extract":
+                guard targets.count == 1 else { return fail("Name one archive: --archives extract FILE") }
+                let to = a.value("to").map { ($0 as NSString).expandingTildeInPath }
+                print("Extracted to \(try Archives.extract(targets[0], to: to, overwrite: a.has("overwrite"))).")
+                return ok
+            default:
+                guard targets.count == 1 else { return fail("Name one archive: --archives list FILE") }
+                let found = try Archives.entries(targets[0])
+                return table(a, ["Name", "Size", "Folder"], found.map { [$0.name, $0.folder ? "" : formatBytes($0.size), $0.folder ? "Yes" : ""] },
+                             empty: "It's empty.", footer: Archives.summary(found))
+            }
+        } catch {
+            return fail((error as? ArchiveError)?.message ?? error.localizedDescription, partly)
+        }
+    }
+
     static func usbwriter(_ a: Args) -> Int32 {
         let disks = UsbWriter.candidates(WipeDisks.list(protectedPaths: WipeDisks.defaultProtectedPaths(appPath: Bundle.main.bundlePath)).disks)
         return table(a, ["Drive", "Identifier", "Size", "Type", "Can It Be Used?"],
@@ -459,6 +485,7 @@ enum ToolCommand {
         "hosts": (hosts, ["KodiakCleaner --hosts [list]", "KodiakCleaner --hosts block SITE", "KodiakCleaner --hosts add ADDRESS SITE", "KodiakCleaner --hosts on|off|remove SITE"], "Hosts File: the entries in /etc/hosts. Changes back up the old file first and ask for the administrator password; macOS's own lines are never changed."),
         "large": (large, ["KodiakCleaner --large [FOLDER] [--min=SIZE] [--top=N] [--trash]"], "Large Files: the biggest files in a folder (your home folder unless you name one), 100 MB and up unless --min says."),
         "integrity": (integrity, ["KodiakCleaner --integrity [--all] [--admin]"], "Integrity Check: System Integrity Protection, the sealed system volume, the startup disk (diskutil verifyVolume; --admin asks for the administrator password) and every app's signature. Lists problems (--all lists everything); exit status 1 when one is found. Changes nothing."),
+        "archives": (archives, ["KodiakCleaner --archives list FILE", "KodiakCleaner --archives extract FILE [--to=FOLDER] [--overwrite]", "KodiakCleaner --archives create NEW-FILE FILE-OR-FOLDER [...]"], "Archives: list shows what's inside a ZIP, TAR, 7Z, RAR or ISO; extract copies everything out (into a folder named after the file, beside it, unless --to says where; files already there are kept unless --overwrite). create makes a ZIP, TAR or TAR.GZ (from the new file's ending)."),
         "usbwriter": (usbwriter, ["KodiakCleaner --usbwriter [list]"], "USB Writer: the external drives and memory cards an image could be written to, and why any can't. Writing is done in the window (three checks and the administrator password)."),
         "virtualdrives": (virtualdrives, ["KodiakCleaner --virtualdrives [list]", "KodiakCleaner --virtualdrives open|eject FILE [FILE...]"], "Virtual Drives: open a disk image read-only as a drive (hdiutil), list open ones, eject."),
         "rightclick": (rightclick, ["KodiakCleaner --rightclick [list] [--everyone]", "KodiakCleaner --rightclick on|off \"Name\""], "Right-Click Menu Cleanup: Finder extensions and Quick Actions. off switches an extension off (pluginkit) or moves one of your Quick Actions into Backups/Right-Click Menus; on puts it back. Apple's and everyone's are only listed."),
