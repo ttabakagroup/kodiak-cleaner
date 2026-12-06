@@ -290,7 +290,8 @@ struct UndoView: View {
             for (title, folder, noun) in list {
                 found[title] = FS.isDenied(folder) ? "Needs Full Disk Access to count." : UndoPlaces.status(folder, noun: noun)
             }
-            await MainActor.run { statuses = found }
+            let counted = found
+            await MainActor.run { statuses = counted }
         }
     }
 }

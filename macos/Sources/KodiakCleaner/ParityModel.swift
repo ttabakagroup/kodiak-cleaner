@@ -75,9 +75,8 @@ extension AppModel {
         let (warn, warned) = LowSpace.check(volumes.map { ($0.name, $0.total, $0.free) }, warned: Set(settings.lowSpaceWarned),
                                             limitGB: limit)
         if warned.sorted() != settings.lowSpaceWarned { settings.lowSpaceWarned = warned.sorted() }
-        for name in warn {
-            guard let volume = volumes.first(where: { $0.name == name }) else { continue }
-            let text = LowSpace.message(name: name, free: volume.free, total: volume.total)
+        for volume in warn {
+            let text = LowSpace.message(name: volume.name, free: volume.free, total: volume.total)
             showNotice(text)
             postNotification("Drive Almost Full", text)
         }
