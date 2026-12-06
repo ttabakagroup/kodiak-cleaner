@@ -23,6 +23,7 @@ let features: [(String, String)] = [
     ("Large Files", "The biggest files in a folder, largest first."),
     ("Low Space Alert", "A notification when a drive is almost full."),
     ("Mass Rename", "Rename many files at once by a pattern, with every new name shown first and Undo Last Rename."),
+    ("Privacy Switches", "macOS's own privacy choices in one list: personalized ads, Siri recordings, recent documents and more, with Make Everything Private."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
     ("Programs", "Uninstall apps to the Trash, then clear the files they left in your Library. History puts an app back."),
     ("Resource Watch", "Which programs used the most processor time and memory over the last hour, day, week or month."),

@@ -59,6 +59,7 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 
 ### Tools: Files and Space
 - **Mass Rename:** many files renamed by a pattern, with every new name shown first and Undo Last Rename.
+- **Privacy Switches:** macOS privacy choices from several Settings panels in one list (personalized ads, Siri recordings, recent documents, Dock and Finder recents, Look Up suggestions, saving new documents to iCloud). Tick for the private choice, untick for macOS's default, or Make Everything Private. Your account only, no password. `KodiakCleaner --privacyswitches`.
 - **Hosts File:** the entries in /etc/hosts: add one (0.0.0.0 blocks a site), turn entries off and on, or remove them. A copy is kept before each change; needs the administrator password.
 - **Big Cleaning Safeguard** (Settings > Cleaning): a cleaning bigger than the size you pick (or 3 times your usual one) asks first, backs its files up to a ZIP first (kept 7 days), or stops. After each cleaning the Cleaner says how it compares with the usual amount.
 - **Drive Health:** whether each drive is healthy (Good, Keep an Eye on It, Replace Soon or Replace Now), why, and what to do, with no password (smartctl when installed, else macOS's own verdict). Deep Scan reads every sector (administrator password; nothing written). A permanent hash-chained log per drive gives Changes Since the Last Check, Bad Blocks, Failure Forecast and History. Simple and Advanced views; quick scans every week by themselves; `KodiakCleaner --drive-health` from Terminal (exit code 5 = replace).

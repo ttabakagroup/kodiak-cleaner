@@ -330,6 +330,28 @@ enum ToolCommand {
                      }, empty: "Nothing used the processor.")
     }
 
+    static func privacyswitches(_ a: Args) -> Int32 {
+        let actions = ["list", "on", "off", "all-on", "all-off"]
+        let action = a.action("list", actions)
+        if action == "list" {
+            if let first = a.words.first, first.lowercased() != "list" { return fail("Unknown action \(first). Use one of: \(actions.joined(separator: ", ")).") }
+            return table(a, ["ID", "Switch", "State"], PrivacySwitches.all.map { [$0.id, $0.title, PrivacySwitches.isOn($0) ? "On" : "Off"] }, empty: "No switches.")
+        }
+        var chosen = PrivacySwitches.all
+        if action == "on" || action == "off" {
+            let wanted = Set(a.targets(action).map { $0.lowercased() })
+            guard !wanted.isEmpty else { return fail("Name the switch: --privacyswitches \(action) ID (--privacyswitches lists them).") }
+            chosen = PrivacySwitches.all.filter { wanted.contains($0.id) }
+            guard chosen.count == wanted.count else { return fail("No switch by that ID (--privacyswitches lists them).") }
+        }
+        let on = action == "on" || action == "all-on"
+        let problems = chosen.map { PrivacySwitches.set($0, on: on) }.filter { !$0.isEmpty }
+        PrivacySwitches.restarts(chosen).forEach(PrivacySwitches.restart)
+        for s in chosen { print("\(s.title): \(on ? "On" : "Off (default back)")") }
+        problems.forEach { FileHandle.standardError.write(Data(($0 + "\n").utf8)) }
+        return problems.isEmpty ? ok : partly
+    }
+
     static func updatehistory(_ a: Args) -> Int32 {
         guard let days = a.number("days", 0, 0, 36500) else { return fail("--days is a number.") }
         let since = days > 0 ? Date().addingTimeInterval(-Double(days) * 86400) : nil
@@ -349,6 +371,7 @@ enum ToolCommand {
         "hash": (hash, ["KodiakCleaner --hash FILE [FILE...] [--algorithm=md5|sha1|sha256|sha384|sha512|all] [--verify=HASH-OR-LIST-FILE] [--save]"], "Hash Checker: the SHA-256 (or the kind asked for) of each file; --verify checks against a hash or a checksum file (exit status 1 when one doesn't match); --save writes a .sha256 file beside each."),
         "hosts": (hosts, ["KodiakCleaner --hosts [list]", "KodiakCleaner --hosts block SITE", "KodiakCleaner --hosts add ADDRESS SITE", "KodiakCleaner --hosts on|off|remove SITE"], "Hosts File: the entries in /etc/hosts. Changes back up the old file first and ask for the administrator password; macOS's own lines are never changed."),
         "large": (large, ["KodiakCleaner --large [FOLDER] [--min=SIZE] [--top=N] [--trash]"], "Large Files: the biggest files in a folder (your home folder unless you name one), 100 MB and up unless --min says."),
+        "privacyswitches": (privacyswitches, ["KodiakCleaner --privacyswitches [list]", "KodiakCleaner --privacyswitches on|off ID [ID...]", "KodiakCleaner --privacyswitches all-on|all-off"], "Privacy Switches: macOS's privacy choices for your account. on makes the private choice; off puts macOS's default back; all-on is Make Everything Private."),
         "programs": (programs, ["KodiakCleaner --programs"], "Programs: every app with its version and where it came from (App Store, Downloaded or Apple)."),
         "rename": (rename, ["KodiakCleaner --rename FOLDER [--pattern=TEXT] [--find=TEXT] [--replace=TEXT] [--regex] [--case=lower|upper|title|sentence] [--start=N] [--digits=N] [--order=name|modified|created|size] [--filter=jpg,png] [--subfolders] [--apply]", "KodiakCleaner --rename undo"], "Mass Rename: shows the new names; nothing changes until --apply. undo puts the last renaming back."),
         "resources": (resources, ["KodiakCleaner --resources [--seconds=N] [--top=N] [--sort=cpu|memory]"], "Resource Watch: watches for a few seconds (5 unless --seconds says) and lists the busiest programs."),

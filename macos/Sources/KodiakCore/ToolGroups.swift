@@ -16,7 +16,7 @@ public enum ToolGroups {
 
     /// Page key to heading.
     public static let byKey: [String: String] = [
-        "checkup": cleaning, "cleaner": cleaning, "hosts": cleaning, "schedule": cleaning,
+        "checkup": cleaning, "cleaner": cleaning, "hosts": cleaning, "privacyswitches": cleaning, "schedule": cleaning,
         "archives": discs, "burner": discs, "usbwriter": discs, "virtualdrives": discs,
         "drivehealth": drives, "wiper": drives, "integrity": drives, "sectors": drives,
         "disk": files, "duplicates": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
@@ -42,6 +42,7 @@ public enum ToolGroups {
         "empty": "empty folders",
         "fonts": "fonts typefaces installed remove preview text letters font book",
         "hosts": "hosts file block sites ads redirect domain etc hosts 0.0.0.0",
+        "privacyswitches": "privacy private ads siri recent documents dock icloud look up tracking personalized",
         "hash": "hash checksum sha md5 verify download",
         "integrity": "smart repair check health errors first aid verify",
         "large": "large big biggest files space",

@@ -80,6 +80,7 @@ struct MainLayout: View {
         case .drivehealth: DriveHealthView()
         case .fonts: FontsView()
         case .hosts: HostsFileView()
+        case .privacyswitches: PrivacySwitchesView()
         case .resources: ResourceWatchView()
         case .extensions: ExtensionsView()
         case .cleaner: CleanerView()
