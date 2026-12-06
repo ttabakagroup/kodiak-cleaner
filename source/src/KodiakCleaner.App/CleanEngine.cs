@@ -1,4 +1,4 @@
-using KodiakCleaner.Core.RegistryTools;
+﻿using KodiakCleaner.Core.RegistryTools;
 using System.Diagnostics;
 using KodiakCleaner.Core.Cleaning;
 using KodiakCleaner.Core.Tools;
@@ -175,22 +175,31 @@ public static class AutoClean
         long freed = 0;
         int cleaned = 0, n = 0;
         var list = targets.Where(t => t.Warning.Length == 0).ToList();
-        log?.Write($"Cleaning {TargetRun.Plural(list.Count, "item")}.");
-        foreach (var t in list)
+        var runs = list.Select(t => new TargetRun(t)).ToList();
+        // Big Cleaning Safeguard (Ted, 2026-12-06): everything is analyzed first, so a big cleaning is caught before anything goes.
+        // Clean then uses these analyses rather than reading again.
+        var analyzed = report is not null || Settings.Current.BigCleaningGb > 0;
+        if (analyzed)
         {
+            log?.Write($"Looking at {TargetRun.Plural(list.Count, "item")} first.");
+            foreach (var r in runs)
+            {
+                if (log?.Token.IsCancellationRequested == true) break;
+                try { r.Analyze(CancellationToken.None); }
+                catch (Exception e) when (Cli.ItemFailed(e)) { log?.Write($"{r.Target.Group}: {r.Target.Name}: {e.Message}"); }
+            }
+            if (!BigCleaningGuard.AllowUnattended(runs, line => log?.Write(line), report)) return (0, 0);
+        }
+        log?.Write($"Cleaning {TargetRun.Plural(list.Count, "item")}.");
+        foreach (var run in runs)
+        {
+            var t = run.Target;
             if (log?.Token.IsCancellationRequested == true) { log.Write($"Stopped before {t.Group}: {t.Name}."); break; }
             log?.Step(n, list.Count, $"{t.Group}: {t.Name}");
             n++;
             try
             {
-                var run = new TargetRun(t);
-                List<FoundFile>? found = null;
-                if (report is not null)
-                {
-                    // Analyze first so the report can list the files; Clean then uses this analysis rather than reading again.
-                    run.Analyze(CancellationToken.None);
-                    found = run.Files?.Files.ToList();
-                }
+                var found = analyzed ? run.Files?.Files.ToList() : null;
                 var (f, notRemoved, status) = run.Clean(CancellationToken.None, log?.ItemProgress);
                 report?.Items.Add(CleanReports.Cleaned(run, found, f, notRemoved, status));
                 log?.Write($"[{n}/{list.Count}] {t.Group}: {t.Name}: {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");

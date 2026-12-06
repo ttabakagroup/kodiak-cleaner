@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using KodiakCleaner.Core.Cleaning;
@@ -232,13 +232,13 @@ public static class Cli
     }
 
     /// <summary>A real clean of one item, with what it found going into the report first. Returns the same as <see cref="TargetRun.Clean"/>.</summary>
-    private static (TargetRun Run, long Freed, int NotRemoved, string Status) CleanItem(CleanTarget t, CleanReportItem? item)
+    private static (TargetRun Run, long Freed, int NotRemoved, string Status) CleanItem(CleanTarget t, CleanReportItem? item, TargetRun? analyzed = null)
     {
-        var run = new TargetRun(t);
+        var run = analyzed ?? new TargetRun(t);
         List<FoundFile>? found = null;
         if (item is not null)
         {
-            run.Analyze(CancellationToken.None);
+            if (!run.Analyzed) run.Analyze(CancellationToken.None);
             found = run.Files?.Files.ToList();
         }
         var (f, notRemoved, status) = run.Clean(CancellationToken.None, _run?.ItemProgress);
@@ -252,6 +252,27 @@ public static class Cli
             if (found is not null) item.SetFiles(found);
         }
         return (run, f, notRemoved, status);
+    }
+
+    /// <summary>
+    /// Big Cleaning Safeguard (Ted, 2026-12-06) before a real clean: every item is analyzed first, then a big cleaning is backed up or
+    /// stopped as Settings > Cleaning says (the command line can't ask). Returns the analyses to clean with, or null to stop.
+    /// </summary>
+    private static Dictionary<CleanTarget, TargetRun>? Guard(IReadOnlyList<CleanTarget> targets)
+    {
+        var runs = new Dictionary<CleanTarget, TargetRun>();
+        if (Settings.Current.BigCleaningGb <= 0) return runs;
+        Output.Line("Looking at every item first (Big Cleaning Safeguard).");
+        foreach (var t in targets)
+        {
+            var run = new TargetRun(t);
+            try { run.Analyze(_run?.Token ?? CancellationToken.None); }
+            catch (Exception e) when (ItemFailed(e)) { continue; }
+            runs[t] = run;
+        }
+        if (BigCleaningGuard.AllowUnattended(runs.Values.ToList(), Output.Line, _report)) return runs;
+        Problem("Big Cleaning Safeguard stopped the cleaning");
+        return null;
     }
 
     /// <summary>
@@ -399,6 +420,8 @@ public static class Cli
         long freed = 0;
         int cleaned = 0, failed = 0, n = 0;
         var list = chosen.ToList();
+        var analyzed = scan ? new Dictionary<CleanTarget, TargetRun>() : Guard(list.Where(t => t.Warning.Length == 0).ToList());
+        if (analyzed is null) { Finished("Cleaning"); return Partly; }
         Output.Line(scan ? $"Scanning {TargetRun.Plural(list.Count, "item")}. Nothing will be removed (/scan)." : $"Cleaning {TargetRun.Plural(list.Count, "item")}.");
         foreach (var t in list)
         {
@@ -409,7 +432,7 @@ public static class Cli
             try
             {
                 if (scan) { Output.Line($"{t.Group}: {t.Name}: {ScanItem(t, item)}"); continue; }
-                var (run, f, notRemoved, status) = CleanItem(t, item);
+                var (run, f, notRemoved, status) = CleanItem(t, item, analyzed.GetValueOrDefault(t));
                 Output.Line($"{t.Group}: {t.Name}: {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
                 if (!run.Ran) continue;
                 Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);
@@ -466,6 +489,8 @@ public static class Cli
 
         int failed = 0;
         var grand = chosen.Count + (registry ? registryChecks.Count : 0);
+        var analyzed = scan || chosen.Count == 0 ? new Dictionary<CleanTarget, TargetRun>() : Guard(chosen);
+        if (analyzed is null) { Finished("Clean Everything"); return Partly; }
         if (chosen.Count > 0)
         {
             Output.Line("");
@@ -484,7 +509,7 @@ public static class Cli
                 try
                 {
                     if (scan) { Output.Line("        " + ScanItem(t, item)); continue; }
-                    var (run, f, notRemoved, status) = CleanItem(t, item);
+                    var (run, f, notRemoved, status) = CleanItem(t, item, analyzed.GetValueOrDefault(t));
                     Output.Line($"        {status}{(f > 0 ? $", {ByteSize.Format(f)} freed" : "")}");
                     if (!run.Ran) continue;
                     Settings.Current.History.Record(t.Id, DateTime.UtcNow, f);

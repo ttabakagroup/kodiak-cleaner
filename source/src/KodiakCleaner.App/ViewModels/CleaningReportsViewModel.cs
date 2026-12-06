@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Windows.Input;
@@ -9,7 +9,18 @@ namespace KodiakCleaner.App.ViewModels;
 /// <summary>One cleaning in the Cleaning Reports table.</summary>
 public sealed class CleaningRunRow
 {
-    public CleaningRunRow(CleaningRecord record) => Record = record;
+    public CleaningRunRow(CleaningRecord record, long? usual = null)
+    {
+        Record = record;
+        Usual = usual;
+    }
+
+    /// <summary>The usual amount when it ran: the median of the cleanings before it (Ted, 2026-12-06), or null.</summary>
+    public long? Usual { get; }
+    public CleaningLevel Level => Record.ScanOnly ? CleaningLevel.NoHistory : CleaningCompare.Level(Record.Bytes, Usual);
+    /// <summary>"6.1x Usual", "About Usual", "Less Than Usual", or empty for scans and the first cleanings.</summary>
+    public string CompareText => Level == CleaningLevel.NoHistory ? "" : CleaningCompare.Label(Record.Bytes, Usual);
+    public bool MuchMore => Level == CleaningLevel.MuchMore;
 
     public CleaningRecord Record { get; }
     public DateTime Started => Record.Started;
@@ -27,7 +38,7 @@ public sealed class CleaningRunRow
         : "Cleaned";
     public string Details => DetailText.Lines(("What", What), ("When", WhenText), ("Started From", From),
         (Record.ScanOnly ? "Would Free" : "Freed", $"{ByteSize.Format(Record.Bytes)} from {TargetRun.Plural(Record.Files, "file")}"),
-        ("Result", Result), ("Run As Administrator", Record.Administrator ? "Yes" : "No"),
+        ("Result", Result), ("Compared With Usual", CompareText), ("Run As Administrator", Record.Administrator ? "Yes" : "No"),
         ("Problems", string.Join("\n", Record.Problems)));
 
     public static string SourceText(CleaningSource s) => s switch
@@ -55,6 +66,23 @@ public sealed class CleaningItemRow
     public string Size => Item.Skipped ? "" : ByteSize.Format(Item.Bytes);
     public string Files => Item.Skipped ? "" : Item.Files.ToString("N0", CultureInfo.CurrentCulture);
     public string Details => DetailText.Lines(("Item", Name), ("Group", Group), ("Result", Result), ("Size", Size), ("Files", Files));
+}
+
+/// <summary>One item's change between two cleanings, on the Compare tab.</summary>
+public sealed class CleaningChangeRow
+{
+    public CleaningChangeRow(CleaningItemChange change) => Change = change;
+    public CleaningItemChange Change { get; }
+    public string Name => Change.Name;
+    public string Group => Change.Group;
+    public long EarlierBytes => Change.Earlier;
+    public long NowBytes => Change.Now;
+    public long Difference => Change.Change;
+    public string Earlier => Change.Earlier == 0 ? "None" : ByteSize.Format(Change.Earlier);
+    public string Now => Change.Now == 0 ? "None" : ByteSize.Format(Change.Now);
+    public string ChangeText => (Change.Change > 0 ? "+" : "-") + ByteSize.Format(Math.Abs(Change.Change));
+    public bool Grew => Change.Change > 0;
+    public string Details => DetailText.Lines(("Item", Name), ("Group", Group), ("Earlier Cleaning", Earlier), ("This Cleaning", Now), ("Change", ChangeText));
 }
 
 /// <summary>
@@ -107,7 +135,69 @@ public sealed class CleaningReportsViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(ItemsSummary));
             OnPropertyChanged(nameof(Problems));
             OnPropertyChanged(nameof(HasProblems));
+            UpdateCompare();
         }
+    }
+
+    // ---- Compare (Ted, 2026-12-06): a cleaning against the usual amount and the one before it, or two highlighted cleanings. ----
+
+    private List<CleaningRunRow> _highlighted = new();
+    /// <summary>The highlighted cleanings (Ctrl-click); two of them are compared with each other.</summary>
+    public System.Collections.IList Highlighted
+    {
+        set
+        {
+            _highlighted = value.OfType<CleaningRunRow>().ToList();
+            UpdateCompare();
+            if (_highlighted.Count == 2) ShowCompare = true;
+        }
+    }
+
+    private bool _showCompare;
+    public bool ShowCompare { get => _showCompare; set { if (Set(ref _showCompare, value)) OnPropertyChanged(nameof(ShowItems)); } }
+    public bool ShowItems { get => !_showCompare; set { if (value) ShowCompare = false; } }
+
+    public ObservableCollection<CleaningChangeRow> Changes { get; } = new();
+
+    private string _compareTitle = "Compare";
+    public string CompareTitle { get => _compareTitle; private set => Set(ref _compareTitle, value); }
+    private string _compareText = "";
+    public string CompareText { get => _compareText; private set => Set(ref _compareText, value); }
+    private bool _compareWarning;
+    /// <summary>True when the cleaning freed much more than usual (shown in the danger color).</summary>
+    public bool CompareWarning { get => _compareWarning; private set => Set(ref _compareWarning, value); }
+
+    private void UpdateCompare()
+    {
+        Changes.Clear();
+        CleaningRecord? earlier = null, now = null;
+        if (_highlighted.Count == 2)
+        {
+            var two = _highlighted.OrderBy(r => r.Started).ToList();
+            (earlier, now) = (two[0].Record, two[1].Record);
+            CompareTitle = $"{two[0].WhenText} and {two[1].WhenText}";
+            CompareText = CleaningCompare.Contrast(earlier, now);
+            CompareWarning = now.Bytes > earlier.Bytes && CleaningCompare.Level(now.Bytes, earlier.Bytes) == CleaningLevel.MuchMore;
+        }
+        else if (Selected is { } row)
+        {
+            now = row.Record;
+            earlier = CleaningCompare.Previous(_all, now);
+            CompareTitle = $"{row.What}, {row.WhenText}";
+            CompareText = CleaningCompare.Sentence(now.Bytes, row.Usual, now.ScanOnly) + " " +
+                (earlier is null ? "There's no earlier cleaning to compare it with item by item."
+                    : CleaningCompare.Contrast(earlier, now) + " The table shows what changed, item by item.") +
+                " To compare any two cleanings, Ctrl-click them in the list above.";
+            CompareWarning = row.MuchMore;
+        }
+        else
+        {
+            CompareTitle = "Compare";
+            CompareText = "Choose a cleaning above to compare it with the usual amount and the cleaning before it, or Ctrl-click two to compare them.";
+            CompareWarning = false;
+        }
+        if (earlier is not null && now is not null)
+            foreach (var c in CleaningCompare.ItemChanges(earlier, now)) Changes.Add(new CleaningChangeRow(c));
     }
 
     public string ItemsTitle => Selected is { } s ? $"{s.What}, {s.WhenText}" : "What Was Cleaned";
@@ -182,7 +272,7 @@ public sealed class CleaningReportsViewModel : ObservableObject, IDisposable
             (after is null || r.Started >= after) &&
             (Search.Length == 0 || Matches(r, Search))).ToList();
         Rows.Clear();
-        foreach (var r in shown) Rows.Add(new CleaningRunRow(r));
+        foreach (var r in shown) Rows.Add(new CleaningRunRow(r, CleaningCompare.Usual(_all, r.Started)));
         Selected = Rows.FirstOrDefault(r => r.Record.File == keep) ?? Rows.FirstOrDefault();
         var freed = shown.Where(r => !r.ScanOnly).Sum(r => r.Bytes);
         Summary = _all.Count == 0 ? KeptText

@@ -707,6 +707,40 @@ public sealed class SettingsViewModel : ObservableObject
     }
 
     // ---- Cleaning ----
+    /// <summary>Big Cleaning Safeguard (Ted, 2026-12-06): Off, or over 1 to 50 GB (much more than usual counts too).</summary>
+    public IReadOnlyList<LowSpaceOption> BigCleaningChoices { get; } =
+        new[] { new LowSpaceOption(0, "Off") }.Concat(KodiakCleaner.Core.Util.BigCleaning.SizeChoices.Select(g => new LowSpaceOption(g, $"Over {g} GB"))).ToList();
+
+    public int BigCleaningGb
+    {
+        get => S.BigCleaningGb;
+        set
+        {
+            if (S.BigCleaningGb == value) return;
+            S.BigCleaningGb = value;
+            S.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(BigCleaningOn));
+        }
+    }
+
+    public bool BigCleaningOn => S.BigCleaningGb > 0;
+
+    public IReadOnlyList<BigCleaningOption> BigCleaningActions { get; } =
+        KodiakCleaner.Core.Util.BigCleaning.Actions.Select(a => new BigCleaningOption(a.Action, a.Label)).ToList();
+
+    public KodiakCleaner.Core.Util.BigCleaningAction BigCleaningAction
+    {
+        get => S.BigCleaningAction;
+        set
+        {
+            if (S.BigCleaningAction == value) return;
+            S.BigCleaningAction = value;
+            S.Save();
+            OnPropertyChanged();
+        }
+    }
+
     public bool ConfirmBeforeCleaning
     {
         get => S.ConfirmBeforeCleaning;

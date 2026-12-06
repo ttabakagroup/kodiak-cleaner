@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Data;
@@ -555,7 +555,37 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
 
         var toClean = selected.Where(t => t.Run.Analyzed).ToList();
         long planned = toClean.Sum(t => t.Run.Bytes);
-        if (askFirst && Settings.Current.ConfirmBeforeCleaning &&
+        // Big Cleaning Safeguard (Ted, 2026-12-06): a cleaning far bigger than the limit or than usual asks (or backs up, or stops)
+        // first, for Clean Everything too. Its question replaces Ask Before Cleaning's.
+        var backUp = false;
+        if (await Task.Run(() => BigCleaningGuard.Why(planned)) is { } why)
+        {
+            var biggest = BigCleaningGuard.Biggest(toClean.Select(t => t.Run));
+            switch (Settings.Current.BigCleaningAction)
+            {
+                case BigCleaningAction.Stop:
+                    Dialogs.Info($"This cleaning would remove {why}, so nothing was cleaned.\n\nThe biggest items:\n{biggest}\n\n" +
+                                 "Untick what you don't want removed, or change Settings > Cleaning > Big Cleaning Safeguard.", "Big Cleaning Stopped");
+                    Summary = $"Big Cleaning Safeguard stopped the cleaning: {why}.";
+                    return false;
+                case BigCleaningAction.BackUp:
+                    backUp = true;
+                    if (askFirst && Settings.Current.ConfirmBeforeCleaning &&
+                        !Dialogs.Confirm($"This is a big cleaning: {why}. Its files are backed up to Backups\\Big Cleanings first, then removed. Continue?", "Big Cleaning"))
+                        return false;
+                    break;
+                default:
+                    var pick = Dialogs.Choose(MessageKind.Warning, "This Is a Big Cleaning",
+                        $"This cleaning would remove {why}.\n\nThe biggest items:\n{biggest}\n\n" +
+                        "Back Up First saves the files in a ZIP in Backups\\Big Cleanings, kept 7 days, then cleans.",
+                        "Only files can be backed up. Windows tasks, the Recycle Bin and browser data are cleaned as usual.",
+                        new[] { "Don't Clean", "Clean Without a Backup", "Back Up First" }, 2, 0);
+                    if (pick == 0) { Summary = $"Cleaning not started: {why}."; return false; }
+                    backUp = pick == 2;
+                    break;
+            }
+        }
+        else if (askFirst && Settings.Current.ConfirmBeforeCleaning &&
             !Dialogs.Confirm($"This permanently deletes {ByteSize.Format(planned)} of files from {toClean.Count} selected item(s). Continue?"))
             return false;
 
@@ -569,6 +599,19 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         var report = CleanReports.New(title);
         try
         {
+            if (backUp)
+            {
+                Summary = $"Backing up {ByteSize.Format(planned)} before cleaning…";
+                try { Summary = await Task.Run(() => BigCleaningGuard.BackUp(toClean.Select(t => t.Run), ct), ct); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    if (!Dialogs.Warn($"The backup couldn't be made: {e.Message}\n\nClean without a backup?", "Backup Failed"))
+                    {
+                        Summary = "Cleaning not started: the backup couldn't be made.";
+                        return false;
+                    }
+                }
+            }
             int done = 0;
             foreach (var item in toClean)
             {

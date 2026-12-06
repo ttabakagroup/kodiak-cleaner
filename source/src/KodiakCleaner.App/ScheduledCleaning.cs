@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Security.Principal;
 using System.Text;
 using KodiakCleaner.Core.Cleaning;
@@ -80,7 +80,8 @@ public static class ScheduledCleaning
         var report = CleanReports.New($"Scheduled Cleaning: {s.Name}", command: Arg + s.Id);
         var (freed, cleaned) = AutoClean.RunItems(Schedulable(TargetRun.Catalog()).Where(t => wanted.Contains(t.Id)), run, report);
         s.LastRunUtc = DateTime.UtcNow;
-        s.LastResult = $"{ByteSize.Format(freed)} freed from {TargetRun.Plural(cleaned, "item")}";
+        s.LastResult = report.Problems.FirstOrDefault(p => p.StartsWith("Nothing was cleaned", StringComparison.Ordinal))
+            ?? $"{ByteSize.Format(freed)} freed from {TargetRun.Plural(cleaned, "item")}";
         s.LastReport = CleanReports.Finish(report, run, CleaningSource.Schedule, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok) ?? "";
         ActivityLog.Write("Schedule", $"Ran '{s.Name}': {s.LastResult}");
         run.Finish($"Ran '{s.Name}': {s.LastResult}.");

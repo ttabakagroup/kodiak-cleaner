@@ -178,6 +178,10 @@ public sealed class Settings
     /// <summary>Extensions Kodiak Cleaner asked a browser to remove ("Browser|id"), until the browser has done it (0.8.65).</summary>
     public List<string> RemovedExtensions { get; set; } = new();
     public bool ConfirmBeforeCleaning { get; set; } = true;
+    /// <summary>Big Cleaning Safeguard (Ted, 2026-12-06): a cleaning bigger than this many GB, or much more than usual, is big; 0 is off.</summary>
+    public int BigCleaningGb { get; set; } = KodiakCleaner.Core.Util.BigCleaning.DefaultSizeGb;
+    /// <summary>What happens to a big cleaning: ask first, back the files up first, or don't clean.</summary>
+    public KodiakCleaner.Core.Util.BigCleaningAction BigCleaningAction { get; set; } = KodiakCleaner.Core.Util.BigCleaningAction.Ask;
     /// <summary>How the Cleaner list is ordered (0.8.21).</summary>
     public CleanSort CleanerSort { get; set; } = CleanSort.Default;
     /// <summary>When each item was last cleaned and how much it freed ([Cleaner History]).</summary>
@@ -430,6 +434,9 @@ public sealed class Settings
         var deep = ini.Get("Deep Cleaning", "Items");
         DeepCleaningItems = deep is null ? null : deep.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         ConfirmBeforeCleaning = ini.GetBool("Cleaner", "ConfirmBeforeCleaning", ConfirmBeforeCleaning);
+        var big = ini.GetInt("Cleaner", "BigCleaningGb", BigCleaningGb);
+        BigCleaningGb = big <= 0 ? 0 : KodiakCleaner.Core.Util.BigCleaning.NormalizeSize(big);
+        BigCleaningAction = Enum.TryParse<KodiakCleaner.Core.Util.BigCleaningAction>(ini.Get("Cleaner", "BigCleaningAction"), ignoreCase: true, out var bca) ? bca : BigCleaningAction;
         CleanerSort = Enum.TryParse<CleanSort>(ini.Get("Cleaner", "SortBy"), ignoreCase: true, out var sort) ? sort : CleanerSort;
         History = CleanerHistory.Read(ini);
         Schedules = CleaningSchedule.ReadAll(ini).ToList();
@@ -551,6 +558,8 @@ public sealed class Settings
         if (DeepCleaningItems is not null) ini.Set("Deep Cleaning", "Items", string.Join(",", DeepCleaningItems));
         if (RemovedExtensions.Count > 0) ini.Set("Extensions", "Removed", string.Join(",", RemovedExtensions));
         ini.Set("Cleaner", "ConfirmBeforeCleaning", ConfirmBeforeCleaning);
+        ini.Set("Cleaner", "BigCleaningGb", BigCleaningGb);
+        ini.Set("Cleaner", "BigCleaningAction", BigCleaningAction.ToString());
         ini.Set("Cleaner", "SortBy", CleanerSort.ToString()); // "Sort" (0.8.21) meant A to Z for everyone, so it isn't read
 
         ini.Set("Updates", "AutoUpdate", AutoUpdate);
@@ -700,6 +709,7 @@ public sealed record RemovedApp(string Title, string FamilyName, DateTime When)
 
 /// <summary>A Warn Me When a Drive Is Almost Full choice (0 = Off).</summary>
 public sealed record LowSpaceOption(int Gb, string Label);
+public sealed record BigCleaningOption(KodiakCleaner.Core.Util.BigCleaningAction Action, string Label);
 
 public sealed record KeepDaysOption(int Days, string Label)
 {

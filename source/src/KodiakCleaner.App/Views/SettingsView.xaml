@@ -391,6 +391,32 @@
                             <TextBlock Text="Show how much will be deleted and ask for confirmation first." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- Big Cleaning Safeguard (Ted, 2026-12-06). -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding BigCleaningChoices}" DisplayMemberPath="Label" SelectedValuePath="Gb"
+                                  SelectedValue="{Binding BigCleaningGb}" MinWidth="170" VerticalAlignment="Center" AutomationProperties.Name="Big Cleaning Safeguard" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Big Cleaning Safeguard" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Catches a cleaning that would remove more than this, or 3 times or more what your cleanings usually remove, before anything is deleted. It works for every cleaning: the Cleaner, Clean Everything, schedules, the tray icon, Windows startup and the command line." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel IsEnabled="{Binding BigCleaningOn}">
+                        <DockPanel.Style>
+                            <Style TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DockPanel.Style>
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding BigCleaningActions}" DisplayMemberPath="Label" SelectedValuePath="Action"
+                                  SelectedValue="{Binding BigCleaningAction}" MinWidth="220" VerticalAlignment="Center" AutomationProperties.Name="When a Cleaning Is Big" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="When a Cleaning Is Big" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Ask Me First shows what's big and lets you back up, clean or stop. Back Up the Files First saves them in a ZIP in Backups\Big Cleanings, kept 7 days, then cleans. Don't Clean, Just Tell Me stops and says why. A cleaning without a window can't ask, so Ask Me First stops it and tells you." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
             </StackPanel>
