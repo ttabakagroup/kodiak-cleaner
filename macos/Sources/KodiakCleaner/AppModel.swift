@@ -3,15 +3,16 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, extensions, checkup, fonts, hosts, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, extensions, checkup, drivehealth, fonts, hosts, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .duplicates, .empty, .fonts, .hash, .hosts, .large, .triggers, .wiper]
+    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .large, .triggers, .wiper]
 
     var title: String {
         switch self {
         case .home: return "Getting Started"
         case .checkup: return "Check My Mac"
+        case .drivehealth: return "Drive Health"
         case .fonts: return "Fonts"
         case .hosts: return "Hosts File"
         case .rename: return "Mass Rename"
@@ -39,6 +40,7 @@ enum Page: String, CaseIterable {
         switch self {
         case .home: return "house"
         case .checkup: return "checkmark.seal"
+        case .drivehealth: return "stethoscope"
         case .fonts: return "textformat"
         case .hosts: return "network"
         case .rename: return "pencil.and.list.clipboard"
@@ -198,6 +200,10 @@ final class AppModel: ObservableObject {
         if !AppModel.isAutomatedRun {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
+            let quick = settings.driveHealthQuick
+            DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
+                DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")
+            }
         }
         let previous = settings.lastVersionRun
         settings.lastVersionRun = AppInfo.version

@@ -9,6 +9,9 @@ enum Launcher {
         if arguments.contains("--self-test") {
             exit(SelfTest.run() ? 0 : 1)
         }
+        if DriveHealthSchedule.wants(arguments) {
+            exit(DriveHealthHeadless.run(arguments))
+        }
         if Headless.wants(arguments) {
             exit(Headless.run(arguments))
         }

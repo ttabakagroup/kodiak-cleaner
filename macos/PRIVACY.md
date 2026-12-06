@@ -8,6 +8,7 @@ Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This pol
 
 - Your settings are saved in `~/Library/Application Support/Kodiak Cleaner/Settings.json`.
 - Triggers History and its backup copies are saved in `~/Library/Application Support/Kodiak Cleaner/Backups`.
+- Drive Health keeps a permanent log of each drive's checks (model, serial number, health values and results, never your files) in `Drive Health Logs`, one folder per drive, and reports you save in `Reports/Drive Health`. Each entry is chained to the one before so changes can be noticed. Delete the folder to remove them. Quick scans run from your own launch agent (`app.kodiakcleaner.drive-health`).
 - Programs History, copies of /etc/hosts kept by Hosts File (the newest 20), Mass Rename's last rename (old and new names, for Undo Last Rename) and scheduled cleanings (`Schedules.json`, run by your own launch agents in `~/Library/LaunchAgents`) are saved there too.
 - Resource Watch, when you turn it on, saves how much processor time and memory each program used, one row per program per hour, in `~/Library/Application Support/Kodiak Cleaner/Resource Watch`, kept for the days you choose (7 to 90). Clear History deletes it.
 - The Cleaner's history (when each item was last cleaned and how much it freed) is saved with your settings.

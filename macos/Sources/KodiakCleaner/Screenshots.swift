@@ -102,12 +102,15 @@ enum Screenshots {
         ProgramsState.shared.loaded = true
         for app in ProgramsState.shared.apps.prefix(12) { ProgramsState.shared.sizes[app.path] = Programs.size(app.path) }
         model.checkupResults = AppModel.checkup(history: model.settings.cleanerHistory)
+        DriveHealthState.shared.checked = sampleDriveHealth()
+        DriveHealthState.shared.loaded = true
+        DriveHealthState.shared.status = "Sample: a hard drive whose replaced sectors keep growing, and this Mac's own drives."
         model.checkupAt = Date()
 
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("settings-undo", .settings, .undo), ("sysinfo", .sysinfo, nil),
             ("settings-tools", .settings, .tools),
-            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("fonts", .fonts, nil), ("hash", .hash, nil), ("hosts", .hosts, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("rename", .rename, nil), ("taskmanager", .taskmanager, nil), ("resources", .resources, nil), ("updatehistory", .updatehistory, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("disk", .disk, nil), ("drivehealth", .drivehealth, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("fonts", .fonts, nil), ("hash", .hash, nil), ("hosts", .hosts, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("rename", .rename, nil), ("taskmanager", .taskmanager, nil), ("resources", .resources, nil), ("updatehistory", .updatehistory, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),
@@ -146,6 +149,12 @@ enum Screenshots {
         wiper.leaveUninitialized = false
         wiper.selectAll(false)
         wiper.mode = "free"
+        // Drive Health's Advanced view with the sample hard drive picked.
+        model.page = .drivehealth
+        model.settings.driveHealthAdvanced = true
+        DriveHealthState.shared.selected = DriveHealthState.shared.drives.first?.key
+        await capture(MainLayout(), dark: false, to: "\(folder)/drivehealth-advanced.png", model: model, tall: true)
+        model.settings.driveHealthAdvanced = false
         // Parity with Windows 0.9.42 (2026-12-06): Find a Tool, a hidden tool's notice, no headings, Text Size 150%, Clean Everything.
         model.settings.scheme = "honey"
         model.page = .cleaner
@@ -242,5 +251,31 @@ enum Screenshots {
         }
         window.orderOut(nil)
         model.forcedDark = nil
+    }
+
+    /// A sample hard drive with 10 checks over 36 days (replaced sectors growing), logged in a throwaway folder, plus
+    /// whatever this Mac's own drives share.
+    static func sampleDriveHealth() -> [(DriveHealth.Snapshot, [DriveHealth.Snapshot])] {
+        let root = NSTemporaryDirectory() + "kodiak-shots-drive-health"
+        try? FileManager.default.removeItem(atPath: root)
+        var last: [(DriveHealth.Snapshot, [DriveHealth.Snapshot])] = []
+        for day in stride(from: 0, to: 40, by: 4) {
+            let data: [String: Any] = [
+                "device": ["name": "/dev/disk4", "protocol": "ATA"], "model_name": "WDC WD40EFRX", "serial_number": "WD-SAMPLE",
+                "firmware_version": "82.00A82", "user_capacity": ["bytes": 4000787030016], "rotation_rate": 5400,
+                "smart_status": ["passed": true], "power_on_time": ["hours": 49000 + day * 8], "power_cycle_count": 120,
+                "temperature": ["current": 38],
+                "ata_smart_attributes": ["table": [
+                    ["id": 5, "value": 200, "worst": 200, "thresh": 140, "flags": ["prefailure": true], "raw": ["value": 2 + day / 2]],
+                    ["id": 9, "value": 30, "worst": 30, "thresh": 0, "flags": ["prefailure": false], "raw": ["value": 49000 + day * 8]],
+                    ["id": 197, "value": 200, "worst": 200, "thresh": 0, "flags": ["prefailure": false], "raw": ["value": 2]],
+                    ["id": 199, "value": 200, "worst": 200, "thresh": 0, "flags": ["prefailure": false], "raw": ["value": 0]],
+                ]],
+                "ata_smart_self_test_log": ["standard": ["table": [
+                    ["type": ["string": "Extended offline"], "status": ["value": 121, "passed": false], "lifetime_hours": 49000, "lba": 12345]]]],
+            ]
+            last = DriveHealth.check([DriveHealth.fromSmartctl(data)], root: root, when: Date().addingTimeInterval(Double(day - 40) * 86400))
+        }
+        return last + DriveHealth.check(DriveHealth.read(), root: root)
     }
 }

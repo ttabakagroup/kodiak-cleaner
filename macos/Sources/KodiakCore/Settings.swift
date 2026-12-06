@@ -48,6 +48,9 @@ public struct AppSettings: Codable, Equatable {
     public var textSize = 100
     /// Strong Danger Warnings (Appearance > Danger Warnings, as the Windows edition's 0.9.42): off until turned on.
     public var strongDangerWarnings = false
+    // Drive Health (as the Windows and Linux editions): how often the quick scan runs by itself, and Simple or Advanced.
+    public var driveHealthQuick = "weekly"
+    public var driveHealthAdvanced = false
     // Resource Watch (the Windows edition's [Resource Watch]): records only while Kodiak Cleaner is open, off until turned on.
     public var resourceWatch = false
     public var resourceKeepDays = 30
@@ -84,6 +87,9 @@ public struct AppSettings: Codable, Equatable {
         textSize = min(200, max(80, get(.textSize, d.textSize)))
         strongDangerWarnings = get(.strongDangerWarnings, d.strongDangerWarnings)
         resourceWatch = get(.resourceWatch, d.resourceWatch)
+        driveHealthQuick = get(.driveHealthQuick, d.driveHealthQuick)
+        if !DriveHealthSchedule.choices.map(\.0).contains(driveHealthQuick) { driveHealthQuick = "weekly" }
+        driveHealthAdvanced = get(.driveHealthAdvanced, d.driveHealthAdvanced)
         resourceKeepDays = ResourceWatch.keepChoices.contains(get(.resourceKeepDays, d.resourceKeepDays)) ? get(.resourceKeepDays, d.resourceKeepDays) : 30
         if !["default", "a-z"].contains(settingsSort) { settingsSort = "default" }
         confirmBeforeCleaning = get(.confirmBeforeCleaning, d.confirmBeforeCleaning)

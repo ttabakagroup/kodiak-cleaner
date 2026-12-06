@@ -11,6 +11,7 @@ let features: [(String, String)] = [
     ("Clean Everything", "Every item on this Mac in one list, with the recommended ones ticked and the reason for each one left out."),
     ("Developer Caches", "Homebrew, npm, pip, Yarn, Go, CocoaPods and Xcode Derived Data."),
     ("Disk Analyzer", "See which folders and files take up the space, and look inside any folder."),
+    ("Drive Health", "Whether each drive is healthy, in plain words, with a permanent log, bad blocks and a failure forecast."),
     ("Drive Wiper", "Overwrite a drive's free space, or securely erase whole external drives with three checks first, then "
         + "format them or leave them uninitialized."),
     ("Duplicate Finder", "Files with exactly the same contents, with one copy of each always kept."),

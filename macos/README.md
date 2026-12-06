@@ -60,6 +60,7 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 ### Tools: Files and Space
 - **Mass Rename:** many files renamed by a pattern, with every new name shown first and Undo Last Rename.
 - **Hosts File:** the entries in /etc/hosts: add one (0.0.0.0 blocks a site), turn entries off and on, or remove them. A copy is kept before each change; needs the administrator password.
+- **Drive Health:** whether each drive is healthy (Good, Keep an Eye on It, Replace Soon or Replace Now), why, and what to do, with no password (smartctl when installed, else macOS's own verdict). Deep Scan reads every sector (administrator password; nothing written). A permanent hash-chained log per drive gives Changes Since the Last Check, Bad Blocks, Failure Forecast and History. Simple and Advanced views; quick scans every week by themselves; `KodiakCleaner --drive-health` from Terminal (exit code 5 = replace).
 - **Fonts:** every font on this Mac, shown in its own letters. Fonts you added can go to the Trash; macOS's stay.
 - **Disk Analyzer**, **Duplicate Finder** (one copy of each always kept), **Empty Folders**, **Large Files** and **Hash Checker** (MD5, SHA-1, SHA-256, SHA-384, SHA-512, checked against a list). Everything removed goes to the Trash.
 

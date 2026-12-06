@@ -18,7 +18,7 @@ public enum ToolGroups {
     public static let byKey: [String: String] = [
         "checkup": cleaning, "cleaner": cleaning, "hosts": cleaning, "schedule": cleaning,
         "archives": discs, "burner": discs, "usbwriter": discs, "virtualdrives": discs,
-        "wiper": drives, "integrity": drives, "sectors": drives,
+        "drivehealth": drives, "wiper": drives, "integrity": drives, "sectors": drives,
         "disk": files, "duplicates": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
         "programs": repair, "updatehistory": repair,
         "boottimer": speed, "extensions": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
@@ -36,6 +36,7 @@ public enum ToolGroups {
         "extensions": "browser extensions add-ons addons plugins chrome edge firefox brave safari",
         "burner": "burn cd dvd blu-ray disc audio",
         "disk": "space full drive usage what takes treemap size",
+        "drivehealth": "drive health smart failing dying replace ssd hard disk nvme wear life self-test bad blocks sectors forecast",
         "wiper": "wipe erase shred secure delete sell give away free space",
         "duplicates": "duplicate copies same identical similar photos pictures",
         "empty": "empty folders",
