@@ -55,6 +55,22 @@ enum Screenshots {
             hashState.expectedText = "\(first.hashes["sha256"] ?? "")  version.json\n\(String(repeating: "0", count: 64))  README.md"
             hashState.listFolder = here
         }
+        // Mass Rename: a few sample pictures in a throwaway folder, previewed (never renamed).
+        let trip = NSTemporaryDirectory() + "Kodiak Trip"
+        try? FileManager.default.createDirectory(atPath: trip, withIntermediateDirectories: true)
+        for name in ["IMG_0412.JPG", "IMG_0413.JPG", "IMG_0414.JPG", "img 0415 (copy).jpg", "DSC_9001.JPG"] {
+            FileManager.default.createFile(atPath: trip + "/" + name, contents: Data(name.utf8))
+        }
+        let rename = MassRenameState.shared
+        let sample = MassRename.collect(trip, deep: false, patterns: [])
+        rename.folder = trip
+        rename.existing = sample.existing
+        rename.files = sample.files
+        rename.status = "5 files loaded. Untick any to leave them as they are."
+        var rules = MassRename.Rules()
+        rules.pattern = "Lake Trip {num:3}"
+        rules.extensionRule = "lower"
+        rename.rules = rules
         ProgramsState.shared.apps = Programs.scan()
         ProgramsState.shared.loaded = true
         for app in ProgramsState.shared.apps.prefix(12) { ProgramsState.shared.sizes[app.path] = Programs.size(app.path) }
@@ -64,7 +80,7 @@ enum Screenshots {
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
             ("settings-tools", .settings, .tools),
-            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("rename", .rename, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),

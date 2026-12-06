@@ -73,6 +73,7 @@ struct MainLayout: View {
         switch model.page {
         case .home: HomeView()
         case .checkup: CheckupView()
+        case .rename: MassRenameView()
         case .extensions: ExtensionsView()
         case .cleaner: CleanerView()
         case .schedule: SchedulesView()

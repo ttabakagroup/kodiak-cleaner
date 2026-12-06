@@ -256,6 +256,11 @@ struct UndoView: View {
     /// Every way to undo what Kodiak Cleaner changed, A to Z.
     private var places: [(title: String, about: String, folder: String, noun: String, button: String, action: () -> Void)] {
         [
+            ("Mass Rename", "The last rename Mass Rename did, so the old names can be put back.",
+             MassRename.journalPath, "file", "Undo Last Rename", {
+                 model.page = .rename
+                 MassRenameState.shared.undo()
+             }),
             ("Programs", "Every app Kodiak Cleaner uninstalled. Put Back moves it from the Trash to where it was.",
              Programs.historyFile, "app", "Open Programs History", {
                  ProgramsState.shared.history = Programs.history()
@@ -294,7 +299,10 @@ struct UndoView: View {
         Task.detached(priority: .utility) {
             var found: [String: String] = [:]
             for (title, folder, noun) in list {
-                if folder == Programs.historyFile {
+                if folder == MassRename.journalPath {
+                    let moves = MassRename.loadJournal()?.moves.count ?? 0
+                    found[title] = moves > 0 ? "\(moves) \(moves == 1 ? "file" : "files") renamed last time." : "Nothing saved yet."
+                } else if folder == Programs.historyFile {
                     let entries = Programs.history().filter { !$0.restored }
                     found[title] = UndoPlaces.describe(count: entries.count, newest: entries.first.map { Date(timeIntervalSince1970: $0.date) }, noun: noun)
                 } else {

@@ -19,6 +19,7 @@ let features: [(String, String)] = [
     ("Hash Checker", "MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any file, checked against a pasted or downloaded list."),
     ("Large Files", "The biggest files in a folder, largest first."),
     ("Low Space Alert", "A notification when a drive is almost full."),
+    ("Mass Rename", "Rename many files at once by a pattern, with every new name shown first and Undo Last Rename."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
     ("Programs", "Uninstall apps to the Trash, then clear the files they left in your Library. History puts an app back."),
     ("Scheduled Cleaning", "Clean on chosen days at a set time, or each time you sign in."),
