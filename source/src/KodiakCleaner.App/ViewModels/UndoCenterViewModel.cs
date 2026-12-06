@@ -72,6 +72,8 @@ public sealed class UndoCenterViewModel : ObservableObject, ILoadOnFirstVisit
                 Status(Settings.Data.Drivers), "Open Driver Cleaner", () => _navigate("drivers")),
             new("Duplicate Files", "", "Copies Duplicate Finder moved to a folder instead of deleting, put back where they were.",
                 "Restore lists them.", "Restore Moved Copies", () => _duplicatesRestore.Execute(null)),
+            new("Hosts File", "", "The hosts file as it was before each change Hosts File Editor saved. Copy one back over the hosts file to undo.",
+                Status(Settings.Data.HostsFile, "*.txt"), "Open Hosts File Backups", () => Elevation.OpenFolder(Settings.Data.HostsFile)),
             new("Programs", "", "Program entries you deleted, renamed or cleaned up. Uninstalled programs are only recorded: install them again to get them back.",
                 Status(Settings.Data.ProgramsHistory, "*", "file"), "Open Programs History", () => ProgramHistoryWindow.Show(owner)),
             new("Recycle Bin", "", "Files Duplicate Finder, Large Files, Empty Folders and uninstall leftovers removed go to the Recycle Bin.",

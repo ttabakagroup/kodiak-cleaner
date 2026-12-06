@@ -148,6 +148,7 @@ public static class CommandLineHelp
         new("duplicates", "Duplicate Finder"),
         new("emptyfolders", "Empty Folders"),
         new("hash", "Hash Checker"),
+        new("hosts", "Hosts File Editor"),
         new("integrity", "Integrity Check"),
         new("largefiles", "Large Files"),
         new("rename", "Mass Rename"),

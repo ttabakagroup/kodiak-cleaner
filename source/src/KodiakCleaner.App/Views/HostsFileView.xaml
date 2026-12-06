@@ -1,0 +1,79 @@
+<UserControl x:Class="KodiakCleaner.App.Views.HostsFileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:KodiakCleaner.App.Views">
+    <!-- Hosts File Editor (clarity review feature, 0.9.43): entries with On switches, Add and Remove, backed up first. -->
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="Hosts File Editor" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Windows' hosts file sends a website's name to an address you choose before asking the internet. Point a name at 0.0.0.0 to block it everywhere on this PC, or at a computer on your network. Every change copies the old file first." />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Add an Entry" Style="{StaticResource SectionTitle}" />
+                <WrapPanel Margin="0,8,0,0">
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Address" Style="{StaticResource SettingTitle}" />
+                        <TextBox Text="{Binding NewAddress, UpdateSourceTrigger=PropertyChanged}" Width="160" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Names" Style="{StaticResource SettingTitle}" />
+                        <TextBox Text="{Binding NewHosts, UpdateSourceTrigger=PropertyChanged}" Width="320" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Note" Style="{StaticResource SettingTitle}" />
+                        <TextBox Text="{Binding NewComment, UpdateSourceTrigger=PropertyChanged}" Width="200" />
+                    </StackPanel>
+                    <Button Command="{Binding AddCommand}" Style="{StaticResource AccentButton}" VerticalAlignment="Bottom">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Add" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+                <TextBlock Text="0.0.0.0 blocks the names. Several names can share one line, separated by spaces or commas." TextWrapping="Wrap"
+                           Foreground="{DynamicResource Muted}" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Command="{Binding RemoveCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Remove" />
+                </StackPanel>
+            </Button>
+            <Button DockPanel.Dock="Left" Command="{Binding OpenBackupsCommand}" Content="Open Backups" />
+            <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" Margin="0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Refresh" />
+                </StackPanel>
+            </Button>
+        </DockPanel>
+
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+        <Border Style="{StaticResource Card}" Padding="8">
+            <DataGrid x:Name="Grid" views:Placeholder.Title="No Entries"
+                      views:Placeholder.Text="Entries in the hosts file show here. Add one above to block a name or point it at an address."
+                      ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Names" Binding="{Binding Hosts}" Width="2*" />
+                    <DataGridTextColumn Header="What Happens" Binding="{Binding What}" Width="*" />
+                    <DataGridTextColumn Header="Note" Binding="{Binding Comment}" Width="*" />
+                    <DataGridTemplateColumn Header="On" Width="80" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsOn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          HorizontalAlignment="Center" AutomationProperties.Name="{Binding Hosts}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</UserControl>

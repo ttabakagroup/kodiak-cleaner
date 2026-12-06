@@ -89,7 +89,7 @@ export const cliPages = [
   ["about", "About"], ["archives", "Archives and Discs"], ["boottimer", "Boot Timer"], ["extensions", "Browser Extensions"], ["builtinapps", "Built-In Apps"],
   ["checkup", "Check My PC"], ["cleaner", "Cleaner"], ["optimize", "Defrag and TRIM"], ["burner", "Disc Burner"], ["disk", "Disk Analyzer"],
   ["wiper", "Drive Wiper"], ["drivers", "Driver Cleaner"], ["duplicates", "Duplicate Finder"], ["emptyfolders", "Empty Folders"],
-  ["hash", "Hash Checker"], ["integrity", "Integrity Check"], ["largefiles", "Large Files"], ["rename", "Mass Rename"],
+  ["hash", "Hash Checker"], ["hosts", "Hosts File Editor"], ["integrity", "Integrity Check"], ["largefiles", "Large Files"], ["rename", "Mass Rename"],
   ["privacyswitches", "Privacy Switches"], ["programupdates", "Program Updates"], ["programs", "Programs"], ["registry", "Registry"], ["resources", "Resource Watch"], ["rightclick", "Right-Click Menu Cleanup"], ["tasks", "Scheduled Tasks"],
   ["sectors", "Sector Viewer"], ["services", "Services"], ["settings", "Settings"], ["startup", "Startup"], ["sysinfo", "System Information"],
   ["restore", "System Restore"], ["taskmanager", "Task Manager"], ["undo", "Undo Center"], ["updatehistory", "Update History"], ["usbwriter", "USB Writer"],

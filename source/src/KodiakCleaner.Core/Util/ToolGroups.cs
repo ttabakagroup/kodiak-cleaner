@@ -25,7 +25,7 @@ public static class ToolGroups
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
-        ["drivers"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["programupdates"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
+        ["drivers"] = Repair, ["hosts"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["programupdates"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
         ["boottimer"] = Speed, ["builtinapps"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
@@ -49,6 +49,7 @@ public static class ToolGroups
         ["duplicates"] = "duplicate copies same identical similar photos pictures",
         ["emptyfolders"] = "empty folders",
         ["hash"] = "hash checksum sha md5 verify download",
+        ["hosts"] = "hosts file block website ads domain redirect dns network",
         ["integrity"] = "sfc dism chkdsk repair check health errors memory test",
         ["largefiles"] = "large big biggest files space",
         ["rename"] = "rename bulk batch files names",

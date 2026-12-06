@@ -44,6 +44,7 @@
         <DataTemplate DataType="{x:Type vm:PrivacySwitchesViewModel}"><views:PrivacySwitchesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:RightClickMenuViewModel}"><views:RightClickMenuView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ServicesViewModel}"><views:ServicesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HostsFileViewModel}"><views:HostsFileView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:OptimizeViewModel}"><views:OptimizeView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:IntegrityCheckViewModel}"><views:IntegrityCheckView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>

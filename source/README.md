@@ -309,25 +309,25 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 
 | Key | Page | Key | Page |
 |---|---|---|---|
-| `about` | About | `programupdates` | Program Updates |
-| `archives` | Archives and Discs | `programs` | Programs |
-| `boottimer` | Boot Timer | `registry` | Registry |
-| `extensions` | Browser Extensions | `resources` | Resource Watch |
-| `builtinapps` | Built-In Apps | `rightclick` | Right-Click Menu Cleanup |
-| `checkup` | Check My PC | `tasks` | Scheduled Tasks |
-| `cleaner` | Cleaner | `sectors` | Sector Viewer |
-| `optimize` | Defrag and TRIM | `services` | Services |
-| `burner` | Disc Burner | `settings` | Settings |
-| `disk` | Disk Analyzer | `startup` | Startup |
-| `wiper` | Drive Wiper | `sysinfo` | System Information |
-| `drivers` | Driver Cleaner | `restore` | System Restore |
-| `duplicates` | Duplicate Finder | `taskmanager` | Task Manager |
-| `emptyfolders` | Empty Folders | `undo` | Undo Center |
-| `hash` | Hash Checker | `updatehistory` | Update History |
+| `about` | About | `privacyswitches` | Privacy Switches |
+| `archives` | Archives and Discs | `programupdates` | Program Updates |
+| `boottimer` | Boot Timer | `programs` | Programs |
+| `extensions` | Browser Extensions | `registry` | Registry |
+| `builtinapps` | Built-In Apps | `resources` | Resource Watch |
+| `checkup` | Check My PC | `rightclick` | Right-Click Menu Cleanup |
+| `cleaner` | Cleaner | `tasks` | Scheduled Tasks |
+| `optimize` | Defrag and TRIM | `sectors` | Sector Viewer |
+| `burner` | Disc Burner | `services` | Services |
+| `disk` | Disk Analyzer | `settings` | Settings |
+| `wiper` | Drive Wiper | `startup` | Startup |
+| `drivers` | Driver Cleaner | `sysinfo` | System Information |
+| `duplicates` | Duplicate Finder | `restore` | System Restore |
+| `emptyfolders` | Empty Folders | `taskmanager` | Task Manager |
+| `hash` | Hash Checker | `undo` | Undo Center |
+| `hosts` | Hosts File Editor | `updatehistory` | Update History |
 | `integrity` | Integrity Check | `usbwriter` | USB Writer |
 | `largefiles` | Large Files | `virtualdrives` | Virtual Drives |
 | `rename` | Mass Rename | `windowsimage` | Windows Image |
-| `privacyswitches` | Privacy Switches |  |  |
 
 Settings pages open the same way:
 
@@ -398,6 +398,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | **Duplicate Finder** | Finds files with identical contents (size, quick hash, then full SHA-256) in folders or on whole drives (one, several or all; Windows, program folders and AppData are skipped). Run as administrator, a whole NTFS drive is listed straight from its file table, which is much faster than opening every folder, and only files of the same size are ever hashed. In-Depth also finds files that are alike (edited copies, re-saved pictures, older drafts), ranked by how alike they are. Name Matching can also list files by similar names alone, leave out copy marks, version words, dates, numbers or your own words, and gather files by name patterns you type (for example `Invoice #.pdf`). Every similar set is hash checked as part of the search: files with the same SHA-256 as another file in their set are marked Identical and can be ticked. Verify Hashes reads the files again and confirms each set by SHA-256. Only files with a matching SHA-256 can be ticked, and Keep Original ticks every copy but the likely original, which is listed first in each set. Results are a table with one row per copy (name, folder, size, modified, notes) under a heading for each set, the sets that free the most space first. Removed copies go to the Recycle Bin or to a folder you choose, sorted by their old folders with a report of where each came from and which copy stayed, and Restore puts any of them back. The last copy is never removed. |
 | **Empty Folders** | Finds folders with nothing inside on whole drives (one, several or all) or in folders you pick, and moves the ones you choose to the Recycle Bin. Windows, program, AppData and hidden folders are never searched, and every account's personal folders are never offered. |
 | **Hash Checker** | Works out the MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any files you add or drop on the page (folders too), in one read per file, and checks them against hashes you paste from a download page or load from a checksum file (.sha256, .md5, SHA256SUMS and the formats sha256sum, macOS, certutil and PowerShell write). Each file shows Verified, Doesn't Match or Not in the List; a loaded list adds the files it names from its folder. Dropping or adding a file opens everything about it (path, size, dates and all five hashes), also when Kodiak Cleaner runs as administrator. Ctrl+F finds a file by name or any part of a hash, the right-click menu copies any hash of the highlighted files, Create Hash File saves name.sha256 (or the shown kind) beside each file so it can be checked later or by whoever receives it, and Save Checksum File writes one list sha256sum can check. Files are only read, never changed or sent anywhere. |
+| **Hosts File Editor** | Lists the entries in Windows' hosts file (names, what happens to them, note) with an On switch each, and adds or removes entries; 0.0.0.0 blocks a name. Only the changed lines are touched: turning an entry off comments it out. Every save copies the old file to Backups\Hosts File first and flushes Windows' name cache. Saving needs administrator. |
 | **Integrity Check** | Checks and repairs Windows and your drives with Windows' own tools, one card per check (A to Z): Drive Error History (drive and file system errors Windows logged in the last 30 days, explained in plain words), Drive File System (checks ticked drives while you work; Repair fixes them, the Windows drive at the next restart, with an optional Look for Bad Sectors), Drive Health (each drive's own report: failing or not, temperature, wear, uncorrected errors; Scan Every Sector reads the chosen drive end to end, read-only, for unreadable or slow areas, with a Healthy, Warning or Failing verdict), Memory Test (opens Windows' Memory Diagnostic and shows its last result), Windows Component Store (check, and repair from Windows Update) and Windows System Files (check, and repair damaged or changed Windows files; if that fails it offers to repair the Component Store and try again). Check Everything runs every check without changing anything. Repairs ask first and can't be stopped halfway. Windows' messages show under Details and are saved in Reports\Integrity Check; Open Reports (at the top and beside the details) opens that folder. Most checks need administrator rights. |
 | **Large Files** | Lists the biggest files in a folder (50 MB and up, your choice) and moves the ones you pick to the Recycle Bin. Windows, program folders, and hidden or system files are skipped. |
 | **Mass Rename** | Renames a set of files in a folder (and its subfolders, if you like) by a pattern you set: the old name, a counting number, the folder name, date created, modified or taken, parts of the old name, plus Find and Replace (with regular expressions), letter case, a new or tidied extension and tidy spaces. Every new name is shown next to the old one before anything changes, names Windows wouldn't accept or that two files would share are flagged and skipped, and Undo Last Rename puts the names back. Windows, program folders and AppData are never offered. |

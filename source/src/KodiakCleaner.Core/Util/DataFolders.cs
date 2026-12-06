@@ -8,6 +8,7 @@ namespace KodiakCleaner.Core.Util;
 /// Kodiak Cleaner\
 ///   Backups\Drivers\           driver packages exported before Driver Cleaner removes them
 ///   Backups\Event Logs\        Windows event logs saved before they are cleared
+///   Backups\Hosts File\    a copy of the hosts file before Hosts File Editor saves a change
 ///   Backups\Mass Rename\       the last rename, so Undo Last Rename can put the old names back
 ///   Backups\Programs History\  what the Programs page removed, and how to put it back
 ///   Backups\Registry\          a .reg file before every registry change (double-click to undo)
@@ -23,7 +24,7 @@ namespace KodiakCleaner.Core.Util;
 public sealed class DataFolders
 {
     public const string FolderName = "Kodiak Cleaner";
-    public const string DriversName = "Drivers", EventLogsName = "Event Logs", MassRenameName = "Mass Rename",
+    public const string DriversName = "Drivers", EventLogsName = "Event Logs", HostsFileName = "Hosts File", MassRenameName = "Mass Rename",
         ProgramsHistoryName = "Programs History", RegistryName = "Registry", ScheduledTasksName = "Scheduled Tasks",
         SettingsName = "Settings", StartupHistoryName = "Startup History";
 
@@ -32,7 +33,7 @@ public sealed class DataFolders
     /// nothing saves into a Backups folder missing from here, so the list can't fall behind a new tool.
     /// </summary>
     public static readonly string[] BackupKinds =
-        [DriversName, EventLogsName, MassRenameName, ProgramsHistoryName, RegistryName, ScheduledTasksName, SettingsName, StartupHistoryName];
+        [DriversName, EventLogsName, HostsFileName, MassRenameName, ProgramsHistoryName, RegistryName, ScheduledTasksName, SettingsName, StartupHistoryName];
 
     public DataFolders(string root)
     {
@@ -55,6 +56,7 @@ public sealed class DataFolders
     public string UpdateHistory => Path.Combine(Root, "Update History");
     public string Drivers => Path.Combine(Backups, DriversName);
     public string EventLogs => Path.Combine(Backups, EventLogsName);
+    public string HostsFile => Path.Combine(Backups, HostsFileName);
     public string MassRename => Path.Combine(Backups, MassRenameName);
     public string ProgramsHistory => Path.Combine(Backups, ProgramsHistoryName);
     public string Registry => Path.Combine(Backups, RegistryName);

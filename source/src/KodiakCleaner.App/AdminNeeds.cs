@@ -33,6 +33,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(DuplicatesViewModel)] = new([],
             ["Whole NTFS drives are listed straight from the drive's file table, instead of folder by folder."]),
         [typeof(ExtensionsViewModel)] = Need("Turning off or removing Chrome, Edge and Brave extensions, which uses the browsers' policies."),
+        [typeof(HostsFileViewModel)] = Need("Saving any change to the hosts file (reading it works without)."),
         [typeof(IntegrityCheckViewModel)] = Need(
             "Drive File System, Windows Component Store and Windows System Files.",
             "Drive Health's Scan Every Sector, temperature, wear and error counts."),
