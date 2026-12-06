@@ -46,6 +46,29 @@ public sealed class RenameRules
 
 public enum RenameState { Ready, Unchanged, Problem, Skipped }
 
+/// <summary>Mass Rename's Simple choices (one-click audit, Ted 2026-12-06).</summary>
+public enum RenamePreset { NumberThem, ByDateTaken, TidyNames }
+
+/// <summary>The rules behind each Simple choice; Advanced starts from them.</summary>
+public static class RenamePresets
+{
+    /// <summary>
+    /// Number Them: "Holiday 001", "Holiday 002" in name order, with the folder's name when no name is typed. Name by Date Taken:
+    /// "2026-07-04 001" (a picture's date taken, else date modified), numbered in date-modified order. Tidy the Names: underscores and dots
+    /// become spaces, doubled spaces go, and every word starts with a capital.
+    /// </summary>
+    public static RenameRules Rules(RenamePreset preset, string? baseName = null)
+    {
+        var name = new string((baseName ?? "").Where(c => c is not ('{' or '}')).ToArray()).Trim();
+        return preset switch
+        {
+            RenamePreset.ByDateTaken => new RenameRules { Pattern = "{taken} {num:3}", Order = RenameOrder.DateModified },
+            RenamePreset.TidyNames => new RenameRules { Pattern = "{name}", Find = @"[_.]+", Replace = " ", UseRegex = true, Case = RenameCase.Title, TidySpaces = true },
+            _ => new RenameRules { Pattern = (name.Length > 0 ? name : "{folder}") + " {num:3}", Order = RenameOrder.Name },
+        };
+    }
+}
+
 /// <summary>One row of the preview: the file, the name it would get, and whether it can.</summary>
 public sealed record RenamePlanItem(RenameFile File, string NewName, RenameState State, string Note)
 {

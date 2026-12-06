@@ -5,6 +5,9 @@ namespace KodiakCleaner.Core.Tools;
 /// <summary>How a Check My PC result looks: a green tick, an amber note, or a red warning.</summary>
 public enum CheckLevel { Good, Notice, Warning }
 
+/// <summary>A fix Check My PC's Fix What It Can makes on its own.</summary>
+public enum CheckFix { RestorePoint, EmptyRecycleBin, Clean }
+
 /// <summary>One line of Check My PC: what was looked at, what was found, and the page that fixes it ("" for none).</summary>
 public sealed record CheckResult(string Title, string Detail, CheckLevel Level, string ActionLabel = "", string ActionPage = "");
 
@@ -80,6 +83,29 @@ public static class PcCheckup
         if (notes > 0) parts.Add(notes == 1 ? "1 suggestion" : $"{notes} suggestions");
         return string.Join(" and ", parts) + ".";
     }
+
+    /// <summary>
+    /// Fix What It Can (one-click audit, Ted 2026-12-06): the safe fixes for what was found, in the order they run. A restore point
+    /// comes first so the rest can be undone; the cleaning runs last because it opens the Cleaner with the person's own ticks.
+    /// Free space, startup programs, restarts and the battery need a person's choice, so they keep their buttons.
+    /// </summary>
+    public static List<CheckFix> Fixes(IEnumerable<CheckResult> results)
+    {
+        var titles = results.Where(r => r.Level != CheckLevel.Good).Select(r => r.Title).ToHashSet();
+        var list = new List<CheckFix>();
+        if (titles.Contains("Restore Point")) list.Add(CheckFix.RestorePoint);
+        if (titles.Contains("Recycle Bin")) list.Add(CheckFix.EmptyRecycleBin);
+        if (titles.Contains("Last Cleaning")) list.Add(CheckFix.Clean);
+        return list;
+    }
+
+    /// <summary>What Fix What It Can will do, for its one confirmation.</summary>
+    public static string FixesText(IReadOnlyList<CheckFix> fixes) => string.Join("\n", fixes.Select(f => "• " + f switch
+    {
+        CheckFix.RestorePoint => "Create a restore point, so a bad driver or update can be rolled back",
+        CheckFix.EmptyRecycleBin => "Empty the Recycle Bin",
+        _ => "Run the Cleaner with the items ticked on its page",
+    }));
 
     /// <summary>Warnings first, then suggestions, then what's fine; each group in the order checked.</summary>
     public static List<CheckResult> Order(IEnumerable<CheckResult> results) =>

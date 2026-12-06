@@ -486,7 +486,9 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         // Giving a drive away (Ted, 0.8.118): picks the Wipe Type Step 2's tip recommends for the ticked drives.
         UseGiveAwayCommand = new RelayCommand(UseGiveAway, () => !IsBusy);
         foreach (var (label, value) in new[] { ("Free Space Only", false), ("Entire Drive", true) })
-            Modes.Add(new Choice<bool>(label, value, !value, v => { EntireDrive = v; }));
+            Modes.Add(new Choice<bool>(label, value, !value, v => { EntireDrive = v; SyncModes(); }));
+        foreach (var (label, value) in new[] { ("Wipe Free Space", false), ("Erase a Drive to Give Away", true) })
+            SimpleModes.Add(new Choice<bool>(label, value, !value, v => { EntireDrive = v; SyncModes(); }));
         foreach (var m in new[] { WipeMethod.Zeros, WipeMethod.Dod3, WipeMethod.Dod7, WipeMethod.Pass30 })
             MethodChoices.Add(new Choice<WipeMethod>(WipeMethods.Name(m), m, m == Method, v => Method = v));
         ToggleMorePassesCommand = new RelayCommand(() => { _morePasses = !_morePasses; ShowPassChoices(); }, () => !IsBusy);
@@ -526,6 +528,66 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
     public ObservableCollection<WipeableDrive> Drives { get; } = new();
     public ObservableCollection<WipeDiskRow> Disks { get; } = new();
     public List<Choice<bool>> Modes { get; } = new();
+    /// <summary>Simple's two jobs, the same two modes in plain words.</summary>
+    public List<Choice<bool>> SimpleModes { get; } = new();
+
+    private void SyncModes()
+    {
+        foreach (var c in Modes.Concat(SimpleModes)) c.IsSelected = c.Value == EntireDrive;
+        if (IsSimple) ApplySimple();
+        OnPropertyChanged(nameof(ActionsStep));
+    }
+
+    // ---------------------------------------------------------------- Simple and Advanced (one-click audit, Ted 2026-12-06)
+
+    private bool _simple = ToolView.StartsSimple("wiper");
+    /// <summary>
+    /// Simple: two jobs. Wipe Free Space (pick a drive letter, Wipe) uses the default passes. Erase a Drive to Give Away
+    /// (tick the drive, Wipe) uses the Wipe Type the giving-away tip recommends for the ticked drives' type and the recommended
+    /// format, never leaves the drive uninitialized and keeps every confirmation. Advanced has every choice, starting from those.
+    /// </summary>
+    public bool IsSimple
+    {
+        get => _simple;
+        set
+        {
+            if (!Set(ref _simple, value)) return;
+            OnPropertyChanged(nameof(IsAdvanced));
+            OnPropertyChanged(nameof(ActionsStep));
+            ToolView.Remember("wiper", value);
+            if (value) ApplySimple();
+        }
+    }
+    public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
+
+    /// <summary>Entire Drive's Actions step: 4 in Advanced, 2 in Simple (Steps 2 and 3 are Advanced only).</summary>
+    public string ActionsStep => IsSimple ? "2" : "4";
+
+    /// <summary>Simple's picks for Erase a Drive to Give Away: the giving-away Wipe Type and the recommended format, set up ready to use.</summary>
+    private void ApplySimple()
+    {
+        if (IsBusy) return;
+        if (LeaveUninitialized) LeaveUninitialized = false;
+        if (EntireDrive)
+        {
+            UseGiveAway();
+            UseRecommended();
+        }
+        OnPropertyChanged(nameof(SimplePlan));
+    }
+
+    /// <summary>What Simple's Erase a Drive to Give Away will do, in one paragraph above the Wipe button.</summary>
+    public string SimplePlan
+    {
+        get
+        {
+            var fs = _recommended is { } f ? $"{(f.Gpt ? "GPT" : "MBR")} and {f.FileSystem}" : "the format that suits its type";
+            return TickedCount == 0
+                ? "Tick the drive above. Kodiak Cleaner picks the erase that suits giving it away or selling it, and the right format for its type."
+                : $"{WipeMethods.LevelName(Level)} erase, the one that suits giving {(TickedCount == 1 ? "this drive" : "these drives")} away or selling {(TickedCount == 1 ? "it" : "them")}, " +
+                  $"then set up with {fs} so it's ready to use. Advanced has every other choice.";
+        }
+    }
     public List<Choice<WipeMethod>> MethodChoices { get; } = new();
     public List<Choice<WipeLevel>> LevelChoices { get; } = new();
     public List<Choice<string>> FileSystemChoices { get; } = new();
@@ -544,6 +606,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
             OnPropertyChanged(nameof(ShowVerify));
             OnPropertyChanged(nameof(MethodHint));
             OnPropertyChanged(nameof(ShowGiveAwayButton));
+            OnPropertyChanged(nameof(SimplePlan));
             foreach (var d in Disks) d.Method = MethodFor(d.Disk);
             ShowPassChoices();
         }
@@ -692,6 +755,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
 
     private void OnRecommendChanged()
     {
+        OnPropertyChanged(nameof(SimplePlan));
         OnPropertyChanged(nameof(RecommendTitle));
         OnPropertyChanged(nameof(RecommendText));
         OnPropertyChanged(nameof(IsCustomFormat));
@@ -899,6 +963,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
 
     private void OnTickedChanged()
     {
+        if (IsSimple && EntireDrive && !IsBusy) { UseGiveAway(); OnPropertyChanged(nameof(SimplePlan)); }
         OnPropertyChanged(nameof(AllChecked));
         OnPropertyChanged(nameof(TickedCount));
         OnPropertyChanged(nameof(SelectedWarning));

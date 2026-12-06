@@ -129,11 +129,61 @@
             </Border>
         </Grid>
 
+        <!-- Simple (one-click audit, Ted 2026-12-06): one button per maker whose driver is on this PC. -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" VerticalAlignment="Top" Margin="12,0,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Refresh" />
+                        </StackPanel>
+                    </Button>
+                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Top">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton GroupName="DriverViewSimple" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
+                            <RadioButton GroupName="DriverViewSimple" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="Remove a Driver" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Text="One click removes that maker's driver and its leftovers. Each package is backed up and a restore point is made first. Advanced lets you pick each part and the options." />
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding SimpleRemovals}" Margin="0,14,0,0" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"
+                              tc:Placeholder.Text="No graphics or Realtek audio driver was found. Click Refresh to look again.">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding Command}" Style="{StaticResource AccentButton}" Margin="0,0,10,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding Label}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Visibility="{Binding HasSimpleRemovals, Converter={StaticResource BoolToVis}}" />
+                <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+        </Border>
+
         <!-- Maker, options and the main action. -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
             <StackPanel>
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Style="{StaticResource SegmentHost}" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="DriverViewAdvanced" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
+                                <RadioButton GroupName="DriverViewAdvanced" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
+                            </StackPanel>
+                        </Border>
                         <Button Command="{Binding RefreshCommand}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -185,7 +235,7 @@
             </StackPanel>
         </Border>
 
-        <Border Style="{StaticResource Card}" Padding="8">
+        <Border Style="{StaticResource Card}" Padding="8" Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />

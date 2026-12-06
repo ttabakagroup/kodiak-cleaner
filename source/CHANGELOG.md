@@ -8,6 +8,15 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.42 Beta] - 2026-12-06
 
 ### New
+- One click for the usual job: Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view with one main button and safe picks, and an Advanced view with every setting, starting from Simple's picks. Settings > General > Open Tools In chooses Simple, Advanced or the way you left each tool.
+- Duplicate Finder Simple: My Files, Every Drive or A Folder, then Find Duplicates; every copy but the likely original comes ticked, and Remove Extra Copies sends them to the Recycle Bin.
+- Drive Wiper Simple: Wipe Free Space, or Erase a Drive to Give Away in two steps, with the erase and format picked for the drive's type. Every warning and confirmation stays.
+- Driver Cleaner Simple: one Remove the [maker] Driver button for each driver on this PC, backed up with a restore point first.
+- Mass Rename Simple: Number Them, Name by Date Taken or Tidy the Names, with the preview before anything changes.
+- Check My PC: Fix What It Can makes a restore point, empties the Recycle Bin and runs the Cleaner, only where the checks suggest it, after one question.
+- Integrity Check: Check and Repair runs every check, then asks Windows to repair its own files only if a check found damage.
+- Registry: Scan and Fix. Defrag and TRIM: Optimize All Drives. Disk Analyzer: Scan the Windows Drive. Empty Folders: Find and Remove, starting from your whole user folder.
+- Privacy Switches: Make Everything Private and Put Windows' Defaults Back (were Turn All On and Turn All Off).
 - Apps and Updates, a new tool under Repair and History, with two tabs. Built-In Apps removes the apps that came with Windows and you never use, such as Clipchamp, News or Solitaire; apps Windows needs are marked Keep, and every removed app has a Get It Again button that opens it in the Microsoft Store. Updates shows which of your programs have a newer version and updates one, or all at once, with Windows Package Manager; it goes online only after you turn it on there.
 - Drive Health, a new tool under Drives: every drive's details (model, make, serial number, firmware, powered-on time, temperature, wear and more) with a plain recommendation, Good, Keep an Eye on It, Replace Soon or Replace Now, and the reasons. See every self-monitoring value with what it means, ask a drive to test itself (Short or Extended), or read every sector with the Surface Test. Each check is kept in the drive's history so growing problems show up, SSDs get an estimate of when their rated life runs out, and a report is saved by itself whenever a drive should be replaced. Nothing is ever written to your drives.
 - Drive Health keeps a permanent log for every drive, in a protected folder that Kodiak Cleaner can only add to: nobody can change or delete a line without taking ownership of the folder first, and every line is chained to the one before, so the page says if anything was changed or removed.

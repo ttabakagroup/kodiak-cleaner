@@ -54,6 +54,13 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
         RefreshCommand = new RelayCommand(RefreshAsync, () => !IsBusy);
         AnalyzeCommand = new RelayCommand(AnalyzeAsync, () => !IsBusy && Drives.Any(d => d.IsChecked && d.Drive.Action == OptimizeAction.Defragment));
         OptimizeCommand = new RelayCommand(OptimizeAsync, () => !IsBusy && Drives.Any(d => d.IsChecked));
+        // Optimize All Drives (one-click audit, Ted 2026-12-06): ticks every drive that can be optimized, then optimizes them.
+        OptimizeAllCommand = new RelayCommand(() =>
+        {
+            foreach (var d in Drives) d.IsChecked = d.CanOptimize;
+            OnPropertyChanged(nameof(AllChecked));
+            return OptimizeAsync();
+        }, () => !IsBusy && Drives.Any(d => d.CanOptimize));
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
     }
 
@@ -131,6 +138,8 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
             return null;
         });
     }
+
+    public System.Windows.Input.ICommand OptimizeAllCommand { get; }
 
     private async Task OptimizeAsync()
     {

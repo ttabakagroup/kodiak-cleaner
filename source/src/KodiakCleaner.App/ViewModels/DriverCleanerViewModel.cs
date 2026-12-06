@@ -80,6 +80,51 @@ public sealed class DriverCleanerViewModel : ObservableObject, ILoadOnFirstVisit
     public bool HasAdapters => Adapters.Count > 0;
     /// <summary>One Get the Latest Driver button per maker found (A to Z), shown in the Graphics card's button row.</summary>
     public ObservableCollection<AdapterItem> DriverLinks { get; } = new();
+
+    // ------------------------------------------------------------------ Simple and Advanced (one-click audit, Ted 2026-12-06)
+
+    private bool _simple = ToolView.StartsSimple("drivers");
+    /// <summary>
+    /// Simple: one Remove the [maker] Driver button for each maker whose driver is on this PC, with the parts that belong to the
+    /// driver ticked as in Advanced, a backup of each package and a restore point. Advanced has the maker choice, the list and the options.
+    /// </summary>
+    public bool IsSimple
+    {
+        get => _simple;
+        set
+        {
+            if (!Set(ref _simple, value)) return;
+            OnPropertyChanged(nameof(IsAdvanced));
+            ToolView.Remember("drivers", value);
+        }
+    }
+    public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
+
+    /// <summary>Simple's buttons: each maker with a driver package on this PC (graphics makers first, then Realtek Audio).</summary>
+    public ObservableCollection<SimpleDriverRemoval> SimpleRemovals { get; } = new();
+    public bool HasSimpleRemovals => SimpleRemovals.Count > 0;
+
+    private void FillSimple()
+    {
+        SimpleRemovals.Clear();
+        foreach (var v in Enum.GetValues<DriverVendor>().OrderBy(v => v == DriverVendor.Realtek).ThenBy(DriverCleaner.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            if (!_packages.Any(p => DriverCleaner.IsCandidate(p, v))) continue;
+            var name = v == DriverVendor.Realtek ? "Realtek Audio" : DriverCleaner.Name(v);
+            SimpleRemovals.Add(new SimpleDriverRemoval($"Remove the {name} Driver", v, new RelayCommand(() => RemoveSimpleAsync(v), () => !IsBusy)));
+        }
+        OnPropertyChanged(nameof(HasSimpleRemovals));
+    }
+
+    /// <summary>One click: the maker's driver with the parts ticked by default, backed up first, with a restore point. Its warning still asks.</summary>
+    private async Task RemoveSimpleAsync(DriverVendor v)
+    {
+        PickVendor(v);
+        foreach (var c in Vendors) c.IsSelected = c.Value == v;
+        BackUpPackages = true;
+        CreateRestorePoint = true;
+        await CleanAsync();
+    }
     public ICommand RefreshCommand { get; }
     public ICommand CleanCommand { get; }
     public ICommand SafeModeCommand { get; }
@@ -254,6 +299,7 @@ public sealed class DriverCleanerViewModel : ObservableObject, ILoadOnFirstVisit
             }
             foreach (var c in Vendors) c.IsSelected = c.Value == Vendor;
             Fill();
+            FillSimple();
         }
         finally { IsBusy = false; }
     }
@@ -639,3 +685,6 @@ public sealed class DriverCleanerViewModel : ObservableObject, ILoadOnFirstVisit
             Dialogs.Error("System Configuration couldn't be opened. Press the Windows key + R, type msconfig and press Enter.");
     }
 }
+
+/// <summary>One of Driver Cleaner's Simple buttons.</summary>
+public sealed record SimpleDriverRemoval(string Label, DriverVendor Vendor, ICommand Command);

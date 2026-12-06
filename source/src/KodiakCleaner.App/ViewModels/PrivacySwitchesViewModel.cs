@@ -171,9 +171,9 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
         var rows = Rows.Where(r => r.IsOn != on && (!r.NeedsAdmin || Elevation.IsAdministrator)).ToList();
         if (rows.Count == 0) return;
         if (!Dialogs.Confirm(on
-                ? $"Turn on {rows.Count} privacy switches? Each change is backed up first."
+                ? $"Make everything private by turning on {rows.Count} privacy switches? Each change is backed up first."
                 : $"Put Windows' default back for {rows.Count} switches? Each change is backed up first.",
-                on ? "Turn All On" : "Turn All Off")) return;
+                on ? "Make Everything Private" : "Put Windows' Defaults Back")) return;
         foreach (var r in rows) if (Write(r.Switch, on)) r.Show(on);
         Count();
     }

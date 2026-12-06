@@ -145,6 +145,10 @@ public sealed class Settings
     /// sidebar and the jump list, but kept in <see cref="Favorites"/> and <see cref="ToolsOrder"/> so turning one back on puts it
     /// where it was. Empty shows every tool; Reset to Default empties it.</summary>
     public List<string> HiddenTools { get; set; } = new();
+    /// <summary>Settings › General › Open Tools In (one-click audit, Ted 2026-12-06; <c>[Layout] OpenToolsIn</c>).</summary>
+    public KodiakCleaner.Core.Util.OpenToolsIn OpenToolsIn { get; set; } = KodiakCleaner.Core.Util.OpenToolsIn.LastUsed;
+    /// <summary>The view each tool with a Simple and Advanced switch was last left in (<c>[Layout] ToolViews</c>; true = Simple).</summary>
+    public Dictionary<string, bool> ToolViews { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Cookies to Keep (0.9.43, <c>[Cleaning] CookiesToKeep</c>): sites whose cookies the Cleaner leaves alone.</summary>
     public List<string> CookiesToKeep { get; set; } = new();
     /// <summary>Program Updates (0.9.43, <c>[Programs] UpdatesAllowed</c>): winget checks online, so off until the page's Turn On.</summary>
@@ -430,6 +434,8 @@ public sealed class Settings
         SidebarWidth = Math.Clamp(ini.GetInt("General", "SidebarWidth", SidebarWidth), MinSidebarWidth, MaxSidebarWidth);
         PaneSizes = ini.Get("Layout", "Panes") ?? "";
         WindowPlacement = ini.Get("Layout", "Window") ?? "";
+        OpenToolsIn = KodiakCleaner.Core.Util.ToolViews.ParseOpenIn(ini.Get("Layout", "OpenToolsIn"));
+        ToolViews = KodiakCleaner.Core.Util.ToolViews.Parse(ini.Get("Layout", "ToolViews"));
         HiddenTools = (ini.Get("Layout", "HiddenTools") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         CookiesToKeep = (ini.Get("Cleaning", "CookiesToKeep") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(KodiakCleaner.Core.Cleaning.CookieKeep.Normalize).OfType<string>().Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
@@ -571,6 +577,8 @@ public sealed class Settings
         ini.Set("Layout", "Panes", PaneSizes);
         ini.Set("Layout", "Window", WindowPlacement);
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
+        ini.Set("Layout", "OpenToolsIn", OpenToolsIn.ToString());
+        ini.Set("Layout", "ToolViews", KodiakCleaner.Core.Util.ToolViews.Format(ToolViews));
         ini.Set("Cleaning", "CookiesToKeep", string.Join(",", CookiesToKeep));
         ini.Set("Programs", "UpdatesAllowed", ProgramUpdatesAllowed);
         ini.Set("Built-In Apps", "Removed", RemovedApp.FormatList(RemovedApps));

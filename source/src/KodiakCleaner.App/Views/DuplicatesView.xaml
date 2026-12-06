@@ -33,10 +33,17 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button Content="Cancel" Command="{Binding CancelCommand}"
                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                <!-- Simple and Advanced (one-click audit, Ted 2026-12-06), as in USB Writer. -->
+                <Border Style="{StaticResource SegmentHost}" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton GroupName="DupView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
+                        <RadioButton GroupName="DupView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
+                    </StackPanel>
+                </Border>
                 <Button Command="{Binding SearchCommand}" Style="{StaticResource AccentButton}" Margin="0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                        <TextBlock Text="Search" />
+                        <TextBlock Text="{Binding SearchLabel}" />
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -54,7 +61,23 @@
             <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
                 <!-- Space on the content, not the ScrollViewer's Padding, so focus rings at the edge aren't clipped (as in Mass Rename). -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="20,16">
+                    <StackPanel>
+                    <!-- Simple: where to look, then Find Duplicates. Identical files only, 1 MB and up, Recycle Bin. -->
+                    <StackPanel Margin="20,16" Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Where to Look" Style="{StaticResource SectionTitle}" />
+                        <RadioButton GroupName="DupPlace" Content="My Files" IsChecked="{Binding LookInMyFiles}" Margin="0,10,0,0" />
+                        <RadioButton GroupName="DupPlace" Content="Every Drive" IsChecked="{Binding LookInAllDrives}" Margin="0,8,0,0" />
+                        <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Right" Content="Change…" Style="{StaticResource LinkButton}" Command="{Binding PickSimpleFolderCommand}"
+                                    Visibility="{Binding LookInFolder, Converter={StaticResource BoolToVis}}" Margin="8,0,0,0" />
+                            <RadioButton GroupName="DupPlace" Content="A Folder" IsChecked="{Binding LookInFolder}" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding SimplePlaceText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,12" />
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                   Text="Click Find Duplicates. It finds files that are exactly the same (same SHA-256), 1 MB and bigger, and ticks every copy except the likely original in each set. Then Remove Extra Copies sends them to the Recycle Bin. Advanced finds files that are alike too, and has every other setting." />
+                    </StackPanel>
+                    <StackPanel Margin="20,16" Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Search Mode" Style="{StaticResource SectionTitle}" />
                         <Border Style="{StaticResource SegmentHost}" Margin="0,10,0,0">
                             <StackPanel Orientation="Horizontal">
@@ -159,6 +182,7 @@
                                        Text="One per line. * means any text, ? one character and # a number. Files that match the same pattern are listed together, for example IMG_#.jpg or *holiday*." />
                         </StackPanel>
                     </StackPanel>
+                    </StackPanel>
                 </ScrollViewer>
             </Border>
 
@@ -174,8 +198,23 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Simple's one action: the ticked copies to the Recycle Bin. -->
+                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,12"
+                        Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
+                    <WrapPanel>
+                        <Button Command="{Binding DeleteCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding SimpleRemoveLabel}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Untick All" Command="{Binding ClearSelectionCommand}" Margin="0,0,8,0" />
+                        <Button Content="Tick the Extra Copies Again" Command="{Binding KeepOriginalCommand}" />
+                    </WrapPanel>
+                </Border>
                 <!-- Actions: choosing and checking copies on the first row, removing and restoring on the second. -->
-                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,12">
+                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,12"
+                        Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Actions" Style="{StaticResource SectionTitle}" />
                         <WrapPanel Margin="0,4,0,0">

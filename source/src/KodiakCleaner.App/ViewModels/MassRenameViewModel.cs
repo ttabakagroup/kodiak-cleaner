@@ -99,9 +99,53 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         ShowRowCommand = new RelayCommand(() => { if (Selected is { } s) Elevation.ShowInExplorer(s.Path); }, () => Selected is not null);
         CheckRowsCommand = new RelayCommand(() => SetChecked(true), () => Selected is not null);
         UncheckRowsCommand = new RelayCommand(() => SetChecked(false), () => Selected is not null);
+        ApplyPreset();
     }
 
     public ObservableCollection<RenameRow> Rows { get; } = new();
+
+    // ------------------------------------------------------------------ Simple and Advanced (one-click audit, Ted 2026-12-06)
+
+    private bool _simple = ToolView.StartsSimple("rename");
+    /// <summary>Simple: choose a folder, pick Number Them, Name by Date Taken or Tidy the Names, check the preview, Rename.
+    /// Advanced has the whole rule builder, starting from the rules the Simple choice set.</summary>
+    public bool IsSimple
+    {
+        get => _simple;
+        set
+        {
+            if (!Set(ref _simple, value)) return;
+            OnPropertyChanged(nameof(IsAdvanced));
+            ToolView.Remember("rename", value);
+            if (value) ApplyPreset();
+        }
+    }
+    public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
+
+    private RenamePreset _preset = RenamePreset.NumberThem;
+    public RenamePreset Preset
+    {
+        get => _preset;
+        set
+        {
+            if (!Set(ref _preset, value)) return;
+            foreach (var n in new[] { nameof(PresetNumber), nameof(PresetDate), nameof(PresetTidy) }) OnPropertyChanged(n);
+            ApplyPreset();
+        }
+    }
+    public bool PresetNumber { get => Preset == RenamePreset.NumberThem; set { if (value) Preset = RenamePreset.NumberThem; } }
+    public bool PresetDate { get => Preset == RenamePreset.ByDateTaken; set { if (value) Preset = RenamePreset.ByDateTaken; } }
+    public bool PresetTidy { get => Preset == RenamePreset.TidyNames; set { if (value) Preset = RenamePreset.TidyNames; } }
+
+    private string _simpleName = "";
+    /// <summary>Number Them's name ("Holiday" gives Holiday 001); empty uses the folder's name.</summary>
+    public string SimpleName { get => _simpleName; set { if (Set(ref _simpleName, value ?? "") && Preset == RenamePreset.NumberThem) ApplyPreset(); } }
+
+    private void ApplyPreset()
+    {
+        if (!IsSimple) return;
+        ApplyRules(RenamePresets.Rules(Preset, SimpleName));
+    }
 
     // Choices, A to Z.
     public IReadOnlyList<LabeledChoice<RenameCase>> CaseChoices { get; } = new[]
@@ -248,9 +292,10 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         Tally.Bulk(() => { foreach (var r in rows.ToList()) r.IsChecked = on; });
     }
 
-    private void ResetRules()
+    private void ResetRules() => ApplyRules(new RenameRules());
+
+    private void ApplyRules(RenameRules d)
     {
-        var d = new RenameRules();
         Pattern = d.Pattern; Find = d.Find; Replace = d.Replace; MatchCase = d.MatchCase; UseRegex = d.UseRegex; Case = d.Case;
         Extension = d.Extension; NewExtension = d.NewExtension; TidySpaces = d.TidySpaces; Start = d.Start; Step = d.Step;
         Digits = d.Digits; Order = d.Order;

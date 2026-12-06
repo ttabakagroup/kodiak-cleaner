@@ -22,7 +22,8 @@ public sealed class EmptyFoldersViewModel : ObservableObject
 
     public EmptyFoldersViewModel()
     {
-        Places = new SearchPlaces(new[] { Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) });
+        // Your whole user folder to start (one-click audit, Ted 2026-12-06), like Large Files; AppData and your own folders are still kept.
+        Places = new SearchPlaces(new[] { Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) });
         Places.Changed += System.Windows.Input.CommandManager.InvalidateRequerySuggested;
         BrowseCommand = new RelayCommand(Browse, () => !IsBusy);
         SearchCommand = new RelayCommand(SearchAsync, () => !IsBusy && Places.AnyTicked);
@@ -31,7 +32,15 @@ public sealed class EmptyFoldersViewModel : ObservableObject
         ClearCommand = new RelayCommand(() => { foreach (var f in Found) f.IsChecked = false; }, () => Found.Count > 0);
         RemoveCommand = new RelayCommand(RemoveAsync, () => !IsBusy && Found.Any(f => f.IsChecked));
         ShowCommand = new RelayCommand<EmptyFolderItem>(f => Elevation.OpenFolder(f.Path));
+        // Find and Remove (one-click audit, Ted 2026-12-06): the search, then Remove Selected for everything found (one confirmation).
+        FindAndRemoveCommand = new RelayCommand(async () =>
+        {
+            await SearchAsync();
+            if (Found.Any(f => f.IsChecked)) await RemoveAsync();
+        }, () => !IsBusy && Places.AnyTicked);
     }
+
+    public ICommand FindAndRemoveCommand { get; }
 
     public ObservableCollection<EmptyFolderItem> Found { get; } = new();
     public ICommand BrowseCommand { get; }

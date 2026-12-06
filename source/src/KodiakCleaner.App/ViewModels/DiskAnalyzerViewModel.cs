@@ -136,6 +136,13 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
         // A new scheme or accent recolors the map at once; the rows and legend are rebuilt so their color dots follow too.
         DiskColors.Changed += () => { if (Current is { } open && !IsScanning) _ = OpenAsync(open); };
         ChooseCommand = new RelayCommand(ChooseAsync, () => !IsScanning);
+        // Scan the Windows Drive (one-click audit, Ted 2026-12-06): the drive that most often runs out of room, without the picker.
+        ScanWindowsDriveCommand = new RelayCommand(() =>
+        {
+            var root = Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\";
+            var letter = root.TrimEnd('\\');
+            return ScanAsync(new DiskTarget(new[] { (root, $"Windows ({letter})") }, $"Windows ({letter})"));
+        }, () => !IsScanning);
         RescanCommand = new RelayCommand(() => ScanAsync(_target!), () => !IsScanning && _target is not null);
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsScanning);
         OpenCommand = new RelayCommand<DiskEntry>(e => { if (e.Folder is { } f) _ = OpenAsync(f); });
@@ -240,6 +247,8 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
     private bool _isEmpty;
     /// <summary>The open folder holds nothing (the map shows a line saying so).</summary>
     public bool IsEmpty { get => _isEmpty; private set => Set(ref _isEmpty, value); }
+
+    public ICommand ScanWindowsDriveCommand { get; }
 
     private async Task ChooseAsync()
     {

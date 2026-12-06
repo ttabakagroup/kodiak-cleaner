@@ -247,7 +247,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         if (Directory.Exists(downloads)) Folders.Add(new CheckItem(downloads, isChecked: true));
 
         AddFolderCommand = new RelayCommand(AddFolder, () => !IsBusy);
-        SearchCommand = new RelayCommand(SearchAsync, () => !IsBusy && (Folders.Any(f => f.IsChecked) || Drives.Any(d => d.IsChecked)));
+        SearchCommand = new RelayCommand(SearchAsync, () => !IsBusy && SearchFolders().Count > 0);
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         KeepOriginalCommand = new RelayCommand(KeepOriginal, () => !IsBusy && ShownGroups.Count > 0);
         SelectAllButNewestCommand = new RelayCommand(() => AutoSelect(keepNewest: true), () => !IsBusy && !ShowSimilar && Groups.Count > 0);
@@ -257,6 +257,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         ClearSelectionCommand = new RelayCommand(() => Bulk(() => { foreach (var f in AllFiles) f.IsChecked = false; }), () => _checkedCount > 0);
         VerifyCommand = new RelayCommand(VerifyAsync, () => !IsBusy && ShownGroups.Count > 0);
         DeleteCommand = new RelayCommand(DeleteAsync, () => !IsBusy && _checkedCount > 0);
+        PickSimpleFolderCommand = new RelayCommand(PickSimpleFolder, () => !IsBusy);
         OpenFolderCommand = new RelayCommand<DuplicateFileItem>(f => Elevation.ShowInExplorer(f.File.Path));
     }
 
@@ -291,6 +292,94 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     public ICommand OpenFolderCommand { get; }
     public ICommand ChooseMoveFolderCommand { get; }
     public ICommand RestoreCommand { get; }
+    public ICommand PickSimpleFolderCommand { get; }
+
+    // ------------------------------------------------------------------ Simple and Advanced (one-click audit, Ted 2026-12-06)
+
+    private bool _simple = ToolView.StartsSimple("duplicates");
+    /// <summary>
+    /// Simple: pick where (your files, every drive or one folder), Find Duplicates, then Remove Extra Copies. It searches for
+    /// identical files only (same SHA-256), 1 MB and up, no hidden files, ticks every copy but the likely original and removes to
+    /// the Recycle Bin. Advanced has every setting, starting from those.
+    /// </summary>
+    public bool IsSimple
+    {
+        get => _simple;
+        set
+        {
+            if (!Set(ref _simple, value)) return;
+            OnPropertyChanged(nameof(IsAdvanced));
+            OnPropertyChanged(nameof(SearchLabel));
+            ToolView.Remember("duplicates", value);
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+    public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
+    public string SearchLabel => IsSimple ? "Find Duplicates" : "Search";
+
+    private DuplicatePlace _simplePlace = DuplicatePlace.MyFiles;
+    public DuplicatePlace SimplePlace
+    {
+        get => _simplePlace;
+        set
+        {
+            if (!Set(ref _simplePlace, value)) return;
+            foreach (var n in new[] { nameof(LookInMyFiles), nameof(LookInAllDrives), nameof(LookInFolder) }) OnPropertyChanged(n);
+            if (value == DuplicatePlace.Folder && string.IsNullOrEmpty(SimpleFolder)) PickSimpleFolder();
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+    public bool LookInMyFiles { get => SimplePlace == DuplicatePlace.MyFiles; set { if (value) SimplePlace = DuplicatePlace.MyFiles; } }
+    public bool LookInAllDrives { get => SimplePlace == DuplicatePlace.AllDrives; set { if (value) SimplePlace = DuplicatePlace.AllDrives; } }
+    public bool LookInFolder { get => SimplePlace == DuplicatePlace.Folder; set { if (value) SimplePlace = DuplicatePlace.Folder; } }
+
+    private string _simpleFolder = "";
+    public string SimpleFolder { get => _simpleFolder; private set { if (Set(ref _simpleFolder, value)) OnPropertyChanged(nameof(SimplePlaceText)); } }
+
+    /// <summary>One line under the choice saying exactly where Simple looks.</summary>
+    public string SimplePlaceText => SimplePlace switch
+    {
+        DuplicatePlace.AllDrives => "Every drive on this PC, except the folders Windows and programs keep their own files in.",
+        DuplicatePlace.Folder => string.IsNullOrEmpty(SimpleFolder) ? "Pick a folder." : SimpleFolder,
+        _ => "Documents, Pictures, Music, Videos, Desktop and Downloads.",
+    };
+
+    private void PickSimpleFolder()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Choose a Folder to Search" };
+        if (Directory.Exists(SimpleFolder)) dialog.InitialDirectory = SimpleFolder;
+        if (dialog.ShowDialog() == true) SimpleFolder = dialog.FolderName;
+        else if (string.IsNullOrEmpty(SimpleFolder)) SimplePlace = DuplicatePlace.MyFiles;
+        OnPropertyChanged(nameof(SimplePlaceText));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>The folders and drive roots a search goes through, in Simple or Advanced.</summary>
+    private List<string> SearchFolders()
+    {
+        if (IsAdvanced)
+            return Drives.Where(d => d.IsChecked).Select(d => d.Root).Concat(Folders.Where(f => f.IsChecked).Select(f => f.Name)).ToList();
+        return SimplePlace switch
+        {
+            DuplicatePlace.AllDrives => Drives.Select(d => d.Root).ToList(),
+            DuplicatePlace.Folder => Directory.Exists(SimpleFolder) ? new List<string> { SimpleFolder } : new List<string>(),
+            _ => MyFiles(),
+        };
+    }
+
+    private static List<string> MyFiles()
+    {
+        var list = new[] { Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic,
+                           Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.Desktop }
+            .Select(Environment.GetFolderPath).Where(p => !string.IsNullOrEmpty(p)).ToList();
+        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        if (Directory.Exists(downloads)) list.Add(downloads);
+        return list.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Simple's second click: "Remove 12 Extra Copies (3.4 GB)".</summary>
+    public string SimpleRemoveLabel => _checkedCount == 0 ? "Remove Extra Copies"
+        : $"Remove {_checkedCount:N0} Extra {(_checkedCount == 1 ? "Copy" : "Copies")} ({ByteSize.Format(_checkedBytes)})";
 
     /// <summary>Remove Selected moves files to <see cref="MoveFolder"/> instead of the Recycle Bin (Ted, 2026-10-23).</summary>
     public bool MoveToFolder
@@ -516,8 +605,11 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         }
     }
 
-    internal void UpdateSelection() =>
+    internal void UpdateSelection()
+    {
         Selection = _checkedCount == 0 ? "" : $"{_checkedCount:N0} selected · {ByteSize.Format(_checkedBytes)}";
+        OnPropertyChanged(nameof(SimpleRemoveLabel));
+    }
 
     private void AddFolder()
     {
@@ -566,13 +658,14 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         using var task = BackgroundTasks.Start(this, "Scanning for Files");
         ShowResults(Array.Empty<DuplicateGroup>(), Array.Empty<SimilarGroup>(), inDepth: false);
         _cts = new CancellationTokenSource();
-        var inDepth = InDepth;
+        var simple = IsSimple;
+        var inDepth = InDepth && !simple;
         var options = new DuplicateSearchOptions
         {
-            Folders = Drives.Where(d => d.IsChecked).Select(d => d.Root).Concat(Folders.Where(f => f.IsChecked).Select(f => f.Name)).ToList(),
-            MinSize = (long)(double.TryParse(MinSizeMb, out var mb) && mb > 0 ? mb * 1024 * 1024 : 1),
-            MatchName = MatchName,
-            IncludeHidden = IncludeHidden,
+            Folders = SearchFolders(),
+            MinSize = simple ? 1024 * 1024 : (long)(double.TryParse(MinSizeMb, out var mb) && mb > 0 ? mb * 1024 * 1024 : 1),
+            MatchName = MatchName && !simple,
+            IncludeHidden = IncludeHidden && !simple,
             Protected = ProtectedFolders().ToList(),
             FindSimilar = inDepth,
             MinSimilarity = double.TryParse(MinLikeness, out var pct) ? Math.Clamp(pct, 30, 99) / 100 : 0.6,
@@ -629,6 +722,12 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
             var fast = found.FastDrives > 0 ? $" {found.FastDrives} {(found.FastDrives == 1 ? "drive was" : "drives were")} read straight from the drive's file table." : "";
             var slow = found.SlowDrives > 0 && !Elevation.IsAdministrator ? " Restart as Administrator to read whole drives straight from their file table, which is much faster." : "";
             Summary = $"{identical}{(inDepth ? similar : ".")} Searched {found.FilesScanned:N0} files.{fast} Tick the copies to remove, or click Keep Original.{skipped}{slow}";
+            if (simple && found.Identical.Count > 0)
+            {
+                KeepOriginal(); // Simple's results come ticked: every copy but the likely original
+                Summary = $"{identical}. Searched {found.FilesScanned:N0} files.{fast} Every copy but the likely original in each set is ticked " +
+                          $"(the one without \"Copy\" or (1) in its name, outside Downloads, and the oldest). Click {SimpleRemoveLabel} to send them to the Recycle Bin, or untick any you want to keep.{skipped}{slow}";
+            }
         }
         catch (OperationCanceledException)
         {
@@ -806,7 +905,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
             (Item: f, Kept: DuplicateFinder.SuggestKeep(s.Copies.Where(k => !k.IsChecked && StillThere(k.File)).Select(k => k.File).ToList()).Path, s.Hash))).ToList();
         if (chosen.Count == 0) return;
         var size = ByteSize.Format(chosen.Sum(c => c.Item.File.Size));
-        var toFolder = MoveToFolder;
+        var toFolder = MoveToFolder && !IsSimple; // Simple always uses the Recycle Bin
         var folder = MoveFolder;
         if (toFolder)
         {
@@ -874,3 +973,6 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         finally { IsBusy = false; }
     }
 }
+
+/// <summary>Where Duplicate Finder's Simple view looks.</summary>
+public enum DuplicatePlace { MyFiles, AllDrives, Folder }

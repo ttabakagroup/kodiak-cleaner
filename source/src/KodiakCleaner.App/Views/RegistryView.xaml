@@ -10,7 +10,14 @@
 
         <!-- Actions sit in one row above the results: scan and fix on the left, backups on the right. -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16" LastChildFill="False">
-            <Button DockPanel.Dock="Left" Command="{Binding ScanCommand}" Style="{StaticResource AccentButton}">
+            <Button DockPanel.Dock="Left" Command="{Binding ScanAndFixCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,0"
+                    ToolTip="Scans, then fixes every issue found after one question. A backup is saved first.">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Scan and Fix" />
+                </StackPanel>
+            </Button>
+            <Button DockPanel.Dock="Left" Command="{Binding ScanCommand}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Scan for Issues" />

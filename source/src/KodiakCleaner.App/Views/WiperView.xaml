@@ -200,7 +200,29 @@
                     <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                         <StackPanel>
                             <DockPanel>
-                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
+                                <!-- Simple and Advanced (one-click audit, Ted 2026-12-06), as in USB Writer. -->
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="WipeView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
+                                        <RadioButton GroupName="WipeView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center"
+                                        Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl ItemsSource="{Binding SimpleModes}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <RadioButton GroupName="WipeModeSimple" Style="{StaticResource Segment}" Content="{Binding Label}"
+                                                             IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center"
+                                        Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                                     <ItemsControl ItemsSource="{Binding Modes}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
@@ -217,7 +239,12 @@
                             </DockPanel>
 
                             <!-- Entire Drive: the four steps follow in their own cards. -->
+<StackPanel Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="Erase whole drives in four steps: pick the drive, choose how it's wiped and formatted, choose what happens afterwards, then start."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0"
+                                       Visibility="{Binding EntireDrive, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                            <TextBlock Text="Erase a whole drive in two steps: tick the drive, then Wipe Entire Drive. The erase and the format are picked for the drive's type."
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0"
                                        Visibility="{Binding EntireDrive, Converter={StaticResource BoolToVis}}" />
 
@@ -238,6 +265,7 @@
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
+                                <StackPanel Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="Security" Style="{StaticResource SettingTitle}" Margin="0,18,0,6" />
                                 <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
                                     <!-- The same choices as Step 2's Security, in a group of their own (only one of the two is shown). -->
@@ -258,6 +286,7 @@
                                 <Button Style="{StaticResource LinkButton}" Content="{Binding MorePassesText}" Command="{Binding ToggleMorePassesCommand}"
                                         HorizontalAlignment="Left" Margin="-8,4,0,0" Visibility="Visible" />
                                 <TextBlock Text="{Binding MethodHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                </StackPanel>
                                 <TextBlock Text="{x:Static vm:WiperViewModel.FreeSpaceHow}" TextWrapping="Wrap" Margin="0,14,0,0" />
                                 <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
                                         CornerRadius="{DynamicResource Radius}" Padding="12,10" Margin="0,18,0,0">
@@ -268,7 +297,7 @@
                                     <Button Command="{Binding WipeCommand}" Style="{StaticResource AccentButton}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                            <TextBlock Text="Wipe" />
+                                            <TextBlock Text="Wipe Free Space" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -397,6 +426,8 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Steps 2 and 3 are Advanced only: Simple picks the erase and format for the drive's type (one-click audit, Ted 2026-12-06). -->
+                    <StackPanel Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                     <!-- Entire Drive, Step 2: how the drive is wiped, and the format it's set up with afterwards. -->
                     <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding EntireDrive, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
@@ -603,12 +634,13 @@
                         </StackPanel>
                     </Border>
 
+                    </StackPanel>
                     <!-- Entire Drive, Step 4: Actions (Ted, 0.8.119): the warning, then Wipe and Open Reports. Checking a drive without wiping it is Drive Health (Ted, 2026-12-06). -->
                     <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding EntireDrive, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <DockPanel>
                                 <Border Style="{StaticResource StepBadge}">
-                                    <TextBlock Text="4" Style="{StaticResource StepNumber}" AutomationProperties.Name="Step 4" />
+                                    <TextBlock Text="{Binding ActionsStep}" Style="{StaticResource StepNumber}" AutomationProperties.Name="Actions step" />
                                 </Border>
                                 <StackPanel>
                                     <TextBlock Text="Actions" Style="{StaticResource SectionTitle}" />
@@ -617,6 +649,9 @@
                                 </StackPanel>
                             </DockPanel>
 
+                            <!-- Simple: what the one click will do, picked for the ticked drive's type. -->
+                            <TextBlock Text="{Binding SimplePlan}" TextWrapping="Wrap" Margin="0,14,0,0"
+                                       Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}" />
                             <!-- Red X warning (Ted, 2026-12-06): what is about to be erased, in the danger colors. -->
                             <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource Danger}" BorderThickness="2"
                                     CornerRadius="{DynamicResource Radius}" Padding="12,10" Margin="0,18,0,0">

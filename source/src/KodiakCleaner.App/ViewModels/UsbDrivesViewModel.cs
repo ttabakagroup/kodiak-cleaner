@@ -90,7 +90,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
 
     // ------------------------------------------------------------------ Simple and Advanced (Ted, 2026-11-27)
 
-    private bool _simple = true;
+    private bool _simple = ToolView.StartsSimple("usbwriter");
     /// <summary>Simple: three big steps, everything else picked from the image and drive. Advanced: every setting, starting from those picks.</summary>
     public bool IsSimple
     {
@@ -99,6 +99,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
         {
             if (!Set(ref _simple, value)) return;
             OnPropertyChanged(nameof(IsAdvanced));
+            ToolView.Remember("usbwriter", value);
             if (value && (IsSave || IsClone)) Mode(_autoFlash ? "flash" : "boot");
             NotifySteps();
         }

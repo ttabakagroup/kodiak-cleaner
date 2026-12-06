@@ -38,11 +38,61 @@ public sealed class CheckRow
 public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
 {
     private readonly Action<string> _navigate;
+    private readonly Action _runCleaner;
 
-    public CheckupViewModel(Action<string> navigate)
+    public CheckupViewModel(Action<string> navigate, Action runCleaner)
     {
         _navigate = navigate;
+        _runCleaner = runCleaner;
         CheckCommand = new RelayCommand(() => _ = CheckAsync(), () => !IsBusy);
+        FixCommand = new RelayCommand(() => _ = FixAsync(), () => !IsBusy && _fixes.Count > 0);
+    }
+
+    private List<CheckFix> _fixes = new();
+    /// <summary>Fix What It Can (one-click audit, Ted 2026-12-06): the safe fixes, after one confirmation. See <see cref="PcCheckup.Fixes"/>.</summary>
+    public ICommand FixCommand { get; }
+    public bool CanFix => _fixes.Count > 0;
+
+    private async Task FixAsync()
+    {
+        var fixes = _fixes.ToList();
+        if (fixes.Count == 0 || !Dialogs.Confirm("Fix what Check My PC can fix on its own?\n\n" + PcCheckup.FixesText(fixes))) return;
+        IsBusy = true;
+        var done = new List<string>();
+        try
+        {
+            using (var task = BackgroundTasks.Start(this, "Fixing What It Can"))
+            {
+                if (fixes.Contains(CheckFix.RestorePoint))
+                {
+                    Summary = "Creating a restore point…";
+                    try
+                    {
+                        var code = await Task.Run(() => RestorePoints.Create("Kodiak Cleaner: Check My PC"));
+                        done.Add(code == 0 ? "created a restore point" : $"couldn't create a restore point (Windows answered {code}; System Protection may be off)");
+                    }
+                    catch (Exception e) when (e is System.Management.ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+                    {
+                        done.Add("couldn't create a restore point (" + e.Message.Trim() + ")");
+                    }
+                }
+                if (fixes.Contains(CheckFix.EmptyRecycleBin))
+                {
+                    Summary = "Emptying the Recycle Bin…";
+                    done.Add(await Task.Run(RecycleBin.Empty) ? "emptied the Recycle Bin" : "couldn't empty the Recycle Bin");
+                }
+            }
+            ActivityLog.Write("Check My PC", "Fix What It Can: " + (done.Count == 0 ? "cleaning only" : string.Join("; ", done)));
+        }
+        finally { IsBusy = false; }
+        if (fixes.Contains(CheckFix.Clean))
+        {
+            _loaded = false; // checks again next time the page is opened, after the cleaning
+            _runCleaner();
+            return;
+        }
+        await CheckAsync();
+        if (done.Count > 0) CheckedAt = "Fixed: " + string.Join(", ", done) + ". " + CheckedAt;
     }
 
     public ObservableCollection<CheckRow> Results { get; } = new();
@@ -77,6 +127,8 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
             Results.Clear();
             foreach (var r in PcCheckup.Order(results)) Results.Add(new CheckRow(r, _navigate));
             Summary = PcCheckup.Summary(results);
+            _fixes = Elevation.IsAdministrator ? PcCheckup.Fixes(results) : PcCheckup.Fixes(results).Where(f => f != CheckFix.RestorePoint).ToList();
+            OnPropertyChanged(nameof(CanFix));
             CheckedAt = $"Checked at {DateTime.Now:t}. Nothing was changed.";
             ActivityLog.Write("Check My PC", Summary + " " + string.Join("; ", results.Where(r => r.Level != CheckLevel.Good).Select(r => r.Title)));
         }

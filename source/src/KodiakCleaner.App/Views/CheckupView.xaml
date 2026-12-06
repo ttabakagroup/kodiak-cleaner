@@ -7,15 +7,24 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Check My PC" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="A quick look at the things that most often slow a PC down or put it at risk, with a button to the tool that fixes each one. It only reads; nothing is changed and nothing leaves your PC." />
+                       Text="A quick look at the things that most often slow a PC down or put it at risk, with a button to the tool that fixes each one. Checking only reads; Fix What It Can makes a restore point, empties the Recycle Bin and runs the Cleaner when they're needed. Nothing leaves your PC." />
         </StackPanel>
 
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Command="{Binding CheckCommand}" Style="{StaticResource AccentButton}" VerticalAlignment="Center">
+                <Button DockPanel.Dock="Right" Command="{Binding CheckCommand}" VerticalAlignment="Center" Margin="8,0,0,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Check Again" />
+                    </StackPanel>
+                </Button>
+                <!-- Fix What It Can (one-click audit, Ted 2026-12-06): the safe fixes in one click, after one confirmation. -->
+                <Button DockPanel.Dock="Right" Command="{Binding FixCommand}" Style="{StaticResource AccentButton}" VerticalAlignment="Center"
+                        Visibility="{Binding CanFix, Converter={StaticResource BoolToVis}}"
+                        ToolTip="Makes a restore point, empties the Recycle Bin and runs the Cleaner, only where the checks below suggest it">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Fix What It Can" />
                     </StackPanel>
                 </Button>
                 <StackPanel Margin="0,0,16,0">

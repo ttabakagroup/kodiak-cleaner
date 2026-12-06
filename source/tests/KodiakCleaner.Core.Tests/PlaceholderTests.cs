@@ -34,6 +34,8 @@ public class PlaceholderTests
         ["MassRenameView.xaml: {Binding Examples}"] = "Fixed examples.",
         ["RegistryView.xaml: {Binding Categories}"] = "Fixed Look For choices.",
         ["SettingsView.xaml: {Binding FavoriteOrders}"] = "Fixed choices.",
+        ["SettingsView.xaml: {Binding OpenToolsInChoices}"] = "Fixed Open Tools In choices.",
+        ["WiperView.xaml: {Binding SimpleModes}"] = "Fixed Simple choices (Wipe Free Space, Erase a Drive to Give Away).",
         ["SettingsView.xaml: {Binding ToolChoices}"] = "Every tool, always there (Settings › Tools).",
         ["SettingsView.xaml: {Binding CliSwitches}"] = "Fixed command-line switches (CommandLineHelp).",
         ["SettingsView.xaml: {Binding CliSetUpSwitches}"] = "Fixed command-line switches (CommandLineHelp).",

@@ -200,6 +200,8 @@ public sealed class SettingsViewModel : ObservableObject
     public ObservableCollection<Choice<AppTheme>> Themes { get; } = new();
     /// <summary>Favorites Order: Default Order (as set by dragging or Move Up and Move Down) or A to Z (Ted, 2026-10-23).</summary>
     public ObservableCollection<Choice<bool>> FavoriteOrders { get; } = new();
+    /// <summary>Open Tools In: Last Used, Simple or Advanced (one-click audit, Ted 2026-12-06).</summary>
+    public ObservableCollection<Choice<KodiakCleaner.Core.Util.OpenToolsIn>> OpenToolsInChoices { get; } = new();
     public ObservableCollection<PaletteChoice> Palettes { get; } = new();
     public ObservableCollection<AccentChoice> Accents { get; } = new();
 
@@ -1122,6 +1124,14 @@ public sealed class SettingsViewModel : ObservableObject
                 S.FavoritesAToZ = v;
                 S.Save();
                 MainViewModel.NotifySidebarSettingsChanged();
+            }));
+
+        OpenToolsInChoices.Clear();
+        foreach (var (label, openIn) in new[] { ("Last Used", KodiakCleaner.Core.Util.OpenToolsIn.LastUsed), ("Simple", KodiakCleaner.Core.Util.OpenToolsIn.Simple), ("Advanced", KodiakCleaner.Core.Util.OpenToolsIn.Advanced) })
+            OpenToolsInChoices.Add(new Choice<KodiakCleaner.Core.Util.OpenToolsIn>(label, openIn, S.OpenToolsIn == openIn, v =>
+            {
+                S.OpenToolsIn = v;
+                S.Save();
             }));
 
         Themes.Clear();

@@ -39,6 +39,14 @@
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <!-- Scan the Windows Drive (one-click audit, Ted 2026-12-06): one click on a fresh page; the picker stays beside it. -->
+                <Button Command="{Binding ScanWindowsDriveCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,0"
+                        Visibility="{Binding HasTarget, Converter={StaticResource NotVis}}" ToolTip="Analyzes the drive Windows is on">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEDA2;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Scan the Windows Drive" />
+                    </StackPanel>
+                </Button>
                 <Button Command="{Binding RescanCommand}" ToolTip="Scans the same drives or folder again."
                         Visibility="{Binding HasTarget, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">
@@ -46,7 +54,7 @@
                         <TextBlock Text="Scan Again" />
                     </StackPanel>
                 </Button>
-                <Button Command="{Binding ChooseCommand}" Style="{StaticResource AccentButton}" Margin="0">
+                <Button Command="{Binding ChooseCommand}" Margin="0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xEB05;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Choose What to Analyze…" />

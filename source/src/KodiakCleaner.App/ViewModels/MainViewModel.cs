@@ -39,7 +39,12 @@ public sealed class MainViewModel : ObservableObject
         BootTimer = new BootTimerViewModel(Startup, Navigate);
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
-        Checkup = new CheckupViewModel(Navigate);
+        Checkup = new CheckupViewModel(Navigate, () =>
+        {
+            // Fix What It Can's cleaning: the Cleaner page with the person's own ticks, its safeguards and its report.
+            Navigate("cleaner");
+            if (Cleaner.CleanCommand.CanExecute(null)) Cleaner.CleanCommand.Execute(null);
+        });
         ProgramUpdates = new ProgramUpdatesViewModel();
         BuiltInApps = new BuiltInAppsViewModel();
         RightClickMenu = new RightClickMenuViewModel();

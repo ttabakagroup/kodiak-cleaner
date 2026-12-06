@@ -49,6 +49,8 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
             Categories.Add(item);
         }
         ScanCommand = new RelayCommand(ScanAsync, () => !IsBusy && ChosenCategories().Count > 0);
+        // Scan and Fix (one-click audit, Ted 2026-12-06): the scan, then Fix for every issue it ticks, with the usual backup question.
+        ScanAndFixCommand = new RelayCommand(ScanAndFixAsync, () => !IsBusy && ChosenCategories().Count > 0);
         FixCommand = new RelayCommand(() => FixAsync(Picked()), () => !IsBusy && (Issues.Any(i => i.IsChecked) || Highlighted.Count > 0));
         FixRowCommand = new RelayCommand(() => FixAsync(Highlighted.ToList()), () => !IsBusy && Highlighted.Count > 0);
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(RegistryBackup.BackupFolder));
@@ -154,6 +156,15 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
             Dialogs.Error($"The backup couldn't be saved: {e.Message}");
         }
         finally { IsBusy = false; }
+    }
+
+    public ICommand ScanAndFixCommand { get; }
+
+    private async Task ScanAndFixAsync()
+    {
+        await ScanAsync();
+        var found = Issues.Where(i => i.IsChecked).ToList();
+        if (found.Count > 0) await FixAsync(found);
     }
 
     private async Task ScanAsync()

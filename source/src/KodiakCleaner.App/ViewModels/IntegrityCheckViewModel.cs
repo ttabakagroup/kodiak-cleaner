@@ -135,6 +135,7 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
     public IntegrityCheckViewModel()
     {
         CheckEverythingCommand = new RelayCommand(CheckEverythingAsync, () => !IsBusy);
+        CheckAndRepairCommand = new RelayCommand(CheckAndRepairAsync, () => !IsBusy);
         StopCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy && CanStop);
         OpenReportsCommand = new RelayCommand(() => Elevation.OpenFolder(ReportsFolder));
         RestartCommand = new RelayCommand(RestartNow, () => !IsBusy);
@@ -336,10 +337,44 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
         if (result == IntegrityResult.RestartNeeded) RestartNeeded = true;
     }
 
+    // ---------- Check and Repair (one-click audit, Ted 2026-12-06) ----------
+
+    /// <summary>Check Everything, then the repairs Windows can make for what it found: the component store first (system file
+    /// repairs come from it), then the system files. Drives and memory are only reported; their fixes need a restart.</summary>
+    public ICommand CheckAndRepairCommand { get; }
+
+    private async Task CheckAndRepairAsync()
+    {
+        if (!CheckAdmin("Check and Repair")) return;
+        if (!Dialogs.Confirm("Kodiak Cleaner will run every check (about 15 to 30 minutes), then ask Windows to repair its own files if a check finds damage " +
+                             "(another 10 to 30 minutes, and a repair can't be stopped once it starts). Your own files, settings and programs aren't touched. " +
+                             "Windows may download clean copies from Windows Update, so stay online.", "Check and Repair")) return;
+        await Run(async () =>
+        {
+            await CheckEverythingBody();
+            var repaired = new List<string>();
+            if (ComponentStore.Result == IntegrityResult.ProblemsFound)
+            {
+                await ComponentStoreAsync(repair: true);
+                repaired.Add("Windows Component Store");
+            }
+            if (SystemFiles.Result == IntegrityResult.ProblemsFound || repaired.Count > 0 && SystemFiles.Result != IntegrityResult.Healthy)
+            {
+                await SystemFilesAsync(repair: true);
+                repaired.Add("Windows System Files");
+            }
+            var left = new[] { DiskHealthCard, FileSystem, History, Memory }.Count(c => c.Result is IntegrityResult.ProblemsFound or IntegrityResult.Attention);
+            Status = (repaired.Count == 0 ? "Done. Windows' own files needed no repair." : "Done. Repaired: " + string.Join(" and ", repaired) + ".") +
+                     (left == 0 ? "" : $" {left} drive or memory {(left == 1 ? "check found something" : "checks found something")} worth a look; its card has the next step.");
+        }, canStop: false);
+    }
+
     // ---------- Check Everything ----------
 
     /// <summary>Every read-only check in a sensible order; the ones that need administrator rights say so when it's missing.</summary>
-    private Task CheckEverythingAsync() => Run(async () =>
+    private Task CheckEverythingAsync() => Run(CheckEverythingBody);
+
+    private async Task CheckEverythingBody()
     {
         await CheckHistoryAsync();
         await CheckDisksAsync();
@@ -357,7 +392,7 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
         var cards = new[] { ComponentStore, DiskHealthCard, FileSystem, History, Memory, SystemFiles };
         int problems = cards.Count(c => c.Result is IntegrityResult.ProblemsFound or IntegrityResult.Attention);
         Status = problems == 0 ? "Done. No problems found." : $"Done. {problems} {(problems == 1 ? "check found something" : "checks found something")} worth a look.";
-    });
+    }
 
     // ---------- Drive Error History ----------
 
