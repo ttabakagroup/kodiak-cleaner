@@ -8,6 +8,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.42 Beta] - 2026-12-06
 
 ### New
+- Windows update leftovers in the Cleaner's Advanced Cleaning: Previous Windows Installations (the old Windows kept after a big upgrade, often 10 GB or more), Windows ESD Installation Files and Device Driver Packages (older driver versions). Each runs Windows' own Disk Cleanup handler, warns first, and stays out of Clean Everything.
 - Services, a new tool under Speed and Startup: see what each background service does, and start, stop or set the ones you rarely need to Manual. Windows' own services stay hidden unless you ask, the ones Windows needs are never changed, and the old setting is backed up first.
 - Right-Click Menu Cleanup, a new tool under Speed and Startup: see every entry programs added to the right-click menu for files, folders, the desktop and drives, and switch off the ones you never use. Nothing is deleted, every change is backed up first, and switching it back on brings the entry back.
 - Privacy Switches, a new tool under Cleaning: Windows' privacy choices from many Settings pages in one list, such as ads based on your activity, suggestions in Start, web results in search, activity history and Recall snapshots. Each is a switch, every change is backed up first, and off puts Windows' default back.

@@ -22,5 +22,5 @@ for d in ("C:\\/AMD", "C:\\/NVIDIA", "Steam"):  # ProgramFiles and C:\ are relat
 open(os.path.join(home, "Steam", "steam.exe"), "w").close()
 PY
 dotnet build tools/CleanItemList -c Release -p:EnableWindowsTargeting=true >/dev/null
-DLL=$(realpath tools/CleanItemList/bin/Release/net8.0/CleanItemList.dll)
+DLL=$(realpath tools/CleanItemList/bin/Release/net10.0/CleanItemList.dll)
 (cd "$FAKE" && HOME="$FAKE" dotnet "$DLL" "$OUT")

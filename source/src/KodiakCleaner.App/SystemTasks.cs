@@ -626,6 +626,9 @@ public static class SystemTasks
         public static readonly Dictionary<string, Handler> Handlers = new()
         {
             ["task.dc.defender"] = new("Microsoft Defender Antivirus", new[] { "Windows Defender" }),
+            ["task.dc.drivers"] = new("Device driver packages", new[] { "Device Driver Packages" }),
+            ["task.dc.esd"] = new("Windows ESD installation files", new[] { "Windows ESD installation files" }),
+            ["task.dc.oldwindows"] = new("Previous Windows installation(s)", new[] { "Previous Installations" }),
             ["task.dc.diagviewer"] = new("Diagnostic data viewer database files", new[] { "Diagnostic Data Viewer database files" }),
             ["task.dc.feedbackhub"] = new("Feedback Hub Archive log files", new[] { "Feedback Hub Archive log files" }),
             ["task.dc.filehistory"] = new("User file history", new[] { "User file versions" }),

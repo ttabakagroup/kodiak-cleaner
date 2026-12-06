@@ -991,6 +991,9 @@ public static partial class CleanCatalog
         // Disk Cleanup items whose files only Windows knows or may touch: these run that item's own Windows handler, without opening Disk Cleanup.
         yield return Task("task.dc.defender", "Microsoft Defender Antivirus",
             "Files Microsoft Defender no longer needs, such as old scan results. Defender itself decides what goes.", admin: true);
+        yield return Task("task.dc.drivers", "Device Driver Packages",
+            "Older versions of drivers Windows kept after installing newer ones. The drivers in use are never touched.", admin: true,
+            warning: "Roll Back Driver can no longer go back to the older version of a driver.");
         yield return Task("task.dc.diagviewer", "Diagnostic Data Viewer Database Files",
             "The local copy of diagnostic data shown in Diagnostic Data Viewer. Nothing is sent to Microsoft.", admin: true);
         yield return Task("task.dc.feedbackhub", "Feedback Hub Archive Log Files",
@@ -998,10 +1001,16 @@ public static partial class CleanCatalog
         yield return Task("task.dc.language", "Language Resource Files",
             "Language and keyboard files Windows says aren't in use.", admin: true,
             warning: "If you add a language or keyboard later, Windows may need to download these files again.");
+        yield return Task("task.dc.oldwindows", "Previous Windows Installations",
+            @"The copy of your old Windows (C:\Windows.old) kept after a big Windows upgrade, often 10 GB or more. Windows removes it by itself after about 10 days.", admin: true,
+            warning: "You can no longer go back to the earlier version of Windows, or bring back files from it.");
         yield return Task("task.dc.retaildemo", "RetailDemo Offline Content",
             "Store demo-mode videos and apps some PCs come with from the shop.", admin: true);
         yield return Task("task.dc.setup", "Temporary Setup Files",
             "Files that setup programs left behind and no longer need.", admin: true);
+        yield return Task("task.dc.esd", "Windows ESD Installation Files",
+            "The Windows installation files Reset This PC can use, kept after an upgrade.", admin: true,
+            warning: "Reset This PC then needs to download Windows (Cloud Download) or a USB drive to reinstall.");
         yield return Task("task.dc.wininstall", "Temporary Windows Installation Files",
             "Files left over from installing a Windows update or upgrade.", admin: true,
             warning: "Don't run this while Windows is installing an update or upgrade; it may have to download the files again.");

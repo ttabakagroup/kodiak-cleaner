@@ -111,6 +111,9 @@ public static class DeepCleaning
         ["whatsapp.storage"] = "WhatsApp Storage Files: WhatsApp signs out and anything only on this PC is lost.",
         ["task.wipefree"] = "Wipe Free Space: takes hours and wears SSDs; it isn't cleaning.",
         ["task.compactos"] = "Compress System Installation: compresses Windows rather than cleaning it, and can slow older PCs.",
+        ["task.dc.drivers"] = "Device Driver Packages: Roll Back Driver can no longer go back to an older driver.",
+        ["task.dc.esd"] = "Windows ESD Installation Files: Reset This PC then needs a download or a USB drive.",
+        ["task.dc.oldwindows"] = "Previous Windows Installations: you can no longer go back to your earlier Windows.",
         ["downloads"] = "Downloads folder: your own files, not sent to the Recycle Bin. Only with /downloads.",
     };
 
