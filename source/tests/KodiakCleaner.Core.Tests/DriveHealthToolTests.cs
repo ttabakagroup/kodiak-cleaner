@@ -221,7 +221,7 @@ public sealed class DriveHealthToolTests
             };
             DriveHealthHistory.Append(dir, b);
             DriveHealthHistory.Append(dir, a);
-            File.AppendAllText(DriveHealthHistory.FileOf(dir, a), "{not json\n");
+            DriveHealthLog.AppendText(DriveHealthHistory.FileOf(dir, a), "{not json\n");   // the log only grants append on Windows
             var back = DriveHealthHistory.Load(dir, a.Model, a.Serial);
             Assert.Equal(2, back.Count);
             Assert.Equal(a.When, back[0].When);                 // oldest first
@@ -232,7 +232,32 @@ public sealed class DriveHealthToolTests
             Assert.Equal("Example HDD 4TB ZX12 34_56", DriveHealthHistory.Key(a.Model, a.Serial));
             Assert.Equal("Drive_ No Serial", DriveHealthHistory.Key("Drive/", ""));
         }
-        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+        finally { RemoveProtected(dir); }
+    }
+
+    /// <summary>Deletes a test folder that may hold protected Drive Health logs: as their owner, open the permissions first.</summary>
+    private static void RemoveProtected(string dir)
+    {
+        if (!Directory.Exists(dir)) return;
+        try
+        {
+            if (OperatingSystem.IsWindows())
+                foreach (var d in Directory.GetDirectories(dir, "*", SearchOption.AllDirectories).Prepend(dir))
+                {
+                    var info = new DirectoryInfo(d);
+                    var sec = new System.Security.AccessControl.DirectorySecurity();
+                    sec.SetAccessRuleProtection(false, false);
+                    info.SetAccessControl(sec);
+                    foreach (var f in info.GetFiles())
+                    {
+                        var fsec = new System.Security.AccessControl.FileSecurity();
+                        fsec.SetAccessRuleProtection(false, false);
+                        f.SetAccessControl(fsec);
+                    }
+                }
+            Directory.Delete(dir, true);
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or IOException) { }   // a temp folder left behind isn't a failure
     }
 
     [Fact]
