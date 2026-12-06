@@ -55,13 +55,16 @@ enum Screenshots {
             hashState.expectedText = "\(first.hashes["sha256"] ?? "")  version.json\n\(String(repeating: "0", count: 64))  README.md"
             hashState.listFolder = here
         }
+        ProgramsState.shared.apps = Programs.scan()
+        ProgramsState.shared.loaded = true
+        for app in ProgramsState.shared.apps.prefix(12) { ProgramsState.shared.sizes[app.path] = Programs.size(app.path) }
         model.checkupResults = AppModel.checkup(history: model.settings.cleanerHistory)
         model.checkupAt = Date()
 
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
             ("settings-tools", .settings, .tools),
-            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),

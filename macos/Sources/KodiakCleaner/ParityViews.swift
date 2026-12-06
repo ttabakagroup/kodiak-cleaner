@@ -256,6 +256,12 @@ struct UndoView: View {
     /// Every way to undo what Kodiak Cleaner changed, A to Z.
     private var places: [(title: String, about: String, folder: String, noun: String, button: String, action: () -> Void)] {
         [
+            ("Programs", "Every app Kodiak Cleaner uninstalled. Put Back moves it from the Trash to where it was.",
+             Programs.historyFile, "app", "Open Programs History", {
+                 ProgramsState.shared.history = Programs.history()
+                 model.page = .programs
+                 ProgramsState.shared.showHistory = true
+             }),
             ("Trash", "Files you moved to the Trash can be put back from it until it's emptied. Cleaning the Trash empties it for good.",
              Paths.home + "/.Trash", "item", "Open the Trash", { openLink(URL(fileURLWithPath: Paths.home + "/.Trash")) }),
             ("Triggers", "Every launch agent, daemon, cron job or shell file Kodiak Cleaner turned off or removed, with a backup copy. Restore puts it back.",
@@ -288,7 +294,12 @@ struct UndoView: View {
         Task.detached(priority: .utility) {
             var found: [String: String] = [:]
             for (title, folder, noun) in list {
-                found[title] = FS.isDenied(folder) ? "Needs Full Disk Access to count." : UndoPlaces.status(folder, noun: noun)
+                if folder == Programs.historyFile {
+                    let entries = Programs.history().filter { !$0.restored }
+                    found[title] = UndoPlaces.describe(count: entries.count, newest: entries.first.map { Date(timeIntervalSince1970: $0.date) }, noun: noun)
+                } else {
+                    found[title] = FS.isDenied(folder) ? "Needs Full Disk Access to count." : UndoPlaces.status(folder, noun: noun)
+                }
             }
             let counted = found
             await MainActor.run { statuses = counted }

@@ -7,12 +7,13 @@
 - **Clean Everything:** a new button on the Cleaner. It lists every item on this Mac with the recommended ones ticked and the reason each other one is left out, keeps your ticks for next time, and cleans them after one question.
 - **Cookies to Keep:** Settings > Cleaning can list sites you stay signed in to. Clearing a browser's cookies then removes every other site's cookies and keeps theirs (subdomains too). Safari's cookies can't be cleared one site at a time, so Safari's Cookies item is skipped while the list has sites.
 - **File tools, as in the Windows and Linux editions:** Disk Analyzer (what takes up the space in a folder, with the largest files; click a folder to look inside), Duplicate Finder (files with exactly the same contents; Keep Newest or Keep Oldest ticks the rest, and one copy of each always stays), Empty Folders (never your own folders, your Library, hidden folders, apps or system folders) and Large Files. Everything they remove goes to the Trash.
+- **Programs:** every app in your Applications folders with its version, where it came from (App Store, Downloaded or Apple) and its size. Uninstall moves apps to the Trash, then shows the files they left in your Library (named after the app, never anything another app still uses) to move to the Trash too. History puts an uninstalled app back while it's still in the Trash. Apple's own apps stay.
 - **Hash Checker:** works out MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of files in one read and checks them against hashes pasted from a download page or loaded from a checksum file (shasum, macOS and Windows formats). Drop files or a .sha256 list on the page; Save Checksum File writes a list shasum -c can check. Files are only read.
 - **Find a Tool:** a search box at the top of the sidebar (Command-K). Type a few letters or what you want to do, such as "erase" or "slow start", and press Return to open the first match.
 - **Low Space Alert:** a notification when a drive is almost full (Settings > General). Pick Off or Under 5, 10, 20 or 50 GB Free; it warns once until the drive has room again. Click it to open the Cleaner.
 - **System Information:** this Mac's model, processor, memory, graphics, drives and battery health, with Copy All. It sits above Settings in the sidebar.
 - **Text Size:** Settings > Appearance can make every word bigger or smaller, from 80% to 200%.
-- **Undo Center:** one page with every way to put back what Kodiak Cleaner changed (the Trash and Triggers History), with how many backups each holds.
+- **Undo Center:** one page with every way to put back what Kodiak Cleaner changed (Programs History, the Trash and Triggers History), with how many each holds.
 
 ### Changed
 - **Sidebar:** now has Favorites (right-click a page to add or remove it) and Tools under headings by job, such as Cleaning, Drives, Repair and History, and Speed and Startup, as in the Windows edition. Settings > General > Sidebar > Group the Tools turns the headings off.

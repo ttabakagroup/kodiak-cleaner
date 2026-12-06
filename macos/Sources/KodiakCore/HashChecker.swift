@@ -90,7 +90,8 @@ public enum HashChecker {
         var done: Int64 = 0
         while true {
             if cancel?.isSet == true { return nil }
-            guard let block = try? handle.read(upToCount: chunk) else { return nil }
+            let block: Data
+            do { block = try handle.read(upToCount: chunk) ?? Data() } catch { return nil }   // nil is the end of the file
             if block.isEmpty { break }
             md5.update(data: block)
             sha1.update(data: block)

@@ -3,10 +3,10 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, checkup, cleaner, triggers, undo, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, checkup, cleaner, programs, triggers, undo, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.checkup, .cleaner, .disk, .duplicates, .empty, .hash, .large, .triggers, .undo, .wiper]
+    static let tools: [Page] = [.checkup, .cleaner, .programs, .disk, .duplicates, .empty, .hash, .large, .triggers, .undo, .wiper]
 
     var title: String {
         switch self {
@@ -21,6 +21,7 @@ enum Page: String, CaseIterable {
         case .empty: return "Empty Folders"
         case .large: return "Large Files"
         case .hash: return "Hash Checker"
+        case .programs: return "Programs"
         case .sysinfo: return "System Information"
         case .settings: return "Settings"
         case .about: return "About"
@@ -40,6 +41,7 @@ enum Page: String, CaseIterable {
         case .empty: return "folder.badge.minus"
         case .large: return "arrow.up.doc"
         case .hash: return "number.square"
+        case .programs: return "square.grid.2x2"
         case .sysinfo: return "desktopcomputer"
         case .settings: return "gearshape"
         case .about: return "info.circle"

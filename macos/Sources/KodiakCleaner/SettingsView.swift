@@ -14,7 +14,7 @@ struct SettingsView: View {
             (.general, "General", "gearshape"),
             (.cleaning, "Cleaning", "sparkles"),
             (.triggers, "Triggers", "bolt.horizontal.circle"),
-            (.tools, "Tools", "square.grid.2x2"),
+            (.tools, "Tools", "sidebar.left"),
             (.appearance, "Appearance", "paintpalette"),
             (.supporter, "Supporter", "heart"),
             (.feedback, "Contact & Feedback", "envelope"),

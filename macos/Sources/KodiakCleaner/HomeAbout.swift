@@ -19,6 +19,7 @@ let features: [(String, String)] = [
     ("Large Files", "The biggest files in a folder, largest first."),
     ("Low Space Alert", "A notification when a drive is almost full."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
+    ("Programs", "Uninstall apps to the Trash, then clear the files they left in your Library. History puts an app back."),
     ("System Information", "This Mac's model, processor, memory, drives and battery health."),
     ("System Junk", "Crash reports, logs, temporary files, Quick Look thumbnails, saved window state and the Trash."),
     ("Triggers", "Every launch agent, launch daemon, cron job and shell startup file in one list, with notes on anything "

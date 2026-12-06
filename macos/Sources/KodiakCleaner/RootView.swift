@@ -82,6 +82,7 @@ struct MainLayout: View {
         case .empty: EmptyFoldersView()
         case .large: LargeFilesView()
         case .hash: HashCheckerView()
+        case .programs: ProgramsView()
         case .sysinfo: SystemInfoView()
         case .settings: SettingsView()
         case .about: AboutView()
