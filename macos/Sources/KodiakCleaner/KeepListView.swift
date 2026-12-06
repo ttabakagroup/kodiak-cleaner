@@ -104,13 +104,14 @@ struct KeepListView: View {
             Text("Keep List").font(theme.display(22)).foregroundStyle(theme.text)
             Text("Tick what should start with this Mac. Turn Off What's Not Kept turns every other launch agent off in one click. Nothing is deleted: each one is backed up, listed in Triggers History and can be turned back on. Launch daemons and Apple's own are always kept, so they aren't listed.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            Button("Keep Everything That's On") { state.keepAllOn() }.kcButton(.secondary).disabled(!state.loaded)
             HStack(spacing: 10) {
-                Button("Keep Everything That's On") { state.keepAllOn() }.kcButton(.secondary).disabled(!state.loaded)
-                Spacer()
                 Caption("Ask About Turned-Off Items")
+                Spacer(minLength: 0)
                 Segmented(options: KeepList.reviewChoices.map { ("\($0)", KeepList.reviewLabel($0)) },
                           selection: Binding(get: { "\(state.keep.reviewDays)" },
                                              set: { state.keep.reviewDays = Int($0) ?? KeepList.defaultReviewDays; state.keep.save() }))
+                    .fixedSize()
             }
             HStack(spacing: 0) {
                 Text("Keep").frame(width: 50, alignment: .leading)
