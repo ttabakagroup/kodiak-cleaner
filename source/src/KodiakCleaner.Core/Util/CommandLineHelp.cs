@@ -45,9 +45,9 @@ public static class CommandLineHelp
             },
             new[]
             {
-                "Deep Cleaning with no window and no questions, printing each step as it goes.",
-                "On its own it cleans what's ticked in the Cleaner's Deep Cleaning window (every item that's safe to clean, and the registry, until you change them).",
-                "/all cleans every Cleaner item, including the ones Deep Cleaning leaves out (saved passwords, cookies, sessions, event logs, Wipe Free Space...), and fixes the registry.",
+                "Clean Everything with no window and no questions, printing each step as it goes.",
+                "On its own it cleans what's ticked in the Cleaner's Clean Everything window (every item that's safe to clean, and the registry, until you change them).",
+                "/all cleans every Cleaner item, including the ones Clean Everything leaves out (saved passwords, cookies, sessions, event logs, Wipe Free Space...), and fixes the registry.",
                 "/add: and /remove: add or take out items by ID, after the ticks or /all. Each registry check has its own ID (registry.fonts, registry.helpfiles...), and registry stands for all of them (/remove:registry skips the registry).",
                 "Item IDs are listed at the end of /help and by /list-items. Items with a caution run too: asking for them is the go-ahead.",
                 "Every registry fix is backed up to a .reg file first. The ticks on the Cleaner page aren't changed.",
@@ -58,7 +58,7 @@ public static class CommandLineHelp
             new[] { "Shows these switches and every Cleaner item ID on this PC (/? does the same). Started without a console (from Run or a shortcut), they show in a window instead." },
             "KodiakCleaner.exe /help"),
         new("list-items", new[] { "KodiakCleaner.exe /list-items" },
-            new[] { "Lists every Cleaner item ID and registry check ID for /items:, /add: and /remove:, marking the ones ticked on the Cleaner page and for Deep Cleaning." },
+            new[] { "Lists every Cleaner item ID and registry check ID for /items:, /add: and /remove:, marking the ones ticked on the Cleaner page and for Clean Everything." },
             "KodiakCleaner.exe /list-items"),
         new("list-programs", new[] { "KodiakCleaner.exe /list-programs" },
             new[] { "Lists installed programs with their version and product code, for /uninstall:." },

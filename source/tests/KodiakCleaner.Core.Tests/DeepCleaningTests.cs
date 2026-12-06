@@ -6,7 +6,7 @@ using Xunit;
 
 namespace KodiakCleaner.Core.Tests;
 
-/// <summary>Deep Cleaning (Ted, 0.9.14 Beta): the preset, its switch, the registry part and the Advanced Cleaning items added with it.</summary>
+/// <summary>Clean Everything (Ted, 0.9.14 Beta): the preset, its switch, the registry part and the Advanced Cleaning items added with it.</summary>
 public sealed class DeepCleaningTests
 {
     // Items that only show when a browser or program is installed; the rest are always in the catalog.
@@ -55,13 +55,13 @@ public sealed class DeepCleaningTests
         }
         Assert.DoesNotContain(DeepCleaning.Ids, DeepCleaning.IsDownloads);
         // The tray icon cache (Ted, 0.9.23) is cleanable now: Explorer is restarted so it can't write its old copy back. It costs
-        // the person's icon choices, so Deep Cleaning leaves it out unless /all or a tick asks for it.
+        // the person's icon choices, so Clean Everything leaves it out unless /all or a tick asks for it.
         Assert.Contains(CleanCatalog.Build(), t => t.Id == "task.traynotify");
         Assert.NotNull(DeepCleaning.LeftOutReason("task.traynotify"));
         Assert.NotNull(DeepCleaning.LeftOutReason("whatsapp.storage"));
     }
 
-    /// <summary>Ted, 0.9.23: Deep Cleaning ticks everything that can and should be cleaned, so every item is either in it or left out with a reason.</summary>
+    /// <summary>Ted, 0.9.23: Clean Everything ticks everything that can and should be cleaned, so every item is either in it or left out with a reason.</summary>
     [Fact]
     public void Every_Cleaner_item_is_in_Deep_Cleaning_or_left_out_with_a_reason()
     {
@@ -86,7 +86,7 @@ public sealed class DeepCleaningTests
         Assert.True(ids.Count > 150, $"only {ids.Count} ids found");
         foreach (var id in ids)
             Assert.True(DeepCleaning.Ids.Contains(id) ^ DeepCleaning.LeftOutReason(id) is not null,
-                id + " must be in Deep Cleaning or have a reason in DeepCleaning.LeftOut (not both)");
+                id + " must be in Clean Everything or have a reason in DeepCleaning.LeftOut (not both)");
         foreach (var id in DeepCleaning.Ids.Where(i => i != DeepCleaning.RegistryId)) Assert.True(ids.Contains(id), id + " isn't a Cleaner item");
     }
 
@@ -132,7 +132,7 @@ public sealed class DeepCleaningTests
         Assert.Equal(6, DeepCleaning.Pick(catalog, withDownloads: true).Count(t => DeepCleaning.IsDownloads(t.Id)));
     }
 
-    /// <summary>Ted, 0.9.23: /deepcleaning = the Deep Cleaning ticks, /all = everything plus the registry, /add: and /remove: on top.</summary>
+    /// <summary>Ted, 0.9.23: /deepcleaning = the Clean Everything ticks, /all = everything plus the registry, /add: and /remove: on top.</summary>
     [Fact]
     public void Command_line_picks_ticks_all_add_and_remove()
     {

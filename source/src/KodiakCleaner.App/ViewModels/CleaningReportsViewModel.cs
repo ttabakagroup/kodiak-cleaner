@@ -33,7 +33,7 @@ public sealed class CleaningRunRow
     public static string SourceText(CleaningSource s) => s switch
     {
         CleaningSource.CleanerPage => "Cleaner Page",
-        CleaningSource.DeepCleaning => "Deep Cleaning",
+        CleaningSource.DeepCleaning => "Clean Everything",
         CleaningSource.Schedule => "Scheduled Cleaning",
         CleaningSource.TrayIcon => "System Tray Icon",
         CleaningSource.WindowsStart => "Windows Startup or Jump List",
@@ -58,7 +58,7 @@ public sealed class CleaningItemRow
 }
 
 /// <summary>
-/// Cleaner > Cleaning Reports (Ted, 2026-12-05; a window of the Cleaner, not its own tool): every cleaning, from the Cleaner page, Deep Cleaning, scheduled cleanings, Clean When Windows
+/// Cleaner > Cleaning Reports (Ted, 2026-12-05; a window of the Cleaner, not its own tool): every cleaning, from the Cleaner page, Clean Everything, scheduled cleanings, Clean When Windows
 /// Starts and the command line, newest first: when it ran, what it removed and any problems. Kept for Settings › General ›
 /// Keep Reports and Logs For (7 to 90 days).
 /// </summary>

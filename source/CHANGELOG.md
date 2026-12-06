@@ -5,7 +5,22 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
-## [0.9.40 Beta] - 2026-12-06
+## [0.9.42 Beta] - 2026-12-06
+
+### Sidebar
+- The tools now sit under headings by job: Cleaning, Discs and Images, Drives, Files and Space, Repair and History, and Speed and Startup. Settings > General > Group the Tools switches back to one list.
+- Find a Tool, at the top of the sidebar (Ctrl+K): type a tool's name or what you want to do, such as "slow", "space" or "sell", and only the matching tools show. Enter opens the first one.
+
+### Easier to Understand
+- Deep Cleaning is now called Clean Everything. The /deepcleaning switch still works.
+- The Cleaner shows one Advanced Cleaning button at a time: the toolbar button hides while the tip above the list offers it.
+- Drive Wiper: a Secure wipe of an entire drive no longer offers one pass of zeros, which was the same as Thorough. 7 and 30 passes are under More Options.
+- Settings > General: Open Kodiak Cleaner As now has both choices in one place, From the Start Menu or a Shortcut and When Windows Starts (it was split between two settings). The report and background cleaning settings have their own card, Reports and Background Cleanings.
+- Shorter answers in the FAQ.
+- Every search box has a small X that clears it in one click, and Esc clears it too.
+
+### Speed and Memory
+- When Kodiak Cleaner has been hidden in the system tray for 30 seconds, it hands the memory it doesn't need back to Windows. The activity log shows how much.
 
 ### Security
 - Kodiak Cleaner now runs on .NET 10, the long-term support version that gets security fixes until November 2028. .NET 8, which it used before, stopped getting them on November 10, 2026.

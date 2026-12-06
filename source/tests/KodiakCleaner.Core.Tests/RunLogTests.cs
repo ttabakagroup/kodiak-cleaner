@@ -25,15 +25,15 @@ public sealed class RunLogTests : IDisposable
     public void Each_line_goes_to_the_log_with_its_time_and_to_the_terminal()
     {
         var echoed = new List<string>();
-        using var run = RunLog.StartFor(_logs, keepLog: true, "Command Line", "Deep Cleaning", Now, 4242, DateTime.UtcNow);
+        using var run = RunLog.StartFor(_logs, keepLog: true, "Command Line", "Clean Everything", Now, 4242, DateTime.UtcNow);
         run.Echo = echoed.Add;
         run.Write("[1/2] Windows: Temporary Files: Removed 12 files, 3.4 MB freed", Now.AddSeconds(5));
         run.Write("two\nlines", Now.AddSeconds(6));
         run.Finish("Exit code 0: Done.");
 
-        Assert.Equal(Path.Combine(_logs, RunLog.RunsName, "2026-12-03 16-50-12 Deep Cleaning.log"), run.File);
+        Assert.Equal(Path.Combine(_logs, RunLog.RunsName, "2026-12-03 16-50-12 Clean Everything.log"), run.File);
         var text = File.ReadAllText(run.File!);
-        Assert.StartsWith("Kodiak Cleaner run log: Deep Cleaning (Command Line), started 2026-12-03 16:50:12", text);
+        Assert.StartsWith("Kodiak Cleaner run log: Clean Everything (Command Line), started 2026-12-03 16:50:12", text);
         Assert.Contains("16:50:17  [1/2] Windows: Temporary Files: Removed 12 files, 3.4 MB freed\r\n", text);
         Assert.Contains("16:50:18  two\r\n16:50:18  lines\r\n", text);
         Assert.Contains("  Exit code 0: Done.\r\n", text);
@@ -168,7 +168,7 @@ public sealed class RunLogTests : IDisposable
     public void Item_progress_shows_on_status_and_logs_every_ten_percent()
     {
         var echoed = new List<string>();
-        using var run = RunLog.StartFor(_logs, keepLog: true, "Command Line", "Deep Cleaning", Now, 4242, DateTime.UtcNow);
+        using var run = RunLog.StartFor(_logs, keepLog: true, "Command Line", "Clean Everything", Now, 4242, DateTime.UtcNow);
         run.Echo = echoed.Add;
         RunStatusEntry? seen = null;
         run.Changed += s => seen = s;
@@ -278,13 +278,13 @@ public sealed class StepProgressTests
     public void Registry_checks_count_and_problems_are_named_at_the_end()
     {
         var cli = Repo.Read("src", "KodiakCleaner.App", "CommandLine.cs");
-        // A real count through the registry step: one per check, after Deep Cleaning's items (Ted, 0.9.33).
+        // A real count through the registry step: one per check, after Clean Everything's items (Ted, 0.9.33).
         Assert.Contains("RegistryScanner.Scan(cats, progress: (i, _, category) => Step(before + i, total,", cli);
         Assert.Contains("var grand = chosen.Count + (registry ? registryChecks.Count : 0);", cli);
         Assert.DoesNotContain("Step(0, 0, $\"Scanning the registry", cli);
         // No more "see above": the end lists each problem.
         Assert.DoesNotContain("(see above)", cli);
-        Assert.Contains("Finished(scan ? \"Deep Cleaning scan\" : \"Deep Cleaning\");", cli);
+        Assert.Contains("Finished(scan ? \"Clean Everything scan\" : \"Clean Everything\");", cli);
         if (!OperatingSystem.IsWindows()) return; // the scan itself needs Windows' registry
         var seen = new List<(int, int, string)>();
         KodiakCleaner.Core.RegistryTools.RegistryScanner.Scan(new HashSet<string> { "Fonts", "Sound Events" }, progress: (d, t, c) => seen.Add((d, t, c)));
@@ -418,7 +418,7 @@ public sealed class StepProgressTests
     public void Status_says_how_long_this_step_has_taken()
     {
         var now = new DateTime(2026, 12, 3, 20, 0, 0, DateTimeKind.Utc);
-        var s = new RunStatusEntry(1, now.AddMinutes(-5), "Command Line", "Deep Cleaning", now.AddMinutes(-5), now, "Advanced Cleaning: Compress System Installation",
+        var s = new RunStatusEntry(1, now.AddMinutes(-5), "Command Line", "Clean Everything", now.AddMinutes(-5), now, "Advanced Cleaning: Compress System Installation",
             29, 98, null, true) { ItemStartedUtc = now.AddMinutes(-3) };
         Assert.Contains("This step: ", RunStatus.Describe(new[] { s }, null, now));
     }

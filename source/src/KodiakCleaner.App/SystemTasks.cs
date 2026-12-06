@@ -199,7 +199,7 @@ public static class SystemTasks
         var info = new ProcessStartInfo(exe, arguments)
         {
             UseShellExecute = false, CreateNoWindow = true,
-            // Hidden too (Ted, 0.9.23: Deep Cleaning and the command line run silently): CreateNoWindow only hides console windows,
+            // Hidden too (Ted, 0.9.23: Clean Everything and the command line run silently): CreateNoWindow only hides console windows,
             // and this asks Windows to start a windowed tool such as Disk Cleanup's progress window hidden as well.
             WindowStyle = ProcessWindowStyle.Hidden,
             RedirectStandardOutput = true, RedirectStandardError = true,

@@ -13,7 +13,7 @@ public sealed class CleanReportTests
     {
         var r = new CleanReport
         {
-            AppName = "Kodiak Cleaner", Version = "0.9.34 Beta", Title = scan ? "Deep Cleaning Scan" : "Deep Cleaning",
+            AppName = "Kodiak Cleaner", Version = "0.9.34 Beta", Title = scan ? "Clean Everything Scan" : "Clean Everything",
             Command = "/deepcleaning /scan /report", ScanOnly = scan, Administrator = true,
             Started = new DateTime(2026, 12, 5, 16, 30, 12), Finished = new DateTime(2026, 12, 5, 16, 31, 2),
         };
@@ -68,7 +68,7 @@ public sealed class CleanReportTests
     public void Text_holds_the_same_items_files_and_registry()
     {
         var text = CleanReportWriter.ToText(Sample());
-        Assert.StartsWith("Kodiak Cleaner 0.9.34 Beta: Deep Cleaning Scan", text);
+        Assert.StartsWith("Kodiak Cleaner 0.9.34 Beta: Clean Everything Scan", text);
         Assert.Contains(@"C:\Temp\b<script>.tmp", text);
         Assert.Contains("Registry (Fonts, Help Files)", text);
         Assert.Contains("\r\n", text);
@@ -106,13 +106,13 @@ public sealed class CleanReportTests
         {
             Directory.CreateDirectory(folder);
             var file = CleanReportWriter.Save(Sample(), DetailedReportFormat.Html, folder, null, Style);
-            Assert.Equal("2026-12-05 163012 Deep Cleaning Scan.html", Path.GetFileName(file));
+            Assert.Equal("2026-12-05 163012 Clean Everything Scan.html", Path.GetFileName(file));
             for (int i = 0; i < 3; i++) File.WriteAllText(Path.Combine(folder, $"2020-01-0{i + 1} 000000 Old.html"), "x");
             File.WriteAllText(Path.Combine(folder, "keep me.txt"), "not ours");
             // Kept by days (Ted, 2026-12-05): 7 days up to 8 Jan 2020 start on the 2nd, so the 1st goes.
             CleanReportWriter.Prune(folder, days: 7, now: new DateTime(2020, 1, 8));
             var left = Directory.GetFiles(folder).Select(Path.GetFileName).OrderBy(n => n).ToList();
-            Assert.Equal(new[] { "2020-01-02 000000 Old.html", "2020-01-03 000000 Old.html", "2026-12-05 163012 Deep Cleaning Scan.html", "keep me.txt" }, left);
+            Assert.Equal(new[] { "2020-01-02 000000 Old.html", "2020-01-03 000000 Old.html", "2026-12-05 163012 Clean Everything Scan.html", "keep me.txt" }, left);
         }
         finally { Directory.Delete(folder, true); }
     }

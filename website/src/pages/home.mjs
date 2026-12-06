@@ -36,7 +36,7 @@ export default function home(ctx) {
     ["archives-and-discs.png", "Archives and Discs", "Open, make and convert archives and disc images.", "archives-and-discs"],
     ["boot-timer.png", "Boot Timer", "See how long a restart takes and what slows it.", "boot-timer"],
     ["browser-extensions.png", "Browser Extensions", "Turn extensions on or off, or remove them.", "browser-extensions"],
-    ["deep-cleaning.png", "Deep Cleaning", "One click for a long list of items and the registry, backed up first.", "cleaning"],
+    ["deep-cleaning.png", "Clean Everything", "One click for a long list of items and the registry, backed up first.", "cleaning"],
     ["defrag-and-trim.png", "Defrag and TRIM", "The right optimization for every drive in one click.", "defrag-and-trim"],
     ["disk-analyzer.png", "Disk Analyzer", "A map of every drive or folder, with a fast scan as administrator.", "disk-analyzer"],
     ["drive-wiper.png", "Drive Wiper", "Wipe whole drives the right way for each type, after three checks.", "drive-wiper"],
@@ -161,7 +161,7 @@ export default function home(ctx) {
         <h2>Clean Windows and Every Browser You Use</h2>
         <p>Temporary files, the Recycle Bin, thumbnail and shader caches, broken shortcuts, error reports and update leftovers, plus cache, history and cookies for eleven browsers and caches from programs such as Discord, Steam and Zoom, each shown with its own icon.</p>
         <ul>
-          <li>Deep Cleaning cleans a long list of items and fixes the registry in one click, backed up first.</li>
+          <li>Clean Everything cleans a long list of items and fixes the registry in one click, backed up first.</li>
           <li>Search any item and sort the list five ways.</li>
           <li>Reset to Default brings back the safe basics in one click.</li>
           <li>Schedule named cleanings for the days you choose.</li>

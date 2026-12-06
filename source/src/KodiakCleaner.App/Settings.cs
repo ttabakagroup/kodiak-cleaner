@@ -99,7 +99,7 @@ public sealed class Settings
 
     /// <summary>The live progress bar on the last line of the terminal during a command-line run (Ted, 2026-12-03). /bar and /nobar decide for one run.</summary>
     public bool TerminalBar { get; set; } = true;
-    /// <summary>The detailed report each command-line cleaning, Deep Cleaning, registry run or /scan saves to Reports\Cleaning Reports
+    /// <summary>The detailed report each command-line cleaning, Clean Everything, registry run or /scan saves to Reports\Cleaning Reports
     /// (Ted, 2026-12-05), and since 0.9.36 each scheduled cleaning and /autoclean: Off (default), HTML, Log or Text. /report and /noreport decide for one run.</summary>
     public KodiakCleaner.Core.Util.DetailedReportFormat DetailedReport { get; set; } = KodiakCleaner.Core.Util.DetailedReportFormat.Off;
     /// <summary>Days cleaning reports, cleaning records and run logs are kept (Ted, 2026-12-05): 7, 14, 30, 60 or 90 (default; never longer).</summary>
@@ -163,7 +163,7 @@ public sealed class Settings
 
     // [Cleaner]
     public List<string>? CheckedTargets { get; set; }
-    /// <summary>Deep Cleaning's own ticks ([Deep Cleaning] Items, Ted 0.9.23; "registry" = Fix the Registry). Null = the recommended list.</summary>
+    /// <summary>Clean Everything's own ticks ([Deep Cleaning] Items, Ted 0.9.23; "registry" = Fix the Registry). Null = the recommended list.</summary>
     public List<string>? DeepCleaningItems { get; set; }
     /// <summary>Extensions Kodiak Cleaner asked a browser to remove ("Browser|id"), until the browser has done it (0.8.65).</summary>
     public List<string> RemovedExtensions { get; set; } = new();

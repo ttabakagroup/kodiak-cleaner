@@ -30,20 +30,20 @@ ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understan
 
 <section class="feature-group" id="guide">
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">Windows</span><h2>Step-by-Step Guide</h2><p class="lead">New to the command line? Follow these steps once and you can clean, fix the registry or run Deep Cleaning from Command Prompt, Windows Terminal, PowerShell, a script or Task Scheduler.</p></div>
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Step-by-Step Guide</h2><p class="lead">New to the command line? Follow these steps once and you can clean, fix the registry or run Clean Everything from Command Prompt, Windows Terminal, PowerShell, a script or Task Scheduler.</p></div>
     <ol class="guide-steps reveal">
       <li><h3>Open a Command Window as Administrator</h3><p>Click Start, type <code>Terminal</code> (or <code>cmd</code>, or <code>PowerShell</code>), right-click it and choose Run as Administrator. Most Windows items need administrator rights; without them they're skipped and the output says so.</p></li>
       <li><h3>Type Kodiak From Any Folder</h3><p>In Kodiak Cleaner, turn on Settings &gt; General &gt; Run Kodiak Cleaner From the Command Line, then open a <strong>new</strong> command window and type <code>kodiak /?</code>. Prefer not to? Use the full path instead, in quotes: <code>"C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe" /?</code> (or the portable folder). In PowerShell inside that folder, type <code>.\\KodiakCleaner.exe</code>.</p></li>
-      <li><h3>See What's on Your PC</h3><p><code>kodiak /list-items</code> lists every item ID. The two boxes in front of each ID show whether it's ticked on the Cleaner page and whether it's ticked for Deep Cleaning. The <a href="#items">full list</a> is below too.</p></li>
+      <li><h3>See What's on Your PC</h3><p><code>kodiak /list-items</code> lists every item ID. The two boxes in front of each ID show whether it's ticked on the Cleaner page and whether it's ticked for Clean Everything. The <a href="#items">full list</a> is below too.</p></li>
       <li><h3>Choose What to Clean</h3><ul>
         <li><code>kodiak /clean</code> cleans what's ticked on the Cleaner page; <code>kodiak /clean /items:win.usertemp,chrome.cache</code> cleans just those.</li>
-        <li><code>kodiak /deepcleaning</code> cleans your Deep Cleaning ticks (change them in the Cleaner's Deep Cleaning window), then fixes the registry.</li>
+        <li><code>kodiak /deepcleaning</code> cleans your Clean Everything ticks (change them in the Cleaner's Clean Everything window), then fixes the registry.</li>
         <li><code>kodiak /deepcleaning /all</code> cleans every item and runs every registry check. Leave items out with <code>/remove:</code>, for example <code>/remove:task.eventlogs,registry</code>, or add ones with <code>/add:</code>.</li>
         <li><code>kodiak /registry /scan-only</code> only lists registry issues; <code>kodiak /registry</code> fixes them, backed up first.</li>
-        <li><code>kodiak /scan /deepcleaning /report /open</code> shows what Deep Cleaning would free and the registry issues it would fix, changes nothing, and opens a detailed HTML report. <code>/scan</code> works the same with <code>/clean</code>'s ticks or <code>/items:</code>, and <code>/report</code> works on real cleanings too.</li>
+        <li><code>kodiak /scan /deepcleaning /report /open</code> shows what Clean Everything would free and the registry issues it would fix, changes nothing, and opens a detailed HTML report. <code>/scan</code> works the same with <code>/clean</code>'s ticks or <code>/items:</code>, and <code>/report</code> works on real cleanings too.</li>
       </ul></li>
       <li><h3>Watch It Work</h3><p>It never asks a question or opens a window. Each step is printed as it goes, and the last line says when it's finished:</p>
-<pre><code>Deep Cleaning (everything, /all): 182 items, then 15 registry checks.
+<pre><code>Clean Everything (everything, /all): 182 items, then 15 registry checks.
 Nothing will ask a question or open a window. Please wait until it says it's finished.
 
 Step 1 of 2: cleaning 182 items. Windows' own tasks (Storage Sense, Disk Cleanup items, DISM) can take several minutes each.
@@ -55,7 +55,7 @@ Step 1 of 2: cleaning 182 items. Windows' own tasks (Storage Sense, Disk Cleanup
 Step 2 of 2: checking the registry (...). Each fix is backed up to a .reg file first.
 Fixed 27 registry issues from the command line. Backup: ...
 
-Deep Cleaning finished.</code></pre></li>
+Clean Everything finished.</code></pre></li>
       <li><h3>Check the Result</h3><p>The exit code says how it went: <code>0</code> done, <code>1</code> done with some failures, <code>2</code> a wrong switch or unknown ID. In Command Prompt type <code>echo %ERRORLEVEL%</code> afterwards; in PowerShell, <code>$LASTEXITCODE</code>. Every run also ends with a short report (what was freed, the biggest items, registry issues and any problems), and everything is written to its run log in the Logs folder's Runs folder.</p></li>
       <li><h3>Run It on a Schedule (Optional)</h3><p>Kodiak Cleaner's own Schedule button on the Cleaner page is the easy way. For your own task in Task Scheduler: Create Task, tick Run with Highest Privileges, and add an action with Program <code>C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe</code> and Arguments such as <code>/deepcleaning /all /remove:task.eventlogs</code>.</p></li>
     </ol>
@@ -92,7 +92,7 @@ Deep Cleaning finished.</code></pre></li>
     <div class="grid cols-2">
       <div class="card reveal"><span class="icon">${icons.check}</span><h3>What You Can Do From the Command Line</h3><ul>
         <li><code>/clean</code> cleans the items ticked on the Cleaner page, or just the IDs in <code>/items:</code>. Items with a caution are always skipped.</li>
-        <li><code>/deepcleaning</code> cleans your Deep Cleaning ticks; <code>/all</code> cleans every item below and runs every registry check. Add or take out any ID with <code>/add:</code> and <code>/remove:</code>, caution items included.</li>
+        <li><code>/deepcleaning</code> cleans your Clean Everything ticks; <code>/all</code> cleans every item below and runs every registry check. Add or take out any ID with <code>/add:</code> and <code>/remove:</code>, caution items included.</li>
         <li><code>/registry</code> runs the registry checks on their own (or the ones in <code>/categories:</code>), with <code>/scan-only</code> to change nothing.</li>
         <li><code>/scan</code> measures any of these without changing anything and says what a cleaning would free; <code>/report</code> saves every item, file and registry issue as an HTML, log or text report.</li>
         <li>Every registry fix and every registry list (such as the Run box history) is backed up to a .reg file first. Files go to the Recycle Bin where Windows allows it.</li>
@@ -111,7 +111,7 @@ Deep Cleaning finished.</code></pre></li>
       ${cleanItems.registry.map((r) => `<tr><td><code>${r.id}</code></td><td>${r.name}</td></tr>`).join("")}
     </tbody></table></div>
     ${[...new Set(cleanItems.items.map((i) => i.group))].map((g) => `<h3 class="mt-xl">${g}</h3>
-    <div class="table-wrap reveal" tabindex="0" role="region" aria-label="${g} item IDs"><table class="cli items"><thead><tr><th scope="col">ID</th><th scope="col">Item and What It Cleans</th><th scope="col">Deep Cleaning</th></tr></thead><tbody>
+    <div class="table-wrap reveal" tabindex="0" role="region" aria-label="${g} item IDs"><table class="cli items"><thead><tr><th scope="col">ID</th><th scope="col">Item and What It Cleans</th><th scope="col">Clean Everything</th></tr></thead><tbody>
       ${cleanItems.items.filter((i) => i.group === g).map((i) => `<tr><td><code>${i.id}</code></td><td><strong>${i.name}</strong><br>${i.description}${[
         i.caution ? `<br><span class="muted">Caution: ${i.caution}</span>` : "",
         i.admin ? `<br><span class="muted">Admin: needs administrator rights.</span>` : "",

@@ -94,7 +94,7 @@ public sealed class WorkingIcon : IDisposable
 
     private void OnChanged(RunStatusEntry s) => _loop?.Post(_ => { if (_icon is not null) _icon.Text = Tip(s); }, null);
 
-    /// <summary>"Kodiak Cleaner: Deep Cleaning" and the current item, cut to Windows' 127 characters.</summary>
+    /// <summary>"Kodiak Cleaner: Clean Everything" and the current item, cut to Windows' 127 characters.</summary>
     public static string Tip(RunStatusEntry s)
     {
         var where = s.Total > 0 ? $"{Math.Min(s.Done + 1, s.Total)} of {s.Total}: " : "";

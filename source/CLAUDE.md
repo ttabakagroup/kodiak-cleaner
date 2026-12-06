@@ -128,6 +128,10 @@ privacy first, local first, security paramount, convenient, practical and useful
   Bottom right of the sidebar: the paperclip (on its side = locked at the default 310 width, upright = drag the edge, 240 to 480)
   above the collapse button (icons only, 84 wide, bigger centered icons; every nav entry has its name as a tooltip).
   A divider with space above it separates Settings and About from the scrolling list (Ted, 0.8.29). The standard-user bar uses AccentTint, Line and Text, not Warn colors.
+- Tool headings and Find a Tool (clarity review, 0.9.42): `Core/Util/ToolGroups.cs` maps every sidebar key to a heading and everyday
+  keywords; a new tool needs both (ToolGroupsTests). With Settings > General > Group the Tools on (default), ArrangeSidebar stable-sorts
+  Tools by heading and sets `NavPage.GroupHeader` on each heading's first tool; moves and drags stay inside the heading. Find a Tool
+  (`MainViewModel.FindText`, Ctrl+K) filters Favorites and Tools with `ToolGroups.Matches`; dragging and Move Up/Down are off while it filters.
 - Administrator rights (Ted, 2026-10-23): running as a standard user, a page that needs administrator rights or runs faster with them shows
   the bar at the top with its own short lists (Needs Administrator Rights / Faster as Administrator, from `AdminNeeds.cs`, pages A to Z) and
   Restart as Administrator, which reopens on the same page (`--page=`); other pages show no bar. A step that can't run without the rights
@@ -227,7 +231,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   progress, kept running after Stop); it now runs Drive Wiper's `FreeSpaceWiper` on the Windows drive (one pass of zeros) and reports
   `TaskProgress` through `TargetRun.Clean(ct, progress)`/`SystemTasks.Run(id, ct, progress)`, worded by Core `WipeMeter` ("Writing zeros:
   12.4 GB of 80.0 GB (pass 1 of 1) · 95 MB/s · about 14 min left"); the Cleaner shows it in the row, summary and bar. It stays a Cleaner and
-  Deep Cleaning option (tickable, /add:task.wipefree, /deepcleaning /all) as well as Drive Wiper's (Ted, 0.9.37 correction). Drive Wiper's
+  Clean Everything option (tickable, /add:task.wipefree, /deepcleaning /all) as well as Drive Wiper's (Ted, 0.9.37 correction). Drive Wiper's
   free-space card uses the same `WipeMeter` (time left is the card's own line). `CleanTarget.Warning` items: caution text, confirm on tick, skipped by Select All and by AutoClean.
   Never add the Windows Installer cache itself (C:\Windows\Installer's .msi/.msp files; only its $PatchCache$, 0.9.14) or the Security
   event log, and never delete Defender or File History files directly.
@@ -253,16 +257,16 @@ privacy first, local first, security paramount, convenient, practical and useful
   location and separate download history (Chromium's is in History, which Browsing History deletes; Firefox's sits with bookmarks in
   places.sqlite), tray icon cache (Explorer writes its copy back), Sticky Notes' notes, Notepad++ backups (unsaved work), WhatsApp's
   storage (chat media), Custom Files and Folders.
-- Deep Cleaning (Ted, 0.9.14 Beta; reworked 0.9.23): `Core/Cleaning/DeepCleaning.cs`. `Ids` is the recommended list: every Cleaner item
+- Clean Everything (Ted, 0.9.14 Beta; reworked 0.9.23): `Core/Cleaning/DeepCleaning.cs`. `Ids` is the recommended list: every Cleaner item
   plus `RegistryId` ("registry" = Fix the Registry) except those in `LeftOut`, each with its reason (sign-ins, passwords, sessions, site
   choices, Telegram media, Prefetch, jump lists, event logs, shellbags, PATH, network passwords/usage, Wipe Free Space, CompactOS,
-  Downloads); `DeepCleaningTests` fails when a catalog item is in neither (new items must pick a side). The Cleaner's Deep Cleaning
+  Downloads); `DeepCleaningTests` fails when a catalog item is in neither (new items must pick a side). The Cleaner's Clean Everything
   button opens `DeepCleaningWindow` (every item + Fix the Registry, ticks from `[Deep Cleaning] Items`, recommended until saved; Use
   Recommended / Select All (skips caution) / Clear; Save or Start), then asks once naming caution items, cleans, runs every registry
   check with `RegistryScanner.Fix(backup: true)` if ticked, and puts the Cleaner ticks back. `/deepcleaning` (`DeepCleaning.Resolve`)
   = the saved ticks; `/all` = every item + registry; `/add:`/`/remove:` ids on top (remove wins); Downloads only with `/downloads`;
   unknown ids exit 2. It prints "Step n of m" and "[i/n] item" lines, never asks or opens a window. `/help` and `/?` end with
-  `Cli.ItemList` (every item id, Cleaner tick and Deep Cleaning tick). Storage Sense (`task.storagesense`) starts Windows' own
+  `Cli.ItemList` (every item id, Cleaner tick and Clean Everything tick). Storage Sense (`task.storagesense`) starts Windows' own
   \Microsoft\Windows\DiskFootprint\StorageSense task (RunEx ignore constraints, waits up to 30 min, never changes the task or the
   person's Storage Sense settings); Windows offers no supported way to press Settings' Temporary Files button, and that page uses the
   same VolumeCaches handlers the `task.dc.*` items run. `SystemTasks.Tool` starts every tool with WindowStyle Hidden.
@@ -420,7 +424,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   scheduled; Run as Administrator only for an administrator on the installed copy. Settings > Reset keeps schedules and history.
 - Startup speed (Ted, 0.8.33): only the Cleaner page loads at startup. Other pages read their lists on first visit through
   `ILoadOnFirstVisit.EnsureLoaded` (MainViewModel.OnNavigated); never call Refresh in a page view model's constructor. Grouped tables
-  keep `VirtualizingPanel.IsVirtualizingWhenGrouping="True"`. Releases are uncompressed single files (review, 2026-12-06: Windows maps the assemblies instead of unpacking them into memory; the ZIP and MSI compress anyway); Wine can't start those, so Wine smoke tests and screenshots publish with -p:EnableCompressionInSingleFile=true. ReadyToRun was measured: +12 MB, no faster start; don't use it. While hidden in the tray for 30 s, `IdleMemory` compacts .NET memory and hands the working set back (EmptyWorkingSet), skipped while a background task runs; it logs before/after, and a "Memory 30 s after start" line is logged at every start.
+  keep `VirtualizingPanel.IsVirtualizingWhenGrouping="True"`. Releases stay compressed single files (review, 2026-12-06: uncompressed made the Wine-built MSI 192 MB instead of 84 MB, because its cabinet isn't compressed, and Wine can't start an uncompressed single file). ReadyToRun was measured: +12 MB, no faster start; don't use it. While hidden in the tray for 30 s, `IdleMemory` compacts .NET memory and hands the working set back (EmptyWorkingSet), skipped while a background task runs; it logs before/after, and a "Memory 30 s after start" line is logged at every start.
   First paint comes first (0.8.47, Ted's "not responding after an update" report): pop-ups (Beta notice, What's New, Getting Started)
   and the update check run on the main window's first ContentRendered; `Integration.SyncAll` runs at ApplicationIdle. Starts of 5 s
   or more are logged. The copy reopened after an update gets `--updated` and brings itself to the front (Topmost flip).
@@ -532,7 +536,7 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Review builds show the fourth version number (`AppInfo.Revision`, e.g. 0.9.10.8 Beta); releases (revision 0) show three.
 - GroupToolbar pop-outs: the window's PreviewMouseDown also sees clicks inside the open panel (it's in this window's logical tree), so
   those are let through; Deactivated ignores a panel under the pointer (Wine activates the panel's window on click).
-- Search boxes above tables use `Views/SearchBox`; Select All ticks only what the search shows.
+- Search boxes above tables use `Views/SearchBox`; Select All ticks only what the search shows. Every search box must be a SearchBox (Ted, 0.9.42: it has the clear X, and Esc clears; SearchClearTests fails on a hand-made search TextBox).
 - Scroll areas (Ted, 0.9.1 Beta): a ScrollViewer clips what's drawn outside it, focus rings included, so its Padding never insets the left or top
   (Mass Rename's Examples were cut off); put the space on the content's Margin. Right Padding for the scroll bar is fine (a test checks).
 - Accessibility (WCAG 2.1 AA audit, 2026-10-24): `Views/AccessibleNames` (registered in App.Start) names every button, check box,
@@ -606,7 +610,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   This Item cancels `RunLog.Token` between items. /silent with a command = no output, no icon; `--silent` alone still means open in tray.
 - Cleaning Reports (Ted, 2026-12-05, 0.9.36, `CleaningReportsViewModel` in `CleaningReportsWindow`, opened by the Cleaner page's Cleaning Reports button; Ted: part of the Cleaner, not its own tool, no page key; keep each tool separate): every cleaning leaves a short JSON record
   (Core `CleaningRecord`/`CleaningRecords`, item names, counts and sizes only, never file names) in Reports\Cleaning Reports\History through
-  `CleanReports.Record` (Cleaner page Clean and Deep Cleaning, schedules, /autoclean, tray Run Cleaner Now and Fix Registry Issues Now, every
+  `CleanReports.Record` (Cleaner page Clean and Clean Everything, schedules, /autoclean, tray Run Cleaner Now and Fix Registry Issues Now, every
   command-line /clean /deepcleaning /registry /scan; page Analyze isn't recorded). `CleaningSource` says where it started. Records, detailed
   reports and run logs are kept for `[General] KeepReportsDays` (Settings > General > Keep Reports and Logs For: 7/14/30/60/90, default and
   most 90; `ReportRetention`, by the date in the file name, pruned at start, after each record and on a change). The monthly activity log isn't

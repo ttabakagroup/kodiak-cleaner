@@ -4,8 +4,8 @@ using KodiakCleaner.Core.RegistryTools;
 namespace KodiakCleaner.Core.Cleaning;
 
 /// <summary>
-/// Deep Cleaning (Ted, 0.9.14 Beta; every safe item since 0.9.23): one preset that cleans every Cleaner item that's safe to clean, cautions included, and then
-/// fixes the registry with every check ticked (backed up first, as always). The Cleaner page's Deep Cleaning button and the
+/// Clean Everything (Ted, 0.9.14 Beta; every safe item since 0.9.23): one preset that cleans every Cleaner item that's safe to clean, cautions included, and then
+/// fixes the registry with every check ticked (backed up first, as always). The Cleaner page's Clean Everything button and the
 /// /deepcleaning switch both use it. The Downloads folder is only added when asked for (/downloads), because those are
 /// the person's own files and aren't sent to the Recycle Bin.
 /// </summary>
@@ -86,7 +86,7 @@ public static class DeepCleaning
     };
 
     /// <summary>
-    /// What Deep Cleaning leaves out on purpose, and why. Each of these costs the person something they would want to keep
+    /// What Clean Everything leaves out on purpose, and why. Each of these costs the person something they would want to keep
     /// (sign-ins, saved passwords, open tabs, settings, history they look things up in) or isn't cleaning at all.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string> LeftOut = new Dictionary<string, string>
@@ -127,7 +127,7 @@ public static class DeepCleaning
     /// <summary>The Downloads folder items, added only with /downloads.</summary>
     public static bool IsDownloads(string id) => id.StartsWith("downloads.", StringComparison.Ordinal);
 
-    /// <summary>The person's Deep Cleaning ticks ([Deep Cleaning] Items), or the recommended list when they never saved any.</summary>
+    /// <summary>The person's Clean Everything ticks ([Deep Cleaning] Items), or the recommended list when they never saved any.</summary>
     public static HashSet<string> Chosen(IEnumerable<string>? saved) => Expand(saved ?? Ids);
 
     /// <summary>"Cookies in ...: they sign you out" gives "they sign you out" (the reason without the item's name).</summary>
@@ -140,7 +140,7 @@ public static class DeepCleaning
     }
 
     /// <summary>
-    /// What /deepcleaning cleans (Ted, 0.9.23): the person's Deep Cleaning ticks, or with /all every Cleaner item and every registry
+    /// What /deepcleaning cleans (Ted, 0.9.23): the person's Clean Everything ticks, or with /all every Cleaner item and every registry
     /// check; then /add: items are added and /remove: items taken out (remove wins). Each registry check has its own ID
     /// (<see cref="RegistryIdFor"/>), and "registry" stands for all of them. Downloads
     /// items only with /downloads (or named in /add:). Unknown ids in /add: or /remove: are returned so the caller can refuse the run.

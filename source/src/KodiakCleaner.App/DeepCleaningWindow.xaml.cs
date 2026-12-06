@@ -4,7 +4,7 @@ using KodiakCleaner.Core.Cleaning;
 
 namespace KodiakCleaner.App;
 
-/// <summary>One Cleaner item in the Deep Cleaning window.</summary>
+/// <summary>One Cleaner item in the Clean Everything window.</summary>
 public sealed class DeepCleaningChoice : ObservableObject
 {
     public DeepCleaningChoice(CleanTarget target, bool isChecked, Action changed)
@@ -34,7 +34,7 @@ public sealed class DeepCleaningChoice : ObservableObject
 }
 
 /// <summary>
-/// Deep Cleaning's own ticks (Ted, 0.9.23): every Cleaner item on this PC, ticked as last saved (the recommended list,
+/// Clean Everything's own ticks (Ted, 0.9.23): every Cleaner item on this PC, ticked as last saved (the recommended list,
 /// <see cref="DeepCleaning.Ids"/>, until then). Start and Save keep the ticks in [Deep Cleaning] Items, which /deepcleaning
 /// uses too; /deepcleaning /all always uses the recommended list. This window only chooses; the Cleaner page asks before cleaning.
 /// </summary>
@@ -46,7 +46,7 @@ public partial class DeepCleaningWindow : Window
     private DeepCleaningWindow(IEnumerable<CleanTarget> catalog)
     {
         InitializeComponent();
-        Subheading.Text = "Tick what Deep Cleaning cleans. Everything that's safe to clean is ticked to start with; items marked Not Recommended " +
+        Subheading.Text = "Tick what Clean Everything cleans. Everything that's safe to clean is ticked to start with; items marked Not Recommended " +
                           "cost you something you'd want to keep, such as sign-ins or saved passwords. Your ticks are saved, and " +
                           "KodiakCleaner.exe /deepcleaning cleans the same ones (/deepcleaning /all cleans everything).";
         var chosen = DeepCleaning.Chosen(Settings.Current.DeepCleaningItems);
@@ -108,7 +108,7 @@ public partial class DeepCleaningWindow : Window
         var keep = DeepCleaning.Chosen(Settings.Current.DeepCleaningItems).Where(id => !shown.Contains(id));
         Settings.Current.DeepCleaningItems = keep.Concat(_choices.Where(c => c.IsChecked).Select(c => c.Target.Id)).Distinct().ToList();
         Settings.Current.Save();
-        KodiakCleaner.Core.Util.ActivityLog.Write("Cleaner", $"Deep Cleaning items saved: {_ticked} ticked.");
+        KodiakCleaner.Core.Util.ActivityLog.Write("Cleaner", $"Clean Everything items saved: {_ticked} ticked.");
         _start = start;
         DialogResult = true;
     }

@@ -10,11 +10,11 @@ Yes. Open USB Writer under Tools, choose Advanced, pick Save Drive as Image and 
 
 ## Can I Make a Bootable USB Drive?
 
-Yes. Open USB Writer under Tools. Simple takes three steps: Select Image, Select Target, Flash. Kodiak Cleaner looks at the image and picks the rest, and removes every old partition first. Factory Defaults sets a drive back to how it came. Advanced has every setting: Bootable USB sets a drive up from a Windows or Linux ISO, with the partition scheme, file system and Windows Setup choices (such as removing the TPM check or not requiring a Microsoft account) picked there; Windows To Go installs Windows itself on the drive. Multi-Boot USB puts several Linux or rescue ISOs on one drive with a menu to pick from when the PC starts; copy more into its ISOs folder later. Drive Info, next to Refresh, shows the picked drive's letter, disk number, make, model and serial number, so you know which drive it is. Flash an Image writes any .img or .iso as it is (or one downloaded from a link) and reads it back to check it, and Clone Drive copies one drive onto another. Everything on the drive is replaced, Kodiak Cleaner asks first, and the Windows drive is never offered. Writing a drive needs administrator rights. Download Windows opens Microsoft's own download page.
+Yes. Open USB Writer under Tools. Simple takes three steps: Select Image, Select Target, Flash, and Kodiak Cleaner picks the rest. Advanced has every setting: Bootable USB (Windows or Linux, with Windows Setup choices such as skipping the TPM check), Windows To Go, Multi-Boot USB (several ISOs with a menu), Flash an Image, Clone Drive and Factory Defaults. Everything on the drive is replaced, Kodiak Cleaner asks first, the Windows drive is never offered, and writing needs administrator rights. Drive Info shows which drive is which.
 
 ## Can I Open ZIP, 7Z, RAR or ISO Files?
 
-Yes. Open Archives and Discs under Tools, click Open (or drop the file on the page) and browse it like a folder. Extract copies everything, or only what you pick, to a folder you choose, and double-clicking a file opens it without extracting first. Kodiak Cleaner also opens TAR, GZ, BZ2, XZ, CAB, BIN/CUE, MDF, IMG, VHD and VHDX files. It can make and change ZIP, TAR, TAR.GZ and ISO files, and Save As converts one format to another, for example a ZIP or BIN/CUE file to an ISO. To change a file inside a ZIP, TAR, TAR.GZ or ISO, right-click it and pick Edit: text files open in Notepad, and once you save there, click Save in Kodiak Cleaner to put the change into the archive. 7Z and RAR files open and extract but can't be changed. To make a Linux USB drive, USB Writer > Download Linux fetches the newest release of a popular Linux from its own website and checks it against the SHA-256 published there. To use an ISO, VHD or VHDX file like a disc or drive, click Mount, or use the Virtual Drives tab; Windows does the mounting and nothing is installed.
+Yes. Open Archives and Discs under Tools, click Open (or drop the file on the page) and browse it like a folder. Extract copies everything, or only what you pick. It also opens TAR, GZ, CAB, BIN/CUE, IMG, VHD and more. ZIP, TAR and ISO files can be made and changed (right-click a file inside and pick Edit), and Save As converts between formats. 7Z and RAR files open and extract but can't be changed. To use an ISO or VHD like a drive, click Mount; Windows does the mounting.
 
 ## Can I Rip or Burn an Audio CD?
 
@@ -22,7 +22,7 @@ Yes. Open Disc Burner under Tools and choose Audio CD. Read the CD lists its tra
 
 ## Can I Run Kodiak Cleaner From the Command Line?
 
-Yes, with no window, so it fits in a batch file or a script. KodiakCleaner.exe /clean cleans what's ticked on the Cleaner page (add /items: with item IDs from /list-items to clean only those), /registry scans the registry and fixes what it finds (each fix backed up first; /scan-only changes nothing), and /uninstall: with a program's name or product code backs up its entries and runs its uninstaller. /deepcleaning runs Deep Cleaning (/all for everything, /add: and /remove: to pick items by ID), /list-programs lists names and product codes, and /help (or /?) shows everything. Turn on Settings > General > Run Kodiak Cleaner From the Command Line to type kodiak from any folder. Items with a caution never run from /clean; /deepcleaning includes them. Run Command Prompt or PowerShell as administrator for items shared by all users, and use start /wait (or Start-Process -Wait in PowerShell) to read the exit code: 0 done, 1 some failures, 2 a wrong switch or nothing found, 3 the uninstall didn't finish. From a terminal each step prints as it goes, with a moving progress bar, and every run (scheduled cleanings too) writes each item to its own log in Logs\Runs. KodiakCleaner.exe /status, typed in any terminal, says what a running Kodiak Cleaner is doing right now (/status /follow prints it live), and /silent makes a run fully silent: no output and no moving icon by the clock. KodiakCleaner.exe --page= with a page's key, such as --page=rename, opens Kodiak Cleaner on that page. Settings, Command Line lists every switch, exit code and page key, with a Copy button for each example, and the website's Command Line page has a step-by-step guide and every item ID.
+Yes, with no window, so it fits in a script. /clean cleans what's ticked on the Cleaner page, /registry fixes the registry (each fix backed up first), /deepcleaning runs Clean Everything, and /uninstall: with a program's name backs up its entries and runs its uninstaller. --page= with a page's key, such as --page=rename, opens that page. /help (or /?) lists every switch and exit code. Turn on Settings, General, Run Kodiak Cleaner From the Command Line to type kodiak from any folder, and run as administrator to clean items shared by all users. Settings, Command Line has every switch with a Copy button, and the website's Command Line page has a step-by-step guide.
 
 ## Can I Use Kodiak Cleaner Instead of Windows Task Manager?
 
@@ -66,25 +66,24 @@ Right-click any page in the sidebar and pick Pin to Favorites, or drag it up int
 
 ## How Do I See What a Cleaning Removed?
 
-After Analyze, Run Cleaner or Deep Cleaning, click Save Report on the Cleaner page. It saves a report of every item with what it found or removed, its files biggest first, and any registry issues, in the Reports folder's Cleaning Reports folder, and opens it. For cleanings that run without a window (scheduled cleanings, Clean When Windows Starts, Run Cleaner from the taskbar or the tray icon, and the command line), turn on Settings, General, Save a Detailed Report of Background Cleanings; Cleaner, Schedule then has Open Report for each schedule's last run. Every run log ends with a short summary either way. The Cleaner page's Cleaning Reports button lists every cleaning, wherever it started, with when it ran and what each item removed, and opens its report or run log. Reports, records and run logs are kept for Settings, General, Keep Reports and Logs For (7, 14, 30, 60 or 90 days; 90 unless you choose fewer). Reports list file names, never what's inside the files, and stay on your PC.
+Click Cleaning Reports on the Cleaner page. It lists every cleaning, wherever it started, with what each item removed, and opens its report or run log. After Analyze, Run Cleaner or Clean Everything you can also click Save Report for a detailed report. For cleanings that run without a window, turn on Settings, General, Save a Detailed Report of Background Cleanings. Everything is kept for Keep Reports and Logs For (90 days unless you choose fewer). Reports list file names, never what's inside, and stay on your PC.
 
 ## How Do I Select Many Items at Once?
 
-Click anywhere on an entry to tick or untick it. Shift-click another entry to give every entry in between the same tick, and Ctrl-click to highlight entries without changing their ticks (as in File Explorer). Hold the mouse button anywhere on the list's card and drag: an outline follows the mouse, and every entry it covers is highlighted (dragging past the top or bottom keeps scrolling); in lists of tick boxes, such as Empty Folders, the outline ticks every entry it covers instead, and starting on a ticked box unticks them. Space ticks or unticks every highlighted entry. Right-click any list for Select All, Select None and Invert Selection, Tick Highlighted and Untick Highlighted when several entries are highlighted, Copy (the highlighted entries as text, ready to paste into a spreadsheet) and, for files and folders, Copy Path and Open File Location. Ctrl+A ticks everything and Ctrl+C copies. Drive Wiper, Driver Cleaner and Duplicate Finder leave Select All and Invert Selection out of the menu, so one slip can't pick every drive, driver or copy.
+Click an entry to tick it. Shift-click another to tick everything in between, and Ctrl-click to highlight without ticking, as in File Explorer. Drag on the list to draw an outline over many entries. Space ticks the highlighted entries. Right-click any list for Select All, Select None, Invert Selection and Copy, and Ctrl+A ticks everything. Drive Wiper, Driver Cleaner and Duplicate Finder leave Select All out, so one slip can't pick every drive, driver or copy.
 
 ## How Do I Start Kodiak Cleaner in the System Tray?
 
-Open Settings, General and set Open Kodiak Cleaner As to In the System Tray (nothing shows on screen; click the tray icon to open it) or Minimized on the Taskbar. For one shortcut only, add --tray, --silent or --minimized after KodiakCleaner.exe in the shortcut's Target. To have it start by itself when you sign in, turn on Start Kodiak Cleaner When Windows Starts and pick how in Start As. Getting Started and What's New wait until you open the window.
+Open Settings, General and set Open Kodiak Cleaner As to In the System Tray (nothing shows on screen; click the tray icon to open it) or Minimized on the Taskbar. For one shortcut only, add --tray, --silent or --minimized after KodiakCleaner.exe in the shortcut's Target. To have it start by itself when you sign in, turn on Start Kodiak Cleaner When Windows Starts and pick how next to When Windows Starts, under Open Kodiak Cleaner As. Getting Started and What's New wait until you open the window.
 
 ## How Do I Undo a Change?
 
-- Programs: Programs, History restores deleted entries, renames and removed leftovers. Uninstalls are only recorded; install the program again to get it back.
-- Recycle Bin: files removed by Duplicate Finder, Large Files, Empty Folders and uninstall leftovers go to the Recycle Bin, so restore them from there.
-- Registry: every fix is saved as a .reg file in Backups\Registry first. Double-click the file to put the keys back.
-- Renamed files: Mass Rename, Undo Last Rename puts the old names back.
-- Scheduled tasks: a task you delete is backed up first; Scheduled Tasks, Restore puts it back. A task that signs in with a saved password may not back up or restore, because Windows never gives out the password; Task Scheduler's Import Task can put it back if you type the password again.
-- Startup: Startup, History restores entries you removed.
-- Whole PC: System Restore creates restore points, and Driver Cleaner makes one before it removes drivers (except in Safe Mode, where Windows can't).
+- Programs and Startup: History on each page restores what you removed.
+- Registry: every fix is saved as a .reg file in Backups\Registry first. Double-click it to put the keys back.
+- Files from Duplicate Finder, Large Files and Empty Folders: restore them from the Recycle Bin.
+- Renamed files: Mass Rename, Undo Last Rename.
+- Scheduled tasks: Scheduled Tasks, Restore.
+- Whole PC: System Restore. Driver Cleaner makes a restore point before it removes drivers.
 
 Files the Cleaner deletes, wiped free space and erased drives can't be brought back.
 
@@ -94,15 +93,15 @@ Kodiak Cleaner is free, with every tool included. If you support it on Ko-fi wit
 
 ## How Do Updates Work?
 
-Click Check for Updates on About, or under Settings, Updates. Kodiak Cleaner asks its website whether a newer version is out, and if there is one it downloads the installer, checks that the file is exactly the one the website lists, and installs it. The portable version downloads the new portable ZIP instead and, when you close Kodiak Cleaner, puts the new files in place of its own in its folder. Your settings, backups and Supporter code are kept. Check for Updates Automatically is off until you turn it on, and Download and Install Updates Automatically (for both versions) only works with it on. Scheduled Update Check, also off until you turn it on, has Windows start Kodiak Cleaner with no window at the times you pick (every day up to every 30 days), even when it's closed; it checks, says from the system tray when a new version is ready (or installs it, if you turn that on and someone is using the PC, since Windows asks for permission) and closes again.
+Click Check for Updates on About, or in Settings, Updates. If a newer version is out, Kodiak Cleaner downloads it, checks the file is exactly the one the website lists, and installs it; your settings, backups and Supporter code are kept. The portable version swaps in its new files when you close it. Automatic checks and automatic installs are off until you turn them on, and Scheduled Update Check can check at set times even while Kodiak Cleaner is closed.
 
 ## Is Kodiak Cleaner Safe to Use?
 
 Kodiak Cleaner only changes what you pick. Registry fixes, startup entries, scheduled tasks and drivers are backed up before they are changed or removed, and found files go to the Recycle Bin where possible. Advanced Cleaning shows a warning every time it opens, and Drive Wiper asks three times before it erases a drive. Kodiak Cleaner is still being tested, so look over each list before you click, and keep your own backups of anything important.
 
-## What Does Deep Cleaning Do?
+## What Does Clean Everything Do?
 
-Deep Cleaning, on the Cleaner page, opens its own list of every Cleaner item and every registry check, with tick boxes. To start with, everything that's safe to clean is ticked, including Windows' own Storage Sense and Disk Cleanup; items that cost you something you'd want to keep (saved passwords, cookies outside Chrome, Edge and Firefox, open tabs, event logs and a few more) are marked Not Recommended and left unticked, with the reason. Change the ticks, then Save or Start Deep Cleaning. It asks once before it starts, naming every item with a caution, and your Cleaner page ticks come back when it's done. From a script, KodiakCleaner.exe /deepcleaning cleans the same ticks with no window; /all cleans every item and the registry, /add: and /remove: change the list by item ID (each registry check has its own ID, such as registry.fonts, and registry means all of them), and /downloads also empties the Downloads folder.
+Clean Everything, on the Cleaner page, opens a list of every Cleaner item and registry check. Everything that's safe to clean starts ticked; items that cost you something you'd want to keep, such as saved passwords and open tabs, are marked Not Recommended with the reason. Change the ticks, then Save or Start Cleaning. It asks once before it starts, and your Cleaner page ticks come back afterwards. From a script, KodiakCleaner.exe /deepcleaning cleans the same ticks with no window.
 
 ## What Does Reset to Default Keep?
 
@@ -110,7 +109,7 @@ Reset to Default, under Settings, Advanced, puts every setting, your sidebar Fav
 
 ## What Does Wiping Free Space Do?
 
-Deleting a file only marks its space as free, so the old contents stay on the drive until something is written over them. Wiping free space writes over that space: Kodiak Cleaner fills the drive's free space with temporary files of zeros until the drive is full, makes sure they reach the drive, then deletes them. Your own files are never touched. It's in two places: Drive Wiper's Free Space Only (any drive, with a choice of one pass of zeros or more passes) and the Cleaner's Wipe Free Space under Advanced Cleaning (the Windows drive, one pass of zeros). Both show what's being written, how much of how much, the speed and the time left, for example "Writing zeros: 12.4 GB of 80.0 GB (pass 1 of 1) · 95 MB/s". While it runs the drive is full, so other programs may warn about low space; Stop deletes the temporary files at once. On an SSD it isn't needed, because the drive already clears deleted data itself, and it adds wear.
+Deleting a file only marks its space as free, so the old contents stay until something writes over them. Wiping free space fills the free space with zeros, then deletes that filler. Your own files are never touched. It's in Drive Wiper (Free Space Only, any drive) and in the Cleaner's Advanced Cleaning (the Windows drive). While it runs the drive is full, so other programs may warn about low space; Stop removes the filler at once. An SSD doesn't need it, since it clears deleted data itself.
 
 ## What Is Kodiak Cleaner Beta?
 
@@ -118,7 +117,7 @@ Kodiak Cleaner Beta (versions 0.9) is the last step before the first full releas
 
 ## When Was a Program Installed or Updated?
 
-Open Update History under Tools. It lists every install, update and removal of your programs, Store apps and Windows updates, newest first, with the old and new version. Click a program in the Programs list (or Ctrl-click several) to see only theirs, or right-click a program on the Programs page and pick Show Update History. Search, or filter by type, change and period, and Save Report saves what's shown as a spreadsheet file. The first check reads what Windows already recorded: Windows Update's history, Windows Installer's log (often a few weeks or months) and each program's install date. After that, Kodiak Cleaner notes every program's version when it starts and every hour while it's open, which catches programs that update themselves; an update it spots that way shows the two times it happened between. Under Settings on that page you can turn that off, or turn on Check Once a Day, which checks even when Kodiak Cleaner is closed. Kodiak Cleaner's own installs and updates are there too, and About shows when it was first used and last updated. Everything stays on your PC.
+Open Update History under Tools. It lists every install, update and removal of your programs, Store apps and Windows updates, newest first, with the old and new version. Right-click a program on the Programs page and pick Show Update History to see only its own. Search or filter, and Save Report saves what's shown as a spreadsheet. The first check reads what Windows already recorded; after that Kodiak Cleaner notes versions while it's open (and once a day if you turn on Check Once a Day). Everything stays on your PC.
 
 ## Where Are My Backups, Logs and Reports?
 

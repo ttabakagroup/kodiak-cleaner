@@ -140,11 +140,11 @@ public static class Cli
         }
     }
 
-    /// <summary>The run's name, for its log file, report and /status: "Deep Cleaning", "Deep Cleaning Scan", "Uninstall Program Name".</summary>
+    /// <summary>The run's name, for its log file, report and /status: "Clean Everything", "Clean Everything Scan", "Uninstall Program Name".</summary>
     private static string JobTitle(string job, string value, bool scan = false) => job switch
     {
         "clean" => scan ? "Cleaner Scan" : "Clean",
-        "deepcleaning" => scan ? "Deep Cleaning Scan" : "Deep Cleaning",
+        "deepcleaning" => scan ? "Clean Everything Scan" : "Clean Everything",
         "registry" => scan ? "Registry Scan" : "Registry",
         "uninstall" => value.Length > 0 ? "Uninstall " + value : "Uninstall",
         _ => job,
@@ -347,7 +347,7 @@ public static class Cli
 
     /// <summary>
     /// Every Cleaner item on this PC with its ID (Ted, 0.9.23: /help lists them too): the first box is the Cleaner page's tick
-    /// (/clean), the second the Deep Cleaning tick (/deepcleaning). Caution items run only from /deepcleaning.
+    /// (/clean), the second the Clean Everything tick (/deepcleaning). Caution items run only from /deepcleaning.
     /// </summary>
     public static string ItemList()
     {
@@ -356,12 +356,12 @@ public static class Cli
         var lines = new List<string>
         {
             "Cleaner items on this PC, for /items:, /add: and /remove:",
-            "First box: ticked on the Cleaner page (/clean). Second box: ticked for Deep Cleaning (/deepcleaning).",
+            "First box: ticked on the Cleaner page (/clean). Second box: ticked for Clean Everything (/deepcleaning).",
             "",
             $"[ ] [ ] {DeepCleaning.RegistryId,-34} Registry: every registry check below at once (for /add: and /remove:)",
         };
         foreach (var c in RegistryScanner.Categories)
-            lines.Add($"[ ] {(deep.Contains(DeepCleaning.RegistryIdFor(c)) ? "[x]" : "[ ]")} {DeepCleaning.RegistryIdFor(c),-34} Registry: {c} (fixes backed up first; Deep Cleaning only)");
+            lines.Add($"[ ] {(deep.Contains(DeepCleaning.RegistryIdFor(c)) ? "[x]" : "[ ]")} {DeepCleaning.RegistryIdFor(c),-34} Registry: {c} (fixes backed up first; Clean Everything only)");
         foreach (var t in TargetRun.Catalog().OrderBy(t => t.Group).ThenBy(t => t.Name))
         {
             var on = ticked?.Contains(t.Id) ?? t.EnabledByDefault;
@@ -441,7 +441,7 @@ public static class Cli
     }
 
     /// <summary>
-    /// /deepcleaning (Ted, 0.9.14 Beta; 0.9.23): the Deep Cleaning ticks (the Cleaner's Deep Cleaning window; the recommended list
+    /// /deepcleaning (Ted, 0.9.14 Beta; 0.9.23): the Clean Everything ticks (the Cleaner's Clean Everything window; the recommended list
     /// until saved), or every Cleaner item with /all, plus /add: and minus /remove: items, cautions included (asking for it is the
     /// go-ahead), then every registry check, fixed with a backup first. /downloads adds the Downloads folder items. Nothing asks
     /// or opens a window: every Windows tool starts hidden.
@@ -453,11 +453,11 @@ public static class Cli
         if (unknown.Count > 0) return Fail(BadArgs, $"Unknown item(s): {string.Join(", ", unknown)}. Run /list-items (or /help) for the IDs.");
         var registry = registryChecks.Count > 0;
         if (chosen.Count == 0 && !registry)
-            return Fail(BadArgs, "Nothing to do: no Deep Cleaning items are ticked. Tick some in the Cleaner's Deep Cleaning window, or use /all or /add:.");
+            return Fail(BadArgs, "Nothing to do: no Clean Everything items are ticked. Tick some in the Cleaner's Clean Everything window, or use /all or /add:.");
         var steps = (chosen.Count > 0 ? 1 : 0) + (registry ? 1 : 0);
         var step = 0;
         if (scan) Output.Line("Scan only (/scan): every item is looked at and nothing is removed or fixed.");
-        Output.Line($"Deep Cleaning ({(all ? "everything, /all" : "your Deep Cleaning ticks")}): " +
+        Output.Line($"Clean Everything ({(all ? "everything, /all" : "your Clean Everything ticks")}): " +
                     $"{TargetRun.Plural(chosen.Count, "item")}{(chosen.Any(t => DeepCleaning.IsDownloads(t.Id)) ? ", including the Downloads folder" : "")}" +
                     $"{(registry ? $", then {TargetRun.Plural(registryChecks.Count, "registry check")}" : "; the registry is left alone")}.");
         if (!Elevation.IsAdministrator)
@@ -502,14 +502,14 @@ public static class Cli
             }
             if (scan)
             {
-                var found = $"Deep Cleaning scan from the command line: {ByteSize.Format(_report?.TotalBytes ?? 0)} could be freed from {TargetRun.Plural(chosen.Count, "item")}. Nothing was changed.";
+                var found = $"Clean Everything scan from the command line: {ByteSize.Format(_report?.TotalBytes ?? 0)} could be freed from {TargetRun.Plural(chosen.Count, "item")}. Nothing was changed.";
                 Output.Line(found);
                 ActivityLog.Write("Cleaner", found);
             }
             else
             {
             Settings.Current.Save();
-            var line = $"Deep Cleaning from the command line cleaned {TargetRun.Plural(cleaned, "item")}, {ByteSize.Format(freed)} freed.";
+            var line = $"Clean Everything from the command line cleaned {TargetRun.Plural(cleaned, "item")}, {ByteSize.Format(freed)} freed.";
             Output.Line(line);
             ActivityLog.Write("Cleaner", line);
             }
@@ -525,11 +525,11 @@ public static class Cli
                 before: chosen.Count, grand: grand);
         }
         Output.Line("");
-        Finished(scan ? "Deep Cleaning scan" : "Deep Cleaning");
+        Finished(scan ? "Clean Everything scan" : "Clean Everything");
         return failed > 0 || registryResult != Ok ? Partly : Ok;
     }
 
-    /// <param name="before">Steps already done in this run (Deep Cleaning's items), so the count runs on; <paramref name="grand"/> the run's total.</param>
+    /// <param name="before">Steps already done in this run (Clean Everything's items), so the count runs on; <paramref name="grand"/> the run's total.</param>
     private static int Registry(bool scanOnly, string? categories, int before = 0, int grand = 0)
     {
         var all = RegistryScanner.Categories;

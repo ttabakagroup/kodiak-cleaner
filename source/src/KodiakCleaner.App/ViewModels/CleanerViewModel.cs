@@ -225,7 +225,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
 
     private CleanReport? _report;
     /// <summary>
-    /// What the last Analyze, Run Cleaner or Deep Cleaning found or did (Ted, 0.9.36), for Save Report. The same report a
+    /// What the last Analyze, Run Cleaner or Clean Everything found or did (Ted, 0.9.36), for Save Report. The same report a
     /// command-line run saves; null until one of them has run.
     /// </summary>
     private CleanReport? Report
@@ -255,13 +255,13 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
     }
 
     /// <summary>
-    /// Deep Cleaning (Ted, 0.9.14 Beta): after one warning that names every item with a caution, ticks the Deep Cleaning items
+    /// Clean Everything (Ted, 0.9.14 Beta): after one warning that names every item with a caution, ticks the Clean Everything items
     /// (<see cref="DeepCleaning"/>), cleans them, then runs every registry check and fixes what it finds, backed up first. The
     /// ticks you had come back afterwards, so Clean When Windows Starts and the jump list keep cleaning what you chose.
     /// </summary>
     private async Task DeepCleanAsync()
     {
-        // Ted, 0.9.23: Deep Cleaning has its own ticks, chosen in its window and saved (the command line uses them too).
+        // Ted, 0.9.23: Clean Everything has its own ticks, chosen in its window and saved (the command line uses them too).
         if (DeepCleaningWindow.Ask(Targets.Select(t => t.Target)) is not { } choice || !choice.Start) return;
         var picks = choice.Ids;
         var registryChecks = DeepCleaning.RegistryCategoriesIn(picks);
@@ -271,14 +271,14 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         var cautions = items.Where(t => t.HasWarning).Select(t => "•  " + t.Name).ToList();
         var skipped = Elevation.IsAdministrator ? 0 : items.Count(t => t.Target.RequiresAdmin);
         var message =
-            $"Deep Cleaning cleans the {TargetRun.Plural(items.Count, "item")} you ticked" +
+            $"Clean Everything cleans the {TargetRun.Plural(items.Count, "item")} you ticked" +
             (fixRegistry ? $", then runs {TargetRun.Plural(registryChecks.Count, "registry check")} and fixes what they find (each fix is backed up to a .reg file first).\n\n" : ". The registry is left alone.\n\n") +
             (cautions.Count > 0 ? "These items have a caution and are included:\n" + string.Join("\n", cautions) + "\n\n" : "") +
             (skipped > 0 ? $"Kodiak Cleaner doesn't have administrator rights, so {TargetRun.Plural(skipped, "item")} that need them will be skipped. " +
                            "The bar at the top of the page restarts it with them.\n\n" : "") +
-            "Your own ticks come back when it's done. Start Deep Cleaning?";
+            "Your own ticks come back when it's done. Start now?";
         var signsOut = items.Any(t => t.Target.Id.EndsWith(".cookies", StringComparison.Ordinal));
-        if (!Dialogs.Warn(message, "Deep Cleaning",
+        if (!Dialogs.Warn(message, "Clean Everything",
                 (signsOut ? "Cookies sign you out of websites in those browsers. " : "") +
                 (items.Any(t => t.Target.Id == "win.recyclebin") ? "The Recycle Bin is emptied. " : "") +
                 "Close your browsers and other programs first, and don't run it while Windows is installing updates."))
@@ -293,12 +293,12 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         ShowAdvanced = true;
         try
         {
-            if (items.Count > 0 && !await CleanAsync(askFirst: false, saveTicks: false, title: "Deep Cleaning", record: false))
+            if (items.Count > 0 && !await CleanAsync(askFirst: false, saveTicks: false, title: "Clean Everything", record: false))
             {
-                if (Report is { Title: "Deep Cleaning" } stopped) recordThis = stopped; // cancelled part way: still record what it did
+                if (Report is { Title: "Clean Everything" } stopped) recordThis = stopped; // cancelled part way: still record what it did
                 return;
             }
-            var report = items.Count > 0 && Report is { } cleaned ? cleaned : CleanReports.New("Deep Cleaning");
+            var report = items.Count > 0 && Report is { } cleaned ? cleaned : CleanReports.New("Clean Everything");
             recordThis = report;
             if (!fixRegistry) return;
             report.RegistryChecks.AddRange(RegistryScanner.Categories.Where(registryChecks.Contains));
@@ -317,7 +317,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             var registryLine = found == 0 ? "The registry had nothing to fix."
                 : $"Fixed {TargetRun.Plural(fixedCount, "registry issue")}" + (errors.Count > 0 ? $" ({errors.Count:N0} couldn't be fixed)" : "") + "; backup saved.";
             Summary = (cleanSummary + " " + registryLine).Trim();
-            ActivityLog.Write("Registry", "Deep Cleaning: " + registryLine + (backup is null ? "" : $" Backup: {backup}"));
+            ActivityLog.Write("Registry", "Clean Everything: " + registryLine + (backup is null ? "" : $" Backup: {backup}"));
             report.RegistryFixed = fixedCount;
             report.RegistryBackup = backup;
             report.Problems.AddRange(errors);
@@ -542,11 +542,11 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
     /// <summary>The clean in progress, so the bar shows how far along it is (Ted, 2026-12-03); null while analyzing (the bar just moves).</summary>
     public RunningTask? CleanTask { get => _cleanTask; private set => Set(ref _cleanTask, value); }
 
-    /// <param name="askFirst">False for Deep Cleaning, which asked already.</param>
-    /// <param name="saveTicks">False for Deep Cleaning, which puts your own ticks back afterwards.</param>
+    /// <param name="askFirst">False for Clean Everything, which asked already.</param>
+    /// <param name="saveTicks">False for Clean Everything, which puts your own ticks back afterwards.</param>
     /// <returns>True when the cleaning ran to the end (not stopped, nothing to do or declined).</returns>
-    /// <param name="title">The report's title: "Cleaning", or "Deep Cleaning".</param>
-    /// <param name="record">False for Deep Cleaning, which saves its record itself once the registry is done too.</param>
+    /// <param name="title">The report's title: "Cleaning", or "Clean Everything".</param>
+    /// <param name="record">False for Clean Everything, which saves its record itself once the registry is done too.</param>
     private async Task<bool> CleanAsync(bool askFirst = true, bool saveTicks = true, string title = "Cleaning", bool record = true)
     {
         var selected = Targets.Where(t => t.IsChecked).ToList();
@@ -602,7 +602,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             TotalLabel = "freed";
             Summary = $"Cleaning complete. {ByteSize.Format(freed)} freed." +
                       (failed > 0 ? $" {failed:N0} items were in use or need administrator rights and were left alone." : "");
-            ActivityLog.Write("Cleaner", $"{(saveTicks ? "Cleaned" : "Deep Cleaning cleaned")} {toClean.Count} item(s), {ByteSize.Format(freed)} freed" +
+            ActivityLog.Write("Cleaner", $"{(saveTicks ? "Cleaned" : "Clean Everything cleaned")} {toClean.Count} item(s), {ByteSize.Format(freed)} freed" +
                 (failed > 0 ? $"; {failed:N0} in use or needing administrator rights were left alone." : "."));
             return true;
         }

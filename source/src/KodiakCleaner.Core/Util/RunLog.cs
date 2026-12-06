@@ -87,7 +87,7 @@ public sealed class RunLog : IDisposable
     public static RunLog StartFor(string? logsFolder, bool keepLog, string kind, string title, DateTime now, int pid, DateTime processStartUtc, string? extraFile = null) =>
         new(logsFolder, keepLog, kind, title, extraFile, now, pid, processStartUtc, false);
 
-    /// <summary>"2026-12-03 16-50-12 Deep Cleaning.log": sorts by time, and the name says what ran.</summary>
+    /// <summary>"2026-12-03 16-50-12 Clean Everything.log": sorts by time, and the name says what ran.</summary>
     public static string FileName(DateTime when, string title)
     {
         var safe = new string(title.Select(c => Path.GetInvalidFileNameChars().Contains(c) || c is '/' or '\\' or ':' or '*' or '?' or '"' or '<' or '>' or '|' ? ' ' : c).ToArray()).Trim();

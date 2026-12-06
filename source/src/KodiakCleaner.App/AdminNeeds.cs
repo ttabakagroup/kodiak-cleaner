@@ -24,7 +24,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
     private static readonly Dictionary<Type, AdminNeed> Pages = new()
     {
         [typeof(BootTimerViewModel)] = Need("Windows' own boot measurement and the slowdowns it noticed."),
-        [typeof(CleanerViewModel)] = Need("Windows temporary files, memory dumps, the Windows Update and Delivery Optimization caches, Advanced Cleaning's Windows tasks, and most of Deep Cleaning."),
+        [typeof(CleanerViewModel)] = Need("Windows temporary files, memory dumps, the Windows Update and Delivery Optimization caches, Advanced Cleaning's Windows tasks, and most of Clean Everything."),
         [typeof(DiskAnalyzerViewModel)] = new(
             ["Folders that belong to other users or to Windows, which are left out of the map."],
             ["Whole NTFS drives are read straight from the drive's file table in seconds, instead of folder by folder."]),

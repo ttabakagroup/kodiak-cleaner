@@ -248,11 +248,15 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <RadioButton GroupName="FreeSpaceMethod" Style="{StaticResource Segment}" Content="{Binding Label}"
+                                                         Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}"
                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}" />
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </Border>
+                                <!-- 7 and 30 passes sit under More Options (clarity review, 0.9.42): one pass or three is all any drive needs. -->
+                                <Button Style="{StaticResource LinkButton}" Content="{Binding MorePassesText}" Command="{Binding ToggleMorePassesCommand}"
+                                        HorizontalAlignment="Left" Margin="-8,4,0,0" Visibility="Visible" />
                                 <TextBlock Text="{Binding MethodHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                                 <TextBlock Text="{x:Static vm:WiperViewModel.FreeSpaceHow}" TextWrapping="Wrap" Margin="0,14,0,0" />
                                 <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
@@ -413,12 +417,16 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <RadioButton GroupName="WipeMethod" Style="{StaticResource Segment}" Content="{Binding Label}"
+                                                         Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}"
                                                          IsChecked="{Binding IsSelected, Mode=TwoWay}" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </Border>
-                            <TextBlock Text="{Binding MethodHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <!-- 7 and 30 passes sit under More Options (clarity review, 0.9.42): one pass or three is all any drive needs. -->
+                                <Button Style="{StaticResource LinkButton}" Content="{Binding MorePassesText}" Command="{Binding ToggleMorePassesCommand}"
+                                        HorizontalAlignment="Left" Margin="-8,4,0,0" Visibility="{Binding ShowSecurity, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{Binding MethodHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
 
                             <!-- Giving it away or selling it (Ted, 0.8.118): Quick is the default, so say which Wipe Type suits a drive that's
                                  leaving the house, for the ticked drives' types, with a one-click way to choose it. -->

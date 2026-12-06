@@ -73,10 +73,12 @@
                     ToolTip="Choose and clean everything that can be cleaned safely, then fix the registry. Your choices are saved, and it asks before it starts.">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Deep Cleaning" />
+                    <TextBlock Text="Clean Everything" />
                 </StackPanel>
             </Button>
+            <!-- Hidden while the banner above offers the same thing, so there's one Advanced Cleaning button at a time (0.9.42). -->
             <Button DockPanel.Dock="Right" Command="{Binding ToggleAdvancedCommand}" Margin="12,0,0,0"
+                    Visibility="{Binding HasAdvancedHint, Converter={StaticResource NotVis}}"
                     ToolTip="More temporary files, old logs and caches. They are never ticked until you choose them.">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />

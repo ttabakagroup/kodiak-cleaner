@@ -6,9 +6,9 @@ import { readFileSync } from "node:fs";
 /** Switches for anyone to use, A to Z (what KodiakCleaner.exe /help shows). */
 export const cliCommands = [
   ["KodiakCleaner.exe /clean [/items:ID,ID]", "Cleans the items ticked on the Cleaner page (or just the listed items) with no window. Items with a caution never run from here, the same as scheduled cleanings."],
-  ["KodiakCleaner.exe /deepcleaning [/all] [/add:ID,ID] [/remove:ID,ID] [/downloads]", "Deep Cleaning with no window and no questions, printing each step as it goes. On its own it cleans what's ticked in the Cleaner's Deep Cleaning window (every item that's safe to clean, including Windows' own Storage Sense and Disk Cleanup, and every registry check, until you change the ticks). <code>/all</code> cleans every Cleaner item, including the ones Deep Cleaning leaves out (saved passwords, cookies, sessions, event logs, Wipe Free Space...), and runs every registry check. <code>/add:</code> and <code>/remove:</code> add or take out items by ID after that. Each registry check has its own ID (such as <code>registry.fonts</code>), and <code>registry</code> stands for all of them, so <code>/remove:registry</code> skips the registry. Items with a caution run too: asking for them is the go-ahead. Every registry fix is backed up to a .reg file first, and the ticks on the Cleaner page aren't changed. <code>/downloads</code> also deletes the files directly in your Downloads folder (not sent to the Recycle Bin), even with <code>/all</code>. Run it as administrator to clean everything."],
+  ["KodiakCleaner.exe /deepcleaning [/all] [/add:ID,ID] [/remove:ID,ID] [/downloads]", "Clean Everything with no window and no questions, printing each step as it goes. On its own it cleans what's ticked in the Cleaner's Clean Everything window (every item that's safe to clean, including Windows' own Storage Sense and Disk Cleanup, and every registry check, until you change the ticks). <code>/all</code> cleans every Cleaner item, including the ones Clean Everything leaves out (saved passwords, cookies, sessions, event logs, Wipe Free Space...), and runs every registry check. <code>/add:</code> and <code>/remove:</code> add or take out items by ID after that. Each registry check has its own ID (such as <code>registry.fonts</code>), and <code>registry</code> stands for all of them, so <code>/remove:registry</code> skips the registry. Items with a caution run too: asking for them is the go-ahead. Every registry fix is backed up to a .reg file first, and the ticks on the Cleaner page aren't changed. <code>/downloads</code> also deletes the files directly in your Downloads folder (not sent to the Recycle Bin), even with <code>/all</code>. Run it as administrator to clean everything."],
   ["KodiakCleaner.exe /help", "Shows these switches, then every Cleaner item ID and registry check ID on your PC with its ticks. Started without a console (from Run or a shortcut), they show in a window instead. <code>/?</code> does the same."],
-  ["KodiakCleaner.exe /list-items", "Lists every Cleaner item ID and registry check ID for <code>/items:</code>, <code>/add:</code> and <code>/remove:</code>, marking the ones ticked on the Cleaner page and for Deep Cleaning."],
+  ["KodiakCleaner.exe /list-items", "Lists every Cleaner item ID and registry check ID for <code>/items:</code>, <code>/add:</code> and <code>/remove:</code>, marking the ones ticked on the Cleaner page and for Clean Everything."],
   ["KodiakCleaner.exe /list-programs", "Lists installed programs with their version and product code, for <code>/uninstall:</code>."],
   ["KodiakCleaner.exe /registry [/scan-only] [/categories:\"Fonts,Help Files\"]", "Scans the registry (every check, or the ones listed) and fixes what it finds. Every fix is backed up to a .reg file first. <code>/scan-only</code> lists the issues and changes nothing."],
   ["KodiakCleaner.exe /scan [/items:ID,ID] [/report[:FORMAT]] [/open]<br>KodiakCleaner.exe /scan /deepcleaning [/all] [/report]", "Looks without changing anything: every item is measured the way the Cleaner's Analyze does, and the end of the run says what a cleaning would free, the biggest items, and the registry issues it found. Nothing is removed, fixed or counted as cleaned. On its own it scans the items ticked on the Cleaner page (or <code>/items:</code>). Add it to <code>/deepcleaning</code> (with <code>/all</code>, <code>/add:</code> and <code>/remove:</code> as usual) or <code>/registry</code> to scan those instead. <code>/report</code> also saves a detailed report: every item, its files biggest first and each registry issue, in the Reports folder's Cleaning Reports folder. FORMAT is <code>html</code> (the default), <code>log</code> or <code>text</code>, or a full file path such as <code>/report:\"C:\\Reports\\scan.html\"</code>. <code>/open</code> opens it when the run ends. <code>/report</code> works on real cleanings too. <code>/scan-only</code> is the same as <code>/scan</code>."],
@@ -42,13 +42,13 @@ export const exitCodes = [
 
 export const cliExamples = [
   ["Clean two items and wait for the exit code in Command Prompt", "start /wait KodiakCleaner.exe /clean /items:ID,ID\necho %ERRORLEVEL%"],
-  ["Deep Cleaning from an administrator Command Prompt, then the exit code", "start /wait KodiakCleaner.exe /deepcleaning\necho %ERRORLEVEL%"],
+  ["Clean Everything from an administrator Command Prompt, then the exit code", "start /wait KodiakCleaner.exe /deepcleaning\necho %ERRORLEVEL%"],
   ["Everything except the Windows Event Viewer logs, with the full path", "\"C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe\" /deepcleaning /all /remove:task.eventlogs"],
-  ["Deep Cleaning without the registry and without signing out of Chrome", "KodiakCleaner.exe /deepcleaning /remove:registry,chrome.cookies"],
-  ["Deep Cleaning with only two registry checks", "KodiakCleaner.exe /deepcleaning /remove:registry /add:registry.fonts,registry.helpfiles"],
+  ["Clean Everything without the registry and without signing out of Chrome", "KodiakCleaner.exe /deepcleaning /remove:registry,chrome.cookies"],
+  ["Clean Everything with only two registry checks", "KodiakCleaner.exe /deepcleaning /remove:registry /add:registry.fonts,registry.helpfiles"],
   ["With Run Kodiak Cleaner From the Command Line on, from any folder (it waits by itself)", "kodiak /deepcleaning /all\necho %ERRORLEVEL%"],
   ["List the registry issues without changing anything", "KodiakCleaner.exe /registry /scan-only"],
-  ["See what Deep Cleaning would do, change nothing, and open a detailed HTML report", "KodiakCleaner.exe /scan /deepcleaning /report /open"],
+  ["See what Clean Everything would do, change nothing, and open a detailed HTML report", "KodiakCleaner.exe /scan /deepcleaning /report /open"],
   ["The same scan as a plain .log file in a folder of your choice", "KodiakCleaner.exe /scan /deepcleaning /report:\"C:\\Reports\\deep-scan.log\""],
   ["Fix only the Fonts and Help Files checks", "KodiakCleaner.exe /registry /categories:\"Fonts,Help Files\""],
   ["Uninstall a program silently by its product code", "KodiakCleaner.exe /uninstall:{PRODUCT-CODE-GUID} /quiet"],
@@ -76,8 +76,8 @@ export const cliRunOptions = [
 
 /** What the terminal shows during a run (for the Command Line page). */
 export const cliRunSample = `C:\\> kodiak /deepcleaning
-Kodiak Cleaner 0.9.28 Beta: Deep Cleaning. Log: C:\\Users\\you\\Documents\\Kodiak Cleaner\\Logs\\Runs\\2026-12-03 16-50-12 Deep Cleaning.log
-Deep Cleaning (your Deep Cleaning ticks): 48 items, then 15 registry checks.
+Kodiak Cleaner 0.9.28 Beta: Clean Everything. Log: C:\\Users\\you\\Documents\\Kodiak Cleaner\\Logs\\Runs\\2026-12-03 16-50-12 Clean Everything.log
+Clean Everything (your Clean Everything ticks): 48 items, then 15 registry checks.
 [1/48] Windows: Temporary Files...
         Removed 1,204 files, 412 MB freed
 [2/48] Windows: Thumbnail Cache...

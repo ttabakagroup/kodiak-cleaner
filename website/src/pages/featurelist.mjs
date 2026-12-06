@@ -21,7 +21,7 @@ const GROUPS = [
     ["Analyze Before Cleaning", "See what each item would free before anything is removed.", "WML"],
     ["Browser Cleaning", "Cache, cookies, history and sessions for the browsers found on your computer. Bookmarks always stay.", "WML"],
     ["Clean at Startup or Sign-In", "Clean your ticked items when Windows starts or when you sign in.", "WL"],
-    ["Deep Cleaning", "One button for a long list of Windows, browser, program and Advanced Cleaning items, then every registry check, backed up first. Also from the command line.", "W"],
+    ["Clean Everything", "One button for a long list of Windows, browser, program and Advanced Cleaning items, then every registry check, backed up first. Also from the command line.", "W"],
     ["Keep Recent Temporary Files", "Leave temporary files from the last 24 hours alone.", "WL"],
     ["Program Caches", "Caches from programs such as Discord, Slack, Spotify, Visual Studio Code and package managers.", "WML"],
     ["Scheduled Cleaning", "Named cleanings on chosen weekdays or a day of the month, even when Kodiak Cleaner is closed.", "WL"],

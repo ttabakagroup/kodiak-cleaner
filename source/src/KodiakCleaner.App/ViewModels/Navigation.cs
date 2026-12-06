@@ -85,6 +85,10 @@ public sealed class Choice<T> : ObservableObject
         }
     }
 
+    private bool _isShown = true;
+    /// <summary>False hides the choice (Drive Wiper keeps 7 and 30 passes under More Options, 0.9.42).</summary>
+    public bool IsShown { get => _isShown; set => Set(ref _isShown, value); }
+
     private bool _isRecommended;
     /// <summary>Shows a Recommended tag on the choice (Drive Wiper's format for the ticked drive).</summary>
     public bool IsRecommended { get => _isRecommended; set => Set(ref _isRecommended, value); }

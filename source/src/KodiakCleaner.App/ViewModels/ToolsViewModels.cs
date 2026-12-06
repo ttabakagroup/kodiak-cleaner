@@ -489,6 +489,8 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
             Modes.Add(new Choice<bool>(label, value, !value, v => { EntireDrive = v; }));
         foreach (var m in new[] { WipeMethod.Zeros, WipeMethod.Dod3, WipeMethod.Dod7, WipeMethod.Pass30 })
             MethodChoices.Add(new Choice<WipeMethod>(WipeMethods.Name(m), m, m == Method, v => Method = v));
+        ToggleMorePassesCommand = new RelayCommand(() => { _morePasses = !_morePasses; ShowPassChoices(); }, () => !IsBusy);
+        ShowPassChoices();
         foreach (var l in new[] { WipeLevel.Quick, WipeLevel.Thorough, WipeLevel.Secure })
             LevelChoices.Add(new Choice<WipeLevel>(WipeMethods.LevelName(l), l, l == Level, v => Level = v));
         foreach (var fs in DiskFormat.FileSystems)
@@ -543,6 +545,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
             OnPropertyChanged(nameof(MethodHint));
             OnPropertyChanged(nameof(ShowGiveAwayButton));
             foreach (var d in Disks) d.Method = MethodFor(d.Disk);
+            ShowPassChoices();
         }
     }
 
@@ -566,6 +569,31 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         if (level == WipeLevel.Secure && Method == WipeMethod.Zeros)
             foreach (var c in MethodChoices) c.IsSelected = c.Value == WipeMethod.Dod3;
         foreach (var c in LevelChoices) c.IsSelected = c.Value == level;
+    }
+
+    // ---------------------------------------------------------------- Security choices (clarity review, 0.9.42)
+
+    private bool _morePasses;
+    public ICommand ToggleMorePassesCommand { get; }
+    public string MorePassesText => _morePasses || Method is WipeMethod.Dod7 or WipeMethod.Pass30 ? "Fewer Options" : "More Options";
+
+    /// <summary>
+    /// Wipe Type and Security used to overlap: Secure with one pass of zeros was the same as Thorough. Now an entire-drive Secure
+    /// wipe offers only the multi-pass choices, and 7 and 30 passes wait under More Options (shown while one of them is chosen).
+    /// </summary>
+    private void ShowPassChoices()
+    {
+        if (EntireDrive && Level == WipeLevel.Secure && Method == WipeMethod.Zeros)
+            foreach (var c in MethodChoices) c.IsSelected = c.Value == WipeMethod.Dod3; // calls back here through Method
+        var more = _morePasses || Method is WipeMethod.Dod7 or WipeMethod.Pass30;
+        foreach (var c in MethodChoices)
+            c.IsShown = c.Value switch
+            {
+                WipeMethod.Zeros => !EntireDrive,
+                WipeMethod.Dod7 or WipeMethod.Pass30 => more,
+                _ => true,
+            };
+        OnPropertyChanged(nameof(MorePassesText));
     }
 
     /// <summary>The pass choice applies to free space, and to Secure entire-drive wipes.</summary>
@@ -712,6 +740,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
             OnPropertyChanged(nameof(MethodHint));
             OnPropertyChanged(nameof(ShowSecurity));
             OnPropertyChanged(nameof(ShowVerify));
+            ShowPassChoices();
         }
     }
 
@@ -725,6 +754,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
             OnPropertyChanged(nameof(DriveNote));
             OnPropertyChanged(nameof(MethodHint));
             foreach (var d in Disks) d.Method = MethodFor(d.Disk);
+            OnPropertyChanged(nameof(MorePassesText));
         }
     }
 

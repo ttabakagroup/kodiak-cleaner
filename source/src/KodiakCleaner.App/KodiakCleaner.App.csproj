@@ -20,11 +20,10 @@
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <!-- Not compressed (review, 2026-12-06): a compressed single file unpacks every assembly into private memory at each start;
-         uncompressed, Windows maps them from the exe instead. The Portable ZIP and the MSI compress it anyway, so downloads don't
-         grow (72.6 MB zipped vs 76.8 MB). Wine can't start an uncompressed single file (0x8007046C), so cloud smoke tests and
-         screenshots build with -p:EnableCompressionInSingleFile=true. -->
-    <EnableCompressionInSingleFile Condition="'$(EnableCompressionInSingleFile)' == ''">false</EnableCompressionInSingleFile>
+    <!-- Stays compressed (review, 2026-12-06): uncompressed would map the assemblies instead of unpacking them, but the MSI built
+         under Wine doesn't compress its cabinet, so the installer grew from 84 MB to 192 MB. Wine also can't start an uncompressed
+         single file (0x8007046C). -->
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
   </PropertyGroup>
 

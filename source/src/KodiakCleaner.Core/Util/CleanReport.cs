@@ -59,7 +59,7 @@ public sealed class CleanReport
 
     public required string AppName { get; init; }
     public required string Version { get; init; }
-    /// <summary>"Deep Cleaning Scan", "Clean", "Registry Scan".</summary>
+    /// <summary>"Clean Everything Scan", "Clean", "Registry Scan".</summary>
     public required string Title { get; init; }
     /// <summary>The command as typed, switches only ("/deepcleaning /scan /report").</summary>
     public string Command { get; init; } = "";
@@ -132,7 +132,7 @@ public static class CleanReportWriter
         _ => ".txt",
     };
 
-    /// <summary>"2026-12-05 163012 Deep Cleaning Scan.html": sorts by date; characters Windows won't take in a name are left out.</summary>
+    /// <summary>"2026-12-05 163012 Clean Everything Scan.html": sorts by date; characters Windows won't take in a name are left out.</summary>
     public static string FileName(DateTime when, string title, DetailedReportFormat format)
     {
         var bad = Path.GetInvalidFileNameChars().Concat(new[] { '<', '>', ':', '"', '/', '\\', '|', '?', '*' }).ToHashSet();
