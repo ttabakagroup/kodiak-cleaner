@@ -492,23 +492,23 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
 
     public ICommand DeepScanCommand { get; }
 
+    private bool _simple = ToolView.StartsSimple("drivehealth");
+
     /// <summary>Simple shows the scan buttons, each drive's recommendation, the forecast and the schedule; Advanced adds every test, value and log.</summary>
-    public bool IsAdvanced
+    public bool IsSimple
     {
-        get => Settings.Current.DriveHealthAdvanced;
+        get => _simple;
         set
         {
-            if (Settings.Current.DriveHealthAdvanced == value) return;
-            Settings.Current.DriveHealthAdvanced = value;
-            Settings.Current.Save();
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(IsSimple));
+            if (!Set(ref _simple, value)) return;
+            ToolView.Remember("drivehealth", value); // Settings > General > Open Tools In covers Drive Health too
+            OnPropertyChanged(nameof(IsAdvanced));
             OnPropertyChanged(nameof(ShowBadBlocks));
             OnPropertyChanged(nameof(ShowAdvancedDetails));
             OnPropertyChanged(nameof(ShowAttributes));
         }
     }
-    public bool IsSimple { get => !IsAdvanced; set => IsAdvanced = !value; }
+    public bool IsAdvanced { get => !IsSimple; set => IsSimple = !value; }
 
     public bool HasDrives => Drives.Count > 0;
     /// <summary>Changes and History: Advanced, with a drive chosen.</summary>

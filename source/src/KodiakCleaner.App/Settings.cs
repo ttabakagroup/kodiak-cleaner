@@ -218,8 +218,7 @@ public sealed class Settings
     /// <summary>The exe the task starts, so a moved portable copy points it at itself again.</summary>
     public string? ScheduledUpdateTaskFor { get; set; }
 
-    // [Drive Health] (Ted, 2026-12-06): Simple or Advanced page, and the scheduled quick and deep scans (Windows tasks, off by default).
-    public bool DriveHealthAdvanced { get; set; }
+    // [Drive Health] (Ted, 2026-12-06): the scheduled quick and deep scans (Windows tasks, off by default).
     public bool DriveScanQuick { get; set; }
     public KodiakCleaner.Core.Updates.UpdateTaskEvery DriveScanQuickEvery { get; set; } = KodiakCleaner.Core.Updates.UpdateTaskEvery.Day;
     public int DriveScanQuickHour { get; set; } = KodiakCleaner.Core.Updates.UpdateTaskSchedule.DefaultHour;
@@ -495,7 +494,6 @@ public sealed class Settings
         ScheduledUpdateStart = LocalTime(ini.Get("Updates", "ScheduledStart"));
         ScheduledUpdateTaskFor = ini.Get("Updates", "ScheduledTaskFor") is { Length: > 0 } schedFor ? schedFor : null;
 
-        DriveHealthAdvanced = ini.Get("Drive Health", "View") is { } dhView && dhView.Equals("Advanced", StringComparison.OrdinalIgnoreCase);
         DriveScanQuick = ini.GetBool("Drive Health", "QuickScan", DriveScanQuick);
         DriveScanQuickEvery = Enum.TryParse<KodiakCleaner.Core.Updates.UpdateTaskEvery>(ini.Get("Drive Health", "QuickEvery"), true, out var dqe) && Enum.IsDefined(dqe) ? dqe : DriveScanQuickEvery;
         DriveScanQuickHour = Math.Clamp(ini.GetInt("Drive Health", "QuickHour", DriveScanQuickHour), 0, 23);
@@ -628,7 +626,6 @@ public sealed class Settings
         ini.Set("Updates", "ScheduledStart", LocalText(ScheduledUpdateStart));
         ini.Set("Updates", "ScheduledTaskFor", ScheduledUpdateTaskFor ?? "");
 
-        ini.Set("Drive Health", "View", DriveHealthAdvanced ? "Advanced" : "Simple");
         ini.Set("Drive Health", "QuickScan", DriveScanQuick);
         ini.Set("Drive Health", "QuickEvery", DriveScanQuickEvery.ToString());
         ini.Set("Drive Health", "QuickHour", DriveScanQuickHour);

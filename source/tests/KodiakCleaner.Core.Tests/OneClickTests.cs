@@ -47,6 +47,7 @@ public class OneClickTests
             ["drivers"] = new[] { "ViewModels", "DriverCleanerViewModel.cs" },
             ["rename"] = new[] { "ViewModels", "MassRenameViewModel.cs" },
             ["usbwriter"] = new[] { "ViewModels", "UsbDrivesViewModel.cs" },
+            ["drivehealth"] = new[] { "ViewModels", "DriveHealthViewModel.cs" },
         };
         Assert.Equal(ToolViews.Keys.Order(), pages.Keys.Order());
         foreach (var (key, path) in pages)

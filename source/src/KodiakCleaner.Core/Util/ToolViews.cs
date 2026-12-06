@@ -12,7 +12,7 @@ public enum OpenToolsIn { LastUsed, Simple, Advanced }
 public static class ToolViews
 {
     /// <summary>The tools that have the switch (page keys).</summary>
-    public static readonly string[] Keys = { "duplicates", "wiper", "drivers", "rename", "usbwriter" };
+    public static readonly string[] Keys = { "duplicates", "wiper", "drivers", "rename", "usbwriter", "drivehealth" };
 
     /// <summary>True when the tool should open in Simple.</summary>
     public static bool StartsSimple(string key, OpenToolsIn openIn, IReadOnlyDictionary<string, bool> lastSimple) => openIn switch
