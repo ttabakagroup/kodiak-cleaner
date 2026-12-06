@@ -50,4 +50,13 @@ public class ThemedMenuTests
     {
         Assert.Contains("WindowMenu.Register();", Repo.Read("src", "KodiakCleaner.App", "App.xaml.cs"));
     }
+
+    [Fact]
+    public void The_tray_icon_shows_the_whole_time_by_default()
+    {
+        // Ted (2026-12-06): a tray icon that stays while Kodiak Cleaner runs, on by default, with a switch to turn it off.
+        Assert.Contains("public bool AlwaysShowTrayIcon { get; set; } = true;", Repo.Read("src", "KodiakCleaner.App", "Settings.cs"));
+        Assert.Contains("IsChecked=\"{Binding AlwaysShowTrayIcon}\"", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
+        Assert.Contains("SyncWithSetting();", Repo.Read("src", "KodiakCleaner.App", "TrayIcon.cs"));
+    }
 }

@@ -5,6 +5,14 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.49 Beta] - 2026-12-06
+
+### New
+- Always Show the Tray Icon (Settings, General, Window and System Tray; on by default): Kodiak Cleaner's icon stays by the clock the whole time it's running, not only while it's hidden there. Click it to bring the window forward; right-click it for Run Cleaner Now, Fix Registry Issues Now and Exit.
+
+### Improved
+- Tray menu: each item's text and icon are now centered on their row, with even spacing around the dividers and the same gap on both sides of the highlight.
+
 ## [0.9.48 Beta] - 2026-12-06
 
 ### Improved

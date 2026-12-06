@@ -918,6 +918,12 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(value, v => S.PromptRegistryBackup = v);
     }
 
+    public bool AlwaysShowTrayIcon
+    {
+        get => S.AlwaysShowTrayIcon;
+        set => Apply(value, v => { S.AlwaysShowTrayIcon = v; TrayIcon.Current?.SyncWithSetting(); });
+    }
+
     public bool MinimizeToTray
     {
         get => S.MinimizeToTray;

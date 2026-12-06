@@ -666,7 +666,8 @@ privacy first, local first, security paramount, convenient, practical and useful
   Windows 11 rounded corners via DWM); never a plain ContextMenuStrip. Every TextBox style sets `ContextMenu` to `TextMenu` (Windows'
   own text box menu ignores implicit styles); read-only boxes show only Copy and Select All. `WindowMenu` replaces the title bar's
   window menu (right-click caption/icon, Alt+Space) with a themed ContextMenu that posts the same WM_SYSCOMMANDs. `ThemedMenuTests`
-  checks these. Windows' own file/folder pickers, notifications, jump list and Explorer's Recycle Bin menu can't be themed.
+  checks these. Always Show the Tray Icon (`[Advanced] AlwaysShowTrayIcon`, default on, Ted 2026-12-06): `TrayIcon.SyncWithSetting` keeps the
+  icon while the app runs; a left click restores the window. Windows' own file/folder pickers, notifications, jump list and Explorer's Recycle Bin menu can't be themed.
 - Every window uses `UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"` for crisp text (0.8.27).
 - README screenshots live in `docs/images/` (never shipped in packages); retake them when pages change.
 - Clipboard copies go through `ClipboardHelper` (retries, then a plain message), never `Clipboard.SetText`.
