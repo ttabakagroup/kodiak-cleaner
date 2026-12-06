@@ -20,6 +20,10 @@ public enum BrowserEditKind
     FirefoxLastDownload,
     /// <summary>Any browser: shrinks its SQLite databases (VACUUM). Nothing is removed.</summary>
     CompactDatabases,
+    /// <summary>Chromium: cookies of every site not on Cookies to Keep, removed from Network\Cookies (only while the list has sites).</summary>
+    ChromiumCookies,
+    /// <summary>Firefox: cookies of every site not on Cookies to Keep, removed from cookies.sqlite (only while the list has sites).</summary>
+    FirefoxCookies,
 }
 
 /// <summary>What a <see cref="CleanTargetKind.BrowserEdit"/> item changes, and in which profile folders.</summary>
@@ -53,6 +57,9 @@ public static class BrowserData
                     return (0, edit.Profiles.Any(p => ChromiumLastFolder(Path.Combine(p, "Preferences"), remove: false)) ? "Ready" : "Nothing saved");
                 case BrowserEditKind.FirefoxLastDownload:
                     return (0, edit.Profiles.Any(p => FirefoxPrefLines(p).Any()) ? "Ready" : "Nothing saved");
+                case BrowserEditKind.ChromiumCookies or BrowserEditKind.FirefoxCookies:
+                    var (gone, kept) = CookieCounts(edit, remove: false);
+                    return (0, gone == 0 ? $"Nothing to clear ({kept:N0} kept)" : $"{gone:N0} cookie{(gone == 1 ? "" : "s")} ({kept:N0} kept)");
             }
         }
         catch (Exception e) when (IsExpected(e)) { return (0, "Couldn't read it (is the browser open?)"); }
@@ -128,11 +135,53 @@ public static class BrowserData
                                     forgot += Exec(c, "DELETE FROM prefs WHERE settingID IN (SELECT id FROM settings WHERE name = 'browser.download.lastDir');") > 0 ? 1 : 0;
                     }
                     return (0, forgot > 0 ? "Last download folder forgotten" : "Nothing saved");
+                case BrowserEditKind.ChromiumCookies or BrowserEditKind.FirefoxCookies:
+                    var (removed, keptNow) = CookieCounts(edit, remove: true);
+                    return (0, $"Removed {removed:N0} cookie{(removed == 1 ? "" : "s")}; kept {keptNow:N0} for the sites you keep");
             }
         }
         catch (OperationCanceledException) { return (0, "Stopped"); }
         catch (Exception e) when (IsExpected(e)) { return (0, "Couldn't change it (is the browser open?)"); }
         return (0, "Unknown item");
+    }
+
+    /// <summary>
+    /// Cookies to Keep: counts, and with <paramref name="remove"/> deletes, the cookies of sites not on <see cref="CookieKeep.Sites"/>.
+    /// Each file is changed in one transaction. Chromium keeps them in Network\Cookies (older versions in the profile folder).
+    /// </summary>
+    private static (long Gone, long Kept) CookieCounts(BrowserEdit edit, bool remove)
+    {
+        var chromium = edit.Kind == BrowserEditKind.ChromiumCookies;
+        var (table, column) = chromium ? ("cookies", "host_key") : ("moz_cookies", "host");
+        long gone = 0, kept = 0;
+        var files = edit.Profiles.SelectMany(p => chromium
+            ? new[] { Path.Combine(p, "Network", "Cookies"), Path.Combine(p, "Cookies") }
+            : new[] { Path.Combine(p, "cookies.sqlite") }).Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in files)
+        {
+            using var c = Open(file);
+            if (!HasTable(c, table)) continue;
+            var drop = new List<long>();
+            using (var cmd = c.CreateCommand())
+            {
+                cmd.CommandText = $"SELECT rowid, {column} FROM {table};";
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                {
+                    if (CookieKeep.Keeps(r.IsDBNull(1) ? "" : r.GetString(1), CookieKeep.Sites)) kept++;
+                    else drop.Add(r.GetInt64(0));
+                }
+            }
+            gone += drop.Count;
+            if (!remove || drop.Count == 0) continue;
+            InTransaction(c, () =>
+            {
+                foreach (var chunk in drop.Chunk(500))
+                    Exec(c, $"DELETE FROM {table} WHERE rowid IN ({string.Join(",", chunk)});");
+                return 0L;
+            });
+        }
+        return (gone, kept);
     }
 
     private static bool IsExpected(Exception e) => e is SqliteException or IOException or UnauthorizedAccessException or JsonException;

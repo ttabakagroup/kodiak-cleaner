@@ -329,6 +329,37 @@
                     </DockPanel>
                 </StackPanel>
             </Border>
+            <!-- Cookies to Keep (clarity review feature, 0.9.43). -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Cookies to Keep" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                               Text="Sites you stay signed in to when the Cleaner clears a browser's cookies. Their cookies are left alone and every other site's are removed. A site keeps its subdomains too: google.com keeps mail.google.com. With no sites here, Cookies removes them all." />
+                    <DockPanel Margin="0,12,0,0">
+                        <Button DockPanel.Dock="Right" Content="Add Site" Command="{Binding AddCookieSiteCommand}" Margin="8,0,0,0" IsDefault="False" />
+                        <TextBox Text="{Binding NewCookieSite, UpdateSourceTrigger=PropertyChanged}" Tag="A site, such as google.com"
+                                 AutomationProperties.Name="Site to Keep Cookies For">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding AddCookieSiteCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+                    <TextBlock Text="{Binding CookieSiteNote}" Style="{StaticResource Caption}" Foreground="{DynamicResource WarnText}" Margin="0,4,0,0" />
+                    <ItemsControl ItemsSource="{Binding CookieSites}" Margin="0,6,0,0" views:Placeholder.Title="No Sites Yet"
+                                  views:Placeholder.Text="Add a site above to stay signed in to it when cookies are cleared.">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4,0,0">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Remove"
+                                            Command="{Binding DataContext.RemoveCookieSiteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding StringFormat=Remove {0}}" />
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Keep Recent Files" Style="{StaticResource SectionTitle}" />

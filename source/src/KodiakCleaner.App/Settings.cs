@@ -145,6 +145,8 @@ public sealed class Settings
     /// sidebar and the jump list, but kept in <see cref="Favorites"/> and <see cref="ToolsOrder"/> so turning one back on puts it
     /// where it was. Empty shows every tool; Reset to Default empties it.</summary>
     public List<string> HiddenTools { get; set; } = new();
+    /// <summary>Cookies to Keep (0.9.43, <c>[Cleaning] CookiesToKeep</c>): sites whose cookies the Cleaner leaves alone.</summary>
+    public List<string> CookiesToKeep { get; set; } = new();
     /// <summary>Settings' Sort By dropdown: A to Z instead of the Default order (General, then the most used).</summary>
     public bool SettingsAToZ { get; set; }
     public bool ShowBetaNotice { get; set; } = true;
@@ -391,6 +393,9 @@ public sealed class Settings
         PaneSizes = ini.Get("Layout", "Panes") ?? "";
         WindowPlacement = ini.Get("Layout", "Window") ?? "";
         HiddenTools = (ini.Get("Layout", "HiddenTools") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        CookiesToKeep = (ini.Get("Cleaning", "CookiesToKeep") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(KodiakCleaner.Core.Cleaning.CookieKeep.Normalize).OfType<string>().Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
+        KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
         SidebarLocked = ini.GetBool("General", "SidebarLocked", SidebarLocked);
         SidebarCollapsed = ini.GetBool("General", "SidebarCollapsed", SidebarCollapsed);
         SidebarAdjustable = ini.GetBool("General", "SidebarAdjustable", SidebarAdjustable);
@@ -509,6 +514,8 @@ public sealed class Settings
         ini.Set("Layout", "Panes", PaneSizes);
         ini.Set("Layout", "Window", WindowPlacement);
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
+        ini.Set("Cleaning", "CookiesToKeep", string.Join(",", CookiesToKeep));
+        KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
         ini.Set("General", "SidebarLocked", SidebarLocked);
         ini.Set("General", "SidebarCollapsed", SidebarCollapsed);
         ini.Set("General", "SidebarAdjustable", SidebarAdjustable);

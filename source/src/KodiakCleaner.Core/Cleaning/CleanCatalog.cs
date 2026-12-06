@@ -297,7 +297,9 @@ public static partial class CleanCatalog
         yield return new CleanTarget
         {
             Id = $"{id}.cookies", Group = browser, AppFiles = appFiles, Name = "Cookies", EnabledByDefault = false, BlockingProcesses = blocking,
-            Description = "Signs you out of websites.",
+            Description = "Signs you out of websites, except the ones on Settings > Cleaning > Cookies to Keep.",
+            // With sites on Cookies to Keep, only the other sites' cookies are removed from inside the file (CookieKeep).
+            Edit = new BrowserEdit(BrowserEditKind.ChromiumCookies, profiles),
             Rules = profiles.SelectMany(p => new[]
             {
                 new CleanRule(Path.Combine(p, "Network"), "Cookies", Recursive: false),
@@ -405,7 +407,8 @@ public static partial class CleanCatalog
         yield return new CleanTarget
         {
             Id = $"{id}.cookies", Group = browser, AppFiles = appFiles, Name = "Cookies", EnabledByDefault = false, BlockingProcesses = blocking,
-            Description = "Signs you out of websites.",
+            Description = "Signs you out of websites, except the ones on Settings > Cleaning > Cookies to Keep.",
+            Edit = new BrowserEdit(BrowserEditKind.FirefoxCookies, Dirs(roamingProfiles).ToList()),
             Rules = Dirs(roamingProfiles).SelectMany(p => new[]
             {
                 new CleanRule(p, "cookies.sqlite", Recursive: false),

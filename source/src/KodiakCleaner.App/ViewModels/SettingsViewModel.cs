@@ -96,6 +96,9 @@ public sealed class SettingsViewModel : ObservableObject
         BackUpRegistryCommand = new RelayCommand(BackUpRegistryAsync, () => !IsBackingUp);
         BackUpSettingsCommand = new RelayCommand(BackUpSettings);
         RestoreSettingsCommand = new RelayCommand(RestoreSettings);
+        AddCookieSiteCommand = new RelayCommand(AddCookieSite);
+        RemoveCookieSiteCommand = new RelayCommand<string>(RemoveCookieSite);
+        foreach (var site in S.CookiesToKeep) CookieSites.Add(site);
         CheckForUpdatesCommand = new RelayCommand(CheckForUpdatesAsync, () => !IsCheckingUpdates);
         InstallUpdateCommand = new RelayCommand(InstallUpdateAsync, () => _available is not null && !IsCheckingUpdates);
         SeeWhatsNewCommand = new RelayCommand(() => ShowUpdateChanges(), () => _availableChanges is not null && !IsCheckingUpdates);
@@ -290,6 +293,46 @@ public sealed class SettingsViewModel : ObservableObject
     }
     public ICommand BackUpRegistryCommand { get; }
     public ICommand BackUpSettingsCommand { get; }
+    // ---- Cookies to Keep (0.9.43): sites whose cookies the Cleaner leaves alone, A to Z ----
+
+    public ObservableCollection<string> CookieSites { get; } = new();
+    public ICommand AddCookieSiteCommand { get; }
+    public ICommand RemoveCookieSiteCommand { get; }
+
+    private string _newCookieSite = "";
+    public string NewCookieSite { get => _newCookieSite; set { Set(ref _newCookieSite, value); CookieSiteNote = ""; } }
+
+    private string _cookieSiteNote = "";
+    public string CookieSiteNote { get => _cookieSiteNote; private set => Set(ref _cookieSiteNote, value); }
+
+    private void AddCookieSite()
+    {
+        if (KodiakCleaner.Core.Cleaning.CookieKeep.Normalize(NewCookieSite) is not { } site)
+        {
+            CookieSiteNote = "Type a site's name, such as google.com, or paste its address.";
+            return;
+        }
+        if (!S.CookiesToKeep.Contains(site, StringComparer.OrdinalIgnoreCase))
+        {
+            S.CookiesToKeep.Add(site);
+            S.CookiesToKeep.Sort(StringComparer.OrdinalIgnoreCase);
+            S.Save();
+            CookieSites.Clear();
+            foreach (var s in S.CookiesToKeep) CookieSites.Add(s);
+            ActivityLog.Write("Cleaner", $"Cookies to Keep: added {site}.");
+        }
+        NewCookieSite = "";
+    }
+
+    private void RemoveCookieSite(string? site)
+    {
+        if (site is null) return;
+        S.CookiesToKeep.RemoveAll(s => s.Equals(site, StringComparison.OrdinalIgnoreCase));
+        S.Save();
+        CookieSites.Remove(site);
+        ActivityLog.Write("Cleaner", $"Cookies to Keep: removed {site}.");
+    }
+
     /// <summary>Restore Settings (0.9.43): puts a Back Up Settings copy back, with its histories, and restarts.</summary>
     public ICommand RestoreSettingsCommand { get; }
 

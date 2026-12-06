@@ -76,6 +76,10 @@ Click an entry to tick it. Shift-click another to tick everything in between, an
 
 Open Settings, General and set Open Kodiak Cleaner As to In the System Tray (nothing shows on screen; click the tray icon to open it) or Minimized on the Taskbar. For one shortcut only, add --tray, --silent or --minimized after KodiakCleaner.exe in the shortcut's Target. To have it start by itself when you sign in, turn on Start Kodiak Cleaner When Windows Starts and pick how next to When Windows Starts, under Open Kodiak Cleaner As. Getting Started and What's New wait until you open the window.
 
+## How Do I Stay Signed In to Some Sites?
+
+Add them to Settings, Cleaning, Cookies to Keep, such as google.com (which keeps mail.google.com too). When the Cleaner clears a browser's cookies, those sites' cookies stay and every other site's are removed, so you stay signed in where you want. With no sites on the list, the browser's Cookies item removes them all.
+
 ## How Do I Undo a Change?
 
 Open Undo Center under Tools: it lists every way to undo in one place, with a button for each.

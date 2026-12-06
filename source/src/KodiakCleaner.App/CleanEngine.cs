@@ -52,7 +52,8 @@ public sealed class TargetRun
         if (SkippedBecause is not null) return;
         if (Target.Kind == CleanTargetKind.RecycleBin) Bin = RecycleBinCleaner.Analyze(Settings.Current.RecycleBinMinAge);
         else if (Target.Kind == CleanTargetKind.Task) Plan = SystemTasks.Analyze(Target.TaskId);
-        else if (Target.Edit is { } edit)
+        // A browser's Cookies item is a Files item that becomes an edit while Cookies to Keep has sites (0.9.43).
+        else if (Target.Edit is { } edit && (Target.Kind == CleanTargetKind.BrowserEdit || CookieKeep.Active))
         {
             var (bytes, note) = BrowserData.Analyze(edit);
             Plan = new SystemTasks.Plan(bytes, note);

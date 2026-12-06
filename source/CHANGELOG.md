@@ -8,6 +8,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.42 Beta] - 2026-12-06
 
 ### New
+- Cookies to Keep (Settings > Cleaning): add the sites you want to stay signed in to, and clearing a browser's cookies removes every other site's cookies but leaves theirs. Works for Chrome, Edge, Brave, Firefox and the other supported browsers.
 - Restore Settings, next to Back Up Settings (Settings > Application): puts a settings backup back, with its Programs and Startup histories, and restarts. Your current settings are backed up first. Copy a backup to a new PC to bring your setup with you.
 - Undo Center, a new tool under Repair and History: every way to put back what Kodiak Cleaner changed, in one place, with how many backups each holds and a button to restore.
 - Check My PC, a new tool at the top of the Cleaning heading: a quick look at free space, the last cleaning, startup programs, restore points, the Recycle Bin, restarts and a laptop's battery, worst first, each with a button to the tool that fixes it. It only reads; nothing is changed.
