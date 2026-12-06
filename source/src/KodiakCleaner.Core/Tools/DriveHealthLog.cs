@@ -20,9 +20,31 @@ public static class DriveHealthLog
     /// <summary>Makes the folder (and the protected root above it, where it's new) and locks it down on Windows.</summary>
     public static void EnsureFolder(string folder)
     {
-        if (Directory.Exists(folder)) return;
+        if (Directory.Exists(folder))
+        {
+            // A log made by 0.9.42 or 0.9.43 had no Owner Rights entry, so whoever made it could change its permissions and
+            // delete it; it's locked down again the next time a check is added (Ted, 2026-12-06).
+            if (OperatingSystem.IsWindows() && !IsProtected(folder)) Protect(folder);
+            return;
+        }
         Directory.CreateDirectory(folder);
         if (OperatingSystem.IsWindows()) Protect(folder);
+    }
+
+    /// <summary>Owner Rights (S-1-3-4): replaces the rights Windows otherwise gives a file's owner (changing its permissions).</summary>
+    [SupportedOSPlatform("windows")]
+    public static SecurityIdentifier OwnerRights => new("S-1-3-4");
+
+    /// <summary>True when the folder carries the current protection (its Owner Rights entry).</summary>
+    [SupportedOSPlatform("windows")]
+    public static bool IsProtected(string folder)
+    {
+        try
+        {
+            return new DirectoryInfo(folder).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier))
+                .OfType<FileSystemAccessRule>().Any(r => OwnerRights.Equals(r.IdentityReference));
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or InvalidOperationException or IOException) { return true; }
     }
 
     /// <summary>Appends text without asking for the right to overwrite (the only write right the log grants).</summary>
@@ -50,7 +72,9 @@ public static class DriveHealthLog
     /// <summary>
     /// The log folder's permissions: inherited ones removed; SYSTEM full control (Windows itself); Administrators and Users read
     /// the folders and add files and subfolders; files can be read and appended to. No one is given Delete, Delete Subfolders
-    /// and Files, Write Data (overwrite) or Change Permissions, so removing a log takes an administrator changing them first.
+    /// and Files, Write Data (overwrite) or Take Ownership. Owner Rights is read-only, so the person who made a file (its owner)
+    /// can't change its permissions, which Windows otherwise always allows. Only Administrators may change permissions, so
+    /// removing a log takes an elevated administrator changing them first, as the uninstall does.
     /// </summary>
     [SupportedOSPlatform("windows")]
     public static void Protect(string folder)
@@ -68,9 +92,11 @@ public static class DriveHealthLog
             var fileRights = FileSystemRights.ReadAndExecute | FileSystemRights.AppendData | FileSystemRights.Synchronize;
             foreach (var who in new[] { admins, users })
             {
-                sec.AddAccessRule(new FileSystemAccessRule(who, folderRights, InheritanceFlags.ContainerInherit, PropagationFlags.None, AccessControlType.Allow));
-                sec.AddAccessRule(new FileSystemAccessRule(who, fileRights, InheritanceFlags.ObjectInherit, PropagationFlags.InheritOnly, AccessControlType.Allow));
+                var change = who == admins ? FileSystemRights.ChangePermissions : 0;
+                sec.AddAccessRule(new FileSystemAccessRule(who, folderRights | change, InheritanceFlags.ContainerInherit, PropagationFlags.None, AccessControlType.Allow));
+                sec.AddAccessRule(new FileSystemAccessRule(who, fileRights | change, InheritanceFlags.ObjectInherit, PropagationFlags.InheritOnly, AccessControlType.Allow));
             }
+            sec.AddAccessRule(new FileSystemAccessRule(OwnerRights, FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize, both, PropagationFlags.None, AccessControlType.Allow));
             new DirectoryInfo(folder).SetAccessControl(sec);
         }
         catch (Exception e) when (e is UnauthorizedAccessException or InvalidOperationException or IOException or PrivilegeNotHeldException)

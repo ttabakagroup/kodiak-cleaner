@@ -574,6 +574,48 @@ public sealed class DriveHealthToolTests
         finally { Clean(dir); }
     }
 
+    /// <summary>
+    /// The permissions themselves, whoever runs the test (Ted, 2026-12-06): an administrator's or a backup-privileged account's
+    /// delete can succeed on the build machine whatever the folder says, so this reads what the folder and a log file allow.
+    /// Nobody but SYSTEM may delete, overwrite or take ownership; only Administrators and SYSTEM may change permissions; and
+    /// Owner Rights is read-only, so the account that wrote a log can't unlock it.
+    /// </summary>
+    [Fact]
+    public void On_windows_only_system_may_delete_or_overwrite_a_log_and_its_owner_cant_unlock_it()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var dir = Path.Combine(Path.GetTempPath(), "kodiak-health-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var s = Drive(new DateTime(2026, 12, 6, 9, 0, 0));
+            DriveHealthHistory.Append(dir, s);
+            var file = DriveHealthHistory.FileOf(dir, s);
+            var system = new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.LocalSystemSid, null);
+            var admins = new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.BuiltinAdministratorsSid, null);
+            const System.Security.AccessControl.FileSystemRights unlock =
+                System.Security.AccessControl.FileSystemRights.Delete | System.Security.AccessControl.FileSystemRights.DeleteSubdirectoriesAndFiles
+                | System.Security.AccessControl.FileSystemRights.TakeOwnership;
+            var folderRules = new DirectoryInfo(Path.GetDirectoryName(file)!).GetAccessControl()
+                .GetAccessRules(true, true, typeof(System.Security.Principal.SecurityIdentifier)).OfType<System.Security.AccessControl.FileSystemAccessRule>().ToList();
+            var fileRules = new FileInfo(file).GetAccessControl()
+                .GetAccessRules(true, true, typeof(System.Security.Principal.SecurityIdentifier)).OfType<System.Security.AccessControl.FileSystemAccessRule>().ToList();
+            Assert.True(new DirectoryInfo(Path.GetDirectoryName(file)!).GetAccessControl().AreAccessRulesProtected);
+            foreach (var r in folderRules.Concat(fileRules).Where(r => r.AccessControlType == System.Security.AccessControl.AccessControlType.Allow && !system.Equals(r.IdentityReference)))
+            {
+                Assert.Equal((System.Security.AccessControl.FileSystemRights)0, r.FileSystemRights & unlock);
+                if (!admins.Equals(r.IdentityReference))
+                    Assert.Equal((System.Security.AccessControl.FileSystemRights)0, r.FileSystemRights & System.Security.AccessControl.FileSystemRights.ChangePermissions);
+            }
+            foreach (var r in fileRules.Where(r => r.AccessControlType == System.Security.AccessControl.AccessControlType.Allow && !system.Equals(r.IdentityReference)))
+                Assert.Equal((System.Security.AccessControl.FileSystemRights)0, r.FileSystemRights & System.Security.AccessControl.FileSystemRights.WriteData);
+            var owner = Assert.Single(fileRules, r => DriveHealthLog.OwnerRights.Equals(r.IdentityReference));
+            Assert.Equal((System.Security.AccessControl.FileSystemRights)0, owner.FileSystemRights
+                & (System.Security.AccessControl.FileSystemRights.ChangePermissions | System.Security.AccessControl.FileSystemRights.AppendData | System.Security.AccessControl.FileSystemRights.WriteData));
+            Assert.True(DriveHealthLog.IsProtected(Path.GetDirectoryName(file)!));
+        }
+        finally { Clean(dir); }
+    }
+
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static bool IsAdministrator() =>
         new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent())
