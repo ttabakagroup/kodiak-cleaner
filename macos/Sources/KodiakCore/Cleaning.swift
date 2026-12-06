@@ -50,6 +50,9 @@ public struct Finding {
     public var needsAccess = false
     /// Keep Temporary Files from the Last Day, as it was when this was found; cleaning checks each file's age again.
     public var keepRecent = true
+    /// Cookies to Keep: cookie databases changed in place instead of deleted, and the sites kept.
+    public var cookieFiles: [String]? = nil
+    public var keepSites: [String] = []
 }
 
 public enum Cleaner {
@@ -413,6 +416,8 @@ public enum Cleaner {
                 finding.needsAccess = true
                 if finding.files.isEmpty { finding.skipped = needsAccessNote }
             }
+            let keep = CookieKeep.sites
+            if target.id.hasSuffix(".cookies") && !keep.isEmpty && finding.skipped.isEmpty { keepCookies(&finding, keep) }
             return finding
         }
         if !target.command.isEmpty {
@@ -420,6 +425,28 @@ public enum Cleaner {
             finding.note = "Size shown after cleaning"
         }
         return finding
+    }
+
+    /// Cookies to Keep: only the other sites' cookies go, removed from inside the cookie files, which stay.
+    static func keepCookies(_ finding: inout Finding, _ keep: [String]) {
+        finding.size = 0
+        finding.unknownSize = true
+        if finding.target.id == "safari.cookies" {
+            finding.files = []
+            finding.count = 0
+            finding.skipped = "Skipped to keep your sites: Safari's cookies can't be cleared one site at a time"
+            return
+        }
+        finding.cookieFiles = finding.files.filter(CookieKeep.isCookieFile)
+        finding.keepSites = keep
+        finding.files = []
+        guard let (gone, kept) = CookieKeep.counts(finding.cookieFiles ?? [], keep: keep) else {
+            finding.count = 0
+            finding.skipped = "Couldn't read it (is the browser open?)"
+            return
+        }
+        finding.count = gone
+        finding.note = gone == 0 ? "Nothing to clear (\(kept) kept)" : "\(gone) cookie\(gone == 1 ? "" : "s") (\(kept) kept)"
     }
 
     static func removeFiles(_ finding: Finding) -> Int64 {
@@ -478,7 +505,10 @@ public enum Cleaner {
                 continue
             }
             progress?(target)
-            if !target.patterns.isEmpty {
+            if let files = finding.cookieFiles {
+                let done = CookieKeep.counts(files, keep: finding.keepSites, remove: true) != nil
+                results[target.id] = Result(freed: 0, message: done ? "" : "Couldn't change it (is the browser open?)")
+            } else if !target.patterns.isEmpty {
                 results[target.id] = Result(freed: removeFiles(finding), message: "")
             } else if let tool = target.command.first {
                 guard let path = Run.which(tool) else {
@@ -493,5 +523,26 @@ public enum Cleaner {
             }
         }
         return results
+    }
+}
+
+// MARK: Clean Everything (Ted, 2026-12-06; the Windows edition's Deep Cleaning, called Clean Everything since 0.9.42)
+
+extension Cleaner {
+    /// The items Clean Everything ticks out of the box: every item found on this Mac except those with a caution.
+    public static func everythingRecommended(_ targets: [CleanTarget]) -> [String] {
+        targets.filter { $0.warning.isEmpty }.map(\.id)
+    }
+
+    /// The items left unticked out of the box, with their caution as the reason.
+    public static func everythingLeftOut(_ targets: [CleanTarget]) -> [String: String] {
+        Dictionary(uniqueKeysWithValues: targets.filter { !$0.warning.isEmpty }.map { ($0.id, $0.warning) })
+    }
+
+    /// The ticks Clean Everything starts with: the saved ones (only items still here), or the recommended ones.
+    public static func everythingChosen(_ targets: [CleanTarget], saved: [String]?) -> [String] {
+        guard let saved else { return everythingRecommended(targets) }
+        let known = Set(targets.map(\.id))
+        return saved.filter { known.contains($0) }
     }
 }

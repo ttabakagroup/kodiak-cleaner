@@ -10,8 +10,10 @@ struct WiperView: View {
 
     var body: some View {
         PageScroll {
-            HStack(alignment: .bottom) {
-                PageHeader(title: "Drive Wiper", subtitle: "Overwrite free space so deleted files can't be recovered, or securely erase whole drives you're giving away. Each drive type gets the right method.")
+            SimpleHeader(title: "Drive Wiper", subtitle: "Overwrite free space so deleted files can't be recovered, or securely erase whole drives you're giving away. Each drive type gets the right method.",
+                         key: "wiper", simple: $wiper.simple)
+                .disabled(wiper.busy)
+            HStack {
                 Spacer()
                 Button("Refresh") { wiper.refresh() }.kcButton(.secondary).disabled(wiper.busy || wiper.reading)
             }
@@ -19,28 +21,51 @@ struct WiperView: View {
                 HStack {
                     Text("Wipe").font(theme.display(17)).foregroundStyle(theme.text)
                     Spacer()
-                    Segmented(options: [("free", "Free Space Only"), ("entire", "Entire Drive")], selection: $wiper.mode)
+                    Segmented(options: wiper.simple ? [("free", "Wipe Free Space"), ("entire", "Erase a Drive to Give Away")]
+                                                    : [("free", "Free Space Only"), ("entire", "Entire Drive")], selection: $wiper.mode)
                         .disabled(wiper.busy)
                 }
-                if wiper.entireDrive { entireDrive } else { freeSpace }
-                if !wiper.entireDrive || wiper.level == .secure {
+                if wiper.entireDrive {
+                    // Entire Drive always looks dangerous (as the Windows edition's 0.9.42): stripes, a red X warning
+                    // and a red frame around the card.
+                    HazardStripe()
+                    DangerBanner(title: "Danger: Entire Drive Erases Everything",
+                                 text: "Every file, folder, partition and system on the ticked drives is destroyed. It can't be undone, and nothing goes to the Trash. Back up anything you want to keep first.")
+                    entireDrive
+                } else {
+                    freeSpace
+                }
+                if !wiper.simple && (!wiper.entireDrive || wiper.level == .secure) {
                     label("Security")
                     Segmented(options: WipeMethod.allCases.map { ($0.rawValue, WipeMethods.name($0)) },
                               selection: Binding(get: { wiper.method.rawValue },
                                                  set: { wiper.method = WipeMethod(rawValue: $0) ?? .dod3 }))
                         .disabled(wiper.busy)
                 }
-                Caption(wiper.methodHint)
-                if wiper.entireDrive { afterWiping }
+                if !wiper.simple { Caption(wiper.methodHint) }
+                if wiper.entireDrive && !wiper.simple { afterWiping }
+                if wiper.entireDrive && wiper.simple {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "lightbulb").foregroundStyle(theme.accentText).padding(.top, 1)
+                        Text(wiper.simplePlan).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.top, 6)
+                }
+                if !wiper.entireDrive && wiper.simple {
+                    Caption("One pass of zeros over the free space, enough for any modern drive. Advanced has more passes.")
+                }
                 if !wiper.driveNote.isEmpty { WarnBox(text: wiper.driveNote).padding(.top, 6) }
                 HStack(spacing: 10) {
-                    Button { wiper.wipeClicked() } label: { Label("Wipe", systemImage: "xmark.bin") }
+                    Button { wiper.wipeClicked() } label: { Label(wiper.entireDrive ? "Wipe Entire Drive" : "Wipe", systemImage: "xmark.bin") }
                         .kcButton(.danger).disabled(!wiper.canWipe)
                     if wiper.busy { Button("Stop") { wiper.stopClicked() }.kcButton(.secondary).disabled(wiper.stopping && !wiper.entireDrive) }
                 }
                 .padding(.top, 6)
                 if !wiper.busy && !wiper.status.isEmpty { Caption(wiper.status).textSelection(.enabled) }
+                if wiper.entireDrive { HazardStripe().padding(.top, 4) }
             }
+            .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(wiper.entireDrive ? theme.danger : Color.clear, lineWidth: 2))
             if wiper.busy { progressCard }
             howCard
         }
@@ -85,10 +110,12 @@ struct WiperView: View {
         label("Drives")
         DiskTable()
         if !wiper.listNote.isEmpty { Caption(wiper.listNote) }
-        label("Wipe Type")
-        Segmented(options: WipeLevel.allCases.map { ($0.rawValue, WipeMethods.levelName($0)) },
-                  selection: Binding(get: { wiper.level.rawValue }, set: { wiper.level = WipeLevel(rawValue: $0) ?? .secure }))
-            .disabled(wiper.busy)
+        if !wiper.simple {
+            label("Wipe Type")
+            Segmented(options: WipeLevel.allCases.map { ($0.rawValue, WipeMethods.levelName($0)) },
+                      selection: Binding(get: { wiper.level.rawValue }, set: { wiper.level = WipeLevel(rawValue: $0) ?? .secure }))
+                .disabled(wiper.busy)
+        }
     }
 
     @ViewBuilder private var afterWiping: some View {

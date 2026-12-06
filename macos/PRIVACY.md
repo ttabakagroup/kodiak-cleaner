@@ -8,6 +8,10 @@ Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This pol
 
 - Your settings are saved in `~/Library/Application Support/Kodiak Cleaner/Settings.json`.
 - Triggers History and its backup copies are saved in `~/Library/Application Support/Kodiak Cleaner/Backups`.
+- Each cleaning's total and the amount each item freed are saved in `Cleaning Records` (the newest 200) to compare cleanings with the usual amount. When Big Cleaning Safeguard backs up a big cleaning first, its files go in one ZIP in `Backups/Big Cleanings`, readable only by you, and are deleted after 7 days.
+- Drive Health keeps a permanent log of each drive's checks (model, serial number, health values and results, never your files) in `Drive Health Logs`, one folder per drive, and reports you save in `Reports/Drive Health`. Each entry is chained to the one before so changes can be noticed. Delete the folder to remove them. Quick scans run from your own launch agent (`app.kodiakcleaner.drive-health`).
+- Programs History, copies of /etc/hosts kept by Hosts File (the newest 20), Mass Rename's last rename (old and new names, for Undo Last Rename) and scheduled cleanings (`Schedules.json`, run by your own launch agents in `~/Library/LaunchAgents`) are saved there too.
+- Resource Watch, when you turn it on, saves how much processor time and memory each program used, one row per program per hour, in `~/Library/Application Support/Kodiak Cleaner/Resource Watch`, kept for the days you choose (7 to 90). Clear History deletes it.
 - The Cleaner's history (when each item was last cleaned and how much it freed) is saved with your settings.
 - How many times Kodiak Cleaner has started is saved with your settings, for the support reminder. It is never sent anywhere.
 - What the Cleaner and Triggers pages find is shown to you and never saved anywhere else.
@@ -19,6 +23,8 @@ Kodiak Cleaner for Mac has no telemetry, analytics, crash reporting, ads or acco
 ## Going Online
 
 Kodiak Cleaner for Mac never goes online by itself. When you click a link (such as Website, Source Code, Ko-fi or Star on GitHub), it opens in your own browser. Contact & Feedback opens the contact form on the Kodiak Cleaner website in your own browser, with the topic and the Kodiak Cleaner version filled in; nothing is sent until you send it there.
+
+Program Updates is off until you turn it on. When it's on and you check, Homebrew, the App Store (through mas) and Software Update look up the newest versions online, exactly as when you update them yourself; Kodiak Cleaner itself sends nothing.
 
 ## Administrator Rights
 

@@ -13,6 +13,26 @@ public struct AppSettings: Codable, Equatable {
     public var showDonationPrompt = true
     /// The Settings list's Sort By: "default" (General first, as listed) or "a-z" (Ted, 2026-10-23).
     public var settingsSort = "default"
+    // Sidebar (Ted, 2026-12-06, as the Windows and Linux editions): Favorites (nil = the default four), their order A to Z or
+    // as moved, the Tools order (nil = A to Z), tools hidden in Settings > Tools, and Group the Tools (headings by job).
+    public var favorites: [String]? = nil
+    public var favoritesAToZ = false
+    public var toolsOrder: [String]? = nil
+    public var hiddenTools: [String] = []
+    public var groupTools = true
+    /// Low Space Alert: 0 (Off) or warn under 5, 10, 20 or 50 GB free; the drives already warned about.
+    public var lowSpaceGB = 10
+    /// Open Tools In (ToolViews): "last", "simple" or "advanced", and each tool's last view (true = Simple).
+    public var openToolsIn = "last"
+    public var toolViews: [String: Bool] = [:]
+    /// Tools That Are Due (DueTools): the pop-up (on), running them by themselves (off), each tool's days, and no pop-up before.
+    public var dueRemind = true
+    public var dueAutoRun = false
+    /// Program Updates asks before its first online check (Homebrew, mas and Software Update look versions up online).
+    public var programUpdatesAllowed = false
+    public var dueDays: [String: Int] = [:]
+    public var dueQuietUntil: Double? = nil
+    public var lowSpaceWarned: [String] = []
     // Cleaning
     public var confirmBeforeCleaning = true
     public var skipOpenPrograms = true
@@ -20,6 +40,13 @@ public struct AppSettings: Codable, Equatable {
     /// The ticked Cleaner items; nil until the person changes them (then the defaults apply).
     public var selected: [String]? = nil
     public var sortBy = "default"
+    /// Clean Everything's own ticks (nil = the recommended ones).
+    public var cleanEverything: [String]? = nil
+    /// Cookies to Keep: sites whose cookies the Cleaner leaves alone (CookieKeep).
+    public var cookiesToKeep: [String] = []
+    /// Big Cleaning Safeguard (as the Windows and Linux editions): 0 (Off) or 1-50 GB, and ask, backup or stop.
+    public var bigCleaningGB = 5
+    public var bigCleaningAction = "ask"
     public var cleanerHistory: [String: Cleaner.History] = [:]
     // Triggers
     public var hideProtected = true
@@ -30,6 +57,16 @@ public struct AppSettings: Codable, Equatable {
     public var mode = "system"
     public var accent = ""
     public var animations = true
+    /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
+    public var textSize = 100
+    /// Strong Danger Warnings (Appearance > Danger Warnings, as the Windows edition's 0.9.42): off until turned on.
+    public var strongDangerWarnings = false
+    // Drive Health (as the Windows and Linux editions): how often the quick scan runs by itself, and Simple or Advanced.
+    public var driveHealthQuick = "weekly"
+    public var driveHealthAdvanced = false
+    // Resource Watch (the Windows edition's [Resource Watch]): records only while Kodiak Cleaner is open, off until turned on.
+    public var resourceWatch = false
+    public var resourceKeepDays = 30
     // Supporter
     public var supporterCode = ""
     public var showBadge = true
@@ -51,6 +88,31 @@ public struct AppSettings: Codable, Equatable {
         launchCount = max(0, get(.launchCount, d.launchCount))
         showDonationPrompt = get(.showDonationPrompt, d.showDonationPrompt)
         settingsSort = get(.settingsSort, d.settingsSort)
+        favorites = (try? c.decodeIfPresent([String].self, forKey: .favorites)) ?? nil
+        favoritesAToZ = get(.favoritesAToZ, d.favoritesAToZ)
+        toolsOrder = (try? c.decodeIfPresent([String].self, forKey: .toolsOrder)) ?? nil
+        hiddenTools = get(.hiddenTools, d.hiddenTools)
+        groupTools = get(.groupTools, d.groupTools)
+        lowSpaceGB = LowSpace.normalize(get(.lowSpaceGB, d.lowSpaceGB))
+        lowSpaceWarned = get(.lowSpaceWarned, d.lowSpaceWarned)
+        openToolsIn = ToolViews.normalizeOpenIn(get(.openToolsIn, d.openToolsIn))
+        toolViews = get(.toolViews, d.toolViews)
+        dueRemind = get(.dueRemind, d.dueRemind)
+        dueAutoRun = get(.dueAutoRun, d.dueAutoRun)
+        programUpdatesAllowed = get(.programUpdatesAllowed, d.programUpdatesAllowed)
+        dueDays = get(.dueDays, d.dueDays)
+        dueQuietUntil = (try? c.decodeIfPresent(Double.self, forKey: .dueQuietUntil)) ?? nil
+        cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil
+        cookiesToKeep = CookieKeep.clean(get(.cookiesToKeep, d.cookiesToKeep))
+        bigCleaningGB = BigCleaning.normalizeSize(get(.bigCleaningGB, d.bigCleaningGB))
+        bigCleaningAction = BigCleaning.normalizeAction(get(.bigCleaningAction, d.bigCleaningAction))
+        textSize = min(200, max(80, get(.textSize, d.textSize)))
+        strongDangerWarnings = get(.strongDangerWarnings, d.strongDangerWarnings)
+        resourceWatch = get(.resourceWatch, d.resourceWatch)
+        driveHealthQuick = get(.driveHealthQuick, d.driveHealthQuick)
+        if !DriveHealthSchedule.choices.map(\.0).contains(driveHealthQuick) { driveHealthQuick = "weekly" }
+        driveHealthAdvanced = get(.driveHealthAdvanced, d.driveHealthAdvanced)
+        resourceKeepDays = ResourceWatch.keepChoices.contains(get(.resourceKeepDays, d.resourceKeepDays)) ? get(.resourceKeepDays, d.resourceKeepDays) : 30
         if !["default", "a-z"].contains(settingsSort) { settingsSort = "default" }
         confirmBeforeCleaning = get(.confirmBeforeCleaning, d.confirmBeforeCleaning)
         skipOpenPrograms = get(.skipOpenPrograms, d.skipOpenPrograms)
@@ -85,6 +147,39 @@ public struct AppSettings: Codable, Equatable {
         try? FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent,
                                                  withIntermediateDirectories: true)
         try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
+    }
+
+    // MARK: Settings Backup (as the Windows and Linux editions)
+
+    public static var backupsFolder: String { Paths.backups + "/Settings" }
+
+    /// Copies Settings.json to Backups/Settings with the date in its name. Returns the new file.
+    @discardableResult
+    public func backUp(folder: String = AppSettings.backupsFolder, now: Date = Date()) throws -> String {
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HHmmss"
+        let stamp = formatter.string(from: now)
+        var target = folder + "/Settings \(stamp).json", number = 1
+        while FileManager.default.fileExists(atPath: target) {
+            number += 1
+            target = folder + "/Settings \(stamp) (\(number)).json"
+        }
+        save(to: target)
+        guard FileManager.default.fileExists(atPath: target) else { throw CocoaError(.fileWriteUnknown) }
+        return target
+    }
+
+    /// The newest settings backup, or nil.
+    public static func newestBackup(folder: String = backupsFolder) -> String? {
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).filter { $0.hasPrefix("Settings ") && $0.hasSuffix(".json") }
+        let paths = names.map { folder + "/" + $0 }
+        return paths.max { (modified($0) ?? .distantPast) < (modified($1) ?? .distantPast) }
+    }
+
+    static func modified(_ path: String) -> Date? {
+        (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date
     }
 
     /// Reset All Settings: everything back to its default, keeping the supporter code and the cleaning history. The

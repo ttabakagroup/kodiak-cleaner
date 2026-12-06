@@ -2,10 +2,77 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
-enum Page: String, CaseIterable { case home, cleaner, triggers, wiper, settings, about }
+enum Page: String, CaseIterable {
+    case home, extensions, checkup, drivehealth, fonts, hosts, privacyswitches, programupdates, rightclick, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+
+    /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
+    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .large, .privacyswitches, .programupdates, .rightclick, .triggers, .wiper]
+
+    var title: String {
+        switch self {
+        case .home: return "Getting Started"
+        case .checkup: return "Check My Mac"
+        case .drivehealth: return "Drive Health"
+        case .fonts: return "Fonts"
+        case .hosts: return "Hosts File"
+        case .privacyswitches: return "Privacy Switches"
+        case .rightclick: return "Right-Click Menu Cleanup"
+        case .programupdates: return "Program Updates"
+        case .rename: return "Mass Rename"
+        case .taskmanager: return "Task Manager"
+        case .updatehistory: return "Update History"
+        case .resources: return "Resource Watch"
+        case .extensions: return "Browser Extensions"
+        case .cleaner: return "Cleaner"
+        case .schedule: return "Scheduled Cleaning"
+        case .triggers: return "Triggers"
+        case .wiper: return "Drive Wiper"
+        case .disk: return "Disk Analyzer"
+        case .duplicates: return "Duplicate Finder"
+        case .empty: return "Empty Folders"
+        case .large: return "Large Files"
+        case .hash: return "Hash Checker"
+        case .programs: return "Programs"
+        case .sysinfo: return "System Information"
+        case .settings: return "Settings"
+        case .about: return "About"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .home: return "house"
+        case .checkup: return "checkmark.seal"
+        case .drivehealth: return "stethoscope"
+        case .fonts: return "textformat"
+        case .hosts: return "network"
+        case .privacyswitches: return "hand.raised"
+        case .rightclick: return "contextualmenu.and.cursorarrow"
+        case .programupdates: return "arrow.down.app"
+        case .rename: return "pencil.and.list.clipboard"
+        case .taskmanager: return "list.bullet.rectangle"
+        case .updatehistory: return "clock.arrow.circlepath"
+        case .resources: return "gauge.with.dots.needle.67percent"
+        case .extensions: return "puzzlepiece.extension"
+        case .cleaner: return "sparkles"
+        case .schedule: return "alarm"
+        case .triggers: return "bolt.horizontal.circle"
+        case .wiper: return "externaldrive.badge.xmark"
+        case .disk: return "chart.pie"
+        case .duplicates: return "doc.on.doc"
+        case .empty: return "folder.badge.minus"
+        case .large: return "arrow.up.doc"
+        case .hash: return "number.square"
+        case .programs: return "square.grid.2x2"
+        case .sysinfo: return "desktopcomputer"
+        case .settings: return "gearshape"
+        case .about: return "info.circle"
+        }
+    }
+}
 
 enum SettingsPage: String, CaseIterable {
-    case general, cleaning, triggers, appearance, supporter, feedback, changelog, privacy, terms, developer
+    case general, cleaning, triggers, tools, appearance, supporter, feedback, undo, changelog, privacy, terms, developer
 }
 
 /// A themed pop-up. Risky choices use the danger style, and Cancel stays the default.
@@ -17,14 +84,21 @@ struct DialogRequest: Identifiable {
     var cancel: String? = "Cancel"
     var danger = false
     var action: (() -> Void)? = nil
+    /// A second way to go on (Big Cleaning Safeguard's Clean Without a Backup), shown in the danger style.
+    var other: String? = nil
+    var otherAction: (() -> Void)? = nil
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck)
+    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview
     var id: String {
         switch self {
+        case .dueTools: return "due-tools"
+        case .keepList: return "keep-list"
+        case .keepReview: return "keep-review"
         case .beta: return "beta"
         case .donation: return "donation"
+        case .cleanEverything: return "clean-everything"
         case .whatsNew(let previous): return "whatsnew-\(previous)"
         case .changelog: return "changelog"
         case .triggersHistory: return "history"
@@ -43,6 +117,7 @@ final class AppModel: ObservableObject {
             // A Supporter (a code just entered, or the Developer page's preview) never gets the support reminder.
             if settings.showDonationPrompt && plan.isSupporter { settings.showDonationPrompt = false }
             if settings.selected != oldValue.selected { selectedCache = nil }
+            if settings.cookiesToKeep != oldValue.cookiesToKeep { CookieKeep.sites = settings.cookiesToKeep }
             if settings != oldValue { settings.save() }
         }
     }
@@ -66,6 +141,19 @@ final class AppModel: ObservableObject {
     /// Goes up each time Find (Cmd+F) is picked; the page on screen moves to its search box.
     @Published var findRequest = 0
     @Published var summary = ""
+    /// A short line at the bottom of the window (a tool hidden, a drive almost full); goes away after 8 seconds.
+    @Published var notice: String?
+    /// The Find a Tool box in the sidebar (Cmd+K focuses it).
+    @Published var toolSearch = ""
+    @Published var findToolRequest = 0
+    var lowSpaceTimer: Timer?
+    // Tools That Are Due: what the pop-up lists, the hourly look, and Check My Mac running.
+    @Published var dueList: [DueTools.DueNow] = []
+    var dueTimer: Timer?
+    @Published var checkupRunning = false
+    /// Check My Mac's last results (kept while the app is open).
+    @Published var checkupResults: [CheckResult] = []
+    @Published var checkupAt: Date?
 
     // Triggers
     @Published var triggers: [Trigger] = []
@@ -77,6 +165,7 @@ final class AppModel: ObservableObject {
 
     init() {
         settings = AppSettings.load()
+        CookieKeep.sites = settings.cookiesToKeep
         targets = Cleaner.available()
         NotificationCenter.default.addObserver(forName: NSColor.systemColorsDidChangeNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in AppModel.shared.systemAccent = Theme.systemAccentHex() }
@@ -88,7 +177,8 @@ final class AppModel: ObservableObject {
     var scheme: String { plan.scheme(settings.scheme) }
 
     func theme(dark: Bool) -> Theme {
-        Theme(scheme: scheme, dark: forcedDark ?? dark, accent: settings.accent, systemAccent: systemAccent)
+        Theme(scheme: scheme, dark: forcedDark ?? dark, accent: settings.accent, systemAccent: systemAccent,
+              scale: CGFloat(settings.textSize) / 100)
     }
 
     func applyAppearance() {
@@ -105,6 +195,17 @@ final class AppModel: ObservableObject {
     }
 
     func ask(_ request: DialogRequest) { dialog = request }
+
+    // MARK: Simple and Advanced (ToolViews; Settings > General > Open Tools In)
+
+    func startsSimple(_ key: String) -> Bool {
+        ToolViews.startsSimple(key, openIn: settings.openToolsIn, last: settings.toolViews)
+    }
+
+    /// Keeps the view the person switched to, for Open Tools In: Last Used.
+    func rememberView(_ key: String, simple: Bool) {
+        if settings.toolViews[key] != simple { settings.toolViews[key] = simple }
+    }
 
     func tell(_ title: String, _ message: String) {
         dialog = DialogRequest(title: title, message: message, confirm: "OK", cancel: nil)
@@ -123,6 +224,17 @@ final class AppModel: ObservableObject {
         applyAppearance()
         guard !startedUp else { return }
         startedUp = true
+        // Open Tools In: Drive Health keeps its own last view (driveHealthAdvanced); Simple or Advanced overrides it.
+        if settings.openToolsIn != "last" { settings.driveHealthAdvanced = settings.openToolsIn == "advanced" }
+        if !AppModel.isAutomatedRun {
+            startLowSpaceChecks()
+            if settings.resourceWatch { ResourceRecorder.shared.start() }
+            startDueWatch()
+            let quick = settings.driveHealthQuick
+            DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
+                DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")
+            }
+        }
         let previous = settings.lastVersionRun
         settings.lastVersionRun = AppInfo.version
         let counted = !AppModel.isAutomatedRun
@@ -287,7 +399,7 @@ final class AppModel: ObservableObject {
         return names
     }
 
-    private func chosenTargets() -> [CleanTarget] {
+    func chosenTargets() -> [CleanTarget] {
         let set = selected
         return targets.filter { set.contains($0.id) && (showAdvanced || !$0.advanced) }
     }
@@ -295,6 +407,10 @@ final class AppModel: ObservableObject {
     func analyze(then: (() -> Void)? = nil) {
         let chosen = chosenTargets()
         if chosen.isEmpty { tell("Nothing Ticked", "Tick at least one item first."); return }
+        analyzeTargets(chosen, then: then)
+    }
+
+    func analyzeTargets(_ chosen: [CleanTarget], then: (() -> Void)? = nil) {
         working = "Analyzing…"
         results = [:]
         let keepRecent = settings.keepRecentTempFiles
@@ -321,21 +437,58 @@ final class AppModel: ObservableObject {
         let chosen = chosenTargets()
         if chosen.isEmpty { tell("Nothing Ticked", "Tick at least one item first."); return }
         let go = {
+            if self.bigCleaningStops(chosen) { return }
             if self.settings.confirmBeforeCleaning {
                 let ready = chosen.compactMap { self.findings[$0.id] }.filter { $0.skipped.isEmpty }
                 let total = ready.reduce(Int64(0)) { $0 + $1.size }
                 let files = ready.reduce(0) { $0 + $1.count }
                 self.ask(DialogRequest(title: "Clean Now?",
                                        message: "Kodiak Cleaner will remove \(files) file\(files == 1 ? "" : "s") (\(formatBytes(total))) from \(ready.count) item\(ready.count == 1 ? "" : "s"). Files it removes can't be brought back.",
-                                       confirm: "Clean", danger: true) { self.clean(chosen) })
+                                       confirm: "Clean", danger: true) { self.cleanTargets(chosen) })
             } else {
-                self.clean(chosen)
+                self.cleanTargets(chosen)
             }
         }
         if chosen.allSatisfy({ findings[$0.id] != nil }) { go() } else { analyze(then: go) }
     }
 
-    private func clean(_ chosen: [CleanTarget]) {
+    /// Big Cleaning Safeguard (Settings > Cleaning, as the Windows and Linux editions): true when it took over (asked,
+    /// backed up, or stopped) and the normal question shouldn't show.
+    func bigCleaningStops(_ chosen: [CleanTarget]) -> Bool {
+        let ready = chosen.compactMap { findings[$0.id] }.filter { $0.skipped.isEmpty }
+        guard let reason = BigCleaning.why(ready.reduce(0) { $0 + $1.size }, settings: settings) else { return false }
+        let top = BigCleaning.biggest(ready)
+        switch BigCleaning.normalizeAction(settings.bigCleaningAction) {
+        case "stop":
+            summary = "Nothing was cleaned: this cleaning is big (\(reason))."
+            tell("This Cleaning Is Too Big", "Nothing was cleaned: this cleaning is big (\(reason)).\n\nThe biggest items:\n\(top)\n\nUntick some items, or change Settings > Cleaning > Big Cleaning Safeguard.")
+        case "backup":
+            backUpThenClean(chosen, ready)
+        default:
+            ask(DialogRequest(title: "This Is a Big Cleaning",
+                              message: "This cleaning would remove \(reason).\n\nThe biggest items:\n\(top)\n\nBack Up and Clean saves every file in one ZIP in Backups/Big Cleanings first (kept 7 days).",
+                              confirm: "Back Up and Clean", action: { self.backUpThenClean(chosen, ready) },
+                              other: "Clean Without a Backup", otherAction: { self.cleanTargets(chosen) }))
+        }
+        return true
+    }
+
+    func backUpThenClean(_ chosen: [CleanTarget], _ ready: [Finding]) {
+        working = "Backing up the files first…"
+        Task.detached(priority: .userInitiated) {
+            do {
+                let line = try BigCleaning.backUp(ready)
+                await MainActor.run { AppModel.shared.cleanTargets(chosen, note: line) }
+            } catch {
+                await MainActor.run {
+                    AppModel.shared.working = nil
+                    AppModel.shared.tell("Couldn't Back Up the Files", "Nothing was cleaned. \(error)")
+                }
+            }
+        }
+    }
+
+    func cleanTargets(_ chosen: [CleanTarget], note: String = "") {
         let findings = chosen.compactMap { self.findings[$0.id] }
         // Programs may have been opened since Analyze: check again right before cleaning.
         let running = settings.skipOpenPrograms ? AppModel.runningPrograms() : nil
@@ -355,6 +508,12 @@ final class AppModel: ObservableObject {
                 }
                 let freed = results.values.reduce(Int64(0)) { $0 + $1.freed }
                 model.summary = "Freed \(formatBytes(freed))."
+                if freed > 0 {
+                    let usual = BigCleaning.usual(BigCleaning.load())
+                    BigCleaning.add(findings.map { BigCleaning.Item(group: $0.target.group, name: $0.target.name, bytes: results[$0.target.id]?.freed ?? 0) })
+                    model.summary = BigCleaning.sentence(freed, usual)
+                }
+                if !note.isEmpty { model.summary += " " + note }
                 model.findings = [:]
             }
         }
@@ -449,6 +608,7 @@ final class AppModel: ObservableObject {
     }
 
     static let fullDiskAccessURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+    static let softwareUpdateURL = URL(string: "x-apple.systempreferences:com.apple.Software-Update-Settings.extension")
     static let loginItemsURL = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")
 
     /// macOS only lets Kodiak Cleaner into Safari, Mail and the Trash with Full Disk Access.

@@ -25,7 +25,6 @@ struct AppIcon: View {
 struct CleanerView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
-    @FocusState private var searchFocused: Bool
     @StateObject private var drag = TickDrag()
 
     var body: some View {
@@ -39,27 +38,25 @@ struct CleanerView: View {
                     Button("Open Privacy Settings") { openLink(AppModel.fullDiskAccessURL) }.kcButton(.secondary)
                 }
             }
-            list
+            // Strong Danger Warnings (Settings > Appearance, off by default): a striped red warning and a red frame while
+            // Advanced Cleaning is open (as the Windows edition's 0.9.42).
+            let strongAdvanced = model.settings.strongDangerWarnings && model.showAdvanced
+            if strongAdvanced {
+                HazardStripe()
+                DangerBanner(text: "Advanced Cleaning is open: these deeper items include files macOS and your apps still use. Check every ticked item before you clean.")
+            }
+            list.dangerFrame(strongAdvanced)
             footer
         }
         .padding(.horizontal, 28)
         .padding(.top, 28)
         .padding(.bottom, 18)
         .onAppear { model.resortTicked() }
-        .onChange(of: model.findRequest) { searchFocused = true }
     }
 
     private var toolbar: some View {
         HStack(spacing: 10) {
-            HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").foregroundStyle(theme.muted)
-                TextField("Search", text: $model.cleanerSearch, prompt: Text("Search"))
-                    .textFieldStyle(.plain).foregroundStyle(theme.text).focused($searchFocused)
-            }
-            .padding(.horizontal, 10).padding(.vertical, 6)
-            .frame(width: 220)
-            .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surface))
-            .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.controlBorder, lineWidth: 1))
+            SearchField(text: $model.cleanerSearch, focusRequest: model.findRequest)
             Menu {
                 ForEach(sortOptions, id: \.0) { key, label in
                     Button {
@@ -145,6 +142,9 @@ struct CleanerView: View {
                     .font(theme.body(13)).foregroundStyle(theme.text)
             }
             Spacer()
+            Button("Clean Everything") { model.sheet = .cleanEverything }
+                .kcButton(model.settings.strongDangerWarnings ? .danger : .secondary).disabled(model.working != nil)
+                .help("Every item on this Mac in one list, with the recommended ones ticked.")
             Button("Analyze") { model.analyze() }.kcButton(.secondary).disabled(model.working != nil)
             Button("Clean") { model.cleanClicked() }.kcButton(.primary).disabled(model.working != nil)
         }

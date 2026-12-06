@@ -32,9 +32,85 @@ enum Screenshots {
         let wiper = WiperModel.shared
         wiper.show(volumes: WipeDisks.volumes(), disks: Screenshots.sampleDisks, problem: nil)
         wiper.loaded = true
+        // The file tools, run on the build's own folder (small and the same every time).
+        let here = FileManager.default.currentDirectoryPath
+        LargeFilesState.shared.folder = here
+        LargeFilesState.shared.files = FileTools.findLargeFiles(here, minSize: 100_000)
+        LargeFilesState.shared.ticked = Set(LargeFilesState.shared.files.prefix(2).map(\.path))
+        DuplicatesState.shared.folder = here
+        DuplicatesState.shared.groups = FileTools.findDuplicates(here, minSize: 1)
+        DuplicatesState.shared.ticked = Set(FileTools.keepOriginal(DuplicatesState.shared.groups))
+        EmptyFoldersState.shared.folder = here
+        EmptyFoldersState.shared.folders = FileTools.findEmptyFolders(here)
+        DiskState.shared.folder = here
+        DiskState.shared.report = FileTools.analyzeDisk(here)
+        let hashState = HashState.shared
+        for name in ["version.json", "README.md", "CHANGELOG.md"] {
+            let path = here + "/" + name
+            if let hashes = HashChecker.compute(path) {
+                hashState.rows.append(HashState.Row(path: path, size: hashes.size, hashes: hashes))
+            }
+        }
+        if let first = hashState.rows.first?.hashes {
+            hashState.expectedText = "\(first.hashes["sha256"] ?? "")  version.json\n\(String(repeating: "0", count: 64))  README.md"
+            hashState.listFolder = here
+        }
+        // Mass Rename: a few sample pictures in a throwaway folder, previewed (never renamed).
+        let trip = NSTemporaryDirectory() + "Kodiak Trip"
+        try? FileManager.default.createDirectory(atPath: trip, withIntermediateDirectories: true)
+        for name in ["IMG_0412.JPG", "IMG_0413.JPG", "IMG_0414.JPG", "img 0415 (copy).jpg", "DSC_9001.JPG"] {
+            FileManager.default.createFile(atPath: trip + "/" + name, contents: Data(name.utf8))
+        }
+        let rename = MassRenameState.shared
+        let sample = MassRename.collect(trip, deep: false, patterns: [])
+        rename.folder = trip
+        rename.existing = sample.existing
+        rename.files = sample.files
+        rename.status = "5 files loaded. Untick any to leave them as they are."
+        var rules = MassRename.Rules()
+        rules.pattern = "Lake Trip {num:3}"
+        rules.extensionRule = "lower"
+        rename.rules = rules
+        TaskManagerState.shared.list = Processes.snapshot()
+        TaskManagerState.shared.memory = Processes.memoryTotals()
+        TaskManagerState.shared.mineOnly = false
+        TaskManagerState.shared.paused = true   // the capture holds still
+        // Resource Watch: ten sample hours, written to the build machine's own history folder (screenshots only run in CI).
+        let hourNow = Int(Date().timeIntervalSince1970 / 3600)
+        var watchRows: [ResourceWatch.Row] = []
+        let watchSample: [(String, String, Double, Double, Int64)] = [
+            ("/Applications/Safari.app", "Safari", 420, 62, 2_400_000_000), ("/System/Library/CoreServices/WindowServer", "WindowServer", 190, 35, 610_000_000),
+            ("/Applications/Xcode.app", "Xcode", 150, 48, 1_300_000_000), ("/Applications/Music.app", "Music", 60, 22, 240_000_000),
+            ("/usr/libexec/mds", "mds", 30, 15, 90_000_000)]
+        for back in 0..<10 {
+            for (path, name, cpu, peak, memory) in watchSample {
+                watchRows.append(.init(hour: hourNow - back, program: path, name: name, cpuSeconds: cpu, cpuPeak: peak, memoryPeak: memory, samples: 700))
+            }
+            watchRows.append(.init(hour: hourNow - back, program: ResourceWatch.total, name: "All Programs", cpuSeconds: 900, cpuPeak: 71, memoryPeak: 6_100_000_000, samples: 700))
+        }
+        ResourceWatch.writeRows(watchRows)
+        ResourceWatchState.shared.found = ResourceWatch.summarize(86400)
+        ResourceWatchState.shared.loaded = true
+        UpdateHistoryState.shared.entries = UpdateHistory.read()
+        UpdateHistoryState.shared.loaded = true
+        FontsState.shared.fonts = Fonts.sorted(Fonts.scan(includeSystem: true).prefix(60).map(FontsState.named))
+        FontsState.shared.loaded = true
+        HostsFileState.shared.text = "127.0.0.1\tlocalhost\n255.255.255.255\tbroadcasthost\n::1\tlocalhost\n\n# Blocked\n0.0.0.0 ads.example.com tracker.example.com # ad servers\n0.0.0.0 telemetry.example.net\n# 0.0.0.0 news.example.org # off for now\n192.168.1.20\tnas.local # file server\n"
+        HostsFileState.shared.entries = HostsFile.parse(HostsFileState.shared.text)
+        HostsFileState.shared.loaded = true
+        ProgramsState.shared.apps = Programs.scan()
+        ProgramsState.shared.loaded = true
+        for app in ProgramsState.shared.apps.prefix(12) { ProgramsState.shared.sizes[app.path] = Programs.size(app.path) }
+        model.checkupResults = AppModel.checkup(history: model.settings.cleanerHistory)
+        DriveHealthState.shared.checked = sampleDriveHealth()
+        DriveHealthState.shared.loaded = true
+        DriveHealthState.shared.status = "Sample: a hard drive whose replaced sectors keep growing, and this Mac's own drives."
+        model.checkupAt = Date()
 
         let pages: [(String, Page, SettingsPage?)] = [
-            ("home", .home, nil), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("home", .home, nil), ("checkup", .checkup, nil), ("settings-undo", .settings, .undo), ("sysinfo", .sysinfo, nil),
+            ("settings-tools", .settings, .tools),
+            ("disk", .disk, nil), ("drivehealth", .drivehealth, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("fonts", .fonts, nil), ("hash", .hash, nil), ("hosts", .hosts, nil), ("privacyswitches", .privacyswitches, nil), ("rightclick", .rightclick, nil), ("programupdates", .programupdates, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("rename", .rename, nil), ("taskmanager", .taskmanager, nil), ("resources", .resources, nil), ("updatehistory", .updatehistory, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),
@@ -60,6 +136,10 @@ enum Screenshots {
         model.page = .wiper
         wiper.mode = "entire"
         wiper.paint(["disk4"], true)
+        // One click (Windows 0.9.42 one-click audit): Simple's Erase a Drive to Give Away, then Advanced for the rest.
+        wiper.simple = true
+        await capture(MainLayout(), dark: false, to: "\(folder)/wiper-entire-simple.png", model: model, tall: true)
+        wiper.simple = false
         for dark in [false, true] {
             await capture(MainLayout(), dark: dark, to: "\(folder)/wiper-entire-honey-\(dark ? "dark" : "light").png", model: model, tall: true)
         }
@@ -73,6 +153,80 @@ enum Screenshots {
         wiper.leaveUninitialized = false
         wiper.selectAll(false)
         wiper.mode = "free"
+        wiper.simple = true
+        // Tools That Are Due: the pop-up with both tools due.
+        model.dueList = [DueTools.DueNow(tool: DueTools.all[0], lastRun: nil, days: 14),
+                         DueTools.DueNow(tool: DueTools.all[1], lastRun: Date().addingTimeInterval(-47 * 86400), days: 30)]
+        await capture(DueToolsView(), dark: false, to: "\(folder)/tools-due.png", model: model, fit: true)
+        // Keep List and its review, with keepSample launch agents.
+        let keepState = KeepListState.shared
+        let keepSample = [("com.example.chathelper", "Chat Helper", true), ("com.example.cloudsync", "Cloud Sync", true),
+                      ("com.example.printerhelper", "Printer Helper", false), ("com.example.updater", "Updater", true)]
+            .map { KeepList.Candidate(kind: "userAgent", key: $0.0, name: $0.1, program: "/Applications/\($0.1).app", on: $0.2, isSystem: false) }
+        keepState.sample = keepSample
+        var keep = KeepList()
+        keep.keep(keepSample[1], true, now: Date())
+        keep.noteTurnedOff(keepSample[2], why: KeepList.whyNotKept, now: Date().addingTimeInterval(-8 * 86400))
+        keep.noteTurnedOff(keepSample[0], why: KeepList.whyNotKept, now: Date().addingTimeInterval(-3 * 86400))
+        keep.observe([keepSample[0]], now: Date())
+        keepState.keep = keep
+        keepState.loaded = true
+        await capture(KeepListView(), dark: false, to: "\(folder)/keep-list.png", model: model, fit: true)
+        keepState.review = keep.toReview(now: Date())
+        await capture(KeepReviewView(), dark: false, to: "\(folder)/keep-review.png", model: model, fit: true)
+        keepState.sample = nil
+        keepState.keep = KeepList.load()
+        model.page = .duplicates
+        DuplicatesState.shared.simple = false
+        await capture(MainLayout(), dark: false, to: "\(folder)/duplicates-advanced.png", model: model)
+        DuplicatesState.shared.simple = true
+        model.page = .rename
+        MassRenameState.shared.usePreset("tidy")
+        await capture(MainLayout(), dark: false, to: "\(folder)/rename-simple-tidy.png", model: model)
+        MassRenameState.shared.simple = false
+        await capture(MainLayout(), dark: false, to: "\(folder)/rename-advanced.png", model: model)
+        MassRenameState.shared.simple = true
+        MassRenameState.shared.usePreset("number")
+        // Drive Health's Advanced view with the sample hard drive picked.
+        model.page = .drivehealth
+        model.settings.driveHealthAdvanced = true
+        DriveHealthState.shared.selected = DriveHealthState.shared.drives.first?.key
+        await capture(MainLayout(), dark: false, to: "\(folder)/drivehealth-advanced.png", model: model, tall: true)
+        model.settings.driveHealthAdvanced = false
+        // Parity with Windows 0.9.42 (2026-12-06): Find a Tool, a hidden tool's notice, no headings, Text Size 150%, Clean Everything.
+        model.settings.scheme = "honey"
+        model.page = .cleaner
+        model.toolSearch = "erase"
+        await capture(MainLayout(), dark: false, to: "\(folder)/find-a-tool.png", model: model)
+        model.toolSearch = ""
+        model.settings.strongDangerWarnings = true
+        model.showAdvanced = true
+        model.page = .cleaner
+        await capture(MainLayout(), dark: false, to: "\(folder)/strong-danger-cleaner.png", model: model)
+        model.page = .settings
+        model.settingsPage = .appearance
+        await capture(MainLayout(), dark: false, to: "\(folder)/strong-danger-setting.png", model: model, tall: true)
+        model.settings.strongDangerWarnings = false
+        model.showAdvanced = false
+        model.page = .cleaner
+        model.settings.hiddenTools = ["fonts"]
+        model.notice = "Fonts is hidden from the sidebar. Turn it back on in Settings > Tools."
+        await capture(MainLayout(), dark: false, to: "\(folder)/hidden-tool.png", model: model)
+        model.notice = LowSpace.message(name: "Macintosh HD", free: 8_200_000_000, total: 494_380_000_000)
+        model.settings.hiddenTools = []
+        model.settings.groupTools = false
+        await capture(MainLayout(), dark: true, to: "\(folder)/low-space-ungrouped.png", model: model)
+        model.notice = nil
+        model.settings.groupTools = true
+        model.settings.textSize = 150
+        model.page = .settings
+        model.settingsPage = .appearance
+        await capture(MainLayout(), dark: false, to: "\(folder)/text-size-150.png", model: model)
+        model.settingsPage = .general
+        await capture(MainLayout(), dark: false, to: "\(folder)/settings-general-150.png", model: model)
+        model.settings.textSize = 100
+        await capture(CleanEverythingView(), dark: false, to: "\(folder)/clean-everything.png", model: model, fit: true)
+        await capture(CleanEverythingView(), dark: true, to: "\(folder)/clean-everything-dark.png", model: model, fit: true)
         // Accent colors on Honey light.
         model.settings.scheme = "honey"
         model.page = .settings
@@ -135,5 +289,31 @@ enum Screenshots {
         }
         window.orderOut(nil)
         model.forcedDark = nil
+    }
+
+    /// A sample hard drive with 10 checks over 36 days (replaced sectors growing), logged in a throwaway folder, plus
+    /// whatever this Mac's own drives share.
+    static func sampleDriveHealth() -> [(DriveHealth.Snapshot, [DriveHealth.Snapshot])] {
+        let root = NSTemporaryDirectory() + "kodiak-shots-drive-health"
+        try? FileManager.default.removeItem(atPath: root)
+        var last: [(DriveHealth.Snapshot, [DriveHealth.Snapshot])] = []
+        for day in stride(from: 0, to: 40, by: 4) {
+            let data: [String: Any] = [
+                "device": ["name": "/dev/disk4", "protocol": "ATA"], "model_name": "WDC WD40EFRX", "serial_number": "WD-SAMPLE",
+                "firmware_version": "82.00A82", "user_capacity": ["bytes": 4000787030016], "rotation_rate": 5400,
+                "smart_status": ["passed": true], "power_on_time": ["hours": 49000 + day * 8], "power_cycle_count": 120,
+                "temperature": ["current": 38],
+                "ata_smart_attributes": ["table": [
+                    ["id": 5, "value": 200, "worst": 200, "thresh": 140, "flags": ["prefailure": true], "raw": ["value": 2 + day / 2]],
+                    ["id": 9, "value": 30, "worst": 30, "thresh": 0, "flags": ["prefailure": false], "raw": ["value": 49000 + day * 8]],
+                    ["id": 197, "value": 200, "worst": 200, "thresh": 0, "flags": ["prefailure": false], "raw": ["value": 2]],
+                    ["id": 199, "value": 200, "worst": 200, "thresh": 0, "flags": ["prefailure": false], "raw": ["value": 0]],
+                ]],
+                "ata_smart_self_test_log": ["standard": ["table": [
+                    ["type": ["string": "Extended offline"], "status": ["value": 121, "passed": false], "lifetime_hours": 49000, "lba": 12345]]]],
+            ]
+            last = DriveHealth.check([DriveHealth.fromSmartctl(data)], root: root, when: Date().addingTimeInterval(Double(day - 40) * 86400))
+        }
+        return last + DriveHealth.check(DriveHealth.read(), root: root)
     }
 }

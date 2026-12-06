@@ -13,9 +13,12 @@ struct Theme {
     let radiusCard: CGFloat
     let displayFont: String
     let bodyFont: String
+    /// Settings > Appearance > Text Size as a factor (1 = 100%); every font is multiplied by it.
+    let scale: CGFloat
 
-    init(scheme: String, dark: Bool, accent: String, systemAccent: String?) {
+    init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1) {
         self.scheme = scheme
+        self.scale = scale
         self.dark = dark
         tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent)
         let info = Themes.schemes[scheme] ?? Themes.schemes["honey"]!
@@ -62,16 +65,18 @@ struct Theme {
     var chipText: Color { self["chip_text"] }
     var brand1: Color { self["brand_1"] }
     var brand2: Color { self["brand_2"] }
+    /// Hazard stripes are the same black and yellow in every scheme (as the Windows edition's HazardYellow/HazardBlack).
+    var hazardYellow: Color { Theme.color("#F5C400") }
+    var hazardBlack: Color { Theme.color("#1A1A1A") }
 
     /// Headings and text use the bundled Fredoka in every color scheme (Ted, 0.8.16), so switching never changes sizes.
-    /// Bold text uses the real SemiBold face rather than a made-up bold. Digits are tabular (Fredoka's tnum, added in the UI
-    /// details round), so counters, sizes and times keep one width per digit.
+    /// Bold text uses the real SemiBold face rather than a made-up bold.
     func display(_ size: CGFloat) -> Font {
-        .custom("Fredoka-SemiBold", size: size).monospacedDigit()
+        .custom("Fredoka-SemiBold", size: size * scale)
     }
 
     func body(_ size: CGFloat = 13, weight: Font.Weight = .regular) -> Font {
-        .custom([.semibold, .bold, .heavy, .black].contains(weight) ? "Fredoka-SemiBold" : "Fredoka-Regular", size: size).monospacedDigit()
+        .custom([.semibold, .bold, .heavy, .black].contains(weight) ? "Fredoka-SemiBold" : "Fredoka-Regular", size: size * scale)
     }
 
     /// Registers the bundled Fredoka faces for this app only (nothing is installed on the Mac).

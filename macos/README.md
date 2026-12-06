@@ -33,6 +33,43 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 - Turn launch agents, launch daemons and cron jobs off or on, and remove your own. Every change is backed up first and can be restored from Triggers History.
 - Hover over an entry to see everything about it: its name, kind, program and full command, file, when it runs, who it runs for, whether it's on, and any notes.
 
+### Check My Mac, Undo Center and System Information
+- **Check My Mac:** free space, the last cleaning, startup programs, the Trash, restarts and battery health, worst first, with a button to the page that helps. Nothing is changed.
+- **Undo Center** (Settings > Undo Center): every way to put back what Kodiak Cleaner changed (Hosts File backups, Mass Rename, Programs History, the Trash and Triggers History), with how many backups each holds.
+- **System Information:** model, processor, memory, graphics, drives and battery health, with Copy All. No names or serial numbers are read.
+- **Clean Everything** (on the Cleaner): every item in one list with the recommended ones ticked and the reason for the rest.
+- **Low Space Alert:** a notification when a drive is almost full (Off, or under 5, 10, 20 or 50 GB free).
+- **Sidebar:** Find a Tool (Command-K), Favorites, tools under headings by job, and Settings > Tools to hide the ones you don't use. Text Size from 80% to 200%.
+
+### Scheduled Cleaning and Programs
+- **Scheduled Cleaning:** clean on chosen days at a set time, weekly or monthly, with any of the Cleaner's items. Each schedule is a launch agent that cleans without opening a window. Settings > Cleaning > Clean When You Sign In cleans the Cleaner's ticked items at each sign-in.
+- **Programs:** every app with its version, source and size. Uninstall moves it to the Trash, then offers the files it left in your Library. History puts an app back while it's still in the Trash.
+
+### Tools: Resource Watch
+- Which programs used the most processor time and memory over the last hour, day, week or month, recorded while Kodiak Cleaner is open (off until turned on).
+
+### Tools: Update History
+- Every macOS update, App Store app and installer package, newest first, with search, filters and Save as CSV. Read-only.
+
+### Tools: Task Manager
+- The programs running now with processor and memory use, updated every two seconds. End Task, Force End and lower priority for your own programs.
+
+### Tools: Browser Extensions
+- Every extension in each browser and profile with its version and whether it's on. Read-only: turn extensions off or remove them in the browser itself.
+
+### Tools: Files and Space
+- **Mass Rename:** many files renamed by a pattern, with every new name shown first and Undo Last Rename.
+- **Keep List** (Triggers): tick the launch agents that should start with this Mac; Turn Off What's Not Kept turns the rest off in one click (never deleted). After 7 days it asks whether anything turned off should come back. **Full Tune-Up** on Check My Mac runs the Keep List, the Trash and the Cleaner after one question.
+- **Program Updates:** programs with a newer version from Homebrew, the App Store (mas) and Software Update, with Update All. Off until you turn it on, because those tools look versions up online. `KodiakCleaner --programupdates`.
+- **Right-Click Menu Cleanup:** Finder extensions and your Quick Actions in one list; turn off the ones you never use (extensions through pluginkit, Quick Actions moved into Backups), and back on. Apple's and everyone's are listed only. `KodiakCleaner --rightclick`.
+- **Privacy Switches:** macOS privacy choices from several Settings panels in one list (personalized ads, Siri recordings, recent documents, Dock and Finder recents, Look Up suggestions, saving new documents to iCloud). Tick for the private choice, untick for macOS's default, or Make Everything Private. Your account only, no password. `KodiakCleaner --privacyswitches`.
+- **Hosts File:** the entries in /etc/hosts: add one (0.0.0.0 blocks a site), turn entries off and on, or remove them. A copy is kept before each change; needs the administrator password.
+- **Big Cleaning Safeguard** (Settings > Cleaning): a cleaning bigger than the size you pick (or 3 times your usual one) asks first, backs its files up to a ZIP first (kept 7 days), or stops. After each cleaning the Cleaner says how it compares with the usual amount.
+- **Drive Health:** whether each drive is healthy (Good, Keep an Eye on It, Replace Soon or Replace Now), why, and what to do, with no password (smartctl when installed, else macOS's own verdict). Deep Scan reads every sector (administrator password; nothing written). A permanent hash-chained log per drive gives Changes Since the Last Check, Bad Blocks, Failure Forecast and History. Simple and Advanced views; quick scans every week by themselves; `KodiakCleaner --drive-health` from Terminal (exit code 5 = replace).
+- **A command for every tool:** `KodiakCleaner --KEY [action] [targets] [--json]` (see `KodiakCleaner --help-tools`). Read-only unless you type an action word such as `trash`, `remove` or `end`.
+- **Fonts:** every font on this Mac, shown in its own letters. Fonts you added can go to the Trash; macOS's stay.
+- **Disk Analyzer**, **Duplicate Finder** (one copy of each always kept), **Empty Folders**, **Large Files** and **Hash Checker** (MD5, SHA-1, SHA-256, SHA-384, SHA-512, checked against a list). Everything removed goes to the Trash.
+
 ### Tools: Drive Wiper
 - **Free Space Only:** overwrites a drive's free space with 1 Pass (Zeros), DoD 3 Passes, DoD 7 Passes or 30 Passes, so deleted files can't be recovered. Your files stay; filler files are removed after each pass, on Stop and on quit. 1 GB stays free on the startup drive. On SSDs and APFS it mostly adds wear, and the page says so.
 - **Entire Drive:** erases whole external drives and memory cards (never the startup disk, internal disks, or the drive with macOS, Kodiak Cleaner or your home folder). Quick removes the partition map; Thorough writes zeros over every sector (one pass of random data on SSDs, since macOS has no firmware erase for external SSDs); Secure runs the chosen passes.

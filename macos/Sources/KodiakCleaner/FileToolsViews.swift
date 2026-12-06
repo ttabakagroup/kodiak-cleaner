@@ -1,0 +1,600 @@
+import AppKit
+import KodiakCore
+import SwiftUI
+
+// The file tools (Ted, 2026-12-06, as the Windows and Linux editions): Disk Analyzer, Duplicate Finder, Empty Folders and Large
+// Files. Logic in KodiakCore/FileTools.swift. Every scan can be stopped; removals go to the Trash, never a permanent delete.
+
+/// One tool's scan: the folder, whether it's running, the progress line and Stop.
+@MainActor
+class ToolScan: ObservableObject {
+    @Published var folder = Paths.home
+    @Published var working = false
+    @Published var status = ""
+    @Published var scanned = false
+    var cancel: ScanCancel?
+
+    /// Runs work off the main thread with a progress line, then done on the main thread (not after Stop).
+    func run<T: Sendable>(_ verb: String, _ work: @escaping @Sendable (ScanCancel, @escaping @Sendable (Int, Int) -> Void) -> T,
+                          done: @escaping (T) -> Void) {
+        let cancel = ScanCancel()
+        self.cancel = cancel
+        working = true
+        status = "\(verb)…"
+        let started = Date()
+        Task.detached(priority: .userInitiated) {
+            let result = work(cancel) { folders, files in
+                Task { @MainActor in
+                    guard !cancel.isSet else { return }
+                    self.status = "\(verb): \(folders.formatted()) folders, \(files.formatted()) files, \(SystemInfo.friendlyDuration(Date().timeIntervalSince(started)))"
+                }
+            }
+            await MainActor.run {
+                self.working = false
+                self.cancel = nil
+                if cancel.isSet {
+                    self.status = "Stopped."
+                } else {
+                    self.scanned = true
+                    self.status = ""
+                    done(result)
+                }
+            }
+        }
+    }
+
+    func stop() { cancel?.set() }
+
+    func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: folder)
+        panel.prompt = "Choose"
+        if panel.runModal() == .OK, let url = panel.url { folder = url.path }
+    }
+}
+
+@MainActor final class LargeFilesState: ToolScan {
+    static let shared = LargeFilesState()
+    @Published var minimum: Int64 = 100 * FileTools.mb
+    @Published var files: [FoundFile] = []
+    @Published var ticked: Set<String> = []
+}
+
+@MainActor final class EmptyFoldersState: ToolScan {
+    static let shared = EmptyFoldersState()
+    @Published var folders: [EmptyFolder] = []
+    @Published var ticked: Set<String> = []
+}
+
+@MainActor final class DuplicatesState: ToolScan {
+    static let shared = DuplicatesState()
+    @Published var minimum: Int64 = FileTools.mb
+    @Published var skipHidden = true
+    @Published var groups: [DuplicateGroup] = []
+    @Published var ticked: Set<String> = []
+    /// Simple (the Windows edition's one-click audit): where to look, then Find Duplicates; identical files 1 MB and up,
+    /// no hidden files, the likely original kept and the rest ticked, always to the Trash.
+    @Published var simple = true { didSet { if simple { minimum = FileTools.mb; skipHidden = true } } }
+    @Published var place = "home"          // "home", "drives" or "folder"
+    @Published var simpleFolder = Paths.home
+
+    override init() {
+        super.init()
+        simple = AppModel.shared.startsSimple("duplicates")
+    }
+}
+
+@MainActor final class DiskState: ToolScan {
+    static let shared = DiskState()
+    @Published var report: DiskReport?
+    @Published var showLargest = false
+}
+
+// MARK: Shared parts
+
+/// Folder, Choose Folder…, Scan or Stop, and the progress line.
+struct ScanBar: View {
+    @ObservedObject var scan: ToolScan
+    var verb = "Scan"
+    var start: () -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: "folder").foregroundStyle(theme.muted).accessibilityHidden(true)
+                Text(Paths.display(scan.folder)).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    .lineLimit(1).truncationMode(.middle)
+                Button("Choose Folder…") { scan.chooseFolder() }.kcButton(.secondary).disabled(scan.working)
+                Spacer()
+                if scan.working {
+                    Button("Stop") { scan.stop() }.kcButton(.danger)
+                } else {
+                    Button(verb) { start() }.kcButton(.primary).keyboardShortcut(.defaultAction)
+                }
+            }
+            if !scan.status.isEmpty {
+                HStack(spacing: 8) {
+                    if scan.working { ProgressView().controlSize(.small) }
+                    Caption(scan.status)
+                }
+            }
+        }
+    }
+}
+
+/// The bottom row of a list: what's ticked and the buttons.
+struct TickFooter<Buttons: View>: View {
+    var text: String
+    @ViewBuilder var buttons: Buttons
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(text).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+            Spacer()
+            buttons
+        }
+    }
+}
+
+/// The list box every tool draws its rows in.
+struct ListBox<Content: View>: View {
+    @ViewBuilder var content: Content
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ScrollView { LazyVStack(spacing: 0) { content } }
+            .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.line, lineWidth: 1))
+            .frame(maxHeight: .infinity)
+    }
+}
+
+/// A file or folder row with a tick box.
+struct TickRow: View {
+    var id: String
+    var ticked: Bool
+    var title: String
+    var detail: String
+    var trailing: String
+    var alternate: Bool
+    var toggle: (Bool) -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Toggle(title, isOn: Binding(get: { ticked }, set: toggle)).toggleStyle(KCCheckboxStyle()).labelsHidden()
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)
+                Text(detail).font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1).truncationMode(.middle)
+            }
+            Spacer(minLength: 8)
+            Text(trailing).font(theme.body(13)).foregroundStyle(theme.text).monospacedDigit()
+            Button { AppModel.shared.reveal(id) } label: { Image(systemName: "magnifyingglass.circle") }
+                .buttonStyle(.plain).foregroundStyle(theme.muted).help("Show in Finder").accessibilityLabel("Show \(title) in Finder")
+        }
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .background(alternate ? theme.rowAlt : Color.clear)
+        .contentShape(Rectangle())
+        .onTapGesture { toggle(!ticked) }
+    }
+}
+
+func plural(_ count: Int, _ word: String, _ many: String? = nil) -> String {
+    "\(count.formatted()) \(count == 1 ? word : many ?? word + "s")"
+}
+
+/// Moves paths to the Trash after one question, then reports what didn't move.
+@MainActor
+func confirmTrash(_ paths: [String], bytes: Int64?, what: String, then: @escaping (Set<String>) -> Void) {
+    guard !paths.isEmpty else { AppModel.shared.tell("Nothing Ticked", "Tick at least one item first."); return }
+    let size = bytes.map { " (\(formatBytes($0)))" } ?? ""
+    AppModel.shared.ask(DialogRequest(title: "Move \(plural(paths.count, what)) to the Trash?",
+                                      message: "\(plural(paths.count, what))\(size) go to the Trash. You can put them back from the Trash until you empty it.",
+                                      confirm: "Move to Trash", danger: true) {
+        Task.detached(priority: .userInitiated) {
+            let (_, failed) = FileTools.moveToTrash(paths)
+            await MainActor.run {
+                let gone = Set(paths).subtracting(failed.keys)
+                then(gone)
+                if !failed.isEmpty {
+                    let lines = failed.sorted { $0.key < $1.key }.prefix(8).map { "\(Paths.display($0.key)): \($0.value)" }
+                    AppModel.shared.tell("Some Items Weren't Moved", lines.joined(separator: "\n"))
+                }
+            }
+        }
+    })
+}
+
+// MARK: Large Files
+
+struct LargeFilesView: View {
+    @ObservedObject var state = LargeFilesState.shared
+    @StateObject private var drag = TickDrag()
+    @Environment(\.theme) private var theme
+    static let sizes: [(Int64, String)] = [(50 * FileTools.mb, "50 MB"), (100 * FileTools.mb, "100 MB"), (500 * FileTools.mb, "500 MB"),
+                                           (FileTools.gb, "1 GB")]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PageHeader(title: "Large Files", subtitle: "The biggest files in a folder, largest first. Hidden files and other drives are skipped.")
+            ScanBar(scan: state) { scan() }
+            HStack(spacing: 8) {
+                Caption("At least:")
+                Segmented(options: LargeFilesView.sizes.map { ("\($0.0)", $0.1) },
+                          selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
+                Spacer()
+                Button("Select All") { state.ticked = Set(state.files.map(\.path)) }.kcButton(.secondary).disabled(state.files.isEmpty)
+                Button("Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
+            }
+            ListBox {
+                ForEach(Array(state.files.enumerated()), id: \.element.id) { index, file in
+                    TickRow(id: file.path, ticked: state.ticked.contains(file.path), title: file.name,
+                            detail: "\(Paths.display(file.folder)) · \(Date(timeIntervalSince1970: file.modified).formatted(date: .abbreviated, time: .omitted))",
+                            trailing: formatBytes(file.size), alternate: index % 2 == 1) { on in tick([file.path], on) }
+                        .tickDragRow(file.path, drag: drag, isTicked: { state.ticked.contains($0) }, apply: tick)
+                }
+                if state.files.isEmpty {
+                    Caption(state.working ? "Looking for large files…" : state.scanned ? "No files that big here." : "Pick a folder and press Scan.").padding(20)
+                }
+            }
+            .tickDragOutline(drag, theme: theme)
+            let bytes = state.files.filter { state.ticked.contains($0.path) }.reduce(Int64(0)) { $0 + $1.size }
+            TickFooter(text: "\(plural(state.ticked.count, "file")) ticked (\(formatBytes(bytes)))") {
+                Button("Move to Trash") {
+                    confirmTrash(Array(state.ticked), bytes: bytes, what: "file") { gone in
+                        state.files.removeAll { gone.contains($0.path) }
+                        state.ticked.subtract(gone)
+                    }
+                }
+                .kcButton(.danger).disabled(state.ticked.isEmpty || state.working)
+            }
+        }
+        .padding(28)
+    }
+
+    private func tick(_ ids: [String], _ on: Bool) {
+        if on { state.ticked.formUnion(ids) } else { state.ticked.subtract(ids) }
+    }
+
+    private func scan() {
+        let folder = state.folder, minimum = state.minimum
+        state.files = []
+        state.ticked = []
+        state.run("Scanning") { cancel, progress in
+            FileTools.findLargeFiles(folder, minSize: minimum, cancel: cancel, progress: progress)
+        } done: { state.files = $0 }
+    }
+}
+
+// MARK: Empty Folders
+
+struct EmptyFoldersView: View {
+    @ObservedObject var state = EmptyFoldersState.shared
+    @StateObject private var drag = TickDrag()
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PageHeader(title: "Empty Folders", subtitle: "Folders with nothing in them. Your own folders, your Library, hidden folders, apps and system folders are never offered.")
+            ScanBar(scan: state, verb: "Search") { scan() }
+            HStack {
+                // Find and Remove (the Windows edition's one-click audit): search, tick every empty folder, one question.
+                Button { scan(thenRemove: true) } label: { Label("Find and Remove", systemImage: "trash") }
+                    .kcButton(.primary).disabled(state.working)
+                    .help("Searches, ticks every empty folder found and moves them to the Trash after one question.")
+                Spacer()
+                Button("Select All") { state.ticked = Set(state.folders.map(\.path)) }.kcButton(.secondary).disabled(state.folders.isEmpty)
+                Button("Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
+            }
+            ListBox {
+                ForEach(Array(state.folders.enumerated()), id: \.element.id) { index, folder in
+                    TickRow(id: folder.path, ticked: state.ticked.contains(folder.path), title: (folder.path as NSString).lastPathComponent,
+                            detail: Paths.display((folder.path as NSString).deletingLastPathComponent),
+                            trailing: folder.nested == 0 ? "" : "+ \(plural(folder.nested, "empty folder"))", alternate: index % 2 == 1) { on in
+                        tick([folder.path], on)
+                    }
+                    .tickDragRow(folder.path, drag: drag, isTicked: { state.ticked.contains($0) }, apply: tick)
+                }
+                if state.folders.isEmpty {
+                    Caption(state.working ? "Looking for empty folders…" : state.scanned ? "No empty folders here." : "Pick a folder and press Search.").padding(20)
+                }
+            }
+            .tickDragOutline(drag, theme: theme)
+            TickFooter(text: "\(plural(state.ticked.count, "folder")) ticked") {
+                Button("Move to Trash") { remove() }
+                .kcButton(.danger).disabled(state.ticked.isEmpty || state.working)
+            }
+        }
+        .padding(28)
+    }
+
+    private func tick(_ ids: [String], _ on: Bool) {
+        if on { state.ticked.formUnion(ids) } else { state.ticked.subtract(ids) }
+    }
+
+    private func remove() {
+        // Checked again right before: still empty and still allowed.
+        let ready = state.ticked.filter { FileTools.canOfferEmpty($0) && FileTools.stillEmpty($0) }
+        if ready.count < state.ticked.count {
+            AppModel.shared.showNotice("\(plural(state.ticked.count - ready.count, "folder")) changed since the search and stay.")
+        }
+        confirmTrash(Array(ready).sorted(), bytes: nil, what: "folder") { gone in
+            state.folders.removeAll { gone.contains($0.path) }
+            state.ticked = []
+        }
+    }
+
+    private func scan(thenRemove: Bool = false) {
+        if let problem = FileTools.emptySearchProblem(state.folder) {
+            AppModel.shared.tell("Pick Another Folder", problem)
+            return
+        }
+        let folder = state.folder
+        state.folders = []
+        state.ticked = []
+        state.run("Searching") { cancel, progress in
+            FileTools.findEmptyFolders(folder, cancel: cancel, progress: progress)
+        } done: { found in
+            state.folders = found
+            if thenRemove {
+                if found.isEmpty { AppModel.shared.tell("No Empty Folders", "Nothing to remove in \(Paths.display(folder)).") }
+                else { state.ticked = Set(found.map(\.path)); remove() }
+            }
+        }
+    }
+}
+
+// MARK: Duplicate Finder
+
+struct DuplicatesView: View {
+    @ObservedObject var state = DuplicatesState.shared
+    @StateObject private var drag = TickDrag()
+    @Environment(\.theme) private var theme
+    static let sizes: [(Int64, String)] = [(1, "Any Size"), (FileTools.mb, "1 MB"), (10 * FileTools.mb, "10 MB"),
+                                           (100 * FileTools.mb, "100 MB")]
+
+    var body: some View {
+        let wasted = state.groups.reduce(Int64(0)) { $0 + $1.wasted }
+        VStack(alignment: .leading, spacing: 12) {
+            SimpleHeader(title: "Duplicate Finder", subtitle: "Files with exactly the same contents, checked byte for byte. One copy of each always stays.",
+                         key: "duplicates", simple: $state.simple)
+            if state.simple {
+                simpleWhere
+            } else {
+                ScanBar(scan: state) { scan() }
+            }
+            if !state.simple {
+            HStack(spacing: 8) {
+                Caption("At least:")
+                Segmented(options: DuplicatesView.sizes.map { ("\($0.0)", $0.1) },
+                          selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
+                HStack(spacing: 6) {
+                    Toggle("Skip Hidden Files", isOn: $state.skipHidden).toggleStyle(KCCheckboxStyle())
+                    Text("Skip Hidden Files").font(theme.body(13)).foregroundStyle(theme.text)
+                        .onTapGesture { state.skipHidden.toggle() }.accessibilityHidden(true)
+                }
+                .padding(.leading, 8)
+                Spacer()
+            }
+            }
+            HStack(spacing: 8) {
+                if !state.groups.isEmpty {
+                    Caption("\(plural(state.groups.count, "group")), \(formatBytes(wasted)) in extra copies.")
+                }
+                Spacer()
+                Button(state.simple ? "Tick the Extra Copies Again" : "Keep Original") { state.ticked = Set(FileTools.keepOriginal(state.groups)) }
+                    .kcButton(.secondary).disabled(state.groups.isEmpty)
+                    .help("Ticks every copy except the likely original in each group: the one without Copy or (1) in its name, outside Downloads, and the oldest.")
+                if !state.simple {
+                Button("Keep Newest") { state.ticked = Set(FileTools.allButOne(state.groups, keep: "newest")) }
+                    .kcButton(.secondary).disabled(state.groups.isEmpty).help("Ticks every copy except the newest in each group.")
+                Button("Keep Oldest") { state.ticked = Set(FileTools.allButOne(state.groups, keep: "oldest")) }
+                    .kcButton(.secondary).disabled(state.groups.isEmpty).help("Ticks every copy except the oldest in each group.")
+                }
+                Button(state.simple ? "Untick All" : "Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
+            }
+            ListBox {
+                ForEach(state.groups) { group in
+                    HStack {
+                        Text("\(plural(group.files.count, "copy", "copies")) of \(formatBytes(group.size))")
+                            .font(theme.body(13, weight: .bold)).foregroundStyle(theme.text)
+                        Spacer()
+                        Caption("\(formatBytes(group.wasted)) extra")
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(theme.surfaceAlt)
+                    ForEach(Array(group.files.enumerated()), id: \.element.id) { index, file in
+                        TickRow(id: file.path, ticked: state.ticked.contains(file.path), title: file.name,
+                                detail: Paths.display(file.folder),
+                                trailing: Date(timeIntervalSince1970: file.modified).formatted(date: .abbreviated, time: .shortened),
+                                alternate: index % 2 == 1) { on in tick([file.path], on) }
+                            .tickDragRow(file.path, drag: drag, isTicked: { state.ticked.contains($0) }, apply: tick)
+                    }
+                }
+                if state.groups.isEmpty {
+                    Caption(state.working ? "Comparing files…" : state.scanned ? "No duplicates here."
+                            : state.simple ? "Pick where to look and press Find Duplicates." : "Pick a folder and press Scan.").padding(20)
+                }
+            }
+            .tickDragOutline(drag, theme: theme)
+            TickFooter(text: "\(plural(state.ticked.count, "copy", "copies")) ticked") {
+                Button(state.simple ? "Remove Extra Copies" : "Move to Trash") {
+                    let (paths, keptBack) = FileTools.removableDuplicates(state.groups, chosen: state.ticked)
+                    if keptBack > 0 {
+                        AppModel.shared.showNotice("Every copy of \(plural(keptBack, "file")) was ticked, so the newest copy of each stays.")
+                    }
+                    let sizes = Dictionary(state.groups.flatMap { g in g.files.map { ($0.path, g.size) } }, uniquingKeysWith: { a, _ in a })
+                    confirmTrash(paths, bytes: paths.reduce(Int64(0)) { $0 + (sizes[$1] ?? 0) }, what: "file") { gone in
+                        state.groups = state.groups.compactMap { group in
+                            var g = group
+                            g.files.removeAll { gone.contains($0.path) }
+                            return g.files.count > 1 ? g : nil
+                        }
+                        state.ticked.subtract(gone)
+                    }
+                }
+                .kcButton(.danger).disabled(state.ticked.isEmpty || state.working)
+            }
+        }
+        .padding(28)
+    }
+
+    private func tick(_ ids: [String], _ on: Bool) {
+        if on { state.ticked.formUnion(ids) } else { state.ticked.subtract(ids) }
+    }
+
+    /// Simple's Where to Look: My Files, Every Drive or A Folder, then Find Duplicates.
+    private var simpleWhere: some View {
+        Card(title: "Where to Look") {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Segmented(options: [("home", "My Files"), ("drives", "Every Drive"), ("folder", "A Folder")],
+                              selection: Binding(get: { state.place }, set: { value in
+                                  state.place = value
+                                  if value == "folder" && state.simpleFolder == Paths.home { pickFolder() }
+                              }))
+                    if state.place == "folder" { Button("Change…") { pickFolder() }.kcButton(.secondary) }
+                    Spacer()
+                    if state.working {
+                        Button("Stop") { state.stop() }.kcButton(.danger)
+                    } else {
+                        Button("Find Duplicates") { scan() }.kcButton(.primary).keyboardShortcut(.defaultAction)
+                    }
+                }
+                Caption(placeText)
+                Caption("Find Duplicates finds files that are exactly the same, 1 MB and bigger, and ticks every copy except the likely original in each set. Then Remove Extra Copies sends the ticked copies to the Trash.")
+                if !state.status.isEmpty {
+                    HStack(spacing: 8) {
+                        if state.working { ProgressView().controlSize(.small) }
+                        Caption(state.status)
+                    }
+                }
+            }
+        }
+    }
+
+    private var placeText: String {
+        switch state.place {
+        case "drives":
+            let others = FileTools.everyDriveRoots().count - 1
+            return "Your home folder" + (others > 0 ? " and \(plural(others, "other drive"))." : " (no other drives are connected).")
+        case "folder": return Paths.display(state.simpleFolder)
+        default: return "Your home folder (\(Paths.display(Paths.home))), without hidden files."
+        }
+    }
+
+    private func pickFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: state.simpleFolder)
+        panel.prompt = "Choose"
+        if panel.runModal() == .OK, let url = panel.url { state.simpleFolder = url.path }
+    }
+
+    private func scan() {
+        let simple = state.simple
+        let roots: [String] = !simple ? [state.folder]
+            : state.place == "drives" ? FileTools.everyDriveRoots() : [state.place == "folder" ? state.simpleFolder : Paths.home]
+        let minimum = simple ? FileTools.mb : state.minimum, skipHidden = simple ? true : state.skipHidden
+        state.groups = []
+        state.ticked = []
+        state.run("Comparing") { cancel, progress in
+            FileTools.findDuplicates(roots: roots, minSize: minimum, skipHidden: skipHidden, cancel: cancel, progress: progress)
+        } done: { groups in
+            state.groups = groups
+            if simple { state.ticked = Set(FileTools.keepOriginal(groups)) }
+        }
+    }
+}
+
+// MARK: Disk Analyzer
+
+struct DiskAnalyzerView: View {
+    @ObservedObject var state = DiskState.shared
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PageHeader(title: "Disk Analyzer", subtitle: "What takes up the space in a folder. Click a folder to look inside it.")
+            ScanBar(scan: state) { scan() }
+            if let report = state.report {
+                HStack(spacing: 10) {
+                    Text("\(formatBytes(report.total)) in \(plural(report.files, "file"))").font(theme.display(18)).foregroundStyle(theme.text)
+                    if report.unreadable > 0 { Caption("\(plural(report.unreadable, "folder")) couldn't be read.") }
+                    Spacer()
+                    if report.root != "/" && !state.working {
+                        Button("Up One Folder") {
+                            state.folder = (report.root as NSString).deletingLastPathComponent
+                            scan()
+                        }
+                        .kcButton(.secondary)
+                    }
+                    Segmented(options: [("folders", "Folders"), ("largest", "Largest Files")],
+                              selection: Binding(get: { state.showLargest ? "largest" : "folders" }, set: { state.showLargest = $0 == "largest" }))
+                }
+            }
+            ListBox {
+                if let report = state.report {
+                    if state.showLargest {
+                        ForEach(Array(report.largest.enumerated()), id: \.element.id) { index, file in
+                            row(name: file.name, detail: Paths.display(file.folder), size: file.size, total: report.total,
+                                alternate: index % 2 == 1, icon: "doc", path: file.path, open: nil)
+                        }
+                    } else {
+                        ForEach(Array(report.entries.enumerated()), id: \.element.id) { index, entry in
+                            row(name: entry.name, detail: plural(entry.files, "file"), size: entry.size, total: report.total,
+                                alternate: index % 2 == 1, icon: entry.isFolder ? "folder.fill" : "doc.on.doc", path: entry.path,
+                                open: entry.isFolder ? { state.folder = entry.path; scan() } : nil)
+                        }
+                    }
+                } else {
+                    Caption(state.working ? "Measuring…" : "Pick a folder, or your whole Mac (/), and press Scan.").padding(20)
+                }
+            }
+        }
+        .padding(28)
+    }
+
+    private func row(name: String, detail: String, size: Int64, total: Int64, alternate: Bool, icon: String, path: String,
+                     open: (() -> Void)?) -> some View {
+        let share = total > 0 ? Double(size) / Double(total) : 0
+        return HStack(spacing: 10) {
+            Image(systemName: icon).foregroundStyle(theme.accentText).frame(width: 18).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)
+                Text(detail).font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1).truncationMode(.middle)
+            }
+            Spacer(minLength: 8)
+            ZStack(alignment: .leading) {
+                Capsule().fill(theme.surfaceAlt)
+                Capsule().fill(theme.accent).frame(width: max(2, 140 * share))
+            }
+            .frame(width: 140, height: 8)
+            .accessibilityHidden(true)
+            Text(FileTools.share(size, of: total)).font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 40, alignment: .trailing)
+            Text(formatBytes(size)).font(theme.body(13)).foregroundStyle(theme.text).monospacedDigit().frame(width: 80, alignment: .trailing)
+            Button { AppModel.shared.reveal(path) } label: { Image(systemName: "magnifyingglass.circle") }
+                .buttonStyle(.plain).foregroundStyle(theme.muted).help("Show in Finder").accessibilityLabel("Show \(name) in Finder")
+        }
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .background(alternate ? theme.rowAlt : Color.clear)
+        .contentShape(Rectangle())
+        .onTapGesture { if !state.working { open?() } }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(open == nil ? "" : "Looks inside this folder")
+    }
+
+    private func scan() {
+        let folder = state.folder
+        state.run("Measuring") { cancel, progress in
+            FileTools.analyzeDisk(folder, cancel: cancel, progress: progress)
+        } done: { state.report = $0 }
+    }
+}

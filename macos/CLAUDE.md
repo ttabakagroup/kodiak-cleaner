@@ -21,7 +21,7 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   (`tests/check_source.py` fails on URLSession and friends). Links open in the person's own browser.
 - The one exception to "no nags" is the support reminder (Ted, 2026-10-10; same as Windows 0.8.55): see Interface.
   Nothing else may ask for money or nag.
-- No remote resources. Fredoka is bundled and registered for this process only; icons are SF Symbols or the apps' own icons.
+- No remote resources. Fredoka Regular + SemiBold (with the OFL) are bundled and registered for this process only; every color scheme uses Fredoka for all text (Ted, 0.8.16); icons are SF Symbols or the apps' own icons.
 - Settings: `~/Library/Application Support/Kodiak Cleaner/Settings.json`. Backups and Triggers History: `.../Backups`.
 - The Cleaner only removes files inside the home folder and the person's own temporary folder (`Cleaner.allowed`), never
   follows links, skips sockets, pipes and devices, and leaves the folders the patterns point at in place. Every pattern starts
@@ -90,9 +90,11 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
 - Title Case for page names, card titles, headings, labels, column headers, buttons, switches, options and chips; help text
   stays sentence case. `tests/check_source.py` checks it.
 - Pop-ups go through `DialogRequest`/`DialogView` (themed); risky choices use the danger style and Cancel stays the default.
-- Main sidebar: logo and two-tone wordmark (home), Cleaning heading (Cleaner, Triggers), Tools heading (Drive Wiper; new tools
-  go here), then Settings and About. Settings has
-  its own sidebar: General, Cleaning, Triggers, Appearance, Supporter, Contact & Feedback, Help (Changelog, Privacy Policy,
+- Main sidebar (0.8.17, same as Windows 0.9.42 and Linux): logo and two-tone wordmark (home), Find a Tool (Cmd+K,
+  `ToolGroups.matches`), Favorites (`SidebarOrder`, right-click to add/remove), Tools under `ToolGroups` headings A to Z
+  (Group the Tools off: A to Z), right-click Hide from Sidebar (Settings > Tools brings them back), then System Information,
+  Settings and About. New pages go in `Page.tools` with a key in `ToolGroups.byKey` and keywords. Settings has
+  its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact & Feedback, Help (Changelog, Privacy Policy,
   Terms of Use), Developer last in development builds only.
 - Settings footer: `Copyright © <year> TED TABAKA.` then `Free and open source under the MIT License.`
 - Name: "Kodiak Cleaner for Mac" in full, "Kodiak Cleaner" in running text and as the app's name in Finder and the Dock; never

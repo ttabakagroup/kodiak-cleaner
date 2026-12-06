@@ -2,7 +2,7 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
-/// Settings, with its own sidebar: General, Cleaning, Triggers, Appearance, Supporter, Contact & Feedback, then Help
+/// Settings, with its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact & Feedback, then Help
 /// (Changelog, Privacy Policy, Terms of Use), and Developer last in development builds.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -14,9 +14,12 @@ struct SettingsView: View {
             (.general, "General", "gearshape"),
             (.cleaning, "Cleaning", "sparkles"),
             (.triggers, "Triggers", "bolt.horizontal.circle"),
+            (.tools, "Tools", "sidebar.left"),
             (.appearance, "Appearance", "paintpalette"),
             (.supporter, "Supporter", "heart"),
             (.feedback, "Contact & Feedback", "envelope"),
+            (nil, "Protect", ""),
+            (.undo, "Undo Center", "arrow.uturn.backward.circle"),
             (nil, "Help", ""),
             (.changelog, "Changelog", "clock.arrow.circlepath"),
             (.privacy, "Privacy Policy", "hand.raised"),
@@ -73,7 +76,7 @@ struct SettingsView: View {
                 Spacer()
             }
             .padding(.horizontal, 12).padding(.vertical, 18)
-            .frame(width: 210)
+            .frame(width: 210 * max(1, theme.scale))
             .background(theme.surfaceAlt)
             Rectangle().fill(theme.line).frame(width: 1)
             PageScroll {
@@ -92,9 +95,11 @@ struct SettingsView: View {
         case .general: GeneralSettings()
         case .cleaning: CleaningSettings()
         case .triggers: TriggersSettings()
+        case .tools: ToolsSettings()
         case .appearance: AppearanceSettings()
         case .supporter: SupporterSettings()
         case .feedback: FeedbackSettings()
+        case .undo: UndoView(embedded: true)
         case .changelog:
             PageHeader(title: "Changelog", subtitle: "Every change, newest first.")
             MarkdownView(text: Changelog.text())
@@ -125,6 +130,48 @@ private struct GeneralSettings: View {
                 Button("Open Privacy Settings") { openLink(AppModel.fullDiskAccessURL) }.kcButton(.secondary)
             }
         }
+        Card(title: "Low Space Alert", subtitle: "Warns once when a drive gets low on free space, with a notification you can click to open the Cleaner. A small drive warns when a fifth of it is left. Checked every 10 minutes while Kodiak Cleaner is open.") {
+            Caption("Warn when a drive has less free space than:")
+            Segmented(options: [("0", "Off")] + LowSpace.choicesGB.map { ("\($0)", "\($0) GB") },
+                      selection: Binding(get: { "\(model.settings.lowSpaceGB)" },
+                                         set: { model.settings.lowSpaceGB = LowSpace.normalize(Int($0) ?? LowSpace.defaultGB) }))
+        }
+        Card(title: "Open Tools In", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting. Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple).") {
+            Segmented(options: ToolViews.openInChoices,
+                      selection: Binding(get: { ToolViews.normalizeOpenIn(model.settings.openToolsIn) }, set: { model.settings.openToolsIn = $0 }))
+        }
+        Card(title: "Settings Backup", subtitle: "Saves a copy of your settings in Backups, to keep or bring back later.") {
+            HStack(spacing: 10) {
+                Button("Back Up Settings") {
+                    do {
+                        let path = try model.settings.backUp()
+                        model.tell("Settings Backed Up", "Saved as \((path as NSString).lastPathComponent) in \(Paths.display(AppSettings.backupsFolder)).")
+                    } catch {
+                        model.tell("Settings Weren't Backed Up", "\(error.localizedDescription)")
+                    }
+                }
+                .kcButton(.secondary)
+                Button("Restore Settings") {
+                    guard let newest = AppSettings.newestBackup() else {
+                        model.tell("No Settings Backup Yet", "Use Back Up Settings first.")
+                        return
+                    }
+                    model.ask(DialogRequest(title: "Restore Settings?",
+                                            message: "Your settings go back to the backup \((newest as NSString).lastPathComponent). Your current settings are backed up first.",
+                                            confirm: "Restore", danger: false) {
+                        _ = try? model.settings.backUp()
+                        var restored = AppSettings.load(from: newest)
+                        restored.supporterCode = restored.supporterCode.isEmpty ? model.settings.supporterCode : restored.supporterCode
+                        model.settings = restored
+                    })
+                }
+                .kcButton(.secondary)
+            }
+        }
+        Card(title: "Sidebar") {
+            SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
+                      isOn: $model.settings.groupTools)
+        }
         Card(title: "Startup") {
             // Greyed out until Kodiak Cleaner has started 10 times; Supporters have it off for good.
             SwitchRow(title: "Remind Me to Support Kodiak Cleaner at Startup",
@@ -142,6 +189,7 @@ private struct GeneralSettings: View {
             SwitchRow(title: "Show What's New After Updates", help: "Opens the list of changes the first time a new version starts.",
                       isOn: $model.settings.showWhatsNew)
         }
+        DueToolsCard()
         Card(title: "Your Files", subtitle: "Settings, backups and history stay in your own Library folder.") {
             fileRow("Backups and History", Paths.backups)
             fileRow("Settings", Paths.appSupport)
@@ -173,16 +221,69 @@ private struct GeneralSettings: View {
 
 private struct CleaningSettings: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.theme) private var theme
+    @State private var newSite = ""
+
+    private func addSite() {
+        guard let site = CookieKeep.normalize(newSite) else {
+            model.tell("That Isn't a Site Name", "Type a site such as google.com or https://www.google.com.")
+            return
+        }
+        newSite = ""
+        model.settings.cookiesToKeep = CookieKeep.clean(model.settings.cookiesToKeep + [site])
+    }
 
     var body: some View {
         PageHeader(title: "Cleaning", subtitle: "How the Cleaner works.")
         Card(title: "Before Cleaning") {
             SwitchRow(title: "Ask Before Cleaning", help: "Shows what will be removed and waits for you to agree.",
                       isOn: $model.settings.confirmBeforeCleaning)
+            SwitchRow(title: "Clean When You Sign In", help: "Cleans the Cleaner's ticked items each time you sign in to your Mac.",
+                      isOn: Binding(get: { Schedules.cleanAtSignIn },
+                                    set: { on in
+                                        if let problem = Schedules.setCleanAtSignIn(on, executable: Bundle.main.executablePath ?? "") {
+                                            model.showNotice(problem)
+                                        }
+                                        model.objectWillChange.send()
+                                    }))
             SwitchRow(title: "Keep Temporary Files from the Last Day", help: "Apps that are running may still need them.",
                       isOn: $model.settings.keepRecentTempFiles)
             SwitchRow(title: "Skip Programs That Are Open", help: "Leaves a browser or app alone while it's running, so nothing breaks.",
                       isOn: $model.settings.skipOpenPrograms)
+        }
+        Card(title: "Big Cleaning Safeguard", subtitle: "A cleaning is big when it would remove more than the size you pick, or much more than your usual cleaning (3 times as much and at least 500 MB more, once there are 3 cleanings to compare). Cleanings without a window can't ask, so Ask Me First stops them and sends a notification.") {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Big Cleaning Size").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    Caption("Off turns the safeguard off.")
+                }
+                Spacer()
+                Picker("Big Cleaning Size", selection: $model.settings.bigCleaningGB) {
+                    Text("Off").tag(0)
+                    ForEach(BigCleaning.sizeChoices, id: \.self) { Text("Over \($0) GB").tag($0) }
+                }.labelsHidden().frame(width: 140)
+            }
+            Text("When a Cleaning Is Big").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+            Segmented(options: BigCleaning.actions, selection: $model.settings.bigCleaningAction)
+            Caption("Back Up the Files First saves every file in one ZIP in Backups/Big Cleanings, kept for 7 days.")
+        }
+        Card(title: "Cookies to Keep", subtitle: "Sites you stay signed in to when the Cleaner clears browser cookies. Every other site's cookies are removed; these sites and their subdomains keep theirs. Safari's cookies can't be cleared one site at a time, so Safari's Cookies item is skipped while this list has sites.") {
+            HStack(spacing: 10) {
+                TextField("Site to Keep", text: $newSite, prompt: Text("example.com")).kcField().frame(maxWidth: 320)
+                    .onSubmit(addSite)
+                Button("Add Site", action: addSite).kcButton(.secondary)
+            }
+            if model.settings.cookiesToKeep.isEmpty {
+                Caption("No sites yet. Browser cookies are cleared for every site.")
+            }
+            ForEach(model.settings.cookiesToKeep, id: \.self) { site in
+                HStack(spacing: 10) {
+                    Text(site).font(theme.body(13)).foregroundStyle(theme.text)
+                    Spacer()
+                    Button("Remove") { model.settings.cookiesToKeep.removeAll { $0 == site } }.kcButton(.secondary)
+                        .help("Stop keeping \(site)'s cookies")
+                }
+            }
         }
         Card(title: "What Kodiak Cleaner Touches", subtitle: "Only files in your own home folder and your own temporary folder. Nothing on the rest of the Mac, and never anything that needs your administrator password. Links are removed, never followed.") {
             EmptyView()
@@ -207,14 +308,38 @@ private struct TriggersSettings: View {
     }
 }
 
+/// Which tools show in the sidebar (Ted, 2026-12-06, as Settings > Tools in the Windows edition 0.9.42).
+private struct ToolsSettings: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        PageHeader(title: "Tools", subtitle: "Choose which tools show in the sidebar. Hidden tools keep their settings.")
+        Card(title: "Tools in the Sidebar", subtitle: shownText) {
+            ForEach(Page.tools.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }, id: \.self) { page in
+                SwitchRow(title: page.title, help: ToolGroups.group(for: page.rawValue),
+                          isOn: Binding(get: { !model.hiddenTools.contains(page.rawValue) }, set: { model.setToolHidden(page, !$0, notify: false) }))
+            }
+            Button("Show Every Tool") { model.settings.hiddenTools = [] }.kcButton(.secondary).disabled(model.settings.hiddenTools.isEmpty)
+        }
+    }
+
+    private var shownText: String {
+        let hidden = model.hiddenTools.intersection(Page.tools.map(\.rawValue)).count
+        let total = Page.tools.count
+        return hidden == 0 ? "All \(total) tools are shown. Right-click a tool in the sidebar to hide it."
+                           : "\(total - hidden) of \(total) tools are shown."
+    }
+}
+
 private struct AppearanceSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     /// The largest scheme tile text panel, so every panel is drawn that size (Ted, 0.8.16).
     @State private var schemeLabelSize = CGSize.zero
+    @State private var textSize = 100.0
 
     var body: some View {
-        PageHeader(title: "Appearance", subtitle: "Colors, light or dark, and motion.")
+        PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion and text size.")
         Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings.") {
             HStack(spacing: 12) {
                 let scheme = model.scheme
@@ -240,12 +365,34 @@ private struct AppearanceSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        Card(title: "Danger Warnings") {
+            SwitchRow(title: "Strong Danger Warnings",
+                      help: "Makes risky cleaning stand out: Clean Everything turns red, and Advanced Cleaning gets black-and-yellow stripes, a red frame and a red warning while it's open. Drive Wiper's Entire Drive always shows these, because it erases whole drives.",
+                      isOn: $model.settings.strongDangerWarnings)
+        }
         Card(title: "Light or Dark") {
             Segmented(options: [("system", "Match Device"), ("light", "Light"), ("dark", "Dark")], selection: $model.settings.mode)
         }
         Card(title: "Motion") {
             SwitchRow(title: "Animations", help: "Fades and slides between pages. Turn off for a calmer, faster feel.",
                       isOn: $model.settings.animations)
+        }
+        Card(title: "Text Size", subtitle: "Makes every word in Kodiak Cleaner bigger or smaller, from 80% to 200%.") {
+            HStack(spacing: 14) {
+                Slider(value: $textSize, in: 80...200, step: 10) { editing in
+                    if !editing { model.settings.textSize = Int(textSize) }
+                }
+                .frame(maxWidth: 360)
+                .accessibilityLabel("Text Size")
+                .accessibilityValue("\(Int(textSize)) percent")
+                Text("\(Int(textSize))%").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text).frame(width: 52, alignment: .leading)
+                Button("Default Size") {
+                    textSize = 100
+                    model.settings.textSize = 100
+                }
+                .kcButton(.secondary).disabled(model.settings.textSize == 100 && textSize == 100)
+            }
+            .onAppear { textSize = Double(model.settings.textSize) }
         }
     }
 

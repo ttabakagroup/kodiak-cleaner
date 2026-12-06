@@ -6,14 +6,38 @@ let features: [(String, String)] = [
     ("Advanced Cleaning", "The whole cache folder, Xcode archives and device support files, each with a caution."),
     ("Browser Cleaning", "Cache, cookies, history and sessions for Arc, Brave, Chrome, Chromium, Edge, Firefox, Floorp, Helium, "
         + "LibreWolf, Opera, Safari, Vivaldi and Zen."),
+    ("Browser Extensions", "Every extension in each browser, with its version and whether it's on."),
+    ("Check My Mac", "Free space, the last cleaning, startup programs, the Trash, restarts and battery health at a glance."),
+    ("Clean Everything", "Every item on this Mac in one list, with the recommended ones ticked and the reason for each one left out."),
     ("Developer Caches", "Homebrew, npm, pip, Yarn, Go, CocoaPods and Xcode Derived Data."),
+    ("Disk Analyzer", "See which folders and files take up the space, and look inside any folder."),
+    ("Drive Health", "Whether each drive is healthy, in plain words, with a permanent log, bad blocks and a failure forecast."),
     ("Drive Wiper", "Overwrite a drive's free space, or securely erase whole external drives with three checks first, then "
         + "format them or leave them uninitialized."),
+    ("Duplicate Finder", "Files with exactly the same contents, with one copy of each always kept."),
+    ("Empty Folders", "Folders with nothing in them, never your own folders, your Library or system folders."),
+    ("Find a Tool", "Press Command-K and type a few letters or what you want to do. Hide tools you don't use."),
+    ("Fonts", "Every font on this Mac shown in its own letters; fonts you added can go to the Trash."),
+    ("Hash Checker", "MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any file, checked against a pasted or downloaded list."),
+    ("Hosts File", "Block sites or send names elsewhere in /etc/hosts, with a copy kept before each change."),
+    ("Large Files", "The biggest files in a folder, largest first."),
+    ("Low Space Alert", "A notification when a drive is almost full."),
+    ("Mass Rename", "Rename many files at once by a pattern, with every new name shown first and Undo Last Rename."),
+    ("Privacy Switches", "macOS's own privacy choices in one list: personalized ads, Siri recordings, recent documents and more, with Make Everything Private."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
+    ("Program Updates", "Programs with a newer version from Homebrew, the App Store and Software Update, with Update All in one click."),
+    ("Programs", "Uninstall apps to the Trash, then clear the files they left in your Library. History puts an app back."),
+    ("Resource Watch", "Which programs used the most processor time and memory over the last hour, day, week or month."),
+    ("Right-Click Menu Cleanup", "Finder's right-click extensions and Quick Actions in one list. Turn off the ones you never use; nothing is deleted."),
+    ("Scheduled Cleaning", "Clean on chosen days at a set time, or each time you sign in."),
+    ("System Information", "This Mac's model, processor, memory, drives and battery health."),
     ("System Junk", "Crash reports, logs, temporary files, Quick Look thumbnails, saved window state and the Trash."),
+    ("Task Manager", "The programs running now with their processor and memory use. End or slow down your own."),
     ("Triggers", "Every launch agent, launch daemon, cron job and shell startup file in one list, with notes on anything "
         + "worth a look."),
     ("Triggers History", "Every change is backed up first and can be restored."),
+    ("Undo Center", "Every way to put back what Kodiak Cleaner changed, in one place."),
+    ("Update History", "Every macOS update, App Store app and installer package, newest first."),
 ]
 
 struct HomeView: View {

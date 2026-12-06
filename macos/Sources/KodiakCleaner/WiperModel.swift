@@ -25,7 +25,10 @@ struct TypedCheck: Identifiable, Equatable {
 final class WiperModel: ObservableObject {
     static let shared = WiperModel()
 
-    @Published var mode = "free"            // "free" (Free Space Only) or "entire" (Entire Drive)
+    @Published var mode = "free" { didSet { applySimple() } }   // "free" (Free Space Only) or "entire" (Entire Drive)
+    /// Simple (the Windows edition's one-click audit): Wipe Free Space with one pass, or Erase a Drive to Give Away with the
+    /// erase and format picked for each drive's type. Every warning and confirmation stays. Advanced starts from these picks.
+    @Published var simple = true { didSet { applySimple() } }
     @Published var volumes: [WipeVolume] = []
     @Published var volumeID: String?
     @Published var disks: [WipeDisk] = []
@@ -55,6 +58,26 @@ final class WiperModel: ObservableObject {
     private var stop: WipeStop?
     private var runner: SystemDiskRunner?
     private var wipingDisks = false
+
+    init() {
+        simple = AppModel.shared.startsSimple("wiper")
+        applySimple()   // Observers don't run inside init.
+    }
+
+    func applySimple() {
+        guard simple, !busy else { return }
+        if !entireDrive {
+            method = .zeros
+            return
+        }
+        leaveUninitialized = false
+        let chosen = WipeMethods.giveAwayLevel(tickedDisks.map(\.kind))
+        if chosen == .secure && method == .zeros { method = .dod3 }
+        level = chosen
+        useRecommended()
+    }
+
+    var simplePlan: String { WipeMethods.giveAwayPlan(level, kinds: tickedDisks.map(\.kind), format: format) }
 
     var entireDrive: Bool { mode == "entire" }
     var selectedVolume: WipeVolume? { volumes.first { $0.id == volumeID } }
@@ -104,12 +127,13 @@ final class WiperModel: ObservableObject {
         } else {
             ticked.subtract(allowed)
         }
+        applySimple()
     }
 
     var allTicked: Bool { !wipeable.isEmpty && wipeable.allSatisfy { ticked.contains($0.id) } }
 
     func selectAll(_ on: Bool) {
-        if on { paint(wipeable.map(\.id), true) } else { ticked.subtract(wipeable.map(\.id)) }
+        if on { paint(wipeable.map(\.id), true) } else { ticked.subtract(wipeable.map(\.id)); applySimple() }
     }
 
     // MARK: Format

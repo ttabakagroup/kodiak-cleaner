@@ -9,6 +9,15 @@ enum Launcher {
         if arguments.contains("--self-test") {
             exit(SelfTest.run() ? 0 : 1)
         }
+        if DriveHealthSchedule.wants(arguments) {
+            exit(DriveHealthHeadless.run(arguments))
+        }
+        if ToolCommand.wants(arguments) {
+            exit(ToolCommand.run(arguments))
+        }
+        if Headless.wants(arguments) {
+            exit(Headless.run(arguments))
+        }
         KodiakCleanerApp.main()
     }
 }
@@ -35,6 +44,8 @@ struct KodiakCleanerApp: App {
             // Cmd+F jumps to the page's search box (Ted, 2026-10-23, as Ctrl+F in the Windows edition).
             CommandGroup(after: .pasteboard) {
                 Button("Find") { model.findRequest += 1 }.keyboardShortcut("f")
+                // Cmd+K: Find a Tool in the sidebar (Ctrl+K in the Windows edition).
+                Button("Find a Tool") { model.findToolRequest += 1 }.keyboardShortcut("k")
             }
             CommandGroup(replacing: .help) {
                 Button("Getting Started") { model.page = .home }
@@ -62,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// A free space wipe stops and removes its filler files before Kodiak Cleaner quits; a whole drive must be stopped first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let quit = MainActor.assumeIsolated { WiperModel.shared.shouldQuit() }
+        if quit { MainActor.assumeIsolated { ResourceRecorder.shared.stop() } }
         return quit ? .terminateNow : .terminateCancel
     }
 }
