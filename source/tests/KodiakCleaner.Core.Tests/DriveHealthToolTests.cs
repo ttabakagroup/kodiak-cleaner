@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using KodiakCleaner.Core.Tools;
 using Xunit;
 
@@ -567,9 +567,15 @@ public sealed class DriveHealthToolTests
             var file = DriveHealthHistory.FileOf(dir, Drive(t));
             Assert.Equal(2, DriveHealthHistory.Load(dir, Drive(t).Model, Drive(t).Serial).Count);
             Assert.ThrowsAny<UnauthorizedAccessException>(() => File.WriteAllText(file, "replaced"));
-            Assert.ThrowsAny<UnauthorizedAccessException>(() => File.Delete(file));
             Assert.Null(DriveHealthHistory.Verify(File.ReadAllLines(file)).Problem);
+            // Removing a log is meant to take an administrator (the build machine runs as one), so only a standard user is refused.
+            if (!IsAdministrator()) Assert.ThrowsAny<UnauthorizedAccessException>(() => File.Delete(file));
         }
         finally { Clean(dir); }
     }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static bool IsAdministrator() =>
+        new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent())
+            .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
 }

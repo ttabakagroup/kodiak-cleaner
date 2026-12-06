@@ -12,7 +12,7 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ### Fixed
 - Updates: anyone who tried a 0.9.42 test build is offered this version by the update check (it counted those test builds as newer than 0.9.42), so the Fit to Screen button above the sidebar paperclip and the rest of 0.9.42 arrive the usual way.
-- Drive Health: the protected drive logs are tested on Windows itself: adding to a log works, overwriting or deleting it is refused, and the chain of checks still holds.
+- Drive Health: the protected drive logs are tested on Windows itself: adding to a log works, overwriting it is refused, deleting it takes an administrator, and the chain of checks still holds.
 
 ## [0.9.42 Beta] - 2026-12-06
 
