@@ -81,6 +81,7 @@ struct MainLayout: View {
         case .duplicates: DuplicatesView()
         case .empty: EmptyFoldersView()
         case .large: LargeFilesView()
+        case .hash: HashCheckerView()
         case .sysinfo: SystemInfoView()
         case .settings: SettingsView()
         case .about: AboutView()

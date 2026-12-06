@@ -44,13 +44,24 @@ enum Screenshots {
         EmptyFoldersState.shared.folders = FileTools.findEmptyFolders(here)
         DiskState.shared.folder = here
         DiskState.shared.report = FileTools.analyzeDisk(here)
+        let hashState = HashState.shared
+        for name in ["version.json", "README.md", "CHANGELOG.md"] {
+            let path = here + "/" + name
+            if let hashes = HashChecker.compute(path) {
+                hashState.rows.append(HashState.Row(path: path, size: hashes.size, hashes: hashes))
+            }
+        }
+        if let first = hashState.rows.first?.hashes {
+            hashState.expectedText = "\(first.hashes["sha256"] ?? "")  version.json\n\(String(repeating: "0", count: 64))  README.md"
+            hashState.listFolder = here
+        }
         model.checkupResults = AppModel.checkup(history: model.settings.cleanerHistory)
         model.checkupAt = Date()
 
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
             ("settings-tools", .settings, .tools),
-            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),
