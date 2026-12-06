@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.19 Dev] - 2026-12-06
+
+### Added
+- **Virtual Drives** (Tools, Discs and Images, as the Windows and Linux editions): open a DMG, ISO, IMG, CDR or sparse image as a drive, read-only, with macOS's own hdiutil (no password), and Eject or Eject All to close it. Drop an image on the page or use Open Image; right-click to open the drive or show the image in Finder. `KodiakCleaner --virtualdrives [list|open|eject]`.
+
 ## [0.8.18 Dev] - 2026-12-06
 
 ### Fixed

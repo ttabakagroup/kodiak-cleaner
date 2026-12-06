@@ -3,10 +3,10 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, extensions, checkup, drivehealth, fonts, hosts, privacyswitches, programupdates, rightclick, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, extensions, checkup, drivehealth, fonts, hosts, privacyswitches, programupdates, rightclick, virtualdrives, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .large, .privacyswitches, .programupdates, .rightclick, .triggers, .wiper]
+    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .large, .privacyswitches, .programupdates, .rightclick, .virtualdrives, .triggers, .wiper]
 
     var title: String {
         switch self {
@@ -18,6 +18,7 @@ enum Page: String, CaseIterable {
         case .privacyswitches: return "Privacy Switches"
         case .rightclick: return "Right-Click Menu Cleanup"
         case .programupdates: return "Program Updates"
+        case .virtualdrives: return "Virtual Drives"
         case .rename: return "Mass Rename"
         case .taskmanager: return "Task Manager"
         case .updatehistory: return "Update History"
@@ -49,6 +50,7 @@ enum Page: String, CaseIterable {
         case .privacyswitches: return "hand.raised"
         case .rightclick: return "contextualmenu.and.cursorarrow"
         case .programupdates: return "arrow.down.app"
+        case .virtualdrives: return "opticaldisc"
         case .rename: return "pencil.and.list.clipboard"
         case .taskmanager: return "list.bullet.rectangle"
         case .updatehistory: return "clock.arrow.circlepath"
