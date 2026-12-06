@@ -37,6 +37,7 @@ public sealed class MainViewModel : ObservableObject
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
         Checkup = new CheckupViewModel(Navigate);
+        UndoCenter = new UndoCenterViewModel(Navigate, Duplicates.RestoreCommand);
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -87,6 +88,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Sector Viewer", "\uE8A1", SectorViewer, OnNavigated, key: "sectors"));
         Pinnable.Add(new NavPage("System Restore", "\uE777", Restore, OnNavigated, key: "restore"));
         Pinnable.Add(new NavPage("Task Manager", "\uE7C4", TaskManager, OnNavigated, key: "taskmanager"));
+        Pinnable.Add(new NavPage("Undo Center", "\uE7A7", UndoCenter, OnNavigated, key: "undo"));
         Pinnable.Add(new NavPage("Update History", "\uE81C", UpdateHistory, OnNavigated, key: "updatehistory"));
         Pinnable.Add(new NavPage("USB Writer", "\uE88E", UsbWriter, OnNavigated, key: "usbwriter"));
         Pinnable.Add(new NavPage("Virtual Drives", "\uE7B8", VirtualDrives, OnNavigated, key: "virtualdrives"));
@@ -164,6 +166,7 @@ public sealed class MainViewModel : ObservableObject
     public WiperViewModel Wiper { get; }
     public BootTimerViewModel BootTimer { get; }
     public CheckupViewModel Checkup { get; }
+    public UndoCenterViewModel UndoCenter { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -615,6 +618,7 @@ public sealed class MainViewModel : ObservableObject
         ["wiper"] = Wiper,
         ["boottimer"] = BootTimer,
         ["checkup"] = Checkup,
+        ["undo"] = UndoCenter,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

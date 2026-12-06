@@ -92,7 +92,7 @@ export const cliPages = [
   ["hash", "Hash Checker"], ["integrity", "Integrity Check"], ["largefiles", "Large Files"], ["rename", "Mass Rename"],
   ["programs", "Programs"], ["registry", "Registry"], ["resources", "Resource Watch"], ["tasks", "Scheduled Tasks"],
   ["sectors", "Sector Viewer"], ["settings", "Settings"], ["startup", "Startup"], ["sysinfo", "System Information"],
-  ["restore", "System Restore"], ["taskmanager", "Task Manager"], ["updatehistory", "Update History"], ["usbwriter", "USB Writer"],
+  ["restore", "System Restore"], ["taskmanager", "Task Manager"], ["undo", "Undo Center"], ["updatehistory", "Update History"], ["usbwriter", "USB Writer"],
   ["virtualdrives", "Virtual Drives"], ["windowsimage", "Windows Image"],
 ];
 

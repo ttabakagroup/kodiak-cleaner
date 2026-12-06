@@ -45,3 +45,16 @@ public class PcCheckupTests
         Assert.Equal("Everything looks good.", PcCheckup.Summary(new[] { PcCheckup.Startup(1) }));
     }
 }
+
+/// <summary>Undo Center (0.9.43).</summary>
+public class UndoPlacesTests
+{
+    [Fact]
+    public void Describe()
+    {
+        var now = new DateTime(2026, 12, 6, 12, 0, 0);
+        Assert.Equal("Nothing saved yet.", KodiakCleaner.Core.Util.UndoPlaces.Describe(0, null, now));
+        Assert.Equal("1 backup, newest today.", KodiakCleaner.Core.Util.UndoPlaces.Describe(1, now.AddHours(-1), now));
+        Assert.Equal("12 renames, newest 3 days ago.", KodiakCleaner.Core.Util.UndoPlaces.Describe(12, now.AddDays(-3), now, "rename"));
+    }
+}

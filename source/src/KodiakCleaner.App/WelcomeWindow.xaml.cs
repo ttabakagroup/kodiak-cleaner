@@ -51,6 +51,7 @@ public partial class WelcomeWindow : Window
         new("System Information", ": your PC at a glance, with details and reports"),
         new("System Restore", ": create and manage restore points and Point-in-Time Restore snapshots"),
         new("Task Manager", ": see what's running and what it uses, end or pause it, and find what's locking a file"),
+        new("Undo Center", ": every way to put back what Kodiak Cleaner changed, in one place"),
         new("Update History", ": when each program, Store app and Windows update was installed, updated or removed"),
         new("USB Writer", ": make Windows and Linux installer drives, flash images, copy or save whole drives"),
         new("Virtual Drives", ": use ISO, VHD and VHDX files as drives with Windows' own mounting"),
