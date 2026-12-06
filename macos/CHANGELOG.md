@@ -3,6 +3,7 @@
 ## [0.8.17 Dev] - 2026-12-06
 
 ### Added
+- **Browser Extensions:** every extension in each browser and profile (Arc, Brave, Chrome, Chromium, Edge, Firefox, Floorp, Helium, LibreWolf, Opera, Vivaldi, Zen) with its version and whether it's on, so you can spot ones you don't recognize. Read-only; right-click for Show in Finder, Copy ID and Copy Manage Address.
 - **Check My Mac:** a new page that looks at free space, the last cleaning, startup programs, the Trash, how long since the last restart (and updates waiting for one) and battery health, worst first, with a button to the page that helps. Nothing is changed.
 - **Clean Everything:** a new button on the Cleaner. It lists every item on this Mac with the recommended ones ticked and the reason each other one is left out, keeps your ticks for next time, and cleans them after one question.
 - **Cookies to Keep:** Settings > Cleaning can list sites you stay signed in to. Clearing a browser's cookies then removes every other site's cookies and keeps theirs (subdomains too). Safari's cookies can't be cleared one site at a time, so Safari's Cookies item is skipped while the list has sites.

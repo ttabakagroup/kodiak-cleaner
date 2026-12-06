@@ -6,6 +6,7 @@ let features: [(String, String)] = [
     ("Advanced Cleaning", "The whole cache folder, Xcode archives and device support files, each with a caution."),
     ("Browser Cleaning", "Cache, cookies, history and sessions for Arc, Brave, Chrome, Chromium, Edge, Firefox, Floorp, Helium, "
         + "LibreWolf, Opera, Safari, Vivaldi and Zen."),
+    ("Browser Extensions", "Every extension in each browser, with its version and whether it's on."),
     ("Check My Mac", "Free space, the last cleaning, startup programs, the Trash, restarts and battery health at a glance."),
     ("Clean Everything", "Every item on this Mac in one list, with the recommended ones ticked and the reason for each one left out."),
     ("Developer Caches", "Homebrew, npm, pip, Yarn, Go, CocoaPods and Xcode Derived Data."),
