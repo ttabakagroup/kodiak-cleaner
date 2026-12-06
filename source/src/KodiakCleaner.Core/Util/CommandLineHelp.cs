@@ -159,6 +159,7 @@ public static class CommandLineHelp
         new("rightclick", "Right-Click Menu Cleanup"),
         new("tasks", "Scheduled Tasks"),
         new("sectors", "Sector Viewer"),
+        new("services", "Services"),
         new("settings", "Settings"),
         new("startup", "Startup"),
         new("sysinfo", "System Information"),

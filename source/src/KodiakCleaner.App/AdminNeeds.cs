@@ -45,6 +45,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(RightClickMenuViewModel)] = Need("Turning off commands a program added for every account."),
         [typeof(ScheduledTasksViewModel)] = Need("Turning on, turning off, deleting and restoring Windows' tasks and tasks that run for all users."),
         [typeof(SectorViewerViewModel)] = Need("Reading a whole disk (image files open without it)."),
+        [typeof(ServicesViewModel)] = Need("Starting, stopping and changing the start type of services."),
         [typeof(StartupViewModel)] = Need("Changing or removing startup entries for all users."),
         [typeof(SystemInfoViewModel)] = Need("A few details Windows shows only to administrators, such as the TPM and temperatures."),
         [typeof(TaskManagerViewModel)] = Need(

@@ -42,6 +42,7 @@ public sealed class MainViewModel : ObservableObject
         BuiltInApps = new BuiltInAppsViewModel();
         PrivacySwitches = new PrivacySwitchesViewModel();
         RightClickMenu = new RightClickMenuViewModel();
+        Services = new ServicesViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -94,6 +95,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Right-Click Menu Cleanup", "\uE700", RightClickMenu, OnNavigated, key: "rightclick"));
         Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", ScheduledTasks, OnNavigated, key: "tasks"));
         Pinnable.Add(new NavPage("Sector Viewer", "\uE8A1", SectorViewer, OnNavigated, key: "sectors"));
+        Pinnable.Add(new NavPage("Services", "\uE9F5", Services, OnNavigated, key: "services"));
         Pinnable.Add(new NavPage("System Restore", "\uE777", Restore, OnNavigated, key: "restore"));
         Pinnable.Add(new NavPage("Task Manager", "\uE7C4", TaskManager, OnNavigated, key: "taskmanager"));
         Pinnable.Add(new NavPage("Undo Center", "\uE7A7", UndoCenter, OnNavigated, key: "undo"));
@@ -179,6 +181,7 @@ public sealed class MainViewModel : ObservableObject
     public BuiltInAppsViewModel BuiltInApps { get; }
     public PrivacySwitchesViewModel PrivacySwitches { get; }
     public RightClickMenuViewModel RightClickMenu { get; }
+    public ServicesViewModel Services { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -635,6 +638,7 @@ public sealed class MainViewModel : ObservableObject
         ["builtinapps"] = BuiltInApps,
         ["privacyswitches"] = PrivacySwitches,
         ["rightclick"] = RightClickMenu,
+        ["services"] = Services,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

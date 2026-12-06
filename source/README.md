@@ -309,14 +309,14 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 
 | Key | Page | Key | Page |
 |---|---|---|---|
-| `about` | About | `privacyswitches` | Privacy Switches |
-| `archives` | Archives and Discs | `programupdates` | Program Updates |
-| `boottimer` | Boot Timer | `programs` | Programs |
-| `extensions` | Browser Extensions | `registry` | Registry |
-| `builtinapps` | Built-In Apps | `resources` | Resource Watch |
-| `checkup` | Check My PC | `rightclick` | Right-Click Menu Cleanup |
-| `cleaner` | Cleaner | `tasks` | Scheduled Tasks |
-| `optimize` | Defrag and TRIM | `sectors` | Sector Viewer |
+| `about` | About | `programupdates` | Program Updates |
+| `archives` | Archives and Discs | `programs` | Programs |
+| `boottimer` | Boot Timer | `registry` | Registry |
+| `extensions` | Browser Extensions | `resources` | Resource Watch |
+| `builtinapps` | Built-In Apps | `rightclick` | Right-Click Menu Cleanup |
+| `checkup` | Check My PC | `tasks` | Scheduled Tasks |
+| `cleaner` | Cleaner | `sectors` | Sector Viewer |
+| `optimize` | Defrag and TRIM | `services` | Services |
 | `burner` | Disc Burner | `settings` | Settings |
 | `disk` | Disk Analyzer | `startup` | Startup |
 | `wiper` | Drive Wiper | `sysinfo` | System Information |
@@ -327,6 +327,7 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 | `integrity` | Integrity Check | `usbwriter` | USB Writer |
 | `largefiles` | Large Files | `virtualdrives` | Virtual Drives |
 | `rename` | Mass Rename | `windowsimage` | Windows Image |
+| `privacyswitches` | Privacy Switches |  |  |
 
 Settings pages open the same way:
 
@@ -358,6 +359,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | **Programs** | Searchable list of installed programs with their icons. Uninstall several at once (one at a time, with leftover removal), Repair, Rename and Delete Entry. A Product Code column with Copy Product Code and Copy Uninstall Command for administrators. History records everything removed or changed and can restore it. |
 | **Registry** | Finds entries that point at files or programs that no longer exist, across 15 checks: ActiveX and class issues, applications, application paths, fonts, help files, installer, missing shared DLLs, MUI cache, obsolete software, run at startup, sound events, Start menu ordering, type libraries, unused file extensions and Windows services. Fix all, a selection (click a row to tick it, Shift-click to tick a range), or Ctrl-click to highlight several and right-click them. Every fix is backed up first. |
 | **Scheduled Cleaning** | Named cleanings that run on chosen weekdays or a day of the month, through Windows Task Scheduler. A cleaning missed while the PC was off runs at the next chance. |
+| **Services** | Lists Windows services with what each does, its start type, whether it runs and its program file; Windows' own services are hidden unless asked. Start, Stop and Set Start Type (Automatic, Automatic (Delayed), Manual, Disabled) use Windows' own sc.exe and need administrator; the old start type is saved to a .reg file in Backups\Registry first. Services Windows can't do without are never changed, and disabling one of Windows' own asks first. |
 | **Startup** | Programs that start when you sign in (per user and all users), each with its icon. Turn them off or on one at a time or in a batch, add a program to your Startup folder, remove entries (backed up first), and restore removed ones from History. A pop-up tells you when a program adds itself to startup. **Startup Tasks** opens Scheduled Tasks showing only the tasks that start a program when you sign in. |
 
 <table>

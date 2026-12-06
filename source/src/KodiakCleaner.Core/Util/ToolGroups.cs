@@ -26,7 +26,7 @@ public static class ToolGroups
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
         ["drivers"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["programupdates"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
-        ["boottimer"] = Speed, ["builtinapps"] = Speed, ["rightclick"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
+        ["boottimer"] = Speed, ["builtinapps"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
     /// <summary>Extra words Find a Tool matches besides the page's own name (what people call the job).</summary>
@@ -54,6 +54,7 @@ public static class ToolGroups
         ["rename"] = "rename bulk batch files names",
         ["resources"] = "cpu processor memory ram disk gpu usage history watch",
         ["rightclick"] = "right-click context menu shell extensions entries cluttered show more options explorer slow",
+        ["services"] = "services background service start stop disable manual automatic slow",
         ["tasks"] = "scheduled tasks task scheduler",
         ["sectors"] = "sector hex raw disk bytes",
         ["restore"] = "restore point system restore undo snapshot",
