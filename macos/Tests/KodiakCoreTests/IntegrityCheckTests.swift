@@ -39,4 +39,25 @@ final class IntegrityCheckTests: XCTestCase {
         XCTAssertEqual(app.name, "Zed")
         XCTAssertEqual(IntegrityCheck.summary([app]), "1 problem found (1 app checked).")
     }
+
+    func testDiskErrorsAndReport() throws {
+        let text = """
+        Timestamp               Ty Process[PID:TID]
+        2026-12-01 10:00:01.123 E  kernel[0:1a2] disk4s1: I/O error.
+        2026-12-03 11:30:00.000 E  kernel[0:1a2] disk4s1: I/O error.
+        2026-12-02 09:00:00.000 E  kernel[0:1a2] apfs: disk3s5 object corrupt
+        """
+        let found = IntegrityCheck.parseDiskErrors(text)
+        XCTAssertEqual(found.map(\.device), ["disk4s1", "disk3s5"])
+        XCTAssertEqual(found[0].times, 2)
+        XCTAssertEqual(found[0].lastSeen, "2026-12-03 11:30")
+        XCTAssertTrue(IntegrityCheck.diskErrorArguments().contains("30d"))
+        let (none, why) = IntegrityCheck.diskErrors { _, _ in (0, "") }
+        XCTAssertTrue(none.isEmpty)
+        XCTAssertNil(why)
+        let folder = NSTemporaryDirectory() + "kc-int-\(UUID().uuidString)"
+        defer { try? FileManager.default.removeItem(atPath: folder) }
+        let path = try IntegrityCheck.writeReport([("System Files", .noProblems, ["Everything is sound."])], folder: folder)
+        XCTAssertTrue(try String(contentsOfFile: path, encoding: .utf8).contains("System Files: No Problems"))
+    }
 }

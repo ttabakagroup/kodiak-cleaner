@@ -179,6 +179,22 @@ enum Screenshots {
             archives.session = nil
             archives.openGroup = "file"
         }
+        // Integrity Check cards (as Windows), with sample results.
+        let integrity = IntegrityCheckState.shared
+        integrity.found = [IntegrityCheck.Finding(name: "Zed", kind: "App", status: .problem, detail: "A sealed resource is missing or invalid.", path: "/Applications/Zed.app"),
+                           IntegrityCheck.Finding(name: "Safari", kind: "App", status: .ok, detail: "Matches its developer's signature.", path: "/Applications/Safari.app")]
+        integrity.errors = [IntegrityCheck.DiskError(device: "disk4s1", meaning: "A read or write failed. Once is often a loose cable; again and again means the drive is failing.", times: 14, lastSeen: "2026-12-05 22:41")]
+        var ssd = DriveHealth.Snapshot(device: "/dev/disk0")
+        ssd.model = "APPLE SSD AP1024Z"; ssd.kind = "NVMe SSD"; ssd.size = 1_000_555_581_440; ssd.outlook = .good
+        integrity.drives = [ssd]
+        integrity.results = ["apps": (.problems, "1 app no longer matches its developer's signature.", "Last checked 2026-12-06 21:30."),
+                             "history": (.problems, "14 errors on 1 device in the last 30 days.", "Last checked 2026-12-06 21:30."),
+                             "filesystem": (.noProblems, "The startup disk's file system is sound.", "Last checked 2026-12-06 21:30."),
+                             "health": (.noProblems, "1 drive checked; none needs replacing.", "Last checked 2026-12-06 21:30."),
+                             "protection": (.noProblems, "System Integrity Protection and the Sealed System Volume are on.", "Last checked 2026-12-06 21:30.")]
+        integrity.status = "Problems found in Apps, Drive Error History. Report saved."
+        model.page = .integrity
+        await capture(MainLayout(), dark: false, to: "\(folder)/integrity-cards.png", model: model, tall: true)
         // Tools That Are Due: the pop-up with both tools due.
         model.dueList = [DueTools.DueNow(tool: DueTools.all[0], lastRun: nil, days: 14),
                          DueTools.DueNow(tool: DueTools.all[1], lastRun: Date().addingTimeInterval(-47 * 86400), days: 30)]

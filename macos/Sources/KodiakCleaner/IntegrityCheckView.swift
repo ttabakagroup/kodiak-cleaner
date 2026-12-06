@@ -2,46 +2,141 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
-/// Integrity Check (as the Windows and Linux editions): macOS's protection, the startup disk and every app's signature, read-only.
-/// Logic in KodiakCore/IntegrityCheck.swift.
+/// Integrity Check, laid out like the Windows edition's: a Check and Repair card with Check Everything and Open Reports, then
+/// one card per check, A to Z (Apps, Drive Error History, Drive File System, Drive Health, System Protection), each with its
+/// result, what it found, when it last ran and its own Check. Read-only. Logic in KodiakCore/IntegrityCheck.swift.
 @MainActor
 final class IntegrityCheckState: ObservableObject {
     static let shared = IntegrityCheckState()
     @Published var found: [IntegrityCheck.Finding] = []
-    @Published var checked = false
-    @Published var busy = false
+    @Published var errors: [IntegrityCheck.DiskError] = []
+    @Published var drives: [DriveHealth.Snapshot] = []
+    @Published var results: [String: (IntegrityCheck.Result, String, String)] = [:]   // card -> (result, summary, last run)
+    @Published var busy = Set<String>()
     @Published var progress = ""
+    @Published var status = ""
     @Published var problemsOnly = false
+    @Published var selection = Set<String>()
+    @Published var errorSelection = Set<String>()
+    @Published var driveSelection = Set<String>()
+    private var queue: [() -> Void]?
 
-    func check(asAdministrator: Bool = false) {
-        busy = true
-        progress = "Checking macOS's protection and the startup disk…"
+    var checked: Bool { results["apps"] != nil }
+
+    func result(_ card: String) -> (IntegrityCheck.Result, String, String) { results[card] ?? (.notChecked, "", "Not checked yet.") }
+
+    private func set(_ card: String, _ result: IntegrityCheck.Result, _ summary: String) {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        results[card] = (result, summary, "Last checked \(f.string(from: Date())).")
+        busy.remove(card)
+        next()
+    }
+
+    func checkApps() {
+        guard busy.insert("apps").inserted else { return }
+        progress = "Checking apps…"
         Task.detached(priority: .userInitiated) {
-            let result = IntegrityCheck.check(asAdministrator: asAdministrator) { done, total in
-                Task { @MainActor in IntegrityCheckState.shared.progress = "Checking apps: \(done) of \(total)…" }
+            let list = IntegrityCheck.apps()
+            var out: [IntegrityCheck.Finding] = []
+            for (i, app) in list.enumerated() {
+                out.append(IntegrityCheck.checkApp(app))
+                if i % 10 == 0 { Task { @MainActor in IntegrityCheckState.shared.progress = "Checking apps: \(i + 1) of \(list.count)…" } }
             }
+            let apps = out
             await MainActor.run {
                 let state = IntegrityCheckState.shared
-                state.found = result
-                state.checked = true
-                state.busy = false
-                state.progress = IntegrityCheck.summary(result)
+                state.found = state.found.filter { $0.kind != "App" } + apps
+                state.progress = ""
+                let bad = apps.filter { $0.status == .problem }.count
+                state.set("apps", bad > 0 ? .problems : .noProblems, bad > 0 ? "\(plural(bad, "app")) no longer match their developer's signature." : "\(plural(apps.count, "app")) checked; every signed app is whole.")
             }
         }
     }
 
-    func checkDiskAsAdministrator() {
-        busy = true
-        progress = "Checking the startup disk…"
+    func checkProtection() {
+        guard busy.insert("protection").inserted else { return }
         Task.detached(priority: .userInitiated) {
-            let disk = IntegrityCheck.startupDisk(asAdministrator: true)
+            let found = IntegrityCheck.protection()
             await MainActor.run {
                 let state = IntegrityCheckState.shared
-                if let i = state.found.firstIndex(where: { $0.kind == "Startup Disk" }) { state.found[i] = disk }
-                state.busy = false
-                state.progress = IntegrityCheck.summary(state.found)
+                state.found = state.found.filter { $0.kind != "Protection" } + found
+                let off = found.filter { $0.status == .problem }
+                state.set("protection", found.isEmpty ? .couldnt : off.isEmpty ? .noProblems : .problems,
+                          found.isEmpty ? "csrutil didn't answer." : off.isEmpty ? "System Integrity Protection and the Sealed System Volume are on." : off.map(\.detail).joined(separator: " "))
             }
         }
+    }
+
+    func checkDisk(asAdministrator: Bool = false) {
+        guard busy.insert("filesystem").inserted else { return }
+        Task.detached(priority: .userInitiated) {
+            let disk = IntegrityCheck.startupDisk(asAdministrator: asAdministrator)
+            await MainActor.run {
+                let state = IntegrityCheckState.shared
+                state.found = state.found.filter { $0.kind != "Startup Disk" } + [disk]
+                state.set("filesystem", disk.status == .ok ? .noProblems : disk.status == .problem ? .problems : .couldnt, disk.detail)
+            }
+        }
+    }
+
+    func checkErrors() {
+        guard busy.insert("history").inserted else { return }
+        Task.detached(priority: .userInitiated) {
+            let (errors, why) = IntegrityCheck.diskErrors()
+            await MainActor.run {
+                let state = IntegrityCheckState.shared
+                state.errors = errors
+                let total = errors.reduce(0) { $0 + $1.times }
+                state.set("history", why != nil ? .couldnt : errors.isEmpty ? .noProblems : .problems,
+                          why ?? (errors.isEmpty ? "No drive errors in the last 30 days." : "\(plural(total, "error")) on \(plural(Set(errors.map(\.device)).count, "device")) in the last 30 days."))
+            }
+        }
+    }
+
+    func checkHealth() {
+        guard busy.insert("health").inserted else { return }
+        Task.detached(priority: .userInitiated) {
+            let drives = DriveHealth.check(DriveHealth.read()).map(\.0)
+            await MainActor.run {
+                let state = IntegrityCheckState.shared
+                state.drives = drives
+                let bad = drives.filter { $0.outlook >= .soon }
+                state.set("health", drives.isEmpty ? .couldnt : bad.isEmpty ? .noProblems : .problems,
+                          drives.isEmpty ? "No drive shared its self-monitoring." : bad.isEmpty ? "\(plural(drives.count, "drive")) checked; none needs replacing." : "\(plural(bad.count, "drive")) should be replaced: \(bad.map(\.name).joined(separator: ", ")).")
+            }
+        }
+    }
+
+    func checkEverything() {
+        guard busy.isEmpty, queue == nil else { return }
+        status = "Checking everything…"
+        queue = [checkApps, checkErrors, checkDisk, checkHealth, checkProtection]
+        next()
+    }
+
+    private func next() {
+        guard var q = queue, busy.isEmpty else { return }
+        if !q.isEmpty {
+            let step = q.removeFirst()
+            queue = q
+            step()
+            return
+        }
+        queue = nil
+        let titles = [("apps", "Apps"), ("history", "Drive Error History"), ("filesystem", "Drive File System"), ("health", "Drive Health"), ("protection", "System Protection")]
+        var sections = titles.map { key, title in (title, result(key).0, [result(key).1]) }
+        sections[0].2 += found.filter { $0.kind == "App" && $0.status == .problem }.map { "\($0.name): \($0.detail)" }
+        sections[1].2 += errors.map { "\($0.lastSeen)  \($0.device)  \($0.times)x  \($0.meaning)" }
+        sections[3].2 += drives.map { "\($0.name) (\($0.device)): \($0.outlook.name)" }
+        let saved = (try? IntegrityCheck.writeReport(sections)) != nil ? " Report saved." : ""
+        let bad = titles.filter { result($0.0).0 == .problems }.map(\.1)
+        status = (bad.isEmpty ? "No problems found." : "Problems found in \(bad.joined(separator: ", ")).") + saved
+    }
+
+    func openReports() {
+        try? FileManager.default.createDirectory(atPath: IntegrityCheck.reportsFolder, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(URL(fileURLWithPath: IntegrityCheck.reportsFolder))
     }
 }
 
@@ -50,58 +145,104 @@ struct IntegrityCheckView: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let shown = state.problemsOnly ? state.found.filter { $0.status != .ok } : state.found
-        VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Integrity Check", subtitle: "Checks that macOS's own protection is on, that the startup disk is sound and that every app still matches its developer's signature. Nothing is changed.")
-            HStack(spacing: 10) {
-                Button { state.check() } label: { Label("Check My Mac", systemImage: "checkmark.shield") }.kcButton(.primary).disabled(state.busy)
-                if state.found.contains(where: IntegrityCheck.needsAdmin) {
-                    Button("Check the Startup Disk as Administrator") { state.checkDiskAsAdministrator() }.kcButton(.secondary).disabled(state.busy)
-                }
-                Spacer()
-                LabeledSwitch(title: "Problems Only", isOn: $state.problemsOnly).disabled(!state.checked)
-            }
-            if !state.progress.isEmpty { Caption(state.progress) }
-            HStack(spacing: 0) {
-                Text("Name").frame(width: 220, alignment: .leading)
-                Text("Kind").frame(width: 110, alignment: .leading)
-                Text("Result").frame(width: 110, alignment: .leading)
-                Text("Details").frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .font(theme.body(12, weight: .semibold)).foregroundStyle(theme.muted).padding(.horizontal, 12)
-            ListBox {
-                if state.busy && state.found.isEmpty {
-                    Caption("Checking… Every app is read, so this can take a minute or two.").padding(20)
-                } else if !state.checked {
-                    Caption("Click Check My Mac to look for problems.").padding(20)
-                } else if shown.isEmpty {
-                    Caption("No problems found.").padding(20)
-                }
-                ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
-                    HStack(spacing: 0) {
-                        Text(item.name).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).frame(width: 220, alignment: .leading)
-                        Text(item.kind).font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 110, alignment: .leading)
-                        Text(item.status.rawValue).font(theme.body(12, weight: item.status == .problem ? .semibold : .regular))
-                            .foregroundStyle(item.status == .problem ? theme.danger : theme.text).frame(width: 110, alignment: .leading)
-                        Text(item.detail).font(theme.body(12)).foregroundStyle(theme.text).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(index % 2 == 1 ? theme.rowAlt : Color.clear)
-                    .help(item.path.isEmpty ? item.detail : item.path + "\n" + item.detail)
-                    .accessibilityElement(children: .combine)
-                    .contextMenu {
-                        if item.kind == "App" {
-                            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)]) }
-                        }
-                        Button("Copy Details") {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString("\(item.name): \(item.status.rawValue). \(item.detail)", forType: .string)
-                        }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                PageHeader(title: "Integrity Check", subtitle: "Check macOS's own protection, your drives and apps for damage, using macOS's own tools. Checking only reads.")
+                Card(title: "Check and Repair", subtitle: "Runs every check below, one after another, and saves a report.") {
+                    HStack(spacing: 10) {
+                        Button { state.checkEverything() } label: { Label("Check Everything", systemImage: "checkmark.shield") }.kcButton(.primary).disabled(!state.busy.isEmpty)
+                        Button { state.openReports() } label: { Label("Open Reports", systemImage: "folder") }.kcButton(.secondary)
+                        Spacer()
+                        Caption(state.status)
                     }
                 }
+                appsCard
+                checkCard("history", "Drive Error History", "Read and write errors macOS logged for your drives in the last 30 days. A few now and then is normal; many, or more each week, points to a cable or a failing drive.",
+                          buttons: AnyView(Button("Check") { state.checkErrors() }.kcButton(.secondary).disabled(state.busy.contains("history")))) {
+                    KCTable(columns: [("Last Seen", 130), ("Device", 90), ("Times", 60), ("What It Means", 0)],
+                            rows: state.errors.map { ($0.id, [$0.lastSeen, $0.device, "\($0.times)", $0.meaning]) },
+                            empty: state.result("history").0 == .notChecked ? "Click Check to read the system log. It can take a minute." : "No drive errors in the last 30 days.",
+                            selection: $state.errorSelection,
+                            menu: { keys in
+                                let items = state.errors.filter { keys.contains($0.id) }
+                                return [("Copy Details", true, { copy(items.map { "\($0.lastSeen) \($0.device) \($0.times)x: \($0.meaning)" }.joined(separator: "\n")) }),
+                                        ("Open Drive Health", true, { AppModel.shared.page = .drivehealth })]
+                            })
+                    .frame(height: 150)
+                }
+                checkCard("filesystem", "Drive File System", "Checks the startup disk's file system with diskutil verifyVolume, read-only. A problem is fixed with First Aid in macOS Recovery.",
+                          buttons: AnyView(HStack(spacing: 8) {
+                              Button("Check") { state.checkDisk() }.kcButton(.secondary).disabled(state.busy.contains("filesystem"))
+                              if state.found.contains(where: IntegrityCheck.needsAdmin) {
+                                  Button("Check as Administrator") { state.checkDisk(asAdministrator: true) }.kcButton(.secondary).disabled(state.busy.contains("filesystem"))
+                              }
+                          })) { EmptyView() }
+                checkCard("health", "Drive Health", "What each drive's own self-monitoring says. Drive Health has the details and the surface test.",
+                          buttons: AnyView(HStack(spacing: 8) {
+                              Button("Check") { state.checkHealth() }.kcButton(.secondary).disabled(state.busy.contains("health"))
+                              Button { AppModel.shared.page = .drivehealth } label: { Label("Open Drive Health", systemImage: "internaldrive") }.kcButton(.secondary)
+                          })) {
+                    KCTable(columns: [("Drive", 0), ("Type", 100), ("Size", 90), ("Health", 150)],
+                            rows: state.drives.map { ($0.key, [$0.name + " (\($0.device))", $0.kind, $0.size > 0 ? formatBytes($0.size) : "", $0.outlook.name]) },
+                            empty: "Click Check to read each drive's self-monitoring.",
+                            selection: $state.driveSelection,
+                            menu: { keys in
+                                let items = state.drives.filter { keys.contains($0.key) }
+                                return [("Copy Details", true, { copy(items.map { "\($0.name) (\($0.device)): \($0.outlook.name)" }.joined(separator: "\n")) }),
+                                        ("Open Drive Health", true, { AppModel.shared.page = .drivehealth })]
+                            },
+                            activate: { _ in AppModel.shared.page = .drivehealth })
+                    .frame(height: 130)
+                }
+                checkCard("protection", "System Protection", "Checks that System Integrity Protection and the Sealed System Volume are on. macOS checks its own files against Apple's signature at every start, so they can't be put back one by one; turn protection back on from macOS Recovery.",
+                          buttons: AnyView(Button("Check") { state.checkProtection() }.kcButton(.secondary).disabled(state.busy.contains("protection")))) { EmptyView() }
+                Caption("Not on Mac: Memory Test (Apple Diagnostics: hold D, or the power button on Apple silicon, while the Mac starts) and Package Database (macOS has none).")
             }
-            Caption("macOS keeps its system files on a sealed volume it checks at every start, so they can't be put back one by one. A disk problem is fixed with First Aid in macOS Recovery; a damaged app by installing it again.")
+            .padding(28)
         }
-        .padding(28)
+    }
+
+    private var appsCard: some View {
+        let apps = state.found.filter { $0.kind == "App" }
+        let shown = state.problemsOnly ? apps.filter { $0.status != .ok } : apps
+        return checkCard("apps", "Apps", "Checks that every app in Applications still matches its developer's signature (codesign). A damaged app is fixed by installing it again.",
+                         buttons: AnyView(HStack(spacing: 8) {
+                             LabeledSwitch(title: "Problems Only", isOn: $state.problemsOnly).disabled(!state.checked)
+                             Button("Check") { state.checkApps() }.kcButton(.secondary).disabled(state.busy.contains("apps"))
+                         })) {
+            if !state.progress.isEmpty { Caption(state.progress) }
+            KCTable(columns: [("Name", 220), ("Result", 110), ("Details", 0)],
+                    rows: shown.map { ($0.id, [$0.name, $0.status.rawValue, $0.detail]) },
+                    empty: !state.checked ? "Click Check. Every app is read, so this can take a minute or two." : "No problems found.",
+                    selection: $state.selection,
+                    menu: { keys in
+                        let items = apps.filter { keys.contains($0.id) }
+                        return [("Copy Details", true, { copy(items.map { "\($0.name): \($0.status.rawValue). \($0.detail)" }.joined(separator: "\n")) }),
+                                ("Show in Finder", !items.isEmpty, { NSWorkspace.shared.activateFileViewerSelecting(items.map { URL(fileURLWithPath: $0.path) }) })]
+                    })
+            .frame(height: 220)
+        }
+    }
+
+    private func checkCard<Content: View>(_ key: String, _ title: String, _ description: String, buttons: AnyView, @ViewBuilder content: () -> Content) -> some View {
+        let (result, summary, lastRun) = state.result(key)
+        return Card {
+            HStack(spacing: 10) {
+                Text(title).font(theme.display(17)).foregroundStyle(theme.text)
+                Chip(text: state.busy.contains(key) ? "Checking…" : result.rawValue,
+                     icon: result == .noProblems ? "checkmark" : result == .problems ? "exclamationmark.triangle.fill" : nil)
+                Spacer()
+                buttons
+            }
+            Caption(description)
+            if !summary.isEmpty { Text(summary).font(theme.body(13)).foregroundStyle(result == .problems ? theme.danger : theme.text) }
+            Caption(lastRun)
+            content()
+        }
+    }
+
+    private func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
     }
 }
