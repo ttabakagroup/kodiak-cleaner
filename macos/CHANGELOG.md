@@ -5,6 +5,7 @@
 ### Added
 - **Check My Mac:** a new page that looks at free space, the last cleaning, startup programs, the Trash, how long since the last restart (and updates waiting for one) and battery health, worst first, with a button to the page that helps. Nothing is changed.
 - **Clean Everything:** a new button on the Cleaner. It lists every item on this Mac with the recommended ones ticked and the reason each other one is left out, keeps your ticks for next time, and cleans them after one question.
+- **Cookies to Keep:** Settings > Cleaning can list sites you stay signed in to. Clearing a browser's cookies then removes every other site's cookies and keeps theirs (subdomains too). Safari's cookies can't be cleared one site at a time, so Safari's Cookies item is skipped while the list has sites.
 - **Find a Tool:** a search box at the top of the sidebar (Command-K). Type a few letters or what you want to do, such as "erase" or "slow start", and press Return to open the first match.
 - **Low Space Alert:** a notification when a drive is almost full (Settings > General). Pick Off or Under 5, 10, 20 or 50 GB Free; it warns once until the drive has room again. Click it to open the Cleaner.
 - **System Information:** this Mac's model, processor, memory, graphics, drives and battery health, with Copy All. It sits above Settings in the sidebar.

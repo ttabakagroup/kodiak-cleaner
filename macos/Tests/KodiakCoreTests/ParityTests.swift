@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(SQLite3)
+import SQLite3
+#endif
 @testable import KodiakCore
 
 /// Tool headings and Find a Tool, Favorites, Low Space Alert, Battery Health, Check My PC, Undo Center and Clean Everything
@@ -117,4 +120,34 @@ final class ParityTests: XCTestCase {
         XCTAssertEqual(SystemInfo.friendlyDuration(60), "1 minute")
         XCTAssertEqual(SystemInfo.parseGraphics("Graphics/Displays:\n\n    Apple M2:\n\n      Chipset Model: Apple M2\n"), ["Apple M2"])
     }
+
+    func testCookiesToKeepNames() {
+        XCTAssertEqual(CookieKeep.normalize("https://www.Google.com/mail?x=1"), "google.com")
+        XCTAssertEqual(CookieKeep.normalize("github.com:443"), "github.com")
+        XCTAssertNil(CookieKeep.normalize("localhost"))
+        XCTAssertNil(CookieKeep.normalize("bad site.com"))
+        XCTAssertEqual(CookieKeep.clean(["b.com", "A.com", "junk", "b.com"]), ["a.com", "b.com"])
+        XCTAssertTrue(CookieKeep.keeps(".mail.google.com", ["google.com"]))
+        XCTAssertFalse(CookieKeep.keeps("notgoogle.com", ["google.com"]))
+        XCTAssertTrue(CookieKeep.isCookieFile("/x/Default/Network/Cookies"))
+        XCTAssertFalse(CookieKeep.isCookieFile("/x/Default/Cookies-journal"))
+    }
+
+    #if canImport(SQLite3)
+    func testCookiesToKeepRemovesOnlyOtherSites() throws {
+        let folder = NSTemporaryDirectory() + "kc-cookies-\(UUID().uuidString)"
+        try FileManager.default.createDirectory(atPath: folder + "/Network", withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(atPath: folder) }
+        let chrome = folder + "/Network/Cookies", fox = folder + "/cookies.sqlite"
+        for (path, table, column) in [(chrome, "cookies", "host_key"), (fox, "moz_cookies", "host")] {
+            var db: OpaquePointer?
+            XCTAssertEqual(sqlite3_open(path, &db), SQLITE_OK)
+            sqlite3_exec(db, "CREATE TABLE \(table) (\(column) TEXT, name TEXT); INSERT INTO \(table) VALUES ('.google.com','a'),('mail.google.com','b'),('.ads.net','c');", nil, nil, nil)
+            sqlite3_close(db)
+        }
+        XCTAssertEqual(CookieKeep.counts([chrome, fox], keep: ["google.com"])?.gone, 2)
+        XCTAssertEqual(CookieKeep.counts([chrome, fox], keep: ["google.com"], remove: true)?.kept, 4)
+        XCTAssertEqual(CookieKeep.counts([chrome, fox], keep: ["google.com"])?.gone, 0)
+    }
+    #endif
 }

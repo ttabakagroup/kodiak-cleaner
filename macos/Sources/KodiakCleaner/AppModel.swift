@@ -77,6 +77,7 @@ final class AppModel: ObservableObject {
             // A Supporter (a code just entered, or the Developer page's preview) never gets the support reminder.
             if settings.showDonationPrompt && plan.isSupporter { settings.showDonationPrompt = false }
             if settings.selected != oldValue.selected { selectedCache = nil }
+            if settings.cookiesToKeep != oldValue.cookiesToKeep { CookieKeep.sites = settings.cookiesToKeep }
             if settings != oldValue { settings.save() }
         }
     }
@@ -117,6 +118,7 @@ final class AppModel: ObservableObject {
 
     init() {
         settings = AppSettings.load()
+        CookieKeep.sites = settings.cookiesToKeep
         targets = Cleaner.available()
         NotificationCenter.default.addObserver(forName: NSColor.systemColorsDidChangeNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in AppModel.shared.systemAccent = Theme.systemAccentHex() }

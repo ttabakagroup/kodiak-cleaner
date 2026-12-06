@@ -32,6 +32,8 @@ public struct AppSettings: Codable, Equatable {
     public var sortBy = "default"
     /// Clean Everything's own ticks (nil = the recommended ones).
     public var cleanEverything: [String]? = nil
+    /// Cookies to Keep: sites whose cookies the Cleaner leaves alone (CookieKeep).
+    public var cookiesToKeep: [String] = []
     public var cleanerHistory: [String: Cleaner.History] = [:]
     // Triggers
     public var hideProtected = true
@@ -73,6 +75,7 @@ public struct AppSettings: Codable, Equatable {
         lowSpaceGB = LowSpace.normalize(get(.lowSpaceGB, d.lowSpaceGB))
         lowSpaceWarned = get(.lowSpaceWarned, d.lowSpaceWarned)
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil
+        cookiesToKeep = CookieKeep.clean(get(.cookiesToKeep, d.cookiesToKeep))
         textSize = min(200, max(80, get(.textSize, d.textSize)))
         if !["default", "a-z"].contains(settingsSort) { settingsSort = "default" }
         confirmBeforeCleaning = get(.confirmBeforeCleaning, d.confirmBeforeCleaning)

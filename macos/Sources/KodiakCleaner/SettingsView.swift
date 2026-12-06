@@ -184,6 +184,17 @@ private struct GeneralSettings: View {
 
 private struct CleaningSettings: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.theme) private var theme
+    @State private var newSite = ""
+
+    private func addSite() {
+        guard let site = CookieKeep.normalize(newSite) else {
+            model.tell("That Isn't a Site Name", "Type a site such as google.com or https://www.google.com.")
+            return
+        }
+        newSite = ""
+        model.settings.cookiesToKeep = CookieKeep.clean(model.settings.cookiesToKeep + [site])
+    }
 
     var body: some View {
         PageHeader(title: "Cleaning", subtitle: "How the Cleaner works.")
@@ -194,6 +205,24 @@ private struct CleaningSettings: View {
                       isOn: $model.settings.keepRecentTempFiles)
             SwitchRow(title: "Skip Programs That Are Open", help: "Leaves a browser or app alone while it's running, so nothing breaks.",
                       isOn: $model.settings.skipOpenPrograms)
+        }
+        Card(title: "Cookies to Keep", subtitle: "Sites you stay signed in to when the Cleaner clears browser cookies. Every other site's cookies are removed; these sites and their subdomains keep theirs. Safari's cookies can't be cleared one site at a time, so Safari's Cookies item is skipped while this list has sites.") {
+            HStack(spacing: 10) {
+                TextField("Site to Keep", text: $newSite, prompt: Text("example.com")).kcField().frame(maxWidth: 320)
+                    .onSubmit(addSite)
+                Button("Add Site", action: addSite).kcButton(.secondary)
+            }
+            if model.settings.cookiesToKeep.isEmpty {
+                Caption("No sites yet. Browser cookies are cleared for every site.")
+            }
+            ForEach(model.settings.cookiesToKeep, id: \.self) { site in
+                HStack(spacing: 10) {
+                    Text(site).font(theme.body(13)).foregroundStyle(theme.text)
+                    Spacer()
+                    Button("Remove") { model.settings.cookiesToKeep.removeAll { $0 == site } }.kcButton(.secondary)
+                        .help("Stop keeping \(site)'s cookies")
+                }
+            }
         }
         Card(title: "What Kodiak Cleaner Touches", subtitle: "Only files in your own home folder and your own temporary folder. Nothing on the rest of the Mac, and never anything that needs your administrator password. Links are removed, never followed.") {
             EmptyView()
