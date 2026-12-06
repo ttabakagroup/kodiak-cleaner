@@ -20,7 +20,14 @@ struct DialogView: View {
                 Spacer()
                 if let cancel = request.cancel {
                     Button(cancel) { model.dialog = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
-                    Button(request.confirm) { finish() }.kcButton(request.danger ? .danger : .primary)
+                    if let other = request.other {
+                        Button(other) {
+                            let action = request.otherAction
+                            model.dialog = nil
+                            DispatchQueue.main.async { action?() }
+                        }.kcButton(.danger)
+                    }
+                    Button(request.confirm) { finish() }.kcButton(request.danger ? .danger : .primary).fixedSize()
                 } else {
                     Button(request.confirm) { finish() }.kcButton(.primary).keyboardShortcut(.defaultAction)
                 }

@@ -218,6 +218,22 @@ private struct CleaningSettings: View {
             SwitchRow(title: "Skip Programs That Are Open", help: "Leaves a browser or app alone while it's running, so nothing breaks.",
                       isOn: $model.settings.skipOpenPrograms)
         }
+        Card(title: "Big Cleaning Safeguard", subtitle: "A cleaning is big when it would remove more than the size you pick, or much more than your usual cleaning (3 times as much and at least 500 MB more, once there are 3 cleanings to compare). Cleanings without a window can't ask, so Ask Me First stops them and sends a notification.") {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Big Cleaning Size").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    Caption("Off turns the safeguard off.")
+                }
+                Spacer()
+                Picker("Big Cleaning Size", selection: $model.settings.bigCleaningGB) {
+                    Text("Off").tag(0)
+                    ForEach(BigCleaning.sizeChoices, id: \.self) { Text("Over \($0) GB").tag($0) }
+                }.labelsHidden().frame(width: 140)
+            }
+            Text("When a Cleaning Is Big").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+            Segmented(options: BigCleaning.actions, selection: $model.settings.bigCleaningAction)
+            Caption("Back Up the Files First saves every file in one ZIP in Backups/Big Cleanings, kept for 7 days.")
+        }
         Card(title: "Cookies to Keep", subtitle: "Sites you stay signed in to when the Cleaner clears browser cookies. Every other site's cookies are removed; these sites and their subdomains keep theirs. Safari's cookies can't be cleared one site at a time, so Safari's Cookies item is skipped while this list has sites.") {
             HStack(spacing: 10) {
                 TextField("Site to Keep", text: $newSite, prompt: Text("example.com")).kcField().frame(maxWidth: 320)

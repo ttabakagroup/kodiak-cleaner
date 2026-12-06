@@ -34,6 +34,9 @@ public struct AppSettings: Codable, Equatable {
     public var cleanEverything: [String]? = nil
     /// Cookies to Keep: sites whose cookies the Cleaner leaves alone (CookieKeep).
     public var cookiesToKeep: [String] = []
+    /// Big Cleaning Safeguard (as the Windows and Linux editions): 0 (Off) or 1-50 GB, and ask, backup or stop.
+    public var bigCleaningGB = 5
+    public var bigCleaningAction = "ask"
     public var cleanerHistory: [String: Cleaner.History] = [:]
     // Triggers
     public var hideProtected = true
@@ -84,6 +87,8 @@ public struct AppSettings: Codable, Equatable {
         lowSpaceWarned = get(.lowSpaceWarned, d.lowSpaceWarned)
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil
         cookiesToKeep = CookieKeep.clean(get(.cookiesToKeep, d.cookiesToKeep))
+        bigCleaningGB = BigCleaning.normalizeSize(get(.bigCleaningGB, d.bigCleaningGB))
+        bigCleaningAction = BigCleaning.normalizeAction(get(.bigCleaningAction, d.bigCleaningAction))
         textSize = min(200, max(80, get(.textSize, d.textSize)))
         strongDangerWarnings = get(.strongDangerWarnings, d.strongDangerWarnings)
         resourceWatch = get(.resourceWatch, d.resourceWatch)

@@ -203,14 +203,14 @@ enum DriveHealthHeadless {
     }
 
     /// A notification from the quick-scan launch agent when a drive needs attention.
-    static func notify(_ text: String) {
+    static func notify(_ text: String, title: String = "Drive Health") {
         guard Bundle.main.bundleIdentifier != nil else { return }
         let done = DispatchSemaphore(value: 0)
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert]) { granted, _ in
             guard granted else { done.signal(); return }
             let content = UNMutableNotificationContent()
-            content.title = "Drive Health"
+            content.title = title
             content.body = text
             center.add(UNNotificationRequest(identifier: "drive-health-\(UUID().uuidString)", content: content, trigger: nil)) { _ in done.signal() }
         }

@@ -78,6 +78,9 @@ struct DialogRequest: Identifiable {
     var cancel: String? = "Cancel"
     var danger = false
     var action: (() -> Void)? = nil
+    /// A second way to go on (Big Cleaning Safeguard's Clean Without a Backup), shown in the danger style.
+    var other: String? = nil
+    var otherAction: (() -> Void)? = nil
 }
 
 enum SheetKind: Identifiable, Equatable {
@@ -407,6 +410,7 @@ final class AppModel: ObservableObject {
         let chosen = chosenTargets()
         if chosen.isEmpty { tell("Nothing Ticked", "Tick at least one item first."); return }
         let go = {
+            if self.bigCleaningStops(chosen) { return }
             if self.settings.confirmBeforeCleaning {
                 let ready = chosen.compactMap { self.findings[$0.id] }.filter { $0.skipped.isEmpty }
                 let total = ready.reduce(Int64(0)) { $0 + $1.size }
@@ -421,7 +425,43 @@ final class AppModel: ObservableObject {
         if chosen.allSatisfy({ findings[$0.id] != nil }) { go() } else { analyze(then: go) }
     }
 
-    func cleanTargets(_ chosen: [CleanTarget]) {
+    /// Big Cleaning Safeguard (Settings > Cleaning, as the Windows and Linux editions): true when it took over (asked,
+    /// backed up, or stopped) and the normal question shouldn't show.
+    func bigCleaningStops(_ chosen: [CleanTarget]) -> Bool {
+        let ready = chosen.compactMap { findings[$0.id] }.filter { $0.skipped.isEmpty }
+        guard let reason = BigCleaning.why(ready.reduce(0) { $0 + $1.size }, settings: settings) else { return false }
+        let top = BigCleaning.biggest(ready)
+        switch BigCleaning.normalizeAction(settings.bigCleaningAction) {
+        case "stop":
+            summary = "Nothing was cleaned: this cleaning is big (\(reason))."
+            tell("This Cleaning Is Too Big", "Nothing was cleaned: this cleaning is big (\(reason)).\n\nThe biggest items:\n\(top)\n\nUntick some items, or change Settings > Cleaning > Big Cleaning Safeguard.")
+        case "backup":
+            backUpThenClean(chosen, ready)
+        default:
+            ask(DialogRequest(title: "This Is a Big Cleaning",
+                              message: "This cleaning would remove \(reason).\n\nThe biggest items:\n\(top)\n\nBack Up and Clean saves every file in one ZIP in Backups/Big Cleanings first (kept 7 days).",
+                              confirm: "Back Up and Clean", action: { self.backUpThenClean(chosen, ready) },
+                              other: "Clean Without a Backup", otherAction: { self.cleanTargets(chosen) }))
+        }
+        return true
+    }
+
+    func backUpThenClean(_ chosen: [CleanTarget], _ ready: [Finding]) {
+        working = "Backing up the files first…"
+        Task.detached(priority: .userInitiated) {
+            do {
+                let line = try BigCleaning.backUp(ready)
+                await MainActor.run { AppModel.shared.cleanTargets(chosen, note: line) }
+            } catch {
+                await MainActor.run {
+                    AppModel.shared.working = nil
+                    AppModel.shared.tell("Couldn't Back Up the Files", "Nothing was cleaned. \(error)")
+                }
+            }
+        }
+    }
+
+    func cleanTargets(_ chosen: [CleanTarget], note: String = "") {
         let findings = chosen.compactMap { self.findings[$0.id] }
         // Programs may have been opened since Analyze: check again right before cleaning.
         let running = settings.skipOpenPrograms ? AppModel.runningPrograms() : nil
@@ -441,6 +481,12 @@ final class AppModel: ObservableObject {
                 }
                 let freed = results.values.reduce(Int64(0)) { $0 + $1.freed }
                 model.summary = "Freed \(formatBytes(freed))."
+                if freed > 0 {
+                    let usual = BigCleaning.usual(BigCleaning.load())
+                    BigCleaning.add(findings.map { BigCleaning.Item(group: $0.target.group, name: $0.target.name, bytes: results[$0.target.id]?.freed ?? 0) })
+                    model.summary = BigCleaning.sentence(freed, usual)
+                }
+                if !note.isEmpty { model.summary += " " + note }
                 model.findings = [:]
             }
         }

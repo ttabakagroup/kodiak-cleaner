@@ -102,6 +102,7 @@ extension AppModel {
         if chosen.isEmpty { tell("Nothing Ticked", "Tick at least one item first."); return }
         page = .cleaner
         analyzeTargets(chosen) {
+            if self.bigCleaningStops(chosen) { return }
             let ready = chosen.compactMap { self.findings[$0.id] }.filter { $0.skipped.isEmpty }
             let total = ready.reduce(Int64(0)) { $0 + $1.size }
             let files = ready.reduce(0) { $0 + $1.count }

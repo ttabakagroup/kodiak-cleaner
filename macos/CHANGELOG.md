@@ -3,6 +3,8 @@
 ## [0.8.17 Dev] - 2026-12-06
 
 ### Added
+- **Big Cleaning Safeguard:** Settings > Cleaning can stop a cleaning that's much bigger than it should be, as in the Windows and Linux editions. A cleaning is big when it would remove more than the size you pick (Off, or over 1 to 50 GB; 5 GB at first) or 3 times your usual cleaning and at least 500 MB more. Then it asks (with the five biggest items), backs every file up first in one ZIP in Backups/Big Cleanings (kept 7 days, also in the Undo Center), or doesn't clean and says why. Cleanings without a window can't ask, so Ask Me First stops them with a notification.
+- **Compared With Usual:** after each cleaning the Cleaner says how it compares with your usual cleaning (the median of the last 10).
 - **Browser Extensions:** every extension in each browser and profile (Arc, Brave, Chrome, Chromium, Edge, Firefox, Floorp, Helium, LibreWolf, Opera, Vivaldi, Zen) with its version and whether it's on, so you can spot ones you don't recognize. Read-only; right-click for Show in Finder, Copy ID and Copy Manage Address.
 - **Check My Mac:** a new page that looks at free space, the last cleaning, startup programs, the Trash, how long since the last restart (and updates waiting for one) and battery health, worst first, with a button to the page that helps. Nothing is changed.
 - **Clean Everything:** a new button on the Cleaner. It lists every item on this Mac with the recommended ones ticked and the reason each other one is left out, keeps your ticks for next time, and cleans them after one question.

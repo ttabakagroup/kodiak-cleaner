@@ -253,6 +253,10 @@ public enum Schedules {
             }
             findings.append(finding)
         }
+        if !findings.isEmpty && !BigCleaning.allowUnattended(findings, settings: settings, say: say, notify: { Schedules.notify($0) }) {
+            result.problems += 1
+            return result
+        }
         let results = Cleaner.clean(findings, running: running)
         let now = Date().timeIntervalSince1970
         for finding in findings {
@@ -269,8 +273,14 @@ public enum Schedules {
                 say("\(name): \(r.message)")
             }
         }
+        if result.freed > 0 {
+            BigCleaning.add(findings.map { BigCleaning.Item(group: $0.target.group, name: $0.target.name, bytes: results[$0.target.id]?.freed ?? 0) })
+        }
         return result
     }
+
+    /// How an unattended cleaning shows a notification (the app sets it; nothing by default).
+    nonisolated(unsafe) public static var notify: (String) -> Void = { _ in }
 
     /// The Cleaner's ticked items without Advanced Cleaning (Clean Now and Clean When You Sign In).
     public static func savedSelection(_ settings: AppSettings) -> [String] {

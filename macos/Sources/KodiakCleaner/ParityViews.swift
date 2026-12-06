@@ -258,6 +258,11 @@ struct UndoView: View {
     /// Every way to undo what Kodiak Cleaner changed, A to Z.
     private var places: [(title: String, about: String, folder: String, noun: String, button: String, action: () -> Void)] {
         [
+            ("Big Cleanings", "When Big Cleaning Safeguard backs up a big cleaning first, its files are in one ZIP here for 7 days. Open the ZIP to copy a file back.",
+             BigCleaning.backupsFolder, "backup", "Open Big Cleanings Folder", {
+                 try? FileManager.default.createDirectory(atPath: BigCleaning.backupsFolder, withIntermediateDirectories: true)
+                 NSWorkspace.shared.open(URL(fileURLWithPath: BigCleaning.backupsFolder))
+             }),
             ("Hosts File", "A copy of /etc/hosts is kept before Hosts File changes it, so the last one can be put back.",
              HostsFile.backupsFolder, "backup", "Restore Last Backup", {
                  model.page = .hosts

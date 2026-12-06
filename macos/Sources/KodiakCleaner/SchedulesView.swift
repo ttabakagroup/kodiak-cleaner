@@ -12,6 +12,7 @@ enum Headless {
     static func run(_ arguments: [String]) -> Int32 {
         var settings = AppSettings.load()
         CookieKeep.sites = settings.cookiesToKeep
+        Schedules.notify = { DriveHealthHeadless.notify($0, title: "Big Cleaning Stopped") }
         guard let lock = takeLock() else { print("Another cleaning is running."); return 0 }
         defer { close(lock) }
         let running: Set<String>? = settings.skipOpenPrograms ? MainActor.assumeIsolated { AppModel.runningPrograms() } : nil
