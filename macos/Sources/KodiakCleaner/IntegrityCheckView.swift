@@ -59,7 +59,7 @@ struct IntegrityCheckView: View {
                     Button("Check the Startup Disk as Administrator") { state.checkDiskAsAdministrator() }.kcButton(.secondary).disabled(state.busy)
                 }
                 Spacer()
-                Toggle("Problems Only", isOn: $state.problemsOnly).toggleStyle(KCSwitchStyle()).disabled(!state.checked)
+                LabeledSwitch(title: "Problems Only", isOn: $state.problemsOnly).disabled(!state.checked)
             }
             if !state.progress.isEmpty { Caption(state.progress) }
             HStack(spacing: 0) {

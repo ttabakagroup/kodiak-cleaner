@@ -116,7 +116,7 @@ struct ArchivesView: View {
                 Button { state.choose() } label: { Label("Open Archive", systemImage: "archivebox") }.kcButton(.primary)
                 Button("Extract All") { state.extract(to: nil) }.kcButton(.secondary).disabled(state.archive.isEmpty || state.busy)
                 Button("Extract To…") { state.extractTo() }.kcButton(.secondary).disabled(state.archive.isEmpty || state.busy)
-                Toggle("Replace Files Already There", isOn: $state.overwrite).toggleStyle(KCCheckboxStyle())
+                LabeledCheckbox(title: "Replace Files Already There", isOn: $state.overwrite)
                 Spacer()
                 Button("Create Archive") { state.create() }.kcButton(.secondary)
             }

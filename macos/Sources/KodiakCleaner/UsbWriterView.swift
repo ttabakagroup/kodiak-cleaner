@@ -216,7 +216,7 @@ struct UsbWriterView: View {
                 .frame(minHeight: 140)
             }
             HStack(spacing: 10) {
-                Toggle("Check the Drive Afterwards", isOn: $state.verify).toggleStyle(KCCheckboxStyle()).disabled(state.busy)
+                LabeledCheckbox(title: "Check the Drive Afterwards", isOn: $state.verify).disabled(state.busy)
                 Spacer()
                 if state.busy { Button("Stop") { state.stopWriting() }.kcButton(.secondary) }
                 Button { state.confirm() } label: { Label("Write to Drive", systemImage: "square.and.arrow.down") }

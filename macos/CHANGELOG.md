@@ -9,6 +9,9 @@
 - **Integrity Check** (Tools, Drives, as the Windows and Linux editions): Check My Mac looks at System Integrity Protection, the sealed system volume, the startup disk (diskutil verifyVolume, read-only, with a Check the Startup Disk as Administrator button when macOS wants the password) and every app's signature (codesign), and says how to fix each problem (First Aid in macOS Recovery, installing the app again). Problems Only switch; right-click Show in Finder or Copy Details. Nothing is changed. `KodiakCleaner --integrity [--all] [--admin]`.
 - **Virtual Drives** (Tools, Discs and Images, as the Windows and Linux editions): open a DMG, ISO, IMG, CDR or sparse image as a drive, read-only, with macOS's own hdiutil (no password), and Eject or Eject All to close it. Drop an image on the page or use Open Image; right-click to open the drive or show the image in Finder. `KodiakCleaner --virtualdrives [list|open|eject]`.
 
+### Fixed
+- Tick boxes beside other controls now show their names: Mass Rename (Include Subfolders, Match Case, Regular Expression, Tidy Spaces) and Tools That Are Due (Run Them Automatically) showed a bare box.
+
 ## [0.8.18 Dev] - 2026-12-06
 
 ### Fixed
