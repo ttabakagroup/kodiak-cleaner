@@ -39,6 +39,7 @@ let features: [(String, String)] = [
     ("Triggers History", "Every change is backed up first and can be restored."),
     ("Undo Center", "Every way to put back what Kodiak Cleaner changed, in one place."),
     ("Update History", "Every macOS update, App Store app and installer package, newest first."),
+    ("USB Writer", "Put an ISO or disk image on a USB drive or memory card so a computer can start from it."),
     ("Virtual Drives", "Open a disk image as a drive, read-only, and eject it again."),
 ]
 

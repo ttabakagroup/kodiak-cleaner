@@ -383,6 +383,14 @@ enum ToolCommand {
         return code != ok ? code : (found.contains { $0.status == .problem } ? partly : ok)
     }
 
+    static func usbwriter(_ a: Args) -> Int32 {
+        let disks = UsbWriter.candidates(WipeDisks.list(protectedPaths: WipeDisks.defaultProtectedPaths(appPath: Bundle.main.bundlePath)).disks)
+        return table(a, ["Drive", "Identifier", "Size", "Type", "Can It Be Used?"],
+                     disks.map { [$0.mediaName, $0.id, formatBytes($0.size), $0.kindName, UsbWriter.refusal($0, imageSize: 0) ?? "Yes"] },
+                     empty: "No external drives or memory cards are plugged in.",
+                     footer: "Writing asks three questions and the administrator password, so it's done in the window.")
+    }
+
     static func virtualdrives(_ a: Args) -> Int32 {
         let action = a.action("list", ["list", "open", "eject"])
         if action == "list" {
@@ -451,6 +459,7 @@ enum ToolCommand {
         "hosts": (hosts, ["KodiakCleaner --hosts [list]", "KodiakCleaner --hosts block SITE", "KodiakCleaner --hosts add ADDRESS SITE", "KodiakCleaner --hosts on|off|remove SITE"], "Hosts File: the entries in /etc/hosts. Changes back up the old file first and ask for the administrator password; macOS's own lines are never changed."),
         "large": (large, ["KodiakCleaner --large [FOLDER] [--min=SIZE] [--top=N] [--trash]"], "Large Files: the biggest files in a folder (your home folder unless you name one), 100 MB and up unless --min says."),
         "integrity": (integrity, ["KodiakCleaner --integrity [--all] [--admin]"], "Integrity Check: System Integrity Protection, the sealed system volume, the startup disk (diskutil verifyVolume; --admin asks for the administrator password) and every app's signature. Lists problems (--all lists everything); exit status 1 when one is found. Changes nothing."),
+        "usbwriter": (usbwriter, ["KodiakCleaner --usbwriter [list]"], "USB Writer: the external drives and memory cards an image could be written to, and why any can't. Writing is done in the window (three checks and the administrator password)."),
         "virtualdrives": (virtualdrives, ["KodiakCleaner --virtualdrives [list]", "KodiakCleaner --virtualdrives open|eject FILE [FILE...]"], "Virtual Drives: open a disk image read-only as a drive (hdiutil), list open ones, eject."),
         "rightclick": (rightclick, ["KodiakCleaner --rightclick [list] [--everyone]", "KodiakCleaner --rightclick on|off \"Name\""], "Right-Click Menu Cleanup: Finder extensions and Quick Actions. off switches an extension off (pluginkit) or moves one of your Quick Actions into Backups/Right-Click Menus; on puts it back. Apple's and everyone's are only listed."),
         "privacyswitches": (privacyswitches, ["KodiakCleaner --privacyswitches [list]", "KodiakCleaner --privacyswitches on|off ID [ID...]", "KodiakCleaner --privacyswitches all-on|all-off"], "Privacy Switches: macOS's privacy choices for your account. on makes the private choice; off puts macOS's default back; all-on is Make Everything Private."),
