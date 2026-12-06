@@ -24,9 +24,9 @@ public sealed class TaskManagerTray : IDisposable
 
     public TaskManagerTray()
     {
-        _icon = new WinForms.NotifyIcon { Text = $"{AppInfo.Name}: CPU and Memory", ContextMenuStrip = new WinForms.ContextMenuStrip() };
-        _icon.ContextMenuStrip.Items.Add("Open Task Manager", null, (_, _) => Open());
-        _icon.ContextMenuStrip.Items.Add("Turn Off This Readout", null, (_, _) =>
+        _icon = new WinForms.NotifyIcon { Text = $"{AppInfo.Name}: CPU and Memory", ContextMenuStrip = TrayMenu.Create(TrayMenuTheme.Current) };
+        TrayMenu.Add(_icon.ContextMenuStrip, "Open Task Manager", "\uE7C4", Open);
+        TrayMenu.Add(_icon.ContextMenuStrip, "Turn Off This Readout", "\uE711", () =>
         {
             Settings.Current.TaskManagerTrayReadout = false;
             Settings.Current.Save();

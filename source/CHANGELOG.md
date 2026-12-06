@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.48 Beta] - 2026-12-06
+
+### Improved
+- Menus: every menu now follows your color scheme and accent. The right-click menus of the icons by the clock (the System Tray icon, the CPU and Memory readout and the moving icon while cleaning), the Cut, Copy and Paste menu of every text box, and the title bar's menu (right-click the title bar or press Alt+Space) used Windows' plain gray style. They now look like the app's other right-click menus, with the same font, colors, icons and rounded highlight.
+
 ## [0.9.47 Beta] - 2026-12-06
 
 ### Fixed

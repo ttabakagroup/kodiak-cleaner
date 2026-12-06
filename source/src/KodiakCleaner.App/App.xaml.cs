@@ -153,6 +153,7 @@ public partial class App : Application
         // Screen readers get a name for every control that has none of its own (WCAG 2.1, 2026-10-24 audit).
         Views.AccessibleNames.Register();
         TextScale.Register();
+        WindowMenu.Register(); // the title bar's menu in the scheme (Ted, 2026-12-06)
         Donation.CountLaunch(countStart);
         UpdateService.CleanUpAfterPortableUpdate();
         UpdateService.CleanUpOldDownloads(); // installers earlier updates left in Temp (Ted, 2026-12-05)

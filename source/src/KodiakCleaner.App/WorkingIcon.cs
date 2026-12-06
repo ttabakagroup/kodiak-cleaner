@@ -21,6 +21,7 @@ public sealed class WorkingIcon : IDisposable
 
     private readonly RunLog _run;
     private readonly Icon[] _frames;
+    private readonly TrayMenuTheme _menuTheme;
     private readonly Thread _thread;
     private readonly ManualResetEventSlim _ready = new();
     private WinForms.NotifyIcon? _icon;
@@ -28,10 +29,11 @@ public sealed class WorkingIcon : IDisposable
     private SynchronizationContext? _loop;
     private int _frame;
 
-    private WorkingIcon(RunLog run, Icon[] frames)
+    private WorkingIcon(RunLog run, Icon[] frames, TrayMenuTheme menuTheme)
     {
         _run = run;
         _frames = frames;
+        _menuTheme = menuTheme with { Font = (Font)menuTheme.Font.Clone(), IconFont = (Font)menuTheme.IconFont.Clone() }; // its own copies for its own thread
         _thread = new Thread(Loop) { IsBackground = true, Name = "Kodiak Cleaner moving icon" };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
@@ -46,14 +48,15 @@ public sealed class WorkingIcon : IDisposable
         try
         {
             Icon[] frames;
-            if (System.Windows.Application.Current is not { } app) frames = Draw();
+            TrayMenuTheme menu;
+            if (System.Windows.Application.Current is not { } app) (frames, menu) = (Draw(), TrayMenuTheme.Current());
             else if (app.Dispatcher.CheckAccess())
             {
                 if (app.MainWindow is null) ThemeManager.Apply(); // a run with no window: load the scheme's colors first
-                frames = Draw();
+                (frames, menu) = (Draw(), TrayMenuTheme.Current());
             }
-            else frames = app.Dispatcher.Invoke(Draw); // a scheduled cleaning in the open copy: the colors live on the window's thread
-            return new WorkingIcon(run, frames);
+            else (frames, menu) = app.Dispatcher.Invoke(() => (Draw(), TrayMenuTheme.Current())); // a scheduled cleaning in the open copy: the colors live on the window's thread
+            return new WorkingIcon(run, frames, menu);
         }
         // Never let an icon stop the cleaning (no desktop to draw on, e.g. a task that runs whether or not anyone is signed in).
         catch (Exception e) when (e is ExternalException or InvalidOperationException or ArgumentException or System.ComponentModel.Win32Exception)
@@ -70,11 +73,12 @@ public sealed class WorkingIcon : IDisposable
             WinForms.Application.SetHighDpiMode(WinForms.HighDpiMode.PerMonitorV2);
             _loop = new WinForms.WindowsFormsSynchronizationContext();
             SynchronizationContext.SetSynchronizationContext(_loop);
-            _icon = new WinForms.NotifyIcon { Icon = _frames[0], Text = Tip(_run.Status), ContextMenuStrip = new WinForms.ContextMenuStrip() };
-            var open = _icon.ContextMenuStrip.Items.Add("Open Log", null, (_, _) => { if (_run.Status.LogFile is { } f) Shell.OpenFile(f); });
+            // The menu is drawn in the scheme's colors (Ted, 2026-12-06), taken on the window's thread before this one started.
+            _icon = new WinForms.NotifyIcon { Icon = _frames[0], Text = Tip(_run.Status), ContextMenuStrip = TrayMenu.Create(() => _menuTheme) };
+            var open = TrayMenu.Add(_icon.ContextMenuStrip, "Open Log", "\uE8A5", () => { if (_run.Status.LogFile is { } f) Shell.OpenFile(f); });
             open.Enabled = _run.Status.LogFile is not null;
-            _icon.ContextMenuStrip.Items.Add(new WinForms.ToolStripSeparator());
-            var stop = _icon.ContextMenuStrip.Items.Add("Stop After This Item", null, null);
+            TrayMenu.Line(_icon.ContextMenuStrip);
+            var stop = TrayMenu.Add(_icon.ContextMenuStrip, "Stop After This Item", "\uE71A", null);
             stop.Click += (_, _) => { _run.Stop(); stop.Enabled = false; stop.Text = "Stopping After This Item"; };
             _icon.DoubleClick += (_, _) => { if (_run.Status.LogFile is { } f) Shell.OpenFile(f); };
             _icon.Visible = true;

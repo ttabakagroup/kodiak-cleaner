@@ -20,6 +20,7 @@
         </Style>
         <!-- Read-only text people can select and copy (paths, command lines). -->
         <Style x:Key="FieldValue" TargetType="TextBox">
+            <Setter Property="ContextMenu" Value="{DynamicResource TextMenu}" />
             <Setter Property="IsReadOnly" Value="True" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Background" Value="Transparent" />

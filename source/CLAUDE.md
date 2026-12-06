@@ -661,6 +661,12 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Pop-ups (0.8.19, Ted): always `Dialogs` (Confirm, Warn with a caution box, YesNoCancel, Info, Error), which shows the themed `MessageWindow`;
   never `MessageBox` directly. Yes/No pop-ups show No on the left and Yes on the right as the default (Enter) button (Ted, 0.8.50,
   replacing No as the default); Esc or closing means No. On a warning, Yes is a `DangerButton`.
+- Every menu follows the scheme (Ted, 2026-12-06): tray icons' menus come from `TrayMenu.Create` (a WinForms renderer that reads the
+  scheme's Surface/Text/Muted/Line/RowHover/AccentText and Radius on each open, Fredoka via AddFontMemResourceEx, Segoe Fluent glyphs,
+  Windows 11 rounded corners via DWM); never a plain ContextMenuStrip. Every TextBox style sets `ContextMenu` to `TextMenu` (Windows'
+  own text box menu ignores implicit styles); read-only boxes show only Copy and Select All. `WindowMenu` replaces the title bar's
+  window menu (right-click caption/icon, Alt+Space) with a themed ContextMenu that posts the same WM_SYSCOMMANDs. `ThemedMenuTests`
+  checks these. Windows' own file/folder pickers, notifications, jump list and Explorer's Recycle Bin menu can't be themed.
 - Every window uses `UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"` for crisp text (0.8.27).
 - README screenshots live in `docs/images/` (never shipped in packages); retake them when pages change.
 - Clipboard copies go through `ClipboardHelper` (retries, then a plain message), never `Clipboard.SetText`.

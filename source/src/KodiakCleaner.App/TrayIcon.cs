@@ -53,15 +53,17 @@ public sealed class TrayIcon : IDisposable
             Text = AppInfo.Name,
             Icon = System.Drawing.Icon.ExtractAssociatedIcon(Integration.ExePath),
             Visible = true,
-            ContextMenuStrip = new WinForms.ContextMenuStrip(),
+            ContextMenuStrip = TrayMenu.Create(TrayMenuTheme.Current),
         };
-        _icon.ContextMenuStrip.Items.Add($"Open {AppInfo.Name}", null, (_, _) => Restore());
-        // Ted (2026-12-05): the everyday jobs from the tray: open, run a clean, fix the registry, exit.
-        _icon.ContextMenuStrip.Items.Add(new WinForms.ToolStripSeparator());
-        _icon.ContextMenuStrip.Items.Add("Run Cleaner Now", null, (_, _) => Task.Run(AutoClean.RunFromTray));
-        _icon.ContextMenuStrip.Items.Add("Fix Registry Issues Now", null, (_, _) => Task.Run(AutoClean.RunRegistry));
-        _icon.ContextMenuStrip.Items.Add(new WinForms.ToolStripSeparator());
-        _icon.ContextMenuStrip.Items.Add("Exit", null, (_, _) =>
+        // Ted (2026-12-05): the everyday jobs from the tray: open, run a clean, fix the registry, exit. Drawn in the app's own
+        // scheme (Ted, 2026-12-06), with the same icons as the app's buttons.
+        var menu = _icon.ContextMenuStrip;
+        TrayMenu.Add(menu, $"Open {AppInfo.Name}", "\uE8A7", Restore);
+        TrayMenu.Line(menu);
+        TrayMenu.Add(menu, "Run Cleaner Now", "\uE74D", () => Task.Run(AutoClean.RunFromTray));
+        TrayMenu.Add(menu, "Fix Registry Issues Now", "\uE943", () => Task.Run(AutoClean.RunRegistry));
+        TrayMenu.Line(menu);
+        TrayMenu.Add(menu, "Exit", "\uE7E8", () =>
         {
             if (!MainWindow.ConfirmExit()) return; // something is still running and the person chose Keep Open
             _exiting = true;
