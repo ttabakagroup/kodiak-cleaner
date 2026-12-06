@@ -145,6 +145,7 @@ public static class UninstallCleanup
         Try(() => Integration.SetCleanOnStartup(false));
         Try(() => Integration.SetStartWithWindows(false));
         Try(() => Integration.SetRecycleBinMenu(false, "Remove Windows Changes"));
+        Try(() => RecycleBinMenuCheck.SyncTask(false));
         Try(() => BootProbe.SetReopen(false));
         Try(() => Integration.SetCommandLine(false));
         Try(UpdateHistoryService.RemoveTask);

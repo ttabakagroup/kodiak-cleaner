@@ -19,4 +19,11 @@ public class UpdateCommandTests
     public void Scheduled_installs_only_install() =>
         Assert.Equal("/d /s /c \"start \"\" /wait msiexec.exe /i \"C:\\Temp\\x.msi\" /passive /norestart\"",
             UpdateCommand.InstallThenReopen(@"C:\Temp\x.msi", null, "--updated"));
+
+    [Fact]
+    public void Later_run_waits_three_minutes_after_the_install()
+    {
+        var line = UpdateCommand.InstallThenReopen(@"C:\Temp\x.msi", null, "--updated", "\"C:\\K.exe\" /kcmenu /afterupdate");
+        Assert.EndsWith("/norestart & ping -n 181 127.0.0.1 >nul & start \"\" \"C:\\K.exe\" /kcmenu /afterupdate\"", line);
+    }
 }

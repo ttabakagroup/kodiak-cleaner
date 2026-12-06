@@ -137,6 +137,7 @@ public static class Integration
     public static void ChangeRecycleBinMenuSetting(bool on, string why)
     {
         SetRecycleBinMenu(on, why);
+        TryQuietly(() => RecycleBinMenuCheck.SyncTask(on));
         Settings.Current.RecycleBinMenu = on;
         Settings.Current.Save();
         RecycleBinMenuSettingChanged?.Invoke();
@@ -371,6 +372,7 @@ public static class Integration
         TryQuietly(() => SetCleanOnStartup(s.CleanOnStartup));
         TryQuietly(() => SetStartWithWindows(s.StartWithWindows));
         TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu, "the setting is " + (s.RecycleBinMenu ? "on" : "off") + " at start"));
+        TryQuietly(() => RecycleBinMenuCheck.SyncTask(s.RecycleBinMenu));
         // Only when on or still listed, so a PC that never used it never gets its PATH touched (a moved portable copy is followed).
         if (s.CommandLine || s.CommandLinePathEntry is not null) TryQuietly(() => SetCommandLine(s.CommandLine && CanAddToPath));
         // A portable copy that doesn't use the command line removes a kodiak.cmd left by an older Portable ZIP (Ted, 0.9.31).

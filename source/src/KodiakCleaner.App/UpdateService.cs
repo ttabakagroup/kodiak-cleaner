@@ -179,7 +179,8 @@ public static class UpdateService
             KodiakCleaner.Core.Util.ActivityLog.Write("Updates", $"Installing the update {Path.GetFileName(msi)}");
             var exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "KodiakCleaner.exe");
             var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
-            Process.Start(new ProcessStartInfo(cmd, UpdateCommand.InstallThenReopen(run, ReopenAfterInstall ? exe : null, UpdatedArg))
+            Process.Start(new ProcessStartInfo(cmd, UpdateCommand.InstallThenReopen(run, ReopenAfterInstall ? exe : null, UpdatedArg,
+                $"\"{exe}\" {RecycleBinMenuCheck.Arg} {RecycleBinMenuCheck.AfterUpdateArg}"))
             { UseShellExecute = false, CreateNoWindow = true });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { }

@@ -10,6 +10,7 @@ public static class Program
     public static void Main(string[] args)
     {
         if (UninstallCleanup.TryRunWithoutWindow(args)) return;
+        if (RecycleBinMenuCheck.TryRun(args)) return;
         var app = new App();
         app.InitializeComponent();
         app.Run();
