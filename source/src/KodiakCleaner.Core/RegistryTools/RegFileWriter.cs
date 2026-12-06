@@ -36,6 +36,12 @@ public sealed class RegFileWriter
         _sb.Append(FormatRaw(type, data)).Append("\r\n");
     }
 
+    /// <summary>Writes "name"=-, which deletes the value when the file is restored (for a value that wasn't there before).</summary>
+    public void WriteDelete(string name)
+    {
+        _sb.Append(string.IsNullOrEmpty(name) ? "@" : Quote(name)).Append("=-\r\n");
+    }
+
     internal static string FormatRaw(uint type, byte[] data) => $"hex({type:x}):" + Hex(data);
 
     public override string ToString() => _sb.ToString();

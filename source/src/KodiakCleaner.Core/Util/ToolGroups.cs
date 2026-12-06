@@ -21,7 +21,7 @@ public static class ToolGroups
     /// <summary>Page key to heading.</summary>
     public static readonly IReadOnlyDictionary<string, string> ByKey = new Dictionary<string, string>
     {
-        ["checkup"] = Cleaning, ["cleaner"] = Cleaning, ["registry"] = Cleaning,
+        ["checkup"] = Cleaning, ["cleaner"] = Cleaning, ["privacyswitches"] = Cleaning, ["registry"] = Cleaning,
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
@@ -57,6 +57,7 @@ public static class ToolGroups
         ["sectors"] = "sector hex raw disk bytes",
         ["restore"] = "restore point system restore undo snapshot",
         ["taskmanager"] = "task manager processes end kill running network locked files",
+        ["privacyswitches"] = "privacy tracking telemetry diagnostic ads advertising location recall activity history suggestions tips bing",
         ["programupdates"] = "update updates upgrade new version outdated winget programs apps",
         ["undo"] = "undo restore put back backup backups revert mistake recover",
         ["updatehistory"] = "updates windows update installed history versions",

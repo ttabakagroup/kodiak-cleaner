@@ -151,6 +151,7 @@ public static class CommandLineHelp
         new("integrity", "Integrity Check"),
         new("largefiles", "Large Files"),
         new("rename", "Mass Rename"),
+        new("privacyswitches", "Privacy Switches"),
         new("programupdates", "Program Updates"),
         new("programs", "Programs"),
         new("registry", "Registry"),

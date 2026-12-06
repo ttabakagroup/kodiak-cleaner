@@ -1,0 +1,140 @@
+using System.Collections.ObjectModel;
+using System.Security;
+using System.Windows.Input;
+using Microsoft.Win32;
+using KodiakCleaner.Core.RegistryTools;
+using KodiakCleaner.Core.Tools;
+using KodiakCleaner.Core.Util;
+
+namespace KodiakCleaner.App.ViewModels;
+
+/// <summary>One privacy switch; turning it on or off writes the registry at once (backed up first).</summary>
+public sealed class PrivacyRow : ObservableObject
+{
+    private readonly Func<PrivacyRow, bool, bool> _apply;
+    private bool _isOn;
+
+    public PrivacyRow(PrivacySwitch sw, bool isOn, Func<PrivacyRow, bool, bool> apply) { Switch = sw; _isOn = isOn; _apply = apply; }
+
+    public PrivacySwitch Switch { get; }
+    public string Title => Switch.Title;
+    public string What => Switch.What;
+    public bool NeedsAdmin => Switch.NeedsAdmin;
+    public string AdminText => NeedsAdmin ? "Needs administrator rights." : "";
+
+    public bool IsOn
+    {
+        get => _isOn;
+        set
+        {
+            if (value == _isOn) return;
+            if (_apply(this, value)) _isOn = value;
+            OnPropertyChanged(); // a refused change flips the switch back
+        }
+    }
+
+    internal void Show(bool on) { _isOn = on; OnPropertyChanged(nameof(IsOn)); }
+}
+
+/// <summary>
+/// Privacy Switches (clarity review feature, 0.9.43): Windows' own privacy choices, A to Z, each a switch. On = the private
+/// choice; off puts Windows' default back. Every change is saved to a .reg backup in Backups\Registry first.
+/// </summary>
+public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVisit
+{
+    public PrivacySwitchesViewModel()
+    {
+        RefreshCommand = new RelayCommand(Refresh);
+        AllOnCommand = new RelayCommand(() => SetAll(true));
+        AllOffCommand = new RelayCommand(() => SetAll(false));
+        OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.Registry));
+    }
+
+    public ObservableCollection<PrivacyRow> Rows { get; } = new();
+    public ICommand RefreshCommand { get; }
+    public ICommand AllOnCommand { get; }
+    public ICommand AllOffCommand { get; }
+    public ICommand OpenBackupsCommand { get; }
+
+    private string _summary = "";
+    public string Summary { get => _summary; private set => Set(ref _summary, value); }
+
+    public void EnsureLoaded() => Refresh();
+
+    internal static object? Read(PrivacyValue v)
+    {
+        try
+        {
+            using var root = RegistryKey.OpenBaseKey(v.Hive, RegistryView.Registry64);
+            using var key = root.OpenSubKey(v.SubKey);
+            return key?.GetValue(v.Name);
+        }
+        catch (Exception e) when (e is SecurityException or UnauthorizedAccessException or System.IO.IOException) { return null; }
+    }
+
+    private void Refresh()
+    {
+        Rows.Clear();
+        foreach (var sw in PrivacySwitches.All) Rows.Add(new PrivacyRow(sw, sw.IsOn(Read), Apply));
+        Count();
+    }
+
+    private void Count()
+    {
+        int on = Rows.Count(r => r.IsOn);
+        Summary = $"{on} of {Rows.Count} switches on. Some take effect after you sign out or restart.";
+    }
+
+    private bool Apply(PrivacyRow row, bool on)
+    {
+        if (row.NeedsAdmin && !Elevation.IsAdministrator)
+        {
+            Elevation.OfferRestart($"{row.Title} is a Windows policy for every account, so changing it needs administrator rights.");
+            return false;
+        }
+        var ok = Write(row.Switch, on);
+        if (ok) Count();
+        return ok;
+    }
+
+    private static bool Write(PrivacySwitch sw, bool on)
+    {
+        try
+        {
+            RegistryBackup.SaveText(PrivacySwitches.Backup(sw.Values, Read), "Privacy_Switches");
+            foreach (var (v, data) in PrivacySwitches.Changes(sw, on))
+            {
+                using var root = RegistryKey.OpenBaseKey(v.Hive, RegistryView.Registry64);
+                if (data is null)
+                {
+                    using var key = root.OpenSubKey(v.SubKey, writable: true);
+                    key?.DeleteValue(v.Name, throwOnMissingValue: false);
+                }
+                else
+                {
+                    using var key = root.CreateSubKey(v.SubKey, writable: true);
+                    key.SetValue(v.Name, data, v.Kind);
+                }
+            }
+            ActivityLog.Write("Privacy Switches", $"{sw.Title}: {(on ? "on" : "off (Windows' default)")}");
+            return true;
+        }
+        catch (Exception e) when (e is SecurityException or UnauthorizedAccessException or System.IO.IOException)
+        {
+            Dialogs.Error($"Windows didn't allow this change: {e.Message}", "Couldn't Change the Setting");
+            return false;
+        }
+    }
+
+    private void SetAll(bool on)
+    {
+        var rows = Rows.Where(r => r.IsOn != on && (!r.NeedsAdmin || Elevation.IsAdministrator)).ToList();
+        if (rows.Count == 0) return;
+        if (!Dialogs.Confirm(on
+                ? $"Turn on {rows.Count} privacy switches? Each change is backed up first."
+                : $"Put Windows' default back for {rows.Count} switches? Each change is backed up first.",
+                on ? "Turn All On" : "Turn All Off")) return;
+        foreach (var r in rows) if (Write(r.Switch, on)) r.Show(on);
+        Count();
+    }
+}

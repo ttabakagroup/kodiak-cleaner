@@ -40,6 +40,7 @@ public partial class WelcomeWindow : Window
         new("Integrity Check", ": check and repair Windows files, drives and memory with Windows' own tools"),
         new("Large Files", ": find the files taking the most space"),
         new("Mass Rename", ": rename many files at once by a pattern, see every new name first, undo it after"),
+        new("Privacy Switches", ": Windows' privacy choices in one list, each a switch, backed up first"),
         new("Private", ": no ads, no tracking, nothing leaves your PC"),
         new("Program Updates", ": which programs have a newer version, updated one by one or all at once"),
         new("Programs", ": uninstall several at once, clear leftovers, restore from History"),

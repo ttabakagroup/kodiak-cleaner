@@ -40,6 +40,7 @@ public sealed class MainViewModel : ObservableObject
         UndoCenter = new UndoCenterViewModel(Navigate, Duplicates.RestoreCommand);
         ProgramUpdates = new ProgramUpdatesViewModel();
         BuiltInApps = new BuiltInAppsViewModel();
+        PrivacySwitches = new PrivacySwitchesViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -69,6 +70,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Built-In Apps", "\uE71D", BuiltInApps, OnNavigated, key: "builtinapps"));
         Pinnable.Add(new NavPage("Check My PC", "\uE9D9", Checkup, OnNavigated, key: "checkup"));
         Pinnable.Add(new NavPage("Cleaner", "\uE74D", Cleaner, OnNavigated, key: "cleaner"));
+        Pinnable.Add(new NavPage("Privacy Switches", "\uE72E", PrivacySwitches, OnNavigated, key: "privacyswitches"));
         Pinnable.Add(new NavPage("Program Updates", "\uE895", ProgramUpdates, OnNavigated, key: "programupdates"));
         Pinnable.Add(new NavPage("Registry", "\uE943", Registry, OnNavigated, key: "registry"));
         Pinnable.Add(new NavPage("Startup", "\uE7E8", Startup, OnNavigated, key: "startup"));
@@ -173,6 +175,7 @@ public sealed class MainViewModel : ObservableObject
     public UndoCenterViewModel UndoCenter { get; }
     public ProgramUpdatesViewModel ProgramUpdates { get; }
     public BuiltInAppsViewModel BuiltInApps { get; }
+    public PrivacySwitchesViewModel PrivacySwitches { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -627,6 +630,7 @@ public sealed class MainViewModel : ObservableObject
         ["undo"] = UndoCenter,
         ["programupdates"] = ProgramUpdates,
         ["builtinapps"] = BuiltInApps,
+        ["privacyswitches"] = PrivacySwitches,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

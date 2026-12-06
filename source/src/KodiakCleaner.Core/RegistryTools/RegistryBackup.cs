@@ -38,6 +38,12 @@ public static class RegistryBackup
             }
         }
 
+        return SaveText(writer.ToString(), label);
+    }
+
+    /// <summary>Saves ready-made .reg text (see <see cref="RegFileWriter"/>) as a timestamped backup and returns its path.</summary>
+    public static string SaveText(string regText, string label)
+    {
         Directory.CreateDirectory(BackupFolder);
         var stamp = $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{label}";
         for (int i = 0; ; i++)
@@ -48,7 +54,7 @@ public static class RegistryBackup
                 // CreateNew: never overwrite or follow something already sitting at that name.
                 using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                 using var text = new StreamWriter(stream, Encoding.Unicode); // regedit expects UTF-16 LE with BOM
-                text.Write(writer.ToString());
+                text.Write(regText);
                 return path;
             }
             catch (IOException) when (File.Exists(path) && i < 100) { }
