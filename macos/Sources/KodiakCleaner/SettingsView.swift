@@ -74,7 +74,7 @@ struct SettingsView: View {
                 Spacer()
             }
             .padding(.horizontal, 12).padding(.vertical, 18)
-            .frame(width: 210)
+            .frame(width: 210 * max(1, theme.scale))
             .background(theme.surfaceAlt)
             Rectangle().fill(theme.line).frame(width: 1)
             PageScroll {
@@ -128,7 +128,8 @@ private struct GeneralSettings: View {
             }
         }
         Card(title: "Low Space Alert", subtitle: "Warns once when a drive gets low on free space, with a notification you can click to open the Cleaner. A small drive warns when a fifth of it is left. Checked every 10 minutes while Kodiak Cleaner is open.") {
-            Segmented(options: [("0", "Off")] + LowSpace.choicesGB.map { ("\($0)", "Under \($0) GB Free") },
+            Caption("Warn when a drive has less free space than:")
+            Segmented(options: [("0", "Off")] + LowSpace.choicesGB.map { ("\($0)", "\($0) GB") },
                       selection: Binding(get: { "\(model.settings.lowSpaceGB)" },
                                          set: { model.settings.lowSpaceGB = LowSpace.normalize(Int($0) ?? LowSpace.defaultGB) }))
         }

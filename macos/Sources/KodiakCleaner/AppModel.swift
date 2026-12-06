@@ -107,6 +107,9 @@ final class AppModel: ObservableObject {
     @Published var toolSearch = ""
     @Published var findToolRequest = 0
     var lowSpaceTimer: Timer?
+    /// Check My Mac's last results (kept while the app is open).
+    @Published var checkupResults: [CheckResult] = []
+    @Published var checkupAt: Date?
 
     // Triggers
     @Published var triggers: [Trigger] = []

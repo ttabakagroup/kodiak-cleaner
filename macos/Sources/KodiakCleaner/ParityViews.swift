@@ -121,7 +121,7 @@ struct Sidebar: View {
         .padding(.horizontal, 14)
         .padding(.top, 20)
         .padding(.bottom, 14)
-        .frame(width: 220)
+        .frame(width: 220 * max(1, theme.scale))
         .frame(maxHeight: .infinity)
         .background(theme.surface)
     }
@@ -183,9 +183,9 @@ struct NoticeBar: View {
 struct CheckupView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
-    @State private var results: [CheckResult] = []
+    private var results: [CheckResult] { model.checkupResults }
+    private var checkedAt: Date? { model.checkupAt }
     @State private var checking = false
-    @State private var checkedAt: Date?
 
     var body: some View {
         PageScroll {
@@ -238,9 +238,9 @@ struct CheckupView: View {
         Task.detached(priority: .userInitiated) {
             let found = AppModel.checkup(history: history)
             await MainActor.run {
-                results = found
+                AppModel.shared.checkupResults = found
+                AppModel.shared.checkupAt = Date()
                 checking = false
-                checkedAt = Date()
             }
         }
     }

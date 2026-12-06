@@ -32,6 +32,8 @@ enum Screenshots {
         let wiper = WiperModel.shared
         wiper.show(volumes: WipeDisks.volumes(), disks: Screenshots.sampleDisks, problem: nil)
         wiper.loaded = true
+        model.checkupResults = AppModel.checkup(history: model.settings.cleanerHistory)
+        model.checkupAt = Date()
 
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
