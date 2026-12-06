@@ -10,11 +10,7 @@
                     <TextBlock Text="Refresh" />
                 </StackPanel>
             </Button>
-            <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="Undo Center" Style="{StaticResource PageTitle}" />
-                <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Every way to put back what Kodiak Cleaner changed, in one place. Files the Cleaner deleted, wiped free space and erased drives can't be brought back." />
-            </StackPanel>
+            <TextBlock Text="Every way to put back what Kodiak Cleaner changed, in one place. Files the Cleaner deleted, wiped free space and erased drives can't be brought back." TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
         </DockPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Places}" xmlns:views="clr-namespace:KodiakCleaner.App.Views" views:Placeholder.Title="Reading Backups…" views:Placeholder.Text="The ways to undo show here in a moment.">

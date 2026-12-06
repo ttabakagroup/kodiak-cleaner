@@ -82,7 +82,7 @@ Add them to Settings, Cleaning, Cookies to Keep, such as google.com (which keeps
 
 ## How Do I Undo a Change?
 
-Open Undo Center under Tools: it lists every way to undo in one place, with a button for each.
+Open Settings > Undo Center (under Protect): it lists every way to undo in one place, with a button for each.
 
 - Programs and Startup: History on each page restores what you removed.
 - Registry: every fix is saved as a .reg file in Backups\Registry first. Double-click it to put the keys back.

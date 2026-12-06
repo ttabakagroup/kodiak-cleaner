@@ -31,13 +31,14 @@ public sealed class UndoPlace
 /// </summary>
 public sealed class UndoCenterViewModel : ObservableObject, ILoadOnFirstVisit
 {
-    private readonly Action<string> _navigate;
-    private readonly ICommand _duplicatesRestore;
+    // Settings > Undo Center (Ted, 2026-12-06: it isn't a tool, so it moved from the sidebar to Settings under Protect).
+    // MainViewModel sets these once the pages exist.
+    public Action<string> Navigate { get; set; } = _ => { };
+    public ICommand? DuplicatesRestore { get; set; }
+    private void _navigate(string key) => Navigate(key);
 
-    public UndoCenterViewModel(Action<string> navigate, ICommand duplicatesRestore)
+    public UndoCenterViewModel()
     {
-        _navigate = navigate;
-        _duplicatesRestore = duplicatesRestore;
         RefreshCommand = new RelayCommand(Refresh);
     }
 
@@ -71,7 +72,7 @@ public sealed class UndoCenterViewModel : ObservableObject, ILoadOnFirstVisit
             new("Drivers", "", "Drivers Driver Cleaner removed: it makes a restore point first, and keeps a copy of each driver.",
                 Status(Settings.Data.Drivers), "Open Driver Cleaner", () => _navigate("drivers")),
             new("Duplicate Files", "", "Copies Duplicate Finder moved to a folder instead of deleting, put back where they were.",
-                "Restore lists them.", "Restore Moved Copies", () => _duplicatesRestore.Execute(null)),
+                "Restore lists them.", "Restore Moved Copies", () => DuplicatesRestore?.Execute(null)),
             new("Hosts File", "", "The hosts file as it was before each change saved on Privacy Switches' Hosts File tab. Copy one back over the hosts file to undo.",
                 Status(Settings.Data.HostsFile, "*.txt"), "Open Hosts File Backups", () => Elevation.OpenFolder(Settings.Data.HostsFile)),
             new("Programs", "", "Program entries you deleted, renamed or cleaned up. Uninstalled programs are only recorded: install them again to get them back.",

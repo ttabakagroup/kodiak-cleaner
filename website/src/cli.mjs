@@ -92,7 +92,7 @@ export const cliPages = [
   ["fonts", "Fonts"], ["hash", "Hash Checker"], ["hosts", "Hosts File Editor"], ["integrity", "Integrity Check"], ["largefiles", "Large Files"], ["rename", "Mass Rename"],
   ["privacyswitches", "Privacy Switches"], ["programupdates", "Program Updates"], ["programs", "Programs"], ["registry", "Registry"], ["resources", "Resource Watch"], ["rightclick", "Right-Click Menu Cleanup"], ["tasks", "Scheduled Tasks"],
   ["sectors", "Sector Viewer"], ["services", "Services"], ["settings", "Settings"], ["startup", "Startup"], ["sysinfo", "System Information"],
-  ["restore", "System Restore"], ["taskmanager", "Task Manager"], ["undo", "Undo Center"], ["updatehistory", "Update History"], ["usbwriter", "USB Writer"],
+  ["restore", "System Restore"], ["taskmanager", "Task Manager"], ["updatehistory", "Update History"], ["usbwriter", "USB Writer"],
   ["virtualdrives", "Virtual Drives"], ["windowsimage", "Windows Image"],
 ];
 
@@ -101,7 +101,7 @@ export const cliSettingsPages = [
   ["advanced", "Advanced"], ["appearance", "Appearance"], ["application", "Application"], ["cleaning", "Cleaning"],
   ["commandline", "Command Line"], ["feedback", "Contact &amp; Feedback"], ["faq", "FAQ"], ["general", "General"],
   ["privacy", "Privacy Policy"], ["backups", "Registry"], ["supporter", "Supporter"], ["terms", "Terms of Use"],
-  ["tools", "Tools"], ["updates", "Updates"], ["story", "Why It Was Made"],
+  ["tools", "Tools"], ["undo", "Undo Center"], ["updates", "Updates"], ["story", "Why It Was Made"],
 ];
 
 /** Kodiak Cleaner passes these to itself. Listed so nothing is hidden, but not meant to be typed. */

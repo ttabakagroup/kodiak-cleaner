@@ -115,6 +115,7 @@ public sealed class SettingsViewModel : ObservableObject
         Add("supporter", "Supporter", "\uEB51", "Personalize", "Say thanks and unlock a few extras.", SupporterPage);
         Add("backups", "Registry", "\uE8F1", "Protect", "Registry backups: made before every fix, or whenever you choose.", this);
         Add("application", "Application", "\uE74C", "Protect", "Kodiak Cleaner's settings file, backups and activity log.", this);
+        Add("undo", "Undo Center", "\uE7A7", "Protect", "Every way to put back what Kodiak Cleaner changed, with how many backups each holds.", Undo);
         Add("faq", "FAQ", "\uE897", "Help", "Plain answers to common questions about Kodiak Cleaner.", Faq);
         Add("commandline", "Command Line", "\uE756", "Help", "Run Kodiak Cleaner from Command Prompt, PowerShell or a script, with no window.", this);
         Add("feedback", "Contact & Feedback", "\uE8BD", "Help", "Tell us what's working and what isn't.", Feedback);
@@ -180,6 +181,7 @@ public sealed class SettingsViewModel : ObservableObject
     public FeedbackViewModel Feedback { get; }
     public SupporterViewModel SupporterPage { get; }
     public DocumentViewModel Faq { get; }
+    public UndoCenterViewModel Undo { get; } = new();
     public DocumentViewModel Terms { get; }
     public DocumentViewModel Privacy { get; }
     public DocumentViewModel Story { get; }
@@ -258,6 +260,7 @@ public sealed class SettingsViewModel : ObservableObject
         foreach (var s in Sections)
             if (s != section) s.IsSelected = false;
         CurrentSection = section;
+        (section.Context as ILoadOnFirstVisit)?.EnsureLoaded();
     }
 
     public ICommand OpenBackupsCommand { get; }

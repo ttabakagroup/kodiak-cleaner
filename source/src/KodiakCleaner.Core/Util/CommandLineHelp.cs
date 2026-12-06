@@ -168,7 +168,6 @@ public static class CommandLineHelp
         new("sysinfo", "System Information"),
         new("restore", "System Restore"),
         new("taskmanager", "Task Manager"),
-        new("undo", "Undo Center"),
         new("updatehistory", "Update History"),
         new("usbwriter", "USB Writer"),
         new("virtualdrives", "Virtual Drives"),
@@ -191,6 +190,7 @@ public static class CommandLineHelp
         new("supporter", "Settings > Supporter"),
         new("terms", "Settings > Terms of Use"),
         new("tools", "Settings > Tools"),
+        new("undo", "Settings > Undo Center"),
         new("updates", "Settings > Updates"),
         new("story", "Settings > Why It Was Made"),
     };

@@ -25,7 +25,7 @@ public static class ToolGroups
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["fonts"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
-        ["drivers"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["apps"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
+        ["drivers"] = Repair, ["restore"] = Repair, ["apps"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
         ["boottimer"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
@@ -61,7 +61,6 @@ public static class ToolGroups
         ["taskmanager"] = "task manager processes end kill running network locked files",
         ["privacyswitches"] = "privacy tracking telemetry diagnostic ads advertising location recall activity history suggestions tips bing hosts file block website domain redirect dns",
         ["apps"] = "apps built-in store bloat bloatware remove preinstalled xbox weather news update updates upgrade new version outdated winget programs",
-        ["undo"] = "undo restore put back backup backups revert mistake recover",
         ["updatehistory"] = "updates windows update installed history versions",
         ["usbwriter"] = "usb bootable flash stick iso linux windows install clone",
         ["virtualdrives"] = "mount iso vhd vhdx virtual drive",

@@ -37,7 +37,9 @@ public sealed class MainViewModel : ObservableObject
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
         Checkup = new CheckupViewModel(Navigate);
-        UndoCenter = new UndoCenterViewModel(Navigate, Duplicates.RestoreCommand);
+        UndoCenter = SettingsPage.Undo;
+        UndoCenter.Navigate = Navigate;
+        UndoCenter.DuplicatesRestore = Duplicates.RestoreCommand;
         ProgramUpdates = new ProgramUpdatesViewModel();
         BuiltInApps = new BuiltInAppsViewModel();
         RightClickMenu = new RightClickMenuViewModel();
@@ -103,7 +105,6 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Services", "\uE9F5", Services, OnNavigated, key: "services"));
         Pinnable.Add(new NavPage("System Restore", "\uE777", Restore, OnNavigated, key: "restore"));
         Pinnable.Add(new NavPage("Task Manager", "\uE7C4", TaskManager, OnNavigated, key: "taskmanager"));
-        Pinnable.Add(new NavPage("Undo Center", "\uE7A7", UndoCenter, OnNavigated, key: "undo"));
         Pinnable.Add(new NavPage("Update History", "\uE81C", UpdateHistory, OnNavigated, key: "updatehistory"));
         Pinnable.Add(new NavPage("USB Writer", "\uE88E", UsbWriter, OnNavigated, key: "usbwriter"));
         Pinnable.Add(new NavPage("Virtual Drives", "\uE7B8", VirtualDrives, OnNavigated, key: "virtualdrives"));
@@ -641,7 +642,6 @@ public sealed class MainViewModel : ObservableObject
         ["wiper"] = Wiper,
         ["boottimer"] = BootTimer,
         ["checkup"] = Checkup,
-        ["undo"] = UndoCenter,
         ["programupdates"] = ProgramUpdates,
         ["apps"] = Apps,
         ["builtinapps"] = BuiltInApps,

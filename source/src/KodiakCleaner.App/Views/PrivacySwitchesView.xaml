@@ -38,24 +38,40 @@
 
                 <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,12" />
 
-                <Border Style="{StaticResource Card}">
-                    <ItemsControl ItemsSource="{Binding Rows}" views:Placeholder.Title="No Switches Listed"
-                                  views:Placeholder.Text="Windows' privacy choices show here in a moment. Click Refresh to read them again.">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel Margin="0,8">
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsOn}" VerticalAlignment="Center"
-                                              AutomationProperties.Name="{Binding Title}" />
-                                    <StackPanel Margin="0,0,16,0">
-                                        <TextBlock Text="{Binding Title}" Style="{StaticResource SettingTitle}" />
-                                        <TextBlock Text="{Binding What}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" />
-                                        <TextBlock Text="{Binding AdminText}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"
-                                                   Visibility="{Binding NeedsAdmin, Converter={StaticResource BoolToVis}}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                <Border Style="{StaticResource Card}" Padding="8">
+                    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False"
+                                  SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
+                              views:Placeholder.Title="No Switches Listed" views:Placeholder.Text="Windows' privacy choices show here in a moment. Click Refresh to read them again.">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Turn On" Command="{Binding TurnOnCommand}"
+                                          CommandParameter="{Binding PlacementTarget.SelectedItems, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                    <MenuItem.Icon><TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Turn Off" Command="{Binding TurnOffCommand}"
+                                          CommandParameter="{Binding PlacementTarget.SelectedItems, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                    <MenuItem.Icon><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Switch" Binding="{Binding Title}" Width="*" MinWidth="200" />
+                            <DataGridTextColumn Header="What It Does" Binding="{Binding What}" Width="2*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Who" Binding="{Binding WhoText}" Width="Auto" />
+                            <DataGridTemplateColumn Header="On" Width="80" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsOn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  HorizontalAlignment="Center" AutomationProperties.Name="{Binding Title}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </Border>
             </DockPanel>
             <Border Visibility="{Binding ShowHosts, Converter={StaticResource BoolToVis}}">

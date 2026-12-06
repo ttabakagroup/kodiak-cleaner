@@ -21,6 +21,8 @@ public sealed class PrivacyRow : ObservableObject
     public string What => Switch.What;
     public bool NeedsAdmin => Switch.NeedsAdmin;
     public string AdminText => NeedsAdmin ? "Needs administrator rights." : "";
+    /// <summary>Every account (a Windows policy, administrator) or just you.</summary>
+    public string WhoText => NeedsAdmin ? "Everyone" : "Just You";
 
     public bool IsOn
     {
@@ -67,6 +69,8 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
         RefreshCommand = new RelayCommand(Refresh);
         AllOnCommand = new RelayCommand(() => SetAll(true));
         AllOffCommand = new RelayCommand(() => SetAll(false));
+        TurnOnCommand = new RelayCommand(() => SetRows(Highlighted, true));
+        TurnOffCommand = new RelayCommand(() => SetRows(Highlighted, false));
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.Registry));
     }
 
@@ -74,6 +78,10 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
     public ICommand RefreshCommand { get; }
     public ICommand AllOnCommand { get; }
     public ICommand AllOffCommand { get; }
+    /// <summary>Right-click: the highlighted rows.</summary>
+    public IReadOnlyList<PrivacyRow> Highlighted { get; set; } = [];
+    public ICommand TurnOnCommand { get; }
+    public ICommand TurnOffCommand { get; }
     public ICommand OpenBackupsCommand { get; }
 
     private string _summary = "";
@@ -144,6 +152,18 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
             Dialogs.Error($"Windows didn't allow this change: {e.Message}", "Couldn't Change the Setting");
             return false;
         }
+    }
+
+    private void SetRows(IReadOnlyList<PrivacyRow> items, bool on)
+    {
+        var rows = items.Where(r => r.IsOn != on).ToList();
+        if (rows.Any(r => r.NeedsAdmin) && !Elevation.IsAdministrator)
+        {
+            Elevation.OfferRestart("Some of these switches are Windows policies for every account, so changing them needs administrator rights.");
+            rows = rows.Where(r => !r.NeedsAdmin).ToList();
+        }
+        foreach (var r in rows) if (Write(r.Switch, on)) r.Show(on);
+        Count();
     }
 
     private void SetAll(bool on)
