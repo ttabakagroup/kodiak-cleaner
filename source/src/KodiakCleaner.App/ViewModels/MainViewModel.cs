@@ -41,6 +41,7 @@ public sealed class MainViewModel : ObservableObject
         ProgramUpdates = new ProgramUpdatesViewModel();
         BuiltInApps = new BuiltInAppsViewModel();
         PrivacySwitches = new PrivacySwitchesViewModel();
+        RightClickMenu = new RightClickMenuViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -90,6 +91,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Large Files", "\uE8A5", LargeFiles, OnNavigated, key: "largefiles"));
         Pinnable.Add(new NavPage("Mass Rename", "\uE8AC", MassRename, OnNavigated, key: "rename"));
         Pinnable.Add(new NavPage("Resource Watch", "\uE9D2", ResourceWatch, OnNavigated, key: "resources"));
+        Pinnable.Add(new NavPage("Right-Click Menu Cleanup", "\uE700", RightClickMenu, OnNavigated, key: "rightclick"));
         Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", ScheduledTasks, OnNavigated, key: "tasks"));
         Pinnable.Add(new NavPage("Sector Viewer", "\uE8A1", SectorViewer, OnNavigated, key: "sectors"));
         Pinnable.Add(new NavPage("System Restore", "\uE777", Restore, OnNavigated, key: "restore"));
@@ -176,6 +178,7 @@ public sealed class MainViewModel : ObservableObject
     public ProgramUpdatesViewModel ProgramUpdates { get; }
     public BuiltInAppsViewModel BuiltInApps { get; }
     public PrivacySwitchesViewModel PrivacySwitches { get; }
+    public RightClickMenuViewModel RightClickMenu { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -631,6 +634,7 @@ public sealed class MainViewModel : ObservableObject
         ["programupdates"] = ProgramUpdates,
         ["builtinapps"] = BuiltInApps,
         ["privacyswitches"] = PrivacySwitches,
+        ["rightclick"] = RightClickMenu,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

@@ -8,6 +8,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.42 Beta] - 2026-12-06
 
 ### New
+- Right-Click Menu Cleanup, a new tool under Speed and Startup: see every entry programs added to the right-click menu for files, folders, the desktop and drives, and switch off the ones you never use. Nothing is deleted, every change is backed up first, and switching it back on brings the entry back.
 - Privacy Switches, a new tool under Cleaning: Windows' privacy choices from many Settings pages in one list, such as ads based on your activity, suggestions in Start, web results in search, activity history and Recall snapshots. Each is a switch, every change is backed up first, and off puts Windows' default back.
 - Built-In Apps, a new tool under Speed and Startup: remove the apps that came with Windows and you never use, such as Clipchamp, News or Solitaire. Apps Windows needs are marked Keep, and every removed app is listed with a Get It Again button that opens it in the Microsoft Store.
 - Program Updates, a new tool under Repair and History: see which of your programs have a newer version and update one, or all at once, with Windows Package Manager. It goes online only after you turn it on there.

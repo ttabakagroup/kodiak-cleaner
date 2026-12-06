@@ -42,6 +42,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(RegistryViewModel)] = Need("Fixing entries saved for all users (HKEY_LOCAL_MACHINE)."),
         [typeof(ResourceWatchViewModel)] = Need("Ending programs that were started as administrator (watching works the same without it)."),
         [typeof(RestoreViewModel)] = Need("Listing, creating and deleting restore points, and Point-in-Time Restore."),
+        [typeof(RightClickMenuViewModel)] = Need("Turning off commands a program added for every account."),
         [typeof(ScheduledTasksViewModel)] = Need("Turning on, turning off, deleting and restoring Windows' tasks and tasks that run for all users."),
         [typeof(SectorViewerViewModel)] = Need("Reading a whole disk (image files open without it)."),
         [typeof(StartupViewModel)] = Need("Changing or removing startup entries for all users."),

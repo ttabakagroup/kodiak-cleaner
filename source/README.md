@@ -314,19 +314,19 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 | `boottimer` | Boot Timer | `programs` | Programs |
 | `extensions` | Browser Extensions | `registry` | Registry |
 | `builtinapps` | Built-In Apps | `resources` | Resource Watch |
-| `checkup` | Check My PC | `tasks` | Scheduled Tasks |
-| `cleaner` | Cleaner | `sectors` | Sector Viewer |
-| `optimize` | Defrag and TRIM | `settings` | Settings |
-| `burner` | Disc Burner | `startup` | Startup |
-| `disk` | Disk Analyzer | `sysinfo` | System Information |
-| `wiper` | Drive Wiper | `restore` | System Restore |
-| `drivers` | Driver Cleaner | `taskmanager` | Task Manager |
-| `duplicates` | Duplicate Finder | `undo` | Undo Center |
-| `emptyfolders` | Empty Folders | `updatehistory` | Update History |
-| `hash` | Hash Checker | `usbwriter` | USB Writer |
-| `integrity` | Integrity Check | `virtualdrives` | Virtual Drives |
-| `largefiles` | Large Files | `windowsimage` | Windows Image |
-| `rename` | Mass Rename |  |  |
+| `checkup` | Check My PC | `rightclick` | Right-Click Menu Cleanup |
+| `cleaner` | Cleaner | `tasks` | Scheduled Tasks |
+| `optimize` | Defrag and TRIM | `sectors` | Sector Viewer |
+| `burner` | Disc Burner | `settings` | Settings |
+| `disk` | Disk Analyzer | `startup` | Startup |
+| `wiper` | Drive Wiper | `sysinfo` | System Information |
+| `drivers` | Driver Cleaner | `restore` | System Restore |
+| `duplicates` | Duplicate Finder | `taskmanager` | Task Manager |
+| `emptyfolders` | Empty Folders | `undo` | Undo Center |
+| `hash` | Hash Checker | `updatehistory` | Update History |
+| `integrity` | Integrity Check | `usbwriter` | USB Writer |
+| `largefiles` | Large Files | `virtualdrives` | Virtual Drives |
+| `rename` | Mass Rename | `windowsimage` | Windows Image |
 
 Settings pages open the same way:
 
@@ -400,6 +400,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | **Large Files** | Lists the biggest files in a folder (50 MB and up, your choice) and moves the ones you pick to the Recycle Bin. Windows, program folders, and hidden or system files are skipped. |
 | **Mass Rename** | Renames a set of files in a folder (and its subfolders, if you like) by a pattern you set: the old name, a counting number, the folder name, date created, modified or taken, parts of the old name, plus Find and Replace (with regular expressions), letter case, a new or tidied extension and tidy spaces. Every new name is shown next to the old one before anything changes, names Windows wouldn't accept or that two files would share are flagged and skipped, and Undo Last Rename puts the names back. Windows, program folders and AppData are never offered. |
 | **Resource Watch** | Which programs use the processor, memory, disk reads and writes and GPU, how much and when: Last Hour, Today, 7 Days or 30 Days, with a chart per program, a Busiest Hour of Writes column and the drives' own write counts (so writes Windows can't put on a program still show). Programs that go over limits you can change (10 GB of writes in an hour, 50% of the processor or 60% of the GPU for 10 minutes, 4 GB of memory) are flagged; new or unsigned programs are held to half and flagged the first time. A notification when a flagged program starts (at most once an hour), Trust, Open File Location and End Program. Records only while Kodiak Cleaner is open or in the tray, off until turned on; minute details are kept 3 days and hourly totals 30 days by default, on this PC only. |
+| **Right-Click Menu Cleanup** | Lists the entries programs add when you right-click a file, a folder, the desktop or a drive (Windows 11: under Show More Options), with where each shows, whether it's a command or an add-on, and its program file. Windows' own entries are hidden unless asked. Each has an On switch: a command gets Windows' LegacyDisable value, an add-on is blocked for this account (Shell Extensions\Blocked); nothing is deleted and each change is saved to a .reg file in Backups\Registry first. Restart Explorer shows the change at once. |
 | **Scheduled Tasks** | Lists the programs Windows runs on a schedule, each with the program it starts and its icon (click to see it in File Explorer), and turns them off or back on. Delete backs each task up first, Back Up saves tasks on request, and Restore puts deleted tasks back. Windows' own tasks are hidden unless you show them, and **Only Tasks That Run at Startup** lists just the ones that start a program when you sign in or Windows starts (Startup's **Startup Tasks** button opens it that way). |
 | **Sector Viewer** | Shows the raw sectors of an image or disk in hex, read-only, and explains boot records and partition tables. |
 | **System Restore** | Lists, creates and removes restore points, and opens System Restore to roll back. The newest point can't be removed. Create Restore Point works even when Windows already made one that day, so you can make one right before a big install. The Point-in-Time Restore tab (Windows 11 24H2/25H2, June 2026 update or later) turns that feature on or off, sets how often Windows takes snapshots, how long it keeps them (72 hours at most) and how much space they may use, lists the snapshots, takes one now with Windows' own snapshot task, and restarts into Windows Recovery, where the restore itself happens. |

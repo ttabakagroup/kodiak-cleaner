@@ -156,6 +156,7 @@ public static class CommandLineHelp
         new("programs", "Programs"),
         new("registry", "Registry"),
         new("resources", "Resource Watch"),
+        new("rightclick", "Right-Click Menu Cleanup"),
         new("tasks", "Scheduled Tasks"),
         new("sectors", "Sector Viewer"),
         new("settings", "Settings"),
