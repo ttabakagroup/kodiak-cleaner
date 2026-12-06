@@ -3,16 +3,17 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, checkup, cleaner, programs, triggers, undo, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, checkup, cleaner, schedule, programs, triggers, undo, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.checkup, .cleaner, .programs, .disk, .duplicates, .empty, .hash, .large, .triggers, .undo, .wiper]
+    static let tools: [Page] = [.checkup, .cleaner, .schedule, .programs, .disk, .duplicates, .empty, .hash, .large, .triggers, .undo, .wiper]
 
     var title: String {
         switch self {
         case .home: return "Getting Started"
         case .checkup: return "Check My Mac"
         case .cleaner: return "Cleaner"
+        case .schedule: return "Scheduled Cleaning"
         case .triggers: return "Triggers"
         case .undo: return "Undo Center"
         case .wiper: return "Drive Wiper"
@@ -33,6 +34,7 @@ enum Page: String, CaseIterable {
         case .home: return "house"
         case .checkup: return "checkmark.seal"
         case .cleaner: return "sparkles"
+        case .schedule: return "alarm"
         case .triggers: return "bolt.horizontal.circle"
         case .undo: return "arrow.uturn.backward.circle"
         case .wiper: return "externaldrive.badge.xmark"

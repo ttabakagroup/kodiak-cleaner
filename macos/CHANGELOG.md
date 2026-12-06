@@ -12,6 +12,7 @@
 - **Find a Tool:** a search box at the top of the sidebar (Command-K). Type a few letters or what you want to do, such as "erase" or "slow start", and press Return to open the first match.
 - **Low Space Alert:** a notification when a drive is almost full (Settings > General). Pick Off or Under 5, 10, 20 or 50 GB Free; it warns once until the drive has room again. Click it to open the Cleaner.
 - **System Information:** this Mac's model, processor, memory, graphics, drives and battery health, with Copy All. It sits above Settings in the sidebar.
+- **Scheduled Cleaning:** clean on chosen days at a set time, weekly or monthly (including the last day of the month), with any of the Cleaner's items. Each schedule is a launch agent that runs without opening a window; Run Now cleans right away. Settings > Cleaning has a new Clean When You Sign In switch.
 - **Text Size:** Settings > Appearance can make every word bigger or smaller, from 80% to 200%.
 - **Undo Center:** one page with every way to put back what Kodiak Cleaner changed (Programs History, the Trash and Triggers History), with how many each holds.
 

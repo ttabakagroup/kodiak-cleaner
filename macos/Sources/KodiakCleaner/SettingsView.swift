@@ -202,6 +202,14 @@ private struct CleaningSettings: View {
         Card(title: "Before Cleaning") {
             SwitchRow(title: "Ask Before Cleaning", help: "Shows what will be removed and waits for you to agree.",
                       isOn: $model.settings.confirmBeforeCleaning)
+            SwitchRow(title: "Clean When You Sign In", help: "Cleans the Cleaner's ticked items each time you sign in to your Mac.",
+                      isOn: Binding(get: { Schedules.cleanAtSignIn },
+                                    set: { on in
+                                        if let problem = Schedules.setCleanAtSignIn(on, executable: Bundle.main.executablePath ?? "") {
+                                            model.showNotice(problem)
+                                        }
+                                        model.objectWillChange.send()
+                                    }))
             SwitchRow(title: "Keep Temporary Files from the Last Day", help: "Apps that are running may still need them.",
                       isOn: $model.settings.keepRecentTempFiles)
             SwitchRow(title: "Skip Programs That Are Open", help: "Leaves a browser or app alone while it's running, so nothing breaks.",

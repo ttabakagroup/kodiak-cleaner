@@ -74,6 +74,7 @@ struct MainLayout: View {
         case .home: HomeView()
         case .checkup: CheckupView()
         case .cleaner: CleanerView()
+        case .schedule: SchedulesView()
         case .triggers: TriggersView()
         case .undo: UndoView()
         case .wiper: WiperView()

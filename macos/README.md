@@ -35,11 +35,18 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 
 ### Check My Mac, Undo Center and System Information
 - **Check My Mac:** free space, the last cleaning, startup programs, the Trash, restarts and battery health, worst first, with a button to the page that helps. Nothing is changed.
-- **Undo Center:** every way to put back what Kodiak Cleaner changed (the Trash and Triggers History), with how many backups each holds.
+- **Undo Center:** every way to put back what Kodiak Cleaner changed (Programs History, the Trash and Triggers History), with how many backups each holds.
 - **System Information:** model, processor, memory, graphics, drives and battery health, with Copy All. No names or serial numbers are read.
 - **Clean Everything** (on the Cleaner): every item in one list with the recommended ones ticked and the reason for the rest.
 - **Low Space Alert:** a notification when a drive is almost full (Off, or under 5, 10, 20 or 50 GB free).
 - **Sidebar:** Find a Tool (Command-K), Favorites, tools under headings by job, and Settings > Tools to hide the ones you don't use. Text Size from 80% to 200%.
+
+### Scheduled Cleaning and Programs
+- **Scheduled Cleaning:** clean on chosen days at a set time, weekly or monthly, with any of the Cleaner's items. Each schedule is a launch agent that cleans without opening a window. Settings > Cleaning > Clean When You Sign In cleans the Cleaner's ticked items at each sign-in.
+- **Programs:** every app with its version, source and size. Uninstall moves it to the Trash, then offers the files it left in your Library. History puts an app back while it's still in the Trash.
+
+### Tools: Files and Space
+- **Disk Analyzer**, **Duplicate Finder** (one copy of each always kept), **Empty Folders**, **Large Files** and **Hash Checker** (MD5, SHA-1, SHA-256, SHA-384, SHA-512, checked against a list). Everything removed goes to the Trash.
 
 ### Tools: Drive Wiper
 - **Free Space Only:** overwrites a drive's free space with 1 Pass (Zeros), DoD 3 Passes, DoD 7 Passes or 30 Passes, so deleted files can't be recovered. Your files stay; filler files are removed after each pass, on Stop and on quit. 1 GB stays free on the startup drive. On SSDs and APFS it mostly adds wear, and the page says so.

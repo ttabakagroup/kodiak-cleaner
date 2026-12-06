@@ -64,7 +64,7 @@ enum Screenshots {
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
             ("settings-tools", .settings, .tools),
-            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),
