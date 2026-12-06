@@ -111,7 +111,7 @@ final class IntegrityCheckState: ObservableObject {
     func checkEverything() {
         guard busy.isEmpty, queue == nil else { return }
         status = "Checking everything…"
-        queue = [checkApps, checkErrors, checkDisk, checkHealth, checkProtection]
+        queue = [{ self.checkApps() }, { self.checkErrors() }, { self.checkDisk() }, { self.checkHealth() }, { self.checkProtection() }]
         next()
     }
 
