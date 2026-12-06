@@ -54,6 +54,24 @@ public static class CommandLineHelp
                 "/downloads also deletes the files directly in your Downloads folder (not sent to the Recycle Bin), even with /all. Run it as administrator to clean everything.",
             },
             "KodiakCleaner.exe /deepcleaning /remove:registry,chrome.cookies"),
+        // Drive Health (Ted, 2026-12-06). When the per-tool commands (CommandLineHelp.Tools) land, this entry moves there.
+        new("drivehealth", new[]
+            {
+                "KodiakCleaner.exe /drivehealth [scan] [/disk:N,N] [/json]",
+                "KodiakCleaner.exe /drivehealth deep [/drives:watch] [/disk:N,N] [/json]",
+                "KodiakCleaner.exe /drivehealth report [/disk:N] [/open]",
+                "KodiakCleaner.exe /drivehealth selftest TEST /disk:N",
+                "KodiakCleaner.exe /drivehealth schedule [quick or deep] [on or off] [/every:HOW-OFTEN] [/hour:0-23] [/drives:all or watch]",
+            },
+            new[]
+            {
+                "Drive Health with no window. On its own (or with scan) it reads every drive's health, adds it to each drive's permanent log and prints each drive's recommendation and reasons, and how many more drive errors there are since the last scan.",
+                "deep also reads every sector of each drive (or only drives that aren't Good with /drives:watch, or the disks in /disk:), smallest first. Nothing is ever written. Run it from a terminal opened as administrator.",
+                "report saves each drive's report (web page and text file) in the Reports folder's Drive Health folder; /open opens them. selftest asks an ATA drive to test itself: TEST is short or extended, or stop or status.",
+                "schedule lists the scheduled scans, or turns the quick or deep scan on or off and sets how often (HOW-OFTEN is day, 3days, week, 2weeks or 30days), the hour and which drives. A deep scan can only be scheduled as administrator.",
+                "/json prints the drives (or the schedule) as JSON. Exit code 5 means a drive should be replaced soon or now; a report is saved for it by itself.",
+            },
+            "KodiakCleaner.exe /drivehealth deep /drives:watch"),
         new("help", new[] { "KodiakCleaner.exe /help" },
             new[] { "Shows these switches and every Cleaner item ID on this PC (/? does the same). Started without a console (from Run or a shortcut), they show in a window instead." },
             "KodiakCleaner.exe /help"),
@@ -107,6 +125,9 @@ public static class CommandLineHelp
         new("autoclean", new[] { "KodiakCleaner.exe /autoclean" },
             new[] { "Cleans the ticked items with no window: what Clean When Windows Starts and the jump list's Run Cleaner run. Each item goes in a run log, and a moving icon by the clock shows while it works (Settings > General > Show a Moving Icon While Cleaning Without a Window)." },
             "KodiakCleaner.exe /autoclean"),
+        new("drivehealthscan", new[] { "KodiakCleaner.exe /drivehealthscan:quick", "KodiakCleaner.exe /drivehealthscan:deep" },
+            new[] { "Drive Health's scheduled scan with no window: what Drive Health > Scheduled Scans runs. It adds each drive to its log and speaks up from the system tray only when a drive needs attention. To scan from a script, use /drivehealth." },
+            "KodiakCleaner.exe /drivehealthscan:quick"),
         new("kcupdate", new[] { "KodiakCleaner.exe /kcupdate" },
             new[] { "Kodiak Cleaner update: checks the website for a new version of Kodiak Cleaner itself with no window, then closes, or says from the system tray that one is ready (and installs it when Install Updates Found by the Scheduled Check is on). What Settings > Updates' Scheduled Update Check task runs. Other programs' and Windows updates are /updatehistory." },
             "KodiakCleaner.exe /kcupdate"),
@@ -125,6 +146,7 @@ public static class CommandLineHelp
         new(2, "A wrong switch, nothing found by that name, or Kodiak Cleaner itself."),
         new(3, "The uninstall didn't finish: the program is still installed."),
         new(4, "/status: nothing is running (an open window with no tool at work doesn't count)."),
+        new(5, "/drivehealth: done, and a drive should be replaced soon or now."),
     };
 
     /// <summary>

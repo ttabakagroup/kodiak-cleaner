@@ -97,6 +97,9 @@ privacy first, local first, security paramount, convenient, practical and useful
   field); `DriveHealthHistory.Verify` reports changed/removed lines. Never rewrite or trim the log. The only GenericWrite handles are
   in `DriveSelfTest` (0xD4 self-test, 0xD5 READ LOG); a test checks this. Repair Bad Blocks only opens Integrity Check
   (`PrepareBadSectorRepairAsync`); it never writes sectors itself.
+  Scans (Ted 2026-12-06): `DriveHealthScanner` (App, no UI) does quick/deep scans, judging, logging and reports for the page, `/drivehealth`
+  (`DriveHealthCommand.cs`, partial `Cli`) and the scheduled tasks `<Id>\Drive Health Quick Scan`/`Deep Scan` (`/drivehealthscan:quick|deep`,
+  `DriveHealthScan.TaskXml` in Core; deep = administrator only, mains power, P3D). Settings [Drive Health] View=Simple|Advanced and the schedule.
   Layout (Ted, 0.8.115; Step 4 0.8.119): Entire Drive is four numbered step cards (1 Select the Drive, 2 Wipe and Format, 3 After the
   Wipe, 4 Actions: warning, Wipe, Open Reports); Free Space Only keeps one card. Users see `WipeMethod.Firmware` as "Built-In Secure Erase", never
   "firmware erase" (people read it as erasing the firmware); say it wipes the data and the drive keeps working. Open Reports opens

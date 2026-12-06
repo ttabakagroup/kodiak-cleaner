@@ -155,6 +155,11 @@ public static class UninstallCleanup
         s.ScheduledUpdateCheck = false;
         s.ScheduledUpdateTaskFor = null;
         s.ScheduledUpdateStart = null;
+        Try(DriveHealthScanner.RemoveTasks); // Drive Health's scheduled scans
+        s.DriveScanQuick = false;
+        s.DriveScanDeep = false;
+        s.DriveScanQuickTaskFor = null;
+        s.DriveScanDeepTaskFor = null;
         s.CleanOnStartup = false;
         s.StartWithWindows = false;
         s.RecycleBinMenu = false;

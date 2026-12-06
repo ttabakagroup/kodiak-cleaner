@@ -87,7 +87,18 @@ public partial class App : Application
         // Scheduled Update Check (a Windows task, Ted 2026-12-01): no window. Kodiak Cleaner closes again unless a new version is
         // waiting for the person, which it says from the system tray. An open copy does the check instead.
         string? scheduledNotice = null;
-        if (args.Any(a => a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase)))
+        string scheduledPage = "updates";
+        // Drive Health's scheduled quick or deep scan (Ted, 2026-12-06): no window; the system tray speaks up only when a drive
+        // needs attention. An open copy scans instead.
+        if (args.Select(KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg).FirstOrDefault(k => k is not null) is { } driveScan)
+        {
+            try { scheduledNotice = DriveHealthScanner.RunFromTask(driveScan); }
+            catch (Exception e) { ActivityLog.Write("Drive Health", "Scheduled scan failed: " + e.Message); }
+            if (scheduledNotice is null) { Shutdown(); return; }
+            scheduledPage = "drivehealth";
+            args = ["--tray"];
+        }
+        else if (args.Any(a => a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase)))
         {
             try { scheduledNotice = ScheduledUpdateCheck.RunFromTask(); }
             catch (Exception e) { ActivityLog.Write("Updates", "Scheduled check failed: " + e.Message); }
@@ -150,7 +161,7 @@ public partial class App : Application
         _tray = new TrayIcon(window);
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
         if (openMode == OpenMode.Tray) _tray.StartHidden();
-        if (scheduledNotice is not null) _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage("updates"));
+        if (scheduledNotice is not null) _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage(scheduledPage));
         else
         {
             if (openMode == OpenMode.Minimized) window.WindowState = WindowState.Minimized;
@@ -173,7 +184,8 @@ public partial class App : Application
             // A scheduled cleaning or Update History's daily check runs quietly; anything else brings the window back.
             if (!a.All(x => x.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase) ||
                             x.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase) ||
-                            x.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase))) _tray.Restore();
+                            x.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase) ||
+                            KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(x) is not null)) _tray.Restore();
             window.HandleArgs(a);
         });
         window.HandleArgs(args);

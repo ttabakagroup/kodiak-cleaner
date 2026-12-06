@@ -15,11 +15,11 @@ namespace KodiakCleaner.App;
 /// and uninstall a program, with no window. Output goes to the console it was started from, everything is written to the
 /// activity log, and the exit code says how it went (see <see cref="Help"/>).
 /// </summary>
-public static class Cli
+public static partial class Cli
 {
-    public const int Ok = 0, Partly = 1, BadArgs = 2, NotFinished = 3, NothingRunning = 4;
+    public const int Ok = 0, Partly = 1, BadArgs = 2, NotFinished = 3, NothingRunning = 4, DriveNeedsReplacing = 5;
 
-    private static readonly string[] Commands = { "help", "?", "clean", "deepcleaning", "list-items", "registry", "status", "uninstall", "list-programs", "scan" };
+    private static readonly string[] Commands = { "help", "?", "clean", "deepcleaning", "list-items", "registry", "status", "uninstall", "list-programs", "scan", "drivehealth" };
 
     /// <summary>The commands that do work, so they get a run log, a status file and the moving tray icon (Ted, 2026-12-03).</summary>
     private static readonly string[] Jobs = { "deepcleaning", "clean", "registry", "uninstall" };
@@ -71,6 +71,7 @@ public static class Cli
             if (Has("status")) return code = Status(Has("follow"));
             if (Has("list-items")) return code = ListItems();
             if (Has("list-programs")) return code = ListPrograms();
+            if (Has("drivehealth")) return code = DriveHealth(args, Value, Has);
 
             // A job: its own run log, status file and (unless /silent or /noicon) the moving icon by the clock.
             // /scan (Ted, 2026-12-05): look only, change nothing, and report what a cleaning would do. On its own it scans the

@@ -31,13 +31,16 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
-            <Button DockPanel.Dock="Left" Command="{Binding CheckCommand}" Style="{StaticResource AccentButton}"
-                    ToolTip="Reads every drive's health, details and self-monitoring values. Takes a few seconds.">
+            <!-- Simple or Advanced (Ted, 2026-12-06): Simple is the scan buttons, each drive's recommendation, the forecast and the
+                 schedule; Advanced adds the tests, every value, the details, changes, bad blocks and the log. -->
+            <Border DockPanel.Dock="Left" Style="{StaticResource SegmentHost}" Margin="0,0,12,0" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Check Drives" />
+                    <RadioButton GroupName="DriveHealthView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}"
+                                 ToolTip="The scan buttons, each drive's recommendation, the forecast and the schedule" />
+                    <RadioButton GroupName="DriveHealthView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}"
+                                 ToolTip="Adds the drive's self-tests, every value it shares, its details, changes, bad blocks and log" />
                 </StackPanel>
-            </Button>
+            </Border>
             <Button DockPanel.Dock="Left" Command="{Binding SaveReportCommand}"
                     ToolTip="Saves the chosen drive's report as a web page and a text file, then opens it">
                 <StackPanel Orientation="Horizontal">
@@ -63,11 +66,92 @@
 
         <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,8,0">
+                <!-- Scan for Drive Health (Ted, 2026-12-06: "a prominent button") -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,24,0">
+                            <Button Command="{Binding CheckCommand}" Style="{StaticResource AccentButton}" MinHeight="52" Padding="28,10" Margin="0" FontSize="17"
+                                    ToolTip="Reads every drive's health, details and self-monitoring values, and adds it to each drive's history. Takes a few seconds.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE95E;" Style="{StaticResource Icon}" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Scan for Drive Health" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding DeepScanCommand}" Margin="0,10,0,0" HorizontalAlignment="Stretch"
+                                    ToolTip="A quick scan, then every sector of each drive. Nothing is written. Can take hours on a large hard drive. Needs administrator rights.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Deep Scan" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" VerticalAlignment="Center" Visibility="{Binding HasDrives, Converter={StaticResource BoolToVis}}">
+                                    <Border Style="{StaticResource OutlookChip}" DataContext="{Binding Worst}" ToolTip="The worst recommendation of all your drives">
+                                        <TextBlock Text="{Binding OutlookName}" />
+                                    </Border>
+                                </Border>
+                                <TextBlock Text="Quick Scan or Deep Scan" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBlock Text="Quick Scan reads what each drive reports about itself in a few seconds. Deep Scan also reads every sector, to find places that can't be read. Neither writes anything to your drives."
+                                       TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ScanNotice}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource WarnText}"
+                                       Visibility="{Binding HasScanNotice, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Scheduled scans -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentText}" />
+                            <TextBlock Text="Scheduled Scans" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding ScheduleSummary}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="30,4,0,0" />
+
+                        <DockPanel Style="{StaticResource SettingRow}" Margin="30,12,0,0">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding QuickScheduled}"
+                                      AutomationProperties.Name="Quick Scan on a Schedule" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Quick Scan on a Schedule" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="{Binding QuickScheduleNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <WrapPanel Margin="30,8,0,0" IsEnabled="{Binding QuickScheduled}">
+                            <ComboBox ItemsSource="{Binding QuickEveryChoices}" DisplayMemberPath="Label" SelectedValuePath="Every"
+                                      SelectedValue="{Binding QuickEvery}" MinWidth="180" Margin="0,0,12,0" AutomationProperties.Name="Quick Scan How Often" />
+                            <ComboBox ItemsSource="{Binding Hours}" DisplayMemberPath="Label" SelectedValuePath="Hour"
+                                      SelectedValue="{Binding QuickHour}" MinWidth="140" AutomationProperties.Name="Quick Scan What Time" />
+                        </WrapPanel>
+
+                        <DockPanel Style="{StaticResource SettingRow}" Margin="30,16,0,0">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DeepScheduled}"
+                                      IsEnabled="{Binding CanScheduleDeep}" AutomationProperties.Name="Deep Scan on a Schedule" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Deep Scan on a Schedule" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="{Binding DeepScheduleNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <WrapPanel Margin="30,8,0,0" IsEnabled="{Binding DeepScheduled}">
+                            <ComboBox ItemsSource="{Binding DeepEveryChoices}" DisplayMemberPath="Label" SelectedValuePath="Every"
+                                      SelectedValue="{Binding DeepEvery}" MinWidth="180" Margin="0,0,12,0" AutomationProperties.Name="Deep Scan How Often" />
+                            <ComboBox ItemsSource="{Binding Hours}" DisplayMemberPath="Label" SelectedValuePath="Hour"
+                                      SelectedValue="{Binding DeepHour}" MinWidth="140" Margin="0,0,12,0" AutomationProperties.Name="Deep Scan What Time" />
+                            <ComboBox ItemsSource="{Binding DeepDriveChoices}" DisplayMemberPath="Label" SelectedValuePath="Drives"
+                                      SelectedValue="{Binding DeepDrives}" MinWidth="220" AutomationProperties.Name="Deep Scan Which Drives" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
                 <!-- Every drive -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Your Drives" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,6,0,10" />
+                        <TextBlock Text="Click a drive to see its recommendation and the reasons below." TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,10" />
                         <DataGrid ItemsSource="{Binding Drives}" SelectedItem="{Binding Selected}" MaxHeight="300"
                                   IsReadOnly="True" AutoGenerateColumns="False" PreviewMouseWheel="Inner_PreviewMouseWheel"
                                   views:Placeholder.Title="No Drives Yet"
@@ -120,7 +204,17 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0">
+                    <StackPanel>
+                        <!-- In Simple the recommendation takes the whole width (Details is Advanced only). -->
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSimple}" Value="True">
+                                        <Setter Property="Grid.ColumnSpan" Value="3" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
                         <!-- Recommendation -->
                         <Border Style="{StaticResource Card}" Margin="0,0,0,16" DataContext="{Binding Selected}">
                             <StackPanel>
@@ -139,7 +233,7 @@
                         </Border>
 
                         <!-- Tests -->
-                        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
                                 <DockPanel>
                                     <TextBlock Text="&#xE9F9;" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
@@ -173,7 +267,8 @@
                     </StackPanel>
 
                     <!-- Details -->
-                    <Border Grid.Column="2" Style="{StaticResource Card}" Margin="0,0,0,16" VerticalAlignment="Top">
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Margin="0,0,0,16" VerticalAlignment="Top"
+                            Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <DockPanel>
                                 <TextBlock Text="&#xEDA2;" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
@@ -199,8 +294,8 @@
                     </Border>
                 </Grid>
 
-                <!-- Changes since the last check -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
+                <!-- Changes since the last check (Advanced) -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowAdvancedDetails, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <DockPanel>
                             <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding CompareChoices}" SelectedItem="{Binding CompareTo}"
@@ -252,8 +347,8 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Bad blocks -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
+                <!-- Bad blocks (Advanced, and Simple when there are some) -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowBadBlocks, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Command="{Binding RepairCommand}" Margin="0"
@@ -284,7 +379,7 @@
                 </Border>
 
                 <!-- Self-monitoring values (ATA drives) -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasAttributes, Converter={StaticResource BoolToVis}}">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowAttributes, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Self-Monitoring Values" Style="{StaticResource SectionTitle}" />
                         <TextBlock Text="What the drive tracks about itself. Current and Worst count down from 100 or 200 as a part wears; at the Threshold the maker considers that part failed. Hover a name for what it means."
@@ -321,8 +416,8 @@
                     </StackPanel>
                 </Border>
 
-                <!-- History -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
+                <!-- History (Advanced) -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowAdvancedDetails, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="History" Style="{StaticResource SectionTitle}" />
                         <TextBlock Text="Each check of this drive, newest first. Values that keep growing, like replaced sectors, matter more than any single number."

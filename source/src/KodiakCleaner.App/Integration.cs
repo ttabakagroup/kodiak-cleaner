@@ -379,6 +379,7 @@ public static class Integration
         TryQuietly(ScheduledCleaning.SyncTasks);
         TryQuietly(UpdateHistoryService.SyncTask);
         TryQuietly(ScheduledUpdateCheck.SyncTask);
+        TryQuietly(DriveHealthScanner.SyncTasks); // Drive Health's scheduled scans follow a moved copy (Ted, 2026-12-06)
         TryQuietly(TaskManagerTools.Sync); // Ctrl+Shift+Esc follows a moved installed copy
         TryQuietly(TaskManagerTools.UpdateListening); // remembered priorities and the CPU readout by the clock
         RecycleBinMenuWatch.Start(); // puts the entry back if another program removes it while Kodiak Cleaner runs (Ted, 2026-12-05)

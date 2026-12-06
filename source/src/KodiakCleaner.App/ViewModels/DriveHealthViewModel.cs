@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows.Input;
 using System.Windows.Threading;
 using KodiakCleaner.Core.Tools;
+using KodiakCleaner.Core.Updates;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App.ViewModels;
@@ -19,16 +20,14 @@ public sealed record DriveFact(string Name, string Value);
 /// </summary>
 public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
 {
-    /// <summary>A check of the same drive within this long, with the same recommendation, isn't added to its history again.</summary>
-    private static readonly TimeSpan HistoryGap = TimeSpan.FromHours(6);
-
     private CancellationTokenSource? _cts;
     private DispatcherTimer? _selfTestTimer;
     private int _selfTestDisk = -1;
 
     public DriveHealthViewModel()
     {
-        CheckCommand = new RelayCommand(() => Run("Checking Drives", CheckAllAsync), () => !IsBusy);
+        CheckCommand = new RelayCommand(() => Run("Scanning Drives", CheckAllAsync), () => !IsBusy);
+        DeepScanCommand = new RelayCommand(() => Run("Deep Scan", DeepScanAsync, canStop: true), () => !IsBusy);
         ShortTestCommand = new RelayCommand(() => StartSelfTest(extended: false), () => !IsBusy && Selected is { Attributes.Count: > 0 } && !SelfTestRunning);
         ExtendedTestCommand = new RelayCommand(() => StartSelfTest(extended: true), () => !IsBusy && Selected is { Attributes.Count: > 0 } && !SelfTestRunning);
         StopSelfTestCommand = new RelayCommand(StopSelfTest, () => SelfTestRunning);
@@ -100,18 +99,8 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         await RepairBadBlocks(letters);
     }
 
-    public static string ReportsFolder => Path.Combine(Settings.Data.Reports, "Drive Health");
-
-    /// <summary>
-    /// The permanent, protected log folder (Ted, 2026-12-06): C:\ProgramData\Kodiak Cleaner\Drive Health for an installed or Store
-    /// copy, "Drive Health Logs" beside the exe for a portable copy. One folder per drive, add-only (see DriveHealthLog).
-    /// </summary>
-    public static string HistoryFolder => Integration.Kind == InstallKind.Portable
-        ? Path.Combine(Settings.Data.Root, "Drive Health Logs")
-        : DriveHealthLog.DefaultRoot;
-
-    /// <summary>The 0.9.42.4 review build kept history in Reports\Drive Health\History; it's copied into the log once.</summary>
-    private static string OldHistoryFolder => Path.Combine(ReportsFolder, "History");
+    public static string ReportsFolder => DriveHealthScanner.ReportsFolder;
+    public static string HistoryFolder => DriveHealthScanner.HistoryFolder;
 
     /// <summary>Set by MainViewModel: opens Integrity Check ready to repair these drive letters with Look for Bad Sectors.</summary>
     public Func<IReadOnlyCollection<string>, Task>? RepairBadBlocks { get; set; }
@@ -163,7 +152,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
     private string _status = "";
     public string Status { get => _status; private set => Set(ref _status, value); }
 
-    private string _summary = "Click Check Drives to read each drive's health.";
+    private string _summary = "Click Scan for Drive Health to read each drive's health.";
     /// <summary>The line under the drive list: how many drives and the worst recommendation.</summary>
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
@@ -204,68 +193,81 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         }
     }
 
-    private static bool _imported;
-
     private async Task CheckAllAsync()
     {
-        if (!_imported)
-        {
-            _imported = true;
-            try { DriveHealthHistory.Import(OldHistoryFolder, HistoryFolder); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        }
         Status = "Asking each drive for its health…";
-        var when = DateTime.Now;
         bool admin = Elevation.IsAdministrator;
         var keep = Selected?.Disk;
-        var drives = await Task.Run(() => DriveHealthReader.ReadAll(admin, when, _cts?.Token ?? default));
-        Drives.Clear();
-        foreach (var d in drives) Drives.Add(Judge(d, record: true));
-        if (Drives.FirstOrDefault(d => d.Outlook >= DriveOutlook.Watch && NewErrors(d) > 0) is { } worse) keep = worse.Disk;
-        Selected = Drives.FirstOrDefault(d => d.Disk == keep) ?? Drives.FirstOrDefault(d => d.Outlook >= DriveOutlook.Watch) ?? Drives.FirstOrDefault();
-        ShowDetails();
-        UpdateSummary();
+        var newErrors = new Dictionary<int, long>();
+        var drives = await Task.Run(() => DriveHealthScanner.QuickScan(admin, newErrors, _cts?.Token ?? default));
+        Show(drives, keep, newErrors);
         Status = admin ? "" : "Run Kodiak Cleaner as administrator to read wear, temperature, error counts and the self-monitoring values.";
     }
 
-    /// <summary>Adds the recommendation and estimate, records it in the drive's history and saves a report when it should be replaced.</summary>
-    private DriveHealthSnapshot Judge(DriveHealthSnapshot s, bool record)
+    private void Show(List<DriveHealthSnapshot> drives, int? keep, IReadOnlyDictionary<int, long> newErrors)
     {
-        List<DriveHealthSnapshot> history;
-        try { history = DriveHealthHistory.Load(HistoryFolder, s.Model, s.Serial); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { history = []; }
-        var (outlook, reasons) = DriveHealthAdvisor.Judge(s, history);
-        s = s with { Outlook = outlook, Reasons = reasons };
-        s = s with { Estimate = DriveHealthAdvisor.Estimate(s, history) };
-        if (!record || outlook == DriveOutlook.Unknown) return s;
-        var last = history.LastOrDefault();
-        bool worse = last is null || outlook > last.Outlook;
-        if (last is null || s.When - last.When >= HistoryGap || outlook != last.Outlook || s.Surface.Length > 0 || s.SelfTest != last.SelfTest)
-        {
-            try { DriveHealthHistory.Append(HistoryFolder, s); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        }
-        if (DriveOutlookText.RecommendsReplacing(outlook) && (worse || s.When.Date != last!.When.Date || s.Surface.Length > 0))
-        {
-            SaveReport(s, quiet: true);
-            ActivityLog.Write("Drive Health", $"{s.Name} ({s.Serial}): {s.OutlookName}. " + string.Join(" ", reasons));
-        }
-        return s;
+        Drives.Clear();
+        foreach (var d in drives) Drives.Add(d);
+        if (Drives.FirstOrDefault(d => d.Outlook >= DriveOutlook.Watch && newErrors.GetValueOrDefault(d.Disk) > 0) is { } worse) keep = worse.Disk;
+        Selected = Drives.FirstOrDefault(d => d.Disk == keep) ?? Drives.FirstOrDefault(d => d.Outlook >= DriveOutlook.Watch) ?? Drives.FirstOrDefault();
+        ShowDetails();
+        UpdateSummary();
+        ScanNotice = DriveHealthScan.Notice(drives, newErrors) ?? "";
     }
 
-    /// <summary>Errors added since this drive's previous check (0 when there isn't one).</summary>
-    private static long NewErrors(DriveHealthSnapshot s)
+    /// <summary>
+    /// Deep Scan (Ted, 2026-12-06): a quick scan, then every sector of each drive (or only those that aren't Good), one after
+    /// another, smallest first. Read-only. Stop keeps what was read so far.
+    /// </summary>
+    private async Task DeepScanAsync()
     {
-        try
+        if (!Elevation.IsAdministrator)
         {
-            var before = DriveHealthHistory.Load(HistoryFolder, s.Model, s.Serial).LastOrDefault(h => h.When < s.When);
-            return before is null ? 0 : DriveHealthChanges.Errors(s) - DriveHealthChanges.Errors(before);
+            Elevation.OfferRestart("A deep scan reads every sector straight from the drive, which needs administrator rights.");
+            return;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
+        var which = Settings.Current.DriveScanDeepDrives;
+        if (!Dialogs.Confirm("A deep scan reads every drive's health, then every sector of " + (which == DeepScanDrives.All ? "every drive" : "each drive that isn't Good")
+                             + ". Nothing is written. It can take hours on a large hard drive; you can keep working, and Stop keeps what was read so far.", "Deep Scan")) return;
+        await CheckAllAsync();
+        var ct = _cts?.Token ?? default;
+        var targets = DriveHealthScan.DeepTargets(Drives, which);
+        int n = 0;
+        foreach (var d in targets)
+        {
+            n++;
+            var label = $"Drive {n} of {targets.Count}, {d.Name}";
+            var progress = new Progress<SurfaceProgress>(p =>
+            {
+                HasPercent = p.Total > 0;
+                Percent = p.Total > 0 ? 100.0 * p.Done / p.Total : 0;
+                var found = p.UnreadableAreas + p.SlowAreas == 0 ? "" : $" · {p.UnreadableAreas} unreadable, {p.SlowAreas} slow so far";
+                Status = $"Deep Scan, {label}: {ByteSize.Format(p.Done)} of {ByteSize.Format(p.Total)} read (nothing is written){found}";
+            });
+            try
+            {
+                var fresh = await Task.Run(() => DriveHealthScanner.SurfaceTest(d, progress, ct), CancellationToken.None);
+                Replace(fresh);
+                if (ct.IsCancellationRequested) break;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                ActivityLog.Write("Drive Health", $"Deep Scan couldn't read {d.Name}: {e.Message}");
+            }
+        }
+        HasPercent = false;
+        UpdateSummary();
+        Status = ct.IsCancellationRequested ? "Deep Scan stopped. What was read so far is in each drive's history." : "";
     }
+
+    private static DriveHealthSnapshot Judge(DriveHealthSnapshot s, bool record) => DriveHealthScanner.Judge(s, record);
 
     private void UpdateSummary()
     {
+        OnPropertyChanged(nameof(HasDrives));
+        OnPropertyChanged(nameof(WorstName));
+        OnPropertyChanged(nameof(WorstTone));
+        OnPropertyChanged(nameof(Worst));
         if (Drives.Count == 0) { Summary = "Windows didn't list any drives."; return; }
         var worst = Drives.Max(d => d.Outlook);
         string count = $"{Drives.Count} {(Drives.Count == 1 ? "drive" : "drives")} checked {DateTime.Now:t}. ";
@@ -320,6 +322,9 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         OnPropertyChanged(nameof(HasHistory));
         OnPropertyChanged(nameof(HasCompare));
         OnPropertyChanged(nameof(HasBadBlocks));
+        OnPropertyChanged(nameof(ShowBadBlocks));
+        OnPropertyChanged(nameof(ShowAdvancedDetails));
+        OnPropertyChanged(nameof(ShowAttributes));
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -442,23 +447,15 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
             Status = $"Reading every sector (nothing is written): {ByteSize.Format(p.Done)} of {ByteSize.Format(p.Total)}{found}";
         });
         var ct = _cts?.Token ?? default;
-        SurfaceScanResult scan;
-        try { scan = await Task.Run(() => DriveHealthCheck.ScanDisk(s.Disk, progress, ct), CancellationToken.None); }
+        DriveHealthSnapshot fresh;
+        try { fresh = await Task.Run(() => DriveHealthScanner.SurfaceTest(s, progress, ct), CancellationToken.None); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Status = "The Surface Test couldn't run: " + e.Message;
             return;
         }
-        var surface = (scan.Finished ? "Every Sector Read" : $"Stopped after {ByteSize.Format(scan.Read)} of {ByteSize.Format(scan.Total)}")
-                      + $": {scan.Unreadable.Count} unreadable, {scan.Slow.Count} slow" + (scan.TypicalMegabytesPerSecond is { } mbs ? $", about {mbs:0} MB/s" : "");
-        var fresh = await Task.Run(() => DriveHealthReader.ReadOne(s.Disk, true, DateTime.Now)) ?? s with { When = DateTime.Now };
-        fresh = fresh with
-        {
-            Surface = surface, UnreadableAreas = scan.Unreadable.Count, SlowAreas = scan.Slow.Count,
-            BadBlocks = (fresh.BadBlocks ?? []).Concat(DriveLogs.FromScan(scan.Unreadable)).ToList() is { Count: > 0 } all ? all : null,
-        };
-        ActivityLog.Write("Drive Health", $"Surface Test of {s.Name}: {surface}.");
-        Replace(Judge(fresh, record: true));
+        Replace(fresh);
+        var surface = fresh.Surface;
         SurfaceText = $"Surface Test: {surface}.";
         Status = "";
     }
@@ -470,22 +467,8 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         if (s is null) return;
         try
         {
-            Directory.CreateDirectory(ReportsFolder);
-            var history = DriveHealthHistory.Load(HistoryFolder, s.Model, s.Serial).Where(h => h.When < s.When).ToList();
-            var html = Path.Combine(ReportsFolder, DriveHealthReportFile.FileName(s, ".html"));
-            File.WriteAllText(html, DriveHealthReportFile.Html(s, history, AppInfo.Name, SystemInfoViewModel.CurrentStyle()));
-            var text = DriveHealthReportFile.Text(s, history, AppInfo.Name);
-            File.WriteAllText(Path.ChangeExtension(html, ".txt"), text);
-            // A copy in the drive's protected log, so the record survives a cleared Reports folder.
-            try
-            {
-                var logReports = Path.Combine(DriveHealthHistory.FolderOf(HistoryFolder, s.Model, s.Serial), "Reports");
-                DriveHealthLog.EnsureFolder(logReports);
-                DriveHealthLog.WriteNew(Path.Combine(logReports, Path.GetFileName(html)), File.ReadAllText(html));
-                DriveHealthLog.WriteNew(Path.Combine(logReports, Path.ChangeExtension(Path.GetFileName(html), ".txt")), text);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-            if (!quiet)
+            var html = DriveHealthScanner.SaveReport(s);
+            if (!quiet && html is not null)
             {
                 ActivityLog.Write("Drive Health", $"Saved a report for {s.Name}.");
                 Shell.OpenFile(html);
@@ -496,4 +479,133 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
             if (!quiet) Dialogs.Error($"The report couldn't be saved in {ReportsFolder}.\n\n{e.Message}");
         }
     }
+
+    // ---------- Simple and Advanced (Ted, 2026-12-06) ----------
+
+    public ICommand DeepScanCommand { get; }
+
+    /// <summary>Simple shows the scan buttons, each drive's recommendation, the forecast and the schedule; Advanced adds every test, value and log.</summary>
+    public bool IsAdvanced
+    {
+        get => Settings.Current.DriveHealthAdvanced;
+        set
+        {
+            if (Settings.Current.DriveHealthAdvanced == value) return;
+            Settings.Current.DriveHealthAdvanced = value;
+            Settings.Current.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsSimple));
+            OnPropertyChanged(nameof(ShowBadBlocks));
+            OnPropertyChanged(nameof(ShowAdvancedDetails));
+            OnPropertyChanged(nameof(ShowAttributes));
+        }
+    }
+    public bool IsSimple { get => !IsAdvanced; set => IsAdvanced = !value; }
+
+    public bool HasDrives => Drives.Count > 0;
+    /// <summary>Changes and History: Advanced, with a drive chosen.</summary>
+    public bool ShowAdvancedDetails => IsAdvanced && HasSelected;
+    /// <summary>Self-Monitoring Values: Advanced, when the drive shares them.</summary>
+    public bool ShowAttributes => IsAdvanced && HasAttributes;
+
+    /// <summary>Bad Blocks shows in Advanced, and in Simple whenever there are some (with Repair Bad Blocks).</summary>
+    public bool ShowBadBlocks => HasSelected && (IsAdvanced || HasBadBlocks);
+
+    private string _scanNotice = "";
+    /// <summary>The last scan's result when something needs attention ("" when every drive is fine).</summary>
+    public string ScanNotice { get => _scanNotice; private set { if (Set(ref _scanNotice, value)) OnPropertyChanged(nameof(HasScanNotice)); } }
+    public bool HasScanNotice => ScanNotice.Length > 0;
+
+    /// <summary>The worst recommendation across the drives, for the big chip by Scan for Drive Health.</summary>
+    public string WorstName => Drives.Count == 0 ? "Not Scanned Yet" : DriveOutlookText.Name(Drives.Max(d => d.Outlook));
+    public string WorstTone => Drives.Count == 0 ? "" : DriveOutlookText.Tone(Drives.Max(d => d.Outlook));
+    public DriveHealthSnapshot? Worst => Drives.Count == 0 ? null : Drives.MaxBy(d => d.Outlook);
+
+    // ---------- Scheduled scans ----------
+
+    public IReadOnlyList<ScheduledEveryOption> QuickEveryChoices { get; } =
+        UpdateTaskSchedule.Options.Select(o => new ScheduledEveryOption(o.Every, o.Label)).ToList();
+    public IReadOnlyList<ScheduledEveryOption> DeepEveryChoices { get; } =
+        UpdateTaskSchedule.Options.Where(o => o.Every >= UpdateTaskEvery.Week).Select(o => new ScheduledEveryOption(o.Every, o.Label)).ToList();
+    public IReadOnlyList<ScheduledHourOption> Hours { get; } =
+        UpdateTaskSchedule.Hours().Select(h => new ScheduledHourOption(h.Hour, h.Label)).ToList();
+    public IReadOnlyList<DeepDrivesOption> DeepDriveChoices { get; } =
+        DriveHealthScan.DeepChoices.Select(c => new DeepDrivesOption(c.Drives, c.Label)).ToList();
+
+    /// <summary>A deep scan is scheduled only as administrator, but one that's on can always be turned off.</summary>
+    public bool CanScheduleDeep => DriveHealthScanner.CanScheduleAsAdmin || Settings.Current.DriveScanDeep;
+    public string QuickScheduleNote => DriveHealthScanner.CanScheduleAsAdmin
+        ? "Reads every drive's health without a window, in a few seconds, and says from the system tray only when a drive needs attention."
+        : "Reads what Windows shares without administrator rights. Turn this on while running as administrator to read wear, temperature and error counts too.";
+    public string DeepScheduleNote => DriveHealthScanner.CanScheduleAsAdmin
+        ? "A quick scan, then every sector. Runs only on mains power, and starts as soon as the PC is on if it was off at that time. Can take hours."
+        : "Reads every sector straight from the drive, so it needs administrator rights. Restart Kodiak Cleaner as administrator to schedule it.";
+
+    public bool QuickScheduled
+    {
+        get => Settings.Current.DriveScanQuick;
+        set => SetSchedule(DriveScanKind.Quick, value);
+    }
+
+    public bool DeepScheduled
+    {
+        get => Settings.Current.DriveScanDeep;
+        set => SetSchedule(DriveScanKind.Deep, value);
+    }
+
+    private void SetSchedule(DriveScanKind kind, bool on)
+    {
+        try { DriveHealthScanner.SetSchedule(kind, on); }
+        catch (InvalidOperationException e) { Dialogs.Error(e.Message, "Scheduled " + DriveHealthScan.Name(kind)); }
+        OnPropertyChanged(kind == DriveScanKind.Quick ? nameof(QuickScheduled) : nameof(DeepScheduled));
+        OnPropertyChanged(nameof(CanScheduleDeep));
+        OnPropertyChanged(nameof(ScheduleSummary));
+    }
+
+    public UpdateTaskEvery QuickEvery
+    {
+        get => Settings.Current.DriveScanQuickEvery;
+        set { Settings.Current.DriveScanQuickEvery = value; Reschedule(DriveScanKind.Quick); }
+    }
+    public int QuickHour
+    {
+        get => Settings.Current.DriveScanQuickHour;
+        set { Settings.Current.DriveScanQuickHour = value; Reschedule(DriveScanKind.Quick); }
+    }
+    public UpdateTaskEvery DeepEvery
+    {
+        get => Settings.Current.DriveScanDeepEvery;
+        set { Settings.Current.DriveScanDeepEvery = value; Reschedule(DriveScanKind.Deep); }
+    }
+    public int DeepHour
+    {
+        get => Settings.Current.DriveScanDeepHour;
+        set { Settings.Current.DriveScanDeepHour = value; Reschedule(DriveScanKind.Deep); }
+    }
+    public DeepScanDrives DeepDrives
+    {
+        get => Settings.Current.DriveScanDeepDrives;
+        set { Settings.Current.DriveScanDeepDrives = value; Reschedule(DriveScanKind.Deep); }
+    }
+
+    private void Reschedule(DriveScanKind kind)
+    {
+        try { DriveHealthScanner.Reschedule(kind); }
+        catch (InvalidOperationException e) { Dialogs.Error(e.Message, "Scheduled " + DriveHealthScan.Name(kind)); }
+        OnPropertyChanged(nameof(ScheduleSummary));
+    }
+
+    /// <summary>"Quick scan every day at 12:00 PM. Deep scan off. Last: …".</summary>
+    public string ScheduleSummary
+    {
+        get
+        {
+            var s = Settings.Current;
+            var text = (s.DriveScanQuick ? "Quick scan " + DriveHealthScanner.Describe(DriveScanKind.Quick).ToLowerInvariant() + "." : "Quick scan isn't scheduled.")
+                       + " " + (s.DriveScanDeep ? "Deep scan " + DriveHealthScanner.Describe(DriveScanKind.Deep).ToLowerInvariant() + "." : "Deep scan isn't scheduled.");
+            return s.DriveScanLast.Length > 0 ? text + " Last: " + s.DriveScanLast : text;
+        }
+    }
 }
+
+public sealed record DeepDrivesOption(DeepScanDrives Drives, string Label);

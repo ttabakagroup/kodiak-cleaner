@@ -30,7 +30,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
             ["Folders that belong to other users or to Windows, which are left out of the map."],
             ["Whole NTFS drives are read straight from the drive's file table in seconds, instead of folder by folder."]),
         [typeof(DriveHealthViewModel)] = new(
-            ["The drive's own self-tests and the Surface Test."],
+            ["The drive's own self-tests, the Surface Test, Deep Scan, and scheduling a deep scan."],
             ["Wear, temperature, error counts, each drive's self-monitoring values and its own error and self-test logs (where bad blocks are named), which Windows shares only with administrators."]),
         [typeof(DriverCleanerViewModel)] = Need("Removing drivers, restarting in Safe Mode, BitLocker, and letting Windows Update install drivers."),
         [typeof(DuplicatesViewModel)] = new([],

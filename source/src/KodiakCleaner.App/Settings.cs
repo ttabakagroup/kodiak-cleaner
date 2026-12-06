@@ -211,6 +211,22 @@ public sealed class Settings
     /// <summary>The exe the task starts, so a moved portable copy points it at itself again.</summary>
     public string? ScheduledUpdateTaskFor { get; set; }
 
+    // [Drive Health] (Ted, 2026-12-06): Simple or Advanced page, and the scheduled quick and deep scans (Windows tasks, off by default).
+    public bool DriveHealthAdvanced { get; set; }
+    public bool DriveScanQuick { get; set; }
+    public KodiakCleaner.Core.Updates.UpdateTaskEvery DriveScanQuickEvery { get; set; } = KodiakCleaner.Core.Updates.UpdateTaskEvery.Day;
+    public int DriveScanQuickHour { get; set; } = KodiakCleaner.Core.Updates.UpdateTaskSchedule.DefaultHour;
+    /// <summary>The quick scan's task was made with administrator rights (only an administrator can remake it).</summary>
+    public bool DriveScanAsAdmin { get; set; }
+    public string? DriveScanQuickTaskFor { get; set; }
+    public bool DriveScanDeep { get; set; }
+    public KodiakCleaner.Core.Updates.UpdateTaskEvery DriveScanDeepEvery { get; set; } = KodiakCleaner.Core.Updates.UpdateTaskEvery.ThirtyDays;
+    public int DriveScanDeepHour { get; set; } = 20;
+    public KodiakCleaner.Core.Tools.DeepScanDrives DriveScanDeepDrives { get; set; } = KodiakCleaner.Core.Tools.DeepScanDrives.All;
+    public string? DriveScanDeepTaskFor { get; set; }
+    /// <summary>The last scheduled scan's result, shown under Scheduled Scans.</summary>
+    public string DriveScanLast { get; set; } = "";
+
     // [System Information]
     /// <summary>The format Export Report saves in (Ted, 0.8.46): Text, HTML or CSV, remembered between runs.</summary>
     public KodiakCleaner.Core.Tools.ReportFormat ReportFormat { get; set; } = KodiakCleaner.Core.Tools.ReportFormat.Html;
@@ -375,6 +391,18 @@ public sealed class Settings
             ScheduledUpdateInstall = Current.ScheduledUpdateInstall,
             ScheduledUpdateStart = Current.ScheduledUpdateStart,
             ScheduledUpdateTaskFor = Current.ScheduledUpdateTaskFor,
+            // Kept: Drive Health's scheduled scans have Windows tasks; they're turned off on the Drive Health page.
+            DriveScanQuick = Current.DriveScanQuick,
+            DriveScanQuickEvery = Current.DriveScanQuickEvery,
+            DriveScanQuickHour = Current.DriveScanQuickHour,
+            DriveScanAsAdmin = Current.DriveScanAsAdmin,
+            DriveScanQuickTaskFor = Current.DriveScanQuickTaskFor,
+            DriveScanDeep = Current.DriveScanDeep,
+            DriveScanDeepEvery = Current.DriveScanDeepEvery,
+            DriveScanDeepHour = Current.DriveScanDeepHour,
+            DriveScanDeepDrives = Current.DriveScanDeepDrives,
+            DriveScanDeepTaskFor = Current.DriveScanDeepTaskFor,
+            DriveScanLast = Current.DriveScanLast,
         };
         Current.Save();
     }
@@ -454,6 +482,19 @@ public sealed class Settings
         ScheduledUpdateInstall = ini.GetBool("Updates", "ScheduledInstall", ScheduledUpdateInstall);
         ScheduledUpdateStart = LocalTime(ini.Get("Updates", "ScheduledStart"));
         ScheduledUpdateTaskFor = ini.Get("Updates", "ScheduledTaskFor") is { Length: > 0 } schedFor ? schedFor : null;
+
+        DriveHealthAdvanced = ini.Get("Drive Health", "View") is { } dhView && dhView.Equals("Advanced", StringComparison.OrdinalIgnoreCase);
+        DriveScanQuick = ini.GetBool("Drive Health", "QuickScan", DriveScanQuick);
+        DriveScanQuickEvery = Enum.TryParse<KodiakCleaner.Core.Updates.UpdateTaskEvery>(ini.Get("Drive Health", "QuickEvery"), true, out var dqe) && Enum.IsDefined(dqe) ? dqe : DriveScanQuickEvery;
+        DriveScanQuickHour = Math.Clamp(ini.GetInt("Drive Health", "QuickHour", DriveScanQuickHour), 0, 23);
+        DriveScanAsAdmin = ini.GetBool("Drive Health", "QuickAsAdmin", DriveScanAsAdmin);
+        DriveScanQuickTaskFor = ini.Get("Drive Health", "QuickTaskFor") is { Length: > 0 } dqf ? dqf : null;
+        DriveScanDeep = ini.GetBool("Drive Health", "DeepScan", DriveScanDeep);
+        DriveScanDeepEvery = Enum.TryParse<KodiakCleaner.Core.Updates.UpdateTaskEvery>(ini.Get("Drive Health", "DeepEvery"), true, out var dde) && Enum.IsDefined(dde) ? dde : DriveScanDeepEvery;
+        DriveScanDeepHour = Math.Clamp(ini.GetInt("Drive Health", "DeepHour", DriveScanDeepHour), 0, 23);
+        DriveScanDeepDrives = Enum.TryParse<KodiakCleaner.Core.Tools.DeepScanDrives>(ini.Get("Drive Health", "DeepDrives"), true, out var ddd) && Enum.IsDefined(ddd) ? ddd : DriveScanDeepDrives;
+        DriveScanDeepTaskFor = ini.Get("Drive Health", "DeepTaskFor") is { Length: > 0 } ddf ? ddf : null;
+        DriveScanLast = Unquote(ini.Get("Drive Health", "LastScheduledScan")) ?? "";
 
         ReportFormat = Enum.TryParse<KodiakCleaner.Core.Tools.ReportFormat>(ini.Get("System Information", "ReportFormat"), ignoreCase: true, out var format) ? format : ReportFormat;
         UsbRecentNames = KodiakCleaner.Core.Tools.Discs.UsbPlans.ParseRecentNames(Unquote(ini.Get("USB Writer", "RecentNames")));
@@ -572,6 +613,19 @@ public sealed class Settings
         ini.Set("Updates", "ScheduledInstall", ScheduledUpdateInstall);
         ini.Set("Updates", "ScheduledStart", LocalText(ScheduledUpdateStart));
         ini.Set("Updates", "ScheduledTaskFor", ScheduledUpdateTaskFor ?? "");
+
+        ini.Set("Drive Health", "View", DriveHealthAdvanced ? "Advanced" : "Simple");
+        ini.Set("Drive Health", "QuickScan", DriveScanQuick);
+        ini.Set("Drive Health", "QuickEvery", DriveScanQuickEvery.ToString());
+        ini.Set("Drive Health", "QuickHour", DriveScanQuickHour);
+        ini.Set("Drive Health", "QuickAsAdmin", DriveScanAsAdmin);
+        ini.Set("Drive Health", "QuickTaskFor", DriveScanQuickTaskFor ?? "");
+        ini.Set("Drive Health", "DeepScan", DriveScanDeep);
+        ini.Set("Drive Health", "DeepEvery", DriveScanDeepEvery.ToString());
+        ini.Set("Drive Health", "DeepHour", DriveScanDeepHour);
+        ini.Set("Drive Health", "DeepDrives", DriveScanDeepDrives.ToString());
+        ini.Set("Drive Health", "DeepTaskFor", DriveScanDeepTaskFor ?? "");
+        ini.Set("Drive Health", "LastScheduledScan", Quote(DriveScanLast));
 
         ini.Set("System Information", "ReportFormat", ReportFormat.ToString());
         ini.Set("USB Writer", "RecentNames", Quote(string.Join("|", UsbRecentNames)));

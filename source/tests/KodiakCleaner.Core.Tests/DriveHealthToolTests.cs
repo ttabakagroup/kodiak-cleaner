@@ -480,4 +480,63 @@ public sealed class DriveHealthToolTests
         }
         finally { var top = Path.GetDirectoryName(root)!; if (Directory.Exists(top)) Directory.Delete(top, true); }
     }
+
+    [Fact]
+    public void Scheduled_scans_have_their_own_argument_task_and_rules()
+    {
+        Assert.Equal("/drivehealthscan:quick", DriveHealthScan.ArgFor(DriveScanKind.Quick));
+        Assert.Equal(DriveScanKind.Deep, DriveHealthScan.ParseArg("/DriveHealthScan:DEEP"));
+        Assert.Null(DriveHealthScan.ParseArg("/drivehealthscan:everything"));
+        Assert.Null(DriveHealthScan.ParseArg("/drivehealth"));
+        Assert.Equal(@"KodiakCleaner.Beta\Drive Health Deep Scan", DriveHealthScan.TaskName("KodiakCleaner.Beta", DriveScanKind.Deep));
+
+        var start = new DateTime(2026, 12, 7, 20, 0, 0);
+        var quick = DriveHealthScan.TaskXml(DriveScanKind.Quick, @"C:\Program Files\Kodiak Cleaner\KodiakCleaner.exe", @"PC\Ted", start,
+            KodiakCleaner.Core.Updates.UpdateTaskEvery.Day, administrator: false, "Scan <drives> & say");
+        Assert.Contains("<Arguments>/drivehealthscan:quick</Arguments>", quick, StringComparison.Ordinal);
+        Assert.Contains("<RunLevel>LeastPrivilege</RunLevel>", quick, StringComparison.Ordinal);
+        Assert.Contains("<DaysInterval>1</DaysInterval>", quick, StringComparison.Ordinal);
+        Assert.Contains("<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>", quick, StringComparison.Ordinal);
+        Assert.Contains("<ExecutionTimeLimit>PT15M</ExecutionTimeLimit>", quick, StringComparison.Ordinal);
+        Assert.Contains("Scan &lt;drives&gt; &amp; say", quick, StringComparison.Ordinal);
+        Assert.Contains("<StartBoundary>2026-12-07T20:00:00</StartBoundary>", quick, StringComparison.Ordinal);
+        var deep = DriveHealthScan.TaskXml(DriveScanKind.Deep, "k.exe", "u", start, KodiakCleaner.Core.Updates.UpdateTaskEvery.ThirtyDays, administrator: true, "d");
+        Assert.Contains("<RunLevel>HighestAvailable</RunLevel>", deep, StringComparison.Ordinal);
+        Assert.Contains("<DisallowStartIfOnBatteries>true</DisallowStartIfOnBatteries>", deep, StringComparison.Ordinal);
+        Assert.Contains("<StopIfGoingOnBatteries>true</StopIfGoingOnBatteries>", deep, StringComparison.Ordinal);
+        Assert.Contains("<ExecutionTimeLimit>P3D</ExecutionTimeLimit>", deep, StringComparison.Ordinal);
+        Assert.Contains("<StartWhenAvailable>true</StartWhenAvailable>", deep, StringComparison.Ordinal);
+        System.Xml.Linq.XDocument.Parse(deep.Replace("encoding=\"UTF-16\"", ""));          // well formed
+    }
+
+    [Fact]
+    public void A_deep_scan_reads_the_smallest_drive_first_and_can_skip_good_ones()
+    {
+        var t = new DateTime(2026, 12, 6);
+        var drives = new List<DriveHealthSnapshot>
+        {
+            Drive(t) with { Disk = 0, Size = 1_000_000_000_000, Outlook = DriveOutlook.Good },
+            Drive(t) with { Disk = 1, Size = 4_000_000_000_000, Outlook = DriveOutlook.ReplaceSoon },
+            Drive(t) with { Disk = 2, Size = 16_000_000_000, Outlook = DriveOutlook.Watch },
+            Drive(t) with { Disk = 3, Size = 0, Outlook = DriveOutlook.Unknown },
+        };
+        Assert.Equal(new[] { 2, 0, 1 }, DriveHealthScan.DeepTargets(drives, DeepScanDrives.All).Select(d => d.Disk));
+        Assert.Equal(new[] { 2, 1 }, DriveHealthScan.DeepTargets(drives.Take(3), DeepScanDrives.NeedWatching).Select(d => d.Disk));
+    }
+
+    [Fact]
+    public void A_scheduled_scan_speaks_up_only_when_a_drive_needs_attention()
+    {
+        var t = new DateTime(2026, 12, 6);
+        var good = Drive(t) with { Disk = 0, Model = "SSD", Letters = "C:", Outlook = DriveOutlook.Good };
+        Assert.Null(DriveHealthScan.Notice([good]));
+        Assert.Null(DriveHealthScan.Notice([]));
+        var bad = Drive(t) with { Disk = 1, Model = "HDD", Letters = "D:", Outlook = DriveOutlook.ReplaceSoon };
+        var watch = Drive(t) with { Disk = 2, Model = "USB", Letters = "", Outlook = DriveOutlook.Watch };
+        var text = DriveHealthScan.Notice([good, watch, bad], new Dictionary<int, long> { [0] = 3 })!;
+        Assert.StartsWith("HDD (D:): Replace Soon.", text, StringComparison.Ordinal);
+        Assert.Contains("SSD (C:): 3 more drive errors since the last scan.", text, StringComparison.Ordinal);
+        Assert.Contains("USB: Keep an Eye on It.", text, StringComparison.Ordinal);
+        Assert.EndsWith("Open Drive Health for the reasons.", text, StringComparison.Ordinal);
+    }
 }
