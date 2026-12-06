@@ -5,7 +5,6 @@
     <!-- Program Updates (clarity review feature, 0.9.43): winget's list of programs with a newer version, updated one by one or all. -->
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <TextBlock Text="Program Updates" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
                        Text="See which of your programs have a newer version and update them, using Windows Package Manager, which comes with Windows." />
         </StackPanel>

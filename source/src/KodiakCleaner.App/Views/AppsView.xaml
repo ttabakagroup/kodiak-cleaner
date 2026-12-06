@@ -1,0 +1,23 @@
+<UserControl x:Class="KodiakCleaner.App.Views.AppsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:KodiakCleaner.App.Views">
+    <!-- Apps and Updates (Ted, 2026-12-06): Built-In Apps and Program Updates as tabs of one tool. -->
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Apps and Updates" Style="{StaticResource PageTitle}" Margin="0,0,0,12" />
+        <Border DockPanel.Dock="Top" Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton GroupName="AppsTabs" Style="{StaticResource Segment}" Content="Built-In Apps" IsChecked="{Binding ShowBuiltIn}" />
+                <RadioButton GroupName="AppsTabs" Style="{StaticResource Segment}" Content="Updates" IsChecked="{Binding ShowUpdates}" />
+            </StackPanel>
+        </Border>
+        <Grid>
+            <Border Visibility="{Binding ShowBuiltIn, Converter={StaticResource BoolToVis}}">
+                <local:BuiltInAppsView DataContext="{Binding BuiltIn}" />
+            </Border>
+            <Border Visibility="{Binding ShowUpdates, Converter={StaticResource BoolToVis}}">
+                <local:ProgramUpdatesView DataContext="{Binding Updates}" />
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

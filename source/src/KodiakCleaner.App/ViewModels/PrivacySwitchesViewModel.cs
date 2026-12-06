@@ -42,8 +42,28 @@ public sealed class PrivacyRow : ObservableObject
 /// </summary>
 public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVisit
 {
-    public PrivacySwitchesViewModel()
+    // Hosts File tab (Ted, 2026-12-06: consolidate the new tools; blocking sites is a privacy job).
+    public HostsFileViewModel Hosts { get; }
+    /// <summary>The open tab's --page= key: privacyswitches or hosts.</summary>
+    public event Action<string>? TabChanged;
+    private string _tab = "privacyswitches";
+    public string Tab
     {
+        get => _tab;
+        set
+        {
+            if (value is not ("privacyswitches" or "hosts") || !Set(ref _tab, value)) return;
+            OnPropertyChanged(nameof(ShowSwitches)); OnPropertyChanged(nameof(ShowHosts));
+            if (ShowHosts) Hosts.EnsureLoaded();
+            TabChanged?.Invoke(value);
+        }
+    }
+    public bool ShowSwitches { get => Tab == "privacyswitches"; set { if (value) Tab = "privacyswitches"; } }
+    public bool ShowHosts { get => Tab == "hosts"; set { if (value) Tab = "hosts"; } }
+
+    public PrivacySwitchesViewModel(HostsFileViewModel hosts)
+    {
+        Hosts = hosts;
         RefreshCommand = new RelayCommand(Refresh);
         AllOnCommand = new RelayCommand(() => SetAll(true));
         AllOffCommand = new RelayCommand(() => SetAll(false));
@@ -59,7 +79,7 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
     private string _summary = "";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
-    public void EnsureLoaded() => Refresh();
+    public void EnsureLoaded() { Refresh(); if (ShowHosts) Hosts.EnsureLoaded(); }
 
     internal static object? Read(PrivacyValue v)
     {

@@ -40,10 +40,13 @@ public sealed class MainViewModel : ObservableObject
         UndoCenter = new UndoCenterViewModel(Navigate, Duplicates.RestoreCommand);
         ProgramUpdates = new ProgramUpdatesViewModel();
         BuiltInApps = new BuiltInAppsViewModel();
-        PrivacySwitches = new PrivacySwitchesViewModel();
         RightClickMenu = new RightClickMenuViewModel();
         Services = new ServicesViewModel();
         HostsFile = new HostsFileViewModel();
+        PrivacySwitches = new PrivacySwitchesViewModel(HostsFile);
+        Apps = new AppsViewModel(BuiltInApps, ProgramUpdates);
+        Apps.TabChanged += k => { if (CurrentContent == Apps) Elevation.CurrentPage = k; };
+        PrivacySwitches.TabChanged += k => { if (CurrentContent == PrivacySwitches) Elevation.CurrentPage = k; };
         Fonts = new FontsViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
@@ -71,11 +74,10 @@ public sealed class MainViewModel : ObservableObject
 
         // Glyphs from Segoe Fluent Icons / Segoe MDL2 Assets. Every page here can be pinned to Favorites (Ted, 2026-10-23);
         // the rest show under Tools, A to Z (Ted's choice). The key is the page's --page= name.
-        Pinnable.Add(new NavPage("Built-In Apps", "\uE71D", BuiltInApps, OnNavigated, key: "builtinapps"));
+        Pinnable.Add(new NavPage("Apps and Updates", "\uE719", Apps, OnNavigated, key: "apps"));
         Pinnable.Add(new NavPage("Check My PC", "\uE9D9", Checkup, OnNavigated, key: "checkup"));
         Pinnable.Add(new NavPage("Cleaner", "\uE74D", Cleaner, OnNavigated, key: "cleaner"));
         Pinnable.Add(new NavPage("Privacy Switches", "\uE72E", PrivacySwitches, OnNavigated, key: "privacyswitches"));
-        Pinnable.Add(new NavPage("Program Updates", "\uE895", ProgramUpdates, OnNavigated, key: "programupdates"));
         Pinnable.Add(new NavPage("Registry", "\uE943", Registry, OnNavigated, key: "registry"));
         Pinnable.Add(new NavPage("Startup", "\uE7E8", Startup, OnNavigated, key: "startup"));
         Pinnable.Add(new NavPage("Programs", "\uE71D", Programs, OnNavigated, key: "programs"));
@@ -91,7 +93,6 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Empty Folders", "\uE8B7", EmptyFolders, OnNavigated, key: "emptyfolders"));
         Pinnable.Add(new NavPage("Fonts", "\uE8D2", Fonts, OnNavigated, key: "fonts"));
         Pinnable.Add(new NavPage("Hash Checker", "\uE928", HashChecker, OnNavigated, key: "hash"));
-        Pinnable.Add(new NavPage("Hosts File Editor", "\uE774", HostsFile, OnNavigated, key: "hosts"));
         Pinnable.Add(new NavPage("Integrity Check", "\uE9D9", Integrity, OnNavigated, key: "integrity"));
         Pinnable.Add(new NavPage("Large Files", "\uE8A5", LargeFiles, OnNavigated, key: "largefiles"));
         Pinnable.Add(new NavPage("Mass Rename", "\uE8AC", MassRename, OnNavigated, key: "rename"));
@@ -183,6 +184,7 @@ public sealed class MainViewModel : ObservableObject
     public UndoCenterViewModel UndoCenter { get; }
     public ProgramUpdatesViewModel ProgramUpdates { get; }
     public BuiltInAppsViewModel BuiltInApps { get; }
+    public AppsViewModel Apps { get; }
     public PrivacySwitchesViewModel PrivacySwitches { get; }
     public RightClickMenuViewModel RightClickMenu { get; }
     public ServicesViewModel Services { get; }
@@ -641,6 +643,7 @@ public sealed class MainViewModel : ObservableObject
         ["checkup"] = Checkup,
         ["undo"] = UndoCenter,
         ["programupdates"] = ProgramUpdates,
+        ["apps"] = Apps,
         ["builtinapps"] = BuiltInApps,
         ["privacyswitches"] = PrivacySwitches,
         ["rightclick"] = RightClickMenu,
@@ -660,6 +663,9 @@ public sealed class MainViewModel : ObservableObject
     public void Navigate(string key)
     {
         key = key.ToLowerInvariant();
+        // Tools that became tabs (Ted, 2026-12-06): their old keys open the page on that tab.
+        if (key is "builtinapps" or "programupdates") { Apps.Tab = key; key = "apps"; }
+        else if (key is "privacyswitches" or "hosts") { PrivacySwitches.Tab = key; key = "privacyswitches"; }
         if (SettingsPage.Sections.Any(s => s.Key == key))
         {
             SettingsPage.Open(key);
@@ -678,7 +684,8 @@ public sealed class MainViewModel : ObservableObject
         // A hidden tool still opens (a jump list, --page=, a link on another page); a note says where it went.
         if (IsHidden(page)) ShowHiddenNotice(page);
         else if (_hiddenNotice is not null && Notice == _hiddenNotice) Notice = "";
-        Elevation.CurrentPage = PageByKey.FirstOrDefault(p => p.Value == page.Content).Key;
+        Elevation.CurrentPage = page.Content == Apps ? Apps.Tab : page.Content == PrivacySwitches ? PrivacySwitches.Tab
+            : PageByKey.FirstOrDefault(p => p.Value == page.Content).Key;
         PageAdminNeed = IsAdministrator ? null : AdminNeed.For(page.Content);
         UpdateCornerTask();
         if (ToolPages.Contains(page)) ToolsExpanded = true; // opened from a jump list or link: show where it lives

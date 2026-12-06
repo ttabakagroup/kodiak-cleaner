@@ -25,8 +25,8 @@ public static class ToolGroups
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["fonts"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
-        ["drivers"] = Repair, ["hosts"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["programupdates"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
-        ["boottimer"] = Speed, ["builtinapps"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
+        ["drivers"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["apps"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
+        ["boottimer"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
     /// <summary>Extra words Find a Tool matches besides the page's own name (what people call the job).</summary>
@@ -38,7 +38,6 @@ public static class ToolGroups
         ["startup"] = "startup start boot slow login sign-in autorun",
         ["programs"] = "programs apps uninstall remove software installed",
         ["archives"] = "zip 7z rar tar iso extract compress archive unzip open image",
-        ["builtinapps"] = "built-in apps store bloat bloatware remove preinstalled xbox weather news",
         ["boottimer"] = "boot slow start startup time how long",
         ["extensions"] = "browser extensions add-ons addons plugins chrome edge firefox",
         ["optimize"] = "defrag defragment trim ssd speed optimize",
@@ -50,7 +49,6 @@ public static class ToolGroups
         ["emptyfolders"] = "empty folders",
         ["fonts"] = "fonts typefaces installed remove preview text letters",
         ["hash"] = "hash checksum sha md5 verify download",
-        ["hosts"] = "hosts file block website ads domain redirect dns network",
         ["integrity"] = "sfc dism chkdsk repair check health errors memory test",
         ["largefiles"] = "large big biggest files space",
         ["rename"] = "rename bulk batch files names",
@@ -61,8 +59,8 @@ public static class ToolGroups
         ["sectors"] = "sector hex raw disk bytes",
         ["restore"] = "restore point system restore undo snapshot",
         ["taskmanager"] = "task manager processes end kill running network locked files",
-        ["privacyswitches"] = "privacy tracking telemetry diagnostic ads advertising location recall activity history suggestions tips bing",
-        ["programupdates"] = "update updates upgrade new version outdated winget programs apps",
+        ["privacyswitches"] = "privacy tracking telemetry diagnostic ads advertising location recall activity history suggestions tips bing hosts file block website domain redirect dns",
+        ["apps"] = "apps built-in store bloat bloatware remove preinstalled xbox weather news update updates upgrade new version outdated winget programs",
         ["undo"] = "undo restore put back backup backups revert mistake recover",
         ["updatehistory"] = "updates windows update installed history versions",
         ["usbwriter"] = "usb bootable flash stick iso linux windows install clone",

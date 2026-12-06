@@ -5,7 +5,6 @@
     <!-- Built-In Apps (clarity review feature, 0.9.43): Store apps with plain names and advice; Remove, and Get It Again. -->
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <TextBlock Text="Built-In Apps" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
                        Text="The apps that came with Windows, and Store apps you added, with what each one is for. Remove the ones you don't use; you can get any of them again from the Microsoft Store." />
         </StackPanel>

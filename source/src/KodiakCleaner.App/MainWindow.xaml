@@ -40,6 +40,7 @@
         <DataTemplate DataType="{x:Type vm:CheckupViewModel}"><views:CheckupView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:UndoCenterViewModel}"><views:UndoCenterView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ProgramUpdatesViewModel}"><views:ProgramUpdatesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AppsViewModel}"><views:AppsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:BuiltInAppsViewModel}"><views:BuiltInAppsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:PrivacySwitchesViewModel}"><views:PrivacySwitchesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:RightClickMenuViewModel}"><views:RightClickMenuView /></DataTemplate>

@@ -39,7 +39,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
             "Drive File System, Windows Component Store and Windows System Files.",
             "Drive Health's Scan Every Sector, temperature, wear and error counts."),
         [typeof(OptimizeViewModel)] = Need("Defragmenting, trimming and analyzing drives (Windows' own optimizer)."),
-        [typeof(PrivacySwitchesViewModel)] = Need("Switches that are Windows policies for every account: diagnostic data, activity history and Recall snapshots."),
+        [typeof(PrivacySwitchesViewModel)] = Need("Switches that are Windows policies for every account: diagnostic data, activity history and Recall snapshots.", "Saving changes to the hosts file (Hosts File tab)."),
         [typeof(ProgramsViewModel)] = Need("Renaming, deleting the entry of, and removing leftovers of programs installed for all users."),
         [typeof(RegistryViewModel)] = Need("Fixing entries saved for all users (HKEY_LOCAL_MACHINE)."),
         [typeof(ResourceWatchViewModel)] = Need("Ending programs that were started as administrator (watching works the same without it)."),
