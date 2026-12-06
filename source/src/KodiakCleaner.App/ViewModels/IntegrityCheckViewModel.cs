@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -371,6 +371,13 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
 
     // ---------- Check Everything ----------
 
+    /// <summary>Check Everything for Tools That Are Due (Ted, 2026-12-06): the drive list is read first when the page hasn't been opened.</summary>
+    public async Task CheckEverythingNowAsync()
+    {
+        if (!_loaded) { _loaded = true; await RefreshDrivesAsync(); }
+        await CheckEverythingAsync();
+    }
+
     /// <summary>Every read-only check in a sensible order; the ones that need administrator rights say so when it's missing.</summary>
     private Task CheckEverythingAsync() => Run(CheckEverythingBody);
 
@@ -384,6 +391,7 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
             foreach (var c in new[] { FileSystem, ComponentStore, SystemFiles })
                 c.Summary = "Needs administrator rights. Use Restart as Administrator, then check again.";
             Status = "Done. Three checks need administrator rights; restart Kodiak Cleaner as administrator to run them.";
+            DueToolsWatch.Ran("integrity");
             return;
         }
         await FileSystemAsync(repair: false);
@@ -392,6 +400,7 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
         var cards = new[] { ComponentStore, DiskHealthCard, FileSystem, History, Memory, SystemFiles };
         int problems = cards.Count(c => c.Result is IntegrityResult.ProblemsFound or IntegrityResult.Attention);
         Status = problems == 0 ? "Done. No problems found." : $"Done. {problems} {(problems == 1 ? "check found something" : "checks found something")} worth a look.";
+        DueToolsWatch.Ran("integrity");
     }
 
     // ---------- Drive Error History ----------

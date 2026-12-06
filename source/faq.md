@@ -28,6 +28,10 @@ Yes, with no window, so it fits in a script. /clean cleans what's ticked on the 
 
 Yes. Open Task Manager under Tools to see every running process in a tree under the program that started it, with live processor, memory, disk, GPU and network use. Click a process for its file location, command line, publisher, services and startup impact, and to end it, end it with everything it started, suspend it, or change its priority and processor cores (Remember for This Program puts them back whenever it starts while Kodiak Cleaner is open). Windows' own critical processes are never ended. On an installed copy, Task Manager's Options can make Ctrl+Shift+Esc open Kodiak Cleaner's Task Manager instead of Windows'; it's off until you turn it on, and turning it off, Remove Windows Changes or uninstalling puts Windows' back.
 
+## Can Kodiak Cleaner Remind Me to Run a Tool?
+
+Yes. Check My PC, Drive Health, Integrity Check and Registry each have a time, such as every 30 days for Drive Health. When one hasn't run for that long, a pop-up lists it with Run Now (once a day at most). Turn on Run Them Automatically and they run by themselves in the background instead, while Kodiak Cleaner is open or in the tray. They only read; nothing is fixed or removed. Change the times, or turn either off, in Settings, General, Tools That Are Due.
+
 ## Does Kodiak Cleaner Send Anything Online?
 
 No. Kodiak Cleaner sends no usage data, shows no ads and has no tracking. It only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
@@ -111,7 +115,7 @@ Clean Everything, on the Cleaner page, opens a list of every Cleaner item and re
 
 ## What Does Reset to Default Keep?
 
-Reset to Default, under Settings, Advanced, puts every setting, your sidebar Favorites and your Cleaner selections back to how they were at install, and shows every hidden tool again. It keeps your Supporter code, your cleaning history, your scheduled cleanings and every backup, log and report.
+Reset to Default, under Settings, Advanced, puts every setting, your sidebar Favorites and your Cleaner selections back to how they were at install, and shows every hidden tool again. It keeps your Supporter code, your cleaning history, when each tool last ran, your scheduled cleanings and every backup, log and report.
 
 ## What Does Wiping Free Space Do?
 

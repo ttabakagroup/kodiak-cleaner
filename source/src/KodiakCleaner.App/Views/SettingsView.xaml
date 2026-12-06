@@ -196,6 +196,61 @@
                     </DockPanel>
                 </StackPanel>
             </Border>
+            <!-- Tools That Are Due (Ted, 2026-12-06): a reminder pop-up, or run them by themselves (off by default). -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Tools That Are Due" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Some tools are most useful when they run every so often, so their reports and histories stay up to date. Choose how often each one should run. Running them only reads: nothing is fixed, cleaned or removed."
+                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    <DockPanel Margin="0,10,0,0" Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DueRemind}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Remind Me When Tools Are Due" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="A minute after Kodiak Cleaner starts, and every hour while it's open or in the tray, it looks for the tools below that haven't run for their time. A pop-up lists them so you can run them in one click. It asks once a day at most." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DueAutoRun}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Run Them Automatically" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Off unless you turn it on. Instead of the pop-up, the tools that are due start by themselves in the background, one after another, and a notice says when they're done. They run only while Kodiak Cleaner is open or in the system tray; to scan drives with it closed, use Scheduled Scans on the Drive Health page." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding DueToolRows}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <Border Style="{StaticResource RowDivider}" />
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding DataContext.DueDayChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                  DisplayMemberPath="Label" SelectedValuePath="Days" SelectedValue="{Binding Days}" MinWidth="170"
+                                                  VerticalAlignment="Center" AutomationProperties.Name="{Binding PickerName}" />
+                                        <StackPanel Margin="0,0,24,0">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource SettingTitle}" />
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding LastRun}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Button DockPanel.Dock="Right" Command="{Binding CheckDueNowCommand}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Check Now" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="See What's Due Now" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Shows the pop-up now with every tool that's due, including any that haven't run yet." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="When Kodiak Cleaner Starts" Style="{StaticResource SectionTitle}" />

@@ -115,6 +115,13 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
         _ = CheckAsync();
     }
 
+    /// <summary>A check for Tools That Are Due (Ted, 2026-12-06), counted as the page's first look too.</summary>
+    public Task CheckNowAsync()
+    {
+        _loaded = true;
+        return CheckAsync();
+    }
+
     private async Task CheckAsync()
     {
         if (IsBusy) return;
@@ -130,6 +137,7 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
             _fixes = Elevation.IsAdministrator ? PcCheckup.Fixes(results) : PcCheckup.Fixes(results).Where(f => f != CheckFix.RestorePoint).ToList();
             OnPropertyChanged(nameof(CanFix));
             CheckedAt = $"Checked at {DateTime.Now:t}. Nothing was changed.";
+            DueToolsWatch.Ran("checkup");
             ActivityLog.Write("Check My PC", Summary + " " + string.Join("; ", results.Where(r => r.Level != CheckLevel.Good).Select(r => r.Title)));
         }
         catch (Exception e)

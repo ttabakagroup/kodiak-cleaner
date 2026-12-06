@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using KodiakCleaner.Core.RegistryTools;
 using KodiakCleaner.Core.Util;
@@ -167,6 +167,9 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
         if (found.Count > 0) await FixAsync(found);
     }
 
+    /// <summary>A scan for Tools That Are Due (Ted, 2026-12-06); nothing is fixed.</summary>
+    public Task ScanNowAsync() => IsBusy ? Task.CompletedTask : ScanAsync();
+
     private async Task ScanAsync()
     {
         IsBusy = true;
@@ -179,6 +182,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
             var found = await Task.Run(() => RegistryScanner.Scan(cats));
             ShowIssues(found);
             Summary = found.Count == 0 ? "No issues found." : $"Found {found.Count} issue(s). Review them, then click Fix Selected.";
+            DueToolsWatch.Ran("registry");
         }
         finally { IsBusy = false; }
     }

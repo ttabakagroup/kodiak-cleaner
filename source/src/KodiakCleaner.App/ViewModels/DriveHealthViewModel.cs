@@ -193,6 +193,13 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         }
     }
 
+    /// <summary>Scan for Drive Health for Tools That Are Due (Ted, 2026-12-06), counted as the page's first look too.</summary>
+    public Task ScanNowAsync()
+    {
+        _loaded = true;
+        return Run("Scanning Drives", CheckAllAsync);
+    }
+
     private async Task CheckAllAsync()
     {
         Status = "Asking each drive for its health…";
@@ -201,6 +208,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         var newErrors = new Dictionary<int, long>();
         var drives = await Task.Run(() => DriveHealthScanner.QuickScan(admin, newErrors, _cts?.Token ?? default));
         Show(drives, keep, newErrors);
+        DueToolsWatch.Ran("drivehealth");
         Status = admin ? "" : "Run Kodiak Cleaner as administrator to read wear, temperature, error counts and the self-monitoring values.";
     }
 

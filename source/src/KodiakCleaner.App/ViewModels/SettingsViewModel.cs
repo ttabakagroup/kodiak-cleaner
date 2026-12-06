@@ -690,6 +690,43 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    // ---- Tools That Are Due (Ted, 2026-12-06) ----
+    /// <summary>The pop-up that lists the watched tools that haven't run for their time (on unless turned off).</summary>
+    public bool DueRemind
+    {
+        get => S.DueTools.Remind;
+        set => Apply(value, v => S.DueTools.Remind = v);
+    }
+
+    /// <summary>Run Them Automatically: the tools that are due run by themselves instead of the pop-up (off unless turned on).</summary>
+    public bool DueAutoRun
+    {
+        get => S.DueTools.AutoRun;
+        set => Apply(value, v =>
+        {
+            S.DueTools.AutoRun = v;
+            ActivityLog.Write("Tools That Are Due", "Run Them Automatically turned " + (v ? "on." : "off."));
+        });
+    }
+
+    /// <summary>Don't Watch, or every 7, 14, 30, 60 or 90 days.</summary>
+    public IReadOnlyList<DueDaysOption> DueDayChoices { get; } =
+        new[] { 0 }.Concat(KodiakCleaner.Core.Tools.DueTools.DayChoices).Select(d => new DueDaysOption(d, KodiakCleaner.Core.Tools.DueTools.PeriodLabel(d))).ToList();
+
+    private List<DueToolRow>? _dueRows;
+    /// <summary>One row per watched tool, A to Z: how often it should run and when it last did.</summary>
+    public IReadOnlyList<DueToolRow> DueToolRows => _dueRows ??= MakeDueRows();
+
+    private static List<DueToolRow> MakeDueRows()
+    {
+        var rows = KodiakCleaner.Core.Tools.DueTools.All.Select(t => new DueToolRow(t)).ToList();
+        DueToolsWatch.Changed += () => { foreach (var r in rows) r.Refresh(); };
+        return rows;
+    }
+
+    private RelayCommand? _checkDueNow;
+    public ICommand CheckDueNowCommand => _checkDueNow ??= new RelayCommand(DueToolsWatch.ShowNow);
+
     public bool NotifyNewStartup
     {
         get => S.NotifyNewStartup;

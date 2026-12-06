@@ -205,6 +205,10 @@ public partial class App : Application
         else _tray?.Notify(AppInfo.Name, text, () => ShowPage(page));
     }
 
+    /// <summary>A notification by the clock; clicking it brings the window back and does <paramref name="onClick"/> (Tools That Are Due).</summary>
+    public void NotifyFromTray(string text, Action onClick) =>
+        _tray?.Notify(AppInfo.Name, text, () => { _tray?.Restore(); onClick(); });
+
     /// <summary>Brings the window back (from the tray too) on a page such as "startup".</summary>
     public void ShowPage(string key)
     {

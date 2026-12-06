@@ -16,6 +16,8 @@ public class PlaceholderTests
     private static readonly Dictionary<string, string> NeverEmpty = new()
     {
         ["AboutPage.xaml: {Binding Credits}"] = "Fixed list of credits.",
+        ["DueToolsWindow.xaml: List"] = "Tools That Are Due: opens only when at least one tool is due.",
+        ["SettingsView.xaml: {Binding DueToolRows}"] = "Tools That Are Due: the fixed list of watched tools.",
         ["UsbDrivesTab.xaml: {Binding RecentNames}"] = "Drive names used before, beside the name box; hidden while there are none.",
         ["AboutPage.xaml: {Binding ShownReleases}"] = "The changelog, filled when See All Changes opens it.",
         ["BootTimerView.xaml: {Binding History}"] = "Its Recent Restarts card is hidden until there is a timed restart.",

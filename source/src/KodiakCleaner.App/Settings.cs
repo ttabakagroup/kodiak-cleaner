@@ -190,6 +190,9 @@ public sealed class Settings
     public CleanSort CleanerSort { get; set; } = CleanSort.Default;
     /// <summary>When each item was last cleaned and how much it freed ([Cleaner History]).</summary>
     public CleanerHistory History { get; set; } = new();
+    /// <summary>Tools That Are Due (Ted, 2026-12-06): which tools are watched, the pop-up, Run Them Automatically, and when each
+    /// last ran ([Due Tools] and [Tool Runs]).</summary>
+    public KodiakCleaner.Core.Tools.DueToolSettings DueTools { get; set; } = new();
     /// <summary>Scheduled cleanings ([Schedule id] sections), started by Windows Task Scheduler.</summary>
     public List<CleaningSchedule> Schedules { get; set; } = new();
 
@@ -407,6 +410,8 @@ public sealed class Settings
             DriveScanDeepDrives = Current.DriveScanDeepDrives,
             DriveScanDeepTaskFor = Current.DriveScanDeepTaskFor,
             DriveScanLast = Current.DriveScanLast,
+            // Kept: when each tool last ran is a record, not a preference; the choices go back to their defaults.
+            DueTools = Current.DueTools.KeepRecords(),
         };
         Current.Save();
     }
@@ -473,6 +478,7 @@ public sealed class Settings
         BigCleaningAction = Enum.TryParse<KodiakCleaner.Core.Util.BigCleaningAction>(ini.Get("Cleaner", "BigCleaningAction"), ignoreCase: true, out var bca) ? bca : BigCleaningAction;
         CleanerSort = Enum.TryParse<CleanSort>(ini.Get("Cleaner", "SortBy"), ignoreCase: true, out var sort) ? sort : CleanerSort;
         History = CleanerHistory.Read(ini);
+        DueTools = KodiakCleaner.Core.Tools.DueToolSettings.Read(ini);
         Schedules = CleaningSchedule.ReadAll(ini).ToList();
 
         AutoUpdate = ini.GetBool("Updates", "AutoUpdate", AutoUpdate);
@@ -684,6 +690,7 @@ public sealed class Settings
         ini.Set("Supporter", "ShowBadge", ShowSupporterBadge);
 
         History.Write(ini);
+        DueTools.Write(ini);
         foreach (var schedule in Schedules) schedule.Write(ini);
         return ini;
     }

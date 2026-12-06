@@ -264,6 +264,7 @@ public static class DriveHealthScanner
         var s = Settings.Current;
         var (_, notice) = Scan(kind, s.DriveScanDeepDrives, Elevation.IsAdministrator, CancellationToken.None);
         s.DriveScanLast = $"{DriveHealthScan.Name(kind)} {DateTime.Now:g}: " + (notice ?? "every drive looked fine.");
+        s.DueTools.Record("drivehealth", DateTime.UtcNow); // a scheduled scan counts for Tools That Are Due
         s.Save();
         return notice;
     }
@@ -274,6 +275,7 @@ public static class DriveHealthScanner
         var s = Settings.Current;
         var (_, notice) = await Task.Run(() => Scan(kind, s.DriveScanDeepDrives, Elevation.IsAdministrator, CancellationToken.None));
         s.DriveScanLast = $"{DriveHealthScan.Name(kind)} {DateTime.Now:g}: " + (notice ?? "every drive looked fine.");
+        s.DueTools.Record("drivehealth", DateTime.UtcNow); // a scheduled scan counts for Tools That Are Due
         s.Save();
         if (notice is not null) notify(notice);
     }
