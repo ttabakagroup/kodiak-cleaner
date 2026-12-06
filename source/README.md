@@ -11,7 +11,7 @@ A small, honest cleaner for Windows. No telemetry, no ads, no upsells, no bundle
 [![Latest release](https://img.shields.io/github/v/release/ttabakagroup/kodiak-cleaner?include_prereleases&label=release&color=c08a2e)](https://github.com/ttabakagroup/kodiak-cleaner/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6b4a2f)](LICENSE)
 [![Platform: Windows 10 and 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20(x64)-2f6f9f)](#system-requirements)
-[![Built with .NET 8](https://img.shields.io/badge/.NET-8-512bd4)](https://dotnet.microsoft.com/)
+[![Built with .NET 10](https://img.shields.io/badge/.NET-10-512bd4)](https://dotnet.microsoft.com/)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-5b8a3c)](#privacy)
 
 [**Website**](https://www.kodiakcleaner.app/) ·
@@ -543,7 +543,7 @@ Ideas, guidance and contributions are welcome. Kodiak Cleaner is open source so 
 
 ## Building From Source
 
-You need Windows with the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). WiX v5 comes from NuGet.
+You need Windows with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). WiX v5 comes from NuGet.
 
 ```powershell
 .\build.ps1            # the Setup MSI and Portable ZIP in dist\, named after the channel in version.json

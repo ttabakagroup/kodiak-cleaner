@@ -14,7 +14,7 @@ export default function openSource(ctx) {
   ];
   // Each edition's own toolkit, Windows first (the most complete edition), then A to Z.
   const builds = [
-    ["windows", "Windows", "C# with .NET 8 and WPF. The MSI installer is made with the WiX Toolset, and build.ps1 builds the installer and the portable ZIP."],
+    ["windows", "Windows", "C# with .NET 10 and WPF. The MSI installer is made with the WiX Toolset, and build.ps1 builds the installer and the portable ZIP."],
     ["laptop", "Mac", "A native SwiftUI app for macOS 26 or newer, for Apple silicon and Intel Macs."],
     ["terminal", "Linux", "Python with GTK 4, packaged as a DEB and an AppImage."],
   ];

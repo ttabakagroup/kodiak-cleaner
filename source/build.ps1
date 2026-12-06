@@ -1,4 +1,4 @@
-# Builds KodiakCleaner.exe, the MSI and the portable ZIP on Windows with the .NET 8 SDK.
+# Builds KodiakCleaner.exe, the MSI and the portable ZIP on Windows with the .NET 10 SDK.
 # The version and channel come from version.json.
 #
 #   .\build.ps1            packages are named after the channel in version.json: KodiakCleaner-Beta-Setup.msi etc.

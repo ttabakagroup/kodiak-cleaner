@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the MSI on Linux by running the WiX v5 toolset (Windows-only) under Wine.
-# On Windows, build.ps1 does this instead. Needs: the .NET 8 SDK, Wine and python3.
+# On Windows, build.ps1 does this instead. Needs: the .NET 10 SDK, Wine and python3.
 #
 #   installer/build-msi-wine.sh [publish-folder] [output.msi] [docs-folder]
 #
@@ -53,7 +53,7 @@ TOOLS=$NUGET/wixtoolset.sdk/$WIXVER/tools/net6.0
 if [ ! -f "$HOST/wix.exe" ]; then
     tmp=$(mktemp -d)
     cat > "$tmp/wix.csproj" <<'XML'
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
 <AssemblyName>wix</AssemblyName><RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>true</SelfContained></PropertyGroup></Project>
 XML
     echo 'return 0;' > "$tmp/Program.cs"
@@ -66,7 +66,7 @@ import json, os, sys
 host, tools = sys.argv[1:]
 path = f"{host}/wix.deps.json"
 deps = json.load(open(path))
-target = deps["targets"][".NETCoreApp,Version=v8.0/win-x64"]
+target = deps["targets"][".NETCoreApp,Version=v10.0/win-x64"]
 entry = next(k for k in target if k.startswith("wix/"))
 target[entry]["runtime"] = {f: {} for f in os.listdir(tools) if f.endswith(".dll")}
 target[entry]["native"] = {"wixnative.exe": {}}

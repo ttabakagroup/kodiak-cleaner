@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       # version.json holds the version and channel. A tag must match it: v0.8.0-dev, v0.9.0-beta, v1.0.0.
       - name: Read version

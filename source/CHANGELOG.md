@@ -5,6 +5,12 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.40 Beta] - 2026-12-06
+
+### Security
+- Kodiak Cleaner now runs on .NET 10, the long-term support version that gets security fixes until November 2028. .NET 8, which it used before, stopped getting them on November 10, 2026.
+- The SQLite library Kodiak Cleaner uses to read browser data is updated, closing a known high-severity security hole in the old version.
+
 ## [0.9.39 Beta] - 2026-12-05
 
 ### Settings

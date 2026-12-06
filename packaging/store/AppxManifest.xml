@@ -47,7 +47,7 @@
   </Properties>
 
   <Dependencies>
-    <!-- 10.0.18362 = Windows 10 1903, the first build with unvirtualizedResources. .NET 8 itself needs 1607+. -->
+    <!-- 10.0.18362 = Windows 10 1903, the first build with unvirtualizedResources. .NET 10 itself needs 1607+. -->
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.18362.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 

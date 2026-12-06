@@ -1,6 +1,6 @@
 # Kodiak Cleaner: Project Rules
 
-Kodiak Cleaner is Ted Tabaka's Windows cleaner: C# .NET 8 WPF app (`src/KodiakCleaner.App`), logic in
+Kodiak Cleaner is Ted Tabaka's Windows cleaner: C# .NET 10 (LTS) WPF app (`src/KodiakCleaner.App`), logic in
 `src/KodiakCleaner.Core`, xunit tests in `tests/`, WiX v5 MSI in `installer/`. It follows Ted's app standard:
 privacy first, local first, security paramount, convenient, practical and useful to everyone.
 

@@ -87,7 +87,7 @@ from the 0.9.0 Beta screens.
 
 ## Restricted Capabilities: Why (Submission > Packages)
 
-- **runFullTrust:** Kodiak Cleaner is a .NET 8 WPF desktop app. It runs as a normal full-trust desktop program.
+- **runFullTrust:** Kodiak Cleaner is a .NET 10 WPF desktop app. It runs as a normal full-trust desktop program.
 - **unvirtualizedResources:** Kodiak Cleaner's job is changing the user's real Windows settings, always after a
   confirmation and always with a backup first: removing startup entries under HKCU\...\Run, cleaning registry entries
   under HKCU, adding and removing an optional Recycle Bin menu entry, and cleaning files in AppData. With
