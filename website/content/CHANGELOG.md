@@ -1,9 +1,73 @@
-# Changelog
+﻿# Changelog
 
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
 ## [Unreleased]
+
+## [0.9.42 Beta] - 2026-12-06
+
+### New
+- Keep List: say what should start with Windows, and one click turns off everything else, from startup programs, startup tasks and services. Keep Everything That's On fills it in one click. Nothing is deleted: each item is turned off and recorded with the date and why, and after a week (or the days you pick) Kodiak Cleaner asks whether any should be turned back on, sooner if a program turned itself back on. Open it from Startup, Scheduled Tasks or Services.
+- Check My PC: Full Tune-Up does every recommended fix in one click, after one question: a restore point, the Recycle Bin, the Cleaner, registry fixes (backed up), startup items not on your Keep List and drive optimizing.
+- One click for the usual job: Drive Health, Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view with one main button and safe picks, and an Advanced view with every setting, starting from Simple's picks. Each shows which view is recommended and which you used last. Settings > General > Open Tools In opens them the way you left them, or always in the recommended view.
+- Duplicate Finder Simple: My Files, Every Drive or A Folder, then Find Duplicates; every copy but the likely original comes ticked, and Remove Extra Copies sends them to the Recycle Bin.
+- Drive Wiper Simple: Wipe Free Space, or Erase a Drive to Give Away in two steps, with the erase and format picked for the drive's type. Every warning and confirmation stays.
+- Driver Cleaner Simple: one Remove the [maker] Driver button for each driver on this PC, backed up with a restore point first.
+- Mass Rename Simple: Number Them, Name by Date Taken or Tidy the Names, with the preview before anything changes.
+- Check My PC: Fix What It Can makes a restore point, empties the Recycle Bin and runs the Cleaner, only where the checks suggest it, after one question.
+- Integrity Check: Check and Repair runs every check, then asks Windows to repair its own files only if a check found damage.
+- Registry: Scan and Fix. Defrag and TRIM: Optimize All Drives. Disk Analyzer: Scan the Windows Drive. Empty Folders: Find and Remove, starting from your whole user folder.
+- Privacy Switches: Make Everything Private and Put Windows' Defaults Back (were Turn All On and Turn All Off).
+- Apps and Updates, a new tool under Repair and History, with two tabs. Built-In Apps removes the apps that came with Windows and you never use, such as Clipchamp, News or Solitaire; apps Windows needs are marked Keep, and every removed app has a Get It Again button that opens it in the Microsoft Store. Updates shows which of your programs have a newer version and updates one, or all at once, with Windows Package Manager; it goes online only after you turn it on there.
+- Drive Health, a new tool under Drives: every drive's details (model, make, serial number, firmware, powered-on time, temperature, wear and more) with a plain recommendation, Good, Keep an Eye on It, Replace Soon or Replace Now, and the reasons. See every self-monitoring value with what it means, ask a drive to test itself (Short or Extended), or read every sector with the Surface Test. Each check is kept in the drive's history so growing problems show up, SSDs get an estimate of when their rated life runs out, and a report is saved by itself whenever a drive should be replaced. Nothing is ever written to your drives.
+- Drive Health keeps a permanent log for every drive, in a protected folder that Kodiak Cleaner can only add to: nobody can change or delete a line without taking ownership of the folder first, and every line is chained to the one before, so the page says if anything was changed or removed.
+- Drive Health is easier: a big Scan for Drive Health button (a quick scan of every drive in seconds) and Deep Scan (also reads every sector). Simple shows just the scans, each drive's recommendation, the forecast and the schedule; Advanced adds the self-tests, every value, the details, changes, bad blocks and the log.
+- Scheduled Scans on the Drive Health page: a quick scan and a deep scan, each as often and at the hour you choose, run by Windows without a window. The system tray speaks up only when a drive needs attention. Off until you turn them on.
+- /drivehealth on the command line: scan, deep, report, selftest and schedule, with /json. Exit code 5 means a drive should be replaced.
+- Uninstalling asks whether to keep Drive Health's drive logs (Keep Them is the default); a silent uninstall keeps them unless DELETEDRIVELOGS=1.
+- Drive Health compares each check with the last one (or any earlier one under Compare With) and says plainly when there are new errors, such as "4 more drive errors since 1 Dec", with Check Again and Run Surface Test.
+- Drive Health shows Bad Blocks: the places the drive's own error and self-test logs say couldn't be read, and those the Surface Test finds. Repair Bad Blocks opens Integrity Check with the drive ticked and Look for Bad Sectors on, so Windows moves files off them.
+- Drive Health's Failure Forecast: a risk level from the drive's history, how fast errors are growing, and the month a value reaches the maker's failure point if its trend holds (after two checks a week apart). Reports include the changes, the forecast and the bad blocks.
+- Integrity Check's Drive Health card is now a quick look with Open Drive Health; Scan Every Sector moved to Drive Health as the Surface Test.
+- Every tool now works from the command line too, named after its page: KodiakCleaner.exe /startup lists what starts with Windows, /startup off "Spotify" turns one off, and the same goes for Services, Scheduled Tasks, Privacy Switches, Right-Click Menu Cleanup, Fonts, the Hosts file, System Restore, Apps and Updates, Large Files, Empty Folders, Duplicate Finder, Disk Analyzer, Hash Checker, Mass Rename, Archives, Defrag and TRIM, Integrity Check, Drive Wiper's free-space wipe, Virtual Drives, Disc Burner, Check My PC, System Information, Task Manager and the rest. On its own a command only lists or reports; changes are words you add, with the same backups and safety rules as the window, and /json gives the list as JSON for scripts. Settings > Help > Command Line and /help list them all. Erasing an entire drive, writing a USB drive and removing drivers stay in the window.
+- Tools That Are Due (Settings > General): Check My PC, Drive Health, Integrity Check and Registry each have a time, such as every 30 days for Drive Health. When one hasn't run for that long, a pop-up says so and lists them, with Run Now. Run Them Automatically (off unless you turn it on) runs them in the background by themselves instead. They only read; nothing is fixed, cleaned or removed.
+- Fonts, a new tool under Files and Space: every font on this PC shown in its own letters, with your own preview text. Remove the fonts programs added that you don't use; Windows' own fonts always stay, and removed fonts go to the Recycle Bin.
+- Windows update leftovers in the Cleaner's Advanced Cleaning: Previous Windows Installations (the old Windows kept after a big upgrade, often 10 GB or more), Windows ESD Installation Files and Device Driver Packages (older driver versions). Each runs Windows' own Disk Cleanup handler, warns first, and stays out of Clean Everything.
+- Services, a new tool under Speed and Startup: see what each background service does, and start, stop or set the ones you rarely need to Manual. Windows' own services stay hidden unless you ask, the ones Windows needs are never changed, and the old setting is backed up first.
+- Right-Click Menu Cleanup, a new tool under Speed and Startup: see every entry programs added to the right-click menu for files, folders, the desktop and drives, and switch off the ones you never use. Nothing is deleted, every change is backed up first, and switching it back on brings the entry back.
+- Privacy Switches, a new tool under Cleaning: Windows' privacy choices from many Settings pages in one list, such as ads based on your activity, suggestions in Start, web results in search, activity history and Recall snapshots. Each is a switch, every change is backed up first, and off puts Windows' default back. Its Hosts File tab blocks a website everywhere on this PC, or points a name at a computer on your network, with a copy of the old file saved before every change.
+- Cookies to Keep (Settings > Cleaning): add the sites you want to stay signed in to, and clearing a browser's cookies removes every other site's cookies but leaves theirs. Works for Chrome, Edge, Brave, Firefox and the other supported browsers.
+- Restore Settings, next to Back Up Settings (Settings > Application): puts a settings backup back, with its Programs and Startup histories, and restarts. Your current settings are backed up first. Copy a backup to a new PC to bring your setup with you.
+- Undo Center, a new page in Settings under Protect: every way to put back what Kodiak Cleaner changed, in one place, with how many backups each holds and a button to restore.
+- Check My PC, a new tool at the top of the Cleaning heading: a quick look at free space, the last cleaning, startup programs, restore points, the Recycle Bin, restarts and a laptop's battery, worst first, each with a button to the tool that fixes it. It only reads; nothing is changed.
+- Battery Health: on a laptop, System Information shows how much charge the battery holds compared with when it was new (Good, Worn or Replace Soon). Advanced adds its capacity when new and now, and how many charge cycles it has been through.
+- Low Space Alert: when a drive in your PC is almost full, Kodiak Cleaner tells you once, and clicking the notification opens the Cleaner. Choose the amount, or turn it off, in Settings > General > Warn Me When a Drive Is Almost Full (under 10 GB free unless you change it).
+- Big Cleaning Safeguard (Settings > Cleaning > Safety): a cleaning that would remove more than the size you pick (5 GB unless you change it), or 3 times or more what your cleanings usually remove, is caught before anything is deleted. Choose what happens: Ask Me First (back up, clean or stop), Back Up the Files First (a ZIP in Backups\Big Cleanings, kept 7 days) or Don't Clean, Just Tell Me. Schedules, the tray icon, Windows startup and the command line can't ask, so they stop and tell you instead.
+- Cleaning Reports compares cleanings: a Compared With Usual column (such as 6.1x Usual, in red when it's much more), and a Compare tab that shows how a cleaning differs from the usual amount and from the one before it, item by item. Ctrl-click any two cleanings to compare them with each other.
+- Fit to Screen: a small button next to the sidebar's paperclip puts the window back at the size every tool was laid out for, centered on the screen it's on, or maximized on a screen too small for it.
+- Strong Danger Warnings (Settings > Appearance > Danger Warnings, off unless you turn it on): Clean Everything turns red, and while Advanced Cleaning is open the list gets a red frame and a striped warning.
+
+### Sidebar
+- The tools now sit under headings by job: Cleaning, Discs and Images, Drives, Files and Space, Repair and History, and Speed and Startup. Settings > General > Group the Tools switches back to one list.
+- Find a Tool, at the top of the sidebar (Ctrl+K): type a tool's name or what you want to do, such as "slow", "space" or "sell", and only the matching tools show. Enter opens the first one.
+
+### Easier to Understand
+- Deep Cleaning is now called Clean Everything. The /deepcleaning switch still works.
+- The Cleaner shows one Advanced Cleaning button at a time: the toolbar button hides while the note above the list offers it.
+- Drive Wiper: a Secure wipe of an entire drive no longer offers one pass of zeros, which was the same as Thorough. 7 and 30 passes are under More Options.
+- Settings > General: Open Kodiak Cleaner As now has both choices in one place, From the Start Menu or a Shortcut and When Windows Starts (it was split between two settings). The report and background cleaning settings have their own card, Reports and Background Cleanings.
+- Shorter answers in the FAQ.
+- Every search box has a small X that clears it in one click, and Esc clears it too.
+- Drive Wiper: Entire Drive now looks dangerous on purpose. Its four steps sit inside a red frame with black-and-yellow stripes and a red X warning, and the button says Wipe Entire Drive in red.
+- The tables in Apps and Updates, Fonts, Privacy Switches, Right-Click Menu Cleanup and Services scroll, highlight several rows with Ctrl-click and Shift-click, and have a right-click menu (Remove, Update, Turn On, Turn Off, Start, Stop, Set Start Type) that acts on every highlighted row.
+
+### Speed and Memory
+- When Kodiak Cleaner has been hidden in the system tray for 30 seconds, it hands the memory it doesn't need back to Windows. The activity log shows how much.
+
+### Security
+- Kodiak Cleaner now runs on .NET 10, the long-term support version that gets security fixes until November 2028. .NET 8, which it used before, stopped getting them on November 10, 2026.
+- The SQLite library Kodiak Cleaner uses to read browser data is updated, closing a known high-severity security hole in the old version.
 
 ## [0.9.39 Beta] - 2026-12-05
 
