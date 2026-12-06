@@ -87,7 +87,7 @@ struct DueToolsView: View {
             }
             .frame(minHeight: 180)
             .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
-            Toggle("Run Them Automatically, Without Asking", isOn: $auto).toggleStyle(KCCheckboxStyle())
+            LabeledCheckbox(title: "Run Them Automatically, Without Asking", isOn: $auto)
             HStack {
                 Button("Change Reminders") { close { model.settingsPage = .general; model.page = .settings } }.kcButton(.secondary)
                 Spacer()

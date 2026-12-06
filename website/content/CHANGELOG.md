@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.45 Beta] - 2026-12-06
+
+### Fixed
+- What's New: the Show What's New After Updates switch has its own line above the buttons, so it's no longer cut off or run into Copy All.
+
 ## [0.9.44 Beta] - 2026-12-06
 
 ### Fixed

@@ -138,6 +138,38 @@ private struct KCCheckbox: View {
     }
 }
 
+/// A checkbox with its name shown beside it (KCCheckboxStyle alone shows only the box). Clicking the name ticks it too.
+struct LabeledCheckbox: View {
+    var title: String
+    @Binding var isOn: Bool
+    @Environment(\.theme) private var theme
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Toggle(title, isOn: $isOn).toggleStyle(KCCheckboxStyle()).labelsHidden()
+            Text(title).font(theme.body(13)).foregroundStyle(enabled ? theme.text : theme.muted).fixedSize()
+                .onTapGesture { if enabled { isOn.toggle() } }
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A switch with its name shown before it, for a page's toolbar.
+struct LabeledSwitch: View {
+    var title: String
+    @Binding var isOn: Bool
+    @Environment(\.theme) private var theme
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title).font(theme.body(13)).foregroundStyle(enabled ? theme.text : theme.muted).fixedSize().accessibilityHidden(true)
+            Toggle(title, isOn: $isOn).toggleStyle(KCSwitchStyle()).labelsHidden()
+        }
+    }
+}
+
 struct SwitchRow: View {
     var title: String
     var help: String? = nil

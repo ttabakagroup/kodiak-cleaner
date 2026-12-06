@@ -63,6 +63,7 @@ struct MainLayout: View {
                 case .dueTools: DueToolsView()
                 case .keepList: KeepListView()
                 case .keepReview: KeepReviewView()
+                case .usbHistory: UsbHistoryView()
                 }
             }
             .environmentObject(model)
@@ -85,6 +86,10 @@ struct MainLayout: View {
         case .privacyswitches: PrivacySwitchesView()
         case .rightclick: RightClickMenuView()
         case .programupdates: ProgramUpdatesView()
+        case .virtualdrives: VirtualDrivesView()
+        case .archives: ArchivesView()
+        case .usbwriter: UsbWriterView()
+        case .integrity: IntegrityCheckView()
         case .resources: ResourceWatchView()
         case .extensions: ExtensionsView()
         case .cleaner: CleanerView()

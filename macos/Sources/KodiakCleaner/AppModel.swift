@@ -3,10 +3,10 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, extensions, checkup, drivehealth, fonts, hosts, privacyswitches, programupdates, rightclick, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, archives, extensions, checkup, drivehealth, fonts, hosts, integrity, privacyswitches, programupdates, rightclick, usbwriter, virtualdrives, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .large, .privacyswitches, .programupdates, .rightclick, .triggers, .wiper]
+    static let tools: [Page] = [.archives, .extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .integrity, .large, .privacyswitches, .programupdates, .rightclick, .usbwriter, .virtualdrives, .triggers, .wiper]
 
     var title: String {
         switch self {
@@ -18,6 +18,10 @@ enum Page: String, CaseIterable {
         case .privacyswitches: return "Privacy Switches"
         case .rightclick: return "Right-Click Menu Cleanup"
         case .programupdates: return "Program Updates"
+        case .virtualdrives: return "Virtual Drives"
+        case .archives: return "Archives"
+        case .usbwriter: return "USB Writer"
+        case .integrity: return "Integrity Check"
         case .rename: return "Mass Rename"
         case .taskmanager: return "Task Manager"
         case .updatehistory: return "Update History"
@@ -49,6 +53,10 @@ enum Page: String, CaseIterable {
         case .privacyswitches: return "hand.raised"
         case .rightclick: return "contextualmenu.and.cursorarrow"
         case .programupdates: return "arrow.down.app"
+        case .virtualdrives: return "opticaldisc"
+        case .archives: return "archivebox"
+        case .usbwriter: return "externaldrive.badge.plus"
+        case .integrity: return "checkmark.shield"
         case .rename: return "pencil.and.list.clipboard"
         case .taskmanager: return "list.bullet.rectangle"
         case .updatehistory: return "clock.arrow.circlepath"
@@ -90,12 +98,13 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview
+    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
         case .keepList: return "keep-list"
         case .keepReview: return "keep-review"
+        case .usbHistory: return "usb-history"
         case .beta: return "beta"
         case .donation: return "donation"
         case .cleanEverything: return "clean-everything"

@@ -155,6 +155,18 @@ struct ProgramsView: View {
         .background(alternate ? theme.rowAlt : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture { if app.canRemove { tick([app.path], !ticked) } }
+        // Right-click, as the Windows edition's Programs (Ted, 2026-12-06).
+        .contextMenu {
+            Button("Uninstall") {
+                if !state.ticked.contains(app.path) { state.ticked = [app.path] }
+                state.uninstall()
+            }
+            .disabled(!app.canRemove || state.working)
+            Button("Show in Finder") { model.reveal(app.path) }
+            Divider()
+            Button("Copy Name") { copyPath(app.name) }
+            Button("Copy Bundle ID") { copyPath(app.bundleID) }.disabled(app.bundleID.isEmpty)
+        }
         .help(app.canRemove ? "\(app.name) \(app.version)\n\(app.bundleID)" : "Apple's own apps come with macOS and stay.")
     }
 }

@@ -175,7 +175,7 @@ struct MassRenameView: View {
                     Text("Files Like").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                     TextField("All Files", text: $state.filter).textFieldStyle(.roundedBorder).frame(width: 110)
                         .accessibilityLabel("Files Like").onSubmit { state.load() }
-                    Toggle("Include Subfolders", isOn: $state.deep).toggleStyle(KCCheckboxStyle())
+                    LabeledCheckbox(title: "Include Subfolders", isOn: $state.deep)
                 }
                 Button("Load Files") { state.load() }.kcButton(.primary).disabled(state.working)
             }
@@ -240,15 +240,15 @@ struct MassRenameView: View {
                 TextField("", text: $state.rules.find).textFieldStyle(.roundedBorder).accessibilityLabel("Find")
                 Text("Replace With").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                 TextField("", text: $state.rules.replace).textFieldStyle(.roundedBorder).accessibilityLabel("Replace With")
-                Toggle("Match Case", isOn: $state.rules.matchCase).toggleStyle(KCCheckboxStyle())
-                Toggle("Regular Expression", isOn: $state.rules.useRegex).toggleStyle(KCCheckboxStyle())
+                LabeledCheckbox(title: "Match Case", isOn: $state.rules.matchCase)
+                LabeledCheckbox(title: "Regular Expression", isOn: $state.rules.useRegex)
             }
             HStack(spacing: 14) {
                 picker("Letter Case", MassRename.cases, $state.rules.letterCase)
                 picker("Extension", MassRename.extensions, $state.rules.extensionRule)
                 TextField("jpg", text: $state.rules.newExtension).textFieldStyle(.roundedBorder).frame(width: 70)
                     .disabled(state.rules.extensionRule != "changeto").accessibilityLabel("New Extension")
-                Toggle("Tidy Spaces", isOn: $state.rules.tidySpaces).toggleStyle(KCCheckboxStyle())
+                LabeledCheckbox(title: "Tidy Spaces", isOn: $state.rules.tidySpaces)
                 Spacer()
             }
             HStack(spacing: 14) {

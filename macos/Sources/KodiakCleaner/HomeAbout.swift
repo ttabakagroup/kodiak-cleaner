@@ -4,6 +4,7 @@ import SwiftUI
 /// Getting Started's feature list: kept A to Z and current.
 let features: [(String, String)] = [
     ("Advanced Cleaning", "The whole cache folder, Xcode archives and device support files, each with a caution."),
+    ("Archives", "See inside a ZIP, TAR, 7Z, RAR or ISO, extract it in one click, or make a ZIP or TAR."),
     ("Browser Cleaning", "Cache, cookies, history and sessions for Arc, Brave, Chrome, Chromium, Edge, Firefox, Floorp, Helium, "
         + "LibreWolf, Opera, Safari, Vivaldi and Zen."),
     ("Browser Extensions", "Every extension in each browser, with its version and whether it's on."),
@@ -20,6 +21,7 @@ let features: [(String, String)] = [
     ("Fonts", "Every font on this Mac shown in its own letters; fonts you added can go to the Trash."),
     ("Hash Checker", "MD5, SHA-1, SHA-256, SHA-384 and SHA-512 of any file, checked against a pasted or downloaded list."),
     ("Hosts File", "Block sites or send names elsewhere in /etc/hosts, with a copy kept before each change."),
+    ("Integrity Check", "macOS's protection, the startup disk and every app's signature checked, read-only."),
     ("Large Files", "The biggest files in a folder, largest first."),
     ("Low Space Alert", "A notification when a drive is almost full."),
     ("Mass Rename", "Rename many files at once by a pattern, with every new name shown first and Undo Last Rename."),
@@ -38,6 +40,8 @@ let features: [(String, String)] = [
     ("Triggers History", "Every change is backed up first and can be restored."),
     ("Undo Center", "Every way to put back what Kodiak Cleaner changed, in one place."),
     ("Update History", "Every macOS update, App Store app and installer package, newest first."),
+    ("USB Writer", "Put an ISO or disk image on a USB drive or memory card so a computer can start from it."),
+    ("Virtual Drives", "Open a disk image as a drive, read-only, and eject it again."),
 ]
 
 struct HomeView: View {

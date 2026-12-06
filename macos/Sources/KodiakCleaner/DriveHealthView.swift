@@ -145,6 +145,25 @@ final class DriveHealthState: ObservableObject {
         }
     }
 
+    /// Right-click on a drive (as the Windows edition 0.9.43): its report, its log, self-tests and the Deep Scan.
+    func driveMenu(_ key: String) -> [(String, Bool, () -> Void)] {
+        guard let pair = checked.first(where: { $0.0.key == key }) else { return [] }
+        let s = pair.0
+        let log = DriveHealth.logFile(s)
+        let idle = !busy && !s.device.isEmpty
+        let disk = DriveHealthCommand.disk(s.device)
+        return [
+            ("Save Report", true, { self.saveReport(pair) }),
+            ("Open Drive Log", FileManager.default.fileExists(atPath: log), { NSWorkspace.shared.open(URL(fileURLWithPath: log)) }),
+            ("Short Test", idle && DriveHealth.smartctl != nil, { self.selfTest("short", s) }),
+            ("Extended Test", idle && DriveHealth.smartctl != nil, { self.selfTest("long", s) }),
+            ("Deep Scan (Surface Test)", idle && disk != nil && scannable.contains { $0.key == s.key }, {
+                if let disk { self.deepDisk = disk }
+                self.askDeep()
+            }),
+        ]
+    }
+
     func saveReport(_ pair: Checked) {
         if let path = DriveHealth.saveReport(pair.0, history: pair.1) {
             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
@@ -324,7 +343,8 @@ struct DriveHealthView: View {
               rows: state.drives.map { s in
                   (s.key, [s.name, s.device, s.kind, s.size > 0 ? DriveHealth.sizeText(s.size) : "", s.outlook.name,
                            s.temperature.map { "\($0) °C" } ?? "", s.wear.map { "\($0)%" } ?? "", s.powerOnHours.map(DriveHealth.hoursText) ?? ""])
-              }, empty: "Press Scan for Drive Health to list the drives.", selected: state.current?.0.key) { state.selected = $0 }
+              }, empty: "Press Scan for Drive Health to list the drives.", selected: state.current?.0.key, pick: { state.selected = $0 },
+              menu: { key in state.driveMenu(key) })
         if let pair = state.current { detail(pair.0, pair.1) }
     }
 
@@ -412,6 +432,8 @@ struct DriveHealthView: View {
         var empty: String
         var selected: String?
         var pick: (String) -> Void
+        /// Right-click items for a row: (label, enabled, action).
+        var menu: ((String) -> [(String, Bool, () -> Void)])? = nil
         @Environment(\.theme) private var theme
 
         var body: some View {
@@ -424,6 +446,13 @@ struct DriveHealthView: View {
                         .background(row.0 == selected ? theme.accentTint : index % 2 == 1 ? theme.rowAlt : Color.clear)
                         .contentShape(Rectangle())
                         .onTapGesture { pick(row.0) }
+                        .contextMenu {
+                            if let items = menu?(row.0) {
+                                ForEach(items.indices, id: \.self) { i in
+                                    Button(items[i].0) { items[i].2() }.disabled(!items[i].1)
+                                }
+                            }
+                        }
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(row.0 == selected ? .isSelected : [])
                 }
