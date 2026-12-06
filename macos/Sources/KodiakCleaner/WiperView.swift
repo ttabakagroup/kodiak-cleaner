@@ -339,6 +339,16 @@ private struct DiskRow: View {
         .background(hover ? theme.rowHover : (alternate ? theme.rowAlt : theme.surface))
         .overlay(alignment: .bottom) { Rectangle().fill(theme.rowLine).frame(height: 1) }
         .onHover { hover = $0 }
+        // Right-click, as the Windows edition's drive table (Ted, 2026-12-06).
+        .contextMenu {
+            if disk.canWipe {
+                Button(wiper.ticked.contains(disk.id) ? "Untick" : "Tick") { wiper.tick(disk.id, !wiper.ticked.contains(disk.id)) }.disabled(wiper.busy)
+            }
+            Button("Drive Details") {
+                AppModel.shared.ask(DialogRequest(title: "Drive Details", message: UsbWriter.detailsText(disk), confirm: "OK", cancel: nil))
+            }
+            Button("Copy Identifier") { copyPath(disk.id) }
+        }
         .help(disk.reason ?? "\(disk.name): \(disk.kindName), \(formatBytes(disk.size)), \(disk.bus.isEmpty ? "" : disk.bus + ", ")\(disk.volumesText)")
     }
 }

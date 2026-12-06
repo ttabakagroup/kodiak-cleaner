@@ -30,7 +30,7 @@ final class VirtualDrivesState: ObservableObject {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.allowedContentTypes = VirtualDrives.imageTypes.compactMap { UTType(filenameExtension: $0) }
-        panel.prompt = "Open"
+        panel.prompt = "Mount"
         if panel.runModal() == .OK { open(panel.urls.map(\.path)) }
     }
 
@@ -42,8 +42,8 @@ final class VirtualDrivesState: ObservableObject {
             await MainActor.run {
                 let state = VirtualDrivesState.shared
                 state.busy = false
-                if !problems.isEmpty { AppModel.shared.tell("The Image Didn't Open", problems.prefix(5).joined(separator: "\n")) }
-                if problems.count < paths.count { AppModel.shared.showNotice("Opened \(plural(paths.count - problems.count, "image")).") }
+                if !problems.isEmpty { AppModel.shared.tell("The Image Didn't Mount", problems.prefix(5).joined(separator: "\n")) }
+                if problems.count < paths.count { AppModel.shared.showNotice("Mounted \(plural(paths.count - problems.count, "image")).") }
                 state.load()
             }
         }
@@ -57,7 +57,7 @@ final class VirtualDrivesState: ObservableObject {
             await MainActor.run {
                 let state = VirtualDrivesState.shared
                 state.busy = false
-                if !problems.isEmpty { AppModel.shared.tell("Some Didn't Eject", problems.prefix(5).joined(separator: "\n")) }
+                if !problems.isEmpty { AppModel.shared.tell("Some Didn't Unmount", problems.prefix(5).joined(separator: "\n")) }
                 state.load()
             }
         }
@@ -68,56 +68,48 @@ private extension String {
     func nonEmptyProblem(_ name: String) -> String? { isEmpty ? nil : "\(name): \(self)" }
 }
 
+/// Laid out like the Windows edition's Virtual Drives (Ted, 2026-12-06: same look and interaction): Mount an Image, then
+/// Mounted Images with its buttons over a table whose rows are selected (click, Command-click, Shift-click) and
+/// right-clicked. macOS calls it Eject in Finder; the page uses Windows' Mount and Unmount like Linux.
 struct VirtualDrivesView: View {
     @ObservedObject var state = VirtualDrivesState.shared
+    @State private var selection: Set<String> = []
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let ticked = state.items.filter { state.ticked.contains($0.id) }
+        let chosen = state.items.filter { selection.contains($0.id) }
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Virtual Drives", subtitle: "Use a disk image as if it were a real drive, without writing it to anything. It opens read-only, and Eject takes it away again.")
-            HStack(spacing: 10) {
-                Button { state.choose() } label: { Label("Open Image", systemImage: "opticaldisc") }.kcButton(.primary).disabled(state.busy)
-                Button("Eject") { state.eject(ticked) }.kcButton(.secondary).disabled(ticked.isEmpty || state.busy)
-                Button("Eject All") { state.eject(state.items) }.kcButton(.secondary).disabled(state.items.isEmpty || state.busy)
-                Spacer()
-                Button("Refresh") { state.load() }.kcButton(.secondary)
-            }
-            HStack(spacing: 0) {
-                Text("").frame(width: 30)
-                Text("Image").frame(maxWidth: .infinity, alignment: .leading)
-                Text("Device").frame(width: 110, alignment: .leading)
-                Text("Opened At").frame(width: 260, alignment: .leading)
-            }
-            .font(theme.body(12, weight: .semibold)).foregroundStyle(theme.muted).padding(.horizontal, 12)
-            ListBox {
-                if !state.loaded {
-                    Caption("Looking for open images…").padding(20)
-                } else if state.items.isEmpty {
-                    Caption("Opened images show here. Click Open Image, or drop one on this page.").padding(20)
-                }
-                ForEach(Array(state.items.enumerated()), id: \.element.id) { index, item in
-                    HStack(spacing: 0) {
-                        Toggle(item.name, isOn: Binding(get: { state.ticked.contains(item.id) },
-                                                        set: { on in if on { state.ticked.insert(item.id) } else { state.ticked.remove(item.id) } }))
-                            .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 30, alignment: .leading)
-                        Text(item.name).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                        Text(item.device).font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 110, alignment: .leading)
-                        Text(item.mountPoints.joined(separator: ", ").nonEmptyText ?? "Not mounted").font(theme.body(12)).foregroundStyle(theme.text)
-                            .lineLimit(1).frame(width: 260, alignment: .leading)
-                    }
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(index % 2 == 1 ? theme.rowAlt : Color.clear)
-                    .help(item.image)
-                    .accessibilityElement(children: .combine)
-                    .contextMenu {
-                        if let point = item.mountPoints.first { Button("Open Drive") { NSWorkspace.shared.open(URL(fileURLWithPath: point)) } }
-                        Button("Show Image in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.image)]) }
-                        Button("Eject") { state.eject([item]) }
-                    }
+            PageHeader(title: "Virtual Drives", subtitle: "Use a disk image as if it were a real disc or drive, without writing it to anything. macOS does the mounting, and Unmount takes it away again.")
+            Card(title: "Mount an Image") {
+                HStack(spacing: 10) {
+                    Caption("DMG, ISO, IMG, CDR and sparse images. macOS mounts them itself, read-only, so no password is needed.")
+                    Spacer()
+                    Button { state.load() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.kcButton(.secondary)
+                    Button { state.choose() } label: { Label("Mount Image…", systemImage: "opticaldisc") }.kcButton(.primary).disabled(state.busy)
                 }
             }
-            Caption("DMG, ISO, IMG, CDR and sparse images. macOS opens them itself, so no password is needed.")
+            Card(title: "Mounted Images") {
+                HStack(spacing: 10) {
+                    Button { openDrive(chosen) } label: { Label("Open Drive", systemImage: "folder") }.kcButton(.secondary)
+                        .disabled(!chosen.contains { !$0.mountPoints.isEmpty })
+                    Button { state.eject(chosen) } label: { Label("Unmount", systemImage: "eject") }.kcButton(.secondary)
+                        .disabled(chosen.isEmpty || state.busy)
+                    Button("Unmount All") { state.eject(state.items) }.kcButton(.secondary).disabled(state.items.isEmpty || state.busy)
+                }
+                KCTable(columns: [("Drive", 120), ("Image", 0), ("Type", 110), ("Folder", 260)],
+                        rows: state.items.map { ($0.id, [$0.device, $0.name, $0.kind, $0.mountPoints.joined(separator: ", ").nonEmptyText ?? "Not Mounted"]) },
+                        empty: state.loaded ? "No virtual drives. Mounted images show here; click Mount Image… or drop one on this page." : "Looking for mounted images…",
+                        selection: $selection,
+                        menu: { keys in
+                            let items = state.items.filter { keys.contains($0.id) }
+                            let one = items.count == 1 ? items.first : nil
+                            return [("Browse Image", one != nil, { if let one { browse(one) } }),
+                                    ("Open Drive", items.contains { !$0.mountPoints.isEmpty }, { openDrive(items) }),
+                                    ("Show Image in Finder", one != nil, { if let one { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: one.image)]) } }),
+                                    ("Unmount", true, { state.eject(items) })]
+                        })
+                    .frame(minHeight: 220)
+            }
         }
         .padding(28)
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
@@ -129,6 +121,16 @@ struct VirtualDrivesView: View {
             return true
         }
         .onAppear { if !state.loaded { state.load() } }
+    }
+
+    private func openDrive(_ items: [VirtualDrives.Opened]) {
+        for item in items { if let point = item.mountPoints.first { NSWorkspace.shared.open(URL(fileURLWithPath: point)) } }
+    }
+
+    /// Browse Image: opens the image in Archives, as on Windows.
+    private func browse(_ item: VirtualDrives.Opened) {
+        AppModel.shared.page = .archives
+        ArchivesState.shared.open(item.image)
     }
 }
 

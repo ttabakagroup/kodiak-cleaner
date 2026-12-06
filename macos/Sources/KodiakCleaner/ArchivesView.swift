@@ -142,6 +142,12 @@ struct ArchivesView: View {
                     }
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(index % 2 == 1 ? theme.rowAlt : Color.clear)
+                    .contentShape(Rectangle())
+                    .contextMenu {
+                        Button("Extract All…") { state.extractTo() }.disabled(state.reading)
+                        Button("Copy Name") { copyPath(e.name) }
+                        Button("Show Archive in Finder") { AppModel.shared.reveal(state.archive) }
+                    }
                     .accessibilityElement(children: .combine)
                 }
             }

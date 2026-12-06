@@ -163,6 +163,8 @@ struct TickRow: View {
     var trailing: String
     var alternate: Bool
     var toggle: (Bool) -> Void
+    /// Move to Trash on the right-click menu (the Windows edition's Move to Recycle Bin); it gets what went.
+    var removed: ((Set<String>) -> Void)? = nil
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -181,7 +183,23 @@ struct TickRow: View {
         .background(alternate ? theme.rowAlt : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture { toggle(!ticked) }
+        // Right-click, as every list in the Windows and Linux editions (Ted, 2026-12-06).
+        .contextMenu {
+            Button("Show in Finder") { AppModel.shared.reveal(id) }
+            Button("Copy Path") { copyPath(id) }
+            Button(ticked ? "Untick" : "Tick") { toggle(!ticked) }
+            if let removed {
+                Divider()
+                Button("Move to Trash") { confirmTrash([id], bytes: nil, what: "item", then: removed) }
+            }
+        }
     }
+}
+
+@MainActor
+func copyPath(_ path: String) {
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(path, forType: .string)
 }
 
 func plural(_ count: Int, _ word: String, _ many: String? = nil) -> String {
@@ -235,7 +253,8 @@ struct LargeFilesView: View {
                 ForEach(Array(state.files.enumerated()), id: \.element.id) { index, file in
                     TickRow(id: file.path, ticked: state.ticked.contains(file.path), title: file.name,
                             detail: "\(Paths.display(file.folder)) · \(Date(timeIntervalSince1970: file.modified).formatted(date: .abbreviated, time: .omitted))",
-                            trailing: formatBytes(file.size), alternate: index % 2 == 1) { on in tick([file.path], on) }
+                            trailing: formatBytes(file.size), alternate: index % 2 == 1, toggle: { on in tick([file.path], on) },
+                            removed: { gone in state.files.removeAll { gone.contains($0.path) }; state.ticked.subtract(gone) })
                         .tickDragRow(file.path, drag: drag, isTicked: { state.ticked.contains($0) }, apply: tick)
                 }
                 if state.files.isEmpty {
@@ -587,6 +606,13 @@ struct DiskAnalyzerView: View {
         .background(alternate ? theme.rowAlt : Color.clear)
         .contentShape(Rectangle())
         .onTapGesture { if !state.working { open?() } }
+        .contextMenu {
+            if let open { Button("Look Inside") { if !state.working { open() } } }
+            Button("Show in Finder") { AppModel.shared.reveal(path) }
+            Button("Copy Path") { copyPath(path) }
+            Divider()
+            Button("Move to Trash") { confirmTrash([path], bytes: size, what: "item") { _ in scan() } }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityHint(open == nil ? "" : "Looks inside this folder")
     }
