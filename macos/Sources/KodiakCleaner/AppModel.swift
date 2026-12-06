@@ -3,10 +3,10 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, extensions, checkup, rename, resources, taskmanager, cleaner, schedule, programs, triggers, undo, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, extensions, checkup, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, undo, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .cleaner, .schedule, .programs, .disk, .duplicates, .empty, .hash, .large, .triggers, .undo, .wiper]
+    static let tools: [Page] = [.extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .duplicates, .empty, .hash, .large, .triggers, .undo, .wiper]
 
     var title: String {
         switch self {
@@ -14,6 +14,7 @@ enum Page: String, CaseIterable {
         case .checkup: return "Check My Mac"
         case .rename: return "Mass Rename"
         case .taskmanager: return "Task Manager"
+        case .updatehistory: return "Update History"
         case .resources: return "Resource Watch"
         case .extensions: return "Browser Extensions"
         case .cleaner: return "Cleaner"
@@ -39,6 +40,7 @@ enum Page: String, CaseIterable {
         case .checkup: return "checkmark.seal"
         case .rename: return "pencil.and.list.clipboard"
         case .taskmanager: return "list.bullet.rectangle"
+        case .updatehistory: return "clock.arrow.circlepath"
         case .resources: return "gauge.with.dots.needle.67percent"
         case .extensions: return "puzzlepiece.extension"
         case .cleaner: return "sparkles"

@@ -75,6 +75,7 @@ struct MainLayout: View {
         case .checkup: CheckupView()
         case .rename: MassRenameView()
         case .taskmanager: TaskManagerView()
+        case .updatehistory: UpdateHistoryView()
         case .resources: ResourceWatchView()
         case .extensions: ExtensionsView()
         case .cleaner: CleanerView()

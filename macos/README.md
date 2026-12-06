@@ -48,6 +48,9 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 ### Tools: Resource Watch
 - Which programs used the most processor time and memory over the last hour, day, week or month, recorded while Kodiak Cleaner is open (off until turned on).
 
+### Tools: Update History
+- Every macOS update, App Store app and installer package, newest first, with search, filters and Save as CSV. Read-only.
+
 ### Tools: Task Manager
 - The programs running now with processor and memory use, updated every two seconds. End Task, Force End and lower priority for your own programs.
 
