@@ -63,6 +63,7 @@ public partial class MainWindow : Window
             else ShowStartPopups();
             // New startup programs are looked for once the start-up pop-ups are out of the way (0.8.53).
             NewStartupWatch.Start();
+            LowSpaceWatch.Start(); // Low Space Alert (0.9.43)
             await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: true);
             // Intervals shorter than a session (Every Hour, Every 4 Hours) are checked while Kodiak Cleaner stays open.
             var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };

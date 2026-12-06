@@ -568,6 +568,22 @@ public sealed class SettingsViewModel : ObservableObject
         set => Apply(value, v => S.TerminalBar = v);
     }
 
+    /// <summary>Warn Me When a Drive Is Almost Full (0.9.43): Off, or 5, 10, 20 or 50 GB free.</summary>
+    public IReadOnlyList<LowSpaceOption> LowSpaceChoices { get; } =
+        new[] { new LowSpaceOption(0, "Off") }.Concat(KodiakCleaner.Core.Util.LowSpace.ChoicesGb.Select(g => new LowSpaceOption(g, $"Under {g} GB Free"))).ToList();
+
+    public int LowSpaceAlertGb
+    {
+        get => S.LowSpaceAlertGb;
+        set
+        {
+            if (S.LowSpaceAlertGb == value) return;
+            S.LowSpaceAlertGb = value;
+            S.Save();
+            OnPropertyChanged();
+        }
+    }
+
     public bool NotifyNewStartup
     {
         get => S.NotifyNewStartup;

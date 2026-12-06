@@ -7,13 +7,16 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [0.9.42 Beta] - 2026-12-06
 
+### New
+- Low Space Alert: when a drive in your PC is almost full, Kodiak Cleaner tells you once, and clicking the notification opens the Cleaner. Choose the amount, or turn it off, in Settings > General > Warn Me When a Drive Is Almost Full (under 10 GB free unless you change it).
+
 ### Sidebar
 - The tools now sit under headings by job: Cleaning, Discs and Images, Drives, Files and Space, Repair and History, and Speed and Startup. Settings > General > Group the Tools switches back to one list.
 - Find a Tool, at the top of the sidebar (Ctrl+K): type a tool's name or what you want to do, such as "slow", "space" or "sell", and only the matching tools show. Enter opens the first one.
 
 ### Easier to Understand
 - Deep Cleaning is now called Clean Everything. The /deepcleaning switch still works.
-- The Cleaner shows one Advanced Cleaning button at a time: the toolbar button hides while the tip above the list offers it.
+- The Cleaner shows one Advanced Cleaning button at a time: the toolbar button hides while the note above the list offers it.
 - Drive Wiper: a Secure wipe of an entire drive no longer offers one pass of zeros, which was the same as Thorough. 7 and 30 passes are under More Options.
 - Settings > General: Open Kodiak Cleaner As now has both choices in one place, From the Start Menu or a Shortcut and When Windows Starts (it was split between two settings). The report and background cleaning settings have their own card, Reports and Background Cleanings.
 - Shorter answers in the FAQ.

@@ -94,6 +94,8 @@ public sealed class Settings
     public bool ShowWhatsNewAfterUpdate { get; set; } = true;
     /// <summary>Pop up when new startup programs appear, with Keep, Disable or Delete for each (Ted, 0.8.53).</summary>
     public bool NotifyNewStartup { get; set; } = true;
+    /// <summary>Low Space Alert (0.9.43): warn when a fixed drive has less free space than this many GB; 0 = off.</summary>
+    public int LowSpaceAlertGb { get; set; } = KodiakCleaner.Core.Util.LowSpace.DefaultGb;
     /// <summary>The moving icon by the clock while cleaning without a window (Ted, 2026-12-03, the WorkingIcon class). Off is fully silent.</summary>
     public bool WorkingIcon { get; set; } = true;
 
@@ -369,6 +371,8 @@ public sealed class Settings
         CommandLinePathEntry = ini.Get("General", "CommandLinePathEntry") is { Length: > 0 } entry ? entry : null;
         ShowWhatsNewAfterUpdate = ini.GetBool("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         NotifyNewStartup = ini.GetBool("General", "NotifyNewStartup", NotifyNewStartup);
+        var lowSpace = ini.GetInt("General", "LowSpaceAlertGb", LowSpaceAlertGb);
+        LowSpaceAlertGb = lowSpace <= 0 ? 0 : KodiakCleaner.Core.Util.LowSpace.Normalize(lowSpace);
         WorkingIcon = ini.GetBool("General", "WorkingIcon", WorkingIcon);
         TerminalBar = ini.GetBool("General", "TerminalBar", TerminalBar);
         DetailedReport = Enum.TryParse<KodiakCleaner.Core.Util.DetailedReportFormat>(ini.Get("General", "DetailedReport"), true, out var report) && Enum.IsDefined(report)
@@ -488,6 +492,7 @@ public sealed class Settings
         if (CommandLinePathEntry is not null) ini.Set("General", "CommandLinePathEntry", CommandLinePathEntry);
         ini.Set("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         ini.Set("General", "NotifyNewStartup", NotifyNewStartup);
+        ini.Set("General", "LowSpaceAlertGb", LowSpaceAlertGb);
         ini.Set("General", "WorkingIcon", WorkingIcon);
         ini.Set("General", "TerminalBar", TerminalBar);
         ini.Set("General", "DetailedReport", DetailedReport.ToString());
@@ -655,6 +660,9 @@ public sealed record StartModeOption(StartMode Mode, string Label)
 
 /// <summary>A choice in Settings > General > Save a Detailed Report of Background Cleanings.</summary>
 /// <summary>A choice in Settings > General > Keep Reports and Logs For.</summary>
+/// <summary>A Warn Me When a Drive Is Almost Full choice (0 = Off).</summary>
+public sealed record LowSpaceOption(int Gb, string Label);
+
 public sealed record KeepDaysOption(int Days, string Label)
 {
     public override string ToString() => Label; // WPF ignores DisplayMemberPath for records in the closed drop-down

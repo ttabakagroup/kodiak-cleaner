@@ -219,6 +219,16 @@
                             <TextBlock Text="When Kodiak Cleaner starts, and every 10 minutes while it's open or in the tray, check for programs that have added themselves to startup. If any have, a pop-up lists them so you can keep, disable or delete each one." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- Low Space Alert (0.9.43). -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding LowSpaceChoices}" DisplayMemberPath="Label" SelectedValuePath="Gb"
+                                  SelectedValue="{Binding LowSpaceAlertGb}" MinWidth="170" VerticalAlignment="Center" AutomationProperties.Name="Warn Me When a Drive Is Almost Full" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Warn Me When a Drive Is Almost Full" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When Kodiak Cleaner starts, and every 10 minutes while it's open or in the tray, it checks how much free space each drive in this PC has. If one drops below the amount you pick here, a notification says so once; click it to open the Cleaner. A small drive is warned about when less than a fifth of it is free." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
