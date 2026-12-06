@@ -14,13 +14,15 @@ namespace KodiakCleaner.App;
 /// it, and exits:
 /// <list type="bullet">
 /// <item>a Task Scheduler task at sign-in (a minute after), made while the setting is on and removed when it's turned off;</item>
-/// <item>three minutes after an in-app update, from the same hidden command line that installs it (<see cref="AfterUpdateArg"/>).</item>
+/// <item>three minutes after an in-app update, from the same hidden command line that installs it (<see cref="AfterUpdateArg"/>);</item>
+/// <item>from the installer itself after every install or upgrade, right away and three minutes later (<see cref="AfterInstallArg"/>).</item>
 /// </list>
 /// </summary>
 public static class RecycleBinMenuCheck
 {
     public const string Arg = "/kcmenu";
     public const string AfterUpdateArg = "/afterupdate";
+    public const string AfterInstallArg = "/afterinstall";
 
     private static string TaskName => TaskNameFor(AppInfo.Id);
     private static string TaskNameFor(string id) => $@"{id}\Recycle Bin Menu";
@@ -29,22 +31,39 @@ public static class RecycleBinMenuCheck
     public static bool TryRun(string[] args)
     {
         if (args.Length == 0 || !args[0].Equals(Arg, StringComparison.OrdinalIgnoreCase)) return false;
+        bool Has(string a) => args.Any(x => x.Equals(a, StringComparison.OrdinalIgnoreCase));
+        if (Has(AfterInstallArg))
+        {
+            // Run by the installer as it finishes (Ted's idea, 2026-12-06): right away, for an entry the old version's removal
+            // took with it, and again three minutes later, when another program used to remove it after an update.
+            CheckOnce("right after an install");
+            Thread.Sleep(TimeSpan.FromMinutes(3));
+            CheckOnce("three minutes after an install");
+        }
+        else CheckOnce(Has(AfterUpdateArg) ? "three minutes after an update" : "at sign-in");
+        return true;
+    }
+
+    /// <summary>
+    /// Puts the entry back when the setting is on and it's missing. The setting is the "it was there before" mark: while it's
+    /// on, Kodiak Cleaner keeps the entry, so a missing one was removed by something else (an update included).
+    /// </summary>
+    private static void CheckOnce(string when)
+    {
         try
         {
             Settings.Load();
-            if (Settings.LoadProblem is not null || !Settings.Current.RecycleBinMenu) return true;
+            if (Settings.LoadProblem is not null || !Settings.Current.RecycleBinMenu) return;
             bool userMissing = !Integration.RecycleBinMenuExists();
             bool machineMissing = Integration.Kind == InstallKind.Installed && Elevation.IsAdministrator && !Integration.MachineRecycleBinMenuExists();
-            if (!userMissing && !machineMissing) return true;
-            var when = args.Any(a => a.Equals(AfterUpdateArg, StringComparison.OrdinalIgnoreCase)) ? "three minutes after an update" : "at sign-in";
-            ActivityLog.Write("Windows", $"The Recycle Bin menu entry was removed by another program while {AppInfo.Name} was closed; found {when}.");
+            if (!userMissing && !machineMissing) return;
+            ActivityLog.Write("Windows", $"The Recycle Bin menu entry was missing while {AppInfo.Name} was closed; found {when}.");
             Integration.SetRecycleBinMenu(true, "put back " + when);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException or InvalidOperationException)
         {
             ActivityLog.Write("Windows", "The Recycle Bin menu entry couldn't be checked: " + e.Message);
         }
-        return true;
     }
 
     /// <summary>Makes the sign-in task while the setting is on (once; an existing task is kept) and removes it when it's off.</summary>

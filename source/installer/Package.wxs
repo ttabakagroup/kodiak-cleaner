@@ -104,7 +104,13 @@
                   Execute="immediate" Return="ignore" />
     <CustomAction Id="UninstallSystemCleanup" FileRef="KodiakCleanerExe" ExeCommand="--uninstall-system &quot;[DELETEDRIVELOGS]&quot;"
                   Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- Recycle Bin menu entry after an install or upgrade (Ted 2026-12-06: it kept vanishing around updates). The new exe,
+         as the person installing, puts the entry back if the Recycle Bin setting is on and the entry is missing, right away
+         and again three minutes later, then exits. It doesn't hold up the installer (asyncNoWait) and opens no window. -->
+    <CustomAction Id="RecycleBinMenuAfterInstall" FileRef="KodiakCleanerExe" ExeCommand="/kcmenu /afterinstall"
+                  Execute="immediate" Return="asyncNoWait" />
     <InstallExecuteSequence>
+      <Custom Action="RecycleBinMenuAfterInstall" After="InstallFinalize" Condition='NOT REMOVE~="ALL"' />
       <Custom Action="UninstallUserCleanup" Before="InstallInitialize" Condition='REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE' />
       <Custom Action="UninstallSystemCleanup" Before="RemoveFiles" Condition='REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE' />
     </InstallExecuteSequence>

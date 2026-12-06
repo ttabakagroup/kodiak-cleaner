@@ -5,6 +5,9 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+### Fixed
+- Recycle Bin menu: the installer now checks the Open Kodiak Cleaner entry as it finishes an install or upgrade, and again three minutes later, and puts it back if it went missing (when the Recycle Bin setting is on).
+
 ## [0.9.46 Beta] - 2026-12-06
 
 ### Fixed

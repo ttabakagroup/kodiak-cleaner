@@ -158,6 +158,19 @@ public class UninstallTests
     }
 
     [Fact]
+    public void Installing_or_upgrading_puts_the_Recycle_Bin_entry_back_without_waiting()
+    {
+        // Ted 2026-12-06: the entry vanished around updates; the new exe checks it as the install ends, and 3 minutes later.
+        Assert.Contains("ExeCommand=\"/kcmenu /afterinstall\"", Wxs);
+        Assert.Contains("Return=\"asyncNoWait\"", Wxs);
+        Assert.Contains("<Custom Action=\"RecycleBinMenuAfterInstall\" After=\"InstallFinalize\" Condition='NOT REMOVE~=\"ALL\"' />", Wxs);
+        var check = Repo.Read("src", "KodiakCleaner.App", "RecycleBinMenuCheck.cs");
+        Assert.Contains("Arg = \"/kcmenu\"", check);
+        Assert.Contains("AfterInstallArg = \"/afterinstall\"", check);
+        Assert.Contains("if (RecycleBinMenuCheck.TryRun(args)) return;", Repo.Read("src", "KodiakCleaner.App", "Program.cs"));
+    }
+
+    [Fact]
     public void A_rebuild_of_the_same_version_replaces_the_old_install_instead_of_adding_a_second_one()
     {
         // Ted 2026-10-26: three 0.9.7 review builds left three "Kodiak Cleaner" entries in Programs and Features.
