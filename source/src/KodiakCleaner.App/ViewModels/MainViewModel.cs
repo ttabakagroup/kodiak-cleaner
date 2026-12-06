@@ -45,6 +45,7 @@ public sealed class MainViewModel : ObservableObject
             Navigate("cleaner");
             if (Cleaner.CleanCommand.CanExecute(null)) Cleaner.CleanCommand.Execute(null);
         });
+        Checkup.TuneUpSteps = TuneUpStepsAsync;
         ProgramUpdates = new ProgramUpdatesViewModel();
         BuiltInApps = new BuiltInAppsViewModel();
         RightClickMenu = new RightClickMenuViewModel();
@@ -171,6 +172,33 @@ public sealed class MainViewModel : ObservableObject
     public VirtualDrivesViewModel VirtualDrives { get; }
     public WindowsImageViewModel WindowsImage { get; }
     public SectorViewerViewModel SectorViewer { get; }
+    /// <summary>
+    /// Full Tune-Up's steps on the other pages (Ted, 2026-12-06), one after another: the Cleaner (your ticks and safeguards), Scan and
+    /// Fix the registry (backed up), Turn Off What's Not Kept (only once the Keep List is set up) and Optimize All Drives (administrator).
+    /// </summary>
+    private async Task<List<string>> TuneUpStepsAsync(Action<string> say)
+    {
+        var done = new List<string>();
+        say("Cleaning…");
+        done.Add(await Cleaner.CleanForTuneUpAsync() ? "ran the Cleaner" : "the Cleaner didn't run (busy, nothing ticked, or stopped by a safeguard)");
+        say("Scanning and fixing the registry…");
+        done.Add(await Registry.ScanAndFixForTuneUpAsync());
+        if (KeepListTools.Current.IsSetUp)
+        {
+            say("Turning off startup items not on your Keep List…");
+            var all = await KeepListTools.ReadAsync();
+            var off = KeepListTools.Current.ToTurnOff(all);
+            var problems = off.Count == 0 ? new List<string>() : await KeepListTools.SetAsync(off, false, KodiakCleaner.Core.Startup.KeepList.WhyNotKept + " (Full Tune-Up)");
+            done.Add(off.Count == 0 ? "found nothing to turn off at startup"
+                : $"turned off {off.Count - problems.Count} startup item{(off.Count - problems.Count == 1 ? "" : "s")} not on your Keep List" +
+                  (problems.Count > 0 ? $" ({problems.Count} need administrator rights)" : ""));
+        }
+        else done.Add("left startup alone (no Keep List yet)");
+        say("Optimizing drives…");
+        done.Add(await Optimize.OptimizeAllForTuneUpAsync());
+        return done;
+    }
+
     public RegistryViewModel Registry { get; }
     public StartupViewModel Startup { get; }
     public ProgramsViewModel Programs { get; }

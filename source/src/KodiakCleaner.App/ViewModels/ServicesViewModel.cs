@@ -28,6 +28,7 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
         StopCommand = new RelayCommand<IList>(i => Run(i, "stop"));
         ApplyStartCommand = new RelayCommand<IList>(i => _ = ChangeStartAsync(i));
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.Registry));
+        KeepListCommand = new RelayCommand(() => { KeepListWindow.Show(null); _ = LoadAsync(); });
         View = CollectionViewSource.GetDefaultView(Rows);
         View.Filter = o => o is ServiceInfo s && (ShowWindows || !s.IsWindows) && (string.IsNullOrWhiteSpace(Filter)
             || s.DisplayName.Contains(Filter, StringComparison.CurrentCultureIgnoreCase)
@@ -47,6 +48,8 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
     public System.Collections.IList Highlighted { get => _highlighted; set => Set(ref _highlighted, value); }
     public ICommand SetStartCommand { get; }
     public ICommand OpenBackupsCommand { get; }
+    /// <summary>Opens the Keep List (Ted, 2026-12-06), which also covers services that aren't Windows' own.</summary>
+    public ICommand KeepListCommand { get; }
 
     /// <summary>The start types offered, in the order Windows' own Services window lists them.</summary>
     public IReadOnlyList<StartChoice> StartChoices { get; } =

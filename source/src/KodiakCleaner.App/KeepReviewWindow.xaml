@@ -1,0 +1,55 @@
+<Window x:Class="KodiakCleaner.App.KeepReviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:KodiakCleaner.App.Views"
+        Title="Review Turned Off" Width="760" Height="600" MinWidth="540" MinHeight="380"
+        Icon="pack://application:,,,/Assets/app.ico" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <!-- Keep List review (Ted, 2026-12-06): "These items may have changed in the past X days; would you like to re-enable them?" -->
+    <DockPanel Margin="28,24">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE81C;" Style="{StaticResource Icon}" FontSize="22" Foreground="{DynamicResource AccentText}" Margin="0,0,12,0" />
+                <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}" FontSize="22" />
+            </StackPanel>
+            <TextBlock x:Name="Intro" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" />
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="Tick what should start with Windows. Ticked items are turned back on and added to your Keep List; unticked ones stay off (or are turned off again if they turned themselves back on)." />
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="LaterButton" Content="Ask Me Later" IsCancel="True" Click="Later_Click" />
+                <Button Style="{StaticResource AccentButton}" IsDefault="True" Margin="0" Click="Done_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Done" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <Button Content="Open Keep List" HorizontalAlignment="Left" Click="KeepList_Click" x:Name="KeepListButton" />
+        </DockPanel>
+
+        <Border Style="{StaticResource Card}" Padding="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="List" Padding="0,4" views:Placeholder.Title="Nothing Turned Off"
+                              views:Placeholder.Text="Startup programs, startup tasks and services the Keep List turned off show here.">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="8,8">
+                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsChecked}" VerticalAlignment="Top" Margin="0,2,12,0"
+                                          AutomationProperties.Name="{Binding Name}" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="{Binding What}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" />
+                                    <TextBlock Text="{Binding Why}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</Window>

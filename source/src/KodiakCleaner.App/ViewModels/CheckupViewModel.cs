@@ -46,6 +46,7 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
         _runCleaner = runCleaner;
         CheckCommand = new RelayCommand(() => _ = CheckAsync(), () => !IsBusy);
         FixCommand = new RelayCommand(() => _ = FixAsync(), () => !IsBusy && _fixes.Count > 0);
+        TuneUpCommand = new RelayCommand(() => _ = TuneUpAsync(), () => !IsBusy);
     }
 
     private List<CheckFix> _fixes = new();
@@ -66,15 +67,7 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
                 if (fixes.Contains(CheckFix.RestorePoint))
                 {
                     Summary = "Creating a restore point…";
-                    try
-                    {
-                        var code = await Task.Run(() => RestorePoints.Create("Kodiak Cleaner: Check My PC"));
-                        done.Add(code == 0 ? "created a restore point" : $"couldn't create a restore point (Windows answered {code}; System Protection may be off)");
-                    }
-                    catch (Exception e) when (e is System.Management.ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
-                    {
-                        done.Add("couldn't create a restore point (" + e.Message.Trim() + ")");
-                    }
+                    done.Add(await RestorePointAsync());
                 }
                 if (fixes.Contains(CheckFix.EmptyRecycleBin))
                 {
@@ -93,6 +86,62 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
         }
         await CheckAsync();
         if (done.Count > 0) CheckedAt = "Fixed: " + string.Join(", ", done) + ". " + CheckedAt;
+    }
+
+    private static async Task<string> RestorePointAsync()
+    {
+        try
+        {
+            var code = await Task.Run(() => RestorePoints.Create("Kodiak Cleaner: Check My PC"));
+            return code == 0 ? "created a restore point" : $"couldn't create a restore point (Windows answered {code}; System Protection may be off)";
+        }
+        catch (Exception e) when (e is System.Management.ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+        {
+            return "couldn't create a restore point (" + e.Message.Trim() + ")";
+        }
+    }
+
+    /// <summary>
+    /// Full Tune-Up's other steps, run by MainViewModel on the other pages (Cleaner, Registry, Keep List, Defrag and TRIM). Each
+    /// reports progress through the action and returns a few words on what it did.
+    /// </summary>
+    public Func<Action<string>, Task<List<string>>>? TuneUpSteps { get; set; }
+
+    /// <summary>Full Tune-Up (Ted, 2026-12-06): every recommended fix in one click, after one confirmation. See <see cref="PcCheckup.TuneUpText"/>.</summary>
+    public ICommand TuneUpCommand { get; }
+
+    private async Task TuneUpAsync()
+    {
+        var admin = Elevation.IsAdministrator;
+        if (!Dialogs.Confirm("Run the full tune-up?\n\n" + PcCheckup.TuneUpText(admin, KeepListTools.Current.IsSetUp), "Full Tune-Up")) return;
+        IsBusy = true;
+        var done = new List<string>();
+        try
+        {
+            using (var task = BackgroundTasks.Start(this, "Running the Full Tune-Up"))
+            {
+                if (admin)
+                {
+                    Summary = "Creating a restore point…";
+                    done.Add(await RestorePointAsync());
+                }
+                if (_fixes.Contains(CheckFix.EmptyRecycleBin))
+                {
+                    Summary = "Emptying the Recycle Bin…";
+                    done.Add(await Task.Run(RecycleBin.Empty) ? "emptied the Recycle Bin" : "couldn't empty the Recycle Bin");
+                }
+                if (TuneUpSteps is { } steps) done.AddRange(await steps(text => Summary = text));
+            }
+            ActivityLog.Write("Check My PC", "Full Tune-Up: " + string.Join("; ", done));
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            ActivityLog.Error("Check My PC", e);
+            done.Add("stopped early: " + e.Message);
+        }
+        finally { IsBusy = false; }
+        await CheckAsync();
+        CheckedAt = "Tune-up: " + string.Join(", ", done) + ". " + CheckedAt;
     }
 
     public ObservableCollection<CheckRow> Results { get; } = new();

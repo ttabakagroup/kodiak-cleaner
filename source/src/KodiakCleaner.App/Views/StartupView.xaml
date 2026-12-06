@@ -20,7 +20,14 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
-                <Button Command="{Binding DisableSelectedCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8">
+                <Button Command="{Binding KeepListCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8"
+                    ToolTip="Your Keep List: what should start with Windows. One click turns off the rest (startup programs, startup tasks and services), never deleting anything.">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Keep List" />
+                </StackPanel>
+            </Button>
+                <Button Command="{Binding DisableSelectedCommand}" Margin="0,0,8,8">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Disable Selected" />

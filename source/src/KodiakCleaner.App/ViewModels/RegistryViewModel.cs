@@ -167,6 +167,30 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
         if (found.Count > 0) await FixAsync(found);
     }
 
+    /// <summary>
+    /// Full Tune-Up's registry step (Ted, 2026-12-06): scans the chosen categories and fixes what it finds, always backing up first,
+    /// without asking (the tune-up asked once). Returns what it did, in a few words.
+    /// </summary>
+    public async Task<string> ScanAndFixForTuneUpAsync()
+    {
+        if (IsBusy) return "the registry was busy, so it was skipped";
+        await ScanAsync();
+        var found = Issues.Where(i => i.IsChecked).Select(i => i.Issue).ToList();
+        if (found.Count == 0) return "found no registry issues";
+        IsBusy = true;
+        using var task = BackgroundTasks.Start(this, "Fixing Registry Issues");
+        try
+        {
+            var (backupPath, fixedCount, errors) = await Task.Run(() => RegistryScanner.Fix(found, true));
+            Summary = $"Fixed {fixedCount} issue(s)." + (backupPath is null ? "" : $" Backup saved to {backupPath}.") +
+                      (errors.Count > 0 ? $" {errors.Count} could not be changed." : "");
+            ActivityLog.Write("Registry", "Full Tune-Up: " + Summary);
+            ShowIssues(await Task.Run(() => RegistryScanner.Scan(ChosenCategories())));
+            return $"fixed {fixedCount} registry issue{(fixedCount == 1 ? "" : "s")} (backed up)";
+        }
+        finally { IsBusy = false; }
+    }
+
     /// <summary>A scan for Tools That Are Due (Ted, 2026-12-06); nothing is fixed.</summary>
     public Task ScanNowAsync() => IsBusy ? Task.CompletedTask : ScanAsync();
 

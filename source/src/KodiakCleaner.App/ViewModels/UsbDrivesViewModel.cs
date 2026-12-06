@@ -90,6 +90,8 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
 
     // ------------------------------------------------------------------ Simple and Advanced (Ted, 2026-11-27)
 
+    /// <summary>Beside the Simple/Advanced switch: the recommended view and the one used last time (Ted, 2026-12-06).</summary>
+    public string ViewHint { get; } = ToolView.Hint("usbwriter");
     private bool _simple = ToolView.StartsSimple("usbwriter");
     /// <summary>Simple: three big steps, everything else picked from the image and drive. Advanced: every setting, starting from those picks.</summary>
     public bool IsSimple

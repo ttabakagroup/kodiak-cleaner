@@ -7,7 +7,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Check My PC" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="A quick look at the things that most often slow a PC down or put it at risk, with a button to the tool that fixes each one. Checking only reads; Fix What It Can makes a restore point, empties the Recycle Bin and runs the Cleaner when they're needed. Nothing leaves your PC." />
+                       Text="A quick look at the things that most often slow a PC down or put it at risk, with a button to the tool that fixes each one. Checking only reads. Full Tune-Up does every recommended fix in one click: a restore point, the Cleaner, registry fixes, startup items not on your Keep List and drive optimizing. Fix What It Can does only the quick fixes. Nothing leaves your PC." />
         </StackPanel>
 
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16">
@@ -19,12 +19,21 @@
                     </StackPanel>
                 </Button>
                 <!-- Fix What It Can (one-click audit, Ted 2026-12-06): the safe fixes in one click, after one confirmation. -->
-                <Button DockPanel.Dock="Right" Command="{Binding FixCommand}" Style="{StaticResource AccentButton}" VerticalAlignment="Center"
+                <Button DockPanel.Dock="Right" Command="{Binding FixCommand}" VerticalAlignment="Center" Margin="8,0,0,0"
                         Visibility="{Binding CanFix, Converter={StaticResource BoolToVis}}"
                         ToolTip="Makes a restore point, empties the Recycle Bin and runs the Cleaner, only where the checks below suggest it">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Fix What It Can" />
+                    </StackPanel>
+                </Button>
+                <!-- Full Tune-Up (Ted, 2026-12-06): every recommended fix in one click: restore point, Recycle Bin, Cleaner, registry,
+                     Keep List, drives. -->
+                <Button DockPanel.Dock="Right" Command="{Binding TuneUpCommand}" Style="{StaticResource AccentButton}" VerticalAlignment="Center" Margin="8,0,0,0"
+                        ToolTip="Restore point, Recycle Bin, Cleaner, registry fixes (backed up), startup items not on your Keep List, and drive optimizing, one after another. Asks once first.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Full Tune-Up" />
                     </StackPanel>
                 </Button>
                 <StackPanel Margin="0,0,16,0">

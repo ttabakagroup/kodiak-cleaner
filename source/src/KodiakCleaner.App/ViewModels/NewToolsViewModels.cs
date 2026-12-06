@@ -746,7 +746,11 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
         BackUpRowCommand = new RelayCommand(() => BackUp(Highlighted.ToList()), () => Highlighted.Count > 0);
         DeleteRowCommand = new RelayCommand(() => Delete(Highlighted.ToList()), () => Highlighted.Count > 0);
         RestoreCommand = new RelayCommand(OpenRestore);
+        KeepListCommand = new RelayCommand(() => { KeepListWindow.Show(null); Refresh(); });
     }
+
+    /// <summary>Opens the Keep List (Ted, 2026-12-06), which also covers tasks that run at sign-in or startup.</summary>
+    public ICommand KeepListCommand { get; }
 
     public ICommand BackUpSelectedCommand { get; }
     public ICommand DeleteSelectedCommand { get; }

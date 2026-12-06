@@ -9,6 +9,9 @@ public static class ToolView
     public static bool StartsSimple(string key) =>
         ToolViews.StartsSimple(key, Settings.Current.OpenToolsIn, Settings.Current.ToolViews);
 
+    /// <summary>"Recommended: Simple · Last used: Advanced", read when the page is made (so it says how the tool was left last time).</summary>
+    public static string Hint(string key) => ToolViews.Hint(key, Settings.Current.ToolViews);
+
     /// <summary>Keeps the view the person switched to, for Open Tools In: Last Used.</summary>
     public static void Remember(string key, bool simple)
     {

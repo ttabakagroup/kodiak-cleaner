@@ -47,12 +47,15 @@
                         <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton GroupName="UsbView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
-                        <RadioButton GroupName="UsbView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
-                    </StackPanel>
-                </Border>
+                <StackPanel HorizontalAlignment="Left">
+                    <Border Style="{StaticResource SegmentHost}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton GroupName="UsbView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
+                            <RadioButton GroupName="UsbView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding ViewHint}" Style="{StaticResource Caption}" Margin="2,4,0,0" />
+                </StackPanel>
             </DockPanel>
 
             <!-- ============================================================ Simple: 1 2 3 -->

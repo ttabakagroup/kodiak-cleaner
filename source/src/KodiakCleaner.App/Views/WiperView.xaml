@@ -201,12 +201,15 @@
                         <StackPanel>
                             <DockPanel>
                                 <!-- Simple and Advanced (one-click audit, Ted 2026-12-06), as in USB Writer. -->
-                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center" Margin="12,0,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <RadioButton GroupName="WipeView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
-                                        <RadioButton GroupName="WipeView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
-                                    </StackPanel>
-                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource SegmentHost}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton GroupName="WipeView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
+                                            <RadioButton GroupName="WipeView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="{Binding ViewHint}" Style="{StaticResource Caption}" Margin="2,4,0,0" />
+                                </StackPanel>
                                 <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center"
                                         Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
                                     <ItemsControl ItemsSource="{Binding SimpleModes}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}">

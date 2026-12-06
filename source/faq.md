@@ -40,6 +40,10 @@ No. Kodiak Cleaner sends no usage data, shows no ads and has no tracking. It onl
 
 Open Hash Checker under Tools and drop the file on the page (or click Add Files). Copy the hash the download page lists into Expected Hashes, or drop the .sha256, .md5 or SHA256SUMS file that came with the download. Each file then shows Verified when it matches, or Doesn't Match when it differs from the one listed, which means it is damaged, changed or a different version. Press Ctrl+F to find a file by its name or any part of a hash. To let someone check a file you send or export, click it and choose Create Hash File: a small .sha256 file is saved beside it, and dropping that file here later shows Verified if the file hasn't changed. Hash Checker only reads your files and never sends them anywhere.
 
+## How Do I Choose What Starts With Windows?
+
+Open the Keep List from Startup, Scheduled Tasks or Services. Turn on Keep for everything you want to start with Windows (Keep Everything That's On does it for all of them at once), then Turn Off What's Not Kept turns off the rest in one click. Nothing is deleted, and each item is recorded with when and why it was turned off. After a week (or the days you pick) Kodiak Cleaner asks whether any should be turned back on.
+
 ## How Do I Find a Program That Slows My PC Down?
 
 Open Resource Watch and click Start Watching. While Kodiak Cleaner is open or in the system tray, it notes every 5 seconds what each program uses (processor, memory, disk reads and writes, GPU) and keeps the history on your PC. Pick a period and a program to see when it was busy. Programs that go over the limits on the page are flagged, and Windows shows a notification when a flagged program starts. New and unsigned programs get half the limits. To watch from the moment you sign in, turn on Start Kodiak Cleaner When Windows Starts. Nothing is sent anywhere.

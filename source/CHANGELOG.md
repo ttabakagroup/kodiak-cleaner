@@ -8,7 +8,9 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.42 Beta] - 2026-12-06
 
 ### New
-- One click for the usual job: Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view with one main button and safe picks, and an Advanced view with every setting, starting from Simple's picks. Settings > General > Open Tools In chooses Simple, Advanced or the way you left each tool.
+- Keep List: say what should start with Windows, and one click turns off everything else, from startup programs, startup tasks and services. Keep Everything That's On fills it in one click. Nothing is deleted: each item is turned off and recorded with the date and why, and after a week (or the days you pick) Kodiak Cleaner asks whether any should be turned back on, sooner if a program turned itself back on. Open it from Startup, Scheduled Tasks or Services.
+- Check My PC: Full Tune-Up does every recommended fix in one click, after one question: a restore point, the Recycle Bin, the Cleaner, registry fixes (backed up), startup items not on your Keep List and drive optimizing.
+- One click for the usual job: Drive Health, Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view with one main button and safe picks, and an Advanced view with every setting, starting from Simple's picks. Each shows which view is recommended and which you used last. Settings > General > Open Tools In opens them the way you left them, or always in the recommended view.
 - Duplicate Finder Simple: My Files, Every Drive or A Folder, then Find Duplicates; every copy but the likely original comes ticked, and Remove Extra Copies sends them to the Recycle Bin.
 - Drive Wiper Simple: Wipe Free Space, or Erase a Drive to Give Away in two steps, with the erase and format picked for the drive's type. Every warning and confirmation stays.
 - Driver Cleaner Simple: one Remove the [maker] Driver button for each driver on this PC, backed up with a restore point first.

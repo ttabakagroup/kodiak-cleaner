@@ -492,6 +492,8 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
 
     public ICommand DeepScanCommand { get; }
 
+    /// <summary>Beside the Simple/Advanced switch: the recommended view and the one used last time (Ted, 2026-12-06).</summary>
+    public string ViewHint { get; } = ToolView.Hint("drivehealth");
     private bool _simple = ToolView.StartsSimple("drivehealth");
 
     /// <summary>Simple shows the scan buttons, each drive's recommendation, the forecast and the schedule; Advanced adds every test, value and log.</summary>

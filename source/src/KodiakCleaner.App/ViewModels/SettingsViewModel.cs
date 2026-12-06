@@ -1164,7 +1164,7 @@ public sealed class SettingsViewModel : ObservableObject
             }));
 
         OpenToolsInChoices.Clear();
-        foreach (var (label, openIn) in new[] { ("Last Used", KodiakCleaner.Core.Util.OpenToolsIn.LastUsed), ("Simple", KodiakCleaner.Core.Util.OpenToolsIn.Simple), ("Advanced", KodiakCleaner.Core.Util.OpenToolsIn.Advanced) })
+        foreach (var (label, openIn) in new[] { ("Last Used", KodiakCleaner.Core.Util.OpenToolsIn.LastUsed), ("Recommended", KodiakCleaner.Core.Util.OpenToolsIn.Simple) })
             OpenToolsInChoices.Add(new Choice<KodiakCleaner.Core.Util.OpenToolsIn>(label, openIn, S.OpenToolsIn == openIn, v =>
             {
                 S.OpenToolsIn = v;

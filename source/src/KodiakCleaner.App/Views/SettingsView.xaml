@@ -156,7 +156,7 @@
                     <StackPanel Margin="0,10,0,10">
                         <TextBlock Text="Open Tools In" Style="{StaticResource SettingTitle}" />
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                   Text="Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view that does the usual job in one click, and an Advanced view with every setting. Last Used opens each one the way you left it; a tool you haven't opened yet starts in Simple." />
+                                   Text="Drive Health, Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view that does the usual job in one click, and an Advanced view with every setting. Last Used opens each one the way you left it; Recommended always opens Simple. Each tool shows which view is recommended and which you used last, next to its switch." />
                         <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,10,0,0">
                             <ItemsControl ItemsSource="{Binding OpenToolsInChoices}">
                                 <ItemsControl.ItemsPanel>

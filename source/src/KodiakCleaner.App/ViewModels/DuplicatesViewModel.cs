@@ -296,6 +296,8 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
 
     // ------------------------------------------------------------------ Simple and Advanced (one-click audit, Ted 2026-12-06)
 
+    /// <summary>Beside the Simple/Advanced switch: the recommended view and the one used last time (Ted, 2026-12-06).</summary>
+    public string ViewHint { get; } = ToolView.Hint("duplicates");
     private bool _simple = ToolView.StartsSimple("duplicates");
     /// <summary>
     /// Simple: pick where (your files, every drive or one folder), Find Duplicates, then Remove Extra Copies. It searches for

@@ -41,6 +41,14 @@ public static class ToolViews
     public static string Format(IReadOnlyDictionary<string, bool> map) =>
         string.Join(",", map.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}={(p.Value ? "Simple" : "Advanced")}"));
 
+    /// <summary>
+    /// Settings offers Last Used or Recommended (= Simple; Ted, 2026-12-06: "keep it simple"). An older Advanced choice reads as
+    /// Last Used, so each tool opens the way it was left.
+    /// </summary>
     public static OpenToolsIn ParseOpenIn(string? text) =>
-        Enum.TryParse<OpenToolsIn>(text, true, out var v) && Enum.IsDefined(v) ? v : OpenToolsIn.LastUsed;
+        Enum.TryParse<OpenToolsIn>(text, true, out var v) && Enum.IsDefined(v) && v != OpenToolsIn.Advanced ? v : OpenToolsIn.LastUsed;
+
+    /// <summary>The line beside each tool's Simple/Advanced switch: what's recommended and what was used last time.</summary>
+    public static string Hint(string key, IReadOnlyDictionary<string, bool> lastSimple) =>
+        "Recommended: Simple" + (lastSimple.TryGetValue(key, out var simple) ? $" · Last used: {(simple ? "Simple" : "Advanced")}" : "");
 }

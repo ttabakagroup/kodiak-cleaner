@@ -141,6 +141,21 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
 
     public System.Windows.Input.ICommand OptimizeAllCommand { get; }
 
+    /// <summary>Full Tune-Up's drive step (Ted, 2026-12-06): reads the drives if needed, then optimizes every one that can be. Administrator only.</summary>
+    public async Task<string> OptimizeAllForTuneUpAsync()
+    {
+        if (!Elevation.IsAdministrator) return "skipped optimizing drives (needs administrator rights)";
+        if (IsBusy) return "the drives were busy, so optimizing was skipped";
+        _loaded = true;
+        await RefreshAsync();
+        var rows = Drives.Where(d => d.CanOptimize).ToList();
+        if (rows.Count == 0) return "found no drives to optimize";
+        foreach (var d in Drives) d.IsChecked = d.CanOptimize;
+        OnPropertyChanged(nameof(AllChecked));
+        await OptimizeAsync();
+        return $"optimized {rows.Count} drive{(rows.Count == 1 ? "" : "s")}";
+    }
+
     private async Task OptimizeAsync()
     {
         if (!CheckAdmin()) return;

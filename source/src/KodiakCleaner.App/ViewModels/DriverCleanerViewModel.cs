@@ -83,6 +83,8 @@ public sealed class DriverCleanerViewModel : ObservableObject, ILoadOnFirstVisit
 
     // ------------------------------------------------------------------ Simple and Advanced (one-click audit, Ted 2026-12-06)
 
+    /// <summary>Beside the Simple/Advanced switch: the recommended view and the one used last time (Ted, 2026-12-06).</summary>
+    public string ViewHint { get; } = ToolView.Hint("drivers");
     private bool _simple = ToolView.StartsSimple("drivers");
     /// <summary>
     /// Simple: one Remove the [maker] Driver button for each maker whose driver is on this PC, with the parts that belong to the

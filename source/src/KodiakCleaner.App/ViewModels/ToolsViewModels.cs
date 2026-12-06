@@ -540,6 +540,8 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
 
     // ---------------------------------------------------------------- Simple and Advanced (one-click audit, Ted 2026-12-06)
 
+    /// <summary>Beside the Simple/Advanced switch: the recommended view and the one used last time (Ted, 2026-12-06).</summary>
+    public string ViewHint { get; } = ToolView.Hint("wiper");
     private bool _simple = ToolView.StartsSimple("wiper");
     /// <summary>
     /// Simple: two jobs. Wipe Free Space (pick a drive letter, Wipe) uses the default passes. Erase a Drive to Give Away

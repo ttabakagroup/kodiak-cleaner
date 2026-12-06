@@ -547,6 +547,9 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
     /// <returns>True when the cleaning ran to the end (not stopped, nothing to do or declined).</returns>
     /// <param name="title">The report's title: "Cleaning", or "Clean Everything".</param>
     /// <param name="record">False for Clean Everything, which saves its record itself once the registry is done too.</param>
+    /// <summary>Full Tune-Up's cleaning (Ted, 2026-12-06): your own ticks and safeguards; the tune-up already asked.</summary>
+    public Task<bool> CleanForTuneUpAsync() => IsBusy ? Task.FromResult(false) : CleanAsync(askFirst: false, title: "Full Tune-Up");
+
     private async Task<bool> CleanAsync(bool askFirst = true, bool saveTicks = true, string title = "Cleaning", bool record = true)
     {
         var selected = Targets.Where(t => t.IsChecked).ToList();

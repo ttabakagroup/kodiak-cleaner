@@ -38,14 +38,17 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
             <!-- Simple or Advanced (Ted, 2026-12-06): Simple is the scan buttons, each drive's recommendation, the forecast and the
                  schedule; Advanced adds the tests, every value, the details, changes, bad blocks and the log. -->
-            <Border DockPanel.Dock="Left" Style="{StaticResource SegmentHost}" Margin="0,0,12,0" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton GroupName="DriveHealthView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}"
-                                 ToolTip="The scan buttons, each drive's recommendation, the forecast and the schedule" />
-                    <RadioButton GroupName="DriveHealthView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}"
-                                 ToolTip="Adds the drive's self-tests, every value it shares, its details, changes, bad blocks and log" />
-                </StackPanel>
-            </Border>
+            <StackPanel DockPanel.Dock="Left" Margin="0,0,12,0" VerticalAlignment="Center">
+                <Border Style="{StaticResource SegmentHost}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton GroupName="DriveHealthView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}"
+                                     ToolTip="The scan buttons, each drive's recommendation, the forecast and the schedule" />
+                        <RadioButton GroupName="DriveHealthView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}"
+                                     ToolTip="Adds the drive's self-tests, every value it shares, its details, changes, bad blocks and log" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding ViewHint}" Style="{StaticResource Caption}" Margin="2,4,0,0" />
+            </StackPanel>
             <Button DockPanel.Dock="Left" Command="{Binding SaveReportCommand}"
                     ToolTip="Saves the chosen drive's report as a web page and a text file, then opens it">
                 <StackPanel Orientation="Horizontal">

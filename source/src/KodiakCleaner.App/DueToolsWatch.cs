@@ -40,6 +40,7 @@ public static class DueToolsWatch
         {
             _timer.Interval = Every;
             _ = CheckAsync();
+            _ = KeepListWatch.CheckAsync(); // Keep List review (Ted, 2026-12-06) shares this timer
         };
         _timer.Start();
     }

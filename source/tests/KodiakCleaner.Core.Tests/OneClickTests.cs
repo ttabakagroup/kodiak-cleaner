@@ -30,7 +30,7 @@ public class OneClickTests
 
     [Theory]
     [InlineData("Simple", OpenToolsIn.Simple)]
-    [InlineData("advanced", OpenToolsIn.Advanced)]
+    [InlineData("advanced", OpenToolsIn.LastUsed)]  // Advanced is no longer offered (Ted, 2026-12-06)
     [InlineData("LastUsed", OpenToolsIn.LastUsed)]
     [InlineData("7", OpenToolsIn.LastUsed)]
     [InlineData(null, OpenToolsIn.LastUsed)]

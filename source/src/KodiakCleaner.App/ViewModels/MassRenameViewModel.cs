@@ -106,6 +106,8 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
 
     // ------------------------------------------------------------------ Simple and Advanced (one-click audit, Ted 2026-12-06)
 
+    /// <summary>Beside the Simple/Advanced switch: the recommended view and the one used last time (Ted, 2026-12-06).</summary>
+    public string ViewHint { get; } = ToolView.Hint("rename");
     private bool _simple = ToolView.StartsSimple("rename");
     /// <summary>Simple: choose a folder, pick Number Them, Name by Date Taken or Tidy the Names, check the preview, Rename.
     /// Advanced has the whole rule builder, starting from the rules the Simple choice set.</summary>

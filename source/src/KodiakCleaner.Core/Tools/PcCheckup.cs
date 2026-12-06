@@ -107,6 +107,26 @@ public static class PcCheckup
         _ => "Run the Cleaner with the items ticked on its page",
     }));
 
+    /// <summary>
+    /// Full Tune-Up (Ted, 2026-12-06): what one click does, in order. Restore point and drive optimizing need administrator rights;
+    /// the Keep List step runs only once the Keep List has been set up (it would otherwise turn off everything that isn't Windows').
+    /// </summary>
+    public static List<string> TuneUpSteps(bool admin, bool keepListSetUp)
+    {
+        var steps = new List<string>();
+        if (admin) steps.Add("Create a restore point first, so anything can be rolled back");
+        steps.Add("Empty the Recycle Bin, if Check My PC suggests it");
+        steps.Add("Run the Cleaner with the items ticked on its page");
+        steps.Add("Scan the registry and fix what it finds (backed up first)");
+        steps.Add(keepListSetUp ? "Turn off startup programs, tasks and services that aren't on your Keep List (never deleted)"
+                                : "Startup is left alone until you set up your Keep List (Startup > Keep List)");
+        steps.Add(admin ? "Optimize every drive (defragment hard drives, TRIM SSDs)" : "Optimizing drives is skipped: it needs administrator rights");
+        return steps;
+    }
+
+    public static string TuneUpText(bool admin, bool keepListSetUp) =>
+        string.Join("\n", TuneUpSteps(admin, keepListSetUp).Select(s => "• " + s)) + "\n\nIt can take a while; you can keep using your PC.";
+
     /// <summary>Warnings first, then suggestions, then what's fine; each group in the order checked.</summary>
     public static List<CheckResult> Order(IEnumerable<CheckResult> results) =>
         results.Select((r, i) => (r, i)).OrderByDescending(x => x.r.Level).ThenBy(x => x.i).Select(x => x.r).ToList();

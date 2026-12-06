@@ -100,7 +100,11 @@ public sealed class StartupViewModel : ObservableObject, ILoadOnFirstVisit
         AddCommand = new RelayCommand(Add);
         HistoryCommand = new RelayCommand(() => { if (StartupHistoryWindow.Show(null)) Refresh(); });
         OpenTasksCommand = new RelayCommand(() => ShowStartupTasks?.Invoke());
+        KeepListCommand = new RelayCommand(() => { KeepListWindow.Show(null); Refresh(); });
     }
+
+    /// <summary>Opens the Keep List (Ted, 2026-12-06): keep what should start with Windows, turn off the rest in one click.</summary>
+    public ICommand KeepListCommand { get; }
 
     // Scheduled tasks that start a program with Windows (Ted, 0.8.89) are listed by Tools > Scheduled Tasks, not here (Ted, 0.9.37:
     // each tool keeps its own job). The Startup Tasks button opens it with Only Tasks That Run at Startup on.
