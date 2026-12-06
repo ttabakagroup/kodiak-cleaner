@@ -1,10 +1,15 @@
-<UserControl x:Class="KodiakCleaner.App.Views.DriveHealthView"
+﻿<UserControl x:Class="KodiakCleaner.App.Views.DriveHealthView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:KodiakCleaner.App.Views">
     <!-- Drive Health (Ted, 2026-12-06): every drive's recommendation, details, self-monitoring values, self-tests, surface test,
          history and reports. Read-only: nothing is written to a drive. -->
     <UserControl.Resources>
+        <!-- One setting: title + description on the left, control on the right (as on the Settings page). -->
+        <Style x:Key="SettingRow" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,14,0,0" />
+            <Setter Property="LastChildFill" Value="True" />
+        </Style>
         <Style x:Key="OutlookChip" TargetType="Border" BasedOn="{StaticResource Chip}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Tone}" Value="good">

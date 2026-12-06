@@ -762,8 +762,15 @@ public sealed record RemovedApp(string Title, string FamilyName, DateTime When)
 }
 
 /// <summary>A Warn Me When a Drive Is Almost Full choice (0 = Off).</summary>
-public sealed record LowSpaceOption(int Gb, string Label);
-public sealed record BigCleaningOption(KodiakCleaner.Core.Util.BigCleaningAction Action, string Label);
+public sealed record LowSpaceOption(int Gb, string Label)
+{
+    public override string ToString() => Label;
+}
+public sealed record BigCleaningOption(KodiakCleaner.Core.Util.BigCleaningAction Action, string Label)
+{
+    // A disabled drop-down shows ToString, not DisplayMemberPath.
+    public override string ToString() => Label;
+}
 
 public sealed record KeepDaysOption(int Days, string Label)
 {

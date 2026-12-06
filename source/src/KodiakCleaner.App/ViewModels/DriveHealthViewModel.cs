@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -608,4 +608,8 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
     }
 }
 
-public sealed record DeepDrivesOption(DeepScanDrives Drives, string Label);
+public sealed record DeepDrivesOption(DeepScanDrives Drives, string Label)
+{
+    // The closed drop-down shows ToString when it's disabled, so a record would print its fields.
+    public override string ToString() => Label;
+}
