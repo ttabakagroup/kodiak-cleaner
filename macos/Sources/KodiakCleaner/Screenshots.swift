@@ -32,12 +32,25 @@ enum Screenshots {
         let wiper = WiperModel.shared
         wiper.show(volumes: WipeDisks.volumes(), disks: Screenshots.sampleDisks, problem: nil)
         wiper.loaded = true
+        // The file tools, run on the build's own folder (small and the same every time).
+        let here = FileManager.default.currentDirectoryPath
+        LargeFilesState.shared.folder = here
+        LargeFilesState.shared.files = FileTools.findLargeFiles(here, minSize: 100_000)
+        LargeFilesState.shared.ticked = Set(LargeFilesState.shared.files.prefix(2).map(\.path))
+        DuplicatesState.shared.folder = here
+        DuplicatesState.shared.groups = FileTools.findDuplicates(here, minSize: 1)
+        DuplicatesState.shared.ticked = Set(FileTools.allButOne(DuplicatesState.shared.groups))
+        EmptyFoldersState.shared.folder = here
+        EmptyFoldersState.shared.folders = FileTools.findEmptyFolders(here)
+        DiskState.shared.folder = here
+        DiskState.shared.report = FileTools.analyzeDisk(here)
         model.checkupResults = AppModel.checkup(history: model.settings.cleanerHistory)
         model.checkupAt = Date()
 
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
-            ("settings-tools", .settings, .tools), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("settings-tools", .settings, .tools),
+            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),

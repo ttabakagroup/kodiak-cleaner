@@ -9,9 +9,13 @@ let features: [(String, String)] = [
     ("Check My Mac", "Free space, the last cleaning, startup programs, the Trash, restarts and battery health at a glance."),
     ("Clean Everything", "Every item on this Mac in one list, with the recommended ones ticked and the reason for each one left out."),
     ("Developer Caches", "Homebrew, npm, pip, Yarn, Go, CocoaPods and Xcode Derived Data."),
+    ("Disk Analyzer", "See which folders and files take up the space, and look inside any folder."),
     ("Drive Wiper", "Overwrite a drive's free space, or securely erase whole external drives with three checks first, then "
         + "format them or leave them uninitialized."),
+    ("Duplicate Finder", "Files with exactly the same contents, with one copy of each always kept."),
+    ("Empty Folders", "Folders with nothing in them, never your own folders, your Library or system folders."),
     ("Find a Tool", "Press Command-K and type a few letters or what you want to do. Hide tools you don't use."),
+    ("Large Files", "The biggest files in a folder, largest first."),
     ("Low Space Alert", "A notification when a drive is almost full."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
     ("System Information", "This Mac's model, processor, memory, drives and battery health."),
