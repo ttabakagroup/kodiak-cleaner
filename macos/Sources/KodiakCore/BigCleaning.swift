@@ -194,3 +194,19 @@ public enum BigCleaning {
         return false
     }
 }
+
+/// Fit to Screen (the Windows edition's MainWindowSize.FitToScreen, Ted 2026-12-06): the size every page was laid out for,
+/// centered on the screen, or the whole screen when it's too small for it.
+public enum WindowFit {
+    public static let comfortable = (width: 1180.0, height: 760.0)
+    public static let margin = 24.0
+
+    /// (width, height, fill the screen) for a screen with this much room, at this Text Size scale.
+    public static func fit(areaWidth: Double, areaHeight: Double, scale: Double = 1) -> (Double, Double, Bool) {
+        let s = scale > 0 ? scale : 1
+        let w = (comfortable.width * s).rounded(), h = (comfortable.height * s).rounded()
+        guard areaWidth > 0, areaHeight > 0 else { return (comfortable.width, comfortable.height, false) }
+        if w <= areaWidth - 2 * margin && h <= areaHeight - 2 * margin { return (w, h, false) }
+        return (min(w, areaWidth), min(h, areaHeight), true)
+    }
+}

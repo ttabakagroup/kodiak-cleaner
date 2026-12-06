@@ -116,7 +116,15 @@ struct Sidebar: View {
             item(.sysinfo, menu: false)
             item(.settings, menu: false)
             item(.about, menu: false)
-            Text(AppInfo.versionName).font(theme.body(11)).foregroundStyle(theme.muted).padding(.leading, 10).padding(.top, 6)
+            HStack {
+                Text(AppInfo.versionName).font(theme.body(11)).foregroundStyle(theme.muted)
+                Spacer()
+                Button { Sidebar.fitToScreen() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                    .buttonStyle(.plain).foregroundStyle(theme.muted)
+                    .help("Fit the window to this screen: the size every tool was laid out for, or the whole screen when it's small")
+                    .accessibilityLabel("Fit Window to Screen")
+            }
+            .padding(.leading, 10).padding(.top, 6)
         }
         .padding(.horizontal, 14)
         .padding(.top, 20)
@@ -124,6 +132,15 @@ struct Sidebar: View {
         .frame(width: 220 * max(1, theme.scale))
         .frame(maxHeight: .infinity)
         .background(theme.surface)
+    }
+
+    /// Fit to Screen (as the Windows and Linux editions): the comfortable size centered, or the whole visible screen.
+    static func fitToScreen() {
+        guard let window = NSApp.keyWindow ?? NSApp.windows.first(where: \.isVisible), let screen = window.screen ?? NSScreen.main else { return }
+        let area = screen.visibleFrame
+        let (w, h, fill) = WindowFit.fit(areaWidth: area.width, areaHeight: area.height, scale: Double(AppModel.shared.settings.textSize) / 100)
+        let frame = fill ? area : NSRect(x: area.midX - w / 2, y: area.midY - h / 2, width: w, height: h)
+        window.setFrame(frame, display: true, animate: AppModel.shared.settings.animations)
     }
 
     private func heading(_ title: String, top: CGFloat) -> some View {

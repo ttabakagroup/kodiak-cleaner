@@ -46,3 +46,11 @@ final class BigCleaningTests: XCTestCase {
         XCTAssertEqual(BigCleaning.prune(dir), 1)
     }
 }
+
+final class WindowFitTests: XCTestCase {
+    func testFit() {
+        XCTAssertTrue(WindowFit.fit(areaWidth: 1920, areaHeight: 1050) == (1180, 760, false))
+        XCTAssertTrue(WindowFit.fit(areaWidth: 1280, areaHeight: 775) == (1180, 760, true))
+        XCTAssertTrue(WindowFit.fit(areaWidth: 0, areaHeight: 0) == (1180, 760, false))
+    }
+}
