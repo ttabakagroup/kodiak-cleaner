@@ -78,12 +78,12 @@ enum Screenshots {
         // Resource Watch: ten sample hours, written to the build machine's own history folder (screenshots only run in CI).
         let hourNow = Int(Date().timeIntervalSince1970 / 3600)
         var watchRows: [ResourceWatch.Row] = []
-        let sample: [(String, String, Double, Double, Int64)] = [
+        let watchSample: [(String, String, Double, Double, Int64)] = [
             ("/Applications/Safari.app", "Safari", 420, 62, 2_400_000_000), ("/System/Library/CoreServices/WindowServer", "WindowServer", 190, 35, 610_000_000),
             ("/Applications/Xcode.app", "Xcode", 150, 48, 1_300_000_000), ("/Applications/Music.app", "Music", 60, 22, 240_000_000),
             ("/usr/libexec/mds", "mds", 30, 15, 90_000_000)]
         for back in 0..<10 {
-            for (path, name, cpu, peak, memory) in sample {
+            for (path, name, cpu, peak, memory) in watchSample {
                 watchRows.append(.init(hour: hourNow - back, program: path, name: name, cpuSeconds: cpu, cpuPeak: peak, memoryPeak: memory, samples: 700))
             }
             watchRows.append(.init(hour: hourNow - back, program: ResourceWatch.total, name: "All Programs", cpuSeconds: 900, cpuPeak: 71, memoryPeak: 6_100_000_000, samples: 700))

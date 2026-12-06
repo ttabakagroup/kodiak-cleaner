@@ -27,6 +27,10 @@ public enum ResourceWatch {
         public var cpuPeak = 0.0
         public var memoryPeak: Int64 = 0
         public var samples = 0
+        public init(hour: Int, program: String, name: String, cpuSeconds: Double = 0, cpuPeak: Double = 0, memoryPeak: Int64 = 0, samples: Int = 0) {
+            self.hour = hour; self.program = program; self.name = name
+            self.cpuSeconds = cpuSeconds; self.cpuPeak = cpuPeak; self.memoryPeak = memoryPeak; self.samples = samples
+        }
     }
 
     public struct Summary: Equatable, Sendable {
