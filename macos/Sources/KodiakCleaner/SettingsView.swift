@@ -136,6 +136,10 @@ private struct GeneralSettings: View {
                       selection: Binding(get: { "\(model.settings.lowSpaceGB)" },
                                          set: { model.settings.lowSpaceGB = LowSpace.normalize(Int($0) ?? LowSpace.defaultGB) }))
         }
+        Card(title: "Menu Bar") {
+            SwitchRow(title: "Show the Menu Bar Icon", help: "Keeps the Kodiak Cleaner icon in the menu bar while it's open, with Open Kodiak Cleaner, Run Cleaner Now and Quit (the Windows edition's system tray icon).",
+                      isOn: $model.settings.showMenuBarIcon)
+        }
         Card(title: "Open Tools In", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting. Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple).") {
             Segmented(options: ToolViews.openInChoices,
                       selection: Binding(get: { ToolViews.normalizeOpenIn(model.settings.openToolsIn) }, set: { model.settings.openToolsIn = $0 }))

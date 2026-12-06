@@ -53,6 +53,47 @@ struct KodiakCleanerApp: App {
                 Button("Contact & Feedback") { model.showSettings(.feedback) }
             }
         }
+        // The menu bar icon (the Windows edition's system tray icon, on at first; General > Menu Bar turns it off).
+        MenuBarExtra(isInserted: $model.settings.showMenuBarIcon) {
+            MenuBarMenu().environmentObject(model)
+        } label: {
+            Image(nsImage: MenuBarMenu.icon)
+                .accessibilityLabel(AppInfo.shortName)
+        }
+    }
+}
+
+/// The menu bar icon's menu, in the Windows tray menu's order.
+struct MenuBarMenu: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Open Kodiak Cleaner") {
+            openWindow(id: "main")
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        Divider()
+        Button("Run Cleaner Now") { MenuBarMenu.runCleaner() }
+        Divider()
+        Button("Quit Kodiak Cleaner") { NSApp.terminate(nil) }.keyboardShortcut("q")
+    }
+
+    /// The bear logo at menu bar size (18 points), as the Windows tray shows the app's icon.
+    @MainActor static let icon: NSImage = {
+        let image = Resources.path("logo.png").flatMap { NSImage(contentsOfFile: $0) } ?? NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil) ?? NSImage()
+        image.size = NSSize(width: 18, height: 18)
+        return image
+    }()
+
+    /// Cleans the ticked items without a window, as Clean Now does (the same lock keeps two cleanings apart).
+    @MainActor static func runCleaner() {
+        guard let executable = Bundle.main.executablePath else { return }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = ["--clean-now"]
+        try? process.run()
+        AppModel.shared.showNotice("Cleaning with your ticks in the background.")
     }
 }
 
