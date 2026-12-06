@@ -39,7 +39,7 @@ enum Screenshots {
         LargeFilesState.shared.ticked = Set(LargeFilesState.shared.files.prefix(2).map(\.path))
         DuplicatesState.shared.folder = here
         DuplicatesState.shared.groups = FileTools.findDuplicates(here, minSize: 1)
-        DuplicatesState.shared.ticked = Set(FileTools.allButOne(DuplicatesState.shared.groups))
+        DuplicatesState.shared.ticked = Set(FileTools.keepOriginal(DuplicatesState.shared.groups))
         EmptyFoldersState.shared.folder = here
         EmptyFoldersState.shared.folders = FileTools.findEmptyFolders(here)
         DiskState.shared.folder = here

@@ -20,6 +20,12 @@ public enum DueTools {
         public var tool: Tool
         public var lastRun: Date?
         public var days: Int
+
+        public init(tool: Tool, lastRun: Date?, days: Int) {
+            self.tool = tool
+            self.lastRun = lastRun
+            self.days = days
+        }
     }
 
     /// Ted's words for the pop-up (2026-12-06).
