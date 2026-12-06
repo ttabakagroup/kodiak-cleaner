@@ -44,6 +44,7 @@ public sealed class MainViewModel : ObservableObject
         RightClickMenu = new RightClickMenuViewModel();
         Services = new ServicesViewModel();
         HostsFile = new HostsFileViewModel();
+        Fonts = new FontsViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -88,6 +89,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Driver Cleaner", "\uE950", DriverCleaner, OnNavigated, key: "drivers"));
         Pinnable.Add(new NavPage("Duplicate Finder", "\uE8C8", Duplicates, OnNavigated, key: "duplicates"));
         Pinnable.Add(new NavPage("Empty Folders", "\uE8B7", EmptyFolders, OnNavigated, key: "emptyfolders"));
+        Pinnable.Add(new NavPage("Fonts", "\uE8D2", Fonts, OnNavigated, key: "fonts"));
         Pinnable.Add(new NavPage("Hash Checker", "\uE928", HashChecker, OnNavigated, key: "hash"));
         Pinnable.Add(new NavPage("Hosts File Editor", "\uE774", HostsFile, OnNavigated, key: "hosts"));
         Pinnable.Add(new NavPage("Integrity Check", "\uE9D9", Integrity, OnNavigated, key: "integrity"));
@@ -185,6 +187,7 @@ public sealed class MainViewModel : ObservableObject
     public RightClickMenuViewModel RightClickMenu { get; }
     public ServicesViewModel Services { get; }
     public HostsFileViewModel HostsFile { get; }
+    public FontsViewModel Fonts { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -643,6 +646,7 @@ public sealed class MainViewModel : ObservableObject
         ["rightclick"] = RightClickMenu,
         ["services"] = Services,
         ["hosts"] = HostsFile,
+        ["fonts"] = Fonts,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

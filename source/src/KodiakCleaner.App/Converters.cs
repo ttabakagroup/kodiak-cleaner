@@ -38,3 +38,34 @@ public sealed class TileColumnsConverter : IValueConverter
             : 2;
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
+
+/// <summary>Fonts page: a font file's path to a FontFamily for its preview (cached; the window's font when it can't be read).</summary>
+public sealed class FontFileToFamilyConverter : IValueConverter
+{
+    private static readonly Dictionary<string, System.Windows.Media.FontFamily?> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    public object? Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+    {
+        if (value is not string file || file.Length == 0) return DependencyProperty.UnsetValue;
+        if (!Cache.TryGetValue(file, out var family))
+        {
+            try
+            {
+                var ext = System.IO.Path.GetExtension(file).ToLowerInvariant();
+                if (ext is ".ttf" or ".otf" or ".ttc" && System.IO.File.Exists(file))
+                {
+                    var face = new System.Windows.Media.GlyphTypeface(new Uri(file));
+                    var name = face.Win32FamilyNames.TryGetValue(System.Globalization.CultureInfo.GetCultureInfo("en-US"), out var en) ? en : face.FamilyNames.Values.FirstOrDefault();
+                    if (name is not null)
+                        family = new System.Windows.Media.FontFamily(new Uri(System.IO.Path.GetDirectoryName(file)!.TrimEnd('\\') + "\\"), "./" + System.IO.Path.GetFileName(file) + "#" + name);
+                }
+            }
+            // Any font file can be broken in its own way (WPF throws NullReferenceException on some), and a preview never matters enough to stop.
+            catch (Exception) { }
+            Cache[file] = family;
+        }
+        return family is null ? DependencyProperty.UnsetValue : family;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
+}

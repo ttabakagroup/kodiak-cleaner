@@ -147,6 +147,7 @@ public static class CommandLineHelp
         new("drivers", "Driver Cleaner"),
         new("duplicates", "Duplicate Finder"),
         new("emptyfolders", "Empty Folders"),
+        new("fonts", "Fonts"),
         new("hash", "Hash Checker"),
         new("hosts", "Hosts File Editor"),
         new("integrity", "Integrity Check"),

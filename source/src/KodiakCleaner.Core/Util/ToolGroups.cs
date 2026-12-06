@@ -24,7 +24,7 @@ public static class ToolGroups
         ["checkup"] = Cleaning, ["cleaner"] = Cleaning, ["privacyswitches"] = Cleaning, ["registry"] = Cleaning,
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
-        ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
+        ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["fonts"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
         ["drivers"] = Repair, ["hosts"] = Repair, ["restore"] = Repair, ["undo"] = Repair, ["programupdates"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
         ["boottimer"] = Speed, ["builtinapps"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
@@ -48,6 +48,7 @@ public static class ToolGroups
         ["drivers"] = "driver graphics gpu nvidia amd intel realtek sound display",
         ["duplicates"] = "duplicate copies same identical similar photos pictures",
         ["emptyfolders"] = "empty folders",
+        ["fonts"] = "fonts typefaces installed remove preview text letters",
         ["hash"] = "hash checksum sha md5 verify download",
         ["hosts"] = "hosts file block website ads domain redirect dns network",
         ["integrity"] = "sfc dism chkdsk repair check health errors memory test",

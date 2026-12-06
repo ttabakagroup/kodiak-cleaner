@@ -7,6 +7,7 @@
          Lagoon, each Light or Dark), so everything here is a DynamicResource and switches live. -->
 
     <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    <app:FontFileToFamilyConverter x:Key="FontFileToFamily" />
     <app:NotConverter x:Key="Not" />
     <app:NotVisibilityConverter x:Key="NotVis" />
     <app:BoolToVisHiddenConverter x:Key="BoolToVisHidden" />
