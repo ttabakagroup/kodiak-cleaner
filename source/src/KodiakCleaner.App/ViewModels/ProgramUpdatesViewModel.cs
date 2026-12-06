@@ -71,13 +71,13 @@ public sealed class ProgramUpdatesViewModel : ObservableObject
     public bool NoWinget { get => _noWinget; private set => Set(ref _noWinget, value); }
 
     /// <summary>winget is an app alias in WindowsApps; an elevated copy doesn't always have it on its PATH.</summary>
-    private static string WingetPath()
+    internal static string WingetPath()
     {
         var alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
         return File.Exists(alias) ? alias : "winget.exe";
     }
 
-    private static async Task<(int Code, string Output)> RunWinget(string args, CancellationToken ct)
+    internal static async Task<(int Code, string Output)> RunWinget(string args, CancellationToken ct)
     {
         var psi = new ProcessStartInfo(WingetPath(), args)
         {

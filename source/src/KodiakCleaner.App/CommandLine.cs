@@ -32,7 +32,7 @@ public static partial class Cli
     private static CleanReport? _report;
 
     /// <summary>True when the arguments ask for a command-line run.</summary>
-    public static bool IsCommand(string[] args) => args.Any(a => Commands.Contains(Switch(a).Name));
+    public static bool IsCommand(string[] args) => args.Any(a => Commands.Contains(Switch(a).Name)) || ToolKey(args) is not null;
 
     /// <summary>"/items:a,b" or "-items=a,b" gives ("items", "a,b").</summary>
     private static (string Name, string Value) Switch(string arg)
@@ -58,7 +58,7 @@ public static partial class Cli
         // terminal Kodiak Cleaner was started from, when there is one; /console opens a window for it only when asked.
         var silent = Has("silent");
         var console = !silent && Output.Attach(openWindow: Has("console"));
-        WorkingIcon? icon = null;
+        _toolIcon = null;
         int code = Partly;
         try
         {
@@ -72,6 +72,12 @@ public static partial class Cli
             if (Has("list-items")) return code = ListItems();
             if (Has("list-programs")) return code = ListPrograms();
             if (Has("drivehealth")) return code = DriveHealth(args, Value, Has);
+            // A tool's own command (Ted, 2026-12-06): /KEY [what to do] [targets] [/options].
+            if (ToolKey(args) is { } tool)
+            {
+                code = RunTool(tool, args, switches, silent);
+                return code;
+            }
 
             // A job: its own run log, status file and (unless /silent or /noicon) the moving icon by the clock.
             // /scan (Ted, 2026-12-05): look only, change nothing, and report what a cleaning would do. On its own it scans the
@@ -81,15 +87,14 @@ public static partial class Cli
             if (job is not null)
             {
                 // /nolog: no run log file this time (the setting Keep an Activity Log turns them off for good); /log: still writes its copy.
-                _run = RunLog.Start(Settings.Data.Logs, Settings.Current.KeepActivityLog && !Has("nolog"), "Command Line",
-                    JobTitle(job, Value(job) ?? "", scan), Value("log"), Elevation.IsAdministrator);
+                BeginRun(JobTitle(job, Value(job) ?? "", scan), Has, Value, silent);
                 if (job != "uninstall")
                 {
                     _report = new CleanReport
                     {
                         AppName = AppInfo.Name,
                         Version = AppInfo.VersionName,
-                        Title = _run.Status.Title,
+                        Title = _run!.Status.Title,
                         Command = string.Join(" ", args),
                         ScanOnly = scan,
                         Administrator = Elevation.IsAdministrator,
@@ -98,15 +103,6 @@ public static partial class Cli
                     if (CleanReportWriter.Wanted(Settings.Current.DetailedReport, Has("report"), Has("noreport")))
                         _detailed = CleanReportWriter.Parse(Value("report"), Settings.Current.DetailedReport);
                 }
-                _run.Echo = Output.Raw;
-                _run.Changed += Output.Progress;
-                // Progress is on unless the setting or /nobar (/noprogress) turns it off: the bar on a terminal, @progress lines when
-                // another program captures the output (Ted, 0.9.32). /progress asks for the lines even on a terminal.
-                var noBar = Has("nobar") || Has("noprogress");
-                if (Has("progress") && !noBar) Output.StartProgress(_run.Status.StartedUtc);
-                else if (ShowBar(Settings.Current.TerminalBar, Has("bar"), noBar)) Output.StartBar(_run.Status.StartedUtc);
-                Output.Raw($"{AppInfo.Name} {AppInfo.VersionName}: {_run.Status.Title}." + (_run.Status.LogFile is { } f ? $" Log: {f}" : ""));
-                if (!silent && !Has("noicon")) icon = WorkingIcon.Show(_run);
             }
             code = job switch
             {
@@ -136,9 +132,28 @@ public static partial class Cli
                 _report = null;
                 _detailed = null;
             }
-            icon?.Dispose();
+            _toolIcon?.Dispose();
+            _toolIcon = null;
             Output.Done();
         }
+    }
+
+    /// <summary>
+    /// Starts a run that changes things or takes a while: its own run log (unless /nolog), a status file for /status, the progress bar or
+    /// @progress lines, and (unless /silent or /noicon) the moving icon by the clock. Ended in <see cref="Run"/>'s finally.
+    /// </summary>
+    private static void BeginRun(string title, Func<string, bool> Has, Func<string, string?> value, bool silent)
+    {
+        _run = RunLog.Start(Settings.Data.Logs, Settings.Current.KeepActivityLog && !Has("nolog"), "Command Line", title, value("log"), Elevation.IsAdministrator);
+        _run.Echo = Output.Raw;
+        _run.Changed += Output.Progress;
+        // Progress is on unless the setting or /nobar (/noprogress) turns it off: the bar on a terminal, @progress lines when
+        // another program captures the output (Ted, 0.9.32). /progress asks for the lines even on a terminal.
+        var noBar = Has("nobar") || Has("noprogress");
+        if (Has("progress") && !noBar) Output.StartProgress(_run.Status.StartedUtc);
+        else if (ShowBar(Settings.Current.TerminalBar, Has("bar"), noBar)) Output.StartBar(_run.Status.StartedUtc);
+        Output.Raw($"{AppInfo.Name} {AppInfo.VersionName}: {_run.Status.Title}." + (_run.Status.LogFile is { } f ? $" Log: {f}" : ""));
+        if (!silent && !Has("noicon")) _toolIcon = WorkingIcon.Show(_run);
     }
 
     /// <summary>The run's name, for its log file, report and /status: "Clean Everything", "Clean Everything Scan", "Uninstall Program Name".</summary>

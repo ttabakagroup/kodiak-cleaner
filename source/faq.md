@@ -22,7 +22,7 @@ Yes. Open Disc Burner under Tools and choose Audio CD. Read the CD lists its tra
 
 ## Can I Run Kodiak Cleaner From the Command Line?
 
-Yes, with no window, so it fits in a script. /clean cleans what's ticked on the Cleaner page, /registry fixes the registry (each fix backed up first), /deepcleaning runs Clean Everything, and /uninstall: with a program's name backs up its entries and runs its uninstaller. --page= with a page's key, such as --page=rename, opens that page. /help (or /?) lists every switch and exit code. Turn on Settings, General, Run Kodiak Cleaner From the Command Line to type kodiak from any folder, and run as administrator to clean items shared by all users. Settings, Command Line has every switch with a Copy button, and the website's Command Line page has a step-by-step guide.
+Yes, with no window, so it fits in a script. /clean cleans what's ticked on the Cleaner page, /registry fixes the registry (each fix backed up first), /deepcleaning runs Clean Everything, and /uninstall: with a program's name backs up its entries and runs its uninstaller. --page= with a page's key, such as --page=rename, opens that page. Each tool has a command too, such as /startup: alone it only lists, and words like off make changes (/json for JSON). /help lists them all. Turn on Settings, General, Run Kodiak Cleaner From the Command Line to type kodiak from any folder, and run as administrator to clean items shared by all users. Settings, Command Line has every switch with a Copy button, and the website's Command Line page has a step-by-step guide.
 
 ## Can I Use Kodiak Cleaner Instead of Windows Task Manager?
 

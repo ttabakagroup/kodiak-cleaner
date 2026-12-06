@@ -213,3 +213,116 @@ public sealed class CommandLineHelpTests
             Assert.Contains(s, faq);
     }
 }
+
+/// <summary>Every tool has a command (Ted, 2026-12-06): /KEY [action] [targets] [/options], described once in CommandLineHelp.Tools.</summary>
+public sealed class ToolCommandTests
+{
+    /// <summary>Pages with no tool command, and why.</summary>
+    private static readonly Dictionary<string, string> NoToolCommand = new()
+    {
+        ["about"] = "Not a tool.",
+        ["settings"] = "Not a tool; settings live in KodiakCleaner.ini.",
+        // Drive Health's command (/drivehealth scan|deep|report|selftest|schedule) is built in the Drive Health thread; it joins Tools there.
+        ["drivehealth"] = "Has its own /drivehealth command.",
+    };
+
+    [Fact]
+    public void Every_tool_page_has_a_command()
+    {
+        var tools = CommandLineHelp.Tools.Select(t => t.Name).ToList();
+        Assert.Equal(tools.OrderBy(n => n, StringComparer.Ordinal), tools);
+        Assert.Equal(tools.Count, tools.Distinct().Count());
+        foreach (var page in CommandLineHelp.Pages)
+        {
+            if (NoToolCommand.ContainsKey(page.Key)) continue;
+            if (CommandLineHelp.PagesRunBySwitch.TryGetValue(page.Key, out var sw))
+            {
+                Assert.Contains(CommandLineHelp.Switches.Concat(CommandLineHelp.SetUpByKodiakCleaner), s => s.Name == sw);
+                continue;
+            }
+            Assert.True(tools.Contains(page.Key), $"Page '{page.Key}' ({page.Title}) has no command in CommandLineHelp.Tools.");
+        }
+        // Every tool command is a real page key, and never one of the older switches.
+        var keys = CommandLineHelp.Pages.Select(p => p.Key).ToHashSet();
+        Assert.All(tools, t => Assert.Contains(t, keys));
+        Assert.Empty(tools.Intersect(CommandLineHelp.Switches.Concat(CommandLineHelp.SetUpByKodiakCleaner).Select(s => s.Name)));
+    }
+
+    [Fact]
+    public void Usages_and_examples_name_their_tool_and_every_tool_is_handled()
+    {
+        var dispatch = Repo.Read("src", "KodiakCleaner.App", "ToolCommands.cs");
+        foreach (var t in CommandLineHelp.Tools)
+        {
+            Assert.All(t.Usages, u => Assert.Matches("^KodiakCleaner\\.exe /" + t.Name + "( |$)", u));
+            Assert.Matches("^KodiakCleaner\\.exe /" + t.Name + "( |$)", t.Example);
+            Assert.NotEmpty(t.Lines);
+            Assert.Contains($"\"{t.Name}\" => ", dispatch);
+        }
+        // Tool keys never match "--" switches (--startup is the sign-in start, --page= opens a page).
+        Assert.Contains("!a.StartsWith(\"--\", StringComparison.Ordinal)", dispatch);
+        // Whole-disk erasing and USB writing stay in the window.
+        var drives = Repo.Read("src", "KodiakCleaner.App", "ToolCommands.Drives.cs");
+        Assert.DoesNotContain("EraseAsync", drives);
+        Assert.DoesNotContain("UsbWriter.Flash", drives);
+    }
+
+    [Fact]
+    public void Help_text_settings_page_and_readme_show_the_tools()
+    {
+        var text = CommandLineHelp.Text("Kodiak Cleaner", "0.9.42 Beta", @"C:\Logs");
+        Assert.Contains(CommandLineHelp.ToolNote, text);
+        var readme = Repo.Read("README.md");
+        var section = readme[readme.IndexOf("### Command Line", StringComparison.Ordinal)..readme.IndexOf("## Features", StringComparison.Ordinal)]
+            .Replace("\\|", "|"); // table cells escape |
+        Assert.Contains("#### Tools", section);
+        foreach (var t in CommandLineHelp.Tools)
+        {
+            Assert.All(t.Usages, u => Assert.Contains(u, text));
+            Assert.All(t.Lines, l => Assert.Contains(l, text));
+            Assert.Contains($"`{t.Usages[0]}`", section);
+        }
+        Assert.Contains("{Binding CliTools}", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
+        Assert.Contains("/json", Repo.Read("faq.md"));
+    }
+
+    [Fact]
+    public void Tables_print_as_columns_or_json()
+    {
+        var rows = new List<IReadOnlyList<string>> { new[] { "Notepad", "On" }, new[] { "A very long name " + new string('x', 60), "Off" } };
+        var text = CliTable.Text(new[] { "Name", "State" }, rows);
+        var lines = text.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
+        Assert.StartsWith("Name", lines[0]);
+        Assert.Matches("^-+  -----$", lines[1]);
+        Assert.Contains("...", lines[3]);
+        Assert.Equal(lines[2].IndexOf("On"), lines[3].IndexOf("Off"));
+        var json = CliTable.Json(new[] { "Start Type", "CPU %" }, new List<IReadOnlyList<string>> { new[] { "Manual", "1.5" } });
+        Assert.Contains("\"startType\": \"Manual\"", json);
+        Assert.Contains("\"cpuPercent\": \"1.5\"", json);
+        Assert.Equal("stop-activity-history", CliTable.Slug("Stop Activity History"));
+        Assert.Equal("don-t-show-tips", CliTable.Slug("Don't Show Tips"));
+    }
+
+    [Theory]
+    [InlineData("100", 100L * 1024 * 1024)]
+    [InlineData("1.5 GB", 1610612736L)]
+    [InlineData("2tb", 2L << 40)]
+    [InlineData("512KB", 512L * 1024)]
+    [InlineData("10B", 10L)]
+    public void Sizes_read_from_the_command_line(string typed, long bytes) => Assert.Equal(bytes, ByteSize.Parse(typed));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("big")]
+    [InlineData("-5")]
+    public void Bad_sizes_are_refused(string typed) => Assert.Null(ByteSize.Parse(typed));
+
+    [Fact]
+    public void Privacy_switch_ids_are_unique()
+    {
+        var ids = KodiakCleaner.Core.Tools.PrivacySwitches.All.Select(s => s.Id).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+        Assert.All(ids, id => Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", id));
+        Assert.Contains("stop-tailored-experiences", ids);
+    }
+}

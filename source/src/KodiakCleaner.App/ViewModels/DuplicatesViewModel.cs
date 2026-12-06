@@ -529,7 +529,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     }
 
     /// <summary>Where duplicates can matter to Windows or a program, never searched (whole drives included).</summary>
-    private static IEnumerable<string> ProtectedFolders()
+    internal static IEnumerable<string> ProtectedFolders()
     {
         yield return Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         yield return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);

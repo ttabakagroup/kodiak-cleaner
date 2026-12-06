@@ -89,7 +89,7 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
     }
 
     /// <summary>Each check on its own, so one that fails (or needs administrator rights) is just left out.</summary>
-    private static List<CheckResult> Collect()
+    internal static List<CheckResult> Collect()
     {
         var list = new List<CheckResult>();
         void Try(string what, Func<CheckResult?> read)

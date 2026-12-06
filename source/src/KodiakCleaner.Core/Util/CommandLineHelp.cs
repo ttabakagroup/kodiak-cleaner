@@ -27,7 +27,7 @@ public sealed record CliPage(string Key, string Title)
 /// Command Line and the README's Command Line section all come from here, and a test checks that the README names every
 /// switch, example, exit code and page key, and that the page keys match the app's own.
 /// </summary>
-public static class CommandLineHelp
+public static partial class CommandLineHelp
 {
     /// <summary>The switches that run without a window, A to Z.</summary>
     public static readonly IReadOnlyList<CliSwitch> Switches = new CliSwitch[]
@@ -268,6 +268,14 @@ public static class CommandLineHelp
         lines.Add("");
         lines.Add("Set up by Kodiak Cleaner itself:");
         foreach (var s in SetUpByKodiakCleaner)
+        {
+            lines.AddRange(s.Usages.Select(u => "  " + u));
+            lines.AddRange(s.Lines.Select(l => "      " + l));
+        }
+        lines.Add("");
+        lines.Add("Tools:");
+        lines.Add("  " + ToolNote);
+        foreach (var s in Tools)
         {
             lines.AddRange(s.Usages.Select(u => "  " + u));
             lines.AddRange(s.Lines.Select(l => "      " + l));

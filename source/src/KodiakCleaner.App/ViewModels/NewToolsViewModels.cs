@@ -88,7 +88,7 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows
         }
     }
 
-    private static IEnumerable<string> ProtectedFolders()
+    internal static IEnumerable<string> ProtectedFolders()
     {
         yield return Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         yield return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
@@ -466,7 +466,7 @@ public sealed class SystemInfoViewModel : ObservableObject, ILoadOnFirstVisit
     private static readonly TimeSpan DriveWait = TimeSpan.FromSeconds(5);
 
     /// <summary>Summary: the basics, then every drive at once, each given <see cref="DriveWait"/> to answer, then Kodiak Cleaner itself.</summary>
-    private static async Task<List<SystemFact>> CollectSummaryAsync(CancellationToken ct)
+    internal static async Task<List<SystemFact>> CollectSummaryAsync(CancellationToken ct)
     {
         var facts = await Task.Run(() => Basics().ToList(), ct).WaitAsync(ct);
         // Battery Health (0.9.43): on a laptop the summary says how much charge the battery still holds; Advanced has the rest.

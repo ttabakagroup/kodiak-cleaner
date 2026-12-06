@@ -75,7 +75,7 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
         _ = LoadAsync();
     }
 
-    private static List<ServiceInfo> Read()
+    internal static List<ServiceInfo> Read()
     {
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         var list = new List<ServiceInfo>();
@@ -128,7 +128,7 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
         return true;
     }
 
-    private static async Task<(int Code, string Output)> Sc(params string[] args)
+    internal static async Task<(int Code, string Output)> Sc(params string[] args)
     {
         var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "sc.exe"))
         { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
@@ -196,13 +196,13 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
         if (problems.Count > 0) Summary = string.Join(" ", problems);
     }
 
-    private static int? ReadInt(string service, string value)
+    internal static int? ReadInt(string service, string value)
     {
         try { using var k = Registry.LocalMachine.OpenSubKey(WindowsServices.KeyFor(service)); return k?.GetValue(value) as int?; }
         catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return null; }
     }
 
-    private static string LastLine(string output, int code)
+    internal static string LastLine(string output, int code)
     {
         var line = output.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0);
         return string.IsNullOrEmpty(line) ? $"Windows answered with code {code}." : line;

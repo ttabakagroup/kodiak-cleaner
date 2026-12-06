@@ -1,5 +1,6 @@
 // Registry enum values and pure text only; the App reads and writes the registry (Windows only).
 #pragma warning disable CA1416
+using KodiakCleaner.Core.Util;
 using Microsoft.Win32;
 using KodiakCleaner.Core.RegistryTools;
 
@@ -31,6 +32,9 @@ public sealed record PrivacySwitch(string Title, string What, PrivacyValue[] Val
 
     /// <summary>On when every value already holds its private setting.</summary>
     public bool IsOn(Func<PrivacyValue, object?> read) => Values.All(v => v.IsPrivate(read(v)));
+
+    /// <summary>The switch's command-line ID: its title in lower case with hyphens ("stop-tailored-experiences").</summary>
+    public string Id => CliTable.Slug(Title);
 }
 
 /// <summary>

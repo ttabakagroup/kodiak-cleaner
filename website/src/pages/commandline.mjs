@@ -1,6 +1,6 @@
 import { icons } from "../icons.mjs";
 import { pageHead } from "../layout.mjs";
-import { cliCommands, cliSetUp, cliOpen, exitCodes, cliExamples, cliRunOptions, cliRunSample, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cleanItems, cmd, pre } from "../cli.mjs";
+import { cliCommands, cliSetUp, cliTools, cliOpen, exitCodes, cliExamples, cliRunOptions, cliRunSample, cliPages, cliSettingsPages, cliInternal, msiOptions, linuxCommands, cleanItems, cmd, pre } from "../cli.mjs";
 
 // Command Line (Ted, 2026-11-28): every command-line argument in one easy-to-find place, linked from the footer, the FAQ,
 // the Features page's Command Line section and the Download page. The lists live in src/cli.mjs.
@@ -21,6 +21,7 @@ ${pageHead("Command Line", "Every command-line argument Kodiak Cleaner understan
   <a class="chip-link" href="#status">Progress, Logs and Status</a>
   <a class="chip-link" href="#examples">Examples and Exit Codes</a>
   <a class="chip-link" href="#open-a-page">Open a Page or a File</a>
+  <a class="chip-link" href="#tools">Tools</a>
   <a class="chip-link" href="#set-up-by-kodiak-cleaner">Set Up by Kodiak Cleaner</a>
   <a class="chip-link" href="#installer">Silent Install</a>
   <a class="chip-link" href="#linux">Linux</a>
@@ -150,6 +151,18 @@ Clean Everything finished.</code></pre></li>
     <h3 class="mt-xl">How It Opens</h3>
     <p>Add one of these to choose how this start opens, with or without <code>--page=</code>. When Kodiak Cleaner is already open, they leave it as it is.</p>
     ${table("Switches that choose how Kodiak Cleaner opens", cliOpen, "Switch")}
+  </div>
+</section>
+
+<section class="feature-group" id="tools">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Windows</span><h2>Tools</h2><p class="lead">Every tool has a command named after its page key (the word <code>--page=</code> takes). With nothing after the key it only looks: it lists or reports and changes nothing. Changes are words you type after the key, such as <code>on</code>, <code>off</code> or <code>remove</code>, and follow the same rules as the window: registry changes are backed up to a .reg file first, removed files go to the Recycle Bin, and Windows' own entries are refused. Add <code>/json</code> to a list for JSON instead of columns.</p></div>
+    ${table("Tool commands", cliTools)}
+    <div class="card pad mt-xl reveal"><span class="icon">${icons.info}</span><h3>Good to Know</h3><ul>
+      <li>Tool commands start with one <code>/</code> or <code>-</code>, never <code>--</code>: <code>--startup</code> and <code>--page=startup</code> mean something else.</li>
+      <li>Erasing an entire drive (Drive Wiper), writing a USB drive (USB Writer) and removing drivers (Driver Cleaner) stay in the window, with their checks.</li>
+      <li>Every change is written to the activity log, and longer jobs (a duplicate search, a free-space wipe, a disc burn) get a run log, the progress bar and <code>/status</code> like a cleaning.</li>
+    </ul></div>
   </div>
 </section>
 

@@ -384,6 +384,8 @@ public sealed class SettingsViewModel : ObservableObject
 
     public IReadOnlyList<CliSwitch> CliSwitches => CommandLineHelp.Switches;
     public IReadOnlyList<CliSwitch> CliSetUpSwitches => CommandLineHelp.SetUpByKodiakCleaner;
+    public IReadOnlyList<CliSwitch> CliTools => CommandLineHelp.Tools;
+    public string CliToolNote => CommandLineHelp.ToolNote;
     public IReadOnlyList<CliExitCode> CliExitCodes => CommandLineHelp.ExitCodes;
     public IReadOnlyList<CliPage> CliPages => CommandLineHelp.Pages;
     public IReadOnlyList<CliPage> CliSettingsPages => CommandLineHelp.SettingsPages;

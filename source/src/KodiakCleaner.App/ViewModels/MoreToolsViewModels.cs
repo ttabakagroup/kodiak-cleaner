@@ -52,7 +52,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
     /// <summary>Folders where an empty folder can matter to Windows or a program.</summary>
-    private static IEnumerable<string> ProtectedFolders()
+    internal static IEnumerable<string> ProtectedFolders()
     {
         yield return Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         yield return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
@@ -69,7 +69,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject
     }
 
     /// <summary>Windows' own user folders: searched inside, but never offered for removal even when empty.</summary>
-    private static IEnumerable<string> KeptFolders()
+    internal static IEnumerable<string> KeptFolders()
     {
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         foreach (var f in new[] { Environment.SpecialFolder.Desktop, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyMusic,

@@ -140,7 +140,7 @@ test("the Command Line page names every switch, page key and open switch the Win
   const util = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "source", "src", "KodiakCleaner.Core", "Util");
   let help, open;
   try {
-    help = readFileSync(join(util, "CommandLineHelp.cs"), "utf8");
+    help = readFileSync(join(util, "CommandLineHelp.cs"), "utf8") + readFileSync(join(util, "CommandLineHelp.Tools.cs"), "utf8");
     open = readFileSync(join(util, "OpenSwitches.cs"), "utf8");
   } catch {
     return; // The website copied on its own, without the app's source beside it.

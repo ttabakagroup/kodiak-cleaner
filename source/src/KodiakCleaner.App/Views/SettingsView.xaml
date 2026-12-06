@@ -948,6 +948,10 @@
                     <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
                                Text="Kodiak Cleaner adds these to Windows itself (Clean When Windows Starts, the jump list and Task Scheduler). They work typed by hand too." />
                     <ItemsControl ItemsSource="{Binding CliSetUpSwitches}" ItemTemplate="{StaticResource CliSwitchRow}" />
+                    <Border Style="{StaticResource RowDivider}" Margin="0,14,0,0" />
+                    <TextBlock Text="Tools" Style="{StaticResource SettingTitle}" Margin="0,14,0,0" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{Binding CliToolNote}" />
+                    <ItemsControl ItemsSource="{Binding CliTools}" ItemTemplate="{StaticResource CliSwitchRow}" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">

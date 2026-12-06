@@ -37,6 +37,7 @@ public class PlaceholderTests
         ["SettingsView.xaml: {Binding ToolChoices}"] = "Every tool, always there (Settings › Tools).",
         ["SettingsView.xaml: {Binding CliSwitches}"] = "Fixed command-line switches (CommandLineHelp).",
         ["SettingsView.xaml: {Binding CliSetUpSwitches}"] = "Fixed command-line switches (CommandLineHelp).",
+        ["SettingsView.xaml: {Binding CliTools}"] = "Fixed tool commands (CommandLineHelp.Tools).",
         ["SettingsView.xaml: {Binding CliExitCodes}"] = "Fixed exit codes (CommandLineHelp).",
         ["SettingsView.xaml: {Binding CliPages}"] = "Fixed --page= keys (CommandLineHelp).",
         ["SettingsView.xaml: {Binding CliSettingsPages}"] = "Fixed --page= keys (CommandLineHelp).",

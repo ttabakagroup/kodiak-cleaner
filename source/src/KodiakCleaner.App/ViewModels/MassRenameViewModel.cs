@@ -226,7 +226,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
 
     public bool ShowSubfolder => IncludeSubfolders && Rows.Any(r => r.Subfolder.Length > 0);
 
-    private static string JournalPath => Path.Combine(Settings.Data.MassRename, "last-rename.json");
+    internal static string JournalPath => Path.Combine(Settings.Data.MassRename, "last-rename.json");
     public bool CanUndo => File.Exists(JournalPath);
 
     public RenameRules Rules => new()
@@ -257,7 +257,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
     }
 
     /// <summary>Folders whose file names programs and Windows rely on: never offered for renaming.</summary>
-    private static IEnumerable<string> ProtectedFolders()
+    internal static IEnumerable<string> ProtectedFolders()
     {
         yield return Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         yield return Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
@@ -270,7 +270,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         yield return Settings.Data.Root;
     }
 
-    private static string? WhyNotAllowed(string folder)
+    internal static string? WhyNotAllowed(string folder)
     {
         string full;
         try { full = Path.GetFullPath(folder); }
@@ -331,7 +331,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         finally { IsBusy = false; }
     }
 
-    private static (List<RenameFile> Files, Dictionary<string, HashSet<string>> Existing, bool More) Read(
+    internal static (List<RenameFile> Files, Dictionary<string, HashSet<string>> Existing, bool More) Read(
         string root, bool deep, IReadOnlyList<string> patterns, List<string> guarded, CancellationToken token)
     {
         var files = new List<RenameFile>();
