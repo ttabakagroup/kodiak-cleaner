@@ -25,6 +25,11 @@ public struct AppSettings: Codable, Equatable {
     /// Open Tools In (ToolViews): "last", "simple" or "advanced", and each tool's last view (true = Simple).
     public var openToolsIn = "last"
     public var toolViews: [String: Bool] = [:]
+    /// Tools That Are Due (DueTools): the pop-up (on), running them by themselves (off), each tool's days, and no pop-up before.
+    public var dueRemind = true
+    public var dueAutoRun = false
+    public var dueDays: [String: Int] = [:]
+    public var dueQuietUntil: Double? = nil
     public var lowSpaceWarned: [String] = []
     // Cleaning
     public var confirmBeforeCleaning = true
@@ -90,6 +95,10 @@ public struct AppSettings: Codable, Equatable {
         lowSpaceWarned = get(.lowSpaceWarned, d.lowSpaceWarned)
         openToolsIn = ToolViews.normalizeOpenIn(get(.openToolsIn, d.openToolsIn))
         toolViews = get(.toolViews, d.toolViews)
+        dueRemind = get(.dueRemind, d.dueRemind)
+        dueAutoRun = get(.dueAutoRun, d.dueAutoRun)
+        dueDays = get(.dueDays, d.dueDays)
+        dueQuietUntil = (try? c.decodeIfPresent(Double.self, forKey: .dueQuietUntil)) ?? nil
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil
         cookiesToKeep = CookieKeep.clean(get(.cookiesToKeep, d.cookiesToKeep))
         bigCleaningGB = BigCleaning.normalizeSize(get(.bigCleaningGB, d.bigCleaningGB))
@@ -135,6 +144,39 @@ public struct AppSettings: Codable, Equatable {
         try? FileManager.default.createDirectory(atPath: (path as NSString).deletingLastPathComponent,
                                                  withIntermediateDirectories: true)
         try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
+    }
+
+    // MARK: Settings Backup (as the Windows and Linux editions)
+
+    public static var backupsFolder: String { Paths.backups + "/Settings" }
+
+    /// Copies Settings.json to Backups/Settings with the date in its name. Returns the new file.
+    @discardableResult
+    public func backUp(folder: String = AppSettings.backupsFolder, now: Date = Date()) throws -> String {
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HHmmss"
+        let stamp = formatter.string(from: now)
+        var target = folder + "/Settings \(stamp).json", number = 1
+        while FileManager.default.fileExists(atPath: target) {
+            number += 1
+            target = folder + "/Settings \(stamp) (\(number)).json"
+        }
+        save(to: target)
+        guard FileManager.default.fileExists(atPath: target) else { throw CocoaError(.fileWriteUnknown) }
+        return target
+    }
+
+    /// The newest settings backup, or nil.
+    public static func newestBackup(folder: String = backupsFolder) -> String? {
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).filter { $0.hasPrefix("Settings ") && $0.hasSuffix(".json") }
+        let paths = names.map { folder + "/" + $0 }
+        return paths.max { (modified($0) ?? .distantPast) < (modified($1) ?? .distantPast) }
+    }
+
+    static func modified(_ path: String) -> Date? {
+        (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date
     }
 
     /// Reset All Settings: everything back to its default, keeping the supporter code and the cleaning history. The

@@ -60,6 +60,7 @@ struct MainLayout: View {
                 case .donation: DonationView()
                 case .typedCheck(let check): TypedCheckView(check: check)
                 case .cleanEverything: CleanEverythingView()
+                case .dueTools: DueToolsView()
                 }
             }
             .environmentObject(model)

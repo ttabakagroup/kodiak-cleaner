@@ -84,9 +84,10 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything
+    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools
     var id: String {
         switch self {
+        case .dueTools: return "due-tools"
         case .beta: return "beta"
         case .donation: return "donation"
         case .cleanEverything: return "clean-everything"
@@ -138,6 +139,10 @@ final class AppModel: ObservableObject {
     @Published var toolSearch = ""
     @Published var findToolRequest = 0
     var lowSpaceTimer: Timer?
+    // Tools That Are Due: what the pop-up lists, the hourly look, and Check My Mac running.
+    @Published var dueList: [DueTools.DueNow] = []
+    var dueTimer: Timer?
+    @Published var checkupRunning = false
     /// Check My Mac's last results (kept while the app is open).
     @Published var checkupResults: [CheckResult] = []
     @Published var checkupAt: Date?
@@ -216,6 +221,7 @@ final class AppModel: ObservableObject {
         if !AppModel.isAutomatedRun {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
+            startDueWatch()
             let quick = settings.driveHealthQuick
             DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
                 DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")

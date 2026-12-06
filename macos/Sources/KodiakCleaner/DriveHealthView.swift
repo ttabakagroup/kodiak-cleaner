@@ -50,6 +50,7 @@ final class DriveHealthState: ObservableObject {
 
     private func scanned(_ found: [Checked]) {
         busy = false
+        if !found.isEmpty { DueTools.record("drivehealth") }
         var merged = checked.filter { old in !found.contains { $0.0.key == old.0.key } }
         merged += found
         checked = merged
@@ -194,6 +195,7 @@ enum DriveHealthHeadless {
         let only = DriveHealthCommand.disk(DriveHealthCommand.value(args, after: "--drive-health"))
         let checked = DriveHealth.check(DriveHealth.read(only: only))
         if checked.isEmpty { say("No drive shared anything."); return 1 }
+        DueTools.record("drivehealth")
         if args.contains("--report") { for pair in checked { if let p = DriveHealth.saveReport(pair.0, history: pair.1) { say("Report: " + p) } } }
         if args.contains("--json") { print(DriveHealthCommand.json(checked)) } else { DriveHealthCommand.lines(checked).forEach(say) }
         if args.contains("--notify"), let notice = DriveHealth.notice(checked), DriveHealth.worst(checked) >= .watch {

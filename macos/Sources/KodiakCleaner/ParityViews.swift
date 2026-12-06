@@ -202,7 +202,7 @@ struct CheckupView: View {
     @Environment(\.theme) private var theme
     private var results: [CheckResult] { model.checkupResults }
     private var checkedAt: Date? { model.checkupAt }
-    @State private var checking = false
+    private var checking: Bool { model.checkupRunning }
 
     var body: some View {
         PageScroll {
@@ -253,18 +253,7 @@ struct CheckupView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func run() {
-        checking = true
-        let history = model.settings.cleanerHistory
-        Task.detached(priority: .userInitiated) {
-            let found = AppModel.checkup(history: history)
-            await MainActor.run {
-                AppModel.shared.checkupResults = found
-                AppModel.shared.checkupAt = Date()
-                checking = false
-            }
-        }
-    }
+    private func run() { model.runCheckup() }
 }
 
 // MARK: Undo Center

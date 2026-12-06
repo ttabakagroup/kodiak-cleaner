@@ -139,6 +139,34 @@ private struct GeneralSettings: View {
         Card(title: "Open Tools In", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting. Last Used opens each one the way you left it; a tool you haven't opened yet starts in Simple.") {
             Segmented(options: ToolViews.openInChoices, selection: $model.settings.openToolsIn)
         }
+        Card(title: "Settings Backup", subtitle: "Saves a copy of your settings in Backups, to keep or bring back later.") {
+            HStack(spacing: 10) {
+                Button("Back Up Settings") {
+                    do {
+                        let path = try model.settings.backUp()
+                        model.tell("Settings Backed Up", "Saved as \((path as NSString).lastPathComponent) in \(Paths.display(AppSettings.backupsFolder)).")
+                    } catch {
+                        model.tell("Settings Weren't Backed Up", "\(error.localizedDescription)")
+                    }
+                }
+                .kcButton(.secondary)
+                Button("Restore Settings") {
+                    guard let newest = AppSettings.newestBackup() else {
+                        model.tell("No Settings Backup Yet", "Use Back Up Settings first.")
+                        return
+                    }
+                    model.ask(DialogRequest(title: "Restore Settings?",
+                                            message: "Your settings go back to the backup \((newest as NSString).lastPathComponent). Your current settings are backed up first.",
+                                            confirm: "Restore", danger: false) {
+                        _ = try? model.settings.backUp()
+                        var restored = AppSettings.load(from: newest)
+                        restored.supporterCode = restored.supporterCode.isEmpty ? model.settings.supporterCode : restored.supporterCode
+                        model.settings = restored
+                    })
+                }
+                .kcButton(.secondary)
+            }
+        }
         Card(title: "Sidebar") {
             SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
                       isOn: $model.settings.groupTools)
@@ -160,6 +188,7 @@ private struct GeneralSettings: View {
             SwitchRow(title: "Show What's New After Updates", help: "Opens the list of changes the first time a new version starts.",
                       isOn: $model.settings.showWhatsNew)
         }
+        DueToolsCard()
         Card(title: "Your Files", subtitle: "Settings, backups and history stay in your own Library folder.") {
             fileRow("Backups and History", Paths.backups)
             fileRow("Settings", Paths.appSupport)

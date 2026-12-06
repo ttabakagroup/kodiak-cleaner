@@ -154,6 +154,10 @@ enum Screenshots {
         wiper.selectAll(false)
         wiper.mode = "free"
         wiper.simple = true
+        // Tools That Are Due: the pop-up with both tools due.
+        model.dueList = [DueTools.DueNow(tool: DueTools.all[0], lastRun: nil, days: 14),
+                         DueTools.DueNow(tool: DueTools.all[1], lastRun: Date().addingTimeInterval(-47 * 86400), days: 30)]
+        await capture(DueToolsView(), dark: false, to: "\(folder)/tools-due.png", model: model, fit: true)
         model.page = .duplicates
         DuplicatesState.shared.simple = false
         await capture(MainLayout(), dark: false, to: "\(folder)/duplicates-advanced.png", model: model)
