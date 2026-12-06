@@ -136,6 +136,10 @@ enum Screenshots {
         model.page = .wiper
         wiper.mode = "entire"
         wiper.paint(["disk4"], true)
+        // One click (Windows 0.9.42 one-click audit): Simple's Erase a Drive to Give Away, then Advanced for the rest.
+        wiper.simple = true
+        await capture(MainLayout(), dark: false, to: "\(folder)/wiper-entire-simple.png", model: model, tall: true)
+        wiper.simple = false
         for dark in [false, true] {
             await capture(MainLayout(), dark: dark, to: "\(folder)/wiper-entire-honey-\(dark ? "dark" : "light").png", model: model, tall: true)
         }
@@ -149,6 +153,18 @@ enum Screenshots {
         wiper.leaveUninitialized = false
         wiper.selectAll(false)
         wiper.mode = "free"
+        wiper.simple = true
+        model.page = .duplicates
+        DuplicatesState.shared.simple = false
+        await capture(MainLayout(), dark: false, to: "\(folder)/duplicates-advanced.png", model: model)
+        DuplicatesState.shared.simple = true
+        model.page = .rename
+        MassRenameState.shared.usePreset("tidy")
+        await capture(MainLayout(), dark: false, to: "\(folder)/rename-simple-tidy.png", model: model)
+        MassRenameState.shared.simple = false
+        await capture(MainLayout(), dark: false, to: "\(folder)/rename-advanced.png", model: model)
+        MassRenameState.shared.simple = true
+        MassRenameState.shared.usePreset("number")
         // Drive Health's Advanced view with the sample hard drive picked.
         model.page = .drivehealth
         model.settings.driveHealthAdvanced = true

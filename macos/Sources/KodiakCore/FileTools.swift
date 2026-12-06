@@ -312,11 +312,20 @@ public enum FileTools {
     /// grouped by size, then by a hash of the first 64 KB, then by a full hash.
     public static func findDuplicates(_ root: String, minSize: Int64 = mb, skipHidden: Bool = true, cancel: ScanCancel? = nil,
                                       progress: ((Int, Int) -> Void)? = nil) -> [DuplicateGroup] {
+        findDuplicates(roots: [root], minSize: minSize, skipHidden: skipHidden, cancel: cancel, progress: progress)
+    }
+
+    /// The same over several folders (Duplicate Finder's Every Drive); a file reached twice counts once.
+    public static func findDuplicates(roots: [String], minSize: Int64 = mb, skipHidden: Bool = true, cancel: ScanCancel? = nil,
+                                      progress: ((Int, Int) -> Void)? = nil) -> [DuplicateGroup] {
         let ticker = Ticker(cancel, progress)
         var bySize: [Int64: [FoundFile]] = [:]
-        walkFiles(root, skipHidden: skipHidden, ticker: ticker) { entry in
-            if entry.size >= max(1, minSize) {
-                bySize[entry.size, default: []].append(FoundFile(path: entry.path, size: entry.size, modified: entry.modified))
+        var seen = Set<String>()
+        for root in roots {
+            walkFiles(root, skipHidden: skipHidden, ticker: ticker) { entry in
+                if entry.size >= max(1, minSize), roots.count == 1 || seen.insert(entry.path).inserted {
+                    bySize[entry.size, default: []].append(FoundFile(path: entry.path, size: entry.size, modified: entry.modified))
+                }
             }
         }
         var groups: [DuplicateGroup] = []

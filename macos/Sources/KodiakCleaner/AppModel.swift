@@ -183,6 +183,17 @@ final class AppModel: ObservableObject {
 
     func ask(_ request: DialogRequest) { dialog = request }
 
+    // MARK: Simple and Advanced (ToolViews; Settings > General > Open Tools In)
+
+    func startsSimple(_ key: String) -> Bool {
+        ToolViews.startsSimple(key, openIn: settings.openToolsIn, last: settings.toolViews)
+    }
+
+    /// Keeps the view the person switched to, for Open Tools In: Last Used.
+    func rememberView(_ key: String, simple: Bool) {
+        if settings.toolViews[key] != simple { settings.toolViews[key] = simple }
+    }
+
     func tell(_ title: String, _ message: String) {
         dialog = DialogRequest(title: title, message: message, confirm: "OK", cancel: nil)
     }
@@ -200,6 +211,8 @@ final class AppModel: ObservableObject {
         applyAppearance()
         guard !startedUp else { return }
         startedUp = true
+        // Open Tools In: Drive Health keeps its own last view (driveHealthAdvanced); Simple or Advanced overrides it.
+        if settings.openToolsIn != "last" { settings.driveHealthAdvanced = settings.openToolsIn == "advanced" }
         if !AppModel.isAutomatedRun {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
@@ -372,7 +385,7 @@ final class AppModel: ObservableObject {
         return names
     }
 
-    private func chosenTargets() -> [CleanTarget] {
+    func chosenTargets() -> [CleanTarget] {
         let set = selected
         return targets.filter { set.contains($0.id) && (showAdvanced || !$0.advanced) }
     }

@@ -22,6 +22,9 @@ public struct AppSettings: Codable, Equatable {
     public var groupTools = true
     /// Low Space Alert: 0 (Off) or warn under 5, 10, 20 or 50 GB free; the drives already warned about.
     public var lowSpaceGB = 10
+    /// Open Tools In (ToolViews): "last", "simple" or "advanced", and each tool's last view (true = Simple).
+    public var openToolsIn = "last"
+    public var toolViews: [String: Bool] = [:]
     public var lowSpaceWarned: [String] = []
     // Cleaning
     public var confirmBeforeCleaning = true
@@ -85,6 +88,8 @@ public struct AppSettings: Codable, Equatable {
         groupTools = get(.groupTools, d.groupTools)
         lowSpaceGB = LowSpace.normalize(get(.lowSpaceGB, d.lowSpaceGB))
         lowSpaceWarned = get(.lowSpaceWarned, d.lowSpaceWarned)
+        openToolsIn = ToolViews.normalizeOpenIn(get(.openToolsIn, d.openToolsIn))
+        toolViews = get(.toolViews, d.toolViews)
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil
         cookiesToKeep = CookieKeep.clean(get(.cookiesToKeep, d.cookiesToKeep))
         bigCleaningGB = BigCleaning.normalizeSize(get(.bigCleaningGB, d.bigCleaningGB))

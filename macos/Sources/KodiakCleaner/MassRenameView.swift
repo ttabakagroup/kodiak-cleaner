@@ -21,7 +21,28 @@ final class MassRenameState: ObservableObject {
     @Published var working = false
     @Published var status = "Choose a folder and select Load Files. Nothing is renamed until you select Rename, and every new name is shown here first."
     @Published var canUndo = FileManager.default.fileExists(atPath: MassRename.journalPath)
+    /// Simple (the Windows edition's one-click audit): Number Them, Name by Date Taken or Tidy the Names. Advanced starts from
+    /// the same rules.
+    @Published var simple = true { didSet { if simple { filter = ""; deep = false; usePreset(preset) } } }
+    @Published var preset = "number"
+    @Published var baseName = "" { didSet { if simple { usePreset(preset) } } }
     private var takenRead = false
+
+    init() {
+        simple = AppModel.shared.startsSimple("rename")
+        if simple { rules = ToolViews.renameRules(preset) }
+    }
+
+    func usePreset(_ value: String) {
+        preset = value
+        rules = ToolViews.renameRules(value, baseName: baseName)
+    }
+
+    static let presetHelp = [
+        "number": "Gives every file the same name with a number: Holiday 001, Holiday 002, in name order. Leave the name empty to use the folder's name.",
+        "taken": "Names each file by the day it was taken (or last changed when it has no date): 2026-07-04 001.",
+        "tidy": "Turns underscores and dots into spaces, removes doubled spaces and starts every word with a capital.",
+    ]
 
     var ready: Int { plan.filter { $0.state == .ready }.count }
     var problems: Int { plan.filter { $0.state == .problem }.count }
@@ -143,19 +164,22 @@ struct MassRenameView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Mass Rename", subtitle: "Rename many files at once by a pattern. Every new name is shown first, and Undo Last Rename puts the old names back.")
+            SimpleHeader(title: "Mass Rename", subtitle: "Rename many files at once by a pattern. Every new name is shown first, and Undo Last Rename puts the old names back.",
+                         key: "rename", simple: $state.simple)
             HStack(spacing: 10) {
                 Text("Folder").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                 Text(Paths.display(state.folder)).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Choose Folder…") { state.choose() }.kcButton(.secondary).disabled(state.working)
-                Text("Files Like").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
-                TextField("All Files", text: $state.filter).textFieldStyle(.roundedBorder).frame(width: 110)
-                    .accessibilityLabel("Files Like").onSubmit { state.load() }
-                Toggle("Include Subfolders", isOn: $state.deep).toggleStyle(KCCheckboxStyle())
+                if !state.simple {
+                    Text("Files Like").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    TextField("All Files", text: $state.filter).textFieldStyle(.roundedBorder).frame(width: 110)
+                        .accessibilityLabel("Files Like").onSubmit { state.load() }
+                    Toggle("Include Subfolders", isOn: $state.deep).toggleStyle(KCCheckboxStyle())
+                }
                 Button("Load Files") { state.load() }.kcButton(.primary).disabled(state.working)
             }
-            rulesCard
+            if state.simple { simpleCard } else { rulesCard }
             Caption(state.status)
             HStack(spacing: 0) {
                 Color.clear.frame(width: 40, height: 1)
@@ -184,6 +208,19 @@ struct MassRenameView: View {
         }
         .padding(28)
         .onAppear { state.canUndo = FileManager.default.fileExists(atPath: MassRename.journalPath) }
+    }
+
+    private var simpleCard: some View {
+        Card(title: "What to Do") {
+            Segmented(options: ToolViews.presets, selection: Binding(get: { state.preset }, set: { state.usePreset($0) }))
+            if state.preset == "number" {
+                HStack(spacing: 10) {
+                    Text("New Name").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    TextField("The folder's name", text: $state.baseName).textFieldStyle(.roundedBorder).accessibilityLabel("New Name")
+                }
+            }
+            Caption(MassRenameState.presetHelp[state.preset] ?? "")
+        }
     }
 
     private var rulesCard: some View {

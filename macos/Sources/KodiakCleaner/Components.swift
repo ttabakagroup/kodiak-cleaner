@@ -502,3 +502,22 @@ struct DangerFrame: ViewModifier {
 extension View {
     func dangerFrame(_ on: Bool = true) -> some View { modifier(DangerFrame(on: on)) }
 }
+
+
+/// A page header with Simple and Advanced at its right (ToolViews). Switching remembers the view for Open Tools In: Last Used.
+struct SimpleHeader: View {
+    var title: String
+    var subtitle: String
+    var key: String
+    @Binding var simple: Bool
+
+    var body: some View {
+        HStack(alignment: .top) {
+            PageHeader(title: title, subtitle: subtitle)
+            Spacer()
+            Segmented(options: [("simple", "Simple"), ("advanced", "Advanced")],
+                      selection: Binding(get: { simple ? "simple" : "advanced" },
+                                         set: { simple = $0 == "simple"; AppModel.shared.rememberView(key, simple: simple) }))
+        }
+    }
+}

@@ -136,6 +136,9 @@ private struct GeneralSettings: View {
                       selection: Binding(get: { "\(model.settings.lowSpaceGB)" },
                                          set: { model.settings.lowSpaceGB = LowSpace.normalize(Int($0) ?? LowSpace.defaultGB) }))
         }
+        Card(title: "Open Tools In", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting. Last Used opens each one the way you left it; a tool you haven't opened yet starts in Simple.") {
+            Segmented(options: ToolViews.openInChoices, selection: $model.settings.openToolsIn)
+        }
         Card(title: "Sidebar") {
             SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
                       isOn: $model.settings.groupTools)

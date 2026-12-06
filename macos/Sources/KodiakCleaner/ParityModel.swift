@@ -114,6 +114,28 @@ extension AppModel {
 
     // MARK: Check My Mac
 
+    /// Fix What It Can (the Windows edition's one-click audit): empties the Trash and runs the Cleaner with the person's own
+    /// ticks, only where the checks suggest it, after one question.
+    func fixWhatItCan(_ fixes: [ToolViews.Fix]) {
+        guard !fixes.isEmpty else { return }
+        ask(DialogRequest(title: "Fix What It Can?",
+                          message: "Kodiak Cleaner will:\n" + ToolViews.fixesText(fixes) + "\n\nFree space, startup programs, restarts and the battery need your choice, so they keep their buttons.",
+                          confirm: "Fix What It Can", danger: false) {
+            var chosen = fixes.contains(.clean) ? self.chosenTargets() : []
+            if fixes.contains(.emptyTrash), let trash = self.targets.first(where: { $0.id == "macos.trash" }),
+               !chosen.contains(where: { $0.id == trash.id }) {
+                chosen.append(trash)
+            }
+            guard !chosen.isEmpty else { self.tell("Nothing Ticked", "Tick at least one item on the Cleaner first."); return }
+            self.checkupResults = []
+            self.page = .cleaner
+            self.analyzeTargets(chosen) {
+                if self.bigCleaningStops(chosen) { return }
+                self.cleanTargets(chosen)
+            }
+        })
+    }
+
     /// Reads everything Check My Mac looks at. Slow parts (Trash, software updates) run off the main thread.
     nonisolated static func checkup(history: [String: Cleaner.History]) -> [CheckResult] {
         var results: [CheckResult] = []
