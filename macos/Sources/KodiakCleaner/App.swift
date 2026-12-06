@@ -67,6 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// A free space wipe stops and removes its filler files before Kodiak Cleaner quits; a whole drive must be stopped first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let quit = MainActor.assumeIsolated { WiperModel.shared.shouldQuit() }
+        if quit { MainActor.assumeIsolated { ResourceRecorder.shared.stop() } }
         return quit ? .terminateNow : .terminateCancel
     }
 }

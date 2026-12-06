@@ -15,6 +15,8 @@ public struct RunningProcess: Identifiable, Hashable, Sendable {
     public var cpu: Double       // percent of one core, as ps reports it
     public var memory: Int64     // resident bytes
     public var nice: Int32
+    /// Processor time used since it started, in seconds (every core added together).
+    public var cpuSeconds: Double = 0
     public var path: String      // the program file, or the name when ps doesn't know it
     public var id: Int32 { pid }
 
@@ -44,16 +46,29 @@ public enum Processes {
                                               "SystemUIServer", "ControlCenter", "coreaudiod", "cfprefsd", "distnoted"]
     public static let cores = max(1, ProcessInfo.processInfo.activeProcessorCount)
 
-    /// Parses `ps -axww -o pid=,ppid=,uid=,user=,pcpu=,rss=,nice=,comm=` (rss in KB). The program path is the rest of the line.
+    /// Parses `ps -axww -o pid=,ppid=,uid=,user=,pcpu=,rss=,nice=,time=,comm=` (rss in KB). The program path is the rest of
+    /// the line.
     public static func parse(_ text: String) -> [RunningProcess] {
         text.split(separator: "\n").compactMap { line in
-            let parts = line.split(separator: " ", maxSplits: 7, omittingEmptySubsequences: true)
-            guard parts.count == 8, let pid = Int32(parts[0]), let ppid = Int32(parts[1]), let uid = UInt32(parts[2]),
+            let parts = line.split(separator: " ", maxSplits: 8, omittingEmptySubsequences: true)
+            guard parts.count == 9, let pid = Int32(parts[0]), let ppid = Int32(parts[1]), let uid = UInt32(parts[2]),
                   let cpu = Double(parts[4]), let rss = Int64(parts[5]) else { return nil }
             let nice = Int32(parts[6]) ?? 0
             return RunningProcess(pid: pid, ppid: ppid, uid: uid, user: String(parts[3]), cpu: cpu, memory: rss * 1024, nice: nice,
-                                  path: String(parts[7]).trimmingCharacters(in: .whitespaces))
+                                  cpuSeconds: cpuTime(String(parts[7])), path: String(parts[8]).trimmingCharacters(in: .whitespaces))
         }
+    }
+
+    /// ps's processor time: "1:23.45" (minutes may pass 59), "2:01:23" or "3-02:01:23", in seconds.
+    public static func cpuTime(_ text: String) -> Double {
+        var days = 0.0
+        var rest = Substring(text)
+        if let dash = rest.firstIndex(of: "-") {
+            days = Double(rest[..<dash]) ?? 0
+            rest = rest[rest.index(after: dash)...]
+        }
+        let total = rest.split(separator: ":").reduce(0.0) { $0 * 60 + (Double($1) ?? 0) }
+        return days * 86400 + total
     }
 
     static func run(_ tool: String, _ arguments: [String]) -> String {
@@ -71,7 +86,7 @@ public enum Processes {
 
     /// Every process now.
     public static func snapshot() -> [RunningProcess] {
-        parse(run("/bin/ps", ["-axww", "-o", "pid=,ppid=,uid=,user=,pcpu=,rss=,nice=,comm="]))
+        parse(run("/bin/ps", ["-axww", "-o", "pid=,ppid=,uid=,user=,pcpu=,rss=,nice=,time=,comm="]))
     }
 
     /// Memory in use (active + wired + compressed pages, as Activity Monitor counts it) from `vm_stat`, and the total.

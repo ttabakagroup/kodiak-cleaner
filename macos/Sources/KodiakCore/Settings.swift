@@ -46,6 +46,9 @@ public struct AppSettings: Codable, Equatable {
     public var animations = true
     /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
     public var textSize = 100
+    // Resource Watch (the Windows edition's [Resource Watch]): records only while Kodiak Cleaner is open, off until turned on.
+    public var resourceWatch = false
+    public var resourceKeepDays = 30
     // Supporter
     public var supporterCode = ""
     public var showBadge = true
@@ -77,6 +80,8 @@ public struct AppSettings: Codable, Equatable {
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil
         cookiesToKeep = CookieKeep.clean(get(.cookiesToKeep, d.cookiesToKeep))
         textSize = min(200, max(80, get(.textSize, d.textSize)))
+        resourceWatch = get(.resourceWatch, d.resourceWatch)
+        resourceKeepDays = ResourceWatch.keepChoices.contains(get(.resourceKeepDays, d.resourceKeepDays)) ? get(.resourceKeepDays, d.resourceKeepDays) : 30
         if !["default", "a-z"].contains(settingsSort) { settingsSort = "default" }
         confirmBeforeCleaning = get(.confirmBeforeCleaning, d.confirmBeforeCleaning)
         skipOpenPrograms = get(.skipOpenPrograms, d.skipOpenPrograms)

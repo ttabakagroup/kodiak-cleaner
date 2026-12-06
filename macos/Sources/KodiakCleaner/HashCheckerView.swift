@@ -183,7 +183,7 @@ struct HashCheckerView: View {
         let checks = state.rows.compactMap(state.check)
         let verified = checks.filter { $0.verdict == .verified }.count
         let bad = checks.filter { $0.verdict == .mismatch }.count
-        return "\(plural(count, "hash", "hashes")) in the list. \(verified.formatted()) verified\(bad > 0 ? ", \(bad.formatted()) don't match" : "")."
+        return "\(plural(count, "hash", "hashes")) in the list. \(verified.formatted()) verified\(bad > 0 ? ", \(bad.formatted()) \(bad == 1 ? "doesn't" : "don't") match" : "")."
     }
 
     private func line(_ row: HashState.Row, alternate: Bool) -> some View {

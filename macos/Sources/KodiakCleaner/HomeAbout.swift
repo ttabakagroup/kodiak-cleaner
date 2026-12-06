@@ -22,6 +22,7 @@ let features: [(String, String)] = [
     ("Mass Rename", "Rename many files at once by a pattern, with every new name shown first and Undo Last Rename."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
     ("Programs", "Uninstall apps to the Trash, then clear the files they left in your Library. History puts an app back."),
+    ("Resource Watch", "Which programs used the most processor time and memory over the last hour, day, week or month."),
     ("Scheduled Cleaning", "Clean on chosen days at a set time, or each time you sign in."),
     ("System Information", "This Mac's model, processor, memory, drives and battery health."),
     ("System Junk", "Crash reports, logs, temporary files, Quick Look thumbnails, saved window state and the Trash."),

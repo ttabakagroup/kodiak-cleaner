@@ -75,6 +75,22 @@ enum Screenshots {
         TaskManagerState.shared.memory = Processes.memoryTotals()
         TaskManagerState.shared.mineOnly = false
         TaskManagerState.shared.paused = true   // the capture holds still
+        // Resource Watch: ten sample hours, written to the build machine's own history folder (screenshots only run in CI).
+        let hourNow = Int(Date().timeIntervalSince1970 / 3600)
+        var watchRows: [ResourceWatch.Row] = []
+        let sample: [(String, String, Double, Double, Int64)] = [
+            ("/Applications/Safari.app", "Safari", 420, 62, 2_400_000_000), ("/System/Library/CoreServices/WindowServer", "WindowServer", 190, 35, 610_000_000),
+            ("/Applications/Xcode.app", "Xcode", 150, 48, 1_300_000_000), ("/Applications/Music.app", "Music", 60, 22, 240_000_000),
+            ("/usr/libexec/mds", "mds", 30, 15, 90_000_000)]
+        for back in 0..<10 {
+            for (path, name, cpu, peak, memory) in sample {
+                watchRows.append(.init(hour: hourNow - back, program: path, name: name, cpuSeconds: cpu, cpuPeak: peak, memoryPeak: memory, samples: 700))
+            }
+            watchRows.append(.init(hour: hourNow - back, program: ResourceWatch.total, name: "All Programs", cpuSeconds: 900, cpuPeak: 71, memoryPeak: 6_100_000_000, samples: 700))
+        }
+        ResourceWatch.writeRows(watchRows)
+        ResourceWatchState.shared.found = ResourceWatch.summarize(86400)
+        ResourceWatchState.shared.loaded = true
         ProgramsState.shared.apps = Programs.scan()
         ProgramsState.shared.loaded = true
         for app in ProgramsState.shared.apps.prefix(12) { ProgramsState.shared.sizes[app.path] = Programs.size(app.path) }
@@ -84,7 +100,7 @@ enum Screenshots {
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("undo", .undo, nil), ("sysinfo", .sysinfo, nil),
             ("settings-tools", .settings, .tools),
-            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("rename", .rename, nil), ("taskmanager", .taskmanager, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
+            ("disk", .disk, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("hash", .hash, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("rename", .rename, nil), ("taskmanager", .taskmanager, nil), ("resources", .resources, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-general", .settings, .general), ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),
             ("settings-changelog", .settings, .changelog), ("settings-developer", .settings, .developer),

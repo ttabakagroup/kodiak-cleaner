@@ -3,11 +3,11 @@ import XCTest
 
 final class ProcessesTests: XCTestCase {
     let sample = """
-        1     0    0 root        0.0  12000   0 /sbin/launchd
-      410     1  501 ted        12.5 512000   0 /Applications/Safari.app/Contents/MacOS/Safari
-      411   410  501 ted         3.0 256000   0 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
-      500     1  501 ted         0.0   2048  10 /Applications/My Tool.app/Contents/MacOS/Helper Thing
-      600     1    0 root        1.0   4096   0 /usr/sbin/sshd
+        1     0    0 root        0.0  12000   0   1:02.50 /sbin/launchd
+      410     1  501 ted        12.5 512000   0 125:00.00 /Applications/Safari.app/Contents/MacOS/Safari
+      411   410  501 ted         3.0 256000   0   0:03.25 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+      500     1  501 ted         0.0   2048  10   0:00.00 /Applications/My Tool.app/Contents/MacOS/Helper Thing
+      600     1    0 root        1.0   4096   0 1-02:00:00 /usr/sbin/sshd
     garbage line
     """
 
@@ -23,6 +23,9 @@ final class ProcessesTests: XCTestCase {
         XCTAssertEqual(list[3].nice, 10)
         XCTAssertEqual(list[4].name, "sshd")
         XCTAssertNil(list[4].appPath)
+        XCTAssertEqual(list[0].cpuSeconds, 62.5)
+        XCTAssertEqual(list[1].cpuSeconds, 7500)
+        XCTAssertEqual(list[4].cpuSeconds, 93600)
     }
 
     func testWhyNotEnd() {
