@@ -329,11 +329,16 @@ public static class RowActions
         if (e.OriginalSource is DependencyObject d && (Ancestor<TextBoxBase>(d) is not null || Ancestor<ComboBox>(d) is not null)) return;
         var boxes = ListSelect.Boxes(list).Where(b => b.IsEnabled).ToList();
         menu.Items.Clear();
+        // The row's own actions first (IRowMenu), like a table's page actions above the selection entries.
+        var row = (e.OriginalSource as FrameworkElement ?? Ancestor<FrameworkElement>(e.OriginalSource as DependencyObject))?.DataContext as IRowMenu;
+        if (row is not null)
+            foreach (var (header, glyph, run) in row.MenuActions) menu.Items.Add(Item(header, glyph, run));
         if (boxes.Count < 2)
         {
-            e.Handled = true;
+            if (menu.Items.Count == 0) e.Handled = true;
             return;
         }
+        if (menu.Items.Count > 0) menu.Items.Add(new Separator { Tag = Added });
         if (GetSelectAll(list)) menu.Items.Add(Item("Select All", "", () => { foreach (var b in boxes) ListSelect.Press(b, true); }));
         menu.Items.Add(Item("Select None", "", () => { foreach (var b in boxes) ListSelect.Press(b, false); }));
         if (GetSelectAll(list))

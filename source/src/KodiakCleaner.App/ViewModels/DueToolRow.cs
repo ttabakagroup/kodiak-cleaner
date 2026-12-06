@@ -10,7 +10,7 @@ public sealed record DueDaysOption(int Days, string Label)
 }
 
 /// <summary>One watched tool in Settings > General > Tools That Are Due (Ted, 2026-12-06).</summary>
-public sealed class DueToolRow : ObservableObject
+public sealed class DueToolRow : ObservableObject, IRowMenu
 {
     public DueToolRow(DueTool tool) => Tool = tool;
 
@@ -33,6 +33,15 @@ public sealed class DueToolRow : ObservableObject
             OnPropertyChanged();
         }
     }
+
+    /// <summary>Right-click on the row (Ted, 2026-12-06): run it now, open it, or stop watching it.</summary>
+    public IReadOnlyList<(string Header, string Glyph, Action Run)> MenuActions =>
+    [
+        ($"Run {Name} Now", "\uE768", () => _ = DueToolsWatch.RunAsync([Tool.Key], automatic: false)),
+        ($"Open {Name}", "\uE8A7", () => (System.Windows.Application.Current as App)?.ShowPage(Tool.Key)),
+        (Days == 0 ? $"Watch Every {Tool.DefaultDays} Days" : "Don't Watch", Days == 0 ? "\uE890" : "\uED1A",
+            () => Days = Days == 0 ? Tool.DefaultDays : 0),
+    ];
 
     public void Refresh()
     {

@@ -5,7 +5,7 @@ using KodiakCleaner.Core.Tools;
 namespace KodiakCleaner.App;
 
 /// <summary>One tool that is due, ticked unless you untick it.</summary>
-public sealed class DueChoice : ObservableObject
+public sealed class DueChoice : ObservableObject, IRowMenu
 {
     public DueChoice(DueNow due, DateTime nowUtc)
     {
@@ -21,6 +21,15 @@ public sealed class DueChoice : ObservableObject
     public string Why => Due.Tool.Action + ". " + Due.Tool.Why;
     public string? AdminNote { get; }
     public bool HasAdminNote => AdminNote is not null;
+    /// <summary>Right-click (Ted, 2026-12-06): run this one now, open it, or tick only this one; Select All and the rest follow.</summary>
+    public IReadOnlyList<(string Header, string Glyph, Action Run)> MenuActions =>
+    [
+        ($"Run {Name} Now", "\uE768", () => RunOne?.Invoke(this)),
+        ($"Open {Name}", "\uE8A7", () => (Application.Current as App)?.ShowPage(Key)),
+        ("Select Only This One", "\uE73A", () => SelectOnly?.Invoke(this)),
+    ];
+    internal Action<DueChoice>? RunOne, SelectOnly;
+
     private bool _isChecked = true;
     public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
 }
@@ -43,7 +52,12 @@ public partial class DueToolsWindow : Window
         Intro.Text = DueTools.Message;
         List.ItemsSource = _choices;
         AutoRun.IsChecked = Settings.Current.DueTools.AutoRun;
-        foreach (var c in _choices) c.PropertyChanged += (_, _) => RunButton.IsEnabled = _choices.Any(x => x.IsChecked);
+        foreach (var c in _choices)
+        {
+            c.PropertyChanged += (_, _) => RunButton.IsEnabled = _choices.Any(x => x.IsChecked);
+            c.RunOne = RunOne;
+            c.SelectOnly = only => { foreach (var x in _choices) x.IsChecked = x == only; };
+        }
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
     }
 
@@ -75,6 +89,18 @@ public partial class DueToolsWindow : Window
         var keys = _choices.Where(c => c.IsChecked).Select(c => c.Key).ToList();
         Close();
         _ = DueToolsWatch.RunAsync(keys, automatic: false);
+    }
+
+    /// <summary>Right-click > Run This Now: runs that tool, and the pop-up stays for the rest (or closes when it was the last).</summary>
+    private void RunOne(DueChoice c)
+    {
+        _ = DueToolsWatch.RunAsync([c.Key], automatic: false);
+        _choices.Remove(c);
+        if (_choices.Count == 0) { Close(); return; }
+        List.ItemsSource = null;
+        List.ItemsSource = _choices;
+        Heading.Text = _choices.Count == 1 ? "A Tool Is Due" : $"{_choices.Count} Tools Are Due";
+        RunButton.IsEnabled = _choices.Any(x => x.IsChecked);
     }
 
     private void SaveAutoRun()

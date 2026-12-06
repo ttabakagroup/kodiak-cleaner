@@ -126,6 +126,16 @@ public interface ITickRows
     bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want);
 }
 
+/// <summary>
+/// A row in a list (not a table) with its own right-click actions (Ted, 2026-12-06: Tools That Are Due), shown at the top of the
+/// list's right-click menu above Select All, Select None and Invert Selection.
+/// </summary>
+public interface IRowMenu
+{
+    /// <summary>Header, Segoe Fluent Icons glyph and what it does, in menu order.</summary>
+    IReadOnlyList<(string Header, string Glyph, Action Run)> MenuActions { get; }
+}
+
 public static class TickRows
 {
     /// <summary>Sets the ticks of rows of type <typeparamref name="T"/> inside <paramref name="bulk"/>; false when any row isn't a T.</summary>
