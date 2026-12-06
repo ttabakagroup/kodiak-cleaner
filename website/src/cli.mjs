@@ -87,7 +87,7 @@ Clean Everything (your Clean Everything ticks): 48 items, then 15 registry check
 /** What --page= opens, A to Z by name (CommandLineHelp.Pages). */
 export const cliPages = [
   ["about", "About"], ["archives", "Archives and Discs"], ["boottimer", "Boot Timer"], ["extensions", "Browser Extensions"],
-  ["cleaner", "Cleaner"], ["optimize", "Defrag and TRIM"], ["burner", "Disc Burner"], ["disk", "Disk Analyzer"],
+  ["checkup", "Check My PC"], ["cleaner", "Cleaner"], ["optimize", "Defrag and TRIM"], ["burner", "Disc Burner"], ["disk", "Disk Analyzer"],
   ["wiper", "Drive Wiper"], ["drivers", "Driver Cleaner"], ["duplicates", "Duplicate Finder"], ["emptyfolders", "Empty Folders"],
   ["hash", "Hash Checker"], ["integrity", "Integrity Check"], ["largefiles", "Large Files"], ["rename", "Mass Rename"],
   ["programs", "Programs"], ["registry", "Registry"], ["resources", "Resource Watch"], ["tasks", "Scheduled Tasks"],

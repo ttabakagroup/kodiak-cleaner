@@ -1,0 +1,123 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows.Input;
+using KodiakCleaner.Core.Cleaning;
+using KodiakCleaner.Core.Startup;
+using KodiakCleaner.Core.Tools;
+using KodiakCleaner.Core.Util;
+using Microsoft.Win32;
+
+namespace KodiakCleaner.App.ViewModels;
+
+/// <summary>One line on Check My PC, with its button.</summary>
+public sealed class CheckRow
+{
+    public CheckRow(CheckResult r, Action<string> navigate)
+    {
+        Result = r;
+        OpenCommand = new RelayCommand(() => navigate(r.ActionPage));
+    }
+    public CheckResult Result { get; }
+    public string Title => Result.Title;
+    public string Detail => Result.Detail;
+    public bool IsGood => Result.Level == CheckLevel.Good;
+    public bool IsNotice => Result.Level == CheckLevel.Notice;
+    public bool IsWarning => Result.Level == CheckLevel.Warning;
+    /// <summary>Segoe Fluent Icons: a tick, an info mark or a warning triangle.</summary>
+    public string Glyph => Result.Level switch { CheckLevel.Good => "\uE73E", CheckLevel.Notice => "\uE946", _ => "\uE7BA" };
+    public bool HasAction => Result.ActionPage.Length > 0;
+    public string ActionLabel => Result.ActionLabel;
+    public ICommand OpenCommand { get; }
+}
+
+/// <summary>
+/// Check My PC (clarity review feature, 0.9.43): a quick read-only look at free space, the last cleaning, startup programs, restore
+/// points, the Recycle Bin, restarts and the battery, each with a button to the tool that deals with it. The rules are in
+/// <see cref="PcCheckup"/>; this reads the numbers in the background. Nothing is changed and nothing leaves the PC.
+/// </summary>
+public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
+{
+    private readonly Action<string> _navigate;
+
+    public CheckupViewModel(Action<string> navigate)
+    {
+        _navigate = navigate;
+        CheckCommand = new RelayCommand(() => _ = CheckAsync(), () => !IsBusy);
+    }
+
+    public ObservableCollection<CheckRow> Results { get; } = new();
+    public ICommand CheckCommand { get; }
+
+    private bool _isBusy;
+    public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
+
+    private string _summary = "";
+    public string Summary { get => _summary; private set => Set(ref _summary, value); }
+
+    private string _checkedAt = "";
+    public string CheckedAt { get => _checkedAt; private set => Set(ref _checkedAt, value); }
+
+    private bool _loaded;
+    public void EnsureLoaded()
+    {
+        if (_loaded) return;
+        _loaded = true;
+        _ = CheckAsync();
+    }
+
+    private async Task CheckAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        Summary = "Checking…";
+        using var task = BackgroundTasks.Start(this, "Checking Your PC");
+        try
+        {
+            var results = await Task.Run(Collect);
+            Results.Clear();
+            foreach (var r in PcCheckup.Order(results)) Results.Add(new CheckRow(r, _navigate));
+            Summary = PcCheckup.Summary(results);
+            CheckedAt = $"Checked at {DateTime.Now:t}. Nothing was changed.";
+            ActivityLog.Write("Check My PC", Summary + " " + string.Join("; ", results.Where(r => r.Level != CheckLevel.Good).Select(r => r.Title)));
+        }
+        catch (Exception e)
+        {
+            Summary = "The check couldn't finish: " + e.Message;
+            ActivityLog.Error("Check My PC", e);
+        }
+        finally { IsBusy = false; }
+    }
+
+    /// <summary>Each check on its own, so one that fails (or needs administrator rights) is just left out.</summary>
+    private static List<CheckResult> Collect()
+    {
+        var list = new List<CheckResult>();
+        void Try(string what, Func<CheckResult?> read)
+        {
+            try { if (read() is { } r) list.Add(r); }
+            catch (Exception e) { ActivityLog.Write("Check My PC", $"{what} couldn't be checked: {e.GetType().Name}: {e.Message}"); }
+        }
+
+        Try("Free space", () =>
+        {
+            var d = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\");
+            return PcCheckup.FreeSpace(d.Name, d.AvailableFreeSpace, d.TotalSize);
+        });
+        Try("Last cleaning", () =>
+        {
+            var last = CleaningRecords.Load(CleanReports.RecordsFolder).Where(r => !r.ScanOnly).Select(r => (DateTime?)r.Started).Max();
+            return PcCheckup.LastCleaning(last, DateTime.Now);
+        });
+        Try("Startup", () => PcCheckup.Startup(StartupManager.List().Count(i => i.Enabled)));
+        // Reading restore points needs administrator rights; without them this line is left out.
+        Try("Restore points", () => PcCheckup.RestorePoint(RestorePoints.List().Select(p => (DateTime?)p.Created).Max(), DateTime.Now));
+        Try("Recycle Bin", () => { var (bytes, items) = RecycleBin.Query(); return PcCheckup.RecycleBin(bytes, items); });
+        Try("Restart", () =>
+        {
+            using var pending = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");
+            return PcCheckup.Uptime(TimeSpan.FromMilliseconds(Environment.TickCount64), pending is not null);
+        });
+        Try("Battery", () => SystemDetails.BatteryPercent() is { } p ? PcCheckup.Battery(p) : null);
+        return list;
+    }
+}

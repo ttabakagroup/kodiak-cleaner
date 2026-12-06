@@ -21,7 +21,7 @@ public static class ToolGroups
     /// <summary>Page key to heading.</summary>
     public static readonly IReadOnlyDictionary<string, string> ByKey = new Dictionary<string, string>
     {
-        ["cleaner"] = Cleaning, ["registry"] = Cleaning,
+        ["checkup"] = Cleaning, ["cleaner"] = Cleaning, ["registry"] = Cleaning,
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
         ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
@@ -32,6 +32,7 @@ public static class ToolGroups
     /// <summary>Extra words Find a Tool matches besides the page's own name (what people call the job).</summary>
     public static readonly IReadOnlyDictionary<string, string> Keywords = new Dictionary<string, string>
     {
+        ["checkup"] = "check health scan problems slow overview status home everything",
         ["cleaner"] = "junk temp temporary cache browser cookies history space clean",
         ["registry"] = "registry fix errors broken entries",
         ["startup"] = "startup start boot slow login sign-in autorun",

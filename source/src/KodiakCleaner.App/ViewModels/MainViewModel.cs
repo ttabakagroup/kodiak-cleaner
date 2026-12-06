@@ -36,6 +36,7 @@ public sealed class MainViewModel : ObservableObject
         BootTimer = new BootTimerViewModel(Startup, Navigate);
         Optimize = new OptimizeViewModel();
         UpdateHistory = new UpdateHistoryViewModel();
+        Checkup = new CheckupViewModel(Navigate);
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -62,6 +63,7 @@ public sealed class MainViewModel : ObservableObject
 
         // Glyphs from Segoe Fluent Icons / Segoe MDL2 Assets. Every page here can be pinned to Favorites (Ted, 2026-10-23);
         // the rest show under Tools, A to Z (Ted's choice). The key is the page's --page= name.
+        Pinnable.Add(new NavPage("Check My PC", "\uE9D9", Checkup, OnNavigated, key: "checkup"));
         Pinnable.Add(new NavPage("Cleaner", "\uE74D", Cleaner, OnNavigated, key: "cleaner"));
         Pinnable.Add(new NavPage("Registry", "\uE943", Registry, OnNavigated, key: "registry"));
         Pinnable.Add(new NavPage("Startup", "\uE7E8", Startup, OnNavigated, key: "startup"));
@@ -161,6 +163,7 @@ public sealed class MainViewModel : ObservableObject
     public RestoreViewModel Restore { get; }
     public WiperViewModel Wiper { get; }
     public BootTimerViewModel BootTimer { get; }
+    public CheckupViewModel Checkup { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -611,6 +614,7 @@ public sealed class MainViewModel : ObservableObject
         ["restore"] = Restore,
         ["wiper"] = Wiper,
         ["boottimer"] = BootTimer,
+        ["checkup"] = Checkup,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

@@ -8,6 +8,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.42 Beta] - 2026-12-06
 
 ### New
+- Check My PC, a new tool at the top of the Cleaning heading: a quick look at free space, the last cleaning, startup programs, restore points, the Recycle Bin, restarts and a laptop's battery, worst first, each with a button to the tool that fixes it. It only reads; nothing is changed.
 - Battery Health: on a laptop, System Information shows how much charge the battery holds compared with when it was new (Good, Worn or Replace Soon). Advanced adds its capacity when new and now, and how many charge cycles it has been through.
 - Low Space Alert: when a drive in your PC is almost full, Kodiak Cleaner tells you once, and clicking the notification opens the Cleaner. Choose the amount, or turn it off, in Settings > General > Warn Me When a Drive Is Almost Full (under 10 GB free unless you change it).
 

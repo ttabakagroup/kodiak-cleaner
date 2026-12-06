@@ -137,6 +137,7 @@ public static class CommandLineHelp
         new("archives", "Archives and Discs"),
         new("boottimer", "Boot Timer"),
         new("extensions", "Browser Extensions"),
+        new("checkup", "Check My PC"),
         new("cleaner", "Cleaner"),
         new("optimize", "Defrag and TRIM"),
         new("burner", "Disc Burner"),

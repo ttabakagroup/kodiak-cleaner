@@ -67,6 +67,15 @@ public static partial class SystemDetails
     /// Battery Health (0.9.43): laptops only (a desktop has no battery rows). Capacity and cycles come from root\WMI, which the
     /// battery driver fills; some batteries don't report them, and then only the charge shows.
     /// </summary>
+    /// <summary>The battery's health percent (Check My PC), or null with no battery or no capacity numbers.</summary>
+    public static int? BatteryPercent()
+    {
+        if (Query("SELECT Name FROM Win32_Battery").Count == 0) return null;
+        var designed = Query("SELECT DesignedCapacity FROM BatteryStaticData", @"root\WMI").Select(r => Number(r, "DesignedCapacity")).FirstOrDefault(n => n > 0);
+        var full = Query("SELECT FullChargedCapacity FROM BatteryFullChargedCapacity", @"root\WMI").Select(r => Number(r, "FullChargedCapacity")).FirstOrDefault(n => n > 0);
+        return BatteryHealth.Percent(designed, full);
+    }
+
     public static IEnumerable<SystemFact> Battery()
     {
         var batteries = Query("SELECT Name, EstimatedChargeRemaining FROM Win32_Battery");
