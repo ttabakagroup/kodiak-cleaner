@@ -33,7 +33,8 @@ final class IntegrityCheckTests: XCTestCase {
         try FileManager.default.createDirectory(atPath: home + "/Applications/Zed.app", withIntermediateDirectories: true)
         try FileManager.default.createDirectory(atPath: home + "/Applications/alpha.app", withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(atPath: home) }
-        XCTAssertEqual(IntegrityCheck.apps(home: home).suffix(2).map { ($0 as NSString).lastPathComponent }.filter { $0 == "alpha.app" || $0 == "Zed.app" }.count, 2)
+        let mine = IntegrityCheck.apps(home: home).filter { $0.hasPrefix(home) }.map { ($0 as NSString).lastPathComponent }
+        XCTAssertEqual(mine, ["alpha.app", "Zed.app"])
         let app = IntegrityCheck.checkApp(home + "/Applications/Zed.app") { _, _ in (1, "x: a sealed resource is missing or invalid") }
         XCTAssertEqual(app.name, "Zed")
         XCTAssertEqual(IntegrityCheck.summary([app]), "1 problem found (1 app checked).")
