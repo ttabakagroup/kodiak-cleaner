@@ -95,6 +95,7 @@ public sealed class SettingsViewModel : ObservableObject
         CopyCommandCommand = new RelayCommand<string>(CopyCommand);
         BackUpRegistryCommand = new RelayCommand(BackUpRegistryAsync, () => !IsBackingUp);
         BackUpSettingsCommand = new RelayCommand(BackUpSettings);
+        RestoreSettingsCommand = new RelayCommand(RestoreSettings);
         CheckForUpdatesCommand = new RelayCommand(CheckForUpdatesAsync, () => !IsCheckingUpdates);
         InstallUpdateCommand = new RelayCommand(InstallUpdateAsync, () => _available is not null && !IsCheckingUpdates);
         SeeWhatsNewCommand = new RelayCommand(() => ShowUpdateChanges(), () => _availableChanges is not null && !IsCheckingUpdates);
@@ -289,6 +290,8 @@ public sealed class SettingsViewModel : ObservableObject
     }
     public ICommand BackUpRegistryCommand { get; }
     public ICommand BackUpSettingsCommand { get; }
+    /// <summary>Restore Settings (0.9.43): puts a Back Up Settings copy back, with its histories, and restarts.</summary>
+    public ICommand RestoreSettingsCommand { get; }
 
     // ---- Tools (Ted, 0.9.1 Beta): each tool can be turned off, which only hides it from the sidebar ----
 
@@ -426,6 +429,59 @@ public sealed class SettingsViewModel : ObservableObject
             SettingsBackupStatus = "The settings couldn't be backed up: " + e.Message;
         }
     }
+    /// <summary>
+    /// Restore Settings (Ted, 2026-12-06: "settings backup ... easy to move to a new PC"): pick a *_Settings.ini that Back Up Settings
+    /// saved (from this PC's Backups\Settings or one copied from another PC). The settings in use now are backed up first, the
+    /// chosen file and its same-time Programs and Startup histories are copied into place, and Kodiak Cleaner restarts with them.
+    /// </summary>
+    private void RestoreSettings()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Restore Settings",
+            Filter = "Kodiak Cleaner Settings Backups (*_Settings.ini)|*_Settings.ini|Settings Files (*.ini)|*.ini",
+            InitialDirectory = System.IO.Directory.Exists(Settings.Data.Settings) ? Settings.Data.Settings : null,
+        };
+        if (dialog.ShowDialog() != true) return;
+        var chosen = dialog.FileName;
+        if (!Dialogs.Confirm($"Restore the settings in {System.IO.Path.GetFileName(chosen)}? Your current settings are backed up first, then Kodiak Cleaner restarts with the restored ones.")) return;
+        if (!MainWindow.ConfirmExit("Restart")) return;
+        BackUpSettings();
+        try
+        {
+            if (!System.IO.File.ReadAllText(chosen).Contains("[General]", StringComparison.OrdinalIgnoreCase)) throw new System.IO.IOException("That file isn't a settings file Kodiak Cleaner can read.");
+            var stem = System.IO.Path.GetFileName(chosen);
+            var stamp = stem.EndsWith("_Settings.ini", StringComparison.OrdinalIgnoreCase) ? stem[..^"_Settings.ini".Length] : null;
+            var dir = System.IO.Path.GetDirectoryName(chosen)!;
+            Settings.HoldSaves = true; // closing must not write the old settings back over the restored file
+            System.IO.File.Copy(chosen, Settings.FilePath, overwrite: true);
+            var restored = new List<string> { "settings" };
+            if (stamp is not null)
+                foreach (var (folder, file, label) in new[]
+                {
+                    (ProgramHistoryStore.Folder, Core.Programs.ProgramHistory.FileName, "Programs History"),
+                    (StartupHistoryStore.Folder, Core.Startup.StartupHistory.FileName, "Startup History"),
+                })
+                {
+                    var saved = System.IO.Path.Combine(dir, $"{stamp}_{label}.json");
+                    if (!System.IO.File.Exists(saved)) continue;
+                    System.IO.Directory.CreateDirectory(folder);
+                    System.IO.File.Copy(saved, System.IO.Path.Combine(folder, file), overwrite: true);
+                    restored.Add(label);
+                }
+            ActivityLog.Write("Backups", $"Restored {string.Join(", ", restored)} from {chosen}; restarting.");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Integration.LaunchPath,
+                $"{Elevation.RestartedArg} {Integration.PageArgPrefix}application") { UseShellExecute = true });
+            System.Windows.Application.Current.Shutdown();
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            Settings.HoldSaves = false;
+            MainWindow.ExitCancelled();
+            SettingsBackupStatus = "The settings couldn't be restored: " + e.Message;
+        }
+    }
+
     public ICommand CheckForUpdatesCommand { get; }
     public ICommand InstallUpdateCommand { get; }
     /// <summary>Opens the list of changes in every version the found update brings (Ted, 2026-12-03).</summary>

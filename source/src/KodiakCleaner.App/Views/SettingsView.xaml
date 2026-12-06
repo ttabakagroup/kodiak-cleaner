@@ -761,10 +761,13 @@
             <Border Style="{StaticResource Card}" DataContext="{Binding Context}" VerticalAlignment="Top">
                 <StackPanel>
                     <DockPanel Margin="0" Style="{StaticResource SettingRow}">
-                        <Button DockPanel.Dock="Right" Content="Back Up Settings" Command="{Binding BackUpSettingsCommand}" Margin="0" VerticalAlignment="Center" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Restore Settings" Command="{Binding RestoreSettingsCommand}" Margin="0,0,8,0" />
+                            <Button Content="Back Up Settings" Command="{Binding BackUpSettingsCommand}" Margin="0" />
+                        </StackPanel>
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Back Up Settings" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Saves a dated copy of KodiakCleaner.ini and your Programs and Startup histories in Backups\Settings. To restore them, close Kodiak Cleaner and copy the backups over KodiakCleaner.ini, Backups\Programs History\history.json and Backups\Startup History\history.json."
+                            <TextBlock Text="Saves a dated copy of KodiakCleaner.ini and your Programs and Startup histories in Backups\Settings. Restore Settings puts one back and restarts Kodiak Cleaner; your current settings are backed up first. To move to a new PC, copy a backup's files there and pick its Settings.ini."
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding SettingsBackupStatus}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" Margin="0,4,0,0" />
                         </StackPanel>

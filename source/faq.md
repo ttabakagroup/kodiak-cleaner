@@ -78,6 +78,8 @@ Open Settings, General and set Open Kodiak Cleaner As to In the System Tray (not
 
 ## How Do I Undo a Change?
 
+Open Undo Center under Tools: it lists every way to undo in one place, with a button for each.
+
 - Programs and Startup: History on each page restores what you removed.
 - Registry: every fix is saved as a .reg file in Backups\Registry first. Double-click it to put the keys back.
 - Files from Duplicate Finder, Large Files and Empty Folders: restore them from the Recycle Bin.

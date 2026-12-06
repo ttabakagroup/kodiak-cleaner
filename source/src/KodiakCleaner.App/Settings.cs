@@ -297,8 +297,12 @@ public sealed class Settings
         Current = s;
     }
 
+    /// <summary>Restore Settings (0.9.43) copied a backup over the settings file and restarts: nothing may write over it now.</summary>
+    public static bool HoldSaves { get; set; }
+
     public void Save()
     {
+        if (HoldSaves) return;
         if (LoadProblem is not null)
         {
             // Saving now would replace the person's real settings with the defaults this copy fell back to.
