@@ -54,7 +54,9 @@ struct KodiakCleanerApp: App {
             }
         }
         // The menu bar icon (the Windows edition's system tray icon, on at first; General > Menu Bar turns it off).
-        MenuBarExtra(isInserted: $model.settings.showMenuBarIcon) {
+        // Left out of --screenshots runs: with it, the screenshot run never started on GitHub's Mac.
+        MenuBarExtra(isInserted: Binding(get: { model.settings.showMenuBarIcon && !CommandLine.arguments.contains("--screenshots") },
+                                         set: { model.settings.showMenuBarIcon = $0 })) {
             MenuBarMenu().environmentObject(model)
         } label: {
             Image(nsImage: MenuBarMenu.icon)
