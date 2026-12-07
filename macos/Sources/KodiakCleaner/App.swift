@@ -53,43 +53,56 @@ struct KodiakCleanerApp: App {
                 Button("Contact & Feedback") { model.showSettings(.feedback) }
             }
         }
-        // The menu bar icon (the Windows edition's system tray icon, on at first; General > Menu Bar turns it off).
-        // Left out of --screenshots runs: with it, the screenshot run never started on GitHub's Mac.
-        MenuBarExtra(isInserted: Binding(get: { model.settings.showMenuBarIcon && !CommandLine.arguments.contains("--screenshots") },
-                                         set: { model.settings.showMenuBarIcon = $0 })) {
-            MenuBarMenu().environmentObject(model)
-        } label: {
-            Image(nsImage: MenuBarMenu.icon)
-                .accessibilityLabel(AppInfo.shortName)
-        }
     }
 }
 
-/// The menu bar icon's menu, in the Windows tray menu's order.
-struct MenuBarMenu: View {
-    @EnvironmentObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
+/// The menu bar icon (the Windows edition's tray icon, Ted 2026-12-06): an AppKit status item, made after launch and
+/// never in --screenshots or --self-test runs. General > Menu Bar > Always Show the Menu Bar Icon turns it off.
+@MainActor
+final class MenuBarIcon: NSObject {
+    static let shared = MenuBarIcon()
+    private var item: NSStatusItem?
 
-    var body: some View {
-        Button("Open Kodiak Cleaner") {
-            openWindow(id: "main")
-            NSApp.activate(ignoringOtherApps: true)
+    func update(_ on: Bool) {
+        if on && item == nil && !CommandLine.arguments.contains("--screenshots") {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            if let path = Resources.path("logo.png"), let image = NSImage(contentsOfFile: path) {
+                image.size = NSSize(width: 18, height: 18)
+                item.button?.image = image
+            } else {
+                item.button?.title = "KC"
+            }
+            item.button?.toolTip = AppInfo.shortName
+            item.button?.setAccessibilityLabel(AppInfo.shortName)
+            let menu = NSMenu()
+            // The Windows tray menu's order: Open, a line, Run Cleaner Now, a line, Exit (Quit on a Mac).
+            menu.addItem(entry("Open Kodiak Cleaner", #selector(open)))
+            menu.addItem(.separator())
+            menu.addItem(entry("Run Cleaner Now", #selector(runCleaner)))
+            menu.addItem(.separator())
+            menu.addItem(entry("Quit Kodiak Cleaner", #selector(quit)))
+            item.menu = menu
+            self.item = item
+        } else if !on, let item {
+            NSStatusBar.system.removeStatusItem(item)
+            self.item = nil
         }
-        Divider()
-        Button("Run Cleaner Now") { MenuBarMenu.runCleaner() }
-        Divider()
-        Button("Quit Kodiak Cleaner") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 
-    /// The bear logo at menu bar size (18 points), as the Windows tray shows the app's icon.
-    @MainActor static let icon: NSImage = {
-        let image = Resources.path("logo.png").flatMap { NSImage(contentsOfFile: $0) } ?? NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil) ?? NSImage()
-        image.size = NSSize(width: 18, height: 18)
-        return image
-    }()
+    private func entry(_ title: String, _ action: Selector) -> NSMenuItem {
+        let menuItem = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        menuItem.target = self
+        return menuItem
+    }
+
+    @objc private func open() {
+        NSApp.activate(ignoringOtherApps: true)
+        // The app quits with its last window, so the main window is always there to bring forward.
+        NSApp.windows.first { $0.canBecomeMain }?.makeKeyAndOrderFront(nil)
+    }
 
     /// Cleans the ticked items without a window, as Clean Now does (the same lock keeps two cleanings apart).
-    @MainActor static func runCleaner() {
+    @objc private func runCleaner() {
         guard let executable = Bundle.main.executablePath else { return }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
@@ -97,11 +110,14 @@ struct MenuBarMenu: View {
         try? process.run()
         AppModel.shared.showNotice("Cleaning with your ticks in the background.")
     }
+
+    @objc private func quit() { NSApp.terminate(nil) }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let arguments = CommandLine.arguments
+        MainActor.assumeIsolated { MenuBarIcon.shared.update(AppModel.shared.settings.showMenuBarIcon) }
         if let index = arguments.firstIndex(of: "--screenshots"), index + 1 < arguments.count {
             let folder = arguments[index + 1]
             Task { @MainActor in

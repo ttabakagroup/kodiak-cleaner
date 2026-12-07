@@ -127,6 +127,7 @@ final class AppModel: ObservableObject {
             if settings.showDonationPrompt && plan.isSupporter { settings.showDonationPrompt = false }
             if settings.selected != oldValue.selected { selectedCache = nil }
             if settings.cookiesToKeep != oldValue.cookiesToKeep { CookieKeep.sites = settings.cookiesToKeep }
+            if settings.showMenuBarIcon != oldValue.showMenuBarIcon { MenuBarIcon.shared.update(settings.showMenuBarIcon) }
             if settings != oldValue { settings.save() }
         }
     }
