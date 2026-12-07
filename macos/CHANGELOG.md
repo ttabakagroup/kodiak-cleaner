@@ -5,6 +5,10 @@
 ### General
 - **Menu bar icon** (the Windows edition's system tray icon, on at first): while Kodiak Cleaner is open, the bear sits in the menu bar with Open Kodiak Cleaner, Run Cleaner Now and Quit Kodiak Cleaner, in the Windows tray menu's order. Settings > General > Menu Bar > Always Show the Menu Bar Icon turns it off. Not on Mac: Fix Registry Issues Now (no registry).
 - **Menus follow Light or Dark** (as the Windows edition 0.9.48 themes every menu): right-click, text box and menu bar menus are drawn by macOS, which takes the app's Light or Dark choice but not a color scheme's own colors.
+- **Motion, as on Windows 0.9.50:** a page rises in as it opens and its first cards follow one after another; pop-ups grow in; buttons press in; switch knobs spring across. All of it is off with Settings > Appearance > Animations off or with macOS Reduce Motion on.
+- **Nothing jumps:** the Duplicate Finder's progress line keeps its space while idle.
+- **Choice cards:** Mass Rename Simple (Number Them, Name by Date Taken, Tidy the Names) and Duplicate Finder Simple (My Files, Every Drive, A Folder) are cards of one size with the Windows wording. The name box and Change Folder… stay in their card, grayed out until it's picked.
+- **Step buttons one size:** Scan for Drive Health, Deep Scan and USB Writer's start button.
 
 ## [0.8.20 Dev] - 2026-12-06
 

@@ -5,6 +5,7 @@ import SwiftUI
 struct Themed<Content: View>: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -12,6 +13,7 @@ struct Themed<Content: View>: View {
         content
             .environment(\.theme, theme)
             .tint(theme.accent)
+            .environment(\.motion, model.settings.animations && !reduceMotion && !Motion.still)
             .transaction { if !model.settings.animations { $0.animation = nil } }
     }
 }
@@ -40,6 +42,8 @@ struct MainLayout: View {
                     DonationBanner().padding(.horizontal, 28).padding(.top, 16)
                 }
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .enterMotion(page: true)
+                    .id(model.page)
                 if let notice = model.notice { NoticeBar(text: notice) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -48,7 +52,7 @@ struct MainLayout: View {
         .background(theme.bg)
         // A pop-up shows over the window, or over the sheet that's open (macOS can't stack two sheets on one view).
         .sheet(item: Binding(get: { model.sheet == nil ? model.dialog : nil }, set: { model.dialog = $0 })) { request in
-            Themed { DialogView(request: request) }.environmentObject(model)
+            Themed { DialogView(request: request).popMotion() }.environmentObject(model)
         }
         .sheet(item: $model.sheet) { sheet in
             Themed {
@@ -68,7 +72,7 @@ struct MainLayout: View {
             }
             .environmentObject(model)
             .sheet(item: Binding(get: { model.sheet != nil ? model.dialog : nil }, set: { model.dialog = $0 })) { request in
-                Themed { DialogView(request: request) }.environmentObject(model)
+                Themed { DialogView(request: request).popMotion() }.environmentObject(model)
             }
         }
     }
