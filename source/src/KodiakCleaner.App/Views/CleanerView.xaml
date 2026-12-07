@@ -72,7 +72,7 @@
                     <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,2,16,0" />
                     <ProgressBar IsIndeterminate="{Binding CleanTask.NoPercent, Mode=OneWay, FallbackValue=True, TargetNullValue=True}"
                                  Minimum="0" Maximum="100" Value="{Binding CleanTask.PercentValue, Mode=OneWay, FallbackValue=0}" Margin="0,10,16,0"
-                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                     <tc:TaskClock Margin="0,6,16,0" />
                 </StackPanel>
             </DockPanel>

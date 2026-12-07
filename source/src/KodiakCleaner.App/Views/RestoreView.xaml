@@ -68,7 +68,7 @@
                             <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
                                        Text="Make one right before a big install: Windows keeps these until it needs the space, much longer than Point-in-Time Restore's 72 hours." />
-                            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -155,7 +155,7 @@
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
                                            Visibility="{Binding SetByOrganization, Converter={StaticResource BoolToVis}}"
                                            Text="Your organization manages these settings, so they can't be changed here." />
-                                <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                                <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                             </StackPanel>
                         </DockPanel>
                     </StackPanel>

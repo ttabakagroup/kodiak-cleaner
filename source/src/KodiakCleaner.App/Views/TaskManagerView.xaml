@@ -420,7 +420,7 @@
                         <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                             <TextBlock Text="{Binding LockTarget}" FontFamily="Consolas" FontSize="12" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding LockSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                         </StackPanel>
                         <DataGrid x:Name="LockerGrid" ItemsSource="{Binding Lockers}" SelectedItem="{Binding SelectedLocker}" IsReadOnly="True"
                                   views:Placeholder.Title="Nothing Checked Yet" views:Placeholder.Action="Pick Files" views:Placeholder.Command="{Binding PickFilesCommand}"

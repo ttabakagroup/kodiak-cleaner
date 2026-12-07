@@ -102,6 +102,8 @@ public sealed class SettingsViewModel : ObservableObject
         CheckForUpdatesCommand = new RelayCommand(CheckForUpdatesAsync, () => !IsCheckingUpdates);
         InstallUpdateCommand = new RelayCommand(InstallUpdateAsync, () => _available is not null && !IsCheckingUpdates);
         SeeWhatsNewCommand = new RelayCommand(() => ShowUpdateChanges(), () => _availableChanges is not null && !IsCheckingUpdates);
+        UpdateButtonCommand = new RelayCommand(() => UpdatePhase == UpdatePhase.Ready ? InstallReadyNow() : _available is not null ? InstallUpdateAsync() : CheckForUpdatesAsync(),
+            () => !IsCheckingUpdates);
         BuildChoices();
 
         // Default order (Ted, 2026-10-23): General first, then the pages people open most, under each heading. Sort By › A to Z
@@ -891,6 +893,30 @@ public sealed class SettingsViewModel : ObservableObject
     public bool UpdateAvailable => _available is not null;
     public bool HasUpdateChanges => _availableChanges is not null;
 
+    // The Check for Updates button animates in place instead of a busy bar appearing under it (Ted, 2026-12-06): it turns while
+    // checking, draws its progress around its own edge while an update downloads, and shows a tick when Kodiak Cleaner is up to
+    // date. One button: it checks, or installs once a version has been found. Views/UpdateButton draws it.
+    private UpdatePhase _updatePhase = UpdatePhase.Idle;
+    public UpdatePhase UpdatePhase { get => _updatePhase; private set { if (Set(ref _updatePhase, value)) OnPropertyChanged(nameof(UpdateButtonText)); } }
+
+    private double _updateProgress;
+    /// <summary>How much of the update has downloaded, 0 to 1 (the button's edge).</summary>
+    public double UpdateProgress { get => _updateProgress; private set => Set(ref _updateProgress, value); }
+
+    public string UpdateButtonText => UpdatePhase switch
+    {
+        UpdatePhase.Checking => "Checking…",
+        UpdatePhase.Downloading => $"Downloading {Math.Round(UpdateProgress * 100)}%",
+        UpdatePhase.Current => "You're Up to Date",
+        UpdatePhase.Ready => "Install and Restart",
+        _ when _available is { } offered => UpdateService.CanInstall(offered) ? $"Install {offered.Version.ToString(3)}" : "Get the Update",
+        _ => "Check for Updates",
+    };
+
+    /// <summary>Check, or install what the last check found.</summary>
+    public RelayCommand UpdateButtonCommand { get; private set; } = null!;
+    private CancellationTokenSource? _currentFade;
+
     public string LastChecked => Integration.IsStore ? StoreUpdatesText
         : S.LastUpdateCheckUtc is { } t ? $"Last checked {t.ToLocalTime():g}." : "Never checked.";
 
@@ -1099,10 +1125,14 @@ public sealed class SettingsViewModel : ObservableObject
             return;
         }
         IsCheckingUpdates = true;
+        _currentFade?.Cancel();
+        UpdatePhase = UpdatePhase.Checking;
         UpdateStatus = "Checking…";
+        bool upToDate = false;
         try
         {
             var result = await UpdateService.CheckAsync();
+            upToDate = !result.Available && result.Info is not null;
             _available = result.Available ? result.Info : null;
             // Every version between this one and the new one (Ted, 2026-12-03), so skipped versions' changes show too.
             _availableChanges = _available is { } offered ? await UpdateService.ChangesAsync(offered) : null;
@@ -1113,6 +1143,9 @@ public sealed class SettingsViewModel : ObservableObject
         finally
         {
             IsCheckingUpdates = false;
+            UpdatePhase = upToDate ? UpdatePhase.Current : UpdatePhase.Idle;
+            OnPropertyChanged(nameof(UpdateButtonText));
+            if (upToDate) _ = BackToIdleLater();
             OnPropertyChanged(nameof(UpdateAvailable));
             OnPropertyChanged(nameof(HasUpdateChanges));
             OnPropertyChanged(nameof(LastChecked));
@@ -1142,9 +1175,18 @@ public sealed class SettingsViewModel : ObservableObject
         }
         IsCheckingUpdates = true;
         UpdateStatus = $"Downloading Kodiak Cleaner {info.Version.ToString(3)}…";
+        UpdateProgress = 0;
+        UpdatePhase = UpdatePhase.Downloading;
+        bool ready = false;
         try
         {
-            await UpdateService.DownloadAsync(info);
+            await UpdateService.DownloadAsync(info, progress: new Progress<double>(p =>
+            {
+                UpdateProgress = p;
+                OnPropertyChanged(nameof(UpdateButtonText));
+            }));
+            ready = true;
+            UpdateProgress = 1;
             if (Dialogs.Confirm($"Kodiak Cleaner {info.Version.ToString(3)} is downloaded and verified. Close Kodiak Cleaner and install it now?")
                 && MainWindow.ConfirmExit()) // a scan or clean still running on another page is asked about first
                 UpdateService.InstallPendingNow();
@@ -1155,7 +1197,27 @@ public sealed class SettingsViewModel : ObservableObject
         {
             UpdateStatus = "Update failed: " + e.Message;
         }
-        finally { IsCheckingUpdates = false; }
+        finally
+        {
+            IsCheckingUpdates = false;
+            UpdatePhase = ready ? UpdatePhase.Ready : UpdatePhase.Idle;
+            if (!ready) UpdateProgress = 0;
+        }
+    }
+
+    /// <summary>The button after a download: close and install now (asked about running work first, like Install Now).</summary>
+    private Task InstallReadyNow()
+    {
+        if (MainWindow.ConfirmExit()) UpdateService.InstallPendingNow();
+        return Task.CompletedTask;
+    }
+
+    /// <summary>"You're Up to Date" stays on the button for a few seconds, then it reads Check for Updates again.</summary>
+    private async Task BackToIdleLater()
+    {
+        var cts = _currentFade = new CancellationTokenSource();
+        try { await Task.Delay(3500, cts.Token); } catch (TaskCanceledException) { return; }
+        if (UpdatePhase == UpdatePhase.Current) UpdatePhase = UpdatePhase.Idle;
     }
 
     private void BuildChoices()
@@ -1322,3 +1384,6 @@ public sealed class ToolChoice : ObservableObject
         OnPropertyChanged(nameof(IsShown));
     }
 }
+
+/// <summary>What the Check for Updates button is doing (Views/UpdateButton).</summary>
+public enum UpdatePhase { Idle, Checking, Downloading, Ready, Current }

@@ -96,7 +96,7 @@
                 </DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="8,0,8,8">
                     <TextBlock Text="{Binding SearchSummary}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-                    <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                     <local:TaskClock Margin="0,6,0,0" />
                 </StackPanel>
                 <!-- Tick boxes, Ctrl-click, Shift-click and drag to pick several (ListSelect, from the shared style), and a right-click menu. -->

@@ -336,9 +336,12 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     public bool LookInFolder { get => SimplePlace == DuplicatePlace.Folder; set { if (value) SimplePlace = DuplicatePlace.Folder; } }
 
     private string _simpleFolder = "";
-    public string SimpleFolder { get => _simpleFolder; private set { if (Set(ref _simpleFolder, value)) OnPropertyChanged(nameof(SimplePlaceText)); } }
+    public string SimpleFolder { get => _simpleFolder; private set { if (Set(ref _simpleFolder, value)) { OnPropertyChanged(nameof(SimplePlaceText)); OnPropertyChanged(nameof(SimpleFolderCaption)); } } }
 
-    /// <summary>One line under the choice saying exactly where Simple looks.</summary>
+    /// <summary>The A Folder card's caption: the picked folder, or what the choice means before one is picked.</summary>
+    public string SimpleFolderCaption => string.IsNullOrEmpty(SimpleFolder) ? "One folder you pick, and the folders inside it." : SimpleFolder;
+
+    /// <summary>One line saying exactly where Simple looks.</summary>
     public string SimplePlaceText => SimplePlace switch
     {
         DuplicatePlace.AllDrives => "Every drive on this PC, except the folders Windows and programs keep their own files in.",

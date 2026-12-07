@@ -53,19 +53,38 @@
                     <StackPanel IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" Margin="18,16"
                                 Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="How to Rename" Style="{StaticResource SectionTitle}" />
-                        <RadioButton GroupName="RenamePreset" Content="Number Them" IsChecked="{Binding PresetNumber}" Margin="0,10,0,0" />
-                        <StackPanel Margin="26,6,0,0" Visibility="{Binding PresetNumber, Converter={StaticResource BoolToVis}}">
-                            <TextBox Text="{Binding SimpleName, UpdateSourceTrigger=PropertyChanged}" Tag="Name, like Holiday" />
-                            <TextBlock Text="Holiday 001, Holiday 002 and so on, in name order. Left empty, the folder's name is used."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                        </StackPanel>
-                        <RadioButton GroupName="RenamePreset" Content="Name by Date Taken" IsChecked="{Binding PresetDate}" Margin="0,10,0,0" />
-                        <TextBlock Text="2026-07-04 001: a photo's date taken, or the date it was changed when it has none."
-                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="26,4,0,0" />
-                        <RadioButton GroupName="RenamePreset" Content="Tidy the Names" IsChecked="{Binding PresetTidy}" Margin="0,10,0,0" />
-                        <TextBlock Text="my_holiday.trip.jpg becomes My Holiday Trip.jpg: underscores and dots in the name become spaces, and each word starts with a capital."
-                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="26,4,0,0" />
-                        <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,12" />
+                        <!-- Three choice cards of one size (Ted, 2026-12-06: the radio buttons looked off beside every other tool, and the
+                             name box appeared only for Number Them, so the page jumped). The name box is always there, greyed out
+                             until Number Them is picked. -->
+                        <UniformGrid Columns="1" Margin="0,10,0,0">
+                            <RadioButton GroupName="RenamePreset" IsChecked="{Binding PresetNumber}" Style="{StaticResource ChoiceCard}"
+                                         AutomationProperties.Name="Number Them">
+                                <StackPanel>
+                                    <TextBlock Text="Number Them" FontWeight="SemiBold" />
+                                    <TextBlock Text="Holiday 001, Holiday 002 and so on, in name order. Left empty, the folder's name is used."
+                                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,6" />
+                                    <TextBox Text="{Binding SimpleName, UpdateSourceTrigger=PropertyChanged}" Tag="Name, like Holiday"
+                                             IsEnabled="{Binding PresetNumber}" AutomationProperties.Name="Name for Number Them" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton GroupName="RenamePreset" IsChecked="{Binding PresetDate}" Style="{StaticResource ChoiceCard}"
+                                         AutomationProperties.Name="Name by Date Taken">
+                                <StackPanel>
+                                    <TextBlock Text="Name by Date Taken" FontWeight="SemiBold" />
+                                    <TextBlock Text="2026-07-04 001: a photo's date taken, or the date it was changed when it has none."
+                                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton GroupName="RenamePreset" IsChecked="{Binding PresetTidy}" Style="{StaticResource ChoiceCard}"
+                                         AutomationProperties.Name="Tidy the Names">
+                                <StackPanel>
+                                    <TextBlock Text="Tidy the Names" FontWeight="SemiBold" />
+                                    <TextBlock Text="my_holiday.trip.jpg becomes My Holiday Trip.jpg: underscores and dots in the name become spaces, and each word starts with a capital."
+                                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
+                        <Border Height="1" Background="{DynamicResource Line}" Margin="0,8,0,12" />
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
                                    Text="Choose Folder… loads its files. Check the new names on the right, untick any to leave alone, then Rename. Undo Last Rename puts the names back. Advanced has every rule." />
                     </StackPanel>
@@ -183,7 +202,7 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                         <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
-                        <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                        <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                         <tc:TaskClock Margin="0,6,0,0" />
                     </StackPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="8,8,8,4">

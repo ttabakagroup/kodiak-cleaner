@@ -100,7 +100,7 @@
             <StackPanel>
                 <TextBlock Text="Timing This Start" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
                 <TextBlock Text="{Binding Progress}" TextWrapping="Wrap" />
-                <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsMeasuring, Converter={StaticResource BoolToVis}}" />
+                <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsMeasuring, Converter={StaticResource BoolToVisHidden}}" />
                 <tc:TaskClock Margin="0,6,0,0" />
             </StackPanel>
         </Border>

@@ -59,7 +59,7 @@
             </Grid.ColumnDefinitions>
             <GridSplitter Grid.Column="1" Style="{StaticResource PaneColumns}" local:PaneSplitter.Remember="sectors" />
             <Border Style="{StaticResource Card}" Padding="8">
-                <TextBox Text="{Binding Hex, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="12.5" BorderThickness="0" Background="Transparent"
+                <TextBox Text="{Binding Hex, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="13" BorderThickness="0" Background="Transparent"
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Sector Contents" TextWrapping="NoWrap" />
             </Border>
             <Border Grid.Column="2" Style="{StaticResource Card}" Padding="8">

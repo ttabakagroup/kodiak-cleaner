@@ -13,7 +13,7 @@
                     <StackPanel>
                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                         <ProgressBar Value="{Binding Used, Mode=OneWay}" Maximum="1" Height="6" Width="170" HorizontalAlignment="Left" Margin="0,4,0,3"
-                                     Visibility="{Binding IsDrive, Converter={StaticResource BoolToVis}}" />
+                                     Visibility="{Binding IsDrive, Converter={StaticResource BoolToVisHidden}}" />
                         <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </DockPanel>

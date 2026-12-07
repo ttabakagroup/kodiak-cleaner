@@ -39,7 +39,7 @@
                 <StackPanel Margin="0,0,16,0">
                     <TextBlock Text="{Binding Summary}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding CheckedAt}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-                    <ProgressBar IsIndeterminate="True" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    <ProgressBar IsIndeterminate="True" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                 </StackPanel>
             </DockPanel>
         </Border>

@@ -30,7 +30,7 @@
                 </StackPanel>
             </Button>
             <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="120" Margin="8,0,0,0" VerticalAlignment="Center"
-                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
             <Button DockPanel.Dock="Right" Command="{Binding OpenBackupsCommand}" Style="{StaticResource LinkButton}" Margin="4,0,0,0" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
