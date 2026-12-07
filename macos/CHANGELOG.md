@@ -3,7 +3,7 @@
 ## [0.8.21 Dev] - 2026-12-06
 
 ### General
-- **Menu bar icon** (the Windows edition's system tray icon, on at first): while Kodiak Cleaner is open, the bear sits in the menu bar with Open Kodiak Cleaner, Run Cleaner Now and Quit Kodiak Cleaner, in the Windows tray menu's order. Settings > General > Menu Bar > Show the Menu Bar Icon turns it off. Not on Mac: Fix Registry Issues Now (no registry).
+- **Menu bar icon** (the Windows edition's system tray icon, on at first): while Kodiak Cleaner is open, the bear sits in the menu bar with Open Kodiak Cleaner, Run Cleaner Now and Quit Kodiak Cleaner, in the Windows tray menu's order. Settings > General > Menu Bar > Always Show the Menu Bar Icon turns it off. Not on Mac: Fix Registry Issues Now (no registry).
 - **Menus follow Light or Dark** (as the Windows edition 0.9.48 themes every menu): right-click, text box and menu bar menus are drawn by macOS, which takes the app's Light or Dark choice but not a color scheme's own colors.
 
 ## [0.8.20 Dev] - 2026-12-06
