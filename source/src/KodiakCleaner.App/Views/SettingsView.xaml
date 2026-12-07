@@ -390,7 +390,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Start Kodiak Cleaner When Windows Starts" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Opens Kodiak Cleaner when you sign in, so Resource Watch records from the start. Off by default." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Starts Kodiak Cleaner in the system tray by the clock when you sign in, with nothing on screen (change that under Open Kodiak Cleaner As, When Windows Starts), so Resource Watch records from the start. Off by default." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
