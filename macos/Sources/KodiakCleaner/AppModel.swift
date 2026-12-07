@@ -128,10 +128,15 @@ final class AppModel: ObservableObject {
             if settings.selected != oldValue.selected { selectedCache = nil }
             if settings.cookiesToKeep != oldValue.cookiesToKeep { CookieKeep.sites = settings.cookiesToKeep }
             if settings.showMenuBarIcon != oldValue.showMenuBarIcon { MenuBarIcon.shared.update(settings.showMenuBarIcon) }
+            // As on Windows: turning on Close to the Menu Bar also starts Kodiak Cleaner in the menu bar at login.
+            if settings.closeToMenuBar && !oldValue.closeToMenuBar && !settings.startInMenuBar { settings.startInMenuBar = true }
+            if settings.startInMenuBar != oldValue.startInMenuBar { LoginItem.set(settings.startInMenuBar) }
             if settings != oldValue { settings.save() }
         }
     }
     @Published var page: Page = .home
+    /// Opens the main window again after it was closed to the menu bar (set by RootView).
+    var openMainWindow: (() -> Void)?
     @Published var settingsPage: SettingsPage = .general
     @Published var dialog: DialogRequest?
     @Published var sheet: SheetKind?
@@ -237,6 +242,8 @@ final class AppModel: ObservableObject {
         // Open Tools In: Drive Health keeps its own last view (driveHealthAdvanced); Simple or Advanced overrides it.
         if settings.openToolsIn != "last" { settings.driveHealthAdvanced = settings.openToolsIn == "advanced" }
         if !AppModel.isAutomatedRun {
+            // The login item can be removed in System Settings; the switch follows what's really there.
+            if settings.startInMenuBar && !LoginItem.isOn { settings.startInMenuBar = false }
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
             startDueWatch()
