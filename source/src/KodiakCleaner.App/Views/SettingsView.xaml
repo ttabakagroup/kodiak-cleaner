@@ -332,6 +332,14 @@
                             <TextBlock Text="Minimizing hides Kodiak Cleaner in the notification area by the clock. Click the tray icon to bring it back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartInTray}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Start in the System Tray When Windows Starts" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Kodiak Cleaner starts by itself when you sign in and waits in the notification area by the clock, with nothing on screen. Click the tray icon to open it. Turned on for you when you turn on Close or Minimize to System Tray; turn it off here if you'd rather start it yourself." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}">

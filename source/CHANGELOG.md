@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.51 Beta] - 2026-12-07
+
+### New
+- Start in the System Tray When Windows Starts (Settings, General, Window and System Tray): one switch that starts Kodiak Cleaner by itself when you sign in and keeps it in the tray by the clock, with nothing on screen. It turns on by itself when you turn on Close to System Tray or Minimize to System Tray, and you can turn it off again.
+
 ## [0.9.50 Beta] - 2026-12-07
 
 ### New

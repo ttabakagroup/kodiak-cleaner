@@ -59,4 +59,14 @@ public class ThemedMenuTests
         Assert.Contains("IsChecked=\"{Binding AlwaysShowTrayIcon}\"", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
         Assert.Contains("SyncWithSetting();", Repo.Read("src", "KodiakCleaner.App", "TrayIcon.cs"));
     }
+
+    [Fact]
+    public void Tray_settings_turn_on_starting_in_the_tray()
+    {
+        // Ted (2026-12-07): Start in the System Tray When Windows Starts is its own switch, turned on with Close or Minimize to System Tray.
+        var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "SettingsViewModel.cs");
+        Assert.Contains("public bool StartInTray", vm);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(vm, @"if \(value\) StartInTray = true;").Count);
+        Assert.Contains("IsChecked=\"{Binding StartInTray}\"", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
+    }
 }
