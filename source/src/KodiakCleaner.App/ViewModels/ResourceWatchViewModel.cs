@@ -210,7 +210,7 @@ public sealed class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
 
     public ICommand ForgetNormalCommand { get; } = new RelayCommand(() =>
     {
-        if (!Dialogs.Confirm("Forget every program you marked as normal? Each will be compared with its own history again.", "Forget What's Normal")) return;
+        if (!Dialogs.Delete("Forget every program you marked as normal? Each will be compared with its own history again.", "Forget What's Normal")) return;
         UnusualUseWatch.ForgetAll();
         ActivityLog.Write("Resource Watch", "Forgot what's normal");
     });
