@@ -471,39 +471,35 @@ struct DuplicatesView: View {
     private var simpleWhere: some View {
         Card(title: "Where to Look") {
             VStack(alignment: .leading, spacing: 10) {
+                ChoiceCard(title: "My Files", caption: "Your home folder, without hidden files.",
+                           picked: state.place == "home", pick: { state.place = "home" })
+                ChoiceCard(title: "Every Drive", caption: "Your home folder and the drives you've plugged in. System folders are never searched.",
+                           picked: state.place == "drives", pick: { state.place = "drives" })
+                ChoiceCard(title: "A Folder", caption: "Only the folder you pick, and the folders inside it.",
+                           picked: state.place == "folder", pick: {
+                               state.place = "folder"
+                               if state.simpleFolder == Paths.home { pickFolder() }
+                           }) {
+                    HStack(spacing: 10) {
+                        Caption(Paths.display(state.simpleFolder)).lineLimit(1).truncationMode(.middle)
+                        Button("Change Folder…") { pickFolder() }.kcButton(.secondary)
+                    }
+                }
                 HStack(spacing: 10) {
-                    Segmented(options: [("home", "My Files"), ("drives", "Every Drive"), ("folder", "A Folder")],
-                              selection: Binding(get: { state.place }, set: { value in
-                                  state.place = value
-                                  if value == "folder" && state.simpleFolder == Paths.home { pickFolder() }
-                              }))
-                    if state.place == "folder" { Button("Change…") { pickFolder() }.kcButton(.secondary) }
-                    Spacer()
                     if state.working {
                         Button("Stop") { state.stop() }.kcButton(.danger)
                     } else {
                         Button("Find Duplicates") { scan() }.kcButton(.primary).keyboardShortcut(.defaultAction)
                     }
+                    Spacer()
                 }
-                Caption(placeText)
                 Caption("Find Duplicates finds files that are exactly the same, 1 MB and bigger, and ticks every copy except the likely original in each set. Then Remove Extra Copies sends the ticked copies to the Trash.")
-                if !state.status.isEmpty {
-                    HStack(spacing: 8) {
-                        if state.working { ProgressView().controlSize(.small) }
-                        Caption(state.status)
-                    }
+                // Keeps its space while idle so nothing jumps when a search starts.
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small).opacity(state.working ? 1 : 0)
+                    Caption(state.status.isEmpty ? " " : state.status)
                 }
             }
-        }
-    }
-
-    private var placeText: String {
-        switch state.place {
-        case "drives":
-            let others = FileTools.everyDriveRoots().count - 1
-            return "Your home folder" + (others > 0 ? " and \(plural(others, "other drive"))." : " (no other drives are connected).")
-        case "folder": return Paths.display(state.simpleFolder)
-        default: return "Your home folder (\(Paths.display(Paths.home))), without hidden files."
         }
     }
 

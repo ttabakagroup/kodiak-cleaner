@@ -39,9 +39,10 @@ final class MassRenameState: ObservableObject {
     }
 
     static let presetHelp = [
-        "number": "Gives every file the same name with a number: Holiday 001, Holiday 002, in name order. Leave the name empty to use the folder's name.",
-        "taken": "Names each file by the day it was taken (or last changed when it has no date): 2026-07-04 001.",
-        "tidy": "Turns underscores and dots into spaces, removes doubled spaces and starts every word with a capital.",
+        // The Windows edition's wording (0.9.50).
+        "number": "Holiday 001, Holiday 002 and so on, in name order. Left empty, the folder's name is used.",
+        "taken": "2026-07-04 001: a photo's date taken, or the date it was changed when it has none.",
+        "tidy": "my_holiday.trip.jpg becomes My Holiday Trip.jpg: underscores and dots in the name become spaces, and each word starts with a capital.",
     ]
 
     var ready: Int { plan.filter { $0.state == .ready }.count }
@@ -212,14 +213,17 @@ struct MassRenameView: View {
 
     private var simpleCard: some View {
         Card(title: "What to Do") {
-            Segmented(options: ToolViews.presets, selection: Binding(get: { state.preset }, set: { state.usePreset($0) }))
-            if state.preset == "number" {
-                HStack(spacing: 10) {
-                    Text("New Name").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
-                    TextField("The folder's name", text: $state.baseName).textFieldStyle(.roundedBorder).accessibilityLabel("New Name")
+            VStack(spacing: 8) {
+                ForEach(ToolViews.presets, id: \.0) { option in
+                    ChoiceCard(title: option.1, caption: MassRenameState.presetHelp[option.0] ?? "", picked: state.preset == option.0,
+                               pick: { state.usePreset(option.0) }) {
+                        if option.0 == "number" {
+                            TextField("Name, like Holiday", text: $state.baseName).textFieldStyle(.roundedBorder)
+                                .frame(maxWidth: 320).accessibilityLabel("New Name")
+                        }
+                    }
                 }
             }
-            Caption(MassRenameState.presetHelp[state.preset] ?? "")
         }
     }
 

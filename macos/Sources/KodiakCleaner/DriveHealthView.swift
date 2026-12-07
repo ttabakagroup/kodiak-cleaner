@@ -257,9 +257,9 @@ struct DriveHealthView: View {
                 }
             }
             HStack(spacing: 10) {
-                Button { state.scan() } label: { Label("Scan for Drive Health", systemImage: "stethoscope").font(theme.display(16)).padding(.horizontal, 10).padding(.vertical, 6) }
-                    .kcButton(.primary).disabled(state.busy)
-                Button("Deep Scan") { state.askDeep() }.kcButton(.secondary).disabled(state.busy || state.scannable.isEmpty)
+                Button { state.scan() } label: { Label("Scan for Drive Health", systemImage: "stethoscope") }
+                    .kcStepButton(.primary).disabled(state.busy)
+                Button("Deep Scan") { state.askDeep() }.kcStepButton(.secondary).disabled(state.busy || state.scannable.isEmpty)
                 Picker("Drive for the Deep Scan", selection: $state.deepDisk) {
                     if state.scannable.isEmpty { Text("Scan First").tag("") }
                     ForEach(state.scannable) { s in Text("\(s.name) (\(s.device))").tag(DriveHealthCommand.disk(s.device) ?? "") }

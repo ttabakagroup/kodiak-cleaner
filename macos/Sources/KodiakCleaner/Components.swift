@@ -12,9 +12,10 @@ enum ButtonKind: Equatable {
 struct KCButtonStyle: ButtonStyle {
     var kind: ButtonKind = .secondary
     var fullWidth = false
+    var step = false
 
     func makeBody(configuration: Configuration) -> some View {
-        KCButtonBody(configuration: configuration, kind: kind, fullWidth: fullWidth)
+        KCButtonBody(configuration: configuration, kind: kind, fullWidth: fullWidth, step: step)
     }
 }
 
@@ -22,24 +23,29 @@ private struct KCButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let kind: ButtonKind
     let fullWidth: Bool
+    var step = false
     @Environment(\.theme) private var theme
     @Environment(\.isFocused) private var focused
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.motion) private var motion
     @State private var hover = false
 
     var body: some View {
         let colors = palette
         configuration.label
-            .font(theme.body(13, weight: kind == .link ? .regular : .medium))
+            .font(theme.body(step ? 15 : 13, weight: kind == .link ? .regular : .medium))
             .lineLimit(1)
             .padding(.horizontal, isNav ? 10 : (kind == .link ? 0 : 14))
             .padding(.vertical, isNav ? 7 : (kind == .link ? 2 : 6))
+            .frame(minWidth: step ? 170 : nil, minHeight: step ? 44 : nil)
             .frame(maxWidth: fullWidth || isNav ? .infinity : nil, alignment: isNav ? .leading : .center)
             .foregroundStyle(colors.fg)
             .background(RoundedRectangle(cornerRadius: theme.radius).fill(colors.bg))
             .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(colors.border, lineWidth: colors.border == .clear ? 0 : 1))
             .overlay(FocusRing(radius: theme.radius, shown: focused))
             .opacity(enabled ? (configuration.isPressed ? 0.82 : 1) : 0.45)
+            .scaleEffect(configuration.isPressed && motion && kind != .link ? 0.97 : 1)
+            .animation(motion ? (configuration.isPressed ? Motion.pressIn : Motion.pressOut) : nil, value: configuration.isPressed)
             .contentShape(RoundedRectangle(cornerRadius: theme.radius))
             .onHover { hover = $0 }
             .underline(kind == .link && hover)
@@ -78,6 +84,11 @@ extension View {
     func kcButton(_ kind: ButtonKind = .secondary, fullWidth: Bool = false) -> some View {
         buttonStyle(KCButtonStyle(kind: kind, fullWidth: fullWidth)).focusEffectDisabled()
     }
+
+    /// The big button that runs a tool's step (Scan, Deep Scan, Flash): one size everywhere, like Windows 0.9.50.
+    func kcStepButton(_ kind: ButtonKind = .primary) -> some View {
+        buttonStyle(KCButtonStyle(kind: kind, step: true)).focusEffectDisabled()
+    }
 }
 
 /// A switch: the only control for settings.
@@ -88,6 +99,7 @@ struct KCSwitchStyle: ToggleStyle {
 private struct KCSwitch: View {
     let configuration: ToggleStyleConfiguration
     @Environment(\.theme) private var theme
+    @Environment(\.motion) private var motion
     @Environment(\.isFocused) private var focused
     @Environment(\.isEnabled) private var enabled
 
@@ -100,6 +112,7 @@ private struct KCSwitch: View {
                 Circle().fill(on ? theme.surface : theme.controlBorder).frame(width: 16, height: 16).padding(3)
             }
             .frame(width: 40, height: 22)
+            .animation(motion ? Motion.knob : nil, value: on)
             .overlay(FocusRing(radius: 11, shown: focused))
         }
         .buttonStyle(.plain)
@@ -207,6 +220,52 @@ struct Card<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
         .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.line, lineWidth: 1))
+        .enterMotion(distance: 8)
+    }
+}
+
+/// One of several choices as a card of the same size (Windows 0.9.50's ChoiceCard): a radio dot, the title, a
+/// one-line caption and, when given, a control that stays in its card, grayed out until the card is picked, never hidden.
+struct ChoiceCard<Extra: View>: View {
+    let title: String
+    let caption: String
+    let picked: Bool
+    let pick: () -> Void
+    @ViewBuilder var extra: Extra
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button(action: pick) {
+                HStack(alignment: .top, spacing: 12) {
+                    ZStack {
+                        Circle().strokeBorder(picked ? theme.accent : theme.controlBorder, lineWidth: 1.5)
+                        if picked { Circle().fill(theme.accent).padding(4) }
+                    }
+                    .frame(width: 16, height: 16).padding(.top, 1)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                        Caption(caption)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(picked ? [.isSelected] : [])
+            extra.padding(.leading, 28).disabled(!picked)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: theme.radius).fill(picked ? theme.surfaceAlt : theme.surface))
+        .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(picked ? theme.accent : theme.line, lineWidth: picked ? 1.5 : 1))
+    }
+}
+
+extension ChoiceCard where Extra == EmptyView {
+    init(title: String, caption: String, picked: Bool, pick: @escaping () -> Void) {
+        self.init(title: title, caption: caption, picked: picked, pick: pick) { EmptyView() }
     }
 }
 

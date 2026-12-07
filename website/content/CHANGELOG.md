@@ -5,6 +5,17 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.50 Beta] - 2026-12-07
+
+### New
+- Motion: pages now glide up softly as you open them, with their cards following one after another. Pop-ups open with a gentle zoom, switches slide their knob across, and buttons give a small press when you click them. Turn it off with Settings, Appearance, Animations, or Windows' Animation effects setting.
+- Check for Updates (About and Settings) is now one button that shows what's happening: its arrows spin and a light sweeps across it while it checks, a line runs around its edge as the update downloads, and a tick pops in when you're up to date. When the download is done the same button says Install and Restart.
+
+### Improved
+- Nothing jumps any more when a tool starts working: the busy bar on every tool keeps its space, and the update status line always has its room.
+- Mass Rename (Simple) and Duplicate Finder (Simple): the choices are now cards with a short line on what each does, like the rest of the app. Mass Rename's name box and Duplicate Finder's Change Folder link always stay in place and are only grayed out until their choice is picked.
+- The big buttons on Disc Burner, Audio CD, USB Writer and Drive Health are now the same size, and a few odd text sizes were evened out.
+
 ## [0.9.49 Beta] - 2026-12-06
 
 ### New

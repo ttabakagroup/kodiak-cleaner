@@ -56,9 +56,68 @@ struct KodiakCleanerApp: App {
     }
 }
 
+/// The menu bar icon (the Windows edition's tray icon, Ted 2026-12-06): an AppKit status item, made after launch and
+/// never in --screenshots or --self-test runs. General > Menu Bar > Always Show the Menu Bar Icon turns it off.
+@MainActor
+final class MenuBarIcon: NSObject {
+    static let shared = MenuBarIcon()
+    private var item: NSStatusItem?
+
+    func update(_ on: Bool) {
+        if on && item == nil && !CommandLine.arguments.contains("--screenshots") {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            if let path = Resources.path("logo.png"), let image = NSImage(contentsOfFile: path) {
+                image.size = NSSize(width: 18, height: 18)
+                item.button?.image = image
+            } else {
+                item.button?.title = "KC"
+            }
+            item.button?.toolTip = AppInfo.shortName
+            item.button?.setAccessibilityLabel(AppInfo.shortName)
+            let menu = NSMenu()
+            // The Windows tray menu's order: Open, a line, Run Cleaner Now, a line, Exit (Quit on a Mac).
+            menu.addItem(entry("Open Kodiak Cleaner", #selector(open)))
+            menu.addItem(.separator())
+            menu.addItem(entry("Run Cleaner Now", #selector(runCleaner)))
+            menu.addItem(.separator())
+            menu.addItem(entry("Quit Kodiak Cleaner", #selector(quit)))
+            item.menu = menu
+            self.item = item
+        } else if !on, let item {
+            NSStatusBar.system.removeStatusItem(item)
+            self.item = nil
+        }
+    }
+
+    private func entry(_ title: String, _ action: Selector) -> NSMenuItem {
+        let menuItem = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        menuItem.target = self
+        return menuItem
+    }
+
+    @objc private func open() {
+        NSApp.activate(ignoringOtherApps: true)
+        // The app quits with its last window, so the main window is always there to bring forward.
+        NSApp.windows.first { $0.canBecomeMain }?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Cleans the ticked items without a window, as Clean Now does (the same lock keeps two cleanings apart).
+    @objc private func runCleaner() {
+        guard let executable = Bundle.main.executablePath else { return }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = ["--clean-now"]
+        try? process.run()
+        AppModel.shared.showNotice("Cleaning with your ticks in the background.")
+    }
+
+    @objc private func quit() { NSApp.terminate(nil) }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let arguments = CommandLine.arguments
+        MainActor.assumeIsolated { MenuBarIcon.shared.update(AppModel.shared.settings.showMenuBarIcon) }
         if let index = arguments.firstIndex(of: "--screenshots"), index + 1 < arguments.count {
             let folder = arguments[index + 1]
             Task { @MainActor in

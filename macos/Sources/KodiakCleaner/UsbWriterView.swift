@@ -443,7 +443,7 @@ struct UsbWriterView: View {
 
     private var startButton: some View {
         Button { state.start() } label: { Label(UsbWriter.startLabel(state.mode), systemImage: "bolt.fill") }
-            .kcButton(.danger).disabled(state.busy || state.problem != nil)
+            .kcStepButton(.danger).disabled(state.busy || state.problem != nil)
     }
 
     private func choiceBinding(_ key: String) -> Binding<Bool> {

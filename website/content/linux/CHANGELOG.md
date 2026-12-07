@@ -1,5 +1,17 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.29 Dev] - 2026-12-06
+
+### Added
+- **System tray icon** (as the Windows edition, on at first): while Kodiak Cleaner is open its icon sits by the clock. Click it to open the window; right-click for Open Kodiak Cleaner, Run Cleaner Now and Exit. Settings > General > System Tray > Always Show the Tray Icon turns it off. It uses the desktop tray standard (StatusNotifierItem), so it shows on KDE, Xfce, Cinnamon, MATE and Budgie, and on GNOME with the AppIndicator extension. Not on Linux: Fix Registry Issues Now (no registry).
+
+### Improved
+- **Motion** (as the Windows edition 0.9.50): pages glide up softly as you open them, with their first cards following one after another; pop-ups and menus open with a gentle zoom; buttons give a small press. Nothing moves while idle. The Animations switch (Settings > Appearance) or your desktop's own reduce-animation setting turns it all off.
+- **Nothing jumps any more:** busy bars, spinners and Stop and Cancel buttons keep their space while hidden.
+- **Mass Rename (Simple) and Duplicate Finder (Simple):** the choices are cards with a short line on what each does. Mass Rename's name box and Duplicate Finder's Change Folder… always stay in their cards and are grayed out until their choice is picked.
+- **One size for big step buttons:** Drive Health's Scan for Drive Health and Deep Scan and USB Writer's Flash.
+- **Every menu follows the color scheme** (as the Windows edition 0.9.48): the Cut, Copy and Paste menu of every text box, drop-down lists and the title bar now use the scheme's colors, hover highlight, separators and muted shortcut text.
+
 ## [0.8.28 Dev] - 2026-12-06
 
 ### Added

@@ -6,6 +6,8 @@ public struct AppSettings: Codable, Equatable {
     // General
     public var showBetaNotice = true
     public var showWhatsNew = true
+    /// The menu bar icon (the Windows edition's system tray icon, Ted 2026-12-06): on at first.
+    public var showMenuBarIcon = true
     public var lastVersionRun = ""
     /// How many times the main window has opened (the support reminder counts these). Reset keeps it.
     public var launchCount = 0
@@ -84,6 +86,7 @@ public struct AppSettings: Codable, Equatable {
         }
         showBetaNotice = get(.showBetaNotice, d.showBetaNotice)
         showWhatsNew = get(.showWhatsNew, d.showWhatsNew)
+        showMenuBarIcon = get(.showMenuBarIcon, d.showMenuBarIcon)
         lastVersionRun = get(.lastVersionRun, d.lastVersionRun)
         launchCount = max(0, get(.launchCount, d.launchCount))
         showDonationPrompt = get(.showDonationPrompt, d.showDonationPrompt)
