@@ -564,7 +564,27 @@ public sealed class SettingsViewModel : ObservableObject
     public bool StartWithWindows
     {
         get => S.StartWithWindows;
-        set => Apply(value, v => { Integration.SetStartWithWindows(v); S.StartWithWindows = v; });
+        set
+        {
+            Apply(value, v => { Integration.SetStartWithWindows(v); S.StartWithWindows = v; });
+            OnPropertyChanged(nameof(StartInTray));
+        }
+    }
+
+    /// <summary>
+    /// Start in the System Tray When Windows Starts (Ted, 2026-12-07): one switch for Start Kodiak Cleaner When Windows Starts with
+    /// When Windows Starts set to In the System Tray. Turning on Close or Minimize to System Tray turns it on too (Ted: "on by default as
+    /// soon as you enable" them); it can be turned off again on its own.
+    /// </summary>
+    public bool StartInTray
+    {
+        get => S.StartWithWindows && S.StartAs == StartMode.Tray;
+        set
+        {
+            if (value == StartInTray) return;
+            if (value) StartAs = StartMode.Tray;
+            StartWithWindows = value;
+        }
     }
 
     public IReadOnlyList<StartModeOption> StartModes => StartModeOption.All;
@@ -578,6 +598,7 @@ public sealed class SettingsViewModel : ObservableObject
             S.StartAs = value;
             S.Save();
             OnPropertyChanged();
+            OnPropertyChanged(nameof(StartInTray));
             OnPropertyChanged(nameof(SaveError));
             OnPropertyChanged(nameof(HasSaveError));
         }
@@ -953,7 +974,11 @@ public sealed class SettingsViewModel : ObservableObject
     public bool MinimizeToTray
     {
         get => S.MinimizeToTray;
-        set => Apply(value, v => S.MinimizeToTray = v);
+        set
+        {
+            Apply(value, v => S.MinimizeToTray = v);
+            if (value) StartInTray = true;
+        }
     }
 
     public bool Animations
@@ -1046,7 +1071,11 @@ public sealed class SettingsViewModel : ObservableObject
     public bool CloseToTray
     {
         get => S.CloseToTray;
-        set => Apply(value, v => S.CloseToTray = v);
+        set
+        {
+            Apply(value, v => S.CloseToTray = v);
+            if (value) StartInTray = true;
+        }
     }
 
     /// <summary>Every start asks Windows for administrator rights; with Skip UAC on, installed copies get them without a prompt.</summary>
@@ -1106,7 +1135,7 @@ public sealed class SettingsViewModel : ObservableObject
         if (!Dialogs.Confirm("Turn off Clean When Windows Starts, Start Kodiak Cleaner When Windows Starts, the Recycle Bin menu entry and every scheduled cleaning, so nothing is left in Windows when you uninstall Kodiak Cleaner?",
                 "Remove Windows Changes")) return;
         var left = UninstallCleanup.RemoveWindowsChanges();
-        foreach (var name in new[] { nameof(CleanOnStartup), nameof(CommandLine), nameof(RecycleBinMenu), nameof(StartWithWindows) }) OnPropertyChanged(name);
+        foreach (var name in new[] { nameof(CleanOnStartup), nameof(CommandLine), nameof(RecycleBinMenu), nameof(StartWithWindows), nameof(StartInTray) }) OnPropertyChanged(name);
         var message = left
             ? "Done, except the scheduled cleanings set to run as administrator. Restart Kodiak Cleaner as administrator and click Remove Windows Changes again to remove those too."
             : "Done. Nothing Kodiak Cleaner set up is left in Windows. You can uninstall it from Settings > Apps > Installed Apps (open it now?).";
