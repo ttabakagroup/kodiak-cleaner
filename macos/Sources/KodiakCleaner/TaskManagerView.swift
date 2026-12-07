@@ -98,7 +98,6 @@ final class TaskManagerState: ObservableObject {
     static let focusWords = ["cpu": "using the processor now, busiest first", "memory": "by memory, most first",
                              "disk": "reading or writing the disk now, busiest first",
                              "net": "with network connections open, busiest first"]
-    }
 
     func end(_ p: RunningProcess, force: Bool) {
         let model = AppModel.shared
