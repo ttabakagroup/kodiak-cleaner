@@ -76,7 +76,7 @@
                 <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                     <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
                     <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,8,0,0"
-                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                     <tc:TaskClock Margin="0,6,0,0" />
                 </StackPanel>
                 <DataGrid tc:Placeholder.Title="No Drives Listed" tc:Placeholder.Action="Refresh" tc:Placeholder.Command="{Binding RefreshCommand}" tc:Placeholder.Text="Drives that can be defragmented or trimmed show here. Click Refresh to look again." ItemsSource="{Binding Drives}"
@@ -127,7 +127,7 @@
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" />
                                         <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="4" Margin="0,4,8,0"
-                                                     Visibility="{Binding Started, Converter={StaticResource BoolToVis}}" />
+                                                     Visibility="{Binding Started, Converter={StaticResource BoolToVisHidden}}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

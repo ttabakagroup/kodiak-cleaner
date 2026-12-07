@@ -122,7 +122,7 @@ public static class UpdateService
     /// Downloads the installer (or, for a portable copy, the Portable ZIP) and checks it against the SHA-256 in the website's
     /// update file. It is then installed when Kodiak Cleaner closes (or right away via <see cref="InstallPendingNow"/>).
     /// </summary>
-    public static async Task<string> DownloadAsync(UpdateInfo info, CancellationToken ct = default)
+    public static async Task<string> DownloadAsync(UpdateInfo info, CancellationToken ct = default, IProgress<double>? progress = null)
     {
         if (!CanInstall(info))
             throw new InvalidOperationException(IsPortable
@@ -142,7 +142,19 @@ public static class UpdateService
                 throw new InvalidOperationException($"The website didn't send the {what} ({(int)resp.StatusCode}). Please try again later.");
             await using var src = await resp.Content.ReadAsStreamAsync(ct);
             await using var dst = new FileStream(file, FileMode.Create, FileAccess.Write, FileShare.None);
-            await src.CopyToAsync(dst, ct);
+            // Reports how far it has got (0 to 1) when the size is known: the Check for Updates button draws it round its edge.
+            long total = resp.Content.Headers.ContentLength ?? 0, done = 0;
+            var buffer = new byte[81920];
+            int read;
+            double last = -1;
+            while ((read = await src.ReadAsync(buffer, ct)) > 0)
+            {
+                await dst.WriteAsync(buffer.AsMemory(0, read), ct);
+                done += read;
+                if (progress is null || total <= 0) continue;
+                double part = Math.Min(1, (double)done / total);
+                if (part - last >= 0.01 || part >= 1) { last = part; progress.Report(part); }
+            }
         }
 
         if (!HashMatches(file, sha))

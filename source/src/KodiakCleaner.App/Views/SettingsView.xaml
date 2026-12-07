@@ -32,7 +32,7 @@
             <ItemsControl ItemsSource="{Binding}" ItemsPanel="{StaticResource CodeWordsPanel}" ItemTemplate="{StaticResource CodeWord}" Focusable="False" />
         </DataTemplate>
         <DataTemplate x:Key="CodeExample">
-            <DockPanel Margin="0,6,0,0" TextElement.FontSize="12.5">
+            <DockPanel Margin="0,6,0,0" TextElement.FontSize="12">
                 <TextBlock DockPanel.Dock="Left" Text="Example:" Style="{StaticResource Caption}" Margin="0,0,6,0" VerticalAlignment="Top" />
                 <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource CodeLine}" />
             </DockPanel>
@@ -564,17 +564,18 @@
                                Visibility="{Binding IsStore, Converter={StaticResource BoolToVis}}" />
                     <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- The same animated button as About (Ted, 2026-12-06): checks, then installs; See What's New keeps its place. -->
                             <Button Content="See What's New" Command="{Binding SeeWhatsNewCommand}"
-                                    Visibility="{Binding HasUpdateChanges, Converter={StaticResource BoolToVis}}" />
-                            <Button Content="Install Update" Command="{Binding InstallUpdateCommand}" Style="{StaticResource AccentButton}"
-                                    Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}" />
-                            <Button Content="Check Now" Command="{Binding CheckForUpdatesCommand}" Margin="0" />
+                                    Visibility="{Binding HasUpdateChanges, Converter={StaticResource BoolToVisHidden}}" />
+                            <views:UpdateButton Command="{Binding UpdateButtonCommand}" Content="{Binding UpdateButtonText}" Phase="{Binding UpdatePhase}"
+                                                Progress="{Binding UpdateProgress}" Width="250" Margin="0"
+                                                AutomationProperties.Name="{Binding UpdateButtonText}" />
                         </StackPanel>
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Check for Updates" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="{Binding LastChecked}" Style="{StaticResource Caption}" />
-                            <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsCheckingUpdates, Converter={StaticResource BoolToVis}}" />
+                            <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" Margin="0,4,0,0" MinHeight="40" MaxHeight="40"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding UpdateStatus}" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -616,7 +617,7 @@
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding NextScheduledCheck}" Value="">
-                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Setter Property="Visibility" Value="Hidden" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -758,7 +759,7 @@
                                                     <Border Style="{StaticResource Chip}" Padding="7,2,8,2">
                                                         <StackPanel Orientation="Horizontal">
                                                             <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="11" Margin="0,0,5,0" />
-                                                            <TextBlock Text="Supporter Theme" FontSize="11.5" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Supporter Theme" FontSize="12" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </Border>
                                                 </Viewbox>
