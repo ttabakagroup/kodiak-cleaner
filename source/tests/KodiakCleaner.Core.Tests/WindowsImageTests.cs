@@ -116,9 +116,15 @@ public sealed class WindowsImageTests : IDisposable
     [Fact]
     public void A_missing_piece_is_named()
     {
+        // A private copy without piece 2: moving it out of the shared folder failed on the Windows runner when another
+        // reader (or the virus scanner) still had the file open.
         var split = Path.Combine(_root, "split");
-        File.Move(Path.Combine(split, "install2.swm"), Path.Combine(_root, "install2.swm"));
-        var ex = Assert.Throws<ArchiveException>(() => ArchiveSession.Open(Path.Combine(split, "install.swm")));
+        var missing = Path.Combine(_root, "missing-piece");
+        Directory.CreateDirectory(missing);
+        foreach (var f in Directory.GetFiles(split))
+            if (!Path.GetFileName(f).Equals("install2.swm", StringComparison.OrdinalIgnoreCase))
+                File.Copy(f, Path.Combine(missing, Path.GetFileName(f)), overwrite: true);
+        var ex = Assert.Throws<ArchiveException>(() => ArchiveSession.Open(Path.Combine(missing, "install.swm")));
         Assert.Contains("piece 2 isn't", ex.Message);
     }
 
