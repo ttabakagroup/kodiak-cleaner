@@ -60,7 +60,7 @@ final class TaskManagerState: ObservableObject {
         model.ask(DialogRequest(title: force ? "Force End \(p.name)?" : "End \(p.name)?",
                                 message: force ? "It stops at once, without saving anything that's open in it."
                                     : "It's asked to quit, like choosing Quit. It may ask you to save first.",
-                                confirm: force ? "Force End" : "End Task", danger: true) {
+                                confirm: force ? "Force End" : "End Task", danger: true, delete: false) {
             if let failed = Processes.end(p, force: force) {
                 model.tell("It Didn't End", failed)
             } else {

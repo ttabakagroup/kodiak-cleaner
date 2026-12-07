@@ -9,13 +9,36 @@ struct DialogView: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
+        VStack(spacing: 0) {
+            if request.isDelete && model.settings.strongDangerWarnings { HazardStripe() }
+            content
+        }
+        .frame(width: 460)
+        .background(theme.bg)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                LogoView(size: 40)
+                // The delete prompt (Windows 0.9.52): a red X instead of the logo.
+                if request.isDelete { DangerMark() } else { LogoView(size: 40) }
                 Text(request.title).font(theme.display(20)).foregroundStyle(theme.text)
             }
             Text(request.message).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
+            if request.isDelete {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let caution = request.caution {
+                        Text(caution).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.warnText)
+                    }
+                    Text(DangerText.standard).font(theme.body(12)).foregroundStyle(theme.warnText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.warnBg))
+                .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.danger, lineWidth: 2))
+            }
             HStack(spacing: 8) {
                 Spacer()
                 if let cancel = request.cancel {
@@ -34,8 +57,6 @@ struct DialogView: View {
             }
         }
         .padding(24)
-        .frame(width: 460)
-        .background(theme.bg)
     }
 
     private func finish() {

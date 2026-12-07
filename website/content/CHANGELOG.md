@@ -5,6 +5,34 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.54 Beta] - 2026-12-07
+
+### New
+- Services: Service Options, one pop-up for a service. Right-click a service and pick Set Start Type, double-click it, or use the Service Options button. Pick Automatic, Automatic (Delayed), Manual or Disabled (each says what it means), and Start, Stop or Restart it from the same pop-up. Highlight several services to change them all at once.
+- Services: Restart, as a button, in the right-click menu and on the command line (`/services restart NAME`). It stops the service, waits for it to stop, then starts it again.
+
+### Improved
+- Services: the Start Type drop-down and Set Start Type button above the list are now the one Service Options button, so the row of buttons fits on one line.
+
+### Fixed
+- Services: picking a start type from the right-click menu did nothing. It now opens Service Options.
+
+## [0.9.53 Beta] - 2026-12-07
+
+### New
+- Is This Normal? Resource Watch now learns what each program usually uses. When Kodiak Cleaner starts, and every hour after, it tells you about any program using well over its usual processor, memory, disk writing or graphics (its last day against the two weeks before), a new program that's already busy, or one over its Resource Watch limit almost every hour it runs. For each one you can answer That's Normal (you're only asked again if it climbs well past that) or Look Into It. Each program is asked about once a day at most. Turn it off, check now or forget what you marked as normal in Resource Watch, Limits and Settings.
+
+### Improved
+- Task Manager: click the Processor, Memory, Disk, Graphics or Network tile to see only the processes using it right now, busiest first (Memory lists every process, most first). Click the tile again to see them all.
+
+## [0.9.52 Beta] - 2026-12-07
+
+### Improved
+- Smoother motion everywhere: nothing bounces or springs past its place any more. When you open a page, the sidebar's accent bar glides from the page you were on to the new one while the highlights fade across, and the page fades in as it drifts gently into place. Switches, pop-ups, choice cards and the Check for Updates tick move the same calm way.
+- One warning for everything that deletes: every question before deleting, removing, erasing or uninstalling now looks the same, with a red X, and ends with the same line saying it may delete information you can't get back and can limit what some programs or Windows can do. The warnings on Cleaner (Advanced Cleaning), Drive Wiper and USB Writer use the same banner.
+- Strong Danger Warnings (Settings, Appearance) is now on by default, so risky steps stand out with red buttons and black-and-yellow stripes. You can still turn it off there.
+- Find a Tool: when no tool matches, a Search Settings link looks for the words in Settings instead. Type "animations" to reach the Animations switch (Settings, Appearance, Motion), which turns every animation off.
+
 ## [0.9.51 Beta] - 2026-12-07
 
 ### New

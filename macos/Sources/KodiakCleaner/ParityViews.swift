@@ -46,6 +46,9 @@ struct SearchField: View {
 struct Sidebar: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
+    @Environment(\.motion) private var motion
+    /// The 3 pt accent bar beside the open tool glides from the old tool to the new one (Windows 0.9.52).
+    @Namespace private var bar
 
     private var query: String { model.toolSearch.trimmingCharacters(in: .whitespaces) }
 
@@ -72,7 +75,7 @@ struct Sidebar: View {
             .padding(.bottom, 10)
 
             SearchField(prompt: "Find a Tool", text: $model.toolSearch, focusRequest: model.findToolRequest, width: nil) {
-                if let first = matches.first { open(first) }
+                if let first = matches.first { open(first) } else if !query.isEmpty { searchSettings() }
             }
             .help("Find a Tool (⌘K)")
             .padding(.bottom, 6)
@@ -83,6 +86,9 @@ struct Sidebar: View {
                         ForEach(matches, id: \.self) { item($0) }
                         if matches.isEmpty {
                             Caption("No tools match. Hidden tools can be turned back on in Settings > Tools.").padding(.leading, 10)
+                            // Search Settings (Windows 0.9.52): look for the words in Settings instead.
+                            Button("Search Settings for \u{201C}\(query)\u{201D}") { searchSettings() }
+                                .kcButton(.link).padding(.leading, 10).padding(.top, 4)
                         }
                     } else {
                         let favorites = model.favoriteKeys.compactMap(Page.init(rawValue:))
@@ -132,6 +138,8 @@ struct Sidebar: View {
         .frame(width: 220 * max(1, theme.scale))
         .frame(maxHeight: .infinity)
         .background(theme.surface)
+        // The highlight cross-fades and the bar glides when another tool opens.
+        .animation(motion ? Motion.sidebar : nil, value: model.page)
     }
 
     /// Fit to Screen (as the Windows and Linux editions): the comfortable size centered, or the whole visible screen.
@@ -149,6 +157,12 @@ struct Sidebar: View {
             .accessibilityAddTraits(.isHeader)
     }
 
+    private func searchSettings() {
+        let words = query
+        model.toolSearch = ""
+        model.searchSettings(words)
+    }
+
     private func open(_ page: Page) {
         model.page = page
         model.toolSearch = ""
@@ -159,6 +173,13 @@ struct Sidebar: View {
             Label(page.title, systemImage: page.icon).labelStyle(SidebarLabelStyle())
         }
         .kcButton(.nav(selected: model.page == page))
+        .overlay(alignment: .leading) {
+            if model.page == page {
+                Capsule().fill(theme.accent).frame(width: 3, height: 18)
+                    .matchedGeometryEffect(id: "bar", in: bar)
+                    .allowsHitTesting(false)
+            }
+        }
         .accessibilityAddTraits(model.page == page ? .isSelected : [])
         .contextMenu {
             if menu {
@@ -455,7 +476,7 @@ struct CleanEverythingView: View {
 
     private func tick(_ target: CleanTarget, _ on: Bool) {
         if on && !target.warning.isEmpty {
-            model.ask(DialogRequest(title: "\(target.name)?", message: target.warning, confirm: "Tick It", danger: true) {
+            model.ask(DialogRequest(title: "\(target.name)?", message: target.warning, confirm: "Tick It", danger: true, delete: false) {
                 ticked.insert(target.id)
             })
         } else if on {

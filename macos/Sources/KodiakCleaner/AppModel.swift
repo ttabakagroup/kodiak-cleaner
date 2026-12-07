@@ -91,7 +91,12 @@ struct DialogRequest: Identifiable {
     var confirm: String = "OK"
     var cancel: String? = "Cancel"
     var danger = false
+    /// The delete prompt (Windows 0.9.52's Dialogs.Delete): on for every danger question unless set false (End Task,
+    /// ticking an item). It shows a red X, and `caution` plus the standard line in a red-bordered box.
+    var delete: Bool? = nil
+    var caution: String? = nil
     var action: (() -> Void)? = nil
+    var isDelete: Bool { delete ?? danger }
     /// A second way to go on (Big Cleaning Safeguard's Clean Without a Backup), shown in the danger style.
     var other: String? = nil
     var otherAction: (() -> Void)? = nil
@@ -135,6 +140,8 @@ final class AppModel: ObservableObject {
         }
     }
     @Published var page: Page = .home
+    /// Search Settings: the card or switch to scroll to and mark for a moment.
+    @Published var settingsFocus: String?
     /// Opens the main window again after it was closed to the menu bar (set by RootView).
     var openMainWindow: (() -> Void)?
     @Published var settingsPage: SettingsPage = .general
@@ -210,6 +217,20 @@ final class AppModel: ObservableObject {
     }
 
     func ask(_ request: DialogRequest) { dialog = request }
+
+    /// Search Settings (Find a Tool's link when no tool matches, as Windows 0.9.52): opens the page with the first card
+    /// or switch that holds every word and scrolls to it. Returns false when nothing matched.
+    @discardableResult
+    func searchSettings(_ words: String) -> Bool {
+        guard let hit = SettingsIndex.find(words) else {
+            showSettings(.general)
+            showNotice("Nothing in Settings matches \u{201C}\(words)\u{201D}.")
+            return false
+        }
+        showSettings(hit.page)
+        settingsFocus = hit.title
+        return true
+    }
 
     // MARK: Simple and Advanced (ToolViews; Settings > General > Open Tools In)
 
@@ -341,7 +362,7 @@ final class AppModel: ObservableObject {
 
     func tick(_ target: CleanTarget, _ on: Bool) {
         if on && !target.warning.isEmpty {
-            ask(DialogRequest(title: "\(target.name)?", message: target.warning, confirm: "Tick It", danger: true) {
+            ask(DialogRequest(title: "\(target.name)?", message: target.warning, confirm: "Tick It", danger: true, delete: false) {
                 self.setSelected(target.id, true)
             })
         } else {
@@ -401,7 +422,7 @@ final class AppModel: ObservableObject {
         }
         ask(DialogRequest(title: "Show Advanced Cleaning?",
                           message: "These items free more space but can sign you out, slow apps down once or remove things you may want later. Nothing is ticked for you; read each description before you tick it.",
-                          confirm: "Show Them", danger: true) {
+                          confirm: "Show Them", danger: true, delete: false) {
             self.showAdvanced = true
         })
     }

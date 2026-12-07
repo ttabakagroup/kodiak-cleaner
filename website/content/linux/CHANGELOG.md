@@ -1,5 +1,14 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.31 Dev] - 2026-12-07
+
+### Improved
+- **Smooth motion, no bounce** (as the Windows edition 0.9.52): every animation eases out smoothly and never overshoots. Pages fade in while they drift up 6 pixels, their first cards follow, pop-ups open from 98%, switches slide in 220 ms and a picked choice card's dot grows in. Settings > Appearance > Motion > Animations still turns it all off.
+- **Sidebar:** the highlight cross-fades to the tool you open, and a thin accent bar glides from the old tool to the new one.
+- **One warning for everything that deletes:** every question before deleting, removing, erasing or uninstalling now looks the same, with a red X and a red-bordered box that ends with the same line: it may delete information you can't get back and can limit what some programs or the system can do afterwards. The warnings on Cleaner (Advanced Cleaning), Drive Wiper and USB Writer use the same banner.
+- **Strong Danger Warnings is on by default** (Settings > Appearance), so risky steps stand out with red buttons and black-and-yellow stripes. It's turned on once for everyone with this version; turn it off there if you'd rather.
+- **Find a Tool:** when no tool matches, Search Settings for "…" looks for the words in Settings instead, opens the page and shows the line it found. Type "animations" to reach the Animations switch.
+
 ## [0.8.30 Dev] - 2026-12-07
 
 ### Added

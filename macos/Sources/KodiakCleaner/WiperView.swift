@@ -28,9 +28,8 @@ struct WiperView: View {
                 if wiper.entireDrive {
                     // Entire Drive always looks dangerous (as the Windows edition's 0.9.42): stripes, a red X warning
                     // and a red frame around the card.
-                    HazardStripe()
-                    DangerBanner(title: "Danger: Entire Drive Erases Everything",
-                                 text: "Every file, folder, partition and system on the ticked drives is destroyed. It can't be undone, and nothing goes to the Trash. Back up anything you want to keep first.")
+                    DangerBanner(text: "Entire Drive erases everything: every file, folder, partition and system on the ticked drives is destroyed. It can't be undone, and nothing goes to the Trash. Back up anything you want to keep first.",
+                                 always: true)
                     entireDrive
                 } else {
                     freeSpace

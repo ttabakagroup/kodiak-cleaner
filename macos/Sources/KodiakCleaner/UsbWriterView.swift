@@ -412,7 +412,7 @@ struct UsbWriterView: View {
                     Caption(done1 ? UsbWriter.plan(state.info).why : "Select an image, then a drive. Kodiak Cleaner picks how to write it.")
                         .multilineTextAlignment(.center)
                     startButton
-                    WarnBox(text: UsbWriter.eraseText(state.target))
+                    DangerBanner(text: UsbWriter.eraseText(state.target))
                 }
             }
             nameCard(title: "Drive Name", help: "The name Finder shows for the drive. It starts as the image's own name; type your own, or click a name used before.")
@@ -549,7 +549,11 @@ struct UsbWriterView: View {
             }
             Card(title: "Status") {
                 if state.busy || !state.status.isEmpty { statusBox }
-                Caption(mode == .save ? "The drive is only read; nothing on it changes." : UsbWriter.eraseText(state.target))
+                if mode == .save {
+                    Caption("The drive is only read; nothing on it changes.")
+                } else {
+                    DangerBanner(text: UsbWriter.eraseText(state.target))
+                }
                 if mode != .save {
                     SwitchRow(title: "Check the Drive Afterwards", help: "Reads the drive back and compares it with what was written, so a bad or fake drive shows up now and not when you need it.", isOn: $state.verify)
                 }

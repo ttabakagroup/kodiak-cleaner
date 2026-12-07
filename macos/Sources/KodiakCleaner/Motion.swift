@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Motion matches the Windows edition (0.9.50): pages rise in, the first cards follow one after another,
-/// pop-ups grow in from 97%, buttons press in, switch knobs spring. Off when Animations is off,
+/// Motion matches the Windows edition (0.9.52): smooth, never bouncing or overshooting; every curve is a quartic ease-out.
+/// Pages fade in (240 ms) while they drift up 6 pt (320 ms), the first 8 cards follow 30 + 30*i ms later by 4 pt,
+/// pop-ups grow in from 98%, buttons press in, switch knobs slide in 220 ms. Off when Animations is off,
 /// when macOS Reduce Motion is on, and in screenshot runs.
 private struct MotionKey: EnvironmentKey { static let defaultValue = true }
 
@@ -14,12 +15,16 @@ extension EnvironmentValues {
 
 enum Motion {
     static let still = CommandLine.arguments.contains("--screenshots") || CommandLine.arguments.contains("--self-test")
-    static let pressIn = Animation.easeIn(duration: 0.09)
-    static let pressOut = Animation.easeOut(duration: 0.22)
-    static let knob = Animation.spring(response: 0.3, dampingFraction: 0.72)
-    static let rise = Animation.spring(response: 0.38, dampingFraction: 0.74)
-    static let fade = Animation.easeOut(duration: 0.22)
-    static let pop = Animation.easeOut(duration: 0.26)
+    static func glide(_ seconds: Double) -> Animation { Animation.timingCurve(0.25, 1, 0.5, 1, duration: seconds) }
+    static let pressIn = glide(0.09)
+    static let pressOut = glide(0.2)
+    static let knob = glide(0.22)
+    static let rise = glide(0.32)
+    static let fade = glide(0.24)
+    static let pop = glide(0.26)
+    static let dot = glide(0.22)
+    /// The sidebar: the highlight cross-fades and the accent bar glides to the new tool.
+    static let sidebar = glide(0.26)
 
     /// When the shown page last changed, and how many cards have entered since.
     @MainActor static var pageEntered = Date.distantPast
@@ -40,7 +45,7 @@ enum Motion {
 
 /// Rises a view in by `distance` points while it fades in.
 struct EnterMotion: ViewModifier {
-    var distance: CGFloat = 10
+    var distance: CGFloat = 6
     var page = false
     @Environment(\.motion) private var motion
     @State private var risen = true
@@ -59,7 +64,7 @@ struct EnterMotion: ViewModifier {
         var delay = 0.0
         if !page {
             guard let index = Motion.nextCard() else { return }
-            delay = 0.04 + 0.045 * Double(index)
+            delay = 0.03 + 0.03 * Double(index)
         }
         var still = Transaction()
         still.disablesAnimations = true
@@ -78,7 +83,7 @@ struct PopMotion: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(shown ? 1 : 0.97)
+            .scaleEffect(shown ? 1 : 0.98)
             .opacity(shown ? 1 : 0)
             .onAppear {
                 guard motion else { return }
@@ -91,9 +96,43 @@ struct PopMotion: ViewModifier {
 }
 
 extension View {
-    func enterMotion(page: Bool = false, distance: CGFloat = 10) -> some View {
+    func enterMotion(page: Bool = false, distance: CGFloat = 6) -> some View {
         modifier(EnterMotion(distance: distance, page: page))
     }
 
     func popMotion() -> some View { modifier(PopMotion()) }
+}
+
+/// The one line every delete prompt and danger banner ends with (Windows 0.9.52's DangerText.Standard).
+enum DangerText {
+    static let standard = "This may delete information you can't get back, and it can limit what some programs or macOS can do afterwards."
+}
+
+private struct SettingsFocusKey: EnvironmentKey { static let defaultValue: String? = nil }
+
+extension EnvironmentValues {
+    /// The card or switch Search Settings found (SettingsView sets it while it's marked).
+    var settingsFocus: String? {
+        get { self[SettingsFocusKey.self] }
+        set { self[SettingsFocusKey.self] = newValue }
+    }
+}
+
+/// Gives a card or switch an id Search Settings can scroll to, and marks it while it's the one found.
+private struct SearchMark: ViewModifier {
+    let title: String
+    @Environment(\.settingsFocus) private var focus
+    @Environment(\.theme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.accentTint)
+                .opacity(!title.isEmpty && focus == title ? 1 : 0).padding(-6))
+            .animation(Motion.glide(0.4), value: focus)
+            .id("setting-" + title)
+    }
+}
+
+extension View {
+    func searchMark(_ title: String) -> some View { modifier(SearchMark(title: title)) }
 }
