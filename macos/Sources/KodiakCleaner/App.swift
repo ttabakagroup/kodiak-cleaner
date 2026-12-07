@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import KodiakCore
 import SwiftUI
 
@@ -95,10 +96,23 @@ final class MenuBarIcon: NSObject {
         return menuItem
     }
 
-    @objc private func open() {
+    @objc func open() {
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
-        // The app quits with its last window, so the main window is always there to bring forward.
-        NSApp.windows.first { $0.canBecomeMain }?.makeKeyAndOrderFront(nil)
+        if let window = NSApp.windows.first(where: { $0.canBecomeMain }) {
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            // Closed to the menu bar: open the main window again.
+            AppModel.shared.openMainWindow?()
+        }
+        update(AppModel.shared.settings.showMenuBarIcon)
+    }
+
+    /// Waits in the menu bar with no window and no Dock icon (Start in the Menu Bar, Close to the Menu Bar).
+    func hideToMenuBar() {
+        update(true)
+        NSApp.windows.filter { $0.canBecomeMain }.forEach { $0.orderOut(nil) }
+        NSApp.setActivationPolicy(.accessory)
     }
 
     /// Cleans the ticked items without a window, as Clean Now does (the same lock keeps two cleanings apart).
@@ -114,10 +128,46 @@ final class MenuBarIcon: NSObject {
     @objc private func quit() { NSApp.terminate(nil) }
 }
 
+/// Start in the Menu Bar When You Log In: Kodiak Cleaner as a login item (System Settings > General > Login Items).
+enum LoginItem {
+    @MainActor static func set(_ on: Bool) {
+        if Motion.still { return }
+        do {
+            if on {
+                if SMAppService.mainApp.status != .enabled { try SMAppService.mainApp.register() }
+            } else if SMAppService.mainApp.status == .enabled {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            AppModel.shared.showNotice("Couldn't change the login item: \(error.localizedDescription). You can add Kodiak Cleaner in System Settings > General > Login Items.")
+        }
+    }
+
+    static var isOn: Bool {
+        let status = SMAppService.mainApp.status
+        return status == .enabled || status == .requiresApproval
+    }
+
+    /// True when macOS opened Kodiak Cleaner as a login item, or within two minutes of starting up.
+    static func launchedAtLogin(_ notification: Notification) -> Bool {
+        if let event = NSAppleEventManager.shared().currentAppleEvent, event.eventID == kAEOpenApplication,
+           event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem {
+            return true
+        }
+        return ProcessInfo.processInfo.systemUptime < 120
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let arguments = CommandLine.arguments
-        MainActor.assumeIsolated { MenuBarIcon.shared.update(AppModel.shared.settings.showMenuBarIcon) }
+        MainActor.assumeIsolated {
+            MenuBarIcon.shared.update(AppModel.shared.settings.showMenuBarIcon)
+            if AppModel.shared.settings.startInMenuBar && LoginItem.launchedAtLogin(notification) && !Motion.still {
+                // Started at login: wait in the menu bar (after SwiftUI has put its window up).
+                DispatchQueue.main.async { MenuBarIcon.shared.hideToMenuBar() }
+            }
+        }
         if let index = arguments.firstIndex(of: "--screenshots"), index + 1 < arguments.count {
             let folder = arguments[index + 1]
             Task { @MainActor in
@@ -127,7 +177,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    /// Close to the Menu Bar keeps Kodiak Cleaner running in the menu bar when its window is closed.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        MainActor.assumeIsolated {
+            guard AppModel.shared.settings.closeToMenuBar, !Motion.still else { return true }
+            MenuBarIcon.shared.hideToMenuBar()
+            return false
+        }
+    }
 
     /// A free space wipe stops and removes its filler files before Kodiak Cleaner quits; a whole drive must be stopped first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

@@ -139,6 +139,10 @@ private struct GeneralSettings: View {
         Card(title: "Menu Bar") {
             SwitchRow(title: "Always Show the Menu Bar Icon", help: "Keep Kodiak Cleaner's icon in the menu bar the whole time it's running. Click it for Open Kodiak Cleaner, Run Cleaner Now and Quit (the Windows edition's tray icon).",
                       isOn: $model.settings.showMenuBarIcon)
+            SwitchRow(title: "Close to the Menu Bar", help: "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good.",
+                      isOn: $model.settings.closeToMenuBar)
+            SwitchRow(title: "Start in the Menu Bar When You Log In", help: "Kodiak Cleaner starts by itself when you log in and waits in the menu bar, with nothing on screen. Click its icon to open it. Turned on for you when you turn on Close to the Menu Bar; turn it off here if you'd rather start it yourself.",
+                      isOn: $model.settings.startInMenuBar)
         }
         Card(title: "Open Tools In", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting. Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple).") {
             Segmented(options: ToolViews.openInChoices,

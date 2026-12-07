@@ -20,11 +20,15 @@ struct Themed<Content: View>: View {
 
 struct RootView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Themed { MainLayout() }
             .frame(minWidth: 940, minHeight: 620)
-            .onAppear { model.startup() }
+            .onAppear {
+                model.openMainWindow = { openWindow(id: "main") }
+                model.startup()
+            }
             .onChange(of: model.settings.mode) { model.applyAppearance() }
     }
 }

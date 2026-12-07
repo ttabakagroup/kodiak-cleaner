@@ -1,5 +1,11 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.22 Dev] - 2026-12-07
+
+### General
+- **Start in the Menu Bar When You Log In** (as the Windows edition 0.9.51's Start in the System Tray When Windows Starts, Settings > General > Menu Bar): Kodiak Cleaner starts by itself when you log in and waits in the menu bar with no window and no Dock icon; Open Kodiak Cleaner in its menu brings the window. It's a login item, listed in System Settings > General > Login Items, and the switch follows that list.
+- **Close to the Menu Bar** (as the Windows edition's Close to System Tray, off at first): closing the window keeps Kodiak Cleaner running in the menu bar; Quit Kodiak Cleaner in its menu closes it for good. Turning it on also turns on Start in the Menu Bar When You Log In, as on Windows. Not on Mac: Minimize to System Tray (a Mac minimizes to the Dock).
+
 ## [0.8.21 Dev] - 2026-12-06
 
 ### General

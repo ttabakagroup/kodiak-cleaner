@@ -8,6 +8,11 @@ public struct AppSettings: Codable, Equatable {
     public var showWhatsNew = true
     /// The menu bar icon (the Windows edition's system tray icon, Ted 2026-12-06): on at first.
     public var showMenuBarIcon = true
+    /// Close to the Menu Bar (the Windows edition's Close to System Tray): closing the window keeps Kodiak Cleaner running.
+    public var closeToMenuBar = false
+    /// Start in the Menu Bar When You Log In (Windows 0.9.51's Start in the System Tray When Windows Starts): a login item
+    /// that starts with no window, only the menu bar icon.
+    public var startInMenuBar = false
     public var lastVersionRun = ""
     /// How many times the main window has opened (the support reminder counts these). Reset keeps it.
     public var launchCount = 0
@@ -87,6 +92,8 @@ public struct AppSettings: Codable, Equatable {
         showBetaNotice = get(.showBetaNotice, d.showBetaNotice)
         showWhatsNew = get(.showWhatsNew, d.showWhatsNew)
         showMenuBarIcon = get(.showMenuBarIcon, d.showMenuBarIcon)
+        closeToMenuBar = get(.closeToMenuBar, d.closeToMenuBar)
+        startInMenuBar = get(.startInMenuBar, d.startInMenuBar)
         lastVersionRun = get(.lastVersionRun, d.lastVersionRun)
         launchCount = max(0, get(.launchCount, d.launchCount))
         showDonationPrompt = get(.showDonationPrompt, d.showDonationPrompt)

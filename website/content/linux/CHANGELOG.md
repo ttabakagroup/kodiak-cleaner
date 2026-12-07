@@ -1,5 +1,11 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.30 Dev] - 2026-12-07
+
+### Added
+- **Start in the System Tray When You Sign In** (as the Windows edition 0.9.51, Settings > General > System Tray): Kodiak Cleaner starts by itself when you sign in and waits by the clock with nothing on screen; click the tray icon to open it. It's an autostart entry (~/.config/autostart/kodiak-cleaner-tray.desktop) that starts Kodiak Cleaner with --tray. On a desktop without a system tray the window opens instead, so it's never lost.
+- **Close to the System Tray** (as the Windows edition, off at first): closing the window keeps Kodiak Cleaner running by the clock; right-click the tray icon and choose Exit to close it for good. Turning it on also turns on Start in the System Tray When You Sign In, as on Windows. Not on Linux: Minimize to System Tray (GNOME and other Wayland desktops don't tell apps when a window is minimized).
+
 ## [0.8.29 Dev] - 2026-12-06
 
 ### Added
