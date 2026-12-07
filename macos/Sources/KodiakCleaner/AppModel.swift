@@ -103,10 +103,11 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory
+    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
+        case .unusualUse: return "unusual-use"
         case .keepList: return "keep-list"
         case .keepReview: return "keep-review"
         case .usbHistory: return "usb-history"
@@ -268,6 +269,7 @@ final class AppModel: ObservableObject {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
             startDueWatch()
+            UnusualUseWatch.shared.start()
             let quick = settings.driveHealthQuick
             DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
                 DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")

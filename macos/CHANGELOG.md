@@ -1,5 +1,11 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.24 Dev] - 2026-12-07
+
+### Tools
+- **Is This Normal?** (as the Windows edition 0.9.53): Resource Watch learns what each program usually uses and, half a minute after Kodiak Cleaner starts and every hour after, asks about any that changed, like a helper that usually writes 200 MB an hour now writing 30 GB. It compares the last day with the two weeks before it, and also lists a new program that's already busy, or one that's heavy almost every hour it runs over several days. Each program shows what changed and its usual level, with That's Normal (remembers this level, so it's only asked about again if it climbs well past it) and Look Into It (opens Resource Watch on it); right-click for Show in Task Manager and Trust This Program. Ask Me Tomorrow waits a day. While Kodiak Cleaner waits in the menu bar it's a notification instead. Resource Watch > Unusual Use has Warn Me About Unusual Use (on), Check Now and Forget What's Normal. Only reads the history Resource Watch keeps on this Mac, and only while Resource Watch is on. Resource Watch now also records how much each program writes to the drives.
+- **Task Manager tiles** (as the Windows edition 0.9.53): Processor, Memory, Disk, Graphics and Network tiles at the top. Click one to list only the programs using it now, busiest first (Memory lists every program, most first); click it again to show them all. A Disk column shows what each of your programs reads and writes each second. Not on the Mac: Graphics (macOS doesn't say how much of the graphics processor each program uses without an administrator), and Network lists the programs with network connections open, most first, since macOS doesn't count network use per program without one. Not on the Mac: the Windows edition's Unsigned tag.
+
 ## [0.8.23 Dev] - 2026-12-07
 
 ### General

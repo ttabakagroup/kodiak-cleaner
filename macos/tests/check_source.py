@@ -15,6 +15,8 @@ THEME_FILES = {"Themes.swift", "Theme.swift"}
 
 SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "per",
                "the", "to", "vs", "via", "with"}
+# Phrasal verbs whose small word is part of the verb and so capitalized ("Look Into It", as Windows' Is This Normal?).
+PHRASAL_VERBS = {("look", "into")}
 # Names that keep their own spelling.
 LOWERCASE_NAMES = {"npm", "pip", "macOS", "e.g", "cron", "zsh", "eyJpZCI6Ij"}
 
@@ -45,6 +47,8 @@ def title_problems(text):
         if not bare or bare in LOWERCASE_NAMES or word in LOWERCASE_NAMES:
             continue
         small = bare.lower() in SMALL_WORDS and 0 < index < len(words) - 1
+        if small and (words[index - 1].lower(), bare.lower()) in PHRASAL_VERBS:
+            small = False
         if small:
             if bare != bare.lower():
                 bad.append(word)

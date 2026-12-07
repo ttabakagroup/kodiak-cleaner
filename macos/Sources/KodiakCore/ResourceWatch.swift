@@ -15,7 +15,7 @@ public enum ResourceWatch {
     public static let periods: [(String, String, TimeInterval)] = [
         ("hour", "Last Hour", 3600), ("day", "Last 24 Hours", 86400), ("week", "Last 7 Days", 7 * 86400), ("month", "Last 30 Days", 30 * 86400),
     ]
-    static let fields = ["hour", "program", "name", "cpu_seconds", "cpu_peak", "memory_peak", "samples"]
+    static let fields = ["hour", "program", "name", "cpu_seconds", "cpu_peak", "memory_peak", "samples", "writes"]
 
     public static var folder: String { Paths.appSupport + "/Resource Watch" }
 
@@ -27,9 +27,12 @@ public enum ResourceWatch {
         public var cpuPeak = 0.0
         public var memoryPeak: Int64 = 0
         public var samples = 0
-        public init(hour: Int, program: String, name: String, cpuSeconds: Double = 0, cpuPeak: Double = 0, memoryPeak: Int64 = 0, samples: Int = 0) {
+        /// Bytes written to the drives in the hour (Is This Normal?, Windows 0.9.53); 0 in files from before 0.8.24.
+        public var writes: Int64 = 0
+        public init(hour: Int, program: String, name: String, cpuSeconds: Double = 0, cpuPeak: Double = 0, memoryPeak: Int64 = 0, samples: Int = 0,
+                    writes: Int64 = 0) {
             self.hour = hour; self.program = program; self.name = name
-            self.cpuSeconds = cpuSeconds; self.cpuPeak = cpuPeak; self.memoryPeak = memoryPeak; self.samples = samples
+            self.cpuSeconds = cpuSeconds; self.cpuPeak = cpuPeak; self.memoryPeak = memoryPeak; self.samples = samples; self.writes = writes
         }
     }
 
@@ -48,13 +51,16 @@ public enum ResourceWatch {
         public var name: String
         public var cpuSeconds: Double
         public var memory: Int64
-        public init(key: String, program: String, name: String, cpuSeconds: Double, memory: Int64) {
-            self.key = key; self.program = program; self.name = name; self.cpuSeconds = cpuSeconds; self.memory = memory
+        /// Bytes written to the drives since the process started; -1 when macOS doesn't say (another user's process).
+        public var writes: Int64
+        public init(key: String, program: String, name: String, cpuSeconds: Double, memory: Int64, writes: Int64 = -1) {
+            self.key = key; self.program = program; self.name = name; self.cpuSeconds = cpuSeconds; self.memory = memory; self.writes = writes
         }
     }
 
     public static func samples(_ list: [RunningProcess]) -> [Sample] {
-        list.map { Sample(key: "\($0.pid):\($0.path)", program: $0.appPath ?? $0.path, name: appName($0), cpuSeconds: $0.cpuSeconds, memory: $0.memory) }
+        list.map { Sample(key: "\($0.pid):\($0.path)", program: $0.appPath ?? $0.path, name: appName($0), cpuSeconds: $0.cpuSeconds, memory: $0.memory,
+                                writes: $0.diskWritten) }
     }
 
     static func appName(_ p: RunningProcess) -> String {
@@ -67,6 +73,7 @@ public enum ResourceWatch {
         public var cores: Int
         public var rows: [String: Row] = [:]   // "hour|program"
         var last: [String: Double] = [:]
+        var lastWrites: [String: Int64] = [:]
         var lastTime: TimeInterval?
 
         public init(cores: Int = Processes.cores) { self.cores = max(1, cores) }
@@ -75,29 +82,40 @@ public enum ResourceWatch {
             let hour = Int(now / 3600)
             let elapsed = lastTime.map { now - $0 } ?? 0
             let gap = elapsed > ResourceWatch.maxGap
-            var perProgram: [String: (String, Double, Int64)] = [:]
+            var perProgram: [String: (String, Double, Int64, Int64)] = [:]
             var current: [String: Double] = [:]
+            var currentWrites: [String: Int64] = [:]
             for s in samples {
                 current[s.key] = s.cpuSeconds
                 let used = (!gap ? last[s.key].map { max(0, s.cpuSeconds - $0) } : nil) ?? 0
-                let entry = perProgram[s.program] ?? (s.name, 0, 0)
-                perProgram[s.program] = (entry.0, entry.1 + used, entry.2 + s.memory)
+                var written: Int64 = 0
+                if s.writes >= 0 {
+                    currentWrites[s.key] = s.writes
+                    if !gap, let before = lastWrites[s.key] { written = max(0, s.writes - before) }
+                }
+                let entry = perProgram[s.program] ?? (s.name, 0, 0, 0)
+                perProgram[s.program] = (entry.0, entry.1 + used, entry.2 + s.memory, entry.3 + written)
             }
             var totalCPU = 0.0
-            for (program, (name, used, memory)) in perProgram {
-                update(hour, program, name, used: used, memory: memory, elapsed: elapsed, gap: gap)
+            var totalWrites: Int64 = 0
+            for (program, (name, used, memory, written)) in perProgram {
+                update(hour, program, name, used: used, memory: memory, elapsed: elapsed, gap: gap, written: written)
                 totalCPU += used
+                totalWrites += written
             }
             update(hour, ResourceWatch.total, "All Programs", used: totalCPU,
-                   memory: usedMemory > 0 ? usedMemory : samples.reduce(0) { $0 + $1.memory }, elapsed: elapsed, gap: gap)
+                   memory: usedMemory > 0 ? usedMemory : samples.reduce(0) { $0 + $1.memory }, elapsed: elapsed, gap: gap, written: totalWrites)
             last = current
+            lastWrites = currentWrites
             lastTime = now
         }
 
-        mutating func update(_ hour: Int, _ program: String, _ name: String, used: Double, memory: Int64, elapsed: Double, gap: Bool) {
+        mutating func update(_ hour: Int, _ program: String, _ name: String, used: Double, memory: Int64, elapsed: Double, gap: Bool,
+                             written: Int64 = 0) {
             let key = "\(hour)|\(program)"
             var row = rows[key] ?? Row(hour: hour, program: program, name: name)
             row.cpuSeconds += used
+            row.writes += written
             row.memoryPeak = max(row.memoryPeak, memory)
             row.samples += 1
             if elapsed > 0, !gap { row.cpuPeak = max(row.cpuPeak, min(100, 100 * used / elapsed / Double(cores))) }
@@ -149,9 +167,11 @@ public enum ResourceWatch {
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return [] }
         return text.split(separator: "\n").dropFirst().compactMap { line in
             let f = split(String(line))
-            guard f.count == fields.count, let hour = Int(f[0]), let cpu = Double(f[3]), let peak = Double(f[4]),
-                  let memory = Int64(f[5]), let samples = Int(f[6]) else { return nil }
-            return Row(hour: hour, program: f[1], name: f[2], cpuSeconds: cpu, cpuPeak: peak, memoryPeak: memory, samples: samples)
+            // Files from before 0.8.24 have no writes column.
+            guard f.count == fields.count || f.count == fields.count - 1, let hour = Int(f[0]), let cpu = Double(f[3]),
+                  let peak = Double(f[4]), let memory = Int64(f[5]), let samples = Int(f[6]) else { return nil }
+            return Row(hour: hour, program: f[1], name: f[2], cpuSeconds: cpu, cpuPeak: peak, memoryPeak: memory, samples: samples,
+                       writes: f.count > 7 ? Int64(f[7]) ?? 0 : 0)
         }
     }
 
@@ -164,7 +184,7 @@ public enum ResourceWatch {
             for row in readRows(path) + new { keyed["\(row.hour)|\(row.program)"] = row }
             let lines = keyed.values.sorted { ($0.hour, $0.program) < ($1.hour, $1.program) }.map { r in
                 [String(r.hour), quote(r.program), quote(r.name), String(format: "%.3f", r.cpuSeconds), String(format: "%.3f", r.cpuPeak),
-                 String(r.memoryPeak), String(r.samples)].joined(separator: ",")
+                 String(r.memoryPeak), String(r.samples), String(r.writes)].joined(separator: ",")
             }
             let text = ([fields.joined(separator: ",")] + lines).joined(separator: "\n") + "\n"
             try? text.write(toFile: path, atomically: true, encoding: .utf8)

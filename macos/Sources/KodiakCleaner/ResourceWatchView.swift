@@ -72,6 +72,8 @@ final class ResourceWatchState: ObservableObject {
     @Published var order = "cpu"
     @Published var found: [String: ResourceWatch.Summary] = [:]
     @Published var loaded = false
+    /// Look Into It (Is This Normal?): the program to highlight in the list.
+    @Published var highlight: String?
 
     func refresh() {
         let seconds = ResourceWatch.periods.first { $0.0 == period }?.2 ?? 86400
@@ -111,6 +113,18 @@ struct ResourceWatchView: View {
                                                  set: { model.settings.resourceKeepDays = Int($0) ?? 30 }))
                     Spacer()
                     Button("Clear History") { clear() }.kcButton(.danger)
+                }
+            }
+            // Is This Normal? (Windows 0.9.53): the pop-up about programs using more than they usually do (UnusualUseView.swift).
+            Card(title: "Unusual Use") {
+                SwitchRow(title: "Warn Me About Unusual Use",
+                          help: "Half a minute after Kodiak Cleaner starts and every hour after, asks about programs using far more than in the two weeks before, like a driver writing 30 GB an hour.",
+                          isOn: $model.settings.resourceUnusual)
+                HStack(spacing: 10) {
+                    Caption("That's Normal remembers a program's level, so it's only asked about again if it climbs well past it.")
+                    Spacer()
+                    Button("Forget What's Normal") { forget() }.kcButton(.secondary)
+                    Button("Check Now") { checkNow() }.kcButton(.primary)
                 }
             }
             HStack(spacing: 10) {
@@ -182,7 +196,9 @@ struct ResourceWatchView: View {
             Text(entry.hours.formatted()).font(theme.body(12)).monospacedDigit().foregroundStyle(theme.muted).frame(width: 100, alignment: .trailing)
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
-        .background(alternate ? theme.rowAlt : Color.clear)
+        .background(state.highlight == program ? theme.accentTint : alternate ? theme.rowAlt : Color.clear)
+        .contentShape(Rectangle())
+        .onTapGesture { state.highlight = program }
         .help(program)
         .accessibilityElement(children: .combine)
         .contextMenu {
@@ -193,6 +209,21 @@ struct ResourceWatchView: View {
             Button("Open Task Manager") { model.page = .taskmanager }
             if program.hasPrefix("/") { Button("Show in Finder") { model.reveal(program) } }
         }
+    }
+
+    private func checkNow() {
+        guard model.settings.resourceWatch else {
+            model.tell("Is This Normal?", "Turn on Watch While Kodiak Cleaner Is Open first: the check compares each program with the history Resource Watch keeps.")
+            return
+        }
+        UnusualUseWatch.shared.check(showAll: true)
+    }
+
+    private func forget() {
+        model.ask(DialogRequest(title: "Forget What's Normal?", message: "Forget every program you marked as normal? Each will be compared with its own history again.",
+                                confirm: "Forget What's Normal") {
+            UnusualUseWatch.shared.forget()
+        })
     }
 
     private func clear() {

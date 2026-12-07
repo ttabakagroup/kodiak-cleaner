@@ -76,6 +76,12 @@ public struct AppSettings: Codable, Equatable {
     // Resource Watch (the Windows edition's [Resource Watch]): records only while Kodiak Cleaner is open, off until turned on.
     public var resourceWatch = false
     public var resourceKeepDays = 30
+    /// Is This Normal? (Windows 0.9.53): the warning on; levels marked normal ("program:Metric=value"), programs asked today
+    /// ("program=YYYY-MM-DD") and programs trusted (never listed).
+    public var resourceUnusual = true
+    public var resourceNormal: [String] = []
+    public var resourceAsked: [String] = []
+    public var resourceTrusted: [String] = []
     // Supporter
     public var supporterCode = ""
     public var showBadge = true
@@ -131,6 +137,10 @@ public struct AppSettings: Codable, Equatable {
         driveHealthQuick = get(.driveHealthQuick, d.driveHealthQuick)
         if !DriveHealthSchedule.choices.map(\.0).contains(driveHealthQuick) { driveHealthQuick = "weekly" }
         driveHealthAdvanced = get(.driveHealthAdvanced, d.driveHealthAdvanced)
+        resourceUnusual = get(.resourceUnusual, d.resourceUnusual)
+        resourceNormal = get(.resourceNormal, d.resourceNormal)
+        resourceAsked = get(.resourceAsked, d.resourceAsked)
+        resourceTrusted = get(.resourceTrusted, d.resourceTrusted)
         resourceKeepDays = ResourceWatch.keepChoices.contains(get(.resourceKeepDays, d.resourceKeepDays)) ? get(.resourceKeepDays, d.resourceKeepDays) : 30
         if !["default", "a-z"].contains(settingsSort) { settingsSort = "default" }
         confirmBeforeCleaning = get(.confirmBeforeCleaning, d.confirmBeforeCleaning)
