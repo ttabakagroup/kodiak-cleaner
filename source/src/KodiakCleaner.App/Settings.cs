@@ -301,6 +301,12 @@ public sealed class Settings
     public bool ResourceAlerts { get; set; } = true;
     /// <summary>Program ids marked Trusted: never flagged or alerted.</summary>
     public List<string> ResourceTrusted { get; set; } = new();
+    /// <summary>Ask "Is This Normal?" when a program uses more than it usually does (Ted, 2026-12-07). On with Resource Watch.</summary>
+    public bool ResourceUnusual { get; set; } = true;
+    /// <summary>Levels marked "That's Normal", as "id:Metric=value" (see Core ResourceTrends.TrendAccepted).</summary>
+    public List<string> ResourceNormal { get; set; } = new();
+    /// <summary>When each program was last asked about, as "id=yyyy-MM-ddTHH:mm" (UTC): asked once a day at most.</summary>
+    public List<string> ResourceAsked { get; set; } = new();
 
     // [Update History] (Ted, 2026-12-01): two checks, each its own switch. While open: at start and hourly (on by default).
     // Daily: a Windows task at noon (off by default). ShowDefinitionUpdates: Microsoft Defender's several-a-day updates.
@@ -556,6 +562,9 @@ public sealed class Settings
         ResourceKeepDays = Math.Clamp(ini.GetInt("Resource Watch", "KeepDays", ResourceKeepDays), 1, 365);
         ResourceAlerts = ini.GetBool("Resource Watch", "Alerts", ResourceAlerts);
         ResourceTrusted = (ini.Get("Resource Watch", "Trusted") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        ResourceUnusual = ini.GetBool("Resource Watch", "Unusual", ResourceUnusual);
+        ResourceNormal = (ini.Get("Resource Watch", "Normal") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        ResourceAsked = (ini.Get("Resource Watch", "Asked") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         var l = KodiakCleaner.Core.Tools.ResourceWatch.ResourceLimits.Default;
         ResourceLimits = new KodiakCleaner.Core.Tools.ResourceWatch.ResourceLimits
         {
@@ -688,6 +697,9 @@ public sealed class Settings
         ini.Set("Resource Watch", "KeepDays", ResourceKeepDays);
         ini.Set("Resource Watch", "Alerts", ResourceAlerts);
         ini.Set("Resource Watch", "Trusted", string.Join(",", ResourceTrusted));
+        ini.Set("Resource Watch", "Unusual", ResourceUnusual);
+        ini.Set("Resource Watch", "Normal", string.Join(",", ResourceNormal));
+        ini.Set("Resource Watch", "Asked", string.Join(",", ResourceAsked));
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         ini.Set("Resource Watch", "WriteGbPerHour", ResourceLimits.WriteGbPerHour.ToString(inv));
         ini.Set("Resource Watch", "CpuPercent", ResourceLimits.CpuPercent.ToString(inv));

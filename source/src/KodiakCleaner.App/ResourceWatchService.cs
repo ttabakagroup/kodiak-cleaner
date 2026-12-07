@@ -35,6 +35,9 @@ public static class ResourceWatchService
     /// <summary>Raised on the UI thread when the history gained limits gone over (the page refreshes its flags).</summary>
     public static event Action? FlagsChanged;
 
+    /// <summary>Trust changed outside the page (Is This Normal? > Trust This Program): the page reads its flags again.</summary>
+    public static void RaiseFlagsChanged() => FlagsChanged?.Invoke();
+
     /// <summary>Puts the current settings (limits, history length) into the watcher.</summary>
     public static void Apply()
     {

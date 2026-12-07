@@ -505,6 +505,68 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
     }
     public bool TreeView { get => !FlatList; set => FlatList = !value; }
 
+    // ---- Focus on one kind of use (Ted, 2026-12-07) ------------------------------------------------------------------------
+    // Clicking a summary tile shows only the processes using that right now, busiest first, as one list: Processor, Disk,
+    // Graphics and Network leave out the ones at zero; Memory keeps every process, highest first. Clicking it again shows all.
+
+    private UsageFocus? _focus;
+    public UsageFocus? Focus
+    {
+        get => _focus;
+        set
+        {
+            if (!Set(ref _focus, value)) return;
+            if (value is { } f)
+            {
+                SortMember = FocusMember(f);
+                SortDescending = true;
+                Segment = 0;
+                SortChanged?.Invoke();
+            }
+            foreach (var n in new[] { nameof(FocusCpu), nameof(FocusMemory), nameof(FocusDisk), nameof(FocusGpu), nameof(FocusNet), nameof(IsFocused) })
+                OnPropertyChanged(n);
+            Arrange();
+        }
+    }
+    public bool IsFocused => _focus is not null;
+    public bool FocusCpu { get => _focus == UsageFocus.Cpu; set => Toggle(UsageFocus.Cpu, value); }
+    public bool FocusMemory { get => _focus == UsageFocus.Memory; set => Toggle(UsageFocus.Memory, value); }
+    public bool FocusDisk { get => _focus == UsageFocus.Disk; set => Toggle(UsageFocus.Disk, value); }
+    public bool FocusGpu { get => _focus == UsageFocus.Gpu; set => Toggle(UsageFocus.Gpu, value); }
+    public bool FocusNet { get => _focus == UsageFocus.Net; set => Toggle(UsageFocus.Net, value); }
+    private void Toggle(UsageFocus f, bool on) => Focus = on ? f : _focus == f ? null : _focus;
+
+    /// <summary>The sort changed from here (a tile), so the view moves the column arrow.</summary>
+    public event Action? SortChanged;
+
+    public static string FocusMember(UsageFocus f) => f switch
+    {
+        UsageFocus.Cpu => "Cpu",
+        UsageFocus.Memory => "Memory",
+        UsageFocus.Disk => "Disk",
+        UsageFocus.Gpu => "Gpu",
+        _ => "Net",
+    };
+
+    /// <summary>Whether a row is using the focused kind right now (Memory: every row).</summary>
+    public static bool InFocus(ProcessRow r, UsageFocus? f) => f switch
+    {
+        null or UsageFocus.Memory => true,
+        UsageFocus.Cpu => r.Cpu > 0,
+        UsageFocus.Disk => r.Disk > 0,
+        UsageFocus.Gpu => r.Gpu > 0,
+        _ => (r.Net ?? 0) > 0 || r.Connections > 0,
+    };
+
+    private static string FocusWords(UsageFocus f) => f switch
+    {
+        UsageFocus.Cpu => "using the processor now, busiest first",
+        UsageFocus.Memory => "by memory, most first",
+        UsageFocus.Disk => "reading or writing the disk now, busiest first",
+        UsageFocus.Gpu => "using the graphics processor now, busiest first",
+        _ => (Elevation.IsAdministrator ? "sending or receiving now" : "with network connections open") + ", busiest first",
+    };
+
     private string _filter = "";
     public string Filter { get => _filter; set { if (Set(ref _filter, value ?? "")) Arrange(); } }
 
@@ -545,6 +607,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
 
     public bool Matches(ProcessRow r)
     {
+        if (!InFocus(r, _focus)) return false;
         if (Filter.Length == 0) return true;
         foreach (var word in Filter.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             if (!(r.Name.Contains(word, StringComparison.OrdinalIgnoreCase) || r.Path.Contains(word, StringComparison.OrdinalIgnoreCase) ||
@@ -559,7 +622,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
     public void Arrange()
     {
         List<ProcessRow> target;
-        if (FlatList)
+        if (FlatList || _focus is not null) // a tile's focus is always one list, busiest first
         {
             target = _rows.Values.Where(Matches).ToList();
             target.Sort(Compare);
@@ -574,7 +637,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
                 foreach (var n in list) Resort(n.Children);
             }
             Resort(roots);
-            if (Filter.Length == 0)
+            if (Filter.Length == 0 && _focus is null)
             {
                 target = new();
                 foreach (var n in ProcessTree.Flatten(roots, r => r.IsExpanded))
@@ -616,7 +679,9 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
             if (Waiting) return "Reading what's running…";
             var shown = Rows.Count;
             var all = _rows.Count;
-            var text = Filter.Length > 0 ? $"{shown} of {all} processes match the search." : $"{all} processes running.";
+            var text = _focus is { } f
+                ? $"{shown} of {all} processes, {FocusWords(f)}{(Filter.Length > 0 ? ", that match the search" : "")}. Click the tile again to show them all."
+                : Filter.Length > 0 ? $"{shown} of {all} processes match the search." : $"{all} processes running.";
             if (!Elevation.IsAdministrator) text += " Some details of Windows' and other accounts' processes need administrator rights.";
             return text;
         }
@@ -1102,3 +1167,6 @@ public sealed record PriorityChoice(ProcessPriority Value)
 {
     public string Label => ProcessRules.PriorityName(Value);
 }
+
+/// <summary>The summary tile a Task Manager list is focused on.</summary>
+public enum UsageFocus { Cpu, Memory, Disk, Gpu, Net }

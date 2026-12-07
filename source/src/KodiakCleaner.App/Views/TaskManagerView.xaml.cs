@@ -13,7 +13,11 @@ public partial class TaskManagerView : UserControl
         InitializeComponent();
         DataContextChanged += (_, _) =>
         {
-            if (DataContext is TaskManagerViewModel vm) vm.SelectByPid = SelectByPid;
+            if (DataContext is TaskManagerViewModel vm)
+            {
+                vm.SelectByPid = SelectByPid;
+                vm.SortChanged += ShowSortArrow;
+            }
         };
     }
 
@@ -32,6 +36,14 @@ public partial class TaskManagerView : UserControl
         vm.SortBy(member);
         foreach (var c in ProcessGrid.Columns) c.SortDirection = null;
         e.Column.SortDirection = vm.SortDescending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+    }
+
+    /// <summary>A tile set the sort: the arrow moves to its column.</summary>
+    private void ShowSortArrow()
+    {
+        if (Vm is not { } vm) return;
+        foreach (var c in ProcessGrid.Columns)
+            c.SortDirection = c.SortMemberPath == vm.SortMember ? (vm.SortDescending ? ListSortDirection.Descending : ListSortDirection.Ascending) : null;
     }
 
     /// <summary>Ctrl-click, Shift-click and dragging highlight several rows; the buttons and right-click menu act on all of them.</summary>

@@ -64,6 +64,7 @@ public partial class MainWindow : Window
             // New startup programs are looked for once the start-up pop-ups are out of the way (0.8.53).
             NewStartupWatch.Start();
             LowSpaceWatch.Start(); // Low Space Alert (0.9.43)
+            UnusualUseWatch.Start(); // Is This Normal? (Ted, 2026-12-07): half a minute after start, then hourly
             DueToolsWatch.Start(_vm); // Tools That Are Due (Ted, 2026-12-06): a minute after start, then hourly
             await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: true);
             // Intervals shorter than a session (Every Hour, Every 4 Hours) are checked while Kodiak Cleaner stays open.
@@ -436,6 +437,17 @@ public partial class MainWindow : Window
 
     /// <summary>Resource Watch with one program picked (from an alert).</summary>
     public void ShowProgram(string programId) => _vm.ResourceWatch.ShowProgram(programId);
+
+    /// <summary>Resource Watch's Limits and Settings (Is This Normal? > Change Warnings).</summary>
+    public void ShowResourceSettings() => _vm.ResourceWatch.ShowSettings = true;
+
+    /// <summary>Task Manager's flat list searched for one program (Is This Normal? > Show in Task Manager).</summary>
+    public void FindInTaskManager(string name)
+    {
+        _vm.TaskManager.ShowProcesses = true;
+        _vm.TaskManager.Focus = null;
+        _vm.TaskManager.Filter = name;
+    }
 
     // Skipped when Kodiak Cleaner is closing or sitting in the tray.
     private void ShowDonationPrompt()

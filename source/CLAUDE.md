@@ -392,7 +392,13 @@ privacy first, local first, security paramount, convenient, practical and useful
   balloons (`TrayIcon.Notify`), at most once an hour per program. End Program asks first. Start Kodiak Cleaner When Windows Starts (HKCU Run value
   named after the channel, `--startup`, Start in the System Tray or minimized; not counted as a launch) is off by default and removed on uninstall
   and Remove Windows Changes. Never name third-party monitoring tools.
+  Is This Normal? (Ted, 2026-12-07, Core `ResourceTrends`, `UnusualUseWatch`, `UnusualUseWindow`): 30 s after start and hourly, the last day of
+  hour rows (scaled to minutes run) is compared with the median of the 14 days before; listed at 3x usual (memory 2x) and over a floor (10% CPU,
+  1 GB/hour writes, 10% GPU, 1 GB memory), a new program already over a floor, or one over its Resource Watch limit (half if new or unsigned) in 75% of hours over 3+ days. That's Normal
+  stores the level (`[Resource Watch] Normal`), each program is asked once a day at most (`Asked`), Trusted never listed, `Unusual` turns it off.
 - Task Manager (Ted, 2026-11-27, Core `Tools/TaskManager`, `TaskManagerViewModel`, `TaskManagerTools`, key `taskmanager`, glyph E7C4): its own
+  tool. The five summary tiles are toggles (Ted, 2026-12-07, `UsageFocus`): one list sorted by that column, busiest first; Processor, Disk,
+  Graphics and Network hide rows at zero, Memory keeps every row; clicking again shows all. It's its own
   tool fed by Resource Watch's sampler (`ResourceWatchService.Watcher.Subscribe`, only while the page is shown: `SetVisible`; never a second
   NtQuerySystemInformation/PDH reader, a test checks). Tree by `ProcessTree.Build` (a parent only if it started before the child, so reused
   numbers never adopt; siblings A to Z), rows updated with `ListSync` (no reset). Every action re-opens the process and checks its start time

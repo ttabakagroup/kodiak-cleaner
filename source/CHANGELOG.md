@@ -5,6 +5,14 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.53 Beta] - 2026-12-07
+
+### New
+- Is This Normal? Resource Watch now learns what each program usually uses. When Kodiak Cleaner starts, and every hour after, it tells you about any program using well over its usual processor, memory, disk writing or graphics (its last day against the two weeks before), a new program that's already busy, or one over its Resource Watch limit almost every hour it runs. For each one you can answer That's Normal (you're only asked again if it climbs well past that) or Look Into It. Each program is asked about once a day at most. Turn it off, check now or forget what you marked as normal in Resource Watch, Limits and Settings.
+
+### Improved
+- Task Manager: click the Processor, Memory, Disk, Graphics or Network tile to see only the processes using it right now, busiest first (Memory lists every process, most first). Click the tile again to see them all.
+
 ## [0.9.52 Beta] - 2026-12-07
 
 ### Improved

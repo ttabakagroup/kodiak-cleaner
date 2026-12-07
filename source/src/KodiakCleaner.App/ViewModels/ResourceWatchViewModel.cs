@@ -195,6 +195,26 @@ public sealed class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
         set { Settings.Current.StartAs = value; Settings.Current.Save(); OnPropertyChanged(); }
     }
 
+    /// <summary>Warn Me About Unusual Use (Ted, 2026-12-07): the Is This Normal? pop-up.</summary>
+    public bool Unusual
+    {
+        get => Settings.Current.ResourceUnusual;
+        set { Settings.Current.ResourceUnusual = value; Settings.Current.Save(); OnPropertyChanged(); }
+    }
+
+    public ICommand CheckUnusualCommand { get; } = new RelayCommand(() =>
+    {
+        if (!Settings.Current.ResourceWatch) { Dialogs.Info("Turn on Watch Resource Use first: the check compares each program with the history Resource Watch keeps.", "Is This Normal?"); return; }
+        _ = UnusualUseWatch.CheckAsync(showAll: true);
+    });
+
+    public ICommand ForgetNormalCommand { get; } = new RelayCommand(() =>
+    {
+        if (!Dialogs.Confirm("Forget every program you marked as normal? Each will be compared with its own history again.", "Forget What's Normal")) return;
+        UnusualUseWatch.ForgetAll();
+        ActivityLog.Write("Resource Watch", "Forgot what's normal");
+    });
+
     public bool Alerts
     {
         get => Settings.Current.ResourceAlerts;
