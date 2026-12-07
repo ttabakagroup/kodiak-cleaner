@@ -120,7 +120,7 @@ public sealed class WindowsImageViewModel : DiscTabViewModel
     private async Task RemoveAsync()
     {
         if (Edition is not { } e || NeedAdmin()) return;
-        if (!Dialogs.Warn($"Remove {e.Name} from {Path.GetFileName(FilePath)}? The file keeps its other {Editions.Count - 1} editions.", "Remove This Edition?",
+        if (!Dialogs.Delete($"Remove {e.Name} from {Path.GetFileName(FilePath)}? The file keeps its other {Editions.Count - 1} editions.", "Remove This Edition?",
                 "This changes the file itself. Keep a copy if you might want the edition back.")) return;
         CanCancel = false;
         var path = FilePath;

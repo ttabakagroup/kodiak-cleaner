@@ -8,16 +8,18 @@ using System.Windows.Media.Animation;
 namespace KodiakCleaner.App.Views;
 
 /// <summary>
-/// The app-wide motion (Ted, 2026-12-06: "animation polish for each tool", soft and springy, and nothing may move the layout).
+/// The app-wide motion (Ted, 2026-12-06: "animation polish for each tool", and nothing may move the layout). Ted, 2026-12-07:
+/// the highlight "bounces up instead of transitioning smoothly", so nothing overshoots any more: every move eases out smoothly
+/// (<see cref="Glide"/>), and the sidebar highlight glides from the old page to the new one instead of growing in place.
 /// Every effect here is a short one-off: it animates only opacity and render transforms (never size or position in the layout),
 /// lasts well under half a second, and hands the element back untouched when done, so nothing keeps the window redrawing once
 /// it is idle (see the idle busy bar lesson in Controls.xaml). Each one is skipped when <see cref="Motion.Enabled"/> is off
 /// (Settings › Appearance › Animations, or Windows' Animation effects).
 /// <list type="bullet">
-/// <item>A page rises 10 px into place and fades in when it is opened; its cards follow 45 ms apart (first <see cref="MaxStagger"/>).</item>
-/// <item>A pop-up window's content grows from 97% and fades in.</item>
-/// <item>A switch's knob slides across with a small spring instead of jumping.</item>
-/// <item>The sidebar's accent bar grows into the picked page; a choice card's dot springs in.</item>
+/// <item>A page fades in while drifting up 6 px; its cards follow 30 ms apart (first <see cref="MaxStagger"/>).</item>
+/// <item>A pop-up window's content grows from 98% and fades in.</item>
+/// <item>A switch's knob slides across instead of jumping.</item>
+/// <item>The sidebar's accent bar glides from the old page to the new one while the highlights cross-fade; a choice card's dot grows in.</item>
 /// <item>A button presses in to 97% while held.</item>
 /// </list>
 /// </summary>
@@ -25,12 +27,13 @@ public static class MotionFx
 {
     /// <summary>How many cards on a page rise in one after another; the rest simply appear with the page.</summary>
     public const int MaxStagger = 8;
-    public static readonly TimeSpan EnterTime = TimeSpan.FromMilliseconds(380);
-    public static readonly TimeSpan FadeTime = TimeSpan.FromMilliseconds(220);
-    public static readonly TimeSpan StaggerStep = TimeSpan.FromMilliseconds(45);
+    public static readonly TimeSpan EnterTime = TimeSpan.FromMilliseconds(320);
+    public static readonly TimeSpan FadeTime = TimeSpan.FromMilliseconds(240);
+    public static readonly TimeSpan StaggerStep = TimeSpan.FromMilliseconds(30);
+    public static readonly TimeSpan GlideTime = TimeSpan.FromMilliseconds(260);
 
-    /// <summary>A soft spring: eases out with one small overshoot (about 4%), like the mockups.</summary>
-    public static IEasingFunction Spring { get; } = Freeze(new BackEase { Amplitude = 0.3, EasingMode = EasingMode.EaseOut });
+    /// <summary>Starts quickly and settles gently into place, never past it (no bounce: Ted, 2026-12-07).</summary>
+    public static IEasingFunction Glide { get; } = Freeze(new QuarticEase { EasingMode = EasingMode.EaseOut });
     public static IEasingFunction Soft { get; } = Freeze(new CubicEase { EasingMode = EasingMode.EaseOut });
 
     private static IEasingFunction Freeze(EasingFunctionBase e) { e.Freeze(); return e; }
@@ -45,6 +48,7 @@ public static class MotionFx
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler(WindowLoaded));
         EventManager.RegisterClassHandler(typeof(CheckBox), ToggleButton.CheckedEvent, new RoutedEventHandler(SwitchFlipped));
         EventManager.RegisterClassHandler(typeof(CheckBox), ToggleButton.UncheckedEvent, new RoutedEventHandler(SwitchFlipped));
+        EventManager.RegisterClassHandler(typeof(RadioButton), ToggleButton.UncheckedEvent, new RoutedEventHandler(RadioLeft));
         EventManager.RegisterClassHandler(typeof(RadioButton), ToggleButton.CheckedEvent, new RoutedEventHandler(RadioPicked));
         EventManager.RegisterClassHandler(typeof(ButtonBase), UIElement.PreviewMouseLeftButtonDownEvent, new MouseButtonEventHandler(PressIn), true);
         EventManager.RegisterClassHandler(typeof(ButtonBase), UIElement.PreviewMouseLeftButtonUpEvent, new MouseButtonEventHandler(PressOut), true);
@@ -53,16 +57,16 @@ public static class MotionFx
 
     // ---- Pages ----------------------------------------------------------------------------------------------------------------
 
-    /// <summary>The page rises and fades in, then its first cards follow one after another. Nothing in the layout moves.</summary>
+    /// <summary>The page fades in as it drifts up into place, then its first cards follow one after another. Nothing in the layout moves.</summary>
     public static void EnterPage(FrameworkElement page)
     {
         if (!Motion.Instance.Enabled || !page.IsLoaded) return;
-        Rise(page, TimeSpan.Zero, 10);
+        Rise(page, TimeSpan.Zero, 6);
         int i = 0;
         foreach (var card in Cards(page))
         {
             if (i >= MaxStagger) break;
-            Rise(card, TimeSpan.FromMilliseconds(40 + StaggerStep.TotalMilliseconds * i), 8);
+            Rise(card, TimeSpan.FromMilliseconds(30 + StaggerStep.TotalMilliseconds * i), 4);
             i++;
         }
     }
@@ -102,7 +106,7 @@ public static class MotionFx
         var move = el.RenderTransform as TranslateTransform ?? new TranslateTransform();
         el.RenderTransform = move;
         var fade = new DoubleAnimation(0, 1, FadeTime) { BeginTime = delay, EasingFunction = Soft, FillBehavior = FillBehavior.HoldEnd };
-        var rise = new DoubleAnimation(from, 0, EnterTime) { BeginTime = delay, EasingFunction = Spring, FillBehavior = FillBehavior.HoldEnd };
+        var rise = new DoubleAnimation(from, 0, EnterTime) { BeginTime = delay, EasingFunction = Glide, FillBehavior = FillBehavior.HoldEnd };
         // Hidden until its turn comes, then handed back: no animation keeps running and the text is crisp again.
         el.Opacity = 0;
         move.Y = from;
@@ -124,10 +128,10 @@ public static class MotionFx
     {
         if (sender is not Window w || w is MainWindow || w.Content is not FrameworkElement content || !Motion.Instance.Enabled) return;
         if (content.RenderTransform is not null && content.RenderTransform != Transform.Identity) return;
-        var scale = new ScaleTransform(0.97, 0.97);
+        var scale = new ScaleTransform(0.98, 0.98);
         content.RenderTransformOrigin = new Point(0.5, 0.5);
         content.RenderTransform = scale;
-        var grow = new DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = Spring };
+        var grow = new DoubleAnimation(0.98, 1, GlideTime) { EasingFunction = Glide };
         grow.Completed += (_, _) => { scale.BeginAnimation(ScaleTransform.ScaleXProperty, null); scale.BeginAnimation(ScaleTransform.ScaleYProperty, null); content.RenderTransform = Transform.Identity; };
         content.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = Soft, FillBehavior = FillBehavior.Stop });
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
@@ -138,7 +142,7 @@ public static class MotionFx
 
     /// <summary>
     /// The template already puts the knob at its new end (so the layout is right at once and with animations off); this slides it
-    /// there from where it was with a small spring, by animating a render offset back to zero.
+    /// there smoothly from where it was, by animating a render offset back to zero.
     /// </summary>
     private static void SwitchFlipped(object sender, RoutedEventArgs e)
     {
@@ -148,26 +152,54 @@ public static class MotionFx
         if (travel <= 0) return;
         var shift = new TranslateTransform(box.IsChecked == true ? -travel : travel, 0);
         knob.RenderTransform = shift;
-        var slide = new DoubleAnimation(shift.X, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = Spring };
+        var slide = new DoubleAnimation(shift.X, 0, TimeSpan.FromMilliseconds(220)) { EasingFunction = Glide };
         slide.Completed += (_, _) => { shift.BeginAnimation(TranslateTransform.XProperty, null); knob.RenderTransform = Transform.Identity; };
         shift.BeginAnimation(TranslateTransform.XProperty, slide);
     }
 
     // ---- Sidebar and choice cards ---------------------------------------------------------------------------------------------
 
+    /// <summary>The sidebar item that was just left, so the accent bar can glide from it to the new one.</summary>
+    private static WeakReference<RadioButton>? _leftNav;
+
+    private static void RadioLeft(object sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton r || r.Template?.FindName("Hl", r) is not FrameworkElement hl) return;
+        _leftNav = new WeakReference<RadioButton>(r);
+        if (!r.IsLoaded || !r.IsVisible || !Motion.Instance.Enabled) return;
+        // The old highlight fades out instead of vanishing (the trigger has already set it to 0 underneath).
+        hl.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0, FadeTime) { EasingFunction = Soft, FillBehavior = FillBehavior.Stop });
+    }
+
     private static void RadioPicked(object sender, RoutedEventArgs e)
     {
         if (sender is not RadioButton r || !r.IsLoaded || !r.IsVisible || !Motion.Instance.Enabled || r.Template is null) return;
-        // The sidebar's accent bar grows from its middle; a choice card's dot springs in.
-        var part = r.Template.FindName("Pill", r) as FrameworkElement ?? r.Template.FindName("Dot", r) as FrameworkElement;
-        if (part is null) return;
-        bool pill = part.Name == "Pill";
-        var scale = new ScaleTransform(pill ? 1 : 0.2, 0.2);
-        part.RenderTransformOrigin = new Point(0.5, 0.5);
-        part.RenderTransform = scale;
-        var grow = new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(320)) { EasingFunction = Spring };
-        grow.Completed += (_, _) => { scale.BeginAnimation(ScaleTransform.ScaleXProperty, null); scale.BeginAnimation(ScaleTransform.ScaleYProperty, null); part.RenderTransform = Transform.Identity; };
-        if (!pill) scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        if (r.Template.FindName("Pill", r) is FrameworkElement pill && r.Template.FindName("Hl", r) is FrameworkElement hl)
+        {
+            // Sidebar: the new highlight fades in while the accent bar glides over from the page that was open.
+            hl.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, FadeTime) { EasingFunction = Soft, FillBehavior = FillBehavior.Stop });
+            double dy = 0;
+            if (_leftNav is not null && _leftNav.TryGetTarget(out var old) && old != r && old.IsVisible && Window.GetWindow(old) == Window.GetWindow(r))
+            {
+                try { dy = old.TranslatePoint(new Point(0, 0), r).Y; } catch (InvalidOperationException) { dy = 0; }
+            }
+            _leftNav = null;
+            if (dy == 0 || Math.Abs(dy) > 700) return; // nothing to glide from (or far off screen): the fade is enough
+            var move = new TranslateTransform(0, dy);
+            pill.RenderTransform = move;
+            var glide = new DoubleAnimation(dy, 0, GlideTime) { EasingFunction = Glide };
+            glide.Completed += (_, _) => { move.BeginAnimation(TranslateTransform.YProperty, null); pill.RenderTransform = Transform.Identity; };
+            move.BeginAnimation(TranslateTransform.YProperty, glide);
+            return;
+        }
+        // Choice card: the dot grows in smoothly.
+        if (r.Template.FindName("Dot", r) is not FrameworkElement dot) return;
+        var scale = new ScaleTransform(0.4, 0.4);
+        dot.RenderTransformOrigin = new Point(0.5, 0.5);
+        dot.RenderTransform = scale;
+        var grow = new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = Glide };
+        grow.Completed += (_, _) => { scale.BeginAnimation(ScaleTransform.ScaleXProperty, null); scale.BeginAnimation(ScaleTransform.ScaleYProperty, null); dot.RenderTransform = Transform.Identity; };
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
     }
 
@@ -191,7 +223,7 @@ public static class MotionFx
     private static void PressOut(object sender, MouseEventArgs e)
     {
         if (sender is not Button b || b.GetValue(PressScaleProperty) is not ScaleTransform scale) return;
-        Animate(scale, 1, 220, Spring, () =>
+        Animate(scale, 1, 200, Glide, () =>
         {
             if (b.RenderTransform == scale) b.RenderTransform = Transform.Identity;
             b.ClearValue(PressScaleProperty);

@@ -143,7 +143,7 @@ public partial class StartupHistoryWindow : Window
         var picked = Picked();
         if (picked.Count == 0) return;
         var what = picked.Count == 1 ? $"'{picked[0].Name}'" : $"{picked.Count} records";
-        if (!Dialogs.Confirm($"Forget {what}? They leave this history and can no longer be restored from it. Startup itself isn't changed.")) return;
+        if (!Dialogs.Delete($"Forget {what}? They leave this history and can no longer be restored from it. Startup itself isn't changed.")) return;
         StartupHistoryStore.Forget(picked.Select(r => r.Record));
         Load();
     }

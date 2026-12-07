@@ -112,7 +112,7 @@ public partial class ProgramHistoryWindow : Window
         var picked = Picked();
         if (picked.Count == 0) return;
         var what = picked.Count == 1 ? $"this record of '{picked[0].Program}'" : $"{picked.Count} records";
-        if (!Dialogs.Confirm($"Forget {what}? They leave this history and can no longer be restored from it. Their backup files stay in the Backups folder.")) return;
+        if (!Dialogs.Delete($"Forget {what}? They leave this history and can no longer be restored from it. Their backup files stay in the Backups folder.")) return;
         ProgramHistoryStore.Forget(picked.Select(r => r.Record));
         Load();
     }

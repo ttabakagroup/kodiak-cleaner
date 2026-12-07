@@ -741,7 +741,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
         }
         var names = string.Join(", ", allowed.Take(5).Select(r => r.Name)) + (allowed.Count > 5 ? $" and {allowed.Count - 5} more" : "");
         var what = tree ? $"End {names} and everything it started?" : allowed.Count == 1 ? $"End {names}?" : $"End these {allowed.Count} processes: {names}?";
-        if (!Dialogs.Warn(what, tree ? "End Process Tree" : "End Process",
+        if (!Dialogs.Delete(what, tree ? "End Process Tree" : "End Process",
                 "Anything not saved in them is lost. Programs usually close more safely with their own Close or Exit.")) return;
         var results = await Task.Run(() => allowed.Select(r => ProcessControl.End(r.Pid, r.Created, r.Name)).ToList());
         Report(results, "Ended", "end");
@@ -1007,7 +1007,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
             Dialogs.Info("That is part of Windows, so Kodiak Cleaner leaves it alone. Restarting the PC frees the file.", "Can't End This Process");
             return;
         }
-        if (!Dialogs.Warn($"End {string.Join(", ", allowed.Select(l => l.Name))}?", "End Process", "Anything not saved in them is lost.")) return;
+        if (!Dialogs.Delete($"End {string.Join(", ", allowed.Select(l => l.Name))}?", "End Process", "Anything not saved in them is lost.")) return;
         var results = await Task.Run(() => allowed.Select(l => ProcessControl.End(l.Pid, l.Locker.Started, l.Name)).ToList());
         Report(results, "Ended", "end");
         await CheckLocksAsync(_lockPaths);

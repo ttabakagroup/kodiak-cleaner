@@ -276,7 +276,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
     /// </summary>
     private static async Task<bool> ConfirmNonUsbAsync(WipeDisk disk) =>
         await Task.Run(() => UsbWriter.IsUsbOrRemovable(disk))
-        || Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) is not a USB drive or memory card. It's a drive inside this PC or one Windows doesn't treat as removable, and it may hold files, programs or another system.",
+        || Dialogs.Delete($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) is not a USB drive or memory card. It's a drive inside this PC or one Windows doesn't treat as removable, and it may hold files, programs or another system.",
             "This Is Not a USB Drive",
             "Everything on this drive will be deleted. Only go on if you're sure it's the drive you want to erase.");
 
@@ -286,7 +286,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
         if (!Elevation.IsAdministrator) { Elevation.OfferRestart("Resetting a whole drive needs administrator rights."); return; }
         if (!await ConfirmNonUsbAsync(disk)) return;
         var (format, text) = await Task.Run(() => Factory(disk));
-        if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased and set back to how it came from the factory: {text}. "
+        if (!Dialogs.Delete($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased and set back to how it came from the factory: {text}. "
                 + "This also clears drives left with many partitions (ChromeOS makes about thirty).", "Reset This Drive to Factory Defaults?",
                 "Everything on the drive is lost. Check it's the right drive: unplug any you want to keep."))
             return;
@@ -796,7 +796,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
     public bool HasRecentNames => RecentNames.Count > 0;
     public ICommand ClearNamesCommand => _clearNames ??= new RelayCommand(() =>
     {
-        if (!Dialogs.Confirm("Clear the list of drive names used before? The names on your drives don't change.", "Clear Names")) return;
+        if (!Dialogs.Delete("Clear the list of drive names used before? The names on your drives don't change.", "Clear Names")) return;
         SetRecentNames(new List<string>());
     }, () => RecentNames.Count > 0);
     private ICommand? _clearNames;
@@ -1002,7 +1002,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
         {
             if (CloneSource is not { } source) return;
             if (DiskToVhd.CloneProblem(source, disk) is { } problem) { Problem(problem); return; }
-            if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased and become an exact copy of {source.Name} ({ByteText(source.Size)}).",
+            if (!Dialogs.Delete($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be erased and become an exact copy of {source.Name} ({ByteText(source.Size)}).",
                     "Erase This Drive?", "Everything on the target drive is lost. Check it's the right drive: unplug any you want to keep."))
                 return;
             if (!ConfirmTypedFormat(disk)) return;
@@ -1013,7 +1013,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
         if (IsMulti)
         {
             var multiFirst = WipeThorough ? " Every partition is removed and the whole drive overwritten first." : " Every partition is removed first.";
-            if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be formatted and everything on it deleted.{multiFirst} It becomes a multi-boot drive with {MultiIsos.Count} ISO{(MultiIsos.Count == 1 ? "" : "s")} and a menu to pick one.{(Verify ? " Afterwards each ISO is read back and checked." : "")}",
+            if (!Dialogs.Delete($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be formatted and everything on it deleted.{multiFirst} It becomes a multi-boot drive with {MultiIsos.Count} ISO{(MultiIsos.Count == 1 ? "" : "s")} and a menu to pick one.{(Verify ? " Afterwards each ISO is read back and checked." : "")}",
                     "Format and Erase This Drive?", "All the information on this drive is deleted and can't be brought back. Check it's the right drive: unplug any you want to keep."))
                 return;
             if (!ConfirmTypedFormat(disk)) return;
@@ -1027,7 +1027,7 @@ public sealed class UsbDrivesViewModel : DiscTabViewModel, ILoadOnFirstVisit
             : $"It will be set up as a bootable drive from {Path.GetFileName(ImagePath)}.";
         var first = WipeThorough ? " Every partition is removed and the whole drive overwritten first." : " Every partition is removed first.";
         var check = Verify ? " Afterwards the drive is read back and checked." : "";
-        if (!Dialogs.Warn($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be formatted and everything on it deleted.{first} {what}{check}", "Format and Erase This Drive?",
+        if (!Dialogs.Delete($"{disk.Name} ({ByteText(disk.Size)}, {disk.Drives}) will be formatted and everything on it deleted.{first} {what}{check}", "Format and Erase This Drive?",
                 "All the information on this drive is deleted and can't be brought back. Check it's the right drive: unplug any you want to keep."))
             return;
         if (!ConfirmTypedFormat(disk)) return;

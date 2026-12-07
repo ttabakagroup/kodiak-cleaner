@@ -354,7 +354,7 @@ public sealed class BootTimerViewModel : ObservableObject, ILoadOnFirstVisit
 
     private void ClearHistory()
     {
-        if (!Dialogs.Confirm("Clear the latest report and the Recent Restarts chart?", "Clear Results")) return;
+        if (!Dialogs.Delete("Clear the latest report and the Recent Restarts chart?", "Clear Results")) return;
         _state.Last = null;
         _state.History.Clear();
         Save();

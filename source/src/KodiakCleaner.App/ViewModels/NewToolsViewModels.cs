@@ -155,7 +155,7 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows
     {
         if (chosen.Count == 0) return;
         var what = chosen.Count == 1 ? $"'{chosen[0].Name}'" : $"{chosen.Count} files";
-        if (!Dialogs.Confirm($"Move {what} ({ByteSize.Format(chosen.Sum(f => f.Bytes))}) to the Recycle Bin?")) return;
+        if (!Dialogs.Delete($"Move {what} ({ByteSize.Format(chosen.Sum(f => f.Bytes))}) to the Recycle Bin?")) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Moving Files to the Recycle Bin");
         int moved = 0, skipped = 0;
@@ -889,7 +889,7 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
         if (items.Count == 0) return;
         var windows = items.Count(i => i.IsWindowsTask);
         var what = items.Count == 1 ? $"the task '{items[0].Name}'" : $"{items.Count} tasks";
-        if (!Dialogs.Warn($"Delete {what}? Each one is backed up to Backups\\Scheduled Tasks first, so Restore can put it back. " +
+        if (!Dialogs.Delete($"Delete {what}? Each one is backed up to Backups\\Scheduled Tasks first, so Restore can put it back. " +
                           "If you only want it to stop running, turning it off is simpler.", "Delete Tasks",
                 Join(windows == 0 ? null : (windows == 1 && items.Count == 1 ? "This is one of Windows' own tasks." : $"{windows} of these are Windows' own tasks.") +
                                            " Deleting them can stop Windows features like updates, backups or maintenance from working.",

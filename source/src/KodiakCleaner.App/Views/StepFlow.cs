@@ -28,7 +28,7 @@ public static class StepFlow
         var scale = new ScaleTransform(0.94, 0.94);
         el.RenderTransformOrigin = new Point(0.5, 0.5);
         el.RenderTransform = scale;
-        var spring = new DoubleAnimation(0.94, 1, TimeSpan.FromMilliseconds(380)) { EasingFunction = new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut } };
+        var spring = new DoubleAnimation(0.94, 1, TimeSpan.FromMilliseconds(380)) { EasingFunction = MotionFx.Glide };
         spring.Completed += (_, _) => el.RenderTransform = Transform.Identity;
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, spring);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, spring);

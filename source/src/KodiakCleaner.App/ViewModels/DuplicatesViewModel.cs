@@ -914,11 +914,11 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         var folder = MoveFolder;
         if (toFolder)
         {
-            if (!Dialogs.Confirm($"Move {chosen.Count} file(s) ({size}) to {folder}?\n\nEach file keeps its old drive and folders inside a dated folder there, " +
+            if (!Dialogs.Delete($"Move {chosen.Count} file(s) ({size}) to {folder}?\n\nEach file keeps its old drive and folders inside a dated folder there, " +
                                  $"with {DuplicateMover.ReportName} listing the copy that stayed and where each one was. Restore puts any of them back."))
                 return;
         }
-        else if (!Dialogs.Confirm($"Move {chosen.Count} file(s) ({size}) to the Recycle Bin?")) return;
+        else if (!Dialogs.Delete($"Move {chosen.Count} file(s) ({size}) to the Recycle Bin?")) return;
 
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, toFolder ? "Moving Duplicates" : "Moving Files to the Recycle Bin");

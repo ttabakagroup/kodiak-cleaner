@@ -53,7 +53,7 @@ public sealed class SupporterViewModel : ObservableObject
 
     private void RemoveCode()
     {
-        if (!Dialogs.Confirm("Remove your supporter code from this PC? You can enter it again at any time.")) return;
+        if (!Dialogs.Delete("Remove your supporter code from this PC? You can enter it again at any time.")) return;
         Supporter.RemoveCode();
         Status = "Your supporter code was removed from this PC.";
     }

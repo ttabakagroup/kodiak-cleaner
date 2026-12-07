@@ -34,7 +34,7 @@ public sealed class Motion : INotifyPropertyChanged
 }
 
 /// <summary>
-/// Strong Danger Warnings (Settings › Appearance, Ted 2026-12-06, off by default): when on, Clean Everything turns red and Advanced
+/// Strong Danger Warnings (Settings › Appearance, Ted 2026-12-06, on by default since 0.9.52): when on, Clean Everything turns red and Advanced
 /// Cleaning gets hazard stripes and a red frame. Drive Wiper's Entire Drive always has them. Styles bind to <see cref="Instance"/>.
 /// </summary>
 public sealed class DangerCues : INotifyPropertyChanged
@@ -88,4 +88,13 @@ public static class LogoDance
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, squash);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, squash);
     }
+}
+
+/// <summary>
+/// The one line every danger banner and delete prompt ends with (Ted, 2026-12-07: the same warning throughout, saying this may
+/// delete information and that could limit things).
+/// </summary>
+public static class DangerText
+{
+    public const string Standard = "This may delete information you can't get back, and it can limit what some programs or Windows can do afterwards.";
 }

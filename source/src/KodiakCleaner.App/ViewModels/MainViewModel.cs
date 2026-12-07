@@ -143,6 +143,7 @@ public sealed class MainViewModel : ObservableObject
         RestartAsAdminCommand = new RelayCommand(() => Elevation.RestartElevated(Elevation.CurrentPage), () => !IsAdministrator);
         HomeCommand = new RelayCommand(OpenHome);
         OpenToolsSettingsCommand = new RelayCommand(() => Navigate("tools"));
+        SearchSettingsCommand = new RelayCommand(SearchSettings);
         OpenHome();
 
         BackgroundTasks.Changed += UpdateCornerTask;
@@ -312,8 +313,10 @@ public sealed class MainViewModel : ObservableObject
             if (IsFinding && !ToolsExpanded) ToolsExpanded = true; // the matches may be in folded Tools
             ArrangeSidebar();
             OnPropertyChanged(nameof(IsFinding));
+            OnPropertyChanged(nameof(SearchSettingsText));
         }
     }
+    public string SearchSettingsText => $"Search Settings for \u201C{FindText.Trim()}\u201D";
     public bool IsFinding => !string.IsNullOrWhiteSpace(FindText);
     /// <summary>Find a Tool matched nothing that's showing.</summary>
     public bool ShowNoMatches => IsFinding && FavoritePages.Count == 0 && ToolPages.Count == 0 && !SidebarCollapsed;
@@ -482,6 +485,21 @@ public sealed class MainViewModel : ObservableObject
     public ICommand HomeCommand { get; }
     /// <summary>Choose Tools, shown in the sidebar when every tool is hidden: opens Settings › Tools.</summary>
     public ICommand OpenToolsSettingsCommand { get; }
+    /// <summary>
+    /// Find a Tool found no tool: look for the words in Settings instead (Ted, 2026-12-07, so "animations" leads straight to the
+    /// Animations switch).
+    /// </summary>
+    public ICommand SearchSettingsCommand { get; }
+
+    private void SearchSettings()
+    {
+        var words = FindText.Trim();
+        FindText = "";
+        SettingsPage.SearchQuery = ""; // the same words again still search
+        SettingsPage.OpenFirstMatch = true;
+        SettingsPage.SearchQuery = words;
+        FooterPages[0].IsSelected = true;
+    }
 
     /// <summary>The Tools group in the sidebar starts open and can be folded away; the choice is remembered in KodiakCleaner.ini.</summary>
     public bool ToolsExpanded

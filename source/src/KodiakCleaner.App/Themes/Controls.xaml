@@ -430,6 +430,53 @@
         </Style.Triggers>
     </Style>
 
+    <!-- One danger banner for every tool that deletes or erases (Ted, 2026-12-07: "the same warning prompt or banner throughout").
+         The tool's own words go in Content (text or any element); the shared line under it says the same thing everywhere, and the
+         prompts (Dialogs.Delete) use the same look. Black-and-yellow stripes with Strong Danger Warnings on, or always with Tag="Always". -->
+    <Style x:Key="DangerBanner" TargetType="ContentControl">
+        <Setter Property="Margin" Value="0,10,0,0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="AutomationProperties.Name" Value="Warning" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource Danger}" BorderThickness="2"
+                            CornerRadius="{DynamicResource Radius}" ClipToBounds="True">
+                        <StackPanel>
+                            <views:HazardStripe x:Name="Stripe" Height="6" Visibility="Collapsed" />
+                            <DockPanel Margin="12,10">
+                                <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" Background="{DynamicResource DangerBg}"
+                                        VerticalAlignment="Top" Margin="0,0,12,0">
+                                    <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource DangerFg}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel>
+                                    <ContentPresenter TextElement.Foreground="{DynamicResource WarnText}" TextElement.FontWeight="SemiBold">
+                                        <ContentPresenter.Resources>
+                                            <DataTemplate DataType="{x:Type sys:String}">
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ContentPresenter.Resources>
+                                    </ContentPresenter>
+                                    <TextBlock Text="{x:Static app:DangerText.Standard}" Foreground="{DynamicResource WarnText}" FontSize="12"
+                                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Strong, Source={x:Static app:DangerCues.Instance}}" Value="True">
+                            <Setter TargetName="Stripe" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <Trigger Property="Tag" Value="Always">
+                            <Setter TargetName="Stripe" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
@@ -706,8 +753,11 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
+                    <!-- Hl is the picked page's highlight, kept apart from Bd's hover color so MotionFx can cross-fade it and glide
+                         the Pill over from the page that was open (Ted, 2026-12-07: smooth, no bounce). -->
                     <Border x:Name="Bd" CornerRadius="{DynamicResource Radius}" Margin="10,1" Padding="14,9" Background="Transparent">
                         <Grid>
+                            <Border x:Name="Hl" Margin="-14,-9" CornerRadius="{DynamicResource Radius}" Background="{DynamicResource AccentTint}" Opacity="0" />
                             <Border x:Name="Pill" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
                                     Margin="-14,0,0,0" Background="{DynamicResource Accent}" Visibility="Hidden" />
                             <ContentPresenter VerticalAlignment="Center" />
@@ -718,7 +768,7 @@
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceAlt}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentTint}" />
+                            <Setter TargetName="Hl" Property="Opacity" Value="1" />
                             <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>

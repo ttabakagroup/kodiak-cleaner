@@ -238,7 +238,7 @@ public sealed class StartupViewModel : ObservableObject, ILoadOnFirstVisit
                 what = picked.Count == 1 ? $"'{picked[0].Name}'" : $"{picked.Count} entries";
             }
         }
-        if (!Dialogs.Confirm($"Remove {what} from startup?\n\nTip: turning an entry off is reversible; removing deletes it. " +
+        if (!Dialogs.Delete($"Remove {what} from startup?\n\nTip: turning an entry off is reversible; removing deletes it. " +
                              "Kodiak Cleaner backs it up first (registry entries to a .reg file, shortcuts to the Recycle Bin), " +
                              "and you can put it back from History.\n\nIf the program has its own \"Start with Windows\" setting, turn that off " +
                              "in the program too, or it may put the entry back the next time it starts or updates.")) return;

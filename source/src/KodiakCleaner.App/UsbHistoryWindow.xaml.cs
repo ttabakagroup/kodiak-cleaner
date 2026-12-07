@@ -77,7 +77,7 @@ public partial class UsbHistoryWindow : Window
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
         if (_rows.Count == 0) return;
-        if (!Dialogs.Confirm("Remove every job from USB Writer History? The logs stay in Reports.", "Clear History")) return;
+        if (!Dialogs.Delete("Remove every job from USB Writer History? The logs stay in Reports.", "Clear History")) return;
         JobHistory.Clear();
         Load();
     }

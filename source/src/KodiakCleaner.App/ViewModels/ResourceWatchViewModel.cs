@@ -476,7 +476,7 @@ public sealed class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
             Dialogs.Info($"{row.Name} isn't running right now.", "End Program");
             return;
         }
-        if (!Dialogs.Warn($"End {row.Name} now ({running.Count} running)? Anything unsaved in it is lost.", "End Program")) return;
+        if (!Dialogs.Delete($"End {row.Name} now ({running.Count} running)? Anything unsaved in it is lost.", "End Program")) return;
         int ended = 0;
         foreach (var p in running)
         {
@@ -494,7 +494,7 @@ public sealed class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
 
     private void ClearHistory()
     {
-        if (!Dialogs.Confirm("Delete everything Resource Watch has recorded so far? Flags and charts start over.", "Clear History")) return;
+        if (!Dialogs.Delete("Delete everything Resource Watch has recorded so far? Flags and charts start over.", "Clear History")) return;
         var n = ResourceWatchService.Watcher.History.Clear();
         ActivityLog.Write("Resource Watch", $"Cleared the history ({n} files)");
         _ = LoadAsync();

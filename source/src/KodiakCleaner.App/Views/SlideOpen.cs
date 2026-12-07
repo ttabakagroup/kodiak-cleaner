@@ -27,7 +27,7 @@ public static class SlideOpen
         if (!Motion.Instance.Enabled) { el.LayoutTransform = Transform.Identity; el.Opacity = 1; return; }
         var scale = new ScaleTransform(0, 1);
         el.LayoutTransform = scale;
-        var grow = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = new BackEase { Amplitude = 0.25, EasingMode = EasingMode.EaseOut } };
+        var grow = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = MotionFx.Glide };
         grow.Completed += (_, _) => el.LayoutTransform = Transform.Identity; // crisp text once it's open
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         el.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));

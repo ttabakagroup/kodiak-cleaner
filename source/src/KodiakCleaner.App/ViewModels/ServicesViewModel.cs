@@ -174,7 +174,7 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
         if (picked.Count == 0) { Summary = problems.Count > 0 ? string.Join(" ", problems) : "Nothing to change."; return; }
         var windows = picked.Where(s => s.IsWindows).ToList();
         if (windows.Count > 0 && to == ServiceStart.Disabled &&
-            !Dialogs.Warn($"Disable {string.Join(", ", windows.Select(s => s.DisplayName))}? These are Windows' own services; a feature that needs one stops working until you set it back.",
+            !Dialogs.Delete($"Disable {string.Join(", ", windows.Select(s => s.DisplayName))}? These are Windows' own services; a feature that needs one stops working until you set it back.",
                 "Disable Windows Services", "The old start type is backed up, and Settings > Undo Center links to the backups.")) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Changing Services");

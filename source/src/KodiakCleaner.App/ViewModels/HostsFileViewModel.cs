@@ -145,7 +145,7 @@ public sealed class HostsFileViewModel : ObservableObject, ILoadOnFirstVisit
     {
         var picked = items?.OfType<HostsRow>().Select(r => r.Entry).ToList() ?? [];
         if (picked.Count == 0) { Summary = "Highlight an entry first, then click Remove."; return; }
-        if (!Dialogs.Confirm($"Remove {string.Join(", ", picked.Select(e => e.Hosts))} from the hosts file? A copy of the file is saved first.", "Remove Entries")) return;
+        if (!Dialogs.Delete($"Remove {string.Join(", ", picked.Select(e => e.Hosts))} from the hosts file? A copy of the file is saved first.", "Remove Entries")) return;
         if (Save(t => HostsFile.Remove(t, picked), $"Removed {string.Join(", ", picked.Select(e => e.Hosts))}")) Load();
     }
 }

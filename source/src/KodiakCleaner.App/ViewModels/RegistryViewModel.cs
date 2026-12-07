@@ -223,7 +223,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
             if (answer is null) return;
             backup = answer.Value;
         }
-        else if (!Dialogs.Confirm($"Remove {selected.Count} registry entr{(selected.Count == 1 ? "y" : "ies")}? A backup is saved first."))
+        else if (!Dialogs.Delete($"Remove {selected.Count} registry entr{(selected.Count == 1 ? "y" : "ies")}? A backup is saved first."))
         {
             return;
         }

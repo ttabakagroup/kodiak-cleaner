@@ -201,7 +201,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
     }
 
     /// <summary>The warning shown each time Advanced Cleaning is opened (Ted, 0.8.17).</summary>
-    private static bool ConfirmAdvanced() => Dialogs.Warn(
+    private static bool ConfirmAdvanced() => Dialogs.Delete(
         "Advanced Cleaning lists deeper items: temp folders Windows' own services use, old Windows logs, diagnostic reports, driver caches " +
         "and Windows tasks. Nothing is ticked until you choose it.\n\nOpen Advanced Cleaning?",
         "Advanced Cleaning",
@@ -278,7 +278,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
                            "The bar at the top of the page restarts it with them.\n\n" : "") +
             "Your own ticks come back when it's done. Start now?";
         var signsOut = items.Any(t => t.Target.Id.EndsWith(".cookies", StringComparison.Ordinal));
-        if (!Dialogs.Warn(message, "Clean Everything",
+        if (!Dialogs.Delete(message, "Clean Everything",
                 (signsOut ? "Cookies sign you out of websites in those browsers. " : "") +
                 (items.Any(t => t.Target.Id == "win.recyclebin") ? "The Recycle Bin is emptied. " : "") +
                 "Close your browsers and other programs first, and don't run it while Windows is installing updates."))
@@ -574,11 +574,11 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
                 case BigCleaningAction.BackUp:
                     backUp = true;
                     if (askFirst && Settings.Current.ConfirmBeforeCleaning &&
-                        !Dialogs.Confirm($"This is a big cleaning: {why}. Its files are backed up to Backups\\Big Cleanings first, then removed. Continue?", "Big Cleaning"))
+                        !Dialogs.Delete($"This is a big cleaning: {why}. Its files are backed up to Backups\\Big Cleanings first, then removed. Continue?", "Big Cleaning"))
                         return false;
                     break;
                 default:
-                    var pick = Dialogs.Choose(MessageKind.Warning, "This Is a Big Cleaning",
+                    var pick = Dialogs.Choose(MessageKind.Danger, "This Is a Big Cleaning",
                         $"This cleaning would remove {why}.\n\nThe biggest items:\n{biggest}\n\n" +
                         "Back Up First saves the files in a ZIP in Backups\\Big Cleanings, kept 7 days, then cleans.",
                         "Only files can be backed up. Windows tasks, the Recycle Bin and browser data are cleaned as usual.",
@@ -589,7 +589,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             }
         }
         else if (askFirst && Settings.Current.ConfirmBeforeCleaning &&
-            !Dialogs.Confirm($"This permanently deletes {ByteSize.Format(planned)} of files from {toClean.Count} selected item(s). Continue?"))
+            !Dialogs.Delete($"This permanently deletes {ByteSize.Format(planned)} of files from {toClean.Count} selected item(s). Continue?"))
             return false;
 
         IsBusy = true;
@@ -608,7 +608,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
                 try { Summary = await Task.Run(() => BigCleaningGuard.BackUp(toClean.Select(t => t.Run), ct), ct); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
-                    if (!Dialogs.Warn($"The backup couldn't be made: {e.Message}\n\nClean without a backup?", "Backup Failed"))
+                    if (!Dialogs.Delete($"The backup couldn't be made: {e.Message}\n\nClean without a backup?", "Backup Failed"))
                     {
                         Summary = "Cleaning not started: the backup couldn't be made.";
                         return false;

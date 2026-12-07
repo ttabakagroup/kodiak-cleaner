@@ -74,7 +74,7 @@ public sealed class UpdateButton : Button
         {
             var pop = new ScaleTransform(0.4, 0.4);
             _icon.RenderTransform = pop;
-            var grow = new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(360)) { EasingFunction = new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut } };
+            var grow = new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(360)) { EasingFunction = MotionFx.Glide };
             grow.Completed += (_, _) => { if (_icon.RenderTransform == pop) _icon.RenderTransform = _turn; };
             pop.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
             pop.BeginAnimation(ScaleTransform.ScaleYProperty, grow);

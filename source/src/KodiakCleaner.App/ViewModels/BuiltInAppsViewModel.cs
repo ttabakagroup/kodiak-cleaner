@@ -74,9 +74,9 @@ public sealed class BuiltInAppsViewModel : ObservableObject, ILoadOnFirstVisit
     {
         if (apps.Count == 0) { Summary = "Highlight an app first, then click Remove."; return; }
         var names = string.Join(", ", apps.Select(a => a.Title));
-        if (!Dialogs.Confirm($"Remove {names}? You can get {(apps.Count == 1 ? "it" : "them")} again from the Microsoft Store (Removed Apps on this page links there).")) return;
+        if (!Dialogs.Delete($"Remove {names}? You can get {(apps.Count == 1 ? "it" : "them")} again from the Microsoft Store (Removed Apps on this page links there).")) return;
         var keep = apps.Where(a => a.Keep).ToList();
-        if (keep.Count > 0 && !Dialogs.Confirm($"{string.Join(", ", keep.Select(a => a.Title))}: {keep[0].Advice} Remove anyway?")) return;
+        if (keep.Count > 0 && !Dialogs.Delete($"{string.Join(", ", keep.Select(a => a.Title))}: {keep[0].Advice} Remove anyway?")) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Removing Apps");
         int done = 0, ok = 0;

@@ -569,7 +569,7 @@ public sealed class DriverCleanerViewModel : ObservableObject, ILoadOnFirstVisit
         string caution = (IsAudio ? "Sound may stop until a new driver is installed. " : "The screen may flicker and drop to a low resolution until a new driver is installed. ")
             + "Save your work and close other programs first."
             + (IsSafeMode || !CanUseSafeMode ? "" : " For the cleanest result, use Restart in Safe Mode instead.");
-        if (!Dialogs.Warn($"Remove {TargetRun.Plural(packs, "driver package")} and {TargetRun.Plural(chosen.Count - packs, "leftover")} from {VendorName}?",
+        if (!Dialogs.Delete($"Remove {TargetRun.Plural(packs, "driver package")} and {TargetRun.Plural(chosen.Count - packs, "leftover")} from {VendorName}?",
                 "Clean Drivers", caution))
             return;
 

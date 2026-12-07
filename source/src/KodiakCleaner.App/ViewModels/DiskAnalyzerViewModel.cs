@@ -397,7 +397,7 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
         var entries = Targets.Where(t => t.File is not null).ToList();
         if (entries.Count == 0) return;
         var what = entries.Count == 1 ? $"{entries[0].File!.Name} ({entries[0].Size})" : $"{entries.Count} files ({ByteSize.Format(entries.Sum(e => e.Bytes))})";
-        if (!Dialogs.Confirm($"Move {what} to the Recycle Bin?")) return;
+        if (!Dialogs.Delete($"Move {what} to the Recycle Bin?")) return;
         var moved = new List<DiskEntry>();
         foreach (var entry in entries)
         {

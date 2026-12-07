@@ -172,6 +172,9 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>Set by Find a Tool's Search Settings link: the next search opens its first matching page.</summary>
+    public bool OpenFirstMatch { get; set; }
+
     private bool _noMatches;
     /// <summary>Set by SettingsView after filtering: shows "No settings match" under the search box.</summary>
     public bool NoMatches { get => _noMatches; set => Set(ref _noMatches, value); }

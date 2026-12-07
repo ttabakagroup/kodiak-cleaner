@@ -6,7 +6,8 @@ using System.Windows.Interop;
 
 namespace KodiakCleaner.App;
 
-public enum MessageKind { Question, Warning, Info, Problem }
+/// <summary>Danger: a step that deletes or erases (Dialogs.Delete); it looks like the pages' danger banner and ends with <see cref="DangerText.Standard"/>.</summary>
+public enum MessageKind { Question, Warning, Info, Problem, Danger }
 
 /// <summary>A themed message box: a heading, the message, an optional caution box and up to three buttons.</summary>
 public partial class MessageWindow : Window
@@ -20,6 +21,8 @@ public partial class MessageWindow : Window
         Heading.Text = heading;
         Body.Text = message;
         BodyScroll.Visibility = message.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (kind == MessageKind.Danger)
+            caution = string.IsNullOrEmpty(caution) ? DangerText.Standard : caution + "\n\n" + DangerText.Standard;
         if (!string.IsNullOrEmpty(caution))
         {
             CautionText.Text = caution;
@@ -33,7 +36,17 @@ public partial class MessageWindow : Window
             MessageKind.Info => ("", false),
             _ => ("", false),
         };
-        if (warn)
+        if (kind == MessageKind.Danger)
+        {
+            Glyph.Text = "\uE711";
+            Badge.SetResourceReference(Border.BackgroundProperty, "DangerBg");
+            Glyph.SetResourceReference(TextBlock.ForegroundProperty, "DangerFg");
+            CautionBox.SetResourceReference(Border.BorderBrushProperty, "Danger");
+            CautionBox.BorderThickness = new Thickness(2);
+            CautionText.FontWeight = FontWeights.SemiBold;
+            if (DangerCues.Instance.Strong) Stripe.Visibility = Visibility.Visible;
+        }
+        else if (warn)
         {
             Badge.SetResourceReference(Border.BackgroundProperty, "WarnBg");
             Glyph.SetResourceReference(TextBlock.ForegroundProperty, "WarnText");
@@ -44,7 +57,7 @@ public partial class MessageWindow : Window
             var index = i;
             var b = new Button { Content = buttons[i], MinWidth = 96, Margin = new Thickness(0, 0, i == buttons.Count - 1 ? 0 : 10, 0) };
             // On a warning, Yes is shown as the risky choice (even as the default); otherwise the default button is the highlighted one.
-            if (kind == MessageKind.Warning && buttons.Count > 1 && buttons[i] == "Yes") b.Style = (Style)FindResource("DangerButton");
+            if (kind is MessageKind.Warning or MessageKind.Danger && buttons.Count > 1 && buttons[i] == "Yes") b.Style = (Style)FindResource("DangerButton");
             else if (index == defaultButton) b.Style = (Style)FindResource("AccentButton");
             b.IsDefault = index == defaultButton;
             b.IsCancel = index == cancelButton;

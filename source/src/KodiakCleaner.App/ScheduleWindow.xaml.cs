@@ -90,7 +90,7 @@ public partial class ScheduleWindow : Window
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } s) return;
-        if (!Dialogs.Confirm($"Delete the schedule '{s.Name}'? Its Windows task is deleted too. Nothing that was cleaned is affected.", "Delete Schedule"))
+        if (!Dialogs.Delete($"Delete the schedule '{s.Name}'? Its Windows task is deleted too. Nothing that was cleaned is affected.", "Delete Schedule"))
             return;
         try { ScheduledCleaning.Unregister(s); }
         catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) { }

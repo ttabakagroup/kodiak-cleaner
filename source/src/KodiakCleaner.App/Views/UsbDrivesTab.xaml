@@ -189,10 +189,7 @@
                                 </StackPanel>
                             </Button>
                             <StackPanel Grid.Row="3">
-                                <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
-                                        CornerRadius="{DynamicResource Radius}" Padding="10,8" Margin="0,10,0,0">
-                                    <TextBlock Text="{Binding EraseText}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12" />
-                                </Border>
+                                <ContentControl Style="{StaticResource DangerBanner}" Content="{Binding EraseText}" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -741,10 +738,8 @@
                     <StackPanel>
                         <TextBlock Text="Status" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
                         <local:DiscTabStatus />
-                        <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1" CornerRadius="{DynamicResource Radius}"
-                                Padding="12,10" Margin="0,0,0,12" Visibility="{Binding StartIsDanger, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{Binding EraseText}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" />
-                        </Border>
+                        <ContentControl Style="{StaticResource DangerBanner}" Content="{Binding EraseText}" Margin="0,0,0,12"
+                                        Visibility="{Binding StartIsDanger, Converter={StaticResource BoolToVis}}" />
                         <DockPanel Style="{StaticResource SettingRow}" Margin="0,0,0,14" Visibility="{Binding StartIsDanger, Converter={StaticResource BoolToVis}}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Verify}" AutomationProperties.Name="Check the Drive Afterwards" />
                             <StackPanel Margin="0,0,24,0">

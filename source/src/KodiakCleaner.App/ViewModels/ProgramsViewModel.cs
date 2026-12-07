@@ -218,7 +218,7 @@ public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit, ITi
         var question = items.Count == 1 ? $"Delete '{items[0].Name}' from the programs list?\n\n"
             : $"Delete these {items.Count} entries from the programs list?\n\n" +
               string.Join("\n", items.Take(15).Select(i => "• " + i.Name)) + (items.Count > 15 ? "\n…" : "") + "\n\n";
-        if (!Dialogs.Confirm(question +
+        if (!Dialogs.Delete(question +
                              "Use this only for leftovers whose uninstaller is gone. It removes the entry without uninstalling, " +
                              "so the program's files stay where they are. The entry is backed up first and can be put back from History.")) return;
         var done = new List<string>();
@@ -276,8 +276,8 @@ public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit, ITi
         var intro = $"{AppInfo.Name} backs up each program's registry entries first, runs its own uninstaller, " +
                     "then looks for anything it left behind so you can choose what to remove.";
         if (items.Count == 1
-                ? !Dialogs.Confirm($"Uninstall '{items[0].Name}'?\n\n{intro}")
-                : !Dialogs.Confirm($"Uninstall these {items.Count} programs one at a time?\n\n" +
+                ? !Dialogs.Delete($"Uninstall '{items[0].Name}'?\n\n{intro}")
+                : !Dialogs.Delete($"Uninstall these {items.Count} programs one at a time?\n\n" +
                                    string.Join("\n", items.Take(15).Select(i => "• " + i.Name)) + (items.Count > 15 ? "\n…" : "") +
                                    $"\n\n{intro} Each uninstaller finishes before the next one starts.")) return;
         IsBusy = true;

@@ -21,7 +21,13 @@ public partial class SettingsView : UserControl
         DataContextChanged += (_, e) =>
         {
             if (e.OldValue is SettingsViewModel old) old.PropertyChanged -= VmChanged;
-            if (e.NewValue is SettingsViewModel vm) vm.PropertyChanged += VmChanged;
+            if (e.NewValue is SettingsViewModel vm)
+            {
+                vm.PropertyChanged += VmChanged;
+                // A search started before this page was first shown (Find a Tool's Search Settings link).
+                if (vm.SearchQuery.Length > 0)
+                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => { if (Vm == vm) Searched(vm); });
+            }
         };
     }
 
@@ -30,10 +36,21 @@ public partial class SettingsView : UserControl
     private void VmChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(SettingsViewModel.SearchQuery) || Vm is not { } vm) return;
+        Searched(vm);
+    }
+
+    private void Searched(SettingsViewModel vm)
+    {
         if (!_indexed) Index(vm);
-        var view = ((CollectionViewSource)Resources["GroupedSections"]).View;
+        if (((CollectionViewSource)Resources["GroupedSections"]).View is not { } view) return; // not bound yet
         view.Refresh();
         vm.NoMatches = view.IsEmpty;
+        // From Find a Tool: go straight to the first page that has it (Ted, 2026-12-07: "animations" opens Appearance).
+        if (vm.OpenFirstMatch && vm.Sections.FirstOrDefault(s => s.Matches(vm.SearchQuery)) is { } first)
+        {
+            vm.OpenFirstMatch = false;
+            first.IsSelected = true;
+        }
     }
 
     /// <summary>

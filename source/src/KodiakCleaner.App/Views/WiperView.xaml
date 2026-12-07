@@ -291,6 +291,7 @@
                                 <TextBlock Text="{Binding MethodHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                                 </StackPanel>
                                 <TextBlock Text="{x:Static vm:WiperViewModel.FreeSpaceHow}" TextWrapping="Wrap" Margin="0,14,0,0" />
+                                <!-- Free space only: files aren't touched, so a plain note, not the danger banner. -->
                                 <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
                                         CornerRadius="{DynamicResource Radius}" Padding="12,10" Margin="0,18,0,0">
                                     <TextBlock Text="{Binding DriveNote}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" />
@@ -417,15 +418,8 @@
                             </DataGrid>
                             <TextBlock Text="{Binding ListNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                             <!-- Two or more drives ticked (Ted, 0.8.116): every one of them is erased. -->
-                            <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource Radius}" Padding="12,10" Margin="0,10,0,0"
-                                    Visibility="{Binding ShowSelectedWarning, Converter={StaticResource BoolToVis}}">
-                                <DockPanel>
-                                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource WarnText}"
-                                               VerticalAlignment="Top" Margin="0,1,10,0" />
-                                    <TextBlock Text="{Binding SelectedWarning}" Foreground="{DynamicResource WarnText}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                </DockPanel>
-                            </Border>
+                            <ContentControl Style="{StaticResource DangerBanner}" Tag="Always" Content="{Binding SelectedWarning}"
+                                            Visibility="{Binding ShowSelectedWarning, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </Border>
 
@@ -656,21 +650,13 @@
                             <TextBlock Text="{Binding SimplePlan}" TextWrapping="Wrap" Margin="0,14,0,0"
                                        Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}" />
                             <!-- Red X warning (Ted, 2026-12-06): what is about to be erased, in the danger colors. -->
-                            <Border Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource Danger}" BorderThickness="2"
-                                    CornerRadius="{DynamicResource Radius}" Padding="12,10" Margin="0,18,0,0">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource DangerBg}"
-                                            VerticalAlignment="Top" Margin="0,0,12,0">
-                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource DangerFg}"
-                                                   HorizontalAlignment="Center" AutomationProperties.Name="Danger" />
-                                    </Border>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding SelectedWarning}" Foreground="{DynamicResource WarnText}" FontWeight="SemiBold" TextWrapping="Wrap"
-                                                   Margin="0,0,0,4" Visibility="{Binding ShowSelectedWarning, Converter={StaticResource BoolToVis}}" />
-                                        <TextBlock Text="{Binding DriveNote}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
+                            <ContentControl Style="{StaticResource DangerBanner}" Tag="Always" Margin="0,18,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SelectedWarning}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                               Visibility="{Binding ShowSelectedWarning, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="{Binding DriveNote}" TextWrapping="Wrap" FontWeight="Normal" />
+                                </StackPanel>
+                            </ContentControl>
 
                             <!-- Progress and Stop are in the wipe's own card at the top of the page. -->
                             <WrapPanel Margin="0,18,0,0">

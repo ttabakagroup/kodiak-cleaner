@@ -146,7 +146,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject
     private async Task RemoveAsync()
     {
         var chosen = Found.Where(f => f.IsChecked).ToList();
-        if (!Dialogs.Confirm($"Move {chosen.Count} empty folder(s) to the Recycle Bin?")) return;
+        if (!Dialogs.Delete($"Move {chosen.Count} empty folder(s) to the Recycle Bin?")) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Moving Folders to the Recycle Bin");
         int moved = 0, skipped = 0;
@@ -299,7 +299,7 @@ public sealed class ExtensionsViewModel : ObservableObject, ILoadOnFirstVisit
         rows = rows.Where(r => !r.Removing).ToList();
         if (rows.Count == 0) return;
         var names = rows.Count == 1 ? $"{rows[0].Name} from {rows[0].Browser}" : TargetRun.Plural(rows.Count, "extension");
-        if (!Dialogs.Confirm($"Remove {names}? Its settings in the browser are removed with it. You can install it again from the browser's store.",
+        if (!Dialogs.Delete($"Remove {names}? Its settings in the browser are removed with it. You can install it again from the browser's store.",
                 "Remove Extension")) return;
         var errors = new List<string>();
         var removed = Settings.Current.RemovedExtensions;

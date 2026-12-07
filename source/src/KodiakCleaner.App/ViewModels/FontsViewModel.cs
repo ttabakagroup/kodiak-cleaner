@@ -97,7 +97,7 @@ public sealed class FontsViewModel : ObservableObject, ILoadOnFirstVisit
             Elevation.OfferRestart("Removing a font installed for everyone needs administrator rights.");
             return;
         }
-        if (!Dialogs.Confirm($"Remove {string.Join(", ", picked.Select(f => f.Name))}? Documents that use {(picked.Count == 1 ? "it" : "them")} show another font instead. The file goes to the Recycle Bin, so you can install it again from there.", "Remove Fonts")) return;
+        if (!Dialogs.Delete($"Remove {string.Join(", ", picked.Select(f => f.Name))}? Documents that use {(picked.Count == 1 ? "it" : "them")} show another font instead. The file goes to the Recycle Bin, so you can install it again from there.", "Remove Fonts")) return;
         var problems = new List<string>();
         int ok = 0;
         foreach (var f in picked)

@@ -150,7 +150,7 @@ public sealed class RestoreViewModel : ObservableObject, ILoadOnFirstVisit
         var question = rows.Count == 1
             ? $"Delete the restore point \"{rows[0].Description}\" from {rows[0].Created:g}? This can't be undone."
             : $"Delete {rows.Count} restore points? This can't be undone.";
-        if (!Dialogs.Confirm(question)) return;
+        if (!Dialogs.Delete(question)) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, rows.Count == 1 ? "Deleting a Restore Point" : "Deleting Restore Points");
         var failed = new List<string>();
@@ -408,7 +408,7 @@ public sealed class PointInTimeRestoreViewModel : ObservableObject
 
     private void RestartToRecovery()
     {
-        if (!Dialogs.Warn(
+        if (!Dialogs.Delete(
                 "Restart into Windows Recovery now? Save your work first. Then choose Troubleshoot, then Point-in-Time Restore, and pick a snapshot.",
                 "Restart to Recovery",
                 "Everything changed after the snapshot you pick is lost, including files. If your drive uses BitLocker, have your recovery key ready."))
@@ -1089,7 +1089,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         // Three checks (Ted): the summary, then each drive by its number, then the word ERASE.
         var level = WipeMethods.LevelName(Level);
         var list = string.Join("\n", chosen.Select(d => $"•  {d.Disk.Name} ({d.Size}, {d.Disk.KindName}, {d.Disk.Drives}): {d.Method}"));
-        if (!Dialogs.Warn($"{level} wipe of {(chosen.Count == 1 ? "this drive" : $"these {chosen.Count} drives")}?\n\n{list}\n\n{AfterText}" +
+        if (!Dialogs.Delete($"{level} wipe of {(chosen.Count == 1 ? "this drive" : $"these {chosen.Count} drives")}?\n\n{list}\n\n{AfterText}" +
                 (CheckAfterwards ? "\nThen each drive's health is checked (Check the Drive Afterwards)." : "") +
                 // Quick is the default (Ted, 0.8.118): a reminder for drives that are leaving the house.
                 (Level == WipeLevel.Quick ? "\n\n" + WipeMethods.QuickGiveAwayNote(chosen.Count) : ""),

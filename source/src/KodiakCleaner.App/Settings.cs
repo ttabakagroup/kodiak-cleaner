@@ -167,8 +167,16 @@ public sealed class Settings
     public bool Animations { get; set; } = true;
     /// <summary>Rainbow Progress (Ted, 2026-11-28): the glowing border and fill on Archives and Discs progress cards.</summary>
     public bool RainbowProgress { get; set; } = true;
-    /// <summary>Strong Danger Warnings (Ted, 2026-12-06): red buttons, hazard stripes and red frames on risky cleaning actions.</summary>
-    public bool StrongDangerCues { get; set; }
+    /// <summary>Strong Danger Warnings (Ted, 2026-12-06): red buttons, hazard stripes and red frames on risky cleaning actions.
+    /// On by default since 0.9.52 (Ted, 2026-12-07); see <see cref="DangerOnSince"/>.</summary>
+    public bool StrongDangerCues { get; set; } = true;
+
+    /// <summary>
+    /// The version that turned Strong Danger Warnings on by default. Anyone who last ran an older version (where it was off by
+    /// default and so saved as off) gets it turned on once; after that, the What's New check saves the new version and their
+    /// own choice sticks.
+    /// </summary>
+    public static readonly Version DangerOnSince = new(0, 9, 52);
     public string Accent { get; set; } = "";
     /// <summary>Text Size in percent (Ted, 2026-10-24): every window scaled by it, on top of Windows' display scaling. See <see cref="TextScale"/>.</summary>
     public int TextSize { get; set; } = KodiakCleaner.Core.Util.TextSize.Default;
@@ -465,6 +473,7 @@ public sealed class Settings
         Accent = AccentColors.Migrate(ini.Get("Appearance", "Accent") ?? Accent);
         Animations = ini.GetBool("Appearance", "Animations", Animations);
         StrongDangerCues = ini.GetBool("Appearance", "StrongDangerWarnings", StrongDangerCues);
+        if (!Version.TryParse(LastSeenVersion, out var seen) || seen < DangerOnSince) StrongDangerCues = true;
         RainbowProgress = ini.GetBool("Appearance", "RainbowProgress", RainbowProgress);
         TextSize = KodiakCleaner.Core.Util.TextSize.Normalize(ini.GetInt("Appearance", "TextSize", TextSize));
         ArchivesToolbar = KodiakCleaner.Core.Util.ToolbarLayouts.Parse(ini.Get("Appearance", "ArchivesToolbar"));

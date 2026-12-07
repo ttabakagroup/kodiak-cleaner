@@ -220,7 +220,7 @@ public sealed class UpdateHistoryViewModel : ObservableObject, ILoadOnFirstVisit
 
     private void ClearHistory()
     {
-        if (!Dialogs.Warn("Forget every record Update History has kept? The next check starts again from what Windows still has, " +
+        if (!Dialogs.Delete("Forget every record Update History has kept? The next check starts again from what Windows still has, " +
                           "which may be much less: Windows' own logs only go back so far.", "Clear Update History?")) return;
         UpdateHistoryService.Clear();
         Reload();

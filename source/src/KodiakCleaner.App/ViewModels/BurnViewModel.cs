@@ -145,7 +145,7 @@ public sealed class BurnViewModel : DiscTabViewModel
     private async Task EraseAsync()
     {
         if (Recorder is not { } r) return;
-        var choice = Dialogs.Choose(MessageKind.Warning, "Erase This Disc?",
+        var choice = Dialogs.Choose(MessageKind.Danger, "Erase This Disc?",
             "Everything on the rewritable disc goes. Quick erase takes a minute; full erase overwrites every part of it and can take as long as burning a full disc.",
             "This can't be undone, and it can't be stopped once it starts.", ["Cancel", "Full Erase", "Quick Erase"], 2, 0);
         if (choice == 0) return;

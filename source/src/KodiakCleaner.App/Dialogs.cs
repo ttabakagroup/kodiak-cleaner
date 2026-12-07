@@ -25,7 +25,7 @@ public static class Dialogs
     {
         var icon = kind switch
         {
-            MessageKind.Warning or MessageKind.Problem => MessageBoxImage.Warning,
+            MessageKind.Warning or MessageKind.Problem or MessageKind.Danger => MessageBoxImage.Warning,
             MessageKind.Info => MessageBoxImage.Information,
             _ => MessageBoxImage.Question,
         };
@@ -54,6 +54,13 @@ public static class Dialogs
     /// </summary>
     public static bool Warn(string message, string? title = null, string? caution = null) =>
         Show(MessageKind.Warning, title ?? "Caution", message, caution, YesNo, 1, 0) == 1;
+
+    /// <summary>
+    /// The one prompt for every step that deletes, erases or removes (Ted, 2026-12-07: the same warning throughout). It looks like the
+    /// pages' danger banner, and its box always ends with <see cref="DangerText.Standard"/>. Yes is the default; Esc or closing means No.
+    /// </summary>
+    public static bool Delete(string message, string? title = null, string? caution = null) =>
+        Show(MessageKind.Danger, title ?? "Please Confirm", message, caution, YesNo, 1, 0) == 1;
 
     /// <returns>true = Yes, false = No, null = Cancel.</returns>
     public static bool? YesNoCancel(string message, string? title = null) =>

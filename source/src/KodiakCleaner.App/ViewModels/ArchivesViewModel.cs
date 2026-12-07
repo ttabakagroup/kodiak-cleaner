@@ -625,7 +625,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
     {
         if (_session is null || Highlighted.Count == 0) return;
         var what = Highlighted.Count == 1 ? $"'{Highlighted[0].Name}'" : $"{Highlighted.Count} items";
-        if (!Dialogs.Confirm($"Take {what} out of {_session.DisplayName}? Nothing changes in the file until you click Save.", "Delete from Archive")) return;
+        if (!Dialogs.Delete($"Take {what} out of {_session.DisplayName}? Nothing changes in the file until you click Save.", "Delete from Archive")) return;
         _session.Delete(Highlighted.Select(r => r.Item).ToList());
         Notice = $"Deleted {what}. Click Save to write the change, or close without saving to keep the file as it was.";
         Reload(CurrentFolder);

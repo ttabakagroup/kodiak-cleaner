@@ -7,7 +7,7 @@
     <UserControl.Resources>
         <!-- Strong Danger Warnings (Settings > Appearance, Ted 2026-12-06): while Advanced Cleaning is open, a red frame round the list
              and a striped red X warning above it. -->
-        <Style x:Key="AdvancedWarning" TargetType="Border">
+        <Style x:Key="AdvancedWarning" TargetType="ContentControl" BasedOn="{StaticResource DangerBanner}">
             <Setter Property="Visibility" Value="Collapsed" />
             <Style.Triggers>
                 <MultiDataTrigger>
@@ -149,20 +149,8 @@
             </Border>
         </StackPanel>
 
-        <Border DockPanel.Dock="Top" Style="{StaticResource AdvancedWarning}" BorderBrush="{DynamicResource Danger}" BorderThickness="2"
-                Background="{DynamicResource WarnBg}" CornerRadius="{DynamicResource Radius}" Margin="0,0,0,12" ClipToBounds="True">
-            <StackPanel>
-                <local:HazardStripe Height="8" CornerRadius="0" />
-                <DockPanel Margin="14,10">
-                    <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource DangerBg}" Margin="0,0,12,0">
-                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource DangerFg}"
-                                   HorizontalAlignment="Center" AutomationProperties.Name="Danger" />
-                    </Border>
-                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource WarnText}" FontWeight="SemiBold"
-                               Text="Advanced Cleaning is open: these deeper items include files Windows' own services use. Check every ticked item before you clean." />
-                </DockPanel>
-            </StackPanel>
-        </Border>
+        <ContentControl DockPanel.Dock="Top" Style="{StaticResource AdvancedWarning}" Margin="0,0,0,12"
+                        Content="Advanced Cleaning is open: these deeper items include files Windows' own services use. Check every ticked item before you clean." />
 
         <Border Style="{StaticResource ListCard}" Padding="8">
             <!-- Grouped lists aren't virtualized by default, which built every row at startup; these keep only the visible rows. -->

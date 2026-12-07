@@ -5,8 +5,12 @@
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Surface}" Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+        xmlns:views="clr-namespace:KodiakCleaner.App.Views"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
     <!-- Every confirm, warning and message in Kodiak Cleaner: themed like the rest of it (colors, fonts and accent). -->
+    <StackPanel>
+    <!-- Delete prompts (Dialogs.Delete) get the danger banner's stripes when Strong Danger Warnings is on. -->
+    <views:HazardStripe x:Name="Stripe" Height="8" Visibility="Collapsed" />
     <StackPanel Margin="26,22,26,20">
         <DockPanel>
             <Border x:Name="Badge" Width="40" Height="40" CornerRadius="20" Margin="0,0,14,0" VerticalAlignment="Top"
@@ -27,5 +31,6 @@
             <TextBlock x:Name="CautionText" TextWrapping="Wrap" Foreground="{DynamicResource WarnText}" />
         </Border>
         <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0" />
+    </StackPanel>
     </StackPanel>
 </Window>

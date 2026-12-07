@@ -236,9 +236,13 @@
                                Text="Right-click a tool and pick Pin to Favorites, or drag it here."
                                Visibility="{Binding ShowFavoritesHint, Converter={StaticResource BoolToVis}}" />
                     <!-- Find a Tool matched nothing. -->
-                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="24,0,22,4"
-                               Text="No tool matches that. Try another word, like space, slow, wipe or driver."
-                               Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVis}}" />
+                    <StackPanel Margin="24,0,22,4" Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                   Text="No tool matches that. Try another word, like space, slow, wipe or driver." />
+                        <!-- Not a tool? It may be a setting, like Animations (Ted, 2026-12-07). -->
+                        <Button Style="{StaticResource LinkButton}" Content="{Binding SearchSettingsText}" Command="{Binding SearchSettingsCommand}"
+                                HorizontalAlignment="Left" Margin="-8,2,0,0" />
+                    </StackPanel>
                     <!-- Every tool hidden in Settings › Tools (Ted, 0.9.1 Beta): say where to turn them back on. -->
                     <StackPanel Margin="24,0,22,4" Visibility="{Binding ShowNoToolsHint, Converter={StaticResource BoolToVis}}">
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
