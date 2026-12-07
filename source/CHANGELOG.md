@@ -5,6 +5,18 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.54 Beta] - 2026-12-07
+
+### New
+- Services: Service Options, one pop-up for a service. Right-click a service and pick Set Start Type, double-click it, or use the Service Options button. Pick Automatic, Automatic (Delayed), Manual or Disabled (each says what it means), and Start, Stop or Restart it from the same pop-up. Highlight several services to change them all at once.
+- Services: Restart, as a button, in the right-click menu and on the command line (`/services restart NAME`). It stops the service, waits for it to stop, then starts it again.
+
+### Improved
+- Services: the Start Type drop-down and Set Start Type button above the list are now the one Service Options button, so the row of buttons fits on one line.
+
+### Fixed
+- Services: picking a start type from the right-click menu did nothing. It now opens Service Options.
+
 ## [0.9.53 Beta] - 2026-12-07
 
 ### New

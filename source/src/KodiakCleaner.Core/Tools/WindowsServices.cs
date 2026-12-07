@@ -60,6 +60,34 @@ public static class WindowsServices
         _ => null,
     };
 
+    /// <summary>The state in <c>sc query</c>'s output ("STATE : 4  RUNNING" -> "RUNNING"), or "" when there is none.</summary>
+    public static string StateFromQuery(string? output)
+    {
+        foreach (var raw in (output ?? "").Split('\n'))
+        {
+            var line = raw.Trim();
+            if (!line.StartsWith("STATE", StringComparison.OrdinalIgnoreCase)) continue;
+            var colon = line.IndexOf(':');
+            if (colon < 0) continue;
+            var words = line[(colon + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return words.Length >= 2 ? words[1].ToUpperInvariant() : "";
+        }
+        return "";
+    }
+
+    /// <summary>sc.exe codes that mean the service is already where it was asked to be: 1056 already running, 1062 not started.</summary>
+    public static bool IsDone(int code, string verb) => code == 0 || (verb == "start" && code == 1056) || (verb == "stop" && code == 1062);
+
+    /// <summary>What a start type means, for the Service Options pop-up.</summary>
+    public static string StartHelp(ServiceStart s) => s switch
+    {
+        ServiceStart.Automatic => "Starts with Windows.",
+        ServiceStart.AutomaticDelayed => "Starts a minute or two after Windows, so signing in is quicker.",
+        ServiceStart.Manual => "Starts only when Windows or a program asks for it.",
+        ServiceStart.Disabled => "Never starts, even when asked. Programs that need it stop working.",
+        _ => "",
+    };
+
     /// <summary>The program a service runs (ImagePath with its quotes and arguments removed).</summary>
     public static string ProgramOf(string? pathName) => RightClickMenu.ProgramOf(pathName);
 

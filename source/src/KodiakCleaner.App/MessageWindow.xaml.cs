@@ -98,7 +98,9 @@ public partial class MessageWindow : Window
         int defaultButton, int cancelButton)
     {
         var w = new MessageWindow(kind, heading, message, caution, buttons, defaultButton, cancelButton);
-        if (Application.Current?.MainWindow is { IsLoaded: true, IsVisible: true } owner && owner != w) w.Owner = owner;
+        // Over the pop-up it came from (Service Options, Clean Everything...), else over the main window.
+        var active = Application.Current?.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive && x != w && x.IsLoaded && x.IsVisible);
+        if ((active ?? Application.Current?.MainWindow) is { IsLoaded: true, IsVisible: true } owner && owner != w) w.Owner = owner;
         else
         {
             w.WindowStartupLocation = WindowStartupLocation.CenterScreen;

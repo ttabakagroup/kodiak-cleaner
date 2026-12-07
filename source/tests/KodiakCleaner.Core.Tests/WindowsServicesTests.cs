@@ -46,4 +46,31 @@ public class WindowsServicesTests
         Assert.Contains("\"Start\"=dword:00000002", text);
         Assert.Contains("\"DelayedAutostart\"=-", text);
     }
+
+    [Fact]
+    public void StateFromQuery_reads_sc_query()
+    {
+        const string running = "\r\nSERVICE_NAME: Spooler \r\n        TYPE               : 110  WIN32_OWN_PROCESS  (interactive)\r\n        STATE              : 4  RUNNING \r\n                                (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)\r\n";
+        Assert.Equal("RUNNING", WindowsServices.StateFromQuery(running));
+        Assert.Equal("STOPPED", WindowsServices.StateFromQuery("        STATE              : 1  STOPPED \r\n"));
+        Assert.Equal("STOP_PENDING", WindowsServices.StateFromQuery("STATE : 3  STOP_PENDING"));
+        Assert.Equal("", WindowsServices.StateFromQuery("[SC] OpenService FAILED 1060:"));
+        Assert.Equal("", WindowsServices.StateFromQuery(null));
+    }
+
+    [Theory]
+    [InlineData(0, "start", true)]
+    [InlineData(1056, "start", true)]
+    [InlineData(1062, "start", false)]
+    [InlineData(1062, "stop", true)]
+    [InlineData(1056, "stop", false)]
+    [InlineData(5, "stop", false)]
+    public void IsDone_accepts_already_there(int code, string verb, bool done) => Assert.Equal(done, WindowsServices.IsDone(code, verb));
+
+    [Fact]
+    public void Every_settable_start_type_is_explained()
+    {
+        foreach (var s in new[] { ServiceStart.Automatic, ServiceStart.AutomaticDelayed, ServiceStart.Manual, ServiceStart.Disabled })
+            Assert.EndsWith(".", WindowsServices.StartHelp(s));
+    }
 }

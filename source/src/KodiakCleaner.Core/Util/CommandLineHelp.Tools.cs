@@ -160,10 +160,10 @@ public static partial class CommandLineHelp
         new("services", new[]
             {
                 "KodiakCleaner.exe /services [list] [/windows]",
-                "KodiakCleaner.exe /services start|stop NAME",
+                "KodiakCleaner.exe /services start|stop|restart NAME",
                 "KodiakCleaner.exe /services set NAME automatic|delayed|manual|disabled",
             },
-            new[] { "Services: the services programs added (/windows adds Windows' own), with their start type and whether they run. start, stop and set change one (by its name or display name); set backs up the old start type to a .reg file first. The services Windows can't do without are never changed. Needs administrator rights." },
+            new[] { "Services: the services programs added (/windows adds Windows' own), with their start type and whether they run. start, stop, restart and set change one (by its name or display name); set backs up the old start type to a .reg file first. The services Windows can't do without are never changed. Needs administrator rights." },
             "KodiakCleaner.exe /services set \"Google Update Service\" manual"),
         new("startup", new[] { "KodiakCleaner.exe /startup [list]", "KodiakCleaner.exe /startup on|off|remove \"Entry Name\"" },
             new[] { "Startup: what starts with Windows, on or off. off stops one from starting (it stays listed), on starts it again, remove deletes it after backing it up (Startup's History can put it back). Entries for every account need administrator rights." },

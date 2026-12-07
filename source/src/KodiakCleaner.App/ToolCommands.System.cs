@@ -56,7 +56,7 @@ public static partial class Cli
 
     private static int Services(ToolArgs t)
     {
-        var action = t.Action("list", "list", "start", "stop", "set");
+        var action = t.Action("list", "list", "restart", "set", "start", "stop");
         List<ServiceInfo> all;
         try { all = ServicesViewModel.Read(); }
         catch (Exception e) when (e is System.Management.ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
@@ -87,6 +87,14 @@ public static partial class Cli
         var (s, code) = FindOne(all, string.Join(" ", targets), x => new[] { x.Name, x.DisplayName }, x => $"{x.DisplayName} ({x.Name})", "service");
         if (s is null) return code;
         if (!Elevation.IsAdministrator) return NeedsAdmin("Changing services");
+        if (action == "restart")
+        {
+            if (s.IsProtected) return Fail(BadArgs, WindowsServices.Refusal(s, ServiceStart.Manual)!);
+            if (Wait(ServicesViewModel.RestartOne(s)) is { } problem) return Fail(Partly, $"{s.DisplayName}: {problem}");
+            ActivityLog.Write("Services", $"Restarted {s.DisplayName} ({s.Name}) from the command line");
+            Output.Line($"Restarted {s.DisplayName}.");
+            return Ok;
+        }
         if (action is "start" or "stop")
         {
             if (s.IsProtected) return Fail(BadArgs, WindowsServices.Refusal(s, ServiceStart.Manual)!);

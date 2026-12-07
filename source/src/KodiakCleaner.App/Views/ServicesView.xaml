@@ -7,7 +7,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Services" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Programs that run in the background without a window, many of them added by other programs. Set the ones you rarely need to Manual so they start only when asked; the old setting is backed up first." />
+                       Text="Programs that run in the background without a window, many of them added by other programs. Set the ones you rarely need to Manual so they start only when asked; the old setting is backed up first. Right-click or double-click a service for its options." />
         </StackPanel>
 
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
@@ -17,16 +17,25 @@
                     <TextBlock Text="Start" />
                 </StackPanel>
             </Button>
-            <Button Command="{Binding StopCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" Margin="0,0,16,8">
+            <Button Command="{Binding StopCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" Margin="0,0,8,8">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Stop" />
                 </StackPanel>
             </Button>
-            <ComboBox ItemsSource="{Binding StartChoices}" SelectedItem="{Binding NewStart}" Width="190" Margin="0,0,8,8"
-                      AutomationProperties.Name="Start Type" VerticalAlignment="Center" />
-            <Button Command="{Binding ApplyStartCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" Style="{StaticResource AccentButton}"
-                    Content="Set Start Type" Margin="0,0,16,8" />
+            <Button Command="{Binding RestartCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" Margin="0,0,8,8">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Restart" />
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding OptionsCommand}" CommandParameter="{Binding SelectedItems, ElementName=Grid}" Margin="0,0,16,8" Style="{StaticResource AccentButton}"
+                    ToolTip="Pick the start type and start, stop or restart the highlighted services in one pop-up (or double-click a service)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Service Options" />
+                </StackPanel>
+            </Button>
             <Button Command="{Binding KeepListCommand}" Margin="0,0,8,8"
                     ToolTip="Your Keep List: what should start with Windows. One click turns off the rest (startup programs, startup tasks and services), never deleting anything.">
                 <StackPanel Orientation="Horizontal">
@@ -58,22 +67,23 @@
             <DataGrid x:Name="Grid" views:Placeholder.Title="No Services Listed"
                       views:Placeholder.Text="Services show here in a moment. Turn on Show Windows' Own Services to see every one, or click Refresh to read them again."
                       ItemsSource="{Binding View}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Extended"
-                      SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
+                      SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
+                      MouseDoubleClick="Grid_MouseDoubleClick">
                 <DataGrid.ContextMenu>
                     <ContextMenu>
+                        <!-- Ted, 2026-12-07: the old Set Start Type submenu did nothing; the pop-up has the start types and Start/Stop/Restart. -->
+                        <MenuItem Header="Set Start Type" Command="{Binding OptionsCommand}" CommandParameter="{Binding Highlighted}" FontWeight="SemiBold">
+                            <MenuItem.Icon><TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
                         <MenuItem Header="Start" Command="{Binding StartCommand}" CommandParameter="{Binding Highlighted}">
                             <MenuItem.Icon><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Stop" Command="{Binding StopCommand}" CommandParameter="{Binding Highlighted}">
                             <MenuItem.Icon><TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
-                        <MenuItem Header="Set Start Type" ItemsSource="{Binding StartChoices}">
-                            <MenuItem.ItemContainerStyle>
-                                <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                                    <Setter Property="Command" Value="{Binding DataContext.SetStartCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
-                                    <Setter Property="CommandParameter" Value="{Binding}" />
-                                </Style>
-                            </MenuItem.ItemContainerStyle>
+                        <MenuItem Header="Restart" Command="{Binding RestartCommand}" CommandParameter="{Binding Highlighted}">
+                            <MenuItem.Icon><TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
                     </ContextMenu>
                 </DataGrid.ContextMenu>

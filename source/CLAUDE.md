@@ -674,6 +674,11 @@ privacy first, local first, security paramount, convenient, practical and useful
   window menu (right-click caption/icon, Alt+Space) with a themed ContextMenu that posts the same WM_SYSCOMMANDs. `ThemedMenuTests`
   checks these. Always Show the Tray Icon (`[Advanced] AlwaysShowTrayIcon`, default on, Ted 2026-12-06): `TrayIcon.SyncWithSetting` keeps the
   icon while the app runs; a left click restores the window. Windows' own file/folder pickers, notifications, jump list and Explorer's Recycle Bin menu can't be themed.
+- Services (Ted, 2026-12-07, 0.9.54): right-click > Set Start Type, double-click or the Service Options button opens `ServiceOptionsWindow`
+  (four start types as ChoiceCards with `WindowsServices.StartHelp`, Start/Stop/Restart); it calls `ServicesViewModel.RunAsync`/`ChangeStartAsync`, so
+  admin, protected list, .reg backup and confirms stay in one place. Restart = sc stop, wait for STOPPED (`StateFromQuery`, 30 s), sc start.
+  Never bind a nested submenu's generated items with `RelativeSource AncestorType=ContextMenu` (the old Set Start Type submenu never ran: the
+  submenu's popup isn't under the ContextMenu); use a top-level item or a pop-up.
 - Every window uses `UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"` for crisp text (0.8.27).
 - README screenshots live in `docs/images/` (never shipped in packages); retake them when pages change.
 - Clipboard copies go through `ClipboardHelper` (retries, then a plain message), never `Clipboard.SetText`.
