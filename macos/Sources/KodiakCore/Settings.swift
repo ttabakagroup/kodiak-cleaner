@@ -67,7 +67,9 @@ public struct AppSettings: Codable, Equatable {
     /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
     public var textSize = 100
     /// Strong Danger Warnings (Appearance > Danger Warnings, as the Windows edition's 0.9.42): off until turned on.
-    public var strongDangerWarnings = false
+    /// On by default since 0.8.23 (Windows 0.9.52); turned on once for older settings (strongDangerDefaultApplied).
+    public var strongDangerWarnings = true
+    public var strongDangerDefaultApplied = false
     // Drive Health (as the Windows and Linux editions): how often the quick scan runs by itself, and Simple or Advanced.
     public var driveHealthQuick = "weekly"
     public var driveHealthAdvanced = false
@@ -118,6 +120,13 @@ public struct AppSettings: Codable, Equatable {
         bigCleaningAction = BigCleaning.normalizeAction(get(.bigCleaningAction, d.bigCleaningAction))
         textSize = min(200, max(80, get(.textSize, d.textSize)))
         strongDangerWarnings = get(.strongDangerWarnings, d.strongDangerWarnings)
+        strongDangerDefaultApplied = get(.strongDangerDefaultApplied, d.strongDangerDefaultApplied)
+        // Strong Danger Warnings is on by default since 0.8.23: settings from an older version get it turned on once,
+        // and after that the person's choice sticks.
+        if !strongDangerDefaultApplied {
+            strongDangerWarnings = true
+            strongDangerDefaultApplied = true
+        }
         resourceWatch = get(.resourceWatch, d.resourceWatch)
         driveHealthQuick = get(.driveHealthQuick, d.driveHealthQuick)
         if !DriveHealthSchedule.choices.map(\.0).contains(driveHealthQuick) { driveHealthQuick = "weekly" }

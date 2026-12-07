@@ -38,11 +38,10 @@ struct CleanerView: View {
                     Button("Open Privacy Settings") { openLink(AppModel.fullDiskAccessURL) }.kcButton(.secondary)
                 }
             }
-            // Strong Danger Warnings (Settings > Appearance, off by default): a striped red warning and a red frame while
-            // Advanced Cleaning is open (as the Windows edition's 0.9.42).
+            // While Advanced Cleaning is open, the one danger banner (Windows 0.9.52); with Strong Danger Warnings
+            // (Settings > Appearance, on by default) it has stripes and the lists get a red frame.
             let strongAdvanced = model.settings.strongDangerWarnings && model.showAdvanced
-            if strongAdvanced {
-                HazardStripe()
+            if model.showAdvanced {
                 DangerBanner(text: "Advanced Cleaning is open: these deeper items include files macOS and your apps still use. Check every ticked item before you clean.")
             }
             list.dangerFrame(strongAdvanced)

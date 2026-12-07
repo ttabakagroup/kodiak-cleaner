@@ -79,14 +79,30 @@ struct SettingsView: View {
             .frame(width: 210 * max(1, theme.scale))
             .background(theme.surfaceAlt)
             Rectangle().fill(theme.line).frame(width: 1)
-            PageScroll {
-                page
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Copyright © \(String(Calendar.current.component(.year, from: Date()))) TED TABAKA.")
-                    Text("Free and open source under the MIT License.")
+            ScrollViewReader { proxy in
+                PageScroll {
+                    page
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Copyright © \(String(Calendar.current.component(.year, from: Date()))) TED TABAKA.")
+                        Text("Free and open source under the MIT License.")
+                    }
+                    .font(theme.body(11)).foregroundStyle(theme.muted).padding(.top, 10)
                 }
-                .font(theme.body(11)).foregroundStyle(theme.muted).padding(.top, 10)
+                .environment(\.settingsFocus, model.settingsFocus)
+                // Search Settings: scroll to what it found, mark it for a moment, then let it go.
+                .onChange(of: model.settingsFocus) { reveal(proxy) }
+                .onAppear { reveal(proxy) }
             }
+        }
+    }
+
+    private func reveal(_ proxy: ScrollViewProxy) {
+        guard let focus = model.settingsFocus else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            withAnimation(model.settings.animations ? Motion.rise : nil) { proxy.scrollTo("setting-" + focus, anchor: .center) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+            if model.settingsFocus == focus { model.settingsFocus = nil }
         }
     }
 
@@ -375,7 +391,7 @@ private struct AppearanceSettings: View {
         }
         Card(title: "Danger Warnings") {
             SwitchRow(title: "Strong Danger Warnings",
-                      help: "Makes risky cleaning stand out: Clean Everything turns red, and Advanced Cleaning gets black-and-yellow stripes, a red frame and a red warning while it's open. Drive Wiper's Entire Drive always shows these, because it erases whole drives.",
+                      help: "Makes risky steps stand out (on at first): Clean Everything turns red, Advanced Cleaning gets a red frame, and danger warnings and questions before deleting get black-and-yellow stripes. Drive Wiper's Entire Drive always shows them, because it erases whole drives.",
                       isOn: $model.settings.strongDangerWarnings)
         }
         Card(title: "Light or Dark") {

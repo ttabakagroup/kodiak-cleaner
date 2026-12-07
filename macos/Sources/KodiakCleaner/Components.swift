@@ -201,6 +201,7 @@ struct SwitchRow: View {
             Toggle(title, isOn: $isOn).toggleStyle(KCSwitchStyle()).labelsHidden()
         }
         .padding(.vertical, 4)
+        .searchMark(title)
     }
 }
 
@@ -220,7 +221,8 @@ struct Card<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
         .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.line, lineWidth: 1))
-        .enterMotion(distance: 8)
+        .searchMark(title ?? "")
+        .enterMotion(distance: 4)
     }
 }
 
@@ -233,6 +235,7 @@ struct ChoiceCard<Extra: View>: View {
     let pick: () -> Void
     @ViewBuilder var extra: Extra
     @Environment(\.theme) private var theme
+    @Environment(\.motion) private var motion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -240,8 +243,9 @@ struct ChoiceCard<Extra: View>: View {
                 HStack(alignment: .top, spacing: 12) {
                     ZStack {
                         Circle().strokeBorder(picked ? theme.accent : theme.controlBorder, lineWidth: 1.5)
-                        if picked { Circle().fill(theme.accent).padding(4) }
+                        if picked { Circle().fill(theme.accent).padding(4).transition(.scale(scale: 0.4)) }
                     }
+                    .animation(motion ? Motion.dot : nil, value: picked)
                     .frame(width: 16, height: 16).padding(.top, 1)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
@@ -556,25 +560,44 @@ struct HazardStripe: View {
 }
 
 /// A red-framed warning with a red X: the title in red, the reason under it.
+/// The one in-page warning for anything that deletes or erases (Windows 0.9.52's DangerBanner): a warning background,
+/// a 2 pt red border, a black-and-yellow stripe across the top (with Strong Danger Warnings on, or always), a red X,
+/// the tool's own text in bold and the standard line under it.
 struct DangerBanner: View {
-    var title: String = ""
     var text: String
+    var always = false
+    @ObservedObject private var model = AppModel.shared
     @Environment(\.theme) private var theme
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(theme.dangerFg)
-                .frame(width: 26, height: 26).background(Circle().fill(theme.dangerBg))
-            VStack(alignment: .leading, spacing: 2) {
-                if !title.isEmpty { Text(title).font(theme.body(14, weight: .semibold)).foregroundStyle(theme.danger) }
-                Text(text).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            if always || model.settings.strongDangerWarnings { HazardStripe() }
+            HStack(alignment: .top, spacing: 12) {
+                DangerMark()
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(text).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.warnText)
+                    Text(DangerText.standard).font(theme.body(12)).foregroundStyle(theme.warnText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .padding(12)
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.danger.opacity(0.10)))
-        .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.danger, lineWidth: 1))
+        .background(theme.warnBg)
+        .clipShape(RoundedRectangle(cornerRadius: theme.radius))
+        .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.danger, lineWidth: 2))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The red circle with an X that marks every danger banner and delete prompt.
+struct DangerMark: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(theme.dangerFg)
+            .frame(width: 26, height: 26).background(Circle().fill(theme.dangerBg))
+            .accessibilityHidden(true)
     }
 }
 

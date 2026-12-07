@@ -179,6 +179,11 @@ def main():
     check_settings_sorted(errors)
     check_docs(errors)
     check_no_email(errors)
+    # Search Settings' index must list what SettingsView.swift shows (tools/make_settings_index.py).
+    import os, subprocess
+    tool = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "make_settings_index.py")
+    if subprocess.run([sys.executable, tool, "--check"]).returncode != 0:
+        errors.append("SettingsIndex.swift is out of date: run python3 tools/make_settings_index.py")
     if errors:
         print("\n".join(errors))
         print(f"{len(errors)} problem(s)")
