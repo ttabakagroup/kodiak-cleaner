@@ -308,6 +308,99 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Check for Updates (Views/UpdateButton, Ted 2026-12-06): an accent button that shows its work in its own space. Sweep is the
+         soft fill that crosses it while checking, Edge the line that runs round it while an update downloads. Set its Width where
+         it's used so a longer label never moves anything. It stays at full strength while busy (it's disabled then, but working). -->
+    <Style TargetType="views:UpdateButton" BasedOn="{StaticResource AccentButton}">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="views:UpdateButton">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Radius}" SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid x:Name="Sweep" Margin="2">
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Hidden" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Phase, RelativeSource={RelativeSource AncestorType=views:UpdateButton}}" Value="Checking">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Border Background="{DynamicResource OnPrimary}" Opacity="0.2" CornerRadius="{DynamicResource RadiusInner}" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock x:Name="Icon" Text="{TemplateBinding Glyph}" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,10,0"
+                                               VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+                                    <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Rectangle x:Name="Edge" Stroke="{DynamicResource Accent}" StrokeThickness="3" Margin="1"
+                                   RadiusX="9" RadiusY="9" StrokeDashCap="Round" IsHitTestVisible="False" Visibility="Hidden" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="1" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The big start button of a 1-2-3 step tile or a tool's one main job (Burn, Rip Tracks, Start, Scan for Drive Health): one size
+         everywhere (theming audit, Ted 2026-12-06). Every other filled button uses AccentButton as it is. -->
+    <Style x:Key="StepButton" TargetType="Button" BasedOn="{StaticResource AccentButton}">
+        <Setter Property="MinWidth" Value="170" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <!-- One-of-several choice with a short explanation (Mass Rename's How to Rename, Duplicate Finder's Where to Look; Ted 2026-12-06):
+         every card is the same size whether picked or not, so picking one never moves the page. The dot springs in (MotionFx). -->
+    <Style x:Key="ChoiceCard" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" CornerRadius="{DynamicResource Radius}" Padding="12,10" Background="{DynamicResource Surface}"
+                            BorderThickness="1.5" BorderBrush="{DynamicResource Line}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Left" Width="18" Height="18" Margin="0,1,10,0" VerticalAlignment="Top">
+                                <Ellipse x:Name="Ring" Stroke="{DynamicResource ControlBorder}" StrokeThickness="1.5" />
+                                <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{DynamicResource Accent}" Visibility="Hidden" />
+                            </Grid>
+                            <ContentPresenter />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ControlBorder}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentTint}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Accent}" />
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Destructive button: filled stone red in Honey, quiet outlined text in Glacier (both from the theme tokens). -->
     <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource DangerBg}" />

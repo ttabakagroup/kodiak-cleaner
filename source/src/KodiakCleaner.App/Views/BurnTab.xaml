@@ -113,10 +113,10 @@
                         <StackPanel Grid.Row="1">
                             <TextBlock Text="A rewritable disc is erased first, and the disc is read back to check it, then ejected." Style="{StaticResource StepTileText}" />
                         </StackPanel>
-                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding BurnCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding BurnCommand}" Style="{StaticResource StepButton}" HorizontalAlignment="Center" Margin="0,14,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
-                                <TextBlock Text="Burn" FontSize="15" />
+                                <TextBlock Text="Burn" />
                             </StackPanel>
                         </Button>
                     </Grid>

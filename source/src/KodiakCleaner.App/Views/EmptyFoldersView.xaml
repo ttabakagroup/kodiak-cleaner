@@ -54,7 +54,7 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                         <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
-                        <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                        <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                         <tc:TaskClock Margin="0,6,0,0" />
                     </StackPanel>
                     <DockPanel DockPanel.Dock="Bottom" Margin="8,8,8,4">

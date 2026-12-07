@@ -296,7 +296,7 @@
                         <TextBlock Text="Open an archive or disc image to see what's inside, or drop one anywhere on this page. New makes an empty one to add files to."
                                    TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Muted}" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
-                            <Button Style="{StaticResource AccentButton}" Command="{Binding OpenCommand}" Padding="18,8" Margin="0,0,10,0" ToolTip="Opens an archive or disc image (Ctrl+O).">
+                            <Button Style="{StaticResource AccentButton}" Command="{Binding OpenCommand}" Margin="0,0,10,0" ToolTip="Opens an archive or disc image (Ctrl+O).">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Open…" VerticalAlignment="Center" />

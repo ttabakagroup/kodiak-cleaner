@@ -57,6 +57,8 @@ public sealed class PageHost : Grid
             _built[page] = shown;
             Children.Add(shown);
         }
+        bool changed = shown is not null && shown != _current;
+        _current = shown;
         foreach (var child in _built.Values)
         {
             // The page being left may hold the keyboard focus (opened from the corner card or a jump list): let it go, so
@@ -64,7 +66,13 @@ public sealed class PageHost : Grid
             if (child != shown && child.IsKeyboardFocusWithin) Keyboard.ClearFocus();
             child.Visibility = child == shown ? Visibility.Visible : Visibility.Collapsed;
         }
+        // The page rises into place and its cards follow (Ted, 2026-12-06); only render transforms and opacity, so nothing in the
+        // layout moves, and nothing runs once it has arrived. After layout, so a page built just now has its cards.
+        if (changed && shown!.Content is FrameworkElement content)
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => MotionFx.EnterPage(content));
     }
+
+    private ScrollViewer? _current;
 
     /// <summary>How far the page viewer reaches into the 32 px gap right of the page: the 10 px bar ends up centered in it.</summary>
     internal const double BarReach = 21;

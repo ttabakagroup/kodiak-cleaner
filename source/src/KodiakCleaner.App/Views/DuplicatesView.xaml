@@ -4,11 +4,11 @@
              xmlns:views="clr-namespace:KodiakCleaner.App.Views"
              xmlns:tc="clr-namespace:KodiakCleaner.App.Views">
     <UserControl.Resources>
-        <!-- A caption that takes no room while it has nothing to say. -->
+        <!-- A caption that keeps its line while it has nothing to say, so the results never jump when it appears (Ted, 2026-12-06). -->
         <Style x:Key="OptionalCaption" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
             <Style.Triggers>
                 <Trigger Property="Text" Value="">
-                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Setter Property="Visibility" Value="Hidden" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -68,14 +68,30 @@
                     <!-- Simple: where to look, then Find Duplicates. Identical files only, 1 MB and up, Recycle Bin. -->
                     <StackPanel Margin="20,16" Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Where to Look" Style="{StaticResource SectionTitle}" />
-                        <RadioButton GroupName="DupPlace" Content="My Files" IsChecked="{Binding LookInMyFiles}" Margin="0,10,0,0" />
-                        <RadioButton GroupName="DupPlace" Content="Every Drive" IsChecked="{Binding LookInAllDrives}" Margin="0,8,0,0" />
-                        <DockPanel Margin="0,8,0,0">
-                            <Button DockPanel.Dock="Right" Content="Change…" Style="{StaticResource LinkButton}" Command="{Binding PickSimpleFolderCommand}"
-                                    Visibility="{Binding LookInFolder, Converter={StaticResource BoolToVis}}" Margin="8,0,0,0" />
-                            <RadioButton GroupName="DupPlace" Content="A Folder" IsChecked="{Binding LookInFolder}" />
-                        </DockPanel>
-                        <TextBlock Text="{Binding SimplePlaceText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <!-- Choice cards like Mass Rename's (Ted, 2026-12-06): the same size picked or not, and Change… is always there,
+                             greyed out until A Folder is picked, so nothing moves. -->
+                        <UniformGrid Columns="1" Margin="0,10,0,0">
+                            <RadioButton GroupName="DupPlace" IsChecked="{Binding LookInMyFiles}" Style="{StaticResource ChoiceCard}" AutomationProperties.Name="My Files">
+                                <StackPanel>
+                                    <TextBlock Text="My Files" FontWeight="SemiBold" />
+                                    <TextBlock Text="Documents, Pictures, Music, Videos, Desktop and Downloads." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton GroupName="DupPlace" IsChecked="{Binding LookInAllDrives}" Style="{StaticResource ChoiceCard}" AutomationProperties.Name="Every Drive">
+                                <StackPanel>
+                                    <TextBlock Text="Every Drive" FontWeight="SemiBold" />
+                                    <TextBlock Text="Every drive on this PC, except the folders Windows and programs keep their own files in." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton GroupName="DupPlace" IsChecked="{Binding LookInFolder}" Style="{StaticResource ChoiceCard}" AutomationProperties.Name="A Folder">
+                                <StackPanel>
+                                    <TextBlock Text="A Folder" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding SimpleFolderCaption}" Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34" Margin="0,2,0,0" ToolTip="{Binding SimpleFolderCaption}" />
+                                    <Button Content="Change Folder…" Style="{StaticResource LinkButton}" Command="{Binding PickSimpleFolderCommand}"
+                                            IsEnabled="{Binding LookInFolder}" Margin="-8,2,0,0" HorizontalAlignment="Left" AutomationProperties.Name="Change Folder" />
+                                </StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
                         <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,12" />
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
                                    Text="Click Find Duplicates. It finds files that are exactly the same (same SHA-256), 1 MB and bigger, and ticks every copy except the likely original in each set. Then Remove Extra Copies sends them to the Recycle Bin. Advanced finds files that are alike too, and has every other setting." />
@@ -196,7 +212,7 @@
                     <StackPanel>
                         <TextBlock Text="Summary" Style="{StaticResource SectionTitle}" />
                         <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                        <ProgressBar IsIndeterminate="True" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                        <ProgressBar IsIndeterminate="True" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                         <tc:TaskClock Margin="0,6,0,0" />
                     </StackPanel>
                 </Border>
@@ -314,7 +330,7 @@
                                                     <TextBlock Text="{Binding Name.Badge}" />
                                                 </Border>
                                                 <ProgressBar DockPanel.Dock="Right" Style="{StaticResource Meter}" Width="90" Value="{Binding Name.Likeness, Mode=OneWay}"
-                                                             Visibility="{Binding Name.ShowMeter, Converter={StaticResource BoolToVis}}" ToolTip="{Binding Name.BadgeTip}" />
+                                                             Visibility="{Binding Name.ShowMeter, Converter={StaticResource BoolToVisHidden}}" ToolTip="{Binding Name.BadgeTip}" />
                                                 <TextBlock Text="{Binding Name.Header}" FontWeight="SemiBold" Foreground="{DynamicResource AccentText}"
                                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                             </DockPanel>

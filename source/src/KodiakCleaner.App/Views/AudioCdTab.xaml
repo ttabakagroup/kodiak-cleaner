@@ -108,10 +108,10 @@
                         <StackPanel Grid.Row="1">
                             <TextBlock Text="Saves the ticked tracks in the format set under Advanced Settings (MP3 to start)." Style="{StaticResource StepTileText}" />
                         </StackPanel>
-                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding RipCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding RipCommand}" Style="{StaticResource StepButton}" HorizontalAlignment="Center" Margin="0,14,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE93C;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
-                                <TextBlock Text="Rip Tracks…" FontSize="15" />
+                                <TextBlock Text="Rip Tracks…" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -209,10 +209,10 @@
                         <StackPanel Grid.Row="1">
                             <TextBlock Text="Makes a CD that plays in any CD player." Style="{StaticResource StepTileText}" />
                         </StackPanel>
-                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding BurnCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44">
+                        <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding BurnCommand}" Style="{StaticResource StepButton}" HorizontalAlignment="Center" Margin="0,14,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE958;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
-                                <TextBlock Text="Burn Audio CD" FontSize="15" />
+                                <TextBlock Text="Burn Audio CD" />
                             </StackPanel>
                         </Button>
                     </Grid>

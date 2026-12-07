@@ -41,7 +41,7 @@
 
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="{Binding Allowed, Converter={StaticResource BoolToVis}}">
             <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
-            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
             <Button Content="Get App Installer" Command="{Binding GetWingetCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
                     Visibility="{Binding NoWinget, Converter={StaticResource BoolToVis}}" />
         </StackPanel>

@@ -32,7 +32,7 @@
             <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
             <TextBlock Text="Some changes show only after Explorer restarts. Click Restart Explorer, or sign out and back in." TextWrapping="Wrap"
                        Foreground="{DynamicResource Muted}" Margin="0,4,0,0" Visibility="{Binding Changed, Converter={StaticResource BoolToVis}}" />
-            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
         </StackPanel>
 
         <views:SearchBox DockPanel.Dock="Top" Text="{Binding Filter}" Placeholder="Search by name, place or program" Margin="0,0,0,12" />

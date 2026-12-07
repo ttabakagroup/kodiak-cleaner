@@ -70,7 +70,7 @@
         <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,8" />
         <ProgressBar DockPanel.Dock="Top" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,0,0,12"
                      IsIndeterminate="{Binding HasPercent, Converter={StaticResource Not}}"
-                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
 
         <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,8,0">
@@ -78,10 +78,10 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <Button Command="{Binding CheckCommand}" Style="{StaticResource AccentButton}" MinHeight="52" Padding="28,10" Margin="0" FontSize="17"
+                            <Button Command="{Binding CheckCommand}" Style="{StaticResource StepButton}" Margin="0"
                                     ToolTip="Reads every drive's health, details and self-monitoring values, and adds it to each drive's history. Takes a few seconds.">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE95E;" Style="{StaticResource Icon}" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="&#xE95E;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Scan for Drive Health" VerticalAlignment="Center" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Button>

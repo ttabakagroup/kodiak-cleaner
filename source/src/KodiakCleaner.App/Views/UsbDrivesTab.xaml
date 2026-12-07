@@ -181,11 +181,11 @@
                             <StackPanel Grid.Row="1">
                                 <TextBlock Text="{Binding AutoText}" Style="{StaticResource StepTileText}" />
                             </StackPanel>
-                            <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding StartCommand}" Style="{StaticResource DangerButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44"
+                            <Button Grid.Row="2" VerticalAlignment="Top" Command="{Binding StartCommand}" Style="{StaticResource DangerButton}" HorizontalAlignment="Center" Margin="0,14,0,0" MinWidth="170" MinHeight="44" FontSize="15"
                                     AutomationProperties.Name="{Binding StartLabel}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" />
-                                    <TextBlock Text="{Binding StartLabel}" FontSize="15" />
+                                    <TextBlock Text="{Binding StartLabel}" />
                                 </StackPanel>
                             </Button>
                             <StackPanel Grid.Row="3">

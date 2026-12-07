@@ -49,7 +49,7 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                     <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
-                    <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                     <tc:TaskClock Margin="0,6,0,0" />
                 </StackPanel>
                 <DataGrid tc:Placeholder.Title="No Files Yet" tc:Placeholder.Action="Search" tc:Placeholder.Command="{Binding SearchCommand}" tc:Placeholder.Text="The largest files show here after you click Search." ItemsSource="{Binding Found}" SelectedItem="{Binding Selected}" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"

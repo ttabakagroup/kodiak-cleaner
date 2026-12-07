@@ -39,7 +39,7 @@
                            Visibility="{Binding HasLastRun, Converter={StaticResource BoolToVis}}" />
                 <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="6" Margin="30,8,0,0"
                              IsIndeterminate="{Binding HasPercent, Converter={StaticResource Not}}"
-                             Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+                             Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisHidden}}" />
                 <Border Margin="30,6,0,0" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}">
                     <tc:TaskClock Owner="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 </Border>

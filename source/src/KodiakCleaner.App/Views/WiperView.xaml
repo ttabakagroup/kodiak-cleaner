@@ -145,7 +145,7 @@
                     <ProgressBar Grid.Row="1" Grid.ColumnSpan="5" Height="10" Margin="0,16,0,0" Minimum="0" Maximum="100"
                                  Foreground="{DynamicResource Accent}" Background="{DynamicResource AccentTint}"
                                  Value="{Binding WipeTask.PercentValue, Mode=OneWay}" IsIndeterminate="{Binding WipeTask.NoPercent, Mode=OneWay}"
-                                 AutomationProperties.Name="Wipe Progress" Visibility="{Binding IsWiping, Converter={StaticResource BoolToVis}}" />
+                                 AutomationProperties.Name="Wipe Progress" Visibility="{Binding IsWiping, Converter={StaticResource BoolToVisHidden}}" />
                     <!-- Elapsed time and the time left, from the wipe's background task (Ted, 2026-10-23). -->
                     <TextBlock Grid.Row="2" Grid.ColumnSpan="5" Text="{Binding WipeTask.TimeText}" Style="{StaticResource Caption}" Margin="0,8,0,0"
                                Visibility="{Binding IsWiping, Converter={StaticResource BoolToVis}}" />

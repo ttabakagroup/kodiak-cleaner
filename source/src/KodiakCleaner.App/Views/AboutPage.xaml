@@ -1,6 +1,7 @@
 <UserControl x:Class="KodiakCleaner.App.Views.AboutPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:KodiakCleaner.App.Views">
     <Grid>
         <!-- About -->
         <StackPanel Visibility="{Binding ShowAbout, Converter={StaticResource BoolToVis}}">
@@ -47,33 +48,21 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16" DataContext="{Binding Updates}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                        <Button Content="See What's New" Command="{Binding SeeWhatsNewCommand}" FontSize="16" Padding="24,12" Margin="0,0,12,0"
-                                Visibility="{Binding HasUpdateChanges, Converter={StaticResource BoolToVis}}" />
-                        <Button Content="Install Update" Command="{Binding InstallUpdateCommand}" FontSize="16" Padding="24,12" Margin="0,0,12,0"
-                                Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}" />
-                        <Button Command="{Binding CheckForUpdatesCommand}" Style="{StaticResource AccentButton}" FontSize="16" Padding="24,12" Margin="0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE895;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Check for Updates" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                        <!-- See What's New keeps its place while hidden, so the update button never moves (Ted, 2026-12-06). -->
+                        <Button Content="See What's New" Command="{Binding SeeWhatsNewCommand}" Margin="0,0,12,0"
+                                Visibility="{Binding HasUpdateChanges, Converter={StaticResource BoolToVisHidden}}" />
+                        <!-- One button that checks, then installs; it turns while checking and fills its edge while downloading. -->
+                        <views:UpdateButton Command="{Binding UpdateButtonCommand}" Content="{Binding UpdateButtonText}" Phase="{Binding UpdatePhase}"
+                                            Progress="{Binding UpdateProgress}" Width="250" Margin="0"
+                                            AutomationProperties.Name="{Binding UpdateButtonText}" />
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding LastChecked}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" Margin="0,2,0,0">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding UpdateStatus}" Value="">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                        <!-- Two lines are always kept for the status, so the card never grows or shrinks as it changes (Ted, 2026-12-06). -->
+                        <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap" Margin="0,2,0,0" MaxHeight="40" MinHeight="40"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding UpdateStatus}" />
                         <TextBlock Text="Kodiak Cleaner only goes online when you check, or on the schedule you pick if automatic updates or Scheduled Update Check is on."
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                        <ProgressBar IsIndeterminate="True" Margin="0,6,0,0" Visibility="{Binding IsCheckingUpdates, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
