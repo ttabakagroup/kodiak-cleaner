@@ -26,7 +26,7 @@ public partial class SettingsView : UserControl
                 vm.PropertyChanged += VmChanged;
                 // A search started before this page was first shown (Find a Tool's Search Settings link).
                 if (vm.SearchQuery.Length > 0)
-                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => { if (Vm == vm) Searched(vm); });
+                    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => { if (Vm == vm) { Searched(vm); FilterPageSoon(); } });
             }
         };
     }
@@ -35,8 +35,14 @@ public partial class SettingsView : UserControl
 
     private void VmChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(SettingsViewModel.SearchQuery) || Vm is not { } vm) return;
-        Searched(vm);
+        if (Vm is not { } vm) return;
+        if (e.PropertyName == nameof(SettingsViewModel.CurrentSection)) FilterPageSoon();
+        else if (e.PropertyName == nameof(SettingsViewModel.SearchQuery))
+        {
+            Searched(vm);
+            PageScroller.ScrollToTop();
+            FilterPageSoon();
+        }
     }
 
     private void Searched(SettingsViewModel vm)
@@ -51,6 +57,9 @@ public partial class SettingsView : UserControl
             vm.OpenFirstMatch = false;
             first.IsSelected = true;
         }
+        // The page on screen has none of the words: open the first page that has them, so the settings shown always match (Ted, 2026-12-09).
+        else if (vm.CurrentSection is { } shown && !shown.Matches(vm.SearchQuery) && vm.Sections.FirstOrDefault(s => s.Matches(vm.SearchQuery)) is { } match)
+            match.IsSelected = true;
     }
 
     /// <summary>

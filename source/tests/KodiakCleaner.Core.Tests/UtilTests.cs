@@ -133,6 +133,88 @@ public class SettingsSearchTests
     }
 }
 
+public class SettingsPageFilterTests
+{
+    private static SettingsCardPart Row(string t) => new(SettingsPart.Row, t);
+    private static readonly SettingsCardPart Line = new(SettingsPart.Divider, "");
+
+    private static readonly SettingsCardPart[] Tray =
+    [
+        new(SettingsPart.Header, "Window and System Tray"),
+        Row("Minimize to the System Tray Hides the window."),
+        Line,
+        Row("Close to the System Tray Keeps running."),
+        Line,
+        Row("Remember the Window Size"),
+    ];
+
+    [Fact]
+    public void Only_matching_settings_stay_with_their_card_title()
+    {
+        var v = SettingsPageFilter.Card("close", "General", "Window and System Tray", Tray);
+        Assert.True(v.Shown);
+        Assert.Equal([true, false, false, true, false, false], v.Parts);
+    }
+
+    [Fact]
+    public void A_line_stays_only_between_two_shown_settings()
+    {
+        var v = SettingsPageFilter.Card("system tray minimize", "General", "Window", Tray);
+        Assert.Equal([true, true, false, false, false, false], v.Parts);
+        v = SettingsPageFilter.Card("the", "General", "Window", Tray);
+        Assert.Equal([true, true, true, true, true, true], v.Parts);
+        v = SettingsPageFilter.Card("tray", "General", "Window", Tray);
+        Assert.Equal([true, true, true, true, false, false], v.Parts);
+    }
+
+    [Fact]
+    public void Lines_left_side_by_side_become_one()
+    {
+        SettingsCardPart[] parts = [new(SettingsPart.Header, "Card"), Row("alpha"), Line, Row("beta"), Line, Row("alpha two")];
+        Assert.Equal([true, true, true, false, false, true], SettingsPageFilter.Card("alpha", "", "Card", parts).Parts);
+    }
+
+    [Fact]
+    public void A_card_or_page_name_that_matches_keeps_everything()
+    {
+        Assert.DoesNotContain(false, SettingsPageFilter.Card("tray", "General", "Window and System Tray", Tray).Parts);
+        Assert.DoesNotContain(false, SettingsPageFilter.Card("general", "General", "Window", Tray).Parts);
+        Assert.False(SettingsPageFilter.Card("", "General", "Window", Tray).HidesAnything);
+    }
+
+    [Fact]
+    public void A_card_with_nothing_that_matches_is_hidden()
+    {
+        var v = SettingsPageFilter.Card("accent", "General", "Window", Tray);
+        Assert.False(v.Shown);
+        Assert.DoesNotContain(true, v.Parts);
+    }
+
+    [Fact]
+    public void Lists_are_filtered_one_entry_at_a_time_and_keep_their_heading_and_help()
+    {
+        SettingsCardPart[] parts =
+        [
+            new(SettingsPart.Header, "Commands"),
+            new(SettingsPart.Text, "Run these in Command Prompt."),
+            new(SettingsPart.List, "", ["/clean Cleans", "/scan Looks only"]),
+            Line,
+            new(SettingsPart.Heading, "Tools"),
+            new(SettingsPart.Text, "Every tool opens with its key."),
+            new(SettingsPart.List, "", ["/wiper Drive Wiper", "/dupes Duplicate Finder"]),
+        ];
+        var v = SettingsPageFilter.Card("wiper", "Command Line", "Commands", parts);
+        Assert.Equal([true, false, false, false, true, true, true], v.Parts);
+        Assert.Equal([false, false], v.Entries[2]);
+        Assert.Equal([true, false], v.Entries[6]);
+
+        // The small heading matches: its whole group stays.
+        v = SettingsPageFilter.Card("tools", "Command Line", "Commands", parts);
+        Assert.Equal([true, true], v.Entries[6]);
+        Assert.False(v.Parts[2]);
+    }
+}
+
 public class ProgressClockTests
 {
     private static readonly DateTime T0 = new(2026, 10, 23, 12, 0, 0, DateTimeKind.Utc);

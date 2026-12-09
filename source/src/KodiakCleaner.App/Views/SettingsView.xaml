@@ -1219,6 +1219,19 @@
                 <TextBlock Text="{Binding CurrentSection.Description}" Style="{StaticResource PageSubtitle}" />
             </StackPanel>
 
+            <!-- While searching, the page shows only the settings that match (Ted, 2026-12-09); Show All brings the rest back. -->
+            <Border x:Name="FilterNote" DockPanel.Dock="Top" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                    CornerRadius="{DynamicResource Radius}" Padding="12,8" Margin="0,0,0,16" MaxWidth="840" HorizontalAlignment="Left" Visibility="Collapsed">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Click="ShowAll_Click" Margin="16,0,0,0" VerticalAlignment="Center"
+                            AutomationProperties.Name="Show All Settings on This Page">
+                        <TextBlock Text="Show All" />
+                    </Button>
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,10,0" Foreground="{DynamicResource Muted}" />
+                    <TextBlock x:Name="FilterNoteText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+
             <Border DockPanel.Dock="Top" Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1"
                     CornerRadius="{DynamicResource Radius}" Padding="12,10" Margin="0,0,0,16"
                     MaxWidth="840" HorizontalAlignment="Left" Visibility="{Binding HasSaveError, Converter={StaticResource BoolToVis}}">
@@ -1231,13 +1244,13 @@
                 <TextBlock Text="{Binding LicenseLine}" Style="{StaticResource Caption}" />
             </StackPanel>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,0" Focusable="False">
+            <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0" Focusable="False">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MaxWidth="840" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ContentControl Content="{Binding CurrentSection}" ContentTemplateSelector="{StaticResource SectionSelector}" Focusable="False" />
+                    <ContentControl x:Name="PageHost" Content="{Binding CurrentSection}" ContentTemplateSelector="{StaticResource SectionSelector}" Focusable="False" />
                 </Grid>
             </ScrollViewer>
         </DockPanel>

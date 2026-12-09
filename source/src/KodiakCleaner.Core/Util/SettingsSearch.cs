@@ -30,3 +30,112 @@ public static class SettingsSearch
     private static string[] Words(string? query) =>
         (query ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
+
+/// <summary>What a part of a settings card is, for <see cref="SettingsPageFilter"/>.</summary>
+public enum SettingsPart
+{
+    /// <summary>The card's title (or the row that holds it): shown whenever the card is.</summary>
+    Header,
+    /// <summary>A line between settings.</summary>
+    Divider,
+    /// <summary>A small heading inside the card that starts a group of settings (like Command Line's "Tools").</summary>
+    Heading,
+    /// <summary>Loose help text: shown when a setting near it is.</summary>
+    Text,
+    /// <summary>One setting: its name, help text, buttons and choices.</summary>
+    Row,
+    /// <summary>A list of settings (each tool on Tools, each switch on Command Line), filtered one by one.</summary>
+    List,
+}
+
+/// <summary>One part of a settings card. <paramref name="Entries"/> holds each entry's text for a <see cref="SettingsPart.List"/>.</summary>
+public sealed record SettingsCardPart(SettingsPart Part, string Text, IReadOnlyList<string>? Entries = null);
+
+/// <summary>Which parts of a card stay on screen: <see cref="Parts"/> by index, and each list's <see cref="Entries"/>.</summary>
+public sealed record SettingsCardView(bool Shown, bool[] Parts, bool[]?[] Entries)
+{
+    public bool HidesAnything => !Shown || Parts.Any(p => !p) || Entries.Any(e => e is not null && e.Any(x => !x));
+}
+
+/// <summary>
+/// Hide what doesn't match (Ted, 2026-12-09: "hide any settings that don't match the search term"): while the Settings search has
+/// words in it, the page on screen shows only the settings that hold every word, with their card's title. A card whose title
+/// matches, or a page whose name matches, keeps everything. Lines between settings show only between two settings still shown.
+/// </summary>
+public static class SettingsPageFilter
+{
+    /// <summary>One card. <paramref name="context"/> is the page's own name and description; a match there keeps the whole card.</summary>
+    public static SettingsCardView Card(string? query, string context, string title, IReadOnlyList<SettingsCardPart> parts)
+    {
+        var n = parts.Count;
+        var shown = new bool[n];
+        var entries = new bool[]?[n];
+        for (var i = 0; i < n; i++)
+            if (parts[i].Entries is { } list) entries[i] = new bool[list.Count];
+
+        if (!HasWords(query) || SettingsSearch.Matches(query, [context, title]))
+        {
+            for (var i = 0; i < n; i++) { shown[i] = true; if (entries[i] is { } e) Array.Fill(e, true); }
+            return new SettingsCardView(true, shown, entries);
+        }
+
+        // Groups run from one line or small heading to the next; a heading that matches keeps its whole group.
+        var start = 0;
+        while (start < n)
+        {
+            var end = start;
+            while (end < n && parts[end].Part != SettingsPart.Divider && (end == start || parts[end].Part != SettingsPart.Heading)) end++;
+            var heading = parts[start].Part == SettingsPart.Heading ? parts[start].Text : "";
+            var keepAll = heading.Length > 0 && SettingsSearch.Matches(query, [context, title, heading]);
+            var any = false;
+            for (var i = start; i < end; i++)
+            {
+                var p = parts[i];
+                if (p.Part == SettingsPart.Row)
+                    any |= shown[i] = keepAll || SettingsSearch.Matches(query, [context, title, heading, p.Text]);
+                else if (p.Part == SettingsPart.List)
+                {
+                    var e = entries[i]!;
+                    for (var j = 0; j < e.Length; j++)
+                        e[j] = keepAll || SettingsSearch.Matches(query, [context, title, heading, p.Text, p.Entries![j]]);
+                    any |= shown[i] = e.Any(x => x);
+                }
+            }
+            for (var i = start; i < end; i++)
+                if (parts[i].Part is SettingsPart.Heading or SettingsPart.Text)
+                    any |= shown[i] = any || keepAll || SettingsSearch.Matches(query, [context, title, heading, parts[i].Text]);
+            // Help text that matched on its own brings back the group's heading too.
+            if (any && parts[start].Part == SettingsPart.Heading) shown[start] = true;
+            start = end == start ? end + 1 : end;
+            if (end < n && parts[end].Part == SettingsPart.Divider) start = end + 1;
+        }
+
+        var cardShown = Enumerable.Range(0, n).Any(i => shown[i] && parts[i].Part is not (SettingsPart.Header or SettingsPart.Divider));
+        for (var i = 0; i < n; i++)
+        {
+            if (parts[i].Part == SettingsPart.Header) shown[i] = cardShown;
+            else if (parts[i].Part == SettingsPart.Divider)
+                shown[i] = cardShown && Content(parts, shown, i, -1) && Content(parts, shown, i, +1);
+        }
+        // Two lines left next to each other (settings between them hidden): keep only the first.
+        var lastWasLine = false;
+        for (var i = 0; i < n; i++)
+        {
+            if (!shown[i] || parts[i].Part == SettingsPart.Header) continue;
+            var line = parts[i].Part == SettingsPart.Divider;
+            if (line && lastWasLine) shown[i] = false;
+            else lastWasLine = line;
+        }
+        return new SettingsCardView(cardShown, shown, entries);
+    }
+
+    public static bool HasWords(string? query) => !string.IsNullOrWhiteSpace(query);
+
+    /// <summary>A setting still shown on this side of line <paramref name="at"/> (the card's title doesn't count).</summary>
+    private static bool Content(IReadOnlyList<SettingsCardPart> parts, bool[] shown, int at, int step)
+    {
+        for (var i = at + step; i >= 0 && i < parts.Count; i += step)
+            if (shown[i] && parts[i].Part is not (SettingsPart.Header or SettingsPart.Divider)) return true;
+        return false;
+    }
+}
