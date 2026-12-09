@@ -148,7 +148,11 @@ final class AppModel: ObservableObject {
     /// Search Settings: the card or switch to scroll to and mark for a moment.
     @Published var settingsFocus: String?
     /// The words Search Settings looked for: the page shows only what matches until Show All or another page (Windows 0.9.55).
-    @Published var settingsFilter: String?
+    @Published var settingsFilter: String? {
+        didSet { if settingsFilter != oldValue { settingsUnfiltered = false } }
+    }
+    /// Show All: the open page shows every setting again while the words stay in the search box (as Windows and Linux).
+    @Published var settingsUnfiltered = false
     /// Opens the main window again after it was closed to the menu bar (set by RootView).
     var openMainWindow: (() -> Void)?
     @Published var settingsPage: SettingsPage = .general
@@ -229,16 +233,39 @@ final class AppModel: ObservableObject {
     /// or switch that holds every word and scrolls to it. Returns false when nothing matched.
     @discardableResult
     func searchSettings(_ words: String) -> Bool {
-        guard let hit = SettingsIndex.find(words) else {
+        let results = settingsResults(words)
+        guard let hit = (results.matches + results.similar + results.recent + results.mostChanged).first,
+              let page = SettingsPage(rawValue: hit.page) else {
             settingsFilter = nil
             showSettings(.general)
             showNotice("Nothing in Settings matches \u{201C}\(words)\u{201D}.")
             return false
         }
-        showSettings(hit.page)
+        showSettings(page)
         settingsFilter = words
         settingsFocus = hit.title
         return true
+    }
+
+    /// The Settings search's sections for these words (Ted, 2026-12-09, as the Windows edition): Recent, Most Changed, Exact
+    /// Matches and Similar Settings, each section on or off in Settings > General > Settings Search.
+    func settingsResults(_ words: String) -> SettingsSearch.Results {
+        SettingsSearch.find(words, entries: SettingsIndex.searchEntries, recent: settings.searchRecent,
+                            changed: settings.searchChanged, showRecent: settings.searchShowRecent,
+                            showMostChanged: settings.searchShowMostChanged, showSimilar: settings.searchShowSimilar)
+    }
+
+    /// A result clicked: its page opens, the setting is marked, and it goes first in Recent.
+    func openSettingResult(_ entry: SettingsSearch.Entry) {
+        settings.searchRecent = SettingsSearch.addRecent(settings.searchRecent, entry.key)
+        if let page = SettingsPage(rawValue: entry.page) { settingsPage = page }
+        settingsUnfiltered = false
+        settingsFocus = entry.title
+    }
+
+    /// A setting changed by hand (a switch or choice on a Settings page), for Most Changed.
+    func noteSettingChanged(_ title: String) {
+        settings.searchChanged = SettingsSearch.noteChanged(settings.searchChanged, settingsPage.rawValue + "|" + title)
     }
 
     // MARK: Simple and Advanced (ToolViews; Settings > General > Open Tools In)

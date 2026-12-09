@@ -26,7 +26,10 @@ public enum SettingsFilter {
 
     /// The titles of the cards and switches on one page that stay on screen, in the page's order of entries (a card, then its
     /// switches). nil means show the whole page: no words, the page's name matches, or nothing on it matches.
-    public static func shown(_ query: String, page: String, entries: [Entry]) -> Set<String>? {
+    /// related (Find Similar Settings on): a setting whose own words are related to the words shows too (Settings search's
+    /// Similar Settings); a related word in a card's title doesn't keep the whole card, but a card with no switches whose title
+    /// is related does show.
+    public static func shown(_ query: String, page: String, entries: [Entry], related: Bool = false) -> Set<String>? {
         guard !words(query).isEmpty, !matches(query, [page]) else { return nil }
         var keep = Set<String>()
         var i = 0
@@ -39,10 +42,12 @@ public enum SettingsFilter {
                 for e in entries[i..<end] { keep.insert(e.title) }
             } else {
                 var any = false
-                for e in entries[i..<end] where !e.isCard && matches(query, context + [e.title, e.text]) {
+                for e in entries[i..<end] where !e.isCard && (matches(query, context + [e.title, e.text])
+                    || (related && SettingsSearch.matchesRelated(query, [e.title, e.text]))) {
                     keep.insert(e.title)
                     any = true
                 }
+                if !any, related, end == i + 1, let card, SettingsSearch.matchesRelated(query, [card.title]) { any = true }
                 if any, let card { keep.insert(card.title) }
             }
             i = end

@@ -15,6 +15,11 @@ enum SettingsIndex {
         (.general, false, "Start in the Menu Bar When You Log In", "Kodiak Cleaner starts by itself when you log in and waits in the menu bar, with nothing on screen. Click its icon to open it. Turned on for you when you turn on Close to the Menu Bar; turn it off here if you'd rather start it yourself."),
         (.general, true, "Open Tools In", "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting. Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple)."),
         (.general, true, "Settings Backup", "Saves a copy of your settings in Backups, to keep or bring back later."),
+        (.general, true, "Settings Search", "What the search box above the Settings pages lists, each in its own section: Recent, Most Changed, Exact Matches, then Similar Settings."),
+        (.general, false, "Clear Search History", "Forgets which settings you opened from the search and which you change most, so Recent and Most Changed start empty."),
+        (.general, false, "Find Similar Settings", "Also lists settings found through words with a related meaning, under Similar Settings. Off searches for the exact words you type only."),
+        (.general, false, "Show Most Changed Settings", "Lists the settings you change most, under Most Changed at the top. Counted only on this Mac, in the settings file."),
+        (.general, false, "Show Recent Settings", "Lists the last settings you opened from the search, under Recent at the top."),
         (.general, true, "Sidebar", ""),
         (.general, false, "Group the Tools", "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z."),
         (.general, true, "Startup", ""),
@@ -63,9 +68,36 @@ enum SettingsIndex {
         return any.map { ($0.page, $0.title) }
     }
 
-    /// The cards and switches a page keeps while Search Settings filters it (nil = the whole page).
-    static func shown(_ words: String, page: SettingsPage, name: String) -> Set<String>? {
+    /// The cards and switches a page keeps while Search Settings filters it (nil = the whole page). related: similar
+    /// settings show too (Find Similar Settings).
+    static func shown(_ words: String, page: SettingsPage, name: String, related: Bool = false) -> Set<String>? {
         SettingsFilter.shown(words, page: name, entries: entries.filter { $0.page == page }
-            .map { SettingsFilter.Entry(isCard: $0.isCard, title: $0.title, text: $0.text) })
+            .map { SettingsFilter.Entry(isCard: $0.isCard, title: $0.title, text: $0.text) }, related: related)
     }
+
+    static let pageTitles: [SettingsPage: String] = [.general: "General", .cleaning: "Cleaning", .triggers: "Triggers", .tools: "Tools", .appearance: "Appearance", .supporter: "Supporter"]
+
+    /// What the Settings search lists (SettingsSearch, as the Windows edition): each page, each switch with its card,
+    /// and each card with no switches in it.
+    static let searchEntries: [SettingsSearch.Entry] = {
+        var list: [SettingsSearch.Entry] = []
+        for (page, title) in pageTitles.sorted(by: { $0.value < $1.value }) {
+            list.append(.init(page: page.rawValue, pageTitle: title, card: "", title: title, text: "", helpOnly: true))
+        }
+        var i = 0
+        while i < entries.count {
+            var end = i + 1
+            while end < entries.count && !entries[end].isCard { end += 1 }
+            let e = entries[i], name = pageTitles[e.page] ?? ""
+            let card = e.isCard ? e.title : ""
+            if e.isCard && end == i + 1 {
+                list.append(.init(page: e.page.rawValue, pageTitle: name, card: card, title: card, text: e.text, helpOnly: true))
+            }
+            for s in entries[i..<end] where !s.isCard {
+                list.append(.init(page: s.page.rawValue, pageTitle: name, card: card, title: s.title, text: s.text))
+            }
+            i = end
+        }
+        return list
+    }()
 }

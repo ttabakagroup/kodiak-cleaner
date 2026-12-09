@@ -6,6 +6,10 @@
 - **Running Tasks** (as the Windows edition 0.9.56): open Kodiak Cleaner again from the menu bar while something is still running, like a scan, a clean or a wipe, and a Running Tasks window lists each one with its progress, how long it has been running and an Open button that takes you to its page. The menu bar icon's menu has Show Running Tasks too. Turn it off with Settings > General > Menu Bar > Show Running Tasks First. Not on the Mac yet: time left for most tasks (only Drive Wiper and USB Writer report how far along they are).
 - **Open To** (Settings > General > Menu Bar): the page Kodiak Cleaner shows when it starts and each time you open it again from the menu bar. The Cleaner at first; pick any tool, or Last Page Used to pick up where you left off. The very first start still opens Getting Started.
 
+### Settings
+- **Search box above the Settings list** (as the Windows edition): type to find a setting. What it finds is listed in its own titled sections above the pages: Recent (settings you opened from the search), Most Changed (the settings you change most), Exact Matches, then Similar Settings, which uses words with a related meaning, so "notification area" also finds the menu bar settings. With nothing typed, Recent and Most Changed are there for one click. Clicking a result opens its page and marks the setting, and the open page shows only the settings the search lists, with Show All.
+- **Settings > General > Settings Search:** turn off Recent, Most Changed or Similar Settings (off = search for the exact words only), and Clear Search History.
+
 ## [0.8.25 Dev] - 2026-12-09
 
 ### Settings

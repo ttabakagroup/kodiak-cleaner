@@ -25,6 +25,13 @@ public struct AppSettings: Codable, Equatable {
     public var showDonationPrompt = true
     /// The Settings list's Sort By: "default" (General first, as listed) or "a-z" (Ted, 2026-10-23).
     public var settingsSort = "default"
+    /// The Settings search (SettingsSearch, Ted 2026-12-09, as the Windows edition's [Settings Search]): each section on or
+    /// off, the settings opened from the search (newest first) and how often each setting was changed ("page|title").
+    public var searchShowRecent = true
+    public var searchShowMostChanged = true
+    public var searchShowSimilar = true
+    public var searchRecent: [String] = []
+    public var searchChanged: [String: Int] = [:]
     // Sidebar (Ted, 2026-12-06, as the Windows and Linux editions): Favorites (nil = the default four), their order A to Z or
     // as moved, the Tools order (nil = A to Z), tools hidden in Settings > Tools, and Group the Tools (headings by job).
     public var favorites: [String]? = nil
@@ -114,6 +121,11 @@ public struct AppSettings: Codable, Equatable {
         launchCount = max(0, get(.launchCount, d.launchCount))
         showDonationPrompt = get(.showDonationPrompt, d.showDonationPrompt)
         settingsSort = get(.settingsSort, d.settingsSort)
+        searchShowRecent = get(.searchShowRecent, d.searchShowRecent)
+        searchShowMostChanged = get(.searchShowMostChanged, d.searchShowMostChanged)
+        searchShowSimilar = get(.searchShowSimilar, d.searchShowSimilar)
+        searchRecent = Array(get(.searchRecent, d.searchRecent).prefix(SettingsSearch.recentMax))
+        searchChanged = get(.searchChanged, d.searchChanged)
         favorites = (try? c.decodeIfPresent([String].self, forKey: .favorites)) ?? nil
         favoritesAToZ = get(.favoritesAToZ, d.favoritesAToZ)
         toolsOrder = (try? c.decodeIfPresent([String].self, forKey: .toolsOrder)) ?? nil

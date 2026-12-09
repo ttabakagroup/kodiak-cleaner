@@ -187,6 +187,7 @@ struct SwitchRow: View {
     var title: String
     var help: String? = nil
     @Binding var isOn: Bool
+    @Environment(\.settingsChanged) private var changed
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var enabled
     @Environment(\.settingsShown) private var shown
@@ -203,7 +204,7 @@ struct SwitchRow: View {
                 if let help { Text(help).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 12)
-            Toggle(title, isOn: $isOn).toggleStyle(KCSwitchStyle()).labelsHidden()
+            Toggle(title, isOn: Binding(get: { isOn }, set: { isOn = $0; changed?(title) })).toggleStyle(KCSwitchStyle()).labelsHidden()
         }
         .padding(.vertical, 4)
         .searchMark(title)
@@ -226,7 +227,7 @@ struct PickerRow<Control: View>: View {
                     if let help { Text(help).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true) }
                 }
                 Spacer(minLength: 12)
-                control
+                control.environment(\.settingsCardTitle, title)
             }
             .padding(.vertical, 4)
             .searchMark(title)
@@ -250,7 +251,7 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) {
             if let title { Text(title).font(theme.display(17)).foregroundStyle(theme.text) }
             if let subtitle { Caption(subtitle) }
-            content
+            content.environment(\.settingsCardTitle, title)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -384,11 +385,16 @@ struct Segmented: View {
     var options: [(String, String)]
     @Binding var selection: String
     @Environment(\.theme) private var theme
+    @Environment(\.settingsChanged) private var changed
+    @Environment(\.settingsCardTitle) private var setting
 
     var body: some View {
         HStack(spacing: 6) {
             ForEach(options, id: \.0) { key, label in
-                Button(label) { selection = key }
+                Button(label) {
+                    if selection != key, let setting { changed?(setting) }
+                    selection = key
+                }
                     .kcButton(selection == key ? .primary : .secondary)
                     .accessibilityAddTraits(selection == key ? .isSelected : [])
             }

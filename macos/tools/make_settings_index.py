@@ -10,6 +10,8 @@ SOURCE = os.path.join(ROOT, "Sources", "KodiakCleaner", "SettingsView.swift")
 TARGET = os.path.join(ROOT, "Sources", "KodiakCleaner", "SettingsIndex.swift")
 PAGES = {"GeneralSettings": "general", "CleaningSettings": "cleaning", "TriggersSettings": "triggers",
          "ToolsSettings": "tools", "AppearanceSettings": "appearance", "SupporterSettings": "supporter"}
+PAGE_TITLES = [("general", "General"), ("cleaning", "Cleaning"), ("triggers", "Triggers"), ("tools", "Tools"),
+               ("appearance", "Appearance"), ("supporter", "Supporter")]
 STRING = r'"((?:[^"\\]|\\.)*)"'
 
 
@@ -51,11 +53,38 @@ def render():
               "        return any.map { ($0.page, $0.title) }",
               "    }",
               "",
-              "    /// The cards and switches a page keeps while Search Settings filters it (nil = the whole page).",
-              "    static func shown(_ words: String, page: SettingsPage, name: String) -> Set<String>? {",
+              "    /// The cards and switches a page keeps while Search Settings filters it (nil = the whole page). related: similar",
+              "    /// settings show too (Find Similar Settings).",
+              "    static func shown(_ words: String, page: SettingsPage, name: String, related: Bool = false) -> Set<String>? {",
               "        SettingsFilter.shown(words, page: name, entries: entries.filter { $0.page == page }",
-              "            .map { SettingsFilter.Entry(isCard: $0.isCard, title: $0.title, text: $0.text) })",
+              "            .map { SettingsFilter.Entry(isCard: $0.isCard, title: $0.title, text: $0.text) }, related: related)",
               "    }",
+              "",
+              "    static let pageTitles: [SettingsPage: String] = [" + ", ".join(f'.{k}: \"{v}\"' for k, v in PAGE_TITLES) + "]",
+              "",
+              "    /// What the Settings search lists (SettingsSearch, as the Windows edition): each page, each switch with its card,",
+              "    /// and each card with no switches in it.",
+              "    static let searchEntries: [SettingsSearch.Entry] = {",
+              "        var list: [SettingsSearch.Entry] = []",
+              "        for (page, title) in pageTitles.sorted(by: { $0.value < $1.value }) {",
+              "            list.append(.init(page: page.rawValue, pageTitle: title, card: \"\", title: title, text: \"\", helpOnly: true))",
+              "        }",
+              "        var i = 0",
+              "        while i < entries.count {",
+              "            var end = i + 1",
+              "            while end < entries.count && !entries[end].isCard { end += 1 }",
+              "            let e = entries[i], name = pageTitles[e.page] ?? \"\"",
+              "            let card = e.isCard ? e.title : \"\"",
+              "            if e.isCard && end == i + 1 {",
+              "                list.append(.init(page: e.page.rawValue, pageTitle: name, card: card, title: card, text: e.text, helpOnly: true))",
+              "            }",
+              "            for s in entries[i..<end] where !s.isCard {",
+              "                list.append(.init(page: s.page.rawValue, pageTitle: name, card: card, title: s.title, text: s.text))",
+              "            }",
+              "            i = end",
+              "        }",
+              "        return list",
+              "    }()",
               "}", ""]
     return "\n".join(lines)
 
