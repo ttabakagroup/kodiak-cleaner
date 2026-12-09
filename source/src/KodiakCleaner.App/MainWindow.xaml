@@ -353,7 +353,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,24,2" TextWrapping="Wrap" MaxWidth="520">
+                                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,24,2" TextWrapping="Wrap" MaxWidth="520" ToolTip="{Binding Tip}">
                                         <Run Text="{Binding Label, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Text}" />
                                         <Run Text="{Binding Rest, Mode=OneWay}" />
                                     </TextBlock>

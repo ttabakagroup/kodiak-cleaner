@@ -423,8 +423,6 @@ public static class TaskGuide
     {
         ["apps"] = ["programs.uninstall"],
         ["duplicates"] = ["files.scan", "files.recycle"],
-        ["integrity"] = ["drives.read"],
-        ["wiper"] = ["drives.read"],
     };
 
     private static int Order(Rule r)

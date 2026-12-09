@@ -669,10 +669,13 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>One kind of job on the page: "Analyze", "Usually 10 s to 2 min", "Yours: 0:24 on average (5 runs)".</summary>
     public sealed record TimeGuideItem(string Name, string Usual, string Mine)
     {
-        public string Label => Name + ":";
+        public string Label => Usual.Length == 0 ? Name : Name + ":";
         public string Rest => Mine.Length == 0 ? Usual : Usual + " · " + Mine;
+        /// <summary>The jobs not shown, for "and N more".</summary>
+        public string? Tip { get; init; }
     }
 
+    private const int TimeGuideShown = 4;
     private IReadOnlyList<TimeGuideItem> _timeGuide = [];
     public IReadOnlyList<TimeGuideItem> TimeGuide { get => _timeGuide; private set { if (Set(ref _timeGuide, value)) OnPropertyChanged(nameof(HasTimeGuide)); } }
     public bool HasTimeGuide => Settings.Current.ShowTimeGuide && (TimeGuide.Count > 0 || TimeGuideLast.Length > 0);
@@ -690,12 +693,18 @@ public sealed class MainViewModel : ObservableObject
     {
         var key = CurrentKey ?? "";
         if (CurrentContent == Apps) key = "apps";
-        TimeGuide = TaskGuide.ForPage(key).Select(r =>
+        var all = TaskGuide.ForPage(key).Select(r =>
         {
             var mine = StepTimesStore.For(r.Key);
             var text = mine is null ? "" : mine.Runs == 1 ? $"Yours: {StepTimes.Clock(mine.Last)} last time" : $"Yours: {StepTimes.Clock(mine.Average)} on average ({mine.Runs} runs)";
             return new TimeGuideItem(r.Name, r.Estimate, text);
         }).ToList();
+        // A short line: the first few jobs (the ones you've run come first), the rest in the tooltip of "and N more".
+        var shown = all.OrderBy(i => i.Mine.Length == 0).Take(TimeGuideShown).ToList();
+        if (all.Count > shown.Count)
+            shown.Add(new TimeGuideItem($"and {all.Count - shown.Count} more", "", "")
+            { Tip = string.Join("\n", all.Except(shown).Select(i => $"{i.Name}: {i.Rest}")) });
+        TimeGuide = shown;
         TimeGuideLast = CurrentContent is { } page && BackgroundTasks.LastResults.TryGetValue(page, out var last)
             && !BackgroundTasks.Running.Any(t => t.Owner == page)
             ? $"Last run ({last.When:t}): {last.Title}. {last.Compare}." : "";
