@@ -30,7 +30,7 @@ Yes. Open Task Manager under Tools to see every running process in a tree under 
 
 ## Can Kodiak Cleaner Remind Me to Run a Tool?
 
-Yes. Check My PC, Drive Health, Integrity Check and Registry each have a time, such as every 30 days for Drive Health. When one hasn't run for that long, a pop-up lists it with Run Now (once a day at most). Turn on Run Them Automatically and they run by themselves in the background instead, while Kodiak Cleaner is open or in the tray. They only read; nothing is fixed or removed. Change the times, or turn either off, in Settings, General, Tools That Are Due.
+Yes. Check My PC, Drive Health, Integrity Check and Registry each have a time, such as every 30 days for Drive Health. When one hasn't run for that long, a pop-up lists it with Run Now (once a day at most). Turn on Run Them Automatically and they run by themselves in the background instead, while Kodiak Cleaner is open or in the tray. They only read; nothing is fixed or removed. Change the times, or turn either off, in Settings, Tools, Reminders for Tools That Are Due.
 
 ## Does Kodiak Cleaner Send Anything Online?
 
@@ -42,7 +42,7 @@ Open Hash Checker under Tools and drop the file on the page (or click Add Files)
 
 ## How Do I Choose the Page Kodiak Cleaner Opens To?
 
-Open Settings, General and, under Window and System Tray, pick a page in Open To. Kodiak Cleaner shows it when it starts and each time you open it again from the tray. It's the Cleaner unless you change it; Last Page Used picks up where you left off. If something is still running when you open it from the tray, a Running Tasks window lists each task with its progress and an Open button; turn that off with Show Running Tasks First. Right-click the tray icon and choose Show Running Tasks to see it any time.
+Open Settings, General and, under Opening Kodiak Cleaner, pick a page in Open To. Kodiak Cleaner shows it when it starts and each time you open it again from the tray. It's the Cleaner unless you change it; Last Page Used picks up where you left off. If something is still running when you open it from the tray, a Running Tasks window lists each task with its progress and an Open button; turn that off with Show Running Tasks First. Right-click the tray icon and choose Show Running Tasks to see it any time.
 
 ## How Do I Choose What Starts With Windows?
 
@@ -78,7 +78,7 @@ Right-click any page in the sidebar and pick Pin to Favorites, or drag it up int
 
 ## How Do I See What a Cleaning Removed?
 
-Click Cleaning Reports on the Cleaner page. It lists every cleaning, wherever it started, with what each item removed, and opens its report or run log. After Analyze, Run Cleaner or Clean Everything you can also click Save Report for a detailed report. For cleanings that run without a window, turn on Settings, General, Save a Detailed Report of Background Cleanings. Everything is kept for Keep Reports and Logs For (90 days unless you choose fewer). Reports list file names, never what's inside, and stay on your PC.
+Click Cleaning Reports on the Cleaner page. It lists every cleaning, wherever it started, with what each item removed, and opens its report or run log. After Analyze, Run Cleaner or Clean Everything you can also click Save Report for a detailed report. For cleanings that run without a window, turn on Settings, Cleaning, Save a Detailed Report of Background Cleanings. Everything is kept for Settings, Application, Keep Reports and Logs For (90 days unless you choose fewer). Reports list file names, never what's inside, and stay on your PC.
 
 ## How Do I Select Many Items at Once?
 
@@ -86,7 +86,7 @@ Click an entry to tick it. Shift-click another to tick everything in between, an
 
 ## How Do I Start Kodiak Cleaner in the System Tray?
 
-Open Settings, General and set Open Kodiak Cleaner As to In the System Tray (nothing shows on screen; click the tray icon to open it) or Minimized on the Taskbar. For one shortcut only, add --tray, --silent or --minimized after KodiakCleaner.exe in the shortcut's Target. To have it start by itself in the tray when you sign in, turn on Start in the System Tray When Windows Starts (under Window and System Tray; it turns on by itself with Close or Minimize to System Tray), or turn on Start Kodiak Cleaner When Windows Starts and pick how next to When Windows Starts, under Open Kodiak Cleaner As. Getting Started and What's New wait until you open the window.
+Open Settings, General and, under Opening Kodiak Cleaner, set Open Kodiak Cleaner As to In the System Tray (nothing shows on screen; click the tray icon to open it) or Minimized on the Taskbar. For one shortcut only, add --tray, --silent or --minimized after KodiakCleaner.exe in the shortcut's Target. To have it start by itself in the tray when you sign in, turn on Start Kodiak Cleaner When Windows Starts just below (it turns on by itself with Close or Minimize to System Tray); Open As When Windows Starts, under it, picks how. Getting Started and What's New wait until you open the window.
 
 ## How Do I Stay Signed In to Some Sites?
 

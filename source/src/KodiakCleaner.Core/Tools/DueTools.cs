@@ -17,7 +17,7 @@ public sealed record DueNow(DueTool Tool, DateTime? LastRunUtc, int Days)
 }
 
 /// <summary>
-/// Settings > General > Tools That Are Due (Ted, 2026-12-06): which tools are watched and how often each should run, whether a
+/// Settings > Tools > Reminders for Tools That Are Due (Ted, 2026-12-06): which tools are watched and how often each should run, whether a
 /// pop-up says so (on unless turned off) and whether they simply run by themselves (off unless turned on). Kept in
 /// KodiakCleaner.ini under [Due Tools]; when each tool last ran is under [Tool Runs].
 /// </summary>

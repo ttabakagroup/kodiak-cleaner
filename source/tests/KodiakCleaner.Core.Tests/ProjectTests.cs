@@ -187,7 +187,7 @@ public class TitleCaseTests
     public void Headings_and_labels_in_every_view_are_title_case()
     {
         XNamespace ns = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-        var styles = new[] { "PageTitle", "SectionTitle", "SettingTitle" };
+        var styles = new[] { "PageTitle", "SectionTitle", "SettingTitle", "SubSettingTitle" };
         var problems = new List<string>();
         foreach (var file in Directory.EnumerateFiles(Repo.File("src", "KodiakCleaner.App"), "*.xaml", SearchOption.AllDirectories))
         {

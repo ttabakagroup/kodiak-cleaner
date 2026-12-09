@@ -8,7 +8,7 @@ namespace KodiakCleaner.Core.Tools.ResourceWatch;
 /// <summary>
 /// The saved Hidden Activity report (Ted, 2026-12-09: "included in a saved report so the user can look it up later"): one web page per
 /// day in Reports\Resource Watch, "yyyy-MM-dd Hidden Activity.html", replaced by later checks the same day so checking often never
-/// piles up files; kept for Settings > General > Keep Reports and Logs For. Names, paths and numbers only.
+/// piles up files; kept for Settings > Application > Keep Reports and Logs For. Names, paths and numbers only.
 /// </summary>
 public static class HiddenActivityReport
 {

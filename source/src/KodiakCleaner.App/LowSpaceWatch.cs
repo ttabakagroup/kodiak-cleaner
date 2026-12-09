@@ -7,7 +7,7 @@ namespace KodiakCleaner.App;
 
 /// <summary>
 /// Low Space Alert (0.9.43): every 10 minutes while Kodiak Cleaner is open or in the tray, fixed drives are checked against
-/// Settings > General > Warn Me When a Drive Is Almost Full. A drive that's too full gets one notification (on the page, or from the
+/// Settings > General > Pop-Ups and Alerts > Warn Me When a Drive Is Almost Full. A drive that's too full gets one notification (on the page, or from the
 /// tray), and clicking it opens the Cleaner. Reading free space is all it does; nothing is cleaned without you.
 /// </summary>
 public static class LowSpaceWatch

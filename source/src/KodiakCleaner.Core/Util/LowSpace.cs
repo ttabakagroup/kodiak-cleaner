@@ -4,7 +4,7 @@ namespace KodiakCleaner.Core.Util;
 public sealed record DriveSpace(string Name, long FreeBytes, long TotalBytes);
 
 /// <summary>
-/// Low Space Alert (clarity review feature, 0.9.43): a fixed drive with less free space than Settings > General > Warn Me When a
+/// Low Space Alert (clarity review feature, 0.9.43): a fixed drive with less free space than Settings > General > Pop-Ups and Alerts > Warn Me When a
 /// Drive Is Almost Full allows gets one notification, and no other until its free space has gone back above the limit and dropped
 /// again, so the alert never nags.
 /// </summary>

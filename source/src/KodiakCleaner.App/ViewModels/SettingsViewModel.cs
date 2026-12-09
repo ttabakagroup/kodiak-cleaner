@@ -108,15 +108,15 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         // Default order (Ted, 2026-10-23): General first, then the pages people open most, under each heading. Sort By › A to Z
         // shows each heading's pages alphabetically instead (SortSections). Settings still opens on General.
-        Add("general", "General", "\uE713", "", "How Kodiak Cleaner fits into Windows.", this);
+        Add("general", "General", "\uE713", "", "How Kodiak Cleaner opens, what it tells you, the sidebar and shortcuts in Windows.", this);
         Add("cleaning", "Cleaning", "\uE74D", "", "What the Cleaner asks and keeps.", this);
-        Add("tools", "Tools", "\uEC7A", "", "Choose which tools show in the sidebar.", this);
+        Add("tools", "Tools", "\uEC7A", "", "How tools open, when they remind you, and which show in the sidebar.", this);
         Add("updates", "Updates", "\uE895", "", "Get new versions of Kodiak Cleaner.", this);
         Add("advanced", "Advanced", "\uE9F5", "", "Options for people who know what they need, and Reset to Default.", this);
         Add("appearance", "Appearance", "\uE790", "Personalize", "Color scheme, accent color, light or dark mode and text size.", this);
         Add("supporter", "Supporter", "\uEB51", "Personalize", "Say thanks and unlock a few extras.", SupporterPage);
         Add("backups", "Registry", "\uE8F1", "Protect", "Registry backups: made before every fix, or whenever you choose.", this);
-        Add("application", "Application", "\uE74C", "Protect", "Kodiak Cleaner's settings file, backups and activity log.", this);
+        Add("application", "Application", "\uE74C", "Protect", "Your settings, backups, logs and reports, and how long they're kept.", this);
         Add("undo", "Undo Center", "\uE7A7", "Protect", "Every way to put back what Kodiak Cleaner changed, with how many backups each holds.", Undo);
         Add("faq", "FAQ", "\uE897", "Help", "Plain answers to common questions about Kodiak Cleaner.", Faq);
         Add("commandline", "Command Line", "\uE756", "Help", "Run Kodiak Cleaner from Command Prompt, PowerShell or a script, with no window.", this);

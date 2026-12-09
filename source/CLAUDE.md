@@ -436,6 +436,16 @@ privacy first, local first, security paramount, convenient, practical and useful
   under 15% for 5 s (at most 4 min after sign-in), then records startup programs' processor time and disk use (Task Manager's impact
   thresholds) and, as administrator, Windows' Diagnostics-Performance events 100 to 110 via wevtutil. Only Windows' own information, nothing
   installed; the report table is slowest first (a stated priority, not A to Z). Open in Startup goes to Startup filtered to the program; Boot Timer itself never turns anything off (Ted, 0.9.37: each tool keeps its own job).
+- Settings layout (tidied 2026-12-09, Ted: "clean up the toggles and sections"): every setting row is title + help on the left, the
+  control docked right (switch, `SettingChoice` dropdown at least 220 wide so their edges line up, segments, button); cards open with
+  `IntroText` and a `FirstSettingRow`. A setting that only works when the one above it is on (or a choice that belongs to it) is a
+  `SubSettingRow` with `SubSettingTitle` right under it, no line between, bound IsEnabled to the parent; `SettingRow` dims itself at 50%
+  when disabled, so never hide a dependent setting. Sub-settings aren't counted in the A to Z order. Cards by job: General = Opening Kodiak
+  Cleaner, Pop-Ups and Alerts, Settings Search, Sidebar, System Tray, Windows Integration; Cleaning = Automatic Cleaning (incl. background
+  reports, moving icon, command-line progress), Cookies to Keep, Keep Recent Files, Safety; Tools = Reminders for Tools That Are Due,
+  Simple and Advanced Views, Tools in the Sidebar (long list last); Application = Backups, Logs and Reports, Before You Uninstall (Store),
+  Your Settings. One Start Kodiak Cleaner When Windows Starts switch with Open As When Windows Starts under it (StartInTray stays in the
+  view model for Close/Minimize to System Tray).
 - Settings cards A to Z (Ted, 0.8.63): every Settings card, and every setting inside a card, is A to Z (a test checks); Reset to
   Default stays the last card in Advanced. Row hover details (0.8.63): Registry, Startup and Programs rows use the DetailsRow style,
   whose tooltip is the item's Details (DetailText.Lines).
@@ -645,13 +655,13 @@ privacy first, local first, security paramount, convenient, practical and useful
   (`WindowStatus`, from BackgroundTasks). `/status [/follow]` reads them (`RunStatus`; exit 4 when nothing is busy). Echo is automatic only
   when started from a terminal (AttachConsole); never open a console unless /console. On a real console `TerminalBar` draws a bar on the last
   line (UTF-8 code page for the run, restored after; braille spinner only in Windows Terminal, plus its OSC 9;4 taskbar progress).
-  Each step gets its own bar and clock after `TerminalBar.StepShownAfter` (2 s; `RunStatusEntry.ItemStartedUtc`, 0.9.30); long tools report `TaskProgress` from their own output through `SystemTasks.Tool(..., onPiece)` + Core `ToolProgress` (DISM percent, compact file count, Disk Cleanup PurgeProgress). Progress follows `[General] TerminalBar` (Settings > General > Show Progress on the Command Line, default on; 0.9.29, renamed 0.9.32) unless /progress or /bar, or /noprogress or /nobar, decides for one run (`Cli.ShowBar`, the no- switches win). A real console gets the bar; captured output (Console.IsOutputRedirected: a launcher such as Ted's Fresh Start, a pipe, a file) gets `TerminalBar.ProgressLine` instead (Ted, 0.9.32): `@progress ` + JSON on every change and at least every `ProgressEvery` (5 s), last line state done/stopped with exitCode, terminal only, not the run log; /progress gives them on a console too. Keep the field names stable: other programs parse them. `WorkingIcon` (own STA thread, scheme Primary/OnPrimary) shows unless `[General] WorkingIcon` is off or /silent or /noicon; Stop After
+  Each step gets its own bar and clock after `TerminalBar.StepShownAfter` (2 s; `RunStatusEntry.ItemStartedUtc`, 0.9.30); long tools report `TaskProgress` from their own output through `SystemTasks.Tool(..., onPiece)` + Core `ToolProgress` (DISM percent, compact file count, Disk Cleanup PurgeProgress). Progress follows `[General] TerminalBar` (Settings > Cleaning > Show Progress on the Command Line, default on; 0.9.29, renamed 0.9.32) unless /progress or /bar, or /noprogress or /nobar, decides for one run (`Cli.ShowBar`, the no- switches win). A real console gets the bar; captured output (Console.IsOutputRedirected: a launcher such as Ted's Fresh Start, a pipe, a file) gets `TerminalBar.ProgressLine` instead (Ted, 0.9.32): `@progress ` + JSON on every change and at least every `ProgressEvery` (5 s), last line state done/stopped with exitCode, terminal only, not the run log; /progress gives them on a console too. Keep the field names stable: other programs parse them. `WorkingIcon` (own STA thread, scheme Primary/OnPrimary) shows unless `[General] WorkingIcon` is off or /silent or /noicon; Stop After
   This Item cancels `RunLog.Token` between items. /silent with a command = no output, no icon; `--silent` alone still means open in tray.
 - Cleaning Reports (Ted, 2026-12-05, 0.9.36, `CleaningReportsViewModel` in `CleaningReportsWindow`, opened by the Cleaner page's Cleaning Reports button; Ted: part of the Cleaner, not its own tool, no page key; keep each tool separate): every cleaning leaves a short JSON record
   (Core `CleaningRecord`/`CleaningRecords`, item names, counts and sizes only, never file names) in Reports\Cleaning Reports\History through
   `CleanReports.Record` (Cleaner page Clean and Clean Everything, schedules, /autoclean, tray Run Cleaner Now and Fix Registry Issues Now, every
   command-line /clean /deepcleaning /registry /scan; page Analyze isn't recorded). `CleaningSource` says where it started. Records, detailed
-  reports and run logs are kept for `[General] KeepReportsDays` (Settings > General > Keep Reports and Logs For: 7/14/30/60/90, default and
+  reports and run logs are kept for `[General] KeepReportsDays` (Settings > Application > Keep Reports and Logs For: 7/14/30/60/90, default and
   most 90; `ReportRetention`, by the date in the file name, pruned at start, after each record and on a change). The monthly activity log isn't
   part of it. Any new kind of cleaning must call `CleanReports.Finish` or `Record`.
 - Kodiak Cleaner never uninstalls itself (Ted, 0.8.54, `SelfGuard`): its own entry (upgrade code's product codes, or "Kodiak Cleaner" by Ted Tabaka,

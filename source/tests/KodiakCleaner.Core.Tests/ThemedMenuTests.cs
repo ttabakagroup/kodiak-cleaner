@@ -63,10 +63,13 @@ public class ThemedMenuTests
     [Fact]
     public void Tray_settings_turn_on_starting_in_the_tray()
     {
-        // Ted (2026-12-07): Start in the System Tray When Windows Starts is its own switch, turned on with Close or Minimize to System Tray.
+        // Ted (2026-12-07): starting in the system tray at sign-in is turned on with Close or Minimize to System Tray.
         var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "SettingsViewModel.cs");
         Assert.Contains("public bool StartInTray", vm);
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(vm, @"if \(value\) StartInTray = true;").Count);
-        Assert.Contains("IsChecked=\"{Binding StartInTray}\"", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
+        // Settings tidy (2026-12-09): one Start Kodiak Cleaner When Windows Starts switch with Open As When Windows Starts (In the System
+        // Tray unless changed) right under it, in place of a second switch that did the same thing.
+        var view = System.Text.RegularExpressions.Regex.Replace(Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"), @"\s+", " ");
+        Assert.Matches(@"IsChecked=""\{Binding StartWithWindows\}"".{0,1600}SubSettingRow\}"" IsEnabled=""\{Binding StartWithWindows\}"".{0,400}SelectedValue=""\{Binding StartAs\}""", view);
     }
 }

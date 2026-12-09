@@ -9,7 +9,7 @@ namespace KodiakCleaner.App;
 /// <summary>
 /// Tools That Are Due (Ted, 2026-12-06). A minute after Kodiak Cleaner starts, and every hour while it's open or in the tray, the
 /// watched tools (Check My PC, Drive Health, Integrity Check, Registry) are compared with how often each should run
-/// (Settings > General). The ones that are due either pop up in <see cref="DueToolsWindow"/> (on unless turned off, once a day at
+/// (Settings > Tools). The ones that are due either pop up in <see cref="DueToolsWindow"/> (on unless turned off, once a day at
 /// most) or, with Run Them Automatically on (off unless turned on), simply run in the background, one after another. Every run
 /// only reads: nothing is fixed, cleaned or removed. A tool counts as run whenever it finishes, however it was started.
 /// </summary>

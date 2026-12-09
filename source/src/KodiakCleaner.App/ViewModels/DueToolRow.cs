@@ -9,7 +9,7 @@ public sealed record DueDaysOption(int Days, string Label)
     public override string ToString() => Label;
 }
 
-/// <summary>One watched tool in Settings > General > Tools That Are Due (Ted, 2026-12-06).</summary>
+/// <summary>One watched tool in Settings > Tools > Reminders for Tools That Are Due (Ted, 2026-12-06).</summary>
 public sealed class DueToolRow : ObservableObject, IRowMenu
 {
     public DueToolRow(DueTool tool) => Tool = tool;

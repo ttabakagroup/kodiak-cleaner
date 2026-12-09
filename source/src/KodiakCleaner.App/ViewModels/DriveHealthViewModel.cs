@@ -513,7 +513,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         set
         {
             if (!Set(ref _simple, value)) return;
-            ToolView.Remember("drivehealth", value); // Settings > General > Open Tools In covers Drive Health too
+            ToolView.Remember("drivehealth", value); // Settings > Tools > Open Tools In covers Drive Health too
             OnPropertyChanged(nameof(IsAdvanced));
             OnPropertyChanged(nameof(ShowBadBlocks));
             OnPropertyChanged(nameof(ShowAdvancedDetails));

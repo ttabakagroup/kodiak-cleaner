@@ -4,10 +4,33 @@
              xmlns:app="clr-namespace:KodiakCleaner.App"
              xmlns:views="clr-namespace:KodiakCleaner.App.Views">
     <UserControl.Resources>
-        <!-- One setting: title + description on the left, control on the right -->
+        <!-- One setting: title + description on the left, control on the right. A setting that can't be used right now (its
+             switch above is off) dims instead of hiding, so nothing moves (tidied, Ted 2026-12-09). -->
         <Style x:Key="SettingRow" TargetType="DockPanel">
             <Setter Property="Margin" Value="0,14,0,0" />
             <Setter Property="LastChildFill" Value="True" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- The first setting under a card's title and caption. -->
+        <Style x:Key="FirstSettingRow" TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+        <!-- A setting that only works when the one above it is on (or a choice that belongs to it): indented under it with no line
+             between, so the two read as one. Its title uses SubSettingTitle, so it isn't counted in the card's A to Z order. -->
+        <Style x:Key="SubSettingRow" TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
+            <Setter Property="Margin" Value="28,12,0,0" />
+        </Style>
+        <!-- The help line under a card's title. -->
+        <Style x:Key="IntroText" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+        <!-- Every dropdown at the right of a setting row is at least this wide, so their left edges line up down a card. -->
+        <Style x:Key="SettingChoice" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="MinWidth" Value="220" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style x:Key="RowDivider" TargetType="Border">
             <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
@@ -69,43 +92,106 @@
 
         <!-- ===== Pages. Each template's DataContext is a SettingsSection; Context is its view model. ===== -->
 
+        <!-- General (tidied, Ted 2026-12-09): cards by what a person wants to do. How the window opens, the tray, pop-ups, the sidebar,
+             search and Windows shortcuts. Reports, the moving icon and command-line progress moved to Cleaning and Application; Open Tools In
+             and Tools That Are Due moved to Tools. A setting that only works when the one above it is on sits under it as a sub-setting. -->
         <DataTemplate x:Key="generalPage">
             <StackPanel DataContext="{Binding Context}">
-            <!-- Reports and Background Cleanings (clarity review, 0.9.42): these used to sit under Window and System Tray. -->
+            <!-- Open As, Open To, Show Running Tasks First (Ted, 2026-12-09) and Start When Windows Starts: everything about how the window opens. -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="Reports and Background Cleanings" Style="{StaticResource SectionTitle}" />
-                    <DockPanel Margin="0,10,0,0" Style="{StaticResource SettingRow}">
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding KeepReportsChoices}" DisplayMemberPath="Label" SelectedValuePath="Days"
-                                  SelectedValue="{Binding KeepReportsDays}" MinWidth="140" VerticalAlignment="Center" AutomationProperties.Name="Keep Reports and Logs For" />
+                    <TextBlock Text="Opening Kodiak Cleaner" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="How and where Kodiak Cleaner opens, and whether it starts with Windows." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding StartModes}" DisplayMemberPath="Label" SelectedValuePath="Mode"
+                                  SelectedValue="{Binding OpenAs}" AutomationProperties.Name="Open Kodiak Cleaner As" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Keep Reports and Logs For" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="How long Kodiak Cleaner keeps the record of each cleaning (shown under Cleaner, Cleaning Reports), the detailed reports in the Reports folder's Cleaning Reports folder, and each cleaning's run log in Logs, Runs. Older ones are deleted when Kodiak Cleaner starts and after each cleaning; nothing is kept longer than 90 days. The monthly activity log isn't affected." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Open Kodiak Cleaner As" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="From the Start menu, the taskbar or a shortcut: as a normal window, minimized on the taskbar, or in the system tray by the clock with nothing on screen. Pop-ups wait until you open the window. For one shortcut only, add --tray, --minimized or --window after KodiakCleaner.exe." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding DetailedReportFormats}" DisplayMemberPath="Label" SelectedValuePath="Format"
-                                  SelectedValue="{Binding DetailedReport}" MinWidth="200" VerticalAlignment="Center" AutomationProperties.Name="Save a Detailed Report of Background Cleanings" />
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding OpenToChoices}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                  SelectedValue="{Binding OpenTo}" AutomationProperties.Name="Open To" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Save a Detailed Report of Background Cleanings" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="After each cleaning that runs without a window, Kodiak Cleaner saves a report in the Reports folder's Cleaning Reports folder: every item with what it found or removed, its files biggest first, and any registry issues. That means command-line runs (cleaning, Clean Everything, the registry, and /scan, which only looks), scheduled cleanings, Clean When Windows Starts, and Run Cleaner from the taskbar or the tray icon. HTML opens in your browser; Log and Text are plain text. A short summary always goes at the end of the run log. On the command line, /report saves one even when this is off and /noreport leaves it out for one run. The Cleaner page's Save Report button saves one whenever you like." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Open To" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="The page Kodiak Cleaner shows when it starts and each time you open it again from the tray. Last Page Used picks up where you left off." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WorkingIcon}" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowRunningTasksFirst}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show a Moving Icon While Cleaning Without a Window" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="While a scheduled cleaning, Clean When Windows Starts, the jump list or a command-line run is working, a moving Kodiak Cleaner icon by the clock shows what it's cleaning. Right-click it to open the run's log or stop after the current item. Turn this off for fully silent runs." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Show Running Tasks First" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When you open Kodiak Cleaner from the tray while something is still running, like a scan, a clean or a wipe, a Running Tasks window lists each one with its progress and a button to its page. When nothing is running, it opens to the page above." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- One switch for starting with Windows (it was also "Start in the System Tray When Windows Starts" under the tray card); how it opens is the sub-setting. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Start Kodiak Cleaner When Windows Starts" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Starts Kodiak Cleaner when you sign in, so Resource Watch records from the start and the tray icon is ready. Turned on for you when you turn on Close or Minimize to System Tray; turn it off here if you'd rather start it yourself." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding StartWithWindows}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding StartModes}" DisplayMemberPath="Label" SelectedValuePath="Mode"
+                                  SelectedValue="{Binding StartAs}" AutomationProperties.Name="Open As When Windows Starts" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Open As When Windows Starts" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="In the system tray, with nothing on screen, is the usual choice." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <!-- What Kodiak Cleaner may pop up: the start-up messages and the two alerts that check every 10 minutes. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Pop-Ups and Alerts" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="What Kodiak Cleaner may tell you about. The alerts check when it starts and every 10 minutes while it's open or in the tray." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}" IsEnabled="{Binding CanTurnOffDonationPrompt}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowDonationPrompt}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Remind Me to Support Kodiak Cleaner at Startup" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="{Binding DonationPromptCaption}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel Visibility="{Binding IsPreRelease, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource RowDivider}" />
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowBetaNotice}" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Show the Beta Notice at Startup" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Remind you each time Kodiak Cleaner starts that this is beta software." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowWhatsNewAfterUpdate}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show What's New After Updates" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="The first time Kodiak Cleaner starts after an update, list the changes since your previous version." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TerminalBar}" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyNewStartup}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show Progress on the Command Line" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When you start a cleaning from Command Prompt, PowerShell or Windows Terminal, a live bar on the last line shows the task it's on, how many are done, the percent and the time so far, with each finished task printed above it. When another program runs Kodiak Cleaner and reads what it prints, it gets progress lines starting with @progress that it can show as its own bar. Add /noprogress (or /nobar) to a command to leave progress out for one run, or /progress (or /bar) to show it even when this is off." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Tell Me About New Startup Programs" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="If a program has added itself to startup, a pop-up lists it so you can keep, disable or delete it." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- Low Space Alert (0.9.43). -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding LowSpaceChoices}" DisplayMemberPath="Label" SelectedValuePath="Gb"
+                                  SelectedValue="{Binding LowSpaceAlertGb}" AutomationProperties.Name="Warn Me When a Drive Is Almost Full" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Warn Me When a Drive Is Almost Full" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When a drive in this PC drops below the free space you pick, a notification says so once; click it to open the Cleaner. A small drive is warned about when less than a fifth of it is free." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -114,9 +200,9 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Settings Search" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                    <TextBlock Style="{StaticResource IntroText}"
                                Text="What the search box above the Settings pages lists, each in its own section: Recent, Most Changed, Exact Matches, then Similar Settings." />
-                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <Button DockPanel.Dock="Right" Command="{Binding ClearSearchHistoryCommand}" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -161,7 +247,8 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Sidebar" Style="{StaticResource SectionTitle}" />
-                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                    <TextBlock Text="Favorites stay at the top of the sidebar while the tools below them scroll. Right-click any page in the sidebar to pin or unpin it, or drag it in or out of Favorites." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SidebarAdjustable}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Adjustable Sidebar Width" Style="{StaticResource SettingTitle}" />
@@ -169,13 +256,18 @@
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding SidebarAdjustable}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowSidebarLock}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show the Paperclip" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="The paperclip at the bottom right of the sidebar locks the width (on its side) or frees it (upright). Off hides it and keeps the sidebar as it is."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <!-- Favorites (Ted, 2026-10-23): pinned pages at the top of the sidebar, in their own order or A to Z. -->
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="Favorites Order" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                   Text="Favorites stay at the top of the sidebar while the tools below them scroll. Right-click any page in the sidebar to pin or unpin it, or drag it in or out of Favorites. In Default Order, drag favorites or use Move Up and Move Down to set your own order." />
-                        <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,10,0,0">
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
                             <ItemsControl ItemsSource="{Binding FavoriteOrders}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
@@ -188,7 +280,11 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
-                    </StackPanel>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Favorites Order" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="In Default Order, drag favorites or use Move Up and Move Down to set your own order." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <!-- Group the Tools (0.9.42, clarity review): headings A to Z in the Tools list. -->
                     <DockPanel Style="{StaticResource SettingRow}">
@@ -199,26 +295,6 @@
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <!-- Open Tools In (one-click audit, Ted 2026-12-06): which view tools with a Simple and Advanced switch open in. -->
-                    <StackPanel Margin="0,10,0,10">
-                        <TextBlock Text="Open Tools In" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                   Text="Drive Health, Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view that does the usual job in one click, and an Advanced view with every setting. Last Used opens each one the way you left it; Recommended always opens Simple. Each tool shows which view is recommended and which you used last, next to its switch." />
-                        <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,10,0,0">
-                            <ItemsControl ItemsSource="{Binding OpenToolsInChoices}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <RadioButton GroupName="OpenToolsIn" Style="{StaticResource Segment}" Content="{Binding Label}"
-                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Border>
-                    </StackPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <Button DockPanel.Dock="Right" Command="{Binding RestoreFavoritesOrderCommand}" VerticalAlignment="Center">
@@ -233,135 +309,17 @@
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding SidebarAdjustable}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowSidebarLock}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show the Paperclip" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="The paperclip at the bottom right of the sidebar locks the width (on its side) or frees it (upright). Off hides it and keeps the sidebar as it is."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                </StackPanel>
-            </Border>
-            <!-- Tools That Are Due (Ted, 2026-12-06): a reminder pop-up, or run them by themselves (off by default). -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Text="Tools That Are Due" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Some tools are most useful when they run every so often, so their reports and histories stay up to date. Choose how often each one should run. Running them only reads: nothing is fixed, cleaned or removed."
-                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                    <DockPanel Margin="0,10,0,0" Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DueRemind}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Remind Me When Tools Are Due" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="A minute after Kodiak Cleaner starts, and every hour while it's open or in the tray, it looks for the tools below that haven't run for their time. A pop-up lists them so you can run them in one click. It asks once a day at most." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DueAutoRun}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Run Them Automatically" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Off unless you turn it on. Instead of the pop-up, the tools that are due start by themselves in the background, one after another, and a notice says when they're done. They run only while Kodiak Cleaner is open or in the system tray; to scan drives with it closed, use Scheduled Scans on the Drive Health page." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <ItemsControl ItemsSource="{Binding DueToolRows}" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel>
-                                    <Border Style="{StaticResource RowDivider}" />
-                                    <DockPanel Style="{StaticResource SettingRow}">
-                                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding DataContext.DueDayChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                  DisplayMemberPath="Label" SelectedValuePath="Days" SelectedValue="{Binding Days}" MinWidth="170"
-                                                  VerticalAlignment="Center" AutomationProperties.Name="{Binding PickerName}" />
-                                        <StackPanel Margin="0,0,24,0">
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource SettingTitle}" />
-                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding LastRun}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" />
-                                        </StackPanel>
-                                    </DockPanel>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <Button DockPanel.Dock="Right" Command="{Binding CheckDueNowCommand}" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                <TextBlock Text="Check Now" />
-                            </StackPanel>
-                        </Button>
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="See What's Due Now" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Shows the pop-up now with every tool that's due, including any that haven't run yet." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="When Kodiak Cleaner Starts" Style="{StaticResource SectionTitle}" />
-                    <DockPanel Margin="0,10,0,0" IsEnabled="{Binding CanTurnOffDonationPrompt}">
-                        <DockPanel.Style>
-                            <Style TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
-                                <Style.Triggers>
-                                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DockPanel.Style>
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowDonationPrompt}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Remind Me to Support Kodiak Cleaner at Startup" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="{Binding DonationPromptCaption}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <StackPanel Visibility="{Binding IsPreRelease, Converter={StaticResource BoolToVis}}">
-                        <Border Style="{StaticResource RowDivider}" />
-                        <DockPanel Style="{StaticResource SettingRow}">
-                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowBetaNotice}" />
-                            <StackPanel Margin="0,0,24,0">
-                                <TextBlock Text="Show the Beta Notice at Startup" Style="{StaticResource SettingTitle}" />
-                                <TextBlock Text="Remind you each time Kodiak Cleaner starts that this is beta software." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </DockPanel>
-                    </StackPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowWhatsNewAfterUpdate}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show What's New After Updates" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="The first time Kodiak Cleaner starts after an update, list the changes since your previous version." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyNewStartup}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Tell Me About New Startup Programs" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When Kodiak Cleaner starts, and every 10 minutes while it's open or in the tray, check for programs that have added themselves to startup. If any have, a pop-up lists them so you can keep, disable or delete each one." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <!-- Low Space Alert (0.9.43). -->
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding LowSpaceChoices}" DisplayMemberPath="Label" SelectedValuePath="Gb"
-                                  SelectedValue="{Binding LowSpaceAlertGb}" MinWidth="170" VerticalAlignment="Center" AutomationProperties.Name="Warn Me When a Drive Is Almost Full" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Warn Me When a Drive Is Almost Full" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When Kodiak Cleaner starts, and every 10 minutes while it's open or in the tray, it checks how much free space each drive in this PC has. If one drops below the amount you pick here, a notification says so once; click it to open the Cleaner. A small drive is warned about when less than a fifth of it is free." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Text="Window and System Tray" Style="{StaticResource SectionTitle}" />
-                    <DockPanel Margin="0,10,0,0" Style="{StaticResource SettingRow}">
+                    <TextBlock Text="System Tray" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Kodiak Cleaner's icon in the notification area by the clock. Right-click it for Run Cleaner Now, Fix Registry Issues Now and Exit." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AlwaysShowTrayIcon}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Always Show the Tray Icon" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Keep Kodiak Cleaner's icon in the notification area by the clock the whole time it's running. Click it to bring the window forward; right-click it for Run Cleaner Now, Fix Registry Issues Now and Exit. When off, the icon only shows while Kodiak Cleaner is hidden there." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Keep the icon by the clock the whole time Kodiak Cleaner is running; click it to bring the window forward. When off, the icon only shows while Kodiak Cleaner is hidden there." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
@@ -380,69 +338,19 @@
                             <TextBlock Text="Minimizing hides Kodiak Cleaner in the notification area by the clock. Click the tray icon to bring it back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <!-- Open To and Show Running Tasks First (Ted, 2026-12-09): where the window opens, and the Running Tasks pop-up. -->
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding OpenToChoices}" DisplayMemberPath="Label" SelectedValuePath="Key"
-                                  SelectedValue="{Binding OpenTo}" MinWidth="220" VerticalAlignment="Center" AutomationProperties.Name="Open To" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Open To" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="The page Kodiak Cleaner shows when it starts and each time you open it again from the tray. Last Page Used picks up where you left off." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowRunningTasksFirst}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show Running Tasks First" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When you open Kodiak Cleaner from the tray while something is still running, like a scan, a clean or a wipe, a Running Tasks window lists each one with its progress and a button to its page. When nothing is running, it opens to the page above." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartInTray}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Start in the System Tray When Windows Starts" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Kodiak Cleaner starts by itself when you sign in and waits in the notification area by the clock, with nothing on screen. Click the tray icon to open it. Turned on for you when you turn on Close or Minimize to System Tray; turn it off here if you'd rather start it yourself." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Windows Integration" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Shortcuts that let you reach Kodiak Cleaner from other parts of Windows, and starting it with Windows." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                    <DockPanel Margin="0,10,0,0" Style="{StaticResource SettingRow}">
+                    <TextBlock Text="Shortcuts that let you reach Kodiak Cleaner from other parts of Windows." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding JumpList}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Jump List Tasks" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Right-click Kodiak Cleaner on the taskbar or Start menu to jump straight to Run Cleaner, Registry, Startup and the tools." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <!-- Open As and Start As in one row (clarity review, 0.9.42): the same choices, for the two ways it opens. -->
-                    <StackPanel Margin="0,14,0,0">
-                        <TextBlock Text="Open Kodiak Cleaner As" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="How Kodiak Cleaner opens: as a normal window, minimized on the taskbar, or straight to the system tray by the clock with nothing on screen. Pop-ups wait until you open the window." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        <Grid Margin="0,10,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="From the Start Menu or a Shortcut" VerticalAlignment="Center" Margin="0,0,16,8" />
-                            <ComboBox Grid.Column="1" ItemsSource="{Binding StartModes}" DisplayMemberPath="Label" SelectedValuePath="Mode"
-                                      SelectedValue="{Binding OpenAs}" MinWidth="200" Margin="0,0,0,8" AutomationProperties.Name="Open Kodiak Cleaner From the Start Menu or a Shortcut As" />
-                            <TextBlock Grid.Row="1" Text="When Windows Starts" VerticalAlignment="Center" Margin="0,0,16,0" />
-                            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding StartModes}" DisplayMemberPath="Label" SelectedValuePath="Mode"
-                                      SelectedValue="{Binding StartAs}" MinWidth="200" IsEnabled="{Binding StartWithWindows}"
-                                      ToolTip="Turn on Start Kodiak Cleaner When Windows Starts to choose this." AutomationProperties.Name="Open Kodiak Cleaner When Windows Starts As" />
-                        </Grid>
-                        <TextBlock Text="For one shortcut only, add --tray, --minimized or --window after KodiakCleaner.exe." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                    </StackPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RecycleBinMenu}" />
@@ -459,14 +367,6 @@
                             <TextBlock Text="Adds Kodiak Cleaner's folder to your PATH, so typing kodiak works in Command Prompt, Windows Terminal and PowerShell from any folder (kodiak /help lists the switches). Open a new window after turning it on. Your PATH is backed up first, and turning this off takes the entry out again." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Start Kodiak Cleaner When Windows Starts" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Starts Kodiak Cleaner in the system tray by the clock when you sign in, with nothing on screen (change that under Open Kodiak Cleaner As, When Windows Starts), so Resource Watch records from the start. Off by default." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
                 </StackPanel>
             </Border>
             </StackPanel>
@@ -474,14 +374,42 @@
 
         <DataTemplate x:Key="cleaningPage">
             <StackPanel DataContext="{Binding Context}">
+            <!-- Automatic Cleaning (tidied, Ted 2026-12-09): everything about cleanings that run without a window sits together. The detailed
+                 report, the moving icon and command-line progress came over from General. -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Automatic Cleaning" Style="{StaticResource SectionTitle}" />
-                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                    <TextBlock Text="Cleanings that run without a window: Clean When Windows Starts, scheduled cleanings, Run Cleaner from the taskbar or the tray icon, and the command line." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CleanOnStartup}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Clean When Windows Starts" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Run a one-time clean with the selected options under Cleaner when you start Windows." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding DetailedReportFormats}" DisplayMemberPath="Label" SelectedValuePath="Format"
+                                  SelectedValue="{Binding DetailedReport}" AutomationProperties.Name="Save a Detailed Report of Background Cleanings" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Save a Detailed Report of Background Cleanings" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="After each cleaning that runs without a window, Kodiak Cleaner saves a report in the Reports folder's Cleaning Reports folder: every item with what it found or removed, its files biggest first, and any registry issues. That includes /scan, which only looks. HTML opens in your browser; Log and Text are plain text. A short summary always goes at the end of the run log. On the command line, /report saves one even when this is off and /noreport leaves it out for one run. The Cleaner page's Save Report button saves one whenever you like." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WorkingIcon}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show a Moving Icon While Cleaning Without a Window" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="While a scheduled cleaning, Clean When Windows Starts, the jump list or a command-line run is working, a moving Kodiak Cleaner icon by the clock shows what it's cleaning. Right-click it to open the run's log or stop after the current item. Turn this off for fully silent runs." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TerminalBar}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show Progress on the Command Line" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When you start a cleaning from Command Prompt, PowerShell or Windows Terminal, a live bar on the last line shows the task it's on, how many are done, the percent and the time so far, with each finished task printed above it. When another program runs Kodiak Cleaner and reads what it prints, it gets progress lines starting with @progress that it can show as its own bar. Add /noprogress (or /nobar) to a command to leave progress out for one run, or /progress (or /bar) to show it even when this is off." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -490,7 +418,7 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Cookies to Keep" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                    <TextBlock Style="{StaticResource IntroText}"
                                Text="Sites you stay signed in to when the Cleaner clears a browser's cookies. Their cookies are left alone and every other site's are removed. A site keeps its subdomains too: google.com keeps mail.google.com. With no sites here, Cookies removes them all." />
                     <DockPanel Margin="0,12,0,0">
                         <Button DockPanel.Dock="Right" Content="Add Site" Command="{Binding AddCookieSiteCommand}" Margin="8,0,0,0" IsDefault="False" />
@@ -520,8 +448,8 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Keep Recent Files" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Files from the last day are often still in use or wanted back." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                    <DockPanel Margin="0,10,0,0" Style="{StaticResource SettingRow}">
+                    <TextBlock Text="Files from the last day are often still in use or wanted back." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RecycleBinOlderThan24h}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Keep Recycle Bin Files From the Last 24 Hours" Style="{StaticResource SettingTitle}" />
@@ -541,7 +469,8 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Safety" Style="{StaticResource SectionTitle}" />
-                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                    <TextBlock Text="Checks before anything is deleted." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ConfirmBeforeCleaning}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Ask Before Cleaning" Style="{StaticResource SettingTitle}" />
@@ -549,28 +478,20 @@
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
-                    <!-- Big Cleaning Safeguard (Ted, 2026-12-06). -->
+                    <!-- Big Cleaning Safeguard (Ted, 2026-12-06); what to do with a big one is its sub-setting. -->
                     <DockPanel Style="{StaticResource SettingRow}">
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding BigCleaningChoices}" DisplayMemberPath="Label" SelectedValuePath="Gb"
-                                  SelectedValue="{Binding BigCleaningGb}" MinWidth="170" VerticalAlignment="Center" AutomationProperties.Name="Big Cleaning Safeguard" />
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding BigCleaningChoices}" DisplayMemberPath="Label" SelectedValuePath="Gb"
+                                  SelectedValue="{Binding BigCleaningGb}" AutomationProperties.Name="Big Cleaning Safeguard" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Big Cleaning Safeguard" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Catches a cleaning that would remove more than this, or 3 times or more what your cleanings usually remove, before anything is deleted. It works for every cleaning: the Cleaner, Clean Everything, schedules, the tray icon, Windows startup and the command line." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel IsEnabled="{Binding BigCleaningOn}">
-                        <DockPanel.Style>
-                            <Style TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
-                                <Style.Triggers>
-                                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DockPanel.Style>
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding BigCleaningActions}" DisplayMemberPath="Label" SelectedValuePath="Action"
-                                  SelectedValue="{Binding BigCleaningAction}" MinWidth="220" VerticalAlignment="Center" AutomationProperties.Name="When a Cleaning Is Big" />
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding BigCleaningOn}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding BigCleaningActions}" DisplayMemberPath="Label" SelectedValuePath="Action"
+                                  SelectedValue="{Binding BigCleaningAction}" AutomationProperties.Name="When a Cleaning Is Big" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="When a Cleaning Is Big" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When a Cleaning Is Big" Style="{StaticResource SubSettingTitle}" />
                             <TextBlock Text="Ask Me First shows what's big and lets you back up, clean or stop. Back Up the Files First saves them in a ZIP in Backups\Big Cleanings, kept 7 days, then cleans. Don't Clean, Just Tell Me stops and says why. A cleaning without a window can't ask, so Ask Me First stops it and tells you." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
@@ -585,61 +506,44 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowWebsiteUpdates, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <TextBlock Text="Automatic Updates" Style="{StaticResource SectionTitle}" />
-                    <!-- Two switches (Ted, 0.8.51): checking only tells you; downloading and installing is a separate choice. -->
-                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                    <TextBlock Text="Checks while Kodiak Cleaner is open or in the tray." Style="{StaticResource IntroText}" />
+                    <!-- Two switches (Ted, 0.8.51): checking only tells you; downloading and installing is a separate choice, under it with how often. -->
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoUpdate}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Check for Updates Automatically" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Check the Kodiak Cleaner website for a new version as often as you choose below, and tell you when one is available. Nothing is downloaded unless the next switch is on." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Check the Kodiak Cleaner website for a new version as often as you choose below, and tell you when one is available. Nothing is downloaded unless the switch below is on." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel IsEnabled="{Binding AutoUpdate}">
-                        <DockPanel.Style>
-                            <Style TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
-                                <Style.Triggers>
-                                    <Trigger Property="IsEnabled" Value="False">
-                                        <Setter Property="Opacity" Value="0.5" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DockPanel.Style>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding AutoUpdate}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoInstall}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Download and Install Updates Automatically" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When a check finds a new version, download it in the background and install it when you close Kodiak Cleaner, which then opens again. The portable version replaces its own files in its folder and keeps your settings and backups. Needs Check for Updates Automatically." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Download and Install Updates Automatically" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="When a check finds a new version, download it in the background and install it when you close Kodiak Cleaner, which then opens again. The portable version replaces its own files in its folder and keeps your settings and backups." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <!-- How often to check (Ted, 0.8.44): shortest to longest, the order Ted listed them; a dropdown since 0.8.45 so more fit. -->
-                    <StackPanel Margin="0,14,0,0" IsEnabled="{Binding AutoUpdate}">
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Style.Triggers>
-                                    <Trigger Property="IsEnabled" Value="False">
-                                        <Setter Property="Opacity" Value="0.5" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <TextBlock Text="How Often to Check" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="On Startup checks each time Kodiak Cleaner starts. The others check at start or while it's open, once that long has passed since the last check." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        <ComboBox ItemsSource="{Binding UpdateIntervals}" DisplayMemberPath="Label" SelectedValuePath="Interval"
-                                  SelectedValue="{Binding UpdateInterval}" HorizontalAlignment="Left" MinWidth="200" Margin="0,10,0,0"
-                                  AutomationProperties.Name="How Often to Check" />
-                    </StackPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding AutoUpdate}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding UpdateIntervals}" DisplayMemberPath="Label" SelectedValuePath="Interval"
+                                  SelectedValue="{Binding UpdateInterval}" AutomationProperties.Name="How Often to Check" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="How Often to Check" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="On Startup checks each time Kodiak Cleaner starts. The others check at start or while it's open, once that long has passed since the last check." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Check Now" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Kodiak Cleaner only goes online when you check, or on the schedules you pick when Check for Updates Automatically or Scheduled Update Check is on." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                    <TextBlock Text="Kodiak Cleaner only goes online when you check, or on the schedules you pick when Check for Updates Automatically or Check for Updates on a Schedule is on." Style="{StaticResource IntroText}"
                                Visibility="{Binding ShowWebsiteUpdates, Converter={StaticResource BoolToVis}}" />
-                    <TextBlock Text="This copy came from the Microsoft Store, which installs new versions for you. Check for Updates opens the Store's Downloads page. Kodiak Cleaner itself never goes online." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                    <TextBlock Text="This copy came from the Microsoft Store, which installs new versions for you. Check for Updates opens the Store's Downloads page. Kodiak Cleaner itself never goes online." Style="{StaticResource IntroText}"
                                Visibility="{Binding IsStore, Converter={StaticResource BoolToVis}}" />
-                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <!-- The same animated button as About (Ted, 2026-12-06): checks, then installs; See What's New keeps its place. -->
-                            <Button Content="See What's New" Command="{Binding SeeWhatsNewCommand}"
+                            <Button Content="See What's New" Command="{Binding SeeWhatsNewCommand}" Margin="0,0,8,0"
                                     Visibility="{Binding HasUpdateChanges, Converter={StaticResource BoolToVisHidden}}" />
                             <views:UpdateButton Command="{Binding UpdateButtonCommand}" Content="{Binding UpdateButtonText}" Phase="{Binding UpdatePhase}"
                                                 Progress="{Binding UpdateProgress}" Width="250" Margin="0"
@@ -658,7 +562,8 @@
             <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding ShowWebsiteUpdates, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <TextBlock Text="Scheduled Update Check" Style="{StaticResource SectionTitle}" />
-                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                    <TextBlock Text="Checks even when Kodiak Cleaner is closed." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ScheduledUpdateCheck}"
                                   AutomationProperties.Name="Check for Updates on a Schedule" />
                         <StackPanel Margin="0,0,24,0">
@@ -666,27 +571,19 @@
                             <TextBlock Text="A Windows task starts Kodiak Cleaner without a window at the times you pick below, even when it's closed. It checks the Kodiak Cleaner website for a new version of Kodiak Cleaner itself and closes again (Update History has its own Check Once a Day). If a new version is found, a notice comes up from the system tray. This goes online only at those times." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <StackPanel IsEnabled="{Binding ScheduledUpdateCheck}">
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Style.Triggers>
-                                    <Trigger Property="IsEnabled" Value="False">
-                                        <Setter Property="Opacity" Value="0.5" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <StackPanel Margin="0,14,0,14">
-                            <TextBlock Text="How Often and What Time" Style="{StaticResource SettingTitle}" />
-                            <WrapPanel Margin="0,8,0,0">
-                                <ComboBox ItemsSource="{Binding ScheduledEveryOptions}" DisplayMemberPath="Label" SelectedValuePath="Every"
-                                          SelectedValue="{Binding ScheduledUpdateEvery}" MinWidth="180" Margin="0,0,12,0"
-                                          AutomationProperties.Name="How Often" />
-                                <ComboBox ItemsSource="{Binding ScheduledHourOptions}" DisplayMemberPath="Label" SelectedValuePath="Hour"
-                                          SelectedValue="{Binding ScheduledUpdateHour}" MinWidth="140"
-                                          AutomationProperties.Name="What Time" />
-                            </WrapPanel>
-                            <TextBlock Text="{Binding NextScheduledCheck}" Margin="0,10,0,0">
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding ScheduledUpdateCheck}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox ItemsSource="{Binding ScheduledEveryOptions}" DisplayMemberPath="Label" SelectedValuePath="Every"
+                                      SelectedValue="{Binding ScheduledUpdateEvery}" MinWidth="140" Margin="0,0,8,0"
+                                      AutomationProperties.Name="How Often" />
+                            <ComboBox ItemsSource="{Binding ScheduledHourOptions}" DisplayMemberPath="Label" SelectedValuePath="Hour"
+                                      SelectedValue="{Binding ScheduledUpdateHour}" MinWidth="120"
+                                      AutomationProperties.Name="What Time" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="How Often and What Time" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="If the computer is off or asleep then, the check runs the next time it can. It only runs while you're signed in and connected to the internet." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding NextScheduledCheck}" Margin="0,4,0,0" Foreground="{DynamicResource AccentText}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
                                         <Style.Triggers>
@@ -697,18 +594,16 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <TextBlock Text="If the computer is off or asleep then, the check runs the next time it can. It only runs while you're signed in and connected to the internet." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                         </StackPanel>
-                        <Border Style="{StaticResource RowDivider}" />
-                        <DockPanel Style="{StaticResource SettingRow}">
-                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ScheduledUpdateInstall}"
-                                      AutomationProperties.Name="Install Updates the Scheduled Check Finds" />
-                            <StackPanel Margin="0,0,24,0">
-                                <TextBlock Text="Install Updates the Scheduled Check Finds" Style="{StaticResource SettingTitle}" />
-                                <TextBlock Text="Download a new version right away and install it, with no window. Windows asks for permission first, as it does for any install, so when nobody has used the PC for a few minutes the update waits in the system tray instead. When this is off, you choose when to install." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </DockPanel>
-                    </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding ScheduledUpdateCheck}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ScheduledUpdateInstall}"
+                                  AutomationProperties.Name="Install Updates the Scheduled Check Finds" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Install Updates the Scheduled Check Finds" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Download a new version right away and install it, with no window. Windows asks for permission first, as it does for any install, so when nobody has used the PC for a few minutes the update waits in the system tray instead. When this is off, you choose when to install." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
             </StackPanel>
@@ -719,8 +614,8 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Administrator Rights" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Some cleaning and fixes need administrator rights. Choose how Kodiak Cleaner gets them." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                    <TextBlock Text="Some cleaning and fixes need administrator rights. Choose how Kodiak Cleaner gets them." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AlwaysAdmin}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Always Start as Administrator" Style="{StaticResource SettingTitle}" />
@@ -741,7 +636,7 @@
             <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Text="Reset to Default" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,0" TextWrapping="Wrap"
+                    <TextBlock Style="{StaticResource IntroText}"
                                Text="Puts every setting back to how it was when Kodiak Cleaner was first installed, after you confirm, sidebar Favorites included. The start count for the support reminder starts again, so it can be turned off after 10 more starts (never shown to Supporters). Kept: your Supporter code, update bookkeeping, scheduled cleanings, Cleaner history, and every backup, report and log." />
                     <Button Command="{Binding ResetCommand}" HorizontalAlignment="Left" Margin="0,16,0,0">
                         <StackPanel Orientation="Horizontal">
@@ -864,7 +759,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Danger Warnings" Style="{StaticResource SectionTitle}" />
-                        <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                        <DockPanel Style="{StaticResource FirstSettingRow}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StrongDangerCues}"
                                       AutomationProperties.Name="Strong Danger Warnings" />
                             <StackPanel Margin="0,0,24,0">
@@ -878,7 +773,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Light or Dark" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="Match Device follows the app mode set in Windows." Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock Text="Match Device follows the app mode set in Windows." Style="{StaticResource IntroText}" />
                         <Border Style="{StaticResource SegmentHost}" Margin="0,12,0,0">
                             <ItemsControl ItemsSource="{Binding Themes}">
                                 <ItemsControl.ItemsPanel>
@@ -897,7 +792,7 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="Motion" Style="{StaticResource SectionTitle}" />
-                        <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                        <DockPanel Style="{StaticResource FirstSettingRow}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Animations}" />
                             <StackPanel Margin="0,0,24,0">
                                 <TextBlock Text="Animations" Style="{StaticResource SettingTitle}" />
@@ -905,6 +800,7 @@
                                            Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>
+                        <Border Style="{StaticResource RowDivider}" />
                         <DockPanel Style="{StaticResource SettingRow}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RainbowProgress}" />
                             <StackPanel Margin="0,0,24,0">
@@ -938,12 +834,15 @@
                 <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                     <StackPanel>
                         <TextBlock Text="Toolbars" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="Archives and Discs Toolbar" Style="{StaticResource SettingTitle}" Margin="0,10,0,0" />
-                        <TextBlock Text="How the toolbar fits when the window is narrow. Pop-Out Panels open a group's commands in a panel under its button; More Button puts what doesn't fit behind More; Shrink to Icons hides the names; Scrolling Row scrolls sideways; Side Rail lists the commands down the left. You can also right-click the toolbar to switch."
-                                   Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        <ComboBox ItemsSource="{Binding ToolbarStyles}" DisplayMemberPath="Name" SelectedValuePath="Layout"
-                                  SelectedValue="{Binding ArchivesToolbar}" HorizontalAlignment="Left" MinWidth="240" Margin="0,10,0,0"
-                                  AutomationProperties.Name="Archives and Discs Toolbar" />
+                        <DockPanel Style="{StaticResource FirstSettingRow}">
+                            <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding ToolbarStyles}" DisplayMemberPath="Name" SelectedValuePath="Layout"
+                                      SelectedValue="{Binding ArchivesToolbar}" AutomationProperties.Name="Archives and Discs Toolbar" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Archives and Discs Toolbar" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="How the toolbar fits when the window is narrow. Pop-Out Panels open a group's commands in a panel under its button; More Button puts what doesn't fit behind More; Shrink to Icons hides the names; Scrolling Row scrolls sideways; Side Rail lists the commands down the left. You can also right-click the toolbar to switch."
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -952,11 +851,13 @@
         <DataTemplate x:Key="backupsPage">
             <Border Style="{StaticResource Card}" DataContext="{Binding Context}" VerticalAlignment="Top">
                 <StackPanel>
-                    <DockPanel Margin="0" Style="{StaticResource SettingRow}">
+                    <TextBlock Text="Registry Backups" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Every registry fix is saved to a .reg file first. Double-click one to undo that fix." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding PromptRegistryBackup}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Ask Whether to Back Up Registry Fixes" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When off, a backup is always saved without asking." Style="{StaticResource Caption}" />
+                            <TextBlock Text="When off, a backup is always saved without asking." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
@@ -978,19 +879,68 @@
                     <DockPanel Style="{StaticResource SettingRow}">
                         <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenBackupsCommand}" Margin="0" VerticalAlignment="Center" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Registry Backups" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Every registry fix is saved here first. Double-click a .reg file to undo that fix." Style="{StaticResource Caption}" />
-                            <TextBlock Text="{Binding RegistryBackupFolder}" Style="{StaticResource Caption}" FontFamily="Consolas" Margin="0,4,0,0" />
+                            <TextBlock Text="Where They're Kept" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="{Binding RegistryBackupFolder}" Style="{StaticResource Caption}" FontFamily="Consolas" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
             </Border>
         </DataTemplate>
 
+        <!-- Application (tidied, Ted 2026-12-09): three titled cards. Keep an Activity Log and Settings File used to sit inside the
+             Microsoft Store-only part by mistake, so other copies never showed them. Keep Reports and Logs For came over from General. -->
         <DataTemplate x:Key="applicationPage">
-            <Border Style="{StaticResource Card}" DataContext="{Binding Context}" VerticalAlignment="Top">
+            <StackPanel DataContext="{Binding Context}">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <DockPanel Margin="0" Style="{StaticResource SettingRow}">
+                    <TextBlock Text="Backups, Logs and Reports" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding DataFolderNote}" Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding KeepActivityLog}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Keep an Activity Log" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Notes what Kodiak Cleaner does (cleanings, registry fixes, backups, startup and program changes, errors) in a monthly file in Logs. It stays on this PC and is never sent anywhere. The last 12 months are kept."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding KeepReportsChoices}" DisplayMemberPath="Label" SelectedValuePath="Days"
+                                  SelectedValue="{Binding KeepReportsDays}" AutomationProperties.Name="Keep Reports and Logs For" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Keep Reports and Logs For" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="How long Kodiak Cleaner keeps the record of each cleaning (shown under Cleaner, Cleaning Reports), the detailed reports in the Reports folder's Cleaning Reports folder, and each cleaning's run log in Logs, Runs. Older ones are deleted when Kodiak Cleaner starts and after each cleaning; nothing is kept longer than 90 days. The monthly activity log isn't affected." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenDataFolderCommand}" Margin="0" VerticalAlignment="Center" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Where They're Kept" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Caption}" FontFamily="Consolas" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <!-- Microsoft Store copy only (2026-10-26): a Store uninstall can't run Kodiak Cleaner's own cleanup like the MSI does. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding IsStore, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Before You Uninstall" Style="{StaticResource SectionTitle}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <Button DockPanel.Dock="Right" Content="Remove Windows Changes" Command="{Binding RemoveWindowsChangesCommand}" Margin="0" VerticalAlignment="Center" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Remove Windows Changes" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Turns off everything Kodiak Cleaner set up in Windows: Clean When Windows Starts, the Recycle Bin menu entry, scheduled cleanings and any restart it was waiting for. Windows removes the app and its settings when you uninstall it, but not these."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Your Settings" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding SettingsFileNote}" Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="Restore Settings" Command="{Binding RestoreSettingsCommand}" Margin="0,0,8,0" />
                             <Button Content="Back Up Settings" Command="{Binding BackUpSettingsCommand}" Margin="0" />
@@ -1004,50 +954,103 @@
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
-                        <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenDataFolderCommand}" Margin="0" VerticalAlignment="Center" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Backups, Logs and Reports" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="{Binding DataFolderNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Caption}" FontFamily="Consolas" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </DockPanel>
-                    <!-- Microsoft Store copy only (2026-10-26): a Store uninstall can't run Kodiak Cleaner's own cleanup like the MSI does. -->
-                    <StackPanel Visibility="{Binding IsStore, Converter={StaticResource BoolToVis}}">
-                        <Border Style="{StaticResource RowDivider}" />
-                        <DockPanel Style="{StaticResource SettingRow}">
-                            <Button DockPanel.Dock="Right" Content="Remove Windows Changes" Command="{Binding RemoveWindowsChangesCommand}" Margin="0" VerticalAlignment="Center" />
-                            <StackPanel Margin="0,0,24,0">
-                                <TextBlock Text="Before You Uninstall" Style="{StaticResource SettingTitle}" />
-                                <TextBlock Text="Turns off everything Kodiak Cleaner set up in Windows: Clean When Windows Starts, the Recycle Bin menu entry, scheduled cleanings and any restart it was waiting for. Windows removes the app and its settings when you uninstall it, but not these."
-                                           Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            </StackPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding KeepActivityLog}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Keep an Activity Log" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Notes what Kodiak Cleaner does (cleanings, registry fixes, backups, startup and program changes, errors) in a monthly file in Logs. It stays on this PC and is never sent anywhere. The last 12 months are kept."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
                         <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenSettingsFolderCommand}" Margin="0" VerticalAlignment="Center" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Settings File" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="{Binding SettingsFileNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding SettingsFile}" Style="{StaticResource Caption}" FontFamily="Consolas" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding SettingsFile}" Style="{StaticResource Caption}" FontFamily="Consolas" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                        </DockPanel>
-                    </StackPanel>
                 </StackPanel>
             </Border>
+            </StackPanel>
         </DataTemplate>
 
-        <!-- Tools (Ted, 0.9.1 Beta): every tool A to Z with a switch; off only hides it from the sidebar. -->
+        <!-- Tools (Ted, 0.9.1 Beta; tidied 2026-12-09): how tools open, their reminders, then every tool A to Z with a switch (off only hides it
+             from the sidebar). The long list is the last card so the two short ones aren't buried under it. -->
         <DataTemplate x:Key="toolsPage">
-            <Border Style="{StaticResource Card}" DataContext="{Binding Context}" VerticalAlignment="Top">
+            <StackPanel DataContext="{Binding Context}">
+            <!-- Tools That Are Due (Ted, 2026-12-06): a reminder pop-up, or run them by themselves (off by default). Moved from General. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Reminders for Tools That Are Due" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Some tools are most useful when they run every so often, so their reports and histories stay up to date. Choose how often each one should run. Running them only reads: nothing is fixed, cleaned or removed."
+                               Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DueRemind}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Remind Me When Tools Are Due" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="A minute after Kodiak Cleaner starts, and every hour while it's open or in the tray, it looks for the tools below that haven't run for their time. A pop-up lists them so you can run them in one click. It asks once a day at most." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DueAutoRun}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Run Them Automatically" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Off unless you turn it on. Instead of the pop-up, the tools that are due start by themselves in the background, one after another, and a notice says when they're done. They run only while Kodiak Cleaner is open or in the system tray; to scan drives with it closed, use Scheduled Scans on the Drive Health page." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Button DockPanel.Dock="Right" Command="{Binding CheckDueNowCommand}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Check Now" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="See What's Due Now" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Shows the pop-up now with every tool that's due, including any that haven't run yet." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <!-- How often each tool should run: its own small heading, then one row per tool (A to Z, from DueToolRows). -->
+                    <Border Style="{StaticResource RowDivider}" />
+                    <TextBlock Text="Tools and How Often They Run" Style="{StaticResource SettingTitle}" Margin="0,14,0,0" />
+                    <ItemsControl ItemsSource="{Binding DueToolRows}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Style="{StaticResource SubSettingRow}">
+                                    <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding DataContext.DueDayChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Days" SelectedValue="{Binding Days}"
+                                              AutomationProperties.Name="{Binding PickerName}" />
+                                    <StackPanel Margin="0,0,24,0">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource SubSettingTitle}" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding LastRun}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <!-- Open Tools In (one-click audit, Ted 2026-12-06): which view tools with a Simple and Advanced switch open in. Moved from General's Sidebar card. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Simple and Advanced Views" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Drive Health, Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view that does the usual job in one click, and an Advanced view with every setting. Each tool shows which view is recommended and which you used last, next to its switch." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
+                            <ItemsControl ItemsSource="{Binding OpenToolsInChoices}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <RadioButton GroupName="OpenToolsIn" Style="{StaticResource Segment}" Content="{Binding Label}"
+                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Open Tools In" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Last Used opens each one the way you left it; Recommended always opens Simple." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Command="{Binding ShowAllToolsCommand}" VerticalAlignment="Top" Margin="16,0,0,0">
@@ -1058,7 +1061,7 @@
                         </Button>
                         <StackPanel>
                             <TextBlock Text="Tools in the Sidebar" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                            <TextBlock Style="{StaticResource IntroText}"
                                        Text="Turn off the tools you don't use to hide them from Favorites and Tools in the sidebar. Nothing is removed: turn one back on and it returns to the same place. A hidden tool still opens from the jump list or --page=, and the command line and scheduled cleanings keep working." />
                             <TextBlock Text="{Binding HiddenToolsSummary}" Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="0,6,0,0" />
                         </StackPanel>
@@ -1086,6 +1089,7 @@
                     </ItemsControl>
                 </StackPanel>
             </Border>
+            </StackPanel>
         </DataTemplate>
 
         <!-- Command Line (Ted, 0.9.1 Beta): the same switches, exit codes and page keys as KodiakCleaner.exe /help and the README

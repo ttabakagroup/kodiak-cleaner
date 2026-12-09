@@ -114,7 +114,7 @@ public static class AutoClean
         using var run = StartRun("Without a Window", "Run Cleaner");
         using var icon = WorkingIcon.Show(run);
         // The same report as a command-line clean (Ted, 0.9.36): a summary at the end of the run log, and the detailed file when
-        // Settings > General > Save a Detailed Report asks for one.
+        // Settings > Cleaning > Save a Detailed Report asks for one.
         var report = CleanReports.New("Run Cleaner", command: Integration.AutoCleanArg);
         var (freed, cleaned) = RunItems(TargetRun.Catalog().Where(t => selected?.Contains(t.Id) ?? t.EnabledByDefault), run, report);
         var line = $"Cleaned {cleaned} item(s) without a window (Windows startup or jump list), {ByteSize.Format(freed)} freed.";

@@ -245,7 +245,7 @@ public sealed class CleaningReportsViewModel : ObservableObject, IDisposable
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
     /// <summary>How long they're kept, and where to change it.</summary>
-    public string KeptText => $"Kept for {ReportRetention.Days} days, then deleted. Change it in Settings, General, Keep Reports and Logs For.";
+    public string KeptText => $"Kept for {ReportRetention.Days} days, then deleted. Change it in Settings, Application, Keep Reports and Logs For.";
 
     public ICommand OpenReportCommand { get; }
     public ICommand OpenRunLogCommand { get; }

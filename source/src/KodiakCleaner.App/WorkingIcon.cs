@@ -10,7 +10,7 @@ namespace KodiakCleaner.App;
 /// The moving (dancing) icon by the clock while Kodiak Cleaner cleans without a window (Ted, 2026-12-03): a command-line job, a scheduled
 /// cleaning, Clean When Windows Starts or the jump list's Run Cleaner. The Kodiak Cleaner icon with a small spinning ring in its
 /// corner, drawn in the scheme's Primary and OnPrimary colors. Hovering shows what it's on ("12 of 48: Microsoft Edge: Cache");
-/// right-click has Open Log and Stop After This Item. It goes as soon as the run ends. Settings > General > Show a Moving Icon While
+/// right-click has Open Log and Stop After This Item. It goes as soon as the run ends. Settings > Cleaning > Show a Moving Icon While
 /// Cleaning Without a Window (on by default) and /silent or /noicon leave it out for a fully silent run.
 /// The icon lives on a thread of its own with its own message loop, because a command-line run keeps the main thread busy.
 /// </summary>

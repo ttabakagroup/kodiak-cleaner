@@ -76,6 +76,8 @@
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <!-- Label of a sub-setting: a setting indented under the one it depends on (Settings, 2026-12-09). Looks like SettingTitle. -->
+    <Style x:Key="SubSettingTitle" TargetType="TextBlock" BasedOn="{StaticResource SettingTitle}" />
     <!-- Small grey heading over a group of sidebar items ("Personalize", "Protect", ...). -->
     <Style x:Key="GroupHeading" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12" />

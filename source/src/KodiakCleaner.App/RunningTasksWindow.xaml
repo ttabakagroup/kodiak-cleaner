@@ -20,7 +20,7 @@
             <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="Close" Margin="0"
                     IsDefault="True" IsCancel="True" Click="Close_Click" />
             <Button Content="Change What Opens" HorizontalAlignment="Left" Click="Settings_Click"
-                    ToolTip="Settings &gt; General &gt; Window and System Tray: Open To and Show Running Tasks First." />
+                    ToolTip="Settings &gt; General &gt; Opening Kodiak Cleaner: Open To and Show Running Tasks First." />
         </DockPanel>
 
         <!-- Work that isn't running but isn't finished either (an archive not saved): the same lines the close question lists. -->

@@ -827,8 +827,8 @@ public sealed record StartModeOption(StartMode Mode, string Label)
     };
 }
 
-/// <summary>A choice in Settings > General > Save a Detailed Report of Background Cleanings.</summary>
-/// <summary>A choice in Settings > General > Keep Reports and Logs For.</summary>
+/// <summary>A choice in Settings > Cleaning > Save a Detailed Report of Background Cleanings.</summary>
+/// <summary>A choice in Settings > Application > Keep Reports and Logs For.</summary>
 /// <summary>An app Built-In Apps removed: its name, Store family name (for Get It Again) and when.</summary>
 public sealed record RemovedApp(string Title, string FamilyName, DateTime When)
 {

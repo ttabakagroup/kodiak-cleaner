@@ -83,7 +83,7 @@ public static class CleanReports
 
     /// <summary>
     /// The end of a cleaning with no window: the short summary at the end of its run log, then the detailed report file when
-    /// Settings > General > Save a Detailed Report asks for one. Returns the file's path, or null.
+    /// Settings > Cleaning > Save a Detailed Report asks for one. Returns the file's path, or null.
     /// </summary>
     public static string? Finish(CleanReport report, RunLog? log, CleaningSource source, int exitCode = 0)
     {
