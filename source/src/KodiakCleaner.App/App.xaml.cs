@@ -158,6 +158,7 @@ public partial class App : Application
         Donation.CountLaunch(countStart);
         UpdateService.CleanUpAfterPortableUpdate();
         UpdateService.CleanUpOldDownloads(); // installers earlier updates left in Temp (Ted, 2026-12-05)
+        UpdateService.CleanUpOldUnpackedCopies(); // Temp\.net folders earlier versions unpacked to (Ted, 2026-12-09)
         var window = new MainWindow { BringToFront = updated };
         MainWindow = window;
         _tray = new TrayIcon(window);

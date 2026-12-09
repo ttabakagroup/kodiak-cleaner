@@ -27,6 +27,22 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
 
+  <!-- Size review (Ted, 2026-12-09): Kodiak Cleaner is English only, so .NET's own messages in 13 other languages (WPF, Windows Forms
+       and the rest, about 18 MB before compression) are left out. -->
+  <PropertyGroup>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Also left out (size review, 2026-12-09): parts only a developer's debugger uses (mscordbi, mscordaccore and its second copy,
+       Microsoft.DiaSymReader.Native) and the two optional stand-in memory managers (clrgc, clrgcexp) that .NET only loads when told to.
+       About 8 MB before compression. -->
+  <Target Name="LeaveOutDebuggerParts" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(Filename)' == 'mscordbi' Or '%(Filename)' == 'mscordaccore' Or $([System.String]::Copy('%(Filename)').StartsWith('mscordaccore_')) Or '%(Filename)' == 'Microsoft.DiaSymReader.Native.amd64' Or '%(Filename)' == 'clrgc' Or '%(Filename)' == 'clrgcexp'" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <Resource Include="Assets\Fonts\Fredoka-Regular.ttf" />
     <Resource Include="Assets\Fonts\Fredoka-SemiBold.ttf" />

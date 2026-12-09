@@ -50,7 +50,7 @@ public static class UpdateService
 
     private static HttpClient CreateClient()
     {
-        var c = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(30) };
+        var c = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(30) };
         c.DefaultRequestHeaders.UserAgent.ParseAdd($"KodiakCleaner/{AppInfo.Version.ToString(3)}");
         return c;
     }
@@ -256,6 +256,28 @@ public static class UpdateService
             }
             if (files > 0)
                 ActivityLog.Write("Updates", $"Deleted {files} installer{(files == 1 ? "" : "s")} left by earlier updates ({KodiakCleaner.Core.Util.ByteSize.Format(bytes)})");
+        });
+    }
+
+    /// <summary>
+    /// Deletes the built-in Windows parts earlier versions unpacked to %TEMP%\.net\KodiakCleaner (about 10 MB per version that has
+    /// run; .NET never removes them). Keeps the running copy's own folder (Core <see cref="UnpackedCopies"/>).
+    /// </summary>
+    public static void CleanUpOldUnpackedCopies()
+    {
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                var baseDir = Environment.GetEnvironmentVariable("DOTNET_BUNDLE_EXTRACT_BASE_DIR");
+                if (string.IsNullOrWhiteSpace(baseDir)) baseDir = Path.Combine(Path.GetTempPath(), ".net");
+                var appFolder = Path.Combine(baseDir, Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? AppInfo.Id));
+                var current = UnpackedCopies.CurrentFolder(appFolder, AppContext.GetData("NATIVE_DLL_SEARCH_DIRECTORIES") as string);
+                var (folders, bytes) = UnpackedCopies.CleanUp(appFolder, current, DateTime.UtcNow);
+                if (folders > 0)
+                    ActivityLog.Write("Updates", $"Deleted {folders} unpacked cop{(folders == 1 ? "y" : "ies")} of earlier versions ({KodiakCleaner.Core.Util.ByteSize.Format(bytes)})");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
         });
     }
 

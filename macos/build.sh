@@ -42,6 +42,9 @@ build_app() {
   rm -rf "$APP"
   mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
   cp "$binary" "$APP/Contents/MacOS/KodiakCleaner"
+  # Size review (Ted, 2026-12-09): the symbol table is only for a developer's debugger and was 18 of the binary's 30 MB.
+  # Removed here as Xcode does for every app it archives; Swift's own type information stays, so the app works the same.
+  strip "$APP/Contents/MacOS/KodiakCleaner"
   sed -e "s/@VERSION@/$VERSION/g" -e "s/@CHANNEL@/$CHANNEL/g" -e "s/@RELEASE@/$RELEASE/g" packaging/Info.plist > "$APP/Contents/Info.plist"
   plutil -lint "$APP/Contents/Info.plist"
   cp packaging/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
