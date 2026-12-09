@@ -37,15 +37,11 @@ public partial class SettingsView
         var cards = new List<Border>();
         FindCards(PageHost, card, cards);
         var plans = new List<(Border Card, List<(SettingsCardPart Part, UIElement Element, List<UIElement>? Entries)> Parts, SettingsCardView View)>();
-        var read = cards.Select(c => (Card: c, Parts: Parts(c, divider, out var title), Title: title)).ToList();
-        // The exact words first; only a page without them shows its Similar Settings (a related word in a card's title would
-        // otherwise keep every row of that card).
-        foreach (var related in Settings.Current.SearchShowSimilar ? new[] { false, true } : [false])
+        // The settings the search lists: exact matches and, with Find Similar Settings on, the similar ones.
+        foreach (var c in cards)
         {
-            plans.Clear();
-            foreach (var (c, parts, title) in read)
-                plans.Add((c, parts, SettingsPageFilter.Card(query, context, title, parts.Select(p => p.Part).ToList(), related)));
-            if (plans.Any(p => p.View.Shown)) break;
+            var parts = Parts(c, divider, out var title);
+            plans.Add((c, parts, SettingsPageFilter.Card(query, context, title, parts.Select(p => p.Part).ToList(), Settings.Current.SearchShowSimilar)));
         }
         // Nothing on screen holds the words (the page matched on its description or a choice in a closed dropdown): show it all.
         if (plans.Count == 0 || !plans.Any(p => p.View.Shown) || !plans.Any(p => p.View.HidesAnything)) return;

@@ -157,6 +157,17 @@ public class SettingsPageFilterTests
     }
 
     [Fact]
+    public void Similar_settings_show_on_the_page_but_a_related_card_title_keeps_nothing()
+    {
+        // "notification area" is related to "tray": each setting with "System Tray" in its own words shows...
+        var v = SettingsPageFilter.Card("notification area", "General", "Window", Tray, related: true);
+        Assert.Equal([true, true, true, true, false, false], v.Parts);
+        // ...but a card titled with a related word doesn't keep its other settings.
+        v = SettingsPageFilter.Card("notification area", "General", "Window and System Tray", Tray, related: true);
+        Assert.False(v.Parts[5]);
+    }
+
+    [Fact]
     public void A_line_stays_only_between_two_shown_settings()
     {
         var v = SettingsPageFilter.Card("system tray minimize", "General", "Window", Tray);

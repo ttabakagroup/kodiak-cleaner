@@ -111,15 +111,17 @@ public static class SettingsPageFilter
     /// <summary>One card. <paramref name="context"/> is the page's own name and description; a match there keeps the whole card.</summary>
     public static SettingsCardView Card(string? query, string context, string title, IReadOnlyList<SettingsCardPart> parts, bool related = false)
     {
-        bool Matches(string? q, IEnumerable<string> phrases) =>
-            related ? SettingsSearch.MatchesRelated(q, phrases) : SettingsSearch.Matches(q, phrases);
+        // Related words (the Similar Settings) count in a setting's own words only, never through the card's or page's title, so
+        // a related word in a title ("background" for "tray") doesn't keep every setting of the card.
+        bool Matches(string? q, string[] phrases) =>
+            SettingsSearch.Matches(q, phrases) || (related && SettingsSearch.MatchesRelated(q, [phrases[^1]]));
         var n = parts.Count;
         var shown = new bool[n];
         var entries = new bool[]?[n];
         for (var i = 0; i < n; i++)
             if (parts[i].Entries is { } list) entries[i] = new bool[list.Count];
 
-        if (!HasWords(query) || Matches(query, [context, title]))
+        if (!HasWords(query) || SettingsSearch.Matches(query, [context, title]))
         {
             for (var i = 0; i < n; i++) { shown[i] = true; if (entries[i] is { } e) Array.Fill(e, true); }
             return new SettingsCardView(true, shown, entries);
@@ -132,7 +134,7 @@ public static class SettingsPageFilter
             var end = start;
             while (end < n && parts[end].Part != SettingsPart.Divider && (end == start || parts[end].Part != SettingsPart.Heading)) end++;
             var heading = parts[start].Part == SettingsPart.Heading ? parts[start].Text : "";
-            var keepAll = heading.Length > 0 && Matches(query, [context, title, heading]);
+            var keepAll = heading.Length > 0 && SettingsSearch.Matches(query, [context, title, heading]);
             var any = false;
             for (var i = start; i < end; i++)
             {
