@@ -1,5 +1,16 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.33 Dev] - 2026-12-09
+
+### Improved
+- **Search Settings shows only what matches** (as the Windows edition): when Find a Tool's Search Settings opens a page, that page shows only the settings that hold every word you typed, with their card's title, and hides the rest. A note at the top says so, with Show All to see the whole page again. A card whose title matches keeps all its settings. Not on Linux yet: the Windows edition's search box above the Settings list (on Linux, search from Find a Tool).
+
+## [0.8.32 Dev] - 2026-12-07
+
+### Added
+- **Is This Normal?** (as the Windows edition 0.9.53): Resource Watch learns what each program usually uses and, half a minute after Kodiak Cleaner starts and every hour after, asks about any that changed, like a driver that usually writes 200 MB an hour now writing 30 GB. It compares the last day with the two weeks before it, and also lists a new program that's already busy, or one that's heavy almost every hour it runs over several days. Each program shows what changed and its usual level, with That's Normal (remembers this level, so it's only asked about again if it climbs well past it) and Look Into It (opens Resource Watch on it); right-click for Show in Task Manager and Trust This Program. Ask Me Tomorrow waits a day. While Kodiak Cleaner waits in the tray it's a notification instead. Resource Watch > Unusual Use has Warn Me About Unusual Use (on), Check Now and Forget What's Normal. Only reads the history Resource Watch already keeps on this computer, and only while Resource Watch is on. Resource Watch now also records how much each program writes to the drives.
+- **Task Manager tiles** (as the Windows edition 0.9.53): the Processor, Memory, Disk, Graphics and Network tiles at the top are buttons. Click one to list only the programs using it now, busiest first (Memory lists every program, most first); click it again to show them all. A Disk column shows what each program reads and writes each second. Not on Linux: Graphics (Linux has no per-program graphics use that works with every driver), and Network lists the programs with network connections open, most first, since Linux doesn't count network use per program without administrator tools. Not on Linux: the Windows edition's Unsigned tag.
+
 ## [0.8.31 Dev] - 2026-12-07
 
 ### Improved
