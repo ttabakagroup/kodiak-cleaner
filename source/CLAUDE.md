@@ -664,6 +664,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   KodiakCleaner.ini/Backups/Logs/Reports, renames each replaced file to *.kodiak-old, moves the new one in from the .kodiak-update staging
   folder and rolls everything back on any failure; then the new exe opens with --updated (Claim waits for the closing copy) and the next
   start deletes the *.kodiak-old files (`CleanUpAfterPortableUpdate`). Never overwrite the running exe in place.
+  Close to System Tray never holds back a downloaded update (Ted, 2026-12-09, 0.9.55: 0.9.51 never installed 0.9.54 because the X only hid it): while `UpdateService.PendingVersion` is set the X quits through `MainWindow.ConfirmExit`, installs and reopens (Core `CloseActions.Decide`, `TrayIcon.OnClosing`); after that the X hides to the tray again.
 - Pop-ups (0.8.19, Ted): always `Dialogs` (Confirm, Warn with a caution box, YesNoCancel, Info, Error), which shows the themed `MessageWindow`;
   never `MessageBox` directly. Yes/No pop-ups show No on the left and Yes on the right as the default (Enter) button (Ted, 0.8.50,
   replacing No as the default); Esc or closing means No. On a warning, Yes is a `DangerButton`.

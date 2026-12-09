@@ -1,3 +1,4 @@
+using KodiakCleaner.Core.Updates;
 using System.Windows;
 using WinForms = System.Windows.Forms;
 
@@ -37,8 +38,21 @@ public sealed class TrayIcon : IDisposable
     // Close to tray: the close button hides the window; Exit in the tray menu really quits.
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if (_exiting || !Settings.Current.CloseToTray || Application.Current.Dispatcher.HasShutdownStarted) return;
+        if (_exiting || Application.Current.Dispatcher.HasShutdownStarted) return;
+        var action = CloseActions.Decide(Settings.Current.CloseToTray, UpdateService.PendingVersion is not null);
+        if (action == CloseAction.Exit) return;
         e.Cancel = true;
+        if (action == CloseAction.InstallUpdate)
+        {
+            // A downloaded update installs now and Kodiak Cleaner opens again, like Exit in the tray menu (Ted, 2026-12-09).
+            _window.Dispatcher.BeginInvoke(() =>
+            {
+                if (!MainWindow.ConfirmExit()) return; // something is still running and the person chose Keep Open
+                _exiting = true;
+                Application.Current.Shutdown();
+            });
+            return;
+        }
         Show();
         _window.Hide();
         IdleMemory.WindowHidden();
