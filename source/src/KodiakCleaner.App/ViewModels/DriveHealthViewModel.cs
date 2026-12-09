@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -194,7 +194,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         using var task = BackgroundTasks.Start(this, title);
         _cts = new CancellationTokenSource();
         try { await work(); }
-        catch (OperationCanceledException) { Status = "Stopped."; }
+        catch (OperationCanceledException) { task.Stopped(); Status = "Stopped."; }
         finally
         {
             IsBusy = false;

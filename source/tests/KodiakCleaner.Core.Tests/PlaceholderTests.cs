@@ -16,6 +16,7 @@ public class PlaceholderTests
     private static readonly Dictionary<string, string> NeverEmpty = new()
     {
         ["AboutPage.xaml: {Binding Credits}"] = "Fixed list of credits.",
+        ["MainWindow.xaml: {Binding TimeGuide}"] = "Time Guide: the bar is hidden when the page has no jobs to time.",
         ["DueToolsWindow.xaml: List"] = "Tools That Are Due: opens only when at least one tool is due.",
         ["UnusualUseWindow.xaml: List"] = "Is This Normal?: opens only with at least one program, and closes when the last is answered.",
         ["UnusualUseWindow.xaml: {Binding Lines}"] = "Is This Normal?: a program is only listed with at least one change.",

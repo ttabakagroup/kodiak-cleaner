@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="KodiakCleaner.App.Views.SettingsView"
+<UserControl x:Class="KodiakCleaner.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:KodiakCleaner.App"
@@ -1046,6 +1046,28 @@
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Open Tools In" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Last Used opens each one the way you left it; Recommended always opens Simple." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <!-- Time Guide (Ted, 2026-12-09): how long each tool usually takes, before, during and after a run. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Time Guide" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="While a tool runs, the lines under its progress bar say what it's doing now and how long that step usually takes. Kodiak Cleaner also times each step on this PC, so it can show your own average and, after a run, whether it was faster or slower than usual. The times stay on this PC in Logs\Step Times.csv." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowTimeGuide}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show How Long Tools Take" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="A line at the top of each tool page with how long its jobs usually take, your average and how the last run compared." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Button DockPanel.Dock="Right" Content="Open Step Times" Command="{Binding OpenStepTimesCommand}" VerticalAlignment="Center" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Your Step Times" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Every finished step with its date and how long it took, to compare over time in a spreadsheet." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>

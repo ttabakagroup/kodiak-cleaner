@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -168,6 +168,7 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
             _task.Percent = null;
         }
         else if (property == nameof(IntegrityCard.Percent) && card.HasPercent) _task.Percent = card.Percent;
+        else if (property == nameof(IntegrityCard.HasPercent) && !card.HasPercent) _task.Percent = null;
     }
 
     private bool _loaded;
@@ -271,7 +272,7 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
         using var task = _task = BackgroundTasks.Start(this, canStop ? "Checking Integrity" : "Repairing Windows");
         _cts = new CancellationTokenSource();
         try { await work(); }
-        catch (OperationCanceledException) { Status = "Stopped."; }
+        catch (OperationCanceledException) { Status = "Stopped."; task.Stopped(); }
         finally
         {
             IsBusy = false;
@@ -308,21 +309,49 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
         return false;
     }
 
-    /// <summary>Runs a Windows tool for a card, with progress and Details, and saves its output under Reports.</summary>
-    private async Task<ToolRun> RunTool(IntegrityCard card, string exe, string[] args, string what, string? input = null, bool fresh = true)
+    /// <summary>
+    /// Runs a Windows tool for a card, with progress and Details, and saves its output under Reports. <paramref name="steps"/>
+    /// reads each line for the step the tool is on (Ted, 2026-12-09): it names the step under the bar with how long it usually
+    /// takes, and turns the card's percentage off where the tool's own total stops meaning anything (chkdsk's change journal).
+    /// </summary>
+    private async Task<ToolRun> RunTool(IntegrityCard card, string exe, string[] args, string what, string? input = null, bool fresh = true,
+        TaskStep? first = null, Func<string, IntegritySteps.Update?>? steps = null)
     {
         if (fresh) BeginDetails(card.Title);
         AddDetail($"> {exe} {string.Join(" ", args)}");
+        bool overall = true;
+        if (first is not null) _task?.SetStep(first);
         var pct = new Progress<int>(v =>
         {
+            if (!overall) return;
             card.HasPercent = true;
             card.Percent = v;
             Status = $"{card.Title}: {what}… {v}%";
         });
         Status = $"{card.Title}: {what}…";
-        return await IntegrityCheck.RunAsync(exe, args, new LineReport(AddDetail), pct,
+        void OnLine(string line)
+        {
+            AddDetail(line);
+            if (steps?.Invoke(line) is not { } u) return;
+            if (u.OverallPercent is { } o)
+            {
+                overall = o;
+                if (!o) Application.Current?.Dispatcher.BeginInvoke(() => card.HasPercent = false);
+            }
+            if (u.Step is { } step)
+            {
+                _task?.SetStep(step);
+                Application.Current?.Dispatcher.BeginInvoke(() => Status = $"{card.Title}: {step.Now}");
+            }
+            if (u.StepPercent is { } sp)
+                Application.Current?.Dispatcher.BeginInvoke(() => Status = $"{card.Title}: {what}, change journal {sp}%");
+        }
+        return await IntegrityCheck.RunAsync(exe, args, new LineReport(OnLine), pct,
             _cts?.Token ?? CancellationToken.None, input);
     }
+
+    /// <summary>The Windows drive's type, for sfc and DISM estimates (Unknown until the drive list is read).</summary>
+    private MediaKind WindowsDriveKind => Drives.FirstOrDefault(d => d.IsWindowsDrive)?.Drive.Kind ?? MediaKind.Unknown;
 
     private sealed class LineReport(Action<string> report) : IProgress<string>
     {
@@ -530,7 +559,10 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
             try
             {
                 // chkdsk asks "schedule this volume to be checked the next time the system restarts? (Y/N)" for a drive in use.
-                var run = await RunTool(FileSystem, "chkdsk.exe", args, $"{what} {row.Drive.Letter}:", repair ? "Y\r\nY\r\n" : null, fresh: n == 1);
+                var reader = new IntegritySteps.ChkdskReader(new IntegritySteps.ChkdskDrive(row.Drive.Letter, row.Drive.Format, row.Drive.Size,
+                    Math.Max(0, row.Drive.Size - row.Drive.Free), row.Drive.Kind, repair, LookForBadSectors));
+                var run = await RunTool(FileSystem, "chkdsk.exe", args, $"{what} {row.Drive.Letter}:", repair ? "Y\r\nY\r\n" : null, fresh: n == 1,
+                    first: reader.First(), steps: reader.Read);
                 bool scheduled = repair && IntegrityCheck.IsScheduledAtRestart(row.Drive.Letter);
                 var result = IntegrityCheck.ReadChkdsk(run.ExitCode, repair, scheduled);
                 row.Result = result;
@@ -629,7 +661,8 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
         var what = repair ? "Repair" : "Check";
         ComponentStore.Start(repair ? "Repairing. This can take 10 to 30 minutes…" : "Checking. This can take 5 to 15 minutes…");
         ToolRun run;
-        try { run = await RunTool(ComponentStore, "dism.exe", IntegrityCheck.DismArgs(repair), what); }
+        var dism = new IntegritySteps.DismReader(repair, WindowsDriveKind);
+        try { run = await RunTool(ComponentStore, "dism.exe", IntegrityCheck.DismArgs(repair), what, first: dism.First(), steps: dism.Read); }
         catch (Exception e) when (e is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             AddDetail(e.Message);
@@ -679,7 +712,8 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
         var what = repair ? "Repair" : "Check";
         SystemFiles.Start(repair ? "Repairing. This can take 10 to 30 minutes…" : "Checking. This can take 5 to 15 minutes…");
         ToolRun run;
-        try { run = await RunTool(SystemFiles, "sfc.exe", IntegrityCheck.SfcArgs(repair), what); }
+        var sfc = new IntegritySteps.SfcReader(repair, WindowsDriveKind);
+        try { run = await RunTool(SystemFiles, "sfc.exe", IntegrityCheck.SfcArgs(repair), what, first: sfc.First(), steps: sfc.Read); }
         catch (Exception e) when (e is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             AddDetail(e.Message);

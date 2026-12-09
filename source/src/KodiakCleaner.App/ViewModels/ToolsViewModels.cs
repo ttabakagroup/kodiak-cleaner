@@ -392,6 +392,7 @@ public sealed class PointInTimeRestoreViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             Summary = "Stopped waiting. Windows may still finish the snapshot; use Refresh to check.";
         }
         catch (Exception e)
@@ -1131,9 +1132,22 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
                 row.Status = "Erasing…";
                 WipeDrive = $"{d.Name} · {row.Size} · {d.KindName} · {row.Method}" + (chosen.Count > 1 ? $" · Drive {index + 1} of {chosen.Count}" : "");
                 WipeStep = "Starting…";
-                var status = new Progress<string>(s => WipeStep = s);
+                var scope = $"{d.KindName} {StepTime.Size(d.Size)}";
+                var status = new Progress<string>(s =>
+                {
+                    WipeStep = s;
+                    // Each message is a step of its own (Ted, 2026-12-09); the guide's explanation stays, the message says the rest.
+                    task.SetStep(new TaskStep("wiper." + TaskGuide.KeyOf(s.Split('.', ',')[0]).Replace("task.", ""), s.TrimEnd('…'),
+                        TaskGuide.For("Erasing").Explain, "", scope));
+                });
+                (int Pass, bool Verifying) lastPass = (0, false);
                 var progress = new Progress<OverwriteProgress>(p =>
                 {
+                    if ((p.Pass, p.Verifying) != lastPass)
+                    {
+                        lastPass = (p.Pass, p.Verifying);
+                        task.SetStep(IntegritySteps.WipePass(d.Name, d.Kind, p.Total, p.Pass, p.Passes, p.PassName, p.Verifying, scope));
+                    }
                     int steps = p.Passes + (Verify ? 1 : 0);
                     double fraction = p.Total > 0 ? (double)p.Done / p.Total : 0;
                     Percent = 100.0 * ((p.Verifying ? p.Passes : p.Pass - 1) + fraction) / steps;
@@ -1176,6 +1190,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
                 }
                 catch (OperationCanceledException)
                 {
+                    task.Stopped();
                     stopped++;
                     row.Status = "Stopped";
                     done.Add($"{d.Name} was stopped part way. It's only partly erased; erase it again before giving it away.");
@@ -1302,6 +1317,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             (title, glyph) = ("Wipe Stopped", GlyphStopped);
             Status = "Stopped. Temporary filler files were removed.";
         }

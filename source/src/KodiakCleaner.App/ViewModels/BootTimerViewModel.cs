@@ -176,7 +176,7 @@ public sealed class BootTimerViewModel : ObservableObject, ILoadOnFirstVisit
             Save();
             ActivityLog.Write("Boot Timer", $"Timed a restart: {BootTimer.Format(report.Total)} from restart to ready");
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { task.Stopped(); }
         finally
         {
             IsMeasuring = false;

@@ -354,7 +354,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
                     row.Check(_expected, _listFolder);
                     done++;
                 }
-                catch (OperationCanceledException) { throw; }
+                catch (OperationCanceledException) { task.Stopped(); throw; }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
                 {
                     row.SetError(e is UnauthorizedAccessException ? "Access denied" : e.Message);
@@ -368,6 +368,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             foreach (var f in Files.Where(f => f.IsPending)) f.Status = "Not Hashed Yet";
             Summary = "Stopped. Click Compute Hashes to finish the files that are left.";
         }

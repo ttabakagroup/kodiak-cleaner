@@ -51,6 +51,8 @@
             </StackPanel>
             <local:SearchBox Text="{Binding Filter}" Placeholder="Search by name, publisher or product code" />
         </DockPanel>
+        <!-- While uninstalling: which program, what that step does and how long it usually takes (Ted, 2026-12-09). -->
+        <local:TaskClock DockPanel.Dock="Top" Margin="0,-6,0,12" />
 
         <Border Style="{StaticResource Card}" Padding="8">
             <DataGrid local:Placeholder.Title="No Programs to Show" local:Placeholder.Text="Installed programs show here. If you searched, none match." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" IsReadOnly="True" IsSynchronizedWithCurrentItem="False"

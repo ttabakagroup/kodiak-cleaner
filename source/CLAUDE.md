@@ -504,6 +504,19 @@ privacy first, local first, security paramount, convenient, practical and useful
   percentage last started over (a drop or a first value), counted down between updates. `RunningTask.TimeText` ticks once a second from one
   timer that runs only while a task does; `Rough` marks a guessed percentage (~42%, "rough guess"). Pages show it with `Views/TaskClock`
   under their own bar (follows the page's newest task, hides itself).
+- Time Guide (Ted, 2026-12-09, Core `Util/TaskGuide`, `Util/StepTimes`, `Tools/IntegritySteps`; App `StepTimesStore`, `RunningTask.SetStep`,
+  `Views/TaskClock`, `MainViewModel.TimeGuide`): every task says what it's doing in plain words, what that means and how long it usually
+  takes. `TaskGuide.Rules` gives each task title (by prefix) a key, page, explanation and estimate; `TaskGuideTests` fails for a title
+  passed to BackgroundTasks.Start or a page's Run/RunAsync without one, so a new tool needs a rule. Tools with steps call
+  `task.SetStep(new TaskStep(key, now, explain, estimate, scope))` (Integrity Check's chkdsk/sfc/DISM readers, Cleaner items, Drive
+  Wiper passes, Defrag and TRIM drives); estimates name what they're based on (drive size, type, used space). chkdsk's Total stops at
+  99% before the USN journal check, which has no overall percent: that part turns the card's bar indeterminate. Each finished step and
+  whole run is timed into Logs\Step Times.csv (`StepTimes`, newest 5000, local only, in both privacy policies); a cancelled run calls
+  `task.Stopped()` so it isn't counted. TaskClock (under every page's own bar) shows step, explanation, estimate + this PC's average,
+  then the elapsed/left line; the corner card and Running Tasks show the step too. The Time Guide bar above every tool page
+  (`[General] ShowTimeGuide`, Settings > Tools > Time Guide) lists the page's jobs with the usual time and "Yours", and after a run
+  `StepTimes.Compare` ("Took 2:50, 22 s faster than your average (3:12)"; the first run says there's nothing to compare yet).
+  chkdsk checks run `/scan /perf`.
 - Window size (Ted, 2026-11-28, `Core/Util/WindowSize`, `MainWindowSize`): every page was measured at nine sizes; 1600x960 is the first
   where every tool fits without squeezed step tiles, a scrolling page or cut-off choices. A first start opens at 1600x960 (before Text
   Size) when it fits the work area with 24 px to spare, else maximized (restored size 92% of the screen). Closing (or hiding to the tray)

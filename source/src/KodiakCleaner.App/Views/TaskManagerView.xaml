@@ -454,6 +454,8 @@
                             <TextBlock Text="{Binding LockTarget}" FontFamily="Consolas" FontSize="12" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding LockSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                             <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+                            <!-- What it is doing now and how long that usually takes (Ted, 2026-12-09). -->
+                            <views:TaskClock Margin="0,6,0,0" />
                         </StackPanel>
                         <DataGrid x:Name="LockerGrid" ItemsSource="{Binding Lockers}" SelectedItem="{Binding SelectedLocker}" IsReadOnly="True"
                                   views:Placeholder.Title="Nothing Checked Yet" views:Placeholder.Action="Pick Files" views:Placeholder.Command="{Binding PickFilesCommand}"

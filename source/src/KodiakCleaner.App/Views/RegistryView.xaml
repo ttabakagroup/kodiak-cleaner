@@ -44,6 +44,8 @@
                 </StackPanel>
             </Button>
         </DockPanel>
+        <!-- What it is doing now and how long that usually takes (Ted, 2026-12-09). -->
+        <views:TaskClock DockPanel.Dock="Top" Margin="0,-8,0,16" />
 
         <!-- Look For: every check, A to Z down each of three columns, all ticked to start, with Select All (Ted, 0.8.30). -->
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16">

@@ -109,6 +109,7 @@ public abstract class DiscTabViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             log.Line("Stopped");
             Result = "Stopped.";
             return false;

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows.Input;
 using KodiakCleaner.Core.Util;
 
@@ -149,6 +149,8 @@ public sealed class MainViewModel : ObservableObject
         OpenStartPage();
 
         BackgroundTasks.Changed += UpdateCornerTask;
+        BackgroundTasks.Changed += UpdateTimeGuide;
+        SettingsViewModel.TimeGuideChanged += UpdateTimeGuide;
         _cornerDelay.Tick += (_, _) => { _cornerDelay.Stop(); UpdateCornerTask(); };
         OpenCornerTaskCommand = new RelayCommand(() =>
         {
@@ -662,6 +664,44 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>The small donation banner on every 10th launch; never for Supporters (Ted, 0.8.55).</summary>
     public bool ShowDonationBanner { get => _showDonationBanner; set => Set(ref _showDonationBanner, value); }
 
+    // ---------- Time Guide (Ted, 2026-12-09): how long a page's jobs take, before, during and after a run ----------
+
+    /// <summary>One kind of job on the page: "Analyze", "Usually 10 s to 2 min", "Yours: 0:24 on average (5 runs)".</summary>
+    public sealed record TimeGuideItem(string Name, string Usual, string Mine)
+    {
+        public string Label => Name + ":";
+        public string Rest => Mine.Length == 0 ? Usual : Usual + " · " + Mine;
+    }
+
+    private IReadOnlyList<TimeGuideItem> _timeGuide = [];
+    public IReadOnlyList<TimeGuideItem> TimeGuide { get => _timeGuide; private set { if (Set(ref _timeGuide, value)) OnPropertyChanged(nameof(HasTimeGuide)); } }
+    public bool HasTimeGuide => Settings.Current.ShowTimeGuide && (TimeGuide.Count > 0 || TimeGuideLast.Length > 0);
+
+    private string _timeGuideLast = "";
+    /// <summary>"Last run: Checking Drive File System. Took 2:50, 22 s faster than your average (3:12)".</summary>
+    public string TimeGuideLast
+    {
+        get => _timeGuideLast;
+        private set { if (Set(ref _timeGuideLast, value)) { OnPropertyChanged(nameof(HasTimeGuideLast)); OnPropertyChanged(nameof(HasTimeGuide)); } }
+    }
+    public bool HasTimeGuideLast => TimeGuideLast.Length > 0;
+
+    private void UpdateTimeGuide()
+    {
+        var key = CurrentKey ?? "";
+        if (CurrentContent == Apps) key = "apps";
+        TimeGuide = TaskGuide.ForPage(key).Select(r =>
+        {
+            var mine = StepTimesStore.For(r.Key);
+            var text = mine is null ? "" : mine.Runs == 1 ? $"Yours: {StepTimes.Clock(mine.Last)} last time" : $"Yours: {StepTimes.Clock(mine.Average)} on average ({mine.Runs} runs)";
+            return new TimeGuideItem(r.Name, r.Estimate, text);
+        }).ToList();
+        TimeGuideLast = CurrentContent is { } page && BackgroundTasks.LastResults.TryGetValue(page, out var last)
+            && !BackgroundTasks.Running.Any(t => t.Owner == page)
+            ? $"Last run ({last.When:t}): {last.Title}. {last.Compare}." : "";
+        OnPropertyChanged(nameof(HasTimeGuide));
+    }
+
     // ---------- Corner pop-up for work running on another page (Ted, 2026-10-23) ----------
 
     /// <summary>Tasks this new don't show yet, so a quick read never flashes a pop-up.</summary>
@@ -802,6 +842,7 @@ public sealed class MainViewModel : ObservableObject
             Settings.Current.Save();
         }
         UpdateCornerTask();
+        UpdateTimeGuide();
         if (ToolPages.Contains(page)) ToolsExpanded = true; // opened from a jump list or link: show where it lives
         // Lists are read when their page is first shown, not at startup.
         (page.Content as ILoadOnFirstVisit)?.EnsureLoaded();

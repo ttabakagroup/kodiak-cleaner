@@ -373,7 +373,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
             UpdatePreview();
             if (more) Summary = $"Only the first {Limit:N0} files are shown. Choose a smaller folder or a filter. " + Summary;
         }
-        catch (OperationCanceledException) { Summary = "Loading cancelled."; }
+        catch (OperationCanceledException) { task.Stopped(); Summary = "Loading cancelled."; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Summary = "That folder couldn't be read: " + e.Message; }
         finally { IsBusy = false; }
     }

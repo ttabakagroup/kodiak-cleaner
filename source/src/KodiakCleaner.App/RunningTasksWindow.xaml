@@ -68,6 +68,12 @@
                                         <TextBlock Grid.Column="1" Margin="10,0,0,0" MinWidth="40" TextAlignment="Right" FontWeight="SemiBold" FontSize="13"
                                                    Foreground="{DynamicResource AccentText}" Text="{Binding Task.PercentText}" />
                                     </Grid>
+                                    <TextBlock Text="{Binding Task.StepNow}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Visibility="{Binding Task.StepDiffers, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="{Binding Task.StepExplain}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                               Visibility="{Binding Task.HasStepExplain, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="{Binding Task.StepTimesText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                               Visibility="{Binding Task.HasStepTimes, Converter={StaticResource BoolToVis}}" />
                                     <TextBlock Text="{Binding Task.TimeText}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
                                 </StackPanel>
                                 <Button Grid.Column="2" Content="Open" VerticalAlignment="Center" Margin="16,0,0,0" Click="Open_Click"

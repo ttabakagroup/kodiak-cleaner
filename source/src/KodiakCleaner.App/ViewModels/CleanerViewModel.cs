@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Data;
@@ -467,6 +467,9 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             foreach (var item in chosen)
             {
                 task.Step(done++, chosen.Count);
+                // Each item is a step of its own, timed on this PC (Ted, 2026-12-09).
+                task.SetStep(new TaskStep("cleaner.analyze." + item.Target.Id, $"Item {done} of {chosen.Count}: {item.Group}: {item.Name}",
+                    item.Target.Description.Length > 0 ? item.Target.Description : TaskGuide.For("Analyzing Files").Explain));
                 item.Status = "Analyzing…";
                 Summary = $"Analyzing {item.Group}: {item.Name}…";
                 await Task.Run(() => item.Run.Analyze(ct), ct);
@@ -493,6 +496,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             Summary = "Analysis cancelled.";
         }
         finally
@@ -620,6 +624,8 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             {
                 var index = done++;
                 task.Step(index, toClean.Count);
+                task.SetStep(new TaskStep("cleaner.clean." + item.Target.Id, $"Item {done} of {toClean.Count}: {item.Group}: {item.Name}",
+                    item.Target.Description.Length > 0 ? item.Target.Description : TaskGuide.For("Cleaning Files").Explain));
                 item.Status = "Cleaning…";
                 Summary = $"Cleaning {item.Group}: {item.Name}…";
                 // A long Windows task (Wipe Free Space) says what it's doing in the row, the summary and the bar (Ted, 2026-12-03).
@@ -654,6 +660,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             Summary = $"Cleaning cancelled after freeing {ByteSize.Format(freed)}.";
             report.Problems.Add($"Cancelled after {TargetRun.Plural(report.Items.Count, "item")} of {toClean.Count:N0}.");
             ActivityLog.Write("Cleaner", Summary);

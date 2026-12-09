@@ -148,7 +148,8 @@ public static partial class IntegrityCheck
         bool ntfs = fileSystem.Equals("NTFS", StringComparison.OrdinalIgnoreCase);
         if (!repair)
         {
-            if (ntfs) args.Add("/scan");
+            // /perf (with /scan only) lets chkdsk use more of the PC to finish sooner; the person is waiting for it (Ted, 2026-12-09).
+            if (ntfs) { args.Add("/scan"); args.Add("/perf"); }
             return args.ToArray();
         }
         args.Add(badSectors ? "/r" : "/f");

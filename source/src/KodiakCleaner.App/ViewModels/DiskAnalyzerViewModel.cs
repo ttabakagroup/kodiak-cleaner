@@ -296,6 +296,7 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             Notice = _scan is null ? "" : "Scan cancelled. These are the results from before.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)

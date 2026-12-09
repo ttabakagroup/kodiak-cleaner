@@ -113,6 +113,10 @@ Kodiak Cleaner is free, with every tool included. If you support it on Ko-fi wit
 
 Click Check for Updates on About, or in Settings, Updates. If a newer version is out, Kodiak Cleaner downloads it, checks the file is exactly the one the website lists, and installs it; your settings, backups and Supporter code are kept. The portable version swaps in its new files when you close it. Automatic checks and automatic installs are off until you turn them on, and Scheduled Update Check can check at set times even while Kodiak Cleaner is closed.
 
+## How Long Does Each Tool Take?
+
+The line at the top of each tool page says how long its jobs usually take and, once you've run them, your own average on this PC. While a tool runs, the lines under its progress bar say what it's doing right now in plain words (for example "Step 4 of 4: Checking the change journal on C:"), what that means and how long that step usually takes for your drive's size and type. Afterwards the top line says how long the run took and whether that was faster or slower than your average. The times are kept only on this PC, in Logs\Step Times.csv; open it from Settings, Tools, Time Guide, where you can also turn the line off.
+
 ## Is Kodiak Cleaner Safe to Use?
 
 Kodiak Cleaner only changes what you pick. Registry fixes, startup entries, scheduled tasks and drivers are backed up before they are changed or removed, and found files go to the Recycle Bin where possible. Advanced Cleaning shows a warning every time it opens, and Drive Wiper asks three times before it erases a drive. Kodiak Cleaner is still being tested, so look over each list before you click, and keep your own backups of anything important.

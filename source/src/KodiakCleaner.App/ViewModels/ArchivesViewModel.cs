@@ -230,7 +230,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
             await work(task, _cts.Token);
             return true;
         }
-        catch (OperationCanceledException) { log?.Line("Cancelled"); Notice = "Stopped. Nothing was left half-written."; return false; }
+        catch (OperationCanceledException) { task.Stopped(); log?.Line("Cancelled"); Notice = "Stopped. Nothing was left half-written."; return false; }
         catch (PasswordNeededException) { throw; }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

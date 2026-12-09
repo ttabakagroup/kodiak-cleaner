@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using KodiakCleaner.Core.About;
@@ -786,6 +786,23 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private RelayCommand? _checkDueNow;
     public ICommand CheckDueNowCommand => _checkDueNow ??= new RelayCommand(DueToolsWatch.ShowNow);
+
+    /// <summary>The Time Guide line at the top of each tool page (Ted, 2026-12-09).</summary>
+    public bool ShowTimeGuide
+    {
+        get => S.ShowTimeGuide;
+        set => Apply(value, v => { S.ShowTimeGuide = v; TimeGuideChanged?.Invoke(); });
+    }
+
+    public static event Action? TimeGuideChanged;
+
+    private RelayCommand? _openStepTimes;
+    public ICommand OpenStepTimesCommand => _openStepTimes ??= new RelayCommand(() =>
+    {
+        var file = StepTimesStore.FilePath;
+        if (System.IO.File.Exists(file)) Shell.OpenFile(file);
+        else Dialogs.Info("No step times yet. They're kept as each tool finishes a step.", "Your Step Times");
+    });
 
     public bool NotifyNewStartup
     {

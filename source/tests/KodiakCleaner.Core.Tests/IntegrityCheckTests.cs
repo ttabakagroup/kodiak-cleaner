@@ -35,7 +35,7 @@ public class IntegrityCheckTests
     [Fact]
     public void Drive_check_arguments_never_lock_a_drive_unless_repairing()
     {
-        Assert.Equal(new[] { "D:", "/scan" }, IntegrityCheck.ChkdskArgs("D", "NTFS", repair: false, badSectors: false, windowsDrive: false));
+        Assert.Equal(new[] { "D:", "/scan", "/perf" }, IntegrityCheck.ChkdskArgs("D", "NTFS", repair: false, badSectors: false, windowsDrive: false));
         Assert.Equal(new[] { "E:" }, IntegrityCheck.ChkdskArgs("E:", "exFAT", repair: false, badSectors: false, windowsDrive: false));
         Assert.Equal(new[] { "D:", "/f", "/x" }, IntegrityCheck.ChkdskArgs("D", "NTFS", repair: true, badSectors: false, windowsDrive: false));
         Assert.Equal(new[] { "D:", "/r", "/x" }, IntegrityCheck.ChkdskArgs("D", "NTFS", repair: true, badSectors: true, windowsDrive: false));

@@ -147,7 +147,7 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows
                 : $"Found {list.Count:N0} file(s) taking {ByteSize.Format(list.Sum(f => f.Size))}" +
                   (list.Count == Limit ? $" (the {Limit} biggest are shown)." : ".") + " Tick any you no longer need.";
         }
-        catch (OperationCanceledException) { Summary = "Search cancelled."; }
+        catch (OperationCanceledException) { task.Stopped(); Summary = "Search cancelled."; }
         finally { IsBusy = false; }
     }
 
@@ -350,7 +350,7 @@ public sealed class SystemInfoViewModel : ObservableObject, ILoadOnFirstVisit
             Facts = facts;
             _summaryLoaded = true;
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { task.Stopped(); }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
             ActivityLog.Error("System Information", e);
@@ -387,7 +387,7 @@ public sealed class SystemInfoViewModel : ObservableObject, ILoadOnFirstVisit
             AdvancedFacts = facts;
             _advancedLoaded = true;
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { task.Stopped(); }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
             ActivityLog.Error("System Information", e);

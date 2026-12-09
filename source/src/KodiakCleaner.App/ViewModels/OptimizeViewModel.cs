@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using KodiakCleaner.Core.Tools;
@@ -178,6 +178,28 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
     }
 
     /// <summary>Runs <paramref name="step"/> on each drive in turn; a step returns a problem to report, or null.</summary>
+    /// <summary>What Windows' optimizer does to this drive and how long that usually takes for its size and type (Ted, 2026-12-09).</summary>
+    private static TaskStep OptimizeStep(string verb, OptimizeDrive d, int index, int count)
+    {
+        var used = Math.Max(0, d.Size - d.Free);
+        var scope = $"{d.Letter}: {d.KindName} {StepTime.Size(d.Size)}";
+        var basis = $" for this drive ({StepTime.Size(d.Size)} {d.KindName}, {StepTime.Size(used)} used)";
+        var now = $"Drive {index + 1} of {count}: {verb} {d.Letter}: ({d.ActionName})";
+        if (verb == "Analyzing")
+            return new TaskStep("optimize.analyze.drive", now, "Windows' optimizer reads how scattered the files are. Nothing is moved.",
+                StepTime.Range(TimeSpan.FromSeconds(10), TimeSpan.FromMinutes(Math.Max(1, used / 100e9))) + basis, scope);
+        return d.Action switch
+        {
+            OptimizeAction.Trim => new TaskStep("optimize.trim", now,
+                "Windows tells the SSD which blocks hold no files any more, so it can erase them ahead of time and stay fast. Nothing is moved.",
+                StepTime.Range(TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(3)) + basis, scope),
+            OptimizeAction.Defragment => new TaskStep("optimize.defrag", now,
+                "Windows moves the pieces of each file next to each other on the hard drive, so it reads faster. A full, scattered drive takes longest.",
+                StepTime.Range(TimeSpan.FromMinutes(Math.Max(1, used / 100e9 * 3)), TimeSpan.FromMinutes(Math.Max(5, used / 100e9 * 30))) + basis, scope),
+            _ => new TaskStep("optimize.other", now, "Windows' optimizer does what this kind of drive needs.", "", scope),
+        };
+    }
+
     private async Task RunAsync(List<OptimizeRow> rows, string verb, Func<OptimizeRow, IProgress<int>, CancellationToken, Task<string?>> step)
     {
         if (rows.Count == 0) return;
@@ -195,6 +217,7 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
                 row.Percent = 0;
                 int index = done;
                 task.Step(index, rows.Count);
+                task.SetStep(OptimizeStep(verb, row.Drive, index, rows.Count));
                 var pct = new Progress<int>(v =>
                 {
                     row.Percent = v;
@@ -211,6 +234,7 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
                 }
                 catch (OperationCanceledException)
                 {
+                    task.Stopped();
                     row.Status = "Stopped";
                 }
                 catch (Exception e) when (e is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)

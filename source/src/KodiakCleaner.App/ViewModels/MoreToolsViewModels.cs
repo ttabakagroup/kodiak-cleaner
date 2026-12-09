@@ -139,7 +139,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject
             var where = roots.Count == 1 ? "" : $" in {roots.Count} places";
             Summary = list.Count == 0 ? $"No empty folders found{where}." : $"Found {list.Count:N0} empty folder(s){where}. Untick any you want to keep.";
         }
-        catch (OperationCanceledException) { Summary = "Search cancelled."; }
+        catch (OperationCanceledException) { task.Stopped(); Summary = "Search cancelled."; }
         finally { IsBusy = false; }
     }
 

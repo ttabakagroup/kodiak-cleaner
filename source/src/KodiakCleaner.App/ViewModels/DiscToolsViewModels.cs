@@ -120,7 +120,7 @@ public sealed class VirtualDrivesViewModel : ObservableObject, IFileDropTarget
             await work(_cts.Token);
             return true;
         }
-        catch (OperationCanceledException) { return false; }
+        catch (OperationCanceledException) { task.Stopped(); return false; }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             Dialogs.Error(ex is IOException or UnauthorizedAccessException or InvalidDataException ? ex.Message : $"Something unexpected went wrong: {ex.Message}");

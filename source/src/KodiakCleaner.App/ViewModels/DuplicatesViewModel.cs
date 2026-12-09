@@ -736,6 +736,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             Summary = "Search cancelled.";
         }
         finally { IsBusy = false; }
@@ -871,6 +872,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         }
         catch (OperationCanceledException)
         {
+            task.Stopped();
             Summary = "Hash check cancelled.";
         }
         finally { IsBusy = false; }
