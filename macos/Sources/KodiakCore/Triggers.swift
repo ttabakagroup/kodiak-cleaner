@@ -552,3 +552,102 @@ extension Trigger {
         ]
     }
 }
+
+// MARK: Service Options (Ted, 2026-12-07, as the Windows edition 0.9.54 and Linux 0.8.35)
+
+/// For launch agents and launch daemons: whether it's running, with Start, Stop and Restart, and its start type. A Mac has
+/// two start types: Automatic (launchd loads it at login or startup) and Disabled (launchd won't load it); the start type is
+/// the existing Turn On / Turn Off, so it keeps its backup and History. macOS has no Manual or Automatic (Delayed) for an
+/// unchanged launch agent: when it runs is written in its own file (RunAtLoad, KeepAlive, StartInterval).
+extension Triggers {
+    public enum ServiceState: Equatable, Sendable {
+        case running(pid: Int)
+        case loaded          // loaded, waiting for its time or to be asked
+        case notLoaded
+
+        public var text: String {
+            switch self {
+            case .running(let pid): return "Running (process \(pid))"
+            case .loaded: return "Waiting (Loaded, Not Running Now)"
+            case .notLoaded: return "Stopped (Not Loaded)"
+            }
+        }
+        public var isRunning: Bool { if case .running = self { return true } else { return false } }
+        public var isLoaded: Bool { self != .notLoaded }
+    }
+
+    /// Reads `launchctl print <domain>/<label>`: a non-zero exit means it isn't loaded; "pid = N" means it runs now.
+    public static func parseServiceState(_ output: String, code: Int32) -> ServiceState {
+        guard code == 0 else { return .notLoaded }
+        for line in output.components(separatedBy: "\n") {
+            let parts = line.components(separatedBy: "=")
+            if parts.count == 2, parts[0].trimmingCharacters(in: .whitespaces) == "pid",
+               let pid = Int(parts[1].trimmingCharacters(in: .whitespaces)), pid > 0 {
+                return .running(pid: pid)
+            }
+        }
+        return .loaded
+    }
+
+    static func service(_ item: Trigger) -> String {
+        item.kind == .daemon ? "system/\(item.label)" : "\(userDomain)/\(item.label)"
+    }
+
+    public static func serviceState(_ item: Trigger) -> ServiceState {
+        let result = Run.program(launchctl, ["print", service(item)], timeout: 20)
+        return parseServiceState(result.output, code: result.code)
+    }
+
+    /// The launchctl arguments for Start, Stop or Restart. Stop unloads it (it stays stopped until it's started here, or
+    /// until the next login or startup while its start type is Automatic), since launchd restarts some agents at once.
+    public static func serviceArguments(_ item: Trigger, verb: String) -> [[String]] {
+        let domain = item.kind == .daemon ? "system" : userDomain
+        switch verb {
+        case "start": return [["bootstrap", domain, item.path], ["kickstart", service(item)]]
+        case "stop": return [["bootout", service(item)]]
+        case "restart": return [["kickstart", "-k", service(item)]]
+        default: return []
+        }
+    }
+
+    /// Start, Stop or Restart now. Launch daemons share one administrator prompt. Not kept in History: nothing about the next
+    /// start changes. Returns error messages by trigger id.
+    public static func serviceAction(_ items: [Trigger], verb: String) -> [String: String] {
+        guard ["start", "stop", "restart"].contains(verb) else { return [:] }
+        var errors: [String: String] = [:]
+        var admin: [String] = []
+        var adminItems: [Trigger] = []
+        for item in items {
+            guard [.userAgent, .globalAgent, .daemon].contains(item.kind), !item.isProtected, matches(labelPattern, item.label) else {
+                errors[item.id] = "Kodiak Cleaner doesn't change this one"
+                continue
+            }
+            if item.kind == .daemon {
+                guard matches(pathPattern, item.path) else {
+                    errors[item.id] = "Its file isn't where Kodiak Cleaner expects launch daemons"
+                    continue
+                }
+                for (index, arguments) in serviceArguments(item, verb: verb).enumerated() {
+                    let line = "/bin/launchctl " + arguments.map { $0.contains("/Library/") ? "'\($0)'" : $0 }.joined(separator: " ")
+                    // Starting something already loaded makes bootstrap fail; that's fine.
+                    admin.append(verb == "start" && index == 0 ? line + " 2>/dev/null || true" : line)
+                }
+                adminItems.append(item)
+                continue
+            }
+            for (index, arguments) in serviceArguments(item, verb: verb).enumerated() {
+                let result = Run.program(launchctl, arguments)
+                if result.code != 0 && !(verb == "start" && index == 0) {
+                    errors[item.id] = result.error.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "launchctl didn't finish"
+                        : result.error.trimmingCharacters(in: .whitespacesAndNewlines)
+                    break
+                }
+            }
+        }
+        if !admin.isEmpty {
+            let (ok, message) = runAsAdmin(admin)
+            if !ok { for item in adminItems { errors[item.id] = message.isEmpty ? "Didn't finish" : message } }
+        }
+        return errors
+    }
+}

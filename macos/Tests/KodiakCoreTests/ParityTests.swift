@@ -151,3 +151,40 @@ final class ParityTests: XCTestCase {
     }
     #endif
 }
+
+/// Service Options (Windows 0.9.54): launchctl state and the fixed Start/Stop/Restart forms.
+final class ServiceOptionsTests: XCTestCase {
+    func item(_ kind: Trigger.Kind = .userAgent, label: String = "com.example.backup", path: String = "/Users/me/Library/LaunchAgents/com.example.backup.plist") -> Trigger {
+        Trigger(id: path, kind: kind, label: label, name: label, path: path, enabled: true)
+    }
+
+    func testState() {
+        XCTAssertEqual(Triggers.parseServiceState("com.example = {\n\tstate = running\n\tpid = 412\n}", code: 0), .running(pid: 412))
+        XCTAssertEqual(Triggers.parseServiceState("com.example = {\n\tstate = not running\n}", code: 0), .loaded)
+        XCTAssertEqual(Triggers.parseServiceState("", code: 113), .notLoaded)
+    }
+
+    func testArguments() {
+        let agent = item()
+        let uid = FS.userID
+        XCTAssertEqual(Triggers.serviceArguments(agent, verb: "restart"), [["kickstart", "-k", "gui/\(uid)/com.example.backup"]])
+        XCTAssertEqual(Triggers.serviceArguments(agent, verb: "stop"), [["bootout", "gui/\(uid)/com.example.backup"]])
+        let daemon = item(.daemon, path: "/Library/LaunchDaemons/com.example.backup.plist")
+        XCTAssertEqual(Triggers.serviceArguments(daemon, verb: "start"),
+                       [["bootstrap", "system", "/Library/LaunchDaemons/com.example.backup.plist"], ["kickstart", "system/com.example.backup"]])
+        XCTAssertEqual(Triggers.serviceArguments(agent, verb: "kill"), [])
+    }
+
+    func testDaemonsShareOnePromptAndBadOnesRefused() {
+        let saved = Triggers.runAsAdmin
+        defer { Triggers.runAsAdmin = saved }
+        var batches: [[String]] = []
+        Triggers.runAsAdmin = { batches.append($0); return (true, "") }
+        let errors = Triggers.serviceAction([item(.daemon, label: "a.one", path: "/Library/LaunchDaemons/a.one.plist"),
+                                             item(.daemon, label: "b.two", path: "/Library/LaunchDaemons/b.two.plist"),
+                                             item(.daemon, label: "c;rm", path: "/Library/LaunchDaemons/c.plist"),
+                                             item(.appleDaemon, label: "com.apple.x", path: "/System/x.plist")], verb: "restart")
+        XCTAssertEqual(batches, [["/bin/launchctl kickstart -k system/a.one", "/bin/launchctl kickstart -k system/b.two"]])
+        XCTAssertEqual(errors.count, 2)
+    }
+}

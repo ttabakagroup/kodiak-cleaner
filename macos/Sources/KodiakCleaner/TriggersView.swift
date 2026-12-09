@@ -32,6 +32,9 @@ struct TriggersView: View {
                         .font(theme.body(13)).foregroundStyle(theme.text)
                 }
                 Spacer()
+                Button("Service Options") { ServiceOptionsState.shared.open(ticked) }.kcButton(.secondary)
+                    .disabled(!ticked.contains(where: ServiceOptionsState.hasOptions))
+                    .help("Start type, and Start, Stop and Restart, for the ticked launch agents and daemons")
                 Button("Turn Off") { model.changeTriggers(ticked, .turnedOff) }.kcButton(.secondary).disabled(ticked.isEmpty)
                 Button("Turn On") { model.changeTriggers(ticked, .turnedOn) }.kcButton(.secondary).disabled(ticked.isEmpty)
                 Button("Remove") { model.changeTriggers(ticked, .removed) }.kcButton(.danger).disabled(ticked.isEmpty)
@@ -165,6 +168,9 @@ private struct TriggerRow: View {
                 }
                 if item.canToggle && !item.isProtected {
                     Divider()
+                    if ServiceOptionsState.hasOptions(item) {
+                        Button("Service Options") { ServiceOptionsState.shared.open([item]) }
+                    }
                     if item.enabled == false {
                         Button("Turn On") { model.changeTriggers([item], .turnedOn) }
                     } else {
@@ -187,7 +193,10 @@ private struct TriggerRow: View {
         .onHover { hover = $0 }
         // Hover details: everything about the entry, one "Label: value" line each (Ted, 0.8.3).
         .help(DetailText.lines(item.detailFields))
+        // Double-click: Service Options, as on the Windows Services page.
+        .onTapGesture(count: 2) { if ServiceOptionsState.hasOptions(item) { ServiceOptionsState.shared.open([item]) } }
         .contextMenu {
+            if ServiceOptionsState.hasOptions(item) { Button("Service Options") { ServiceOptionsState.shared.open([item]) } }
             if FileManager.default.fileExists(atPath: item.path) { Button("Show in Finder") { model.reveal(item.path) } }
         }
     }
