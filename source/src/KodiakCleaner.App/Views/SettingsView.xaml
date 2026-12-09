@@ -110,6 +110,54 @@
                     </DockPanel>
                 </StackPanel>
             </Border>
+            <!-- Settings Search (Ted, 2026-12-09): which sections the search box shows, and exact words only. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Settings Search" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                               Text="What the search box above the Settings pages lists, each in its own section: Recent, Most Changed, Exact Matches, then Similar Settings." />
+                    <DockPanel Style="{StaticResource SettingRow}" Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Command="{Binding ClearSearchHistoryCommand}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Clear" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Clear Search History" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Forgets which settings you opened from the search and which you change most, so Recent and Most Changed start empty."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SearchShowSimilar}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Find Similar Settings" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Also lists settings found through words with a related meaning, under Similar Settings. Off searches for the exact words you type only."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SearchShowMostChanged}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show Most Changed Settings" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Lists the settings you change most, under Most Changed at the top. Counted only on this PC, in the settings file."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SearchShowRecent}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show Recent Settings" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Lists the last settings you opened from the search, under Recent at the top."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Sidebar" Style="{StaticResource SectionTitle}" />
@@ -1182,7 +1230,46 @@
                 </DockPanel>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Source={StaticResource GroupedSections}}" Focusable="False" KeyboardNavigation.TabNavigation="Once">
+                <StackPanel>
+                <!-- Search sections (Ted, 2026-12-09), each with its own title: Recent, Most Changed, Exact Matches, Similar Settings.
+                     With nothing typed only Recent and Most Changed show, above the pages; while typing they replace the pages. -->
+                <ItemsControl ItemsSource="{Binding ResultGroups}" Focusable="False" KeyboardNavigation.TabNavigation="Once"
+                              AutomationProperties.Name="Settings Search Results">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <Border Height="1" Margin="12,8,12,4" Background="{DynamicResource Line}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsFirst}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource GroupHeading}" />
+                                <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <RadioButton GroupName="SettingsResults" Style="{StaticResource NavButton}" Command="{Binding Open}" CommandParameter="{Binding}"
+                                                         AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Where}" ToolTip="{Binding Where}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" MaxWidth="180" />
+                                                    <TextBlock Text="{Binding Where}" Style="{StaticResource Caption}" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="180" />
+                                                </StackPanel>
+                                            </RadioButton>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Margin="12,8,12,8" Background="{DynamicResource Line}" Visibility="{Binding ShowPagesDivider, Converter={StaticResource BoolToVis}}" />
+                <ItemsControl ItemsSource="{Binding Source={StaticResource GroupedSections}}" Focusable="False" KeyboardNavigation.TabNavigation="Once"
+                              Visibility="{Binding IsSearching, Converter={StaticResource NotVis}}">
                     <ItemsControl.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -1227,6 +1314,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                </StackPanel>
             </ScrollViewer>
         </DockPanel>
 

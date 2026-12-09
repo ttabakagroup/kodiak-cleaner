@@ -11,6 +11,10 @@ the changes since your previous version, and About > See All Changes shows the f
 - Running Tasks: when you open Kodiak Cleaner from the tray while something is still running, like a scan, a clean or a wipe, a Running Tasks window pops up with each task, its progress and time left, and an Open button that takes you to its page. Work that isn't finished yet, like an archive with changes not saved, is listed too. Right-click the tray icon and choose Show Running Tasks to see it any time.
 - Open To (Settings > General > Window and System Tray): pick the page Kodiak Cleaner shows when it starts and each time you open it again from the tray. It's the Cleaner unless you change it; Last Page Used picks up where you left off. Show Running Tasks First turns the Running Tasks window on or off.
 
+### Improved
+- Settings search lists what it finds in its own titled sections above the pages: Recent (settings you opened from the search), Most Changed (the settings you change most), Exact Matches, then Similar Settings, which uses words with a related meaning, so "notification area" also finds the tray icon setting. With nothing typed, Recent and Most Changed are there for one click. Clicking a result opens its page and briefly marks the setting.
+- Settings > General > Settings Search: turn off Recent, Most Changed or Similar Settings (off = search for the exact words only), and Clear Search History.
+
 ### Fixed
 - Starting in the system tray (Start in the System Tray When Windows Starts, Open Kodiak Cleaner As In the System Tray, or `--tray`) still put the window on screen. Now nothing shows until you click the tray icon, and the reminders and update check still run in the background.
 

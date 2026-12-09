@@ -18,12 +18,19 @@ public partial class SettingsView : UserControl
         InitializeComponent();
         var sections = (CollectionViewSource)Resources["GroupedSections"];
         sections.Filter += (_, e) => e.Accepted = e.Item is not SettingsSection s || Vm is not { } vm || s.Matches(vm.SearchQuery);
+        // Most Changed (Ted, 2026-12-09): a switch, choice, drop-down or slider changed by the person counts for its setting.
+        AddHandler(System.Windows.Controls.Primitives.ToggleButton.CheckedEvent, new RoutedEventHandler(SettingChanged));
+        AddHandler(System.Windows.Controls.Primitives.ToggleButton.UncheckedEvent, new RoutedEventHandler(SettingChanged));
+        AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new SelectionChangedEventHandler((o, e) => SettingChanged(o, e)));
+        AddHandler(System.Windows.Controls.Primitives.RangeBase.ValueChangedEvent, new RoutedPropertyChangedEventHandler<double>((o, e) => SettingChanged(o, e)));
         DataContextChanged += (_, e) =>
         {
-            if (e.OldValue is SettingsViewModel old) old.PropertyChanged -= VmChanged;
+            if (e.OldValue is SettingsViewModel old) { old.PropertyChanged -= VmChanged; old.RevealRequested -= Reveal; }
             if (e.NewValue is SettingsViewModel vm)
             {
                 vm.PropertyChanged += VmChanged;
+                vm.RevealRequested += Reveal;
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () => { if (Vm == vm && !_indexed) Index(vm); });
                 // A search started before this page was first shown (Find a Tool's Search Settings link).
                 if (vm.SearchQuery.Length > 0)
                     Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => { if (Vm == vm) { Searched(vm); FilterPageSoon(); } });
@@ -50,7 +57,6 @@ public partial class SettingsView : UserControl
         if (!_indexed) Index(vm);
         if (((CollectionViewSource)Resources["GroupedSections"]).View is not { } view) return; // not bound yet
         view.Refresh();
-        vm.NoMatches = view.IsEmpty;
         // From Find a Tool: go straight to the first page that has it (Ted, 2026-12-07: "animations" opens Appearance).
         if (vm.OpenFirstMatch && vm.Sections.FirstOrDefault(s => s.Matches(vm.SearchQuery)) is { } first)
         {
@@ -85,7 +91,9 @@ public partial class SettingsView : UserControl
             }
             catch (Exception e) when (e is System.Windows.Markup.XamlParseException or InvalidOperationException) { }
         }
+        vm.SearchEntries = Entries(vm);
         foreach (var s in vm.Sections) s.SearchHint = string.Join(" · ", KodiakCleaner.Core.Util.SettingsSearch.Hints(vm.SearchQuery, s.Labels));
+        vm.RefreshResults();
     }
 
     private static void Collect(object node, List<string> labels)
@@ -109,6 +117,11 @@ public partial class SettingsView : UserControl
     {
         if (Vm is not { } vm) return;
         if (e.Key == Key.Escape) { vm.SearchQuery = ""; e.Handled = true; }
+        else if (e.Key == Key.Enter && vm.ResultGroups.SelectMany(g => g.Items).FirstOrDefault() is { } result)
+        {
+            result.Open.Execute(result);
+            e.Handled = true;
+        }
         else if (e.Key == Key.Enter && vm.Sections.FirstOrDefault(s => s.Matches(vm.SearchQuery)) is { } first)
         {
             first.IsSelected = true;

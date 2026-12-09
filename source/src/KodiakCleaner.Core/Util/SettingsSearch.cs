@@ -14,6 +14,22 @@ public static class SettingsSearch
         return words.All(w => all.Contains(w, StringComparison.CurrentCultureIgnoreCase));
     }
 
+    /// <summary>
+    /// Every typed word appears, itself or as one of its related words (<see cref="SettingsRelated"/>): "night mode" finds
+    /// Light or Dark. True for an exact match too.
+    /// </summary>
+    public static bool MatchesRelated(string? query, IEnumerable<string> phrases)
+    {
+        var words = RelatedWords(query);
+        if (words.Length == 0) return true;
+        var all = string.Join("\n", phrases);
+        // Related words count only in short lines (names, choices, buttons), not in long help sentences, where common words
+        // like "every" or "time" would make nearly everything similar.
+        var names = string.Join("\n", all.Split('\n').Where(l => l.Length <= ShortLabel + 20));
+        return words.All(w => all.Contains(w, StringComparison.CurrentCultureIgnoreCase)
+                              || SettingsRelated.For(w).Any(r => ContainsWord(names, r)));
+    }
+
     /// <summary>Up to <paramref name="max"/> of the page's own labels that contain a typed word, shown under the page name.</summary>
     public static IReadOnlyList<string> Hints(string? query, IEnumerable<string> labels, int max = 2)
     {
@@ -26,6 +42,34 @@ public static class SettingsSearch
     }
 
     private const int ShortLabel = 40;
+
+    /// <summary>A related word only counts as a whole word ("tint" doesn't find "printing").</summary>
+    private static bool ContainsWord(string text, string word)
+    {
+        for (var at = text.IndexOf(word, StringComparison.CurrentCultureIgnoreCase); at >= 0;
+             at = text.IndexOf(word, at + 1, StringComparison.CurrentCultureIgnoreCase))
+        {
+            var before = at == 0 || !char.IsLetterOrDigit(text[at - 1]);
+            var end = at + word.Length;
+            var after = end >= text.Length || !char.IsLetterOrDigit(text[end]) || (text[end] == 's' && (end + 1 >= text.Length || !char.IsLetterOrDigit(text[end + 1])));
+            if (before && after) return true;
+        }
+        return false;
+    }
+
+    /// <summary>The typed words, keeping a phrase from the related-word groups ("notification area", "dark mode") as one.</summary>
+    private static string[] RelatedWords(string? query)
+    {
+        var text = " " + (query ?? "").ToLowerInvariant() + " ";
+        var phrases = new List<string>();
+        foreach (var phrase in SettingsRelated.Groups.SelectMany(g => g).Where(m => m.Contains(' ')).Distinct().OrderByDescending(m => m.Length))
+            if (text.Contains(" " + phrase + " "))
+            {
+                phrases.Add(phrase);
+                text = text.Replace(" " + phrase + " ", " ");
+            }
+        return phrases.Concat(Words(text)).ToArray();
+    }
 
     private static string[] Words(string? query) =>
         (query ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -65,15 +109,17 @@ public sealed record SettingsCardView(bool Shown, bool[] Parts, bool[]?[] Entrie
 public static class SettingsPageFilter
 {
     /// <summary>One card. <paramref name="context"/> is the page's own name and description; a match there keeps the whole card.</summary>
-    public static SettingsCardView Card(string? query, string context, string title, IReadOnlyList<SettingsCardPart> parts)
+    public static SettingsCardView Card(string? query, string context, string title, IReadOnlyList<SettingsCardPart> parts, bool related = false)
     {
+        bool Matches(string? q, IEnumerable<string> phrases) =>
+            related ? SettingsSearch.MatchesRelated(q, phrases) : SettingsSearch.Matches(q, phrases);
         var n = parts.Count;
         var shown = new bool[n];
         var entries = new bool[]?[n];
         for (var i = 0; i < n; i++)
             if (parts[i].Entries is { } list) entries[i] = new bool[list.Count];
 
-        if (!HasWords(query) || SettingsSearch.Matches(query, [context, title]))
+        if (!HasWords(query) || Matches(query, [context, title]))
         {
             for (var i = 0; i < n; i++) { shown[i] = true; if (entries[i] is { } e) Array.Fill(e, true); }
             return new SettingsCardView(true, shown, entries);
@@ -86,24 +132,24 @@ public static class SettingsPageFilter
             var end = start;
             while (end < n && parts[end].Part != SettingsPart.Divider && (end == start || parts[end].Part != SettingsPart.Heading)) end++;
             var heading = parts[start].Part == SettingsPart.Heading ? parts[start].Text : "";
-            var keepAll = heading.Length > 0 && SettingsSearch.Matches(query, [context, title, heading]);
+            var keepAll = heading.Length > 0 && Matches(query, [context, title, heading]);
             var any = false;
             for (var i = start; i < end; i++)
             {
                 var p = parts[i];
                 if (p.Part == SettingsPart.Row)
-                    any |= shown[i] = keepAll || SettingsSearch.Matches(query, [context, title, heading, p.Text]);
+                    any |= shown[i] = keepAll || Matches(query, [context, title, heading, p.Text]);
                 else if (p.Part == SettingsPart.List)
                 {
                     var e = entries[i]!;
                     for (var j = 0; j < e.Length; j++)
-                        e[j] = keepAll || SettingsSearch.Matches(query, [context, title, heading, p.Text, p.Entries![j]]);
+                        e[j] = keepAll || Matches(query, [context, title, heading, p.Text, p.Entries![j]]);
                     any |= shown[i] = e.Any(x => x);
                 }
             }
             for (var i = start; i < end; i++)
                 if (parts[i].Part is SettingsPart.Heading or SettingsPart.Text)
-                    any |= shown[i] = any || keepAll || SettingsSearch.Matches(query, [context, title, heading, parts[i].Text]);
+                    any |= shown[i] = any || keepAll || Matches(query, [context, title, heading, parts[i].Text]);
             // Help text that matched on its own brings back the group's heading too.
             if (any && parts[start].Part == SettingsPart.Heading) shown[start] = true;
             start = end == start ? end + 1 : end;

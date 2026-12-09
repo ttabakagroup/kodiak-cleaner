@@ -132,6 +132,15 @@ public sealed class Settings
     public bool SidebarAdjustable { get; set; } = true;
     /// <summary>Tools sit under five headings (Discs and Images, Drives, ...) instead of one A to Z list (clarity review, 2026-12-06).</summary>
     public bool GroupTools { get; set; } = true;
+
+    /// <summary>Settings search sections (Ted, 2026-12-09; <c>[Settings Search]</c>, Settings › General › Settings Search): Recent,
+    /// Most Changed and Similar Settings can each be turned off (Similar off = exact words only).</summary>
+    public bool SearchShowRecent { get; set; } = true;
+    public bool SearchShowMostChanged { get; set; } = true;
+    public bool SearchShowSimilar { get; set; } = true;
+    /// <summary>Settings opened from the search, newest first ("page|title;..."), and how often each setting was changed.</summary>
+    public string SearchRecent { get; set; } = "";
+    public string SearchChanged { get; set; } = "";
     /// <summary>Off hides the paperclip button; the sidebar keeps whatever width and lock it had.</summary>
     public bool ShowSidebarLock { get; set; } = true;
     /// <summary>Sidebar Favorites (Ted, 2026-10-23): page keys in the order they show; null until changed, which means
@@ -477,6 +486,11 @@ public sealed class Settings
         SidebarCollapsed = ini.GetBool("General", "SidebarCollapsed", SidebarCollapsed);
         SidebarAdjustable = ini.GetBool("General", "SidebarAdjustable", SidebarAdjustable);
         GroupTools = ini.GetBool("General", "GroupTools", GroupTools);
+        SearchShowRecent = ini.GetBool("Settings Search", "ShowRecent", SearchShowRecent);
+        SearchShowMostChanged = ini.GetBool("Settings Search", "ShowMostChanged", SearchShowMostChanged);
+        SearchShowSimilar = ini.GetBool("Settings Search", "ShowSimilar", SearchShowSimilar);
+        SearchRecent = ini.Get("Settings Search", "Recent") ?? "";
+        SearchChanged = ini.Get("Settings Search", "Changed") ?? "";
         ShowSidebarLock = ini.GetBool("General", "ShowSidebarLock", ShowSidebarLock);
         Favorites = ini.Get("General", "Favorites")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         FavoritesAToZ = string.Equals(ini.Get("General", "FavoritesOrder"), "AToZ", StringComparison.OrdinalIgnoreCase);
@@ -626,6 +640,11 @@ public sealed class Settings
         ini.Set("General", "SidebarCollapsed", SidebarCollapsed);
         ini.Set("General", "SidebarAdjustable", SidebarAdjustable);
         ini.Set("General", "GroupTools", GroupTools);
+        ini.Set("Settings Search", "ShowRecent", SearchShowRecent);
+        ini.Set("Settings Search", "ShowMostChanged", SearchShowMostChanged);
+        ini.Set("Settings Search", "ShowSimilar", SearchShowSimilar);
+        ini.Set("Settings Search", "Recent", SearchRecent);
+        ini.Set("Settings Search", "Changed", SearchChanged);
         ini.Set("General", "ShowSidebarLock", ShowSidebarLock);
         if (Favorites is not null) ini.Set("General", "Favorites", string.Join(",", Favorites));
         ini.Set("General", "FavoritesOrder", FavoritesAToZ ? "AToZ" : "Default");

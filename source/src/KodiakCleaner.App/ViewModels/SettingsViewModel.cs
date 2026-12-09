@@ -62,7 +62,7 @@ public sealed class SettingsSection : ObservableObject
 /// Terms of Use, Why It Was Made). Pages are in the Default order (General first, then the
 /// most used) or A to Z under each heading, as picked in the sidebar's Sort By dropdown. About has its own sidebar entry under Settings in the main window.
 /// </summary>
-public sealed class SettingsViewModel : ObservableObject
+public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly Action _cleanerOptionsChanged;
     private UpdateInfo? _available;
@@ -169,6 +169,7 @@ public sealed class SettingsViewModel : ObservableObject
         {
             if (!Set(ref _searchQuery, value ?? "")) return;
             foreach (var s in Sections) s.SearchHint = string.Join(" · ", SettingsSearch.Hints(_searchQuery, s.Labels));
+            RefreshResults();
         }
     }
 

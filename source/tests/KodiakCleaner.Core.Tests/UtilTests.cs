@@ -215,6 +215,79 @@ public class SettingsPageFilterTests
     }
 }
 
+public class SettingsFinderTests
+{
+    private static readonly SettingEntry Dark = new("appearance", "Appearance", "Light or Dark", "Light or Dark", "Follow Windows, or always light or dark.");
+    private static readonly SettingEntry Tray = new("general", "General", "Window and System Tray", "Close to System Tray", "The close button hides Kodiak Cleaner.");
+    private static readonly SettingEntry Size = new("appearance", "Appearance", "Text Size", "Text Size", "Makes every word bigger or smaller.");
+    private static readonly SettingEntry Every = new("general", "General", "Reports", "Keep Reports and Logs For", "Older ones are deleted every time Kodiak Cleaner starts, after each cleaning and at night when it is open long enough.");
+    private static readonly SettingEntry[] All = [Dark, Tray, Size, Every];
+    private static readonly Dictionary<string, int> None = new();
+
+    [Fact]
+    public void Exact_matches_come_first_and_related_words_find_similar_settings()
+    {
+        var r = SettingsFinder.Find("dark", All, [], None, new());
+        Assert.Equal([Dark], r.Matches);
+        r = SettingsFinder.Find("night", All, [], None, new());
+        Assert.DoesNotContain(Dark, r.Matches);
+        Assert.Contains(Dark, r.Similar);
+        Assert.Equal([Tray], SettingsFinder.Find("notification area", All, [], None, new()).Similar);
+        Assert.DoesNotContain("notify", SettingsRelated.For("notification area"));
+        Assert.Equal([Size], SettingsFinder.Find("zoom", All, [], None, new()).Similar);
+    }
+
+    [Fact]
+    public void Related_words_in_long_help_text_dont_count()
+    {
+        // "night" is in Every's help text (an exact match), but "hourly" (related to "every") must not pull it in.
+        Assert.DoesNotContain(Every, SettingsFinder.Find("hourly", All, [], None, new()).Similar);
+    }
+
+    [Fact]
+    public void Cards_without_settings_are_only_similar_by_their_name()
+    {
+        var free = new SettingEntry("supporter", "Supporter", "Free", "Free", "Honey theme in light and dark.", HelpOnly: true);
+        Assert.DoesNotContain(free, SettingsFinder.Find("night mode", [Dark, free], [], None, new()).Similar);
+        Assert.Contains(free, SettingsFinder.Find("dark", [Dark, free], [], None, new()).Matches);
+    }
+
+    [Fact]
+    public void Exact_terms_only_turns_similar_off()
+    {
+        var r = SettingsFinder.Find("night", All, [], None, new(ShowSimilar: false));
+        Assert.DoesNotContain(Dark, r.Similar);
+        Assert.DoesNotContain(Dark, r.Matches);
+    }
+
+    [Fact]
+    public void Recent_and_most_changed_have_their_own_sections_and_can_be_turned_off()
+    {
+        var changed = new Dictionary<string, int> { [Tray.Key] = 5, [Size.Key] = 1 };
+        var r = SettingsFinder.Find("", All, [Dark.Key], changed, new());
+        Assert.Equal([Dark], r.Recent);
+        Assert.Equal([Tray], r.MostChanged); // changed once isn't "often"
+        Assert.Empty(r.Matches);
+        r = SettingsFinder.Find("", All, [Dark.Key], changed, new(ShowRecent: false, ShowMostChanged: false));
+        Assert.True(r.IsEmpty);
+        // While typing they keep only what matches, and a setting shows in one section only.
+        r = SettingsFinder.Find("tray", All, [Tray.Key], changed, new());
+        Assert.Equal([Tray], r.Recent);
+        Assert.Empty(r.MostChanged);
+        Assert.Empty(r.Matches);
+    }
+
+    [Fact]
+    public void Usage_round_trips_through_the_settings_file()
+    {
+        var recent = SettingsUsage.AddRecent(SettingsUsage.AddRecent([], "a|One"), "b|Two");
+        Assert.Equal(["b|Two", "a|One"], SettingsUsage.ParseRecent(SettingsUsage.FormatRecent(recent)));
+        var counts = new Dictionary<string, int> { ["a|One"] = 3, ["b|Two = x"] = 1 };
+        Assert.Equal(counts, SettingsUsage.ParseCounts(SettingsUsage.FormatCounts(counts)));
+        Assert.Equal(SettingsUsage.RecentMax, Enumerable.Range(0, 20).Aggregate(new List<string>(), (l, i) => SettingsUsage.AddRecent(l, "p|" + i)).Count);
+    }
+}
+
 public class ProgressClockTests
 {
     private static readonly DateTime T0 = new(2026, 10, 23, 12, 0, 0, DateTimeKind.Utc);

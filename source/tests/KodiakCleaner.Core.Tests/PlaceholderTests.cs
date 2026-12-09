@@ -19,6 +19,8 @@ public class PlaceholderTests
         ["DueToolsWindow.xaml: List"] = "Tools That Are Due: opens only when at least one tool is due.",
         ["UnusualUseWindow.xaml: List"] = "Is This Normal?: opens only with at least one program, and closes when the last is answered.",
         ["UnusualUseWindow.xaml: {Binding Lines}"] = "Is This Normal?: a program is only listed with at least one change.",
+        ["SettingsView.xaml: {Binding ResultGroups}"] = "Settings search sections: only sections with settings are listed; \"No settings match.\" shows under the box when nothing does.",
+        ["SettingsView.xaml: {Binding Items}"] = "A Settings search section is only listed when it has at least one setting.",
         ["SettingsView.xaml: {Binding DueToolRows}"] = "Tools That Are Due: the fixed list of watched tools.",
         ["UsbDrivesTab.xaml: {Binding RecentNames}"] = "Drive names used before, beside the name box; hidden while there are none.",
         ["AboutPage.xaml: {Binding ShownReleases}"] = "The changelog, filled when See All Changes opens it.",

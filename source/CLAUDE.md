@@ -607,6 +607,12 @@ privacy first, local first, security paramount, convenient, practical and useful
   lists entry by entry). Hidden parts get Visibility Collapsed and their old value or binding back afterwards. A note with Show All sits above the page;
   a page whose name matches, or that shows nothing matching, stays whole; when the open page doesn't match, the first matching page opens.
   Keep settings pages as cards whose rows are direct children of the card's panel so the filter sees each setting.
+  Sections (Ted, 2026-12-09): while searching, the sidebar lists results in titled sections Recent, Most Changed, Exact Matches, Similar Settings
+  (`SettingsFinder` in Core, a setting shows in one only); with no words only Recent and Most Changed show above the pages. Similar = related words
+  from `SettingsRelated.Groups` (whole words, short lines only; cards with no settings match related words by name only). The open page shows exact
+  matches, and similar ones only when it has no exact match. Clicking a result adds it to Recent and scrolls to the row with a tint. A change counts
+  only when the control is under the mouse or has keyboard focus. Settings > General > Settings Search turns each section off ([Settings Search]).
+  Linux and Mac have the same sections, options and related-word list.
   The Check for Updates interval is a dropdown (Ted, 0.8.45) so more choices fit.
 - Registry checks (Ted, 0.8.30): 15 categories in `RegistryScanner.Categories` (A to Z, Look For grid of 3 columns, Select All). Only report what is
   definitely gone (`PathChecks.IsMissing`); never files in the Windows folder (`MissingOutsideWindows`), drivers, boot/system-start services,

@@ -37,11 +37,15 @@ public partial class SettingsView
         var cards = new List<Border>();
         FindCards(PageHost, card, cards);
         var plans = new List<(Border Card, List<(SettingsCardPart Part, UIElement Element, List<UIElement>? Entries)> Parts, SettingsCardView View)>();
-        foreach (var c in cards)
+        var read = cards.Select(c => (Card: c, Parts: Parts(c, divider, out var title), Title: title)).ToList();
+        // The exact words first; only a page without them shows its Similar Settings (a related word in a card's title would
+        // otherwise keep every row of that card).
+        foreach (var related in Settings.Current.SearchShowSimilar ? new[] { false, true } : [false])
         {
-            var parts = Parts(c, divider, out var title);
-            var view = SettingsPageFilter.Card(query, context, title, parts.Select(p => p.Part).ToList());
-            plans.Add((c, parts, view));
+            plans.Clear();
+            foreach (var (c, parts, title) in read)
+                plans.Add((c, parts, SettingsPageFilter.Card(query, context, title, parts.Select(p => p.Part).ToList(), related)));
+            if (plans.Any(p => p.View.Shown)) break;
         }
         // Nothing on screen holds the words (the page matched on its description or a choice in a closed dropdown): show it all.
         if (plans.Count == 0 || !plans.Any(p => p.View.Shown) || !plans.Any(p => p.View.HidesAnything)) return;
@@ -199,5 +203,115 @@ public partial class SettingsView
             foreach (var c in LogicalTreeHelper.GetChildren(d)) if (c is DependencyObject o) children.Add(o);
             for (var i = children.Count - 1; i >= 0; i--) stack.Push(children[i]);
         }
+    }
+}
+
+public partial class SettingsView
+{
+    /// <summary>
+    /// Every setting for the search's sections: one entry per setting row (its SettingTitle and everything it shows), one per card
+    /// without rows, and one per page. Read from the page templates off screen, like the labels, so new settings are found by themselves.
+    /// </summary>
+    private List<SettingEntry> Entries(SettingsViewModel vm)
+    {
+        var entries = new List<SettingEntry>();
+        var card = TryFindResource("Card") as Style;
+        var divider = Resources["RowDivider"] as Style;
+        foreach (var section in vm.Sections)
+        {
+            entries.Add(new SettingEntry(section.Key, section.Title, "", section.Title, section.Description, HelpOnly: true));
+            if (section.Context is DocumentViewModel || Resources[section.Key + "Page"] is not DataTemplate template) continue;
+            try
+            {
+                var root = template.LoadContent();
+                var cards = new List<Border>();
+                FindCardsAnywhere(root, card, cards);
+                foreach (var c in cards)
+                {
+                    var parts = Parts(c, divider, out var title);
+                    var rows = 0;
+                    foreach (var (part, element, _) in parts)
+                    {
+                        if (part.Part != SettingsPart.Row || FindStyled(element, "SettingTitle") is not { } name) continue;
+                        var text = part.Text;
+                        if (name.Text == "How Often to Check") text += "\n" + string.Join("\n", vm.UpdateIntervals.Select(i => i.Label));
+                        entries.Add(new SettingEntry(section.Key, section.Title, title, name.Text, text));
+                        rows++;
+                    }
+                    if (section.Key == "tools")
+                        foreach (var tool in vm.ToolChoices) { entries.Add(new SettingEntry(section.Key, section.Title, title, tool.Title, "")); rows++; }
+                    if (rows == 0 && title.Length > 0)
+                        entries.Add(new SettingEntry(section.Key, section.Title, title, title, string.Join("\n", parts.Select(p => p.Part.Text)), HelpOnly: true));
+                }
+            }
+            catch (Exception e) when (e is System.Windows.Markup.XamlParseException or InvalidOperationException) { }
+        }
+        return entries;
+    }
+
+    /// <summary>Cards in a page made off screen (logical tree: templates aren't applied there).</summary>
+    private static void FindCardsAnywhere(object node, Style? card, List<Border> found)
+    {
+        if (node is Border b && Is(b.Style, card)) { found.Add(b); return; }
+        if (node is DependencyObject d)
+            foreach (var child in LogicalTreeHelper.GetChildren(d)) FindCardsAnywhere(child, card, found);
+    }
+
+    private static TextBlock? FindStyled(DependencyObject node, string key)
+    {
+        if (Application.Current?.TryFindResource(key) is not Style style) return null;
+        TextBlock? found = null;
+        Walk(node, d =>
+        {
+            if (found is null && d is TextBlock t && Is(t.Style, style)) found = t;
+            return found is null;
+        });
+        return found;
+    }
+
+    /// <summary>Scrolls to the setting a search result opened and marks it for a moment.</summary>
+    private void Reveal(SettingEntry entry) =>
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            FrameworkElement? target = null;
+            Walk(PageHost, d =>
+            {
+                if (target is null && d is TextBlock t && t.Text == entry.Title && t.IsVisible) target = RowOf(t);
+                return target is null;
+            });
+            if (target is null) return;
+            target.BringIntoView(new Rect(0, -40, target.ActualWidth, target.ActualHeight + 80));
+            if (target is Panel panel && panel.ReadLocalValue(Panel.BackgroundProperty) == DependencyProperty.UnsetValue)
+            {
+                panel.SetResourceReference(Panel.BackgroundProperty, "AccentTint");
+                var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.6) };
+                timer.Tick += (_, _) => { timer.Stop(); panel.ClearValue(Panel.BackgroundProperty); };
+                timer.Start();
+            }
+        });
+
+    /// <summary>The setting row a text sits in: the nearest panel that's a direct child of a card's panel, or the card.</summary>
+    private FrameworkElement? RowOf(DependencyObject node)
+    {
+        var card = TryFindResource("Card") as Style;
+        FrameworkElement? last = node as FrameworkElement;
+        for (var d = VisualTreeHelper.GetParent(node); d is not null; d = VisualTreeHelper.GetParent(d))
+        {
+            if (d is Border b && Is(b.Style, card)) return last is Panel ? last : b;
+            if (d is Panel p && VisualTreeHelper.GetParent(p) is Border pb && Is(pb.Style, card)) return last;
+            last = d as FrameworkElement ?? last;
+        }
+        return null;
+    }
+
+    /// <summary>A change the person made (pointer or keyboard on it) counts for its setting's Most Changed total.</summary>
+    private void SettingChanged(object sender, RoutedEventArgs e)
+    {
+        if (Vm is not { CurrentSection: { } page } vm || e.OriginalSource is not FrameworkElement source) return;
+        if (!source.IsMouseOver && !source.IsKeyboardFocusWithin) return; // a binding filling the page in isn't a change
+        if (!source.IsDescendantOf(PageHost)) return;
+        if (RowOf(source) is not { } row) return;
+        var name = FindStyled(row, "SettingTitle") ?? FindStyled(row, "SectionTitle");
+        if (name is not null) vm.NoteChanged(page.Key, name.Text);
     }
 }
