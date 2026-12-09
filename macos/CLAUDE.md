@@ -141,7 +141,7 @@ Never publish a release unless Ted asks.
 ## Running Tasks and Open To
 Windows 0.9.56 (Ted, 2026-12-09): opening from the menu bar (MenuBarIcon.open while no window shows) goes to `openTo`
 (OpenTo in KodiakCore; "last" = Last Page Used, kept in `lastPage`) and shows RunningTasksView while a long job runs.
-RunningTasks.current() reads each page's busy state: a new long job must be added there.
+RunningTasks.current() reads each page's busy state: a new long job must be added there, with a TaskGuide rule for its title (KodiakCore/TaskGuide.swift, TaskGuideTests). RunningTasks.poll() (once a second) times each job into Logs/Step Times.csv (StepTimes) and fills lastResults for the Time Guide line (TimeGuideBar in RootView.swift, Settings > Tools > Time Guide, `showTimeGuide`).
 
 ## Resource Watch Hidden Activity
 Core `HiddenActivity.swift` (pure: miners, AI list, unseen use, ShortRuns, runs files, OnAndOff, explain, findHidden, newServices, OwnUseGuard, report HTML), app `HiddenActivityView.swift` (HiddenActivityWatch reads launchctl/lsof/codesign off the main thread; checks 2 min after start and every 6 h) and the ResourceRecorder in `ResourceWatchView.swift`. Same design as Windows `HiddenActivity*` and Linux `core/hidden_activity.py`; change all three together. Rows whose program starts with "_" (like `_unseen`) are special and skipped by program lists and trends.

@@ -334,6 +334,7 @@ final class AppModel: ObservableObject {
             startDueWatch()
             UnusualUseWatch.shared.start()
             HiddenActivityWatch.shared.start()
+            RunningTasks.startWatching()   // times each job for the Time Guide (Windows 0.9.57.3)
             let quick = settings.driveHealthQuick
             DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
                 DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")

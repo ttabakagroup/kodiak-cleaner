@@ -455,6 +455,18 @@ private struct ToolsSettings: View {
                     .fixedSize()
             }
         }
+        // Time Guide (Windows 0.9.57.3, Ted 2026-12-09): how long each tool usually takes, before, during and after a run.
+        Card(title: "Time Guide", subtitle: "While a tool runs, the line at the top of its page says what it's doing now and how long that usually takes. Kodiak Cleaner also times each job on this Mac, so it can show your own average and, after a run, whether it was faster or slower than usual. The times stay on this Mac in Logs/Step Times.csv.") {
+            SwitchRow(title: "Show How Long Tools Take", help: "A line at the top of each tool page with how long its jobs usually take, your average and how the last run compared.",
+                      isOn: $model.settings.showTimeGuide)
+            PickerRow(title: "Your Step Times", help: "Every finished job with its date and how long it took, to compare over time in a spreadsheet.") {
+                Button("Open Step Times") {
+                    let path = StepTimes.defaultPath
+                    if FileManager.default.fileExists(atPath: path) { NSWorkspace.shared.open(URL(fileURLWithPath: path)) }
+                    else { model.showNotice("No step times yet. Run any tool once and its jobs are timed.") }
+                }.kcButton(.secondary)
+            }
+        }
         Card(title: "Tools in the Sidebar", subtitle: shownText) {
             ForEach(Page.tools.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }, id: \.self) { page in
                 SwitchRow(title: page.title, help: ToolGroups.group(for: page.rawValue),
