@@ -560,6 +560,11 @@ extension Trigger {
 /// the existing Turn On / Turn Off, so it keeps its backup and History. macOS has no Manual or Automatic (Delayed) for an
 /// unchanged launch agent: when it runs is written in its own file (RunAtLoad, KeepAlive, StartInterval).
 extension Triggers {
+    /// A launch agent or daemon by hand (the screenshots' sample).
+    public static func sampleAgent(kind: Trigger.Kind, label: String, name: String, path: String) -> Trigger {
+        Trigger(id: path, kind: kind, label: label, name: name, path: path, enabled: true)
+    }
+
     public enum ServiceState: Equatable, Sendable {
         case running(pid: Int)
         case loaded          // loaded, waiting for its time or to be asked
