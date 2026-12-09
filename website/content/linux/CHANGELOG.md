@@ -1,5 +1,14 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.36 Dev] - 2026-12-09
+
+### Improved
+- **Settings are tidier** (as the Windows edition 0.9.57). Every setting has its title and help on the left and its switch, dropdown or button on the right, and the dropdowns line up down each card.
+- **Settings > General** has cards by what you want to do: Opening Kodiak Cleaner (Open To, Show Running Tasks First, Start Kodiak Cleaner When You Sign In), Pop-Ups and Alerts (the startup messages and the low space warning), Settings Search, Sidebar (Favorites Order, Group the Tools, Restore Favorites) and System Tray. Start in the System Tray When You Sign In is now called Start Kodiak Cleaner When You Sign In; it still starts in the tray.
+- **Settings > Application** is new, as on Windows: Backups, Logs and Reports (Keep an Activity Log and where backups and logs are kept), Your Settings (Back Up Settings, Restore Settings, Settings File) and Reset to Default, which moved there from General.
+- **Settings > Tools** now has Reminders for Tools That Are Due and Simple and Advanced Views (Open Tools In) above the list of tools in the sidebar. Each tool's How Often choice sits under the heading Tools and How Often They Run, set in a little.
+- **Settings > Cleaning** has cards by job: Administrator Items, Automatic Cleaning, Cookies to Keep, Keep Recent Files and Safety. Safety holds Ask Before Cleaning, the Big Cleaning Safeguard size and, right under it, When a Cleaning Is Big (dimmed when the safeguard is Off), and Skip Programs That Are Open.
+
 ## [0.8.35 Dev] - 2026-12-09
 
 ### Added

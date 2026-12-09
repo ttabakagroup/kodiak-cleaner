@@ -29,9 +29,9 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/images/logo-512.png">
 <link rel="preload" href="/fonts/Fredoka-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/css/theme.css?v=mxgluzbb">
-<link rel="stylesheet" href="/css/site.css?v=mxgluzbb">
-<script src="/js/theme-init.js?v=mxgluzbb"></script>
+<link rel="stylesheet" href="/css/theme.css?v=mxgo71nq">
+<link rel="stylesheet" href="/css/site.css?v=mxgo71nq">
+<script src="/js/theme-init.js?v=mxgo71nq"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to Content</a>
@@ -237,7 +237,7 @@ Clean Everything (your Clean Everything ticks): 48 items, then 15 registry check
         Removed 36 files, 88.1 MB freed
   ⠹ [██░░░░░░░░░░░░░░░░░░]  3/48    4%  0:07  Microsoft Edge: Cache</code></pre></div>
     <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Output and log switches"><table class="cli"><thead><tr><th scope="col">Switch</th><th scope="col">What It Does</th></tr></thead><tbody>
-      <tr><td><code>(started from a terminal)</code></td><td>Each step prints as it goes, with a small moving progress bar at the bottom: the item it's on, how many are done, the percent and the time so far. In Windows Terminal the tab and taskbar button show the progress too. Started any other way (a shortcut, Task Scheduler, a remote tool), nothing opens and the run stays silent.</td></tr><tr><td><code>/silent</code></td><td>Fully silent: no output and no moving icon. The run log is still written and <code>/status</code> still sees it. (On its own, without a command, <code>--silent</code> opens Kodiak Cleaner in the system tray.)</td></tr><tr><td><code>/bar</code></td><td>Shows progress for this run, even when Settings > General > Show Progress on the Command Line is off.</td></tr><tr><td><code>/nobar</code></td><td>Prints each step as a plain list, without the live progress bar or progress lines. Same as <code>/noprogress</code>.</td></tr><tr><td><code>/noprogress</code></td><td>Leaves progress out for this run: no live bar and no <code>@progress</code> lines.</td></tr><tr><td><code>/progress</code></td><td>Shows progress for this run even when the setting is off, as <code>@progress</code> lines a program can read, in a terminal too. A program that captures Kodiak Cleaner's output gets these lines without asking: <code>@progress</code> and then JSON with state, done, total, percent, step, stepPercent (null when the step can't tell), stepSeconds, detail, elapsedSeconds and, on the last line, exitCode and problems (what went wrong, one line each).</td></tr><tr><td><code>/noicon</code></td><td>Keeps the output but leaves out the moving icon by the clock.</td></tr><tr><td><code>/nolog</code></td><td>Leaves out the run log for this run (Settings > Application > Keep an Activity Log turns run logs off for good). A <code>/log:</code> copy is still written.</td></tr><tr><td><code>/noreport</code></td><td>Leaves out the detailed report for this run, even when Settings > General > Save a Detailed Report of Command-Line Runs is on.</td></tr><tr><td><code>/open</code></td><td>Opens the detailed report when the run ends (with <code>/report</code>, or when the setting saves one).</td></tr><tr><td><code>/report[:FORMAT]</code></td><td>Saves a detailed report for this run even when the setting is Off: HTML (the default), <code>/report:log</code>, <code>/report:text</code>, or a full file path. Every run also ends with a short report in the terminal and the run log, and the last <code>@progress</code> line gives the report's path as <code>report</code>.</td></tr><tr><td><code>/console</code></td><td>Opens a window with the output when there's no terminal, for example from a shortcut. It closes 30 seconds after the run, or when you press Enter.</td></tr><tr><td><code>/log:&quot;C:\path\file.log&quot;</code></td><td>Also writes the run log to a file you choose, even when Keep an Activity Log is off.</td></tr>
+      <tr><td><code>(started from a terminal)</code></td><td>Each step prints as it goes, with a small moving progress bar at the bottom: the item it's on, how many are done, the percent and the time so far. In Windows Terminal the tab and taskbar button show the progress too. Started any other way (a shortcut, Task Scheduler, a remote tool), nothing opens and the run stays silent.</td></tr><tr><td><code>/silent</code></td><td>Fully silent: no output and no moving icon. The run log is still written and <code>/status</code> still sees it. (On its own, without a command, <code>--silent</code> opens Kodiak Cleaner in the system tray.)</td></tr><tr><td><code>/bar</code></td><td>Shows progress for this run, even when Settings > Cleaning > Show Progress on the Command Line is off.</td></tr><tr><td><code>/nobar</code></td><td>Prints each step as a plain list, without the live progress bar or progress lines. Same as <code>/noprogress</code>.</td></tr><tr><td><code>/noprogress</code></td><td>Leaves progress out for this run: no live bar and no <code>@progress</code> lines.</td></tr><tr><td><code>/progress</code></td><td>Shows progress for this run even when the setting is off, as <code>@progress</code> lines a program can read, in a terminal too. A program that captures Kodiak Cleaner's output gets these lines without asking: <code>@progress</code> and then JSON with state, done, total, percent, step, stepPercent (null when the step can't tell), stepSeconds, detail, elapsedSeconds and, on the last line, exitCode and problems (what went wrong, one line each).</td></tr><tr><td><code>/noicon</code></td><td>Keeps the output but leaves out the moving icon by the clock.</td></tr><tr><td><code>/nolog</code></td><td>Leaves out the run log for this run (Settings > Application > Keep an Activity Log turns run logs off for good). A <code>/log:</code> copy is still written.</td></tr><tr><td><code>/noreport</code></td><td>Leaves out the detailed report for this run, even when Settings > Cleaning > Save a Detailed Report of Command-Line Runs is on.</td></tr><tr><td><code>/open</code></td><td>Opens the detailed report when the run ends (with <code>/report</code>, or when the setting saves one).</td></tr><tr><td><code>/report[:FORMAT]</code></td><td>Saves a detailed report for this run even when the setting is Off: HTML (the default), <code>/report:log</code>, <code>/report:text</code>, or a full file path. Every run also ends with a short report in the terminal and the run log, and the last <code>@progress</code> line gives the report's path as <code>report</code>.</td></tr><tr><td><code>/console</code></td><td>Opens a window with the output when there's no terminal, for example from a shortcut. It closes 30 seconds after the run, or when you press Enter.</td></tr><tr><td><code>/log:&quot;C:\path\file.log&quot;</code></td><td>Also writes the run log to a file you choose, even when Keep an Activity Log is off.</td></tr>
     </tbody></table></div>
   </div>
 </section>
@@ -341,9 +341,9 @@ kodiak /status /follow</code></pre><p>Clean in PowerShell, then read ExitCode:</
       <div>
         <div class="footer-brand"><img src="/images/logo.svg" alt="" width="56" height="56"><span class="wordmark"><span class="w1">Kodiak</span> <span class="w2">Cleaner</span></span></div>
         <p class="muted">Not a Crap Cleaner. A Cleaner App, Built Around What Matters.</p>
-        <p class="muted">Windows: version 0.9.56 Beta, for Windows 10 and 11 (64-bit)</p>
-        <p class="muted">Mac: version 0.8.27 Dev, for macOS 26 or newer</p>
-        <p class="muted">Linux: version 0.8.35 Dev, for 64-bit Linux with GTK 4</p>
+        <p class="muted">Windows: version 0.9.57 Beta, for Windows 10 and 11 (64-bit)</p>
+        <p class="muted">Mac: version 0.8.28 Dev, for macOS 26 or newer</p>
+        <p class="muted">Linux: version 0.8.36 Dev, for 64-bit Linux with GTK 4</p>
       </div>
       <div><h2>Kodiak Cleaner</h2><ul>
         <li><a href="/archive/">Archive</a></li>
@@ -390,7 +390,7 @@ kodiak /status /follow</code></pre><p>Clean in PowerShell, then read ExitCode:</
   </div>
 </dialog>
 <dialog class="lightbox" id="lightbox" aria-label="Screenshot"><button class="icon-btn close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img src="data:," alt=""><p></p></dialog>
-<script src="/js/site.js?v=mxgluzbb" defer></script>
+<script src="/js/site.js?v=mxgo71nq" defer></script>
 
 </body>
 </html>

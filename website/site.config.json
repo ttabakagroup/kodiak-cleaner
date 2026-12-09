@@ -11,6 +11,10 @@
     "portableSize": "67.8 MB"
   },
   "releases": {
+    "0.9.57": {
+      "installerSize": "74.1 MB",
+      "portableSize": "73.8 MB"
+    },
     "0.9.56": {
       "installerSize": "74.1 MB",
       "portableSize": "73.8 MB"
@@ -214,13 +218,13 @@
   },
   "linux": {
     "appimage": "KodiakCleanerLinux-AppImage.zip",
-    "appimageSize": "1013 KB",
+    "appimageSize": "1015 KB",
     "deb": "KodiakCleanerLinux-DEB.zip",
-    "debSize": "458 KB"
+    "debSize": "459 KB"
   },
   "mac": {
     "dmg": "KodiakCleanerMac.dmg",
-    "dmgSize": "9.2 MB",
+    "dmgSize": "9.3 MB",
     "zip": "KodiakCleanerMac.zip",
     "zipSize": "8.0 MB"
   },

@@ -5,6 +5,21 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.57 Beta] - 2026-12-09
+
+### Improved
+- Settings are tidier. Every setting has its title and help on the left and its switch, dropdown or button on the right, and the dropdowns line up down each card.
+- A setting that only works when the one above it is on now sits right under it, set in a little, and dims when it can't be used: Show the Paperclip under Adjustable Sidebar Width, Download and Install Updates Automatically and How Often to Check under Check for Updates Automatically, the schedule under Check for Updates on a Schedule, and When a Cleaning Is Big under Big Cleaning Safeguard.
+- Settings > General has new cards by what you want to do: Opening Kodiak Cleaner (Open Kodiak Cleaner As, Open To, Show Running Tasks First, Start Kodiak Cleaner When Windows Starts), Pop-Ups and Alerts (the startup messages, new startup programs and low space), Settings Search, Sidebar, System Tray and Windows Integration.
+- Start in the System Tray When Windows Starts and Start Kodiak Cleaner When Windows Starts were two switches for the same thing. Now there's one, Start Kodiak Cleaner When Windows Starts, with Open As When Windows Starts right under it (In the System Tray unless you change it). Close or Minimize to System Tray still turns it on for you.
+- Cleaning settings are together: Save a Detailed Report of Background Cleanings, Show a Moving Icon While Cleaning Without a Window and Show Progress on the Command Line moved from General to Settings > Cleaning > Automatic Cleaning, next to Clean When Windows Starts.
+- Tool settings are together: Settings > Tools now has Reminders for Tools That Are Due and Simple and Advanced Views (Open Tools In) above the list of tools in the sidebar.
+- Settings > Application has titled cards (Backups, Logs and Reports, then Your Settings), and Keep Reports and Logs For moved there from General. Settings > Registry's card has a title too.
+- The Archives and Discs Toolbar choice is on the right like every other dropdown, and Motion has a line between its two switches.
+
+### Fixed
+- Settings > Application didn't show Keep an Activity Log or Settings File unless Kodiak Cleaner came from the Microsoft Store.
+
 ## [0.9.56 Beta] - 2026-12-09
 
 ### New
