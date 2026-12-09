@@ -332,6 +332,7 @@ final class AppModel: ObservableObject {
             if settings.resourceWatch { ResourceRecorder.shared.start() }
             startDueWatch()
             UnusualUseWatch.shared.start()
+            HiddenActivityWatch.shared.start()
             let quick = settings.driveHealthQuick
             DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
                 DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")

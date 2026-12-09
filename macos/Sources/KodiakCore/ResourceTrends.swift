@@ -128,7 +128,7 @@ public enum ResourceTrends {
                             newCheck: (String, TimeInterval, TimeInterval) -> Bool = ResourceTrends.isNew) -> [Trend] {
         let recentFrom = now - recent, usualFrom = recentFrom - usual
         var groups: [String: [ResourceWatch.Row]] = [:]
-        for row in rows where row.program != ResourceWatch.total && row.samples > 0 && Double(row.hour) * 3600 >= usualFrom {
+        for row in rows where row.program != ResourceWatch.total && !row.program.hasPrefix("_") && row.samples > 0 && Double(row.hour) * 3600 >= usualFrom {
             groups[row.program, default: []].append(row)
         }
         var found: [Trend] = []

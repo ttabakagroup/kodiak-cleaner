@@ -33,6 +33,7 @@ enum RunningTasks {
         if WiperModel.shared.busy {
             tasks.append(RunningTask(page: .wiper, title: "Wiping", fraction: WiperModel.shared.percent.map { min(1, max(0, $0 / 100)) }))
         }
+        if HiddenActivityWatch.shared.checking { tasks.append(RunningTask(page: .resources, title: "Checking Hidden Activity", fraction: nil)) }
         if UsbWriterState.shared.busy { tasks.append(RunningTask(page: .usbwriter, title: "Writing the USB Drive", fraction: UsbWriterState.shared.fraction)) }
         let now = Date()
         let ids = Set(tasks.map(\.id))

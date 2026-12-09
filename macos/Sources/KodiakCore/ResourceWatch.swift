@@ -122,6 +122,18 @@ public enum ResourceWatch {
             rows[key] = row
         }
 
+        /// Hidden Activity's "_unseen" row: processor seconds no process accounts for (cpuSeconds) over core-seconds watched
+        /// (memoryPeak holds those for this row).
+        public mutating func addUnseen(now: TimeInterval, seconds: Double, watched: Double) {
+            let hour = Int(now / 3600)
+            let key = "\(hour)|\(HiddenActivity.unseen)"
+            var row = rows[key] ?? Row(hour: hour, program: HiddenActivity.unseen, name: "Use No Program Accounts For")
+            row.cpuSeconds += seconds
+            row.memoryPeak += Int64(watched)
+            row.samples += 1
+            rows[key] = row
+        }
+
         /// Rows of hours that have ended (they won't change again).
         public mutating func takeFinished(now: TimeInterval) -> [Row] {
             let hour = Int(now / 3600)
@@ -133,7 +145,7 @@ public enum ResourceWatch {
         public var current: [Row] { Array(rows.values) }
     }
 
-    static func dayFile(_ hour: Int, _ base: String) -> String {
+    public static func dayFile(_ hour: Int, _ base: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "UTC")
@@ -175,8 +187,10 @@ public enum ResourceWatch {
         }
     }
 
-    /// Adds rows to their day files; a row for an hour and program already there replaces it.
-    public static func writeRows(_ rows: [Row], base: String? = nil) {
+    /// Adds rows to their day files; a row for an hour and program already there replaces it. Returns the bytes written.
+    @discardableResult
+    public static func writeRows(_ rows: [Row], base: String? = nil) -> Int {
+        var written = 0
         let base = base ?? folder
         try? FileManager.default.createDirectory(atPath: base, withIntermediateDirectories: true)
         for (path, new) in Dictionary(grouping: rows, by: { dayFile($0.hour, base) }) {
@@ -188,7 +202,9 @@ public enum ResourceWatch {
             }
             let text = ([fields.joined(separator: ",")] + lines).joined(separator: "\n") + "\n"
             try? text.write(toFile: path, atomically: true, encoding: .utf8)
+            written += text.utf8.count
         }
+        return written
     }
 
     /// Deletes day files older than keepDays. Returns how many.
@@ -237,7 +253,7 @@ public enum ResourceWatch {
 
     /// The programs (not the total), busiest first: by processor time, or by the most memory held.
     public static func busiest(_ found: [String: Summary], order: String = "cpu") -> [(String, Summary)] {
-        found.filter { $0.key != total }.map { ($0.key, $0.value) }.sorted { a, b in
+        found.filter { $0.key != total && !$0.key.hasPrefix("_") }.map { ($0.key, $0.value) }.sorted { a, b in
             if order == "memory" { return a.1.memoryPeak != b.1.memoryPeak ? a.1.memoryPeak > b.1.memoryPeak : a.1.name.lowercased() < b.1.name.lowercased() }
             if a.1.cpuSeconds != b.1.cpuSeconds { return a.1.cpuSeconds > b.1.cpuSeconds }
             return a.1.memoryPeak != b.1.memoryPeak ? a.1.memoryPeak > b.1.memoryPeak : a.1.name.lowercased() < b.1.name.lowercased()

@@ -16,7 +16,7 @@ THEME_FILES = {"Themes.swift", "Theme.swift"}
 SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "per",
                "the", "to", "vs", "via", "with"}
 # Phrasal verbs whose small word is part of the verb and so capitalized ("Look Into It", as Windows' Is This Normal?).
-PHRASAL_VERBS = {("look", "into")}
+PHRASAL_VERBS = {("look", "into"), ("run", "on")}
 # Names that keep their own spelling.
 LOWERCASE_NAMES = {"npm", "pip", "macOS", "e.g", "cron", "zsh", "eyJpZCI6Ij"}
 

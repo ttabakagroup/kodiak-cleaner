@@ -46,7 +46,7 @@ Kodiak Cleaner for Mac is the Mac edition of Kodiak Cleaner by Ted Tabaka: a sma
 - **Programs:** every app with its version, source and size. Uninstall moves it to the Trash, then offers the files it left in your Library. History puts an app back while it's still in the Trash.
 
 ### Tools: Resource Watch
-- Which programs used the most processor time and memory over the last hour, day, week or month, recorded while Kodiak Cleaner is open (off until turned on). Is This Normal? asks about programs using far more than they usually do.
+- Which programs used the most processor time and memory over the last hour, day, week or month, recorded while Kodiak Cleaner is open (off until turned on). Is This Normal? asks about programs using far more than they usually do. Hidden Activity lists new launch daemons and agents, programs that run on and off, hidden processes, unexplained processor use, crypto miners and AI tools, and saves a report.
 
 ### Tools: Update History
 - Every macOS update, App Store app and installer package, newest first, with search, filters and Save as CSV. Read-only.

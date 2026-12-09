@@ -7,7 +7,7 @@ import Foundation
 /// Duplicate Finder's Keep Original and Every Drive, and Drive Wiper's Erase a Drive to Give Away.
 public enum ToolViews {
     /// The tools with the switch (page keys). Drive Health keeps driveHealthAdvanced as its last view.
-    public static let keys = ["drivehealth", "duplicates", "rename", "usbwriter", "wiper"]
+    public static let keys = ["drivehealth", "duplicates", "rename", "resources", "usbwriter", "wiper"]
     /// Last Used or Recommended (= Simple; Ted, 2026-12-06: "keep it simple"). An older "advanced" reads as Last Used.
     public static let openInChoices = [("last", "Last Used"), ("simple", "Recommended")]
 

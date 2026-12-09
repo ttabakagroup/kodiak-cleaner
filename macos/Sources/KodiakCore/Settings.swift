@@ -94,6 +94,10 @@ public struct AppSettings: Codable, Equatable {
     public var resourceNormal: [String] = []
     public var resourceAsked: [String] = []
     public var resourceTrusted: [String] = []
+    /// Hidden Activity (Windows 0.9.56): check 2 minutes after start and every 6 hours while recording; the look back for
+    /// new services and programs that run on and off (30, 60 or 90 days).
+    public var resourceHiddenActivity = true
+    public var resourceNewServiceDays = 30
     // Supporter
     public var supporterCode = ""
     public var showBadge = true
@@ -161,6 +165,8 @@ public struct AppSettings: Codable, Equatable {
         resourceNormal = get(.resourceNormal, d.resourceNormal)
         resourceAsked = get(.resourceAsked, d.resourceAsked)
         resourceTrusted = get(.resourceTrusted, d.resourceTrusted)
+        resourceHiddenActivity = get(.resourceHiddenActivity, d.resourceHiddenActivity)
+        resourceNewServiceDays = HiddenActivity.dayChoices.contains(get(.resourceNewServiceDays, d.resourceNewServiceDays)) ? get(.resourceNewServiceDays, d.resourceNewServiceDays) : 30
         resourceKeepDays = ResourceWatch.keepChoices.contains(get(.resourceKeepDays, d.resourceKeepDays)) ? get(.resourceKeepDays, d.resourceKeepDays) : 30
         if !["default", "a-z"].contains(settingsSort) { settingsSort = "default" }
         confirmBeforeCleaning = get(.confirmBeforeCleaning, d.confirmBeforeCleaning)
