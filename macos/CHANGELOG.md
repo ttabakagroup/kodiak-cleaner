@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.25 Dev] - 2026-12-09
+
+### Settings
+- **Search Settings shows only what matches** (as the Windows edition): when Find a Tool's Search Settings opens a page, the page shows only the cards and switches that hold every word you typed, each switch with its card, and hides the rest. A note under the page title says so, with Show All to see the whole page again; opening another page shows it whole. A card whose title or help matches keeps everything in it. Not on the Mac yet: the Windows edition's search box above the Settings list (on the Mac, search from Find a Tool).
+
 ## [0.8.24 Dev] - 2026-12-07
 
 ### Tools

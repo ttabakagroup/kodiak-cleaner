@@ -65,7 +65,7 @@ struct SettingsView: View {
                 .padding(.bottom, 4)
                 ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                     if let page = entry.0 {
-                        Button { model.settingsPage = page } label: { Label(entry.1, systemImage: entry.2).labelStyle(SidebarLabelStyle()) }
+                        Button { model.settingsFilter = nil; model.settingsPage = page } label: { Label(entry.1, systemImage: entry.2).labelStyle(SidebarLabelStyle()) }
                             .kcButton(.nav(selected: model.settingsPage == page))
                             .accessibilityAddTraits(model.settingsPage == page ? .isSelected : [])
                     } else {
@@ -89,11 +89,21 @@ struct SettingsView: View {
                     .font(theme.body(11)).foregroundStyle(theme.muted).padding(.top, 10)
                 }
                 .environment(\.settingsFocus, model.settingsFocus)
+                .environment(\.settingsShown, shown)
+                .environment(\.settingsFilterNote, shown == nil ? nil : SettingsFilterNote(words: model.settingsFilter ?? "",
+                                                                                                 showAll: { model.settingsFilter = nil }))
                 // Search Settings: scroll to what it found, mark it for a moment, then let it go.
                 .onChange(of: model.settingsFocus) { reveal(proxy) }
                 .onAppear { reveal(proxy) }
             }
         }
+    }
+
+    /// While Search Settings filters the page: the cards and switches it keeps (nil = the whole page).
+    private var shown: Set<String>? {
+        guard let words = model.settingsFilter else { return nil }
+        let name = entries.first { $0.0 == model.settingsPage }?.1 ?? ""
+        return SettingsIndex.shown(words, page: model.settingsPage, name: name)
     }
 
     private func reveal(_ proxy: ScrollViewProxy) {

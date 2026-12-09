@@ -189,8 +189,13 @@ struct SwitchRow: View {
     @Binding var isOn: Bool
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.settingsShown) private var shown
 
     var body: some View {
+        if shown == nil || shown!.contains(title) { row }
+    }
+
+    private var row: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 // A switch that can't be changed yet is greyed out, its name included.
@@ -210,8 +215,14 @@ struct Card<Content: View>: View {
     var subtitle: String? = nil
     @ViewBuilder var content: Content
     @Environment(\.theme) private var theme
+    @Environment(\.settingsShown) private var shown
 
     var body: some View {
+        // Search Settings shows only the cards that hold the words (a card without a title always shows).
+        if let title, let shown, !shown.contains(title) { EmptyView() } else { card }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let title { Text(title).font(theme.display(17)).foregroundStyle(theme.text) }
             if let subtitle { Caption(subtitle) }
@@ -287,6 +298,7 @@ struct PageHeader: View {
     var title: String
     var subtitle: String
     @Environment(\.theme) private var theme
+    @Environment(\.settingsFilterNote) private var note
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -294,6 +306,18 @@ struct PageHeader: View {
             Text(subtitle).font(theme.body(13)).foregroundStyle(theme.muted)
         }
         .padding(.bottom, 4)
+        // A Settings page Search Settings filtered: what it shows, with Show All (as the Windows edition).
+        if let note {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(theme.muted)
+                Text("Showing only the settings that match \u{201C}\(note.words)\u{201D}.").font(theme.body(13)).foregroundStyle(theme.text)
+                Spacer(minLength: 12)
+                Button("Show All", action: note.showAll).kcButton(.secondary)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.line, lineWidth: 1))
+        }
     }
 }
 

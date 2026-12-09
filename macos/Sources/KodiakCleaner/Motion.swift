@@ -118,6 +118,27 @@ extension EnvironmentValues {
     }
 }
 
+private struct SettingsShownKey: EnvironmentKey { static let defaultValue: Set<String>? = nil }
+private struct SettingsFilterNoteKey: EnvironmentKey { static var defaultValue: SettingsFilterNote? { nil } }
+
+/// What a filtered Settings page is showing, for the note under its title (as the Windows edition).
+struct SettingsFilterNote {
+    let words: String
+    let showAll: () -> Void
+}
+
+extension EnvironmentValues {
+    /// While Search Settings filters the page: the cards and switches that stay (nil = everything shows).
+    var settingsShown: Set<String>? {
+        get { self[SettingsShownKey.self] }
+        set { self[SettingsShownKey.self] = newValue }
+    }
+    var settingsFilterNote: SettingsFilterNote? {
+        get { self[SettingsFilterNoteKey.self] }
+        set { self[SettingsFilterNoteKey.self] = newValue }
+    }
+}
+
 /// Gives a card or switch an id Search Settings can scroll to, and marks it while it's the one found.
 private struct SearchMark: ViewModifier {
     let title: String

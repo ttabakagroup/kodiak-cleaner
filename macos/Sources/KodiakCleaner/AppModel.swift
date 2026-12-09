@@ -143,6 +143,8 @@ final class AppModel: ObservableObject {
     @Published var page: Page = .home
     /// Search Settings: the card or switch to scroll to and mark for a moment.
     @Published var settingsFocus: String?
+    /// The words Search Settings looked for: the page shows only what matches until Show All or another page (Windows 0.9.55).
+    @Published var settingsFilter: String?
     /// Opens the main window again after it was closed to the menu bar (set by RootView).
     var openMainWindow: (() -> Void)?
     @Published var settingsPage: SettingsPage = .general
@@ -224,11 +226,13 @@ final class AppModel: ObservableObject {
     @discardableResult
     func searchSettings(_ words: String) -> Bool {
         guard let hit = SettingsIndex.find(words) else {
+            settingsFilter = nil
             showSettings(.general)
             showNotice("Nothing in Settings matches \u{201C}\(words)\u{201D}.")
             return false
         }
         showSettings(hit.page)
+        settingsFilter = words
         settingsFocus = hit.title
         return true
     }
