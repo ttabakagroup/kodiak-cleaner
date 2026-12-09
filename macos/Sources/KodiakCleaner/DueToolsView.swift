@@ -89,7 +89,7 @@ struct DueToolsView: View {
             .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
             LabeledCheckbox(title: "Run Them Automatically, Without Asking", isOn: $auto)
             HStack {
-                Button("Change Reminders") { close { model.settingsPage = .general; model.page = .settings } }.kcButton(.secondary)
+                Button("Change Reminders") { close { model.settingsPage = .tools; model.page = .settings } }.kcButton(.secondary)
                 Spacer()
                 Button("Remind Me Tomorrow") { close {} }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 Button { run(due.map(\.tool.key).filter { ticked.contains($0) }) } label: { Label("Run Now", systemImage: "play.fill") }
@@ -155,18 +155,27 @@ struct DueToolsView: View {
     }
 }
 
-/// Settings > General > Tools That Are Due.
+/// Settings > Tools > Reminders for Tools That Are Due.
 struct DueToolsCard: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
 
     var body: some View {
         let runs = DueTools.loadRuns()
-        Card(title: "Tools That Are Due", subtitle: "Some tools work best when they run every so often: Check My Mac and Drive Health keep their reports and history up to date. Each run only reads; nothing is fixed, cleaned or removed.") {
+        Card(title: "Reminders for Tools That Are Due", subtitle: "Some tools work best when they run every so often: Check My Mac and Drive Health keep their reports and history up to date. Each run only reads; nothing is fixed, cleaned or removed.") {
             SwitchRow(title: "Remind Me When Tools Are Due", help: "A pop-up lists the tools that haven't run within their period, at most once a day, with Run Now.",
                       isOn: $model.settings.dueRemind)
             SwitchRow(title: "Run Them Automatically", help: "Tools that are due run by themselves in the background instead, and a notice says what ran.",
                       isOn: $model.settings.dueAutoRun)
+            PickerRow(title: "See What's Due Now", help: "Lists the tools that are due now, with Run Now.") {
+                Button("Check Now") {
+                    if model.lookForDueTools(includeNew: true, fromSettings: true).isEmpty {
+                        model.showNotice("Nothing is due. Every watched tool has run within its period.")
+                    }
+                }
+                .kcButton(.secondary)
+            }
+            Text("Tools and How Often They Run").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
             ForEach(DueTools.all, id: \.key) { tool in
                 HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -187,13 +196,8 @@ struct DueToolsCard: View {
                     Button("Open \(tool.name)") { if let page = Page(rawValue: tool.key) { model.page = page } }
                     Button("Don't Watch") { model.settings.dueDays[tool.key] = 0 }
                 }
+                .subSetting()
             }
-            Button("Check Now") {
-                if model.lookForDueTools(includeNew: true, fromSettings: true).isEmpty {
-                    model.showNotice("Nothing is due. Every watched tool has run within its period.")
-                }
-            }
-            .kcButton(.secondary)
         }
     }
 }

@@ -2,7 +2,7 @@ import Foundation
 
 /// Simple and Advanced views (Ted, 2026-12-06; the Windows edition's one-click audit, ToolViews.cs, and the Linux edition's
 /// tool_views). Tools with many settings open in Simple (one main button, safe picks) or Advanced (every setting, starting from
-/// Simple's picks). Settings > General > Open Tools In picks Simple, Advanced or the view each tool was last left in
+/// Simple's picks). Settings > Tools > Open Tools In picks Simple, Advanced or the view each tool was last left in
 /// (AppSettings.openToolsIn and toolViews). Also the rules behind Mass Rename's Simple choices, Check My Mac's Fix What It Can,
 /// Duplicate Finder's Keep Original and Every Drive, and Drive Wiper's Erase a Drive to Give Away.
 public enum ToolViews {

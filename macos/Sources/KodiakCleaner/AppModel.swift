@@ -80,7 +80,7 @@ enum Page: String, CaseIterable {
 }
 
 enum SettingsPage: String, CaseIterable {
-    case general, cleaning, triggers, tools, appearance, supporter, feedback, undo, changelog, privacy, terms, developer
+    case general, cleaning, triggers, tools, appearance, supporter, feedback, application, undo, changelog, privacy, terms, developer
 }
 
 /// A themed pop-up. Risky choices use the danger style, and Cancel stays the default.
@@ -269,7 +269,7 @@ final class AppModel: ObservableObject {
         settings.searchChanged = SettingsSearch.noteChanged(settings.searchChanged, settingsPage.rawValue + "|" + title)
     }
 
-    // MARK: Simple and Advanced (ToolViews; Settings > General > Open Tools In)
+    // MARK: Simple and Advanced (ToolViews; Settings > Tools > Open Tools In)
 
     func startsSimple(_ key: String) -> Bool {
         ToolViews.startsSimple(key, openIn: settings.openToolsIn, last: settings.toolViews)
