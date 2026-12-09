@@ -1,6 +1,5 @@
 using KodiakCleaner.Core.Updates;
 using System.Windows;
-using WinForms = System.Windows.Forms;
 
 namespace KodiakCleaner.App;
 
@@ -11,7 +10,8 @@ namespace KodiakCleaner.App;
 public sealed class TrayIcon : IDisposable
 {
     private readonly Window _window;
-    private WinForms.NotifyIcon? _icon;
+    private NativeTrayIcon? _icon;
+    private System.Windows.Controls.ContextMenu? _menu;
 
     /// <summary>The main window's icon (Settings turns Always Show the Tray Icon on and off through it).</summary>
     public static TrayIcon? Current { get; private set; }
@@ -59,7 +59,7 @@ public sealed class TrayIcon : IDisposable
         if (!_toldAboutTray && _icon is not null)
         {
             _toldAboutTray = true;
-            _icon.ShowBalloonTip(4000, AppInfo.Name, $"{AppInfo.Name} is still running here. Right-click the icon and choose Exit to quit.", WinForms.ToolTipIcon.None);
+            _icon.ShowBalloon(AppInfo.Name, $"{AppInfo.Name} is still running here. Right-click the icon and choose Exit to quit.", warning: false);
         }
     }
 
@@ -77,16 +77,12 @@ public sealed class TrayIcon : IDisposable
     private void Show()
     {
         if (_icon is not null) { _icon.Visible = true; return; }
-        _icon = new WinForms.NotifyIcon
-        {
-            Text = AppInfo.Name,
-            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Integration.ExePath),
-            Visible = true,
-            ContextMenuStrip = TrayMenu.Create(TrayMenuTheme.Current),
-        };
+        _icon = new NativeTrayIcon { Text = AppInfo.Name };
+        _icon.SetIcon(TrayIconImages.AppIcon(), owned: true);
+        _icon.Visible = true;
         // Ted (2026-12-05): the everyday jobs from the tray: open, run a clean, fix the registry, exit. Drawn in the app's own
         // scheme (Ted, 2026-12-06), with the same icons as the app's buttons.
-        var menu = _icon.ContextMenuStrip;
+        var menu = _menu = TrayMenu.Create(TrayMenuTheme.Current);
         TrayMenu.Add(menu, $"Open {AppInfo.Name}", "\uE8A7", Reopen);
         TrayMenu.Add(menu, "Show Running Tasks", "\uE9F5", ShowRunningTasks);
         TrayMenu.Line(menu);
@@ -99,10 +95,11 @@ public sealed class TrayIcon : IDisposable
             _exiting = true;
             Application.Current.Shutdown();
         });
-        _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) Reopen(); };
-        _icon.DoubleClick += (_, _) => Reopen();
-        _icon.BalloonTipClicked += (_, _) => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
-        _icon.BalloonTipClosed += (_, _) => OnBalloonClosed();
+        _icon.Click += Reopen;
+        _icon.DoubleClick += Reopen;
+        _icon.RightClick += () => NativeTrayIcon.ShowMenu(menu);
+        _icon.BalloonClicked += () => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
+        _icon.BalloonClosed += OnBalloonClosed;
     }
 
     /// <summary>Start Kodiak Cleaner When Windows Starts with Start in the System Tray: the window stays hidden until opened.</summary>
@@ -128,7 +125,7 @@ public sealed class TrayIcon : IDisposable
             _iconOnlyForBalloon = _window.IsVisible;
         }
         _onBalloonClick = onClick;
-        _icon!.ShowBalloonTip(10000, title, text, WinForms.ToolTipIcon.Warning);
+        _icon!.ShowBalloon(title, text, warning: true);
     }
 
     private void OnBalloonClosed()
@@ -170,8 +167,8 @@ public sealed class TrayIcon : IDisposable
         if (Current == this) Current = null;
         _window.StateChanged -= OnStateChanged;
         _window.Closing -= OnClosing;
+        if (_menu is not null) _menu.IsOpen = false;
         if (_icon is null) return;
-        _icon.Visible = false;
         _icon.Dispose();
     }
 }

@@ -1,11 +1,8 @@
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
-using System.Runtime.InteropServices;
+using System.Globalization;
 using System.Windows;
+using System.Windows.Media;
 using KodiakCleaner.Core.Tools.ResourceWatch;
 using KodiakCleaner.Core.Tools.TaskManager;
-using WinForms = System.Windows.Forms;
 
 namespace KodiakCleaner.App;
 
@@ -17,22 +14,24 @@ namespace KodiakCleaner.App;
 /// </summary>
 public sealed class TaskManagerTray : IDisposable
 {
-    private readonly WinForms.NotifyIcon _icon;
+    private readonly NativeTrayIcon _icon;
+    private readonly System.Windows.Controls.ContextMenu _menu;
     private readonly SystemUsage _usage = new();
-    private Icon? _drawn;
     private int _lastShown = -1;
 
     public TaskManagerTray()
     {
-        _icon = new WinForms.NotifyIcon { Text = $"{AppInfo.Name}: CPU and Memory", ContextMenuStrip = TrayMenu.Create(TrayMenuTheme.Current) };
-        TrayMenu.Add(_icon.ContextMenuStrip, "Open Task Manager", "\uE7C4", Open);
-        TrayMenu.Add(_icon.ContextMenuStrip, "Turn Off This Readout", "\uE711", () =>
+        _icon = new NativeTrayIcon { Text = $"{AppInfo.Name}: CPU and Memory" };
+        _menu = TrayMenu.Create(TrayMenuTheme.Current);
+        TrayMenu.Add(_menu, "Open Task Manager", "\uE7C4", Open);
+        TrayMenu.Add(_menu, "Turn Off This Readout", "\uE711", () =>
         {
             Settings.Current.TaskManagerTrayReadout = false;
             Settings.Current.Save();
             TaskManagerTools.UpdateListening();
         });
-        _icon.Click += (_, e) => { if (e is WinForms.MouseEventArgs { Button: WinForms.MouseButtons.Left }) Open(); };
+        _icon.Click += Open;
+        _icon.RightClick += () => NativeTrayIcon.ShowMenu(_menu);
         _usage.CpuPercent(); // primes the first reading
         Draw(0, "");
     }
@@ -60,57 +59,23 @@ public sealed class TaskManagerTray : IDisposable
         if (tip.Length > 0) _icon.Text = tip;
         if (percent == _lastShown) return;
         _lastShown = percent;
-        var back = ThemeColor("Primary", System.Drawing.SystemColors.Highlight);
-        var fore = ThemeColor("OnPrimary", System.Drawing.SystemColors.HighlightText);
-        using var bmp = new Bitmap(32, 32);
-        using (var g = Graphics.FromImage(bmp))
+        var theme = TrayMenuTheme.Current();
+        var text = percent >= 100 ? "99" : percent.ToString(CultureInfo.InvariantCulture);
+        var icon = TrayIconImages.Draw(32, dc =>
         {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            using var bg = new SolidBrush(back);
-            using var path = Rounded(new Rectangle(0, 0, 31, 31), 7);
-            g.FillPath(bg, path);
-            var text = percent >= 100 ? "99" : percent.ToString();
-            using var font = new Font("Segoe UI", text.Length > 1 ? 15f : 18f, System.Drawing.FontStyle.Bold, GraphicsUnit.Pixel);
-            using var fg = new SolidBrush(fore);
-            var size = g.MeasureString(text, font);
-            g.DrawString(text, font, fg, (32 - size.Width) / 2 + 0.5f, (32 - size.Height) / 2 + 1);
-        }
-        var handle = bmp.GetHicon();
-        var icon = (Icon)Icon.FromHandle(handle).Clone();
-        DestroyIcon(handle);
-        _icon.Icon = icon;
-        _drawn?.Dispose();
-        _drawn = icon;
+            var back = new SolidColorBrush(theme.Primary);
+            var fore = new SolidColorBrush(theme.OnPrimary);
+            dc.DrawRoundedRectangle(back, null, new Rect(0, 0, 32, 32), 7, 7);
+            var face = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+            var shape = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, text.Length > 1 ? 15 : 18, fore, 1.0);
+            dc.DrawText(shape, new Point((32 - shape.Width) / 2, (32 - shape.Height) / 2));
+        });
+        _icon.SetIcon(icon, owned: true);
     }
-
-    private static GraphicsPath Rounded(Rectangle r, int radius)
-    {
-        var p = new GraphicsPath();
-        int d = radius * 2;
-        p.AddArc(r.X, r.Y, d, d, 180, 90);
-        p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-        p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-        p.CloseFigure();
-        return p;
-    }
-
-    private static System.Drawing.Color ThemeColor(string key, System.Drawing.Color fallback)
-    {
-        var brush = Application.Current?.TryFindResource(key) as System.Windows.Media.SolidColorBrush;
-        if (brush is null) return fallback; // before a theme is loaded: Windows' own
-        var c = brush.Color;
-        return System.Drawing.Color.FromArgb(c.A, c.R, c.G, c.B);
-    }
-
-    [DllImport("user32.dll")]
-    private static extern bool DestroyIcon(IntPtr handle);
 
     public void Dispose()
     {
-        _icon.Visible = false;
+        _menu.IsOpen = false;
         _icon.Dispose();
-        _drawn?.Dispose();
     }
 }

@@ -1,8 +1,9 @@
-using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using KodiakCleaner.Core.Util;
-using WinForms = System.Windows.Forms;
 
 namespace KodiakCleaner.App;
 
@@ -20,20 +21,19 @@ public sealed class WorkingIcon : IDisposable
     private const int FrameMs = 90;
 
     private readonly RunLog _run;
-    private readonly Icon[] _frames;
     private readonly TrayMenuTheme _menuTheme;
     private readonly Thread _thread;
     private readonly ManualResetEventSlim _ready = new();
-    private WinForms.NotifyIcon? _icon;
-    private WinForms.Timer? _timer;
-    private SynchronizationContext? _loop;
+    private IntPtr[] _frames = [];
+    private NativeTrayIcon? _icon;
+    private DispatcherTimer? _timer;
+    private Dispatcher? _loop;
     private int _frame;
 
-    private WorkingIcon(RunLog run, Icon[] frames, TrayMenuTheme menuTheme)
+    private WorkingIcon(RunLog run, TrayMenuTheme menuTheme)
     {
         _run = run;
-        _frames = frames;
-        _menuTheme = menuTheme with { Font = (Font)menuTheme.Font.Clone(), IconFont = (Font)menuTheme.IconFont.Clone() }; // its own copies for its own thread
+        _menuTheme = menuTheme; // colors and fonts only, so its own thread can use them
         _thread = new Thread(Loop) { IsBackground = true, Name = "Kodiak Cleaner moving icon" };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
@@ -47,16 +47,17 @@ public sealed class WorkingIcon : IDisposable
         if (!Settings.Current.WorkingIcon) return null;
         try
         {
-            Icon[] frames;
             TrayMenuTheme menu;
-            if (System.Windows.Application.Current is not { } app) (frames, menu) = (Draw(), TrayMenuTheme.Current());
+            if (System.Windows.Application.Current is not { } app) menu = TrayMenuTheme.Current();
             else if (app.Dispatcher.CheckAccess())
             {
                 if (app.MainWindow is null) ThemeManager.Apply(); // a run with no window: load the scheme's colors first
-                (frames, menu) = (Draw(), TrayMenuTheme.Current());
+                menu = TrayMenuTheme.Current();
             }
-            else (frames, menu) = app.Dispatcher.Invoke(() => (Draw(), TrayMenuTheme.Current())); // a scheduled cleaning in the open copy: the colors live on the window's thread
-            return new WorkingIcon(run, frames, menu);
+            else menu = app.Dispatcher.Invoke(TrayMenuTheme.Current); // a scheduled cleaning in the open copy: the colors live on the window's thread
+            var icon = new WorkingIcon(run, menu);
+            if (icon._icon is null) { icon.Dispose(); return null; }
+            return icon;
         }
         // Never let an icon stop the cleaning (no desktop to draw on, e.g. a task that runs whether or not anyone is signed in).
         catch (Exception e) when (e is ExternalException or InvalidOperationException or ArgumentException or System.ComponentModel.Win32Exception)
@@ -70,33 +71,38 @@ public sealed class WorkingIcon : IDisposable
     {
         try
         {
-            WinForms.Application.SetHighDpiMode(WinForms.HighDpiMode.PerMonitorV2);
-            _loop = new WinForms.WindowsFormsSynchronizationContext();
-            SynchronizationContext.SetSynchronizationContext(_loop);
+            _loop = Dispatcher.CurrentDispatcher;
+            _frames = Draw(_menuTheme);
             // The menu is drawn in the scheme's colors (Ted, 2026-12-06), taken on the window's thread before this one started.
-            _icon = new WinForms.NotifyIcon { Icon = _frames[0], Text = Tip(_run.Status), ContextMenuStrip = TrayMenu.Create(() => _menuTheme) };
-            var open = TrayMenu.Add(_icon.ContextMenuStrip, "Open Log", "\uE8A5", () => { if (_run.Status.LogFile is { } f) Shell.OpenFile(f); });
-            open.Enabled = _run.Status.LogFile is not null;
-            TrayMenu.Line(_icon.ContextMenuStrip);
-            var stop = TrayMenu.Add(_icon.ContextMenuStrip, "Stop After This Item", "\uE71A", null);
-            stop.Click += (_, _) => { _run.Stop(); stop.Enabled = false; stop.Text = "Stopping After This Item"; };
-            _icon.DoubleClick += (_, _) => { if (_run.Status.LogFile is { } f) Shell.OpenFile(f); };
+            var menu = TrayMenu.Create(() => _menuTheme);
+            _icon = new NativeTrayIcon { Text = Tip(_run.Status) };
+            _icon.SetIcon(_frames[0], owned: false);
+            var open = TrayMenu.Add(menu, "Open Log", "\uE8A5", () => { if (_run.Status.LogFile is { } f) Shell.OpenFile(f); });
+            open.IsEnabled = _run.Status.LogFile is not null;
+            TrayMenu.Line(menu);
+            var stop = TrayMenu.Add(menu, "Stop After This Item", "\uE71A", null);
+            stop.Click += (_, _) => { _run.Stop(); stop.IsEnabled = false; stop.Header = "Stopping After This Item"; };
+            _icon.RightClick += () => NativeTrayIcon.ShowMenu(menu);
+            _icon.DoubleClick += () => { if (_run.Status.LogFile is { } f) Shell.OpenFile(f); };
             _icon.Visible = true;
-            _timer = new WinForms.Timer { Interval = FrameMs };
-            _timer.Tick += (_, _) => { _frame = (_frame + 1) % _frames.Length; if (_icon is not null) _icon.Icon = _frames[_frame]; };
+            _timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(FrameMs) };
+            _timer.Tick += (_, _) => { _frame = (_frame + 1) % _frames.Length; _icon?.SetIcon(_frames[_frame], owned: false); };
             _timer.Start();
         }
-        catch (Exception e) when (e is ExternalException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        catch (Exception e) when (e is ExternalException or InvalidOperationException or System.ComponentModel.Win32Exception or ArgumentException)
         {
             ActivityLog.Write("Cleaner", "The moving icon couldn't be shown: " + e.Message);
+            _icon?.Dispose();
+            _icon = null;
+            _loop = null; // this thread ends here, so nothing is left to shut down
             _ready.Set();
             return;
         }
         _ready.Set();
-        WinForms.Application.Run();
+        Dispatcher.Run();
     }
 
-    private void OnChanged(RunStatusEntry s) => _loop?.Post(_ => { if (_icon is not null) _icon.Text = Tip(s); }, null);
+    private void OnChanged(RunStatusEntry s) => _loop?.BeginInvoke(() => { if (_icon is not null) _icon.Text = Tip(s); });
 
     /// <summary>"Kodiak Cleaner: Clean Everything" and the current item, cut to Windows' 127 characters.</summary>
     public static string Tip(RunStatusEntry s)
@@ -107,42 +113,41 @@ public sealed class WorkingIcon : IDisposable
     }
 
     /// <summary>The frames: the app's icon with a ring a quarter-turn long going round in its bottom-right corner.</summary>
-    private static Icon[] Draw()
+    private static IntPtr[] Draw(TrayMenuTheme theme)
     {
-        var back = ThemeColor("Primary", SystemColors.Highlight);
-        var fore = ThemeColor("OnPrimary", SystemColors.HighlightText);
-        using var appIcon = Icon.ExtractAssociatedIcon(Integration.ExePath) ?? throw new InvalidOperationException("No app icon.");
-        using var baseBitmap = new Icon(appIcon, 32, 32).ToBitmap();
-        var frames = new Icon[Frames];
+        var bear = TrayIconImages.AppBitmap();
+        var back = new SolidColorBrush(theme.Primary);
+        var fore = theme.OnPrimary;
+        var frames = new IntPtr[Frames];
         for (int i = 0; i < Frames; i++)
         {
-            using var bmp = new Bitmap(32, 32);
-            using (var g = Graphics.FromImage(bmp))
+            int frame = i;
+            frames[i] = TrayIconImages.Draw(32, dc =>
             {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 // The dance (Ted, 2026-12-03): the bear sways side to side and hops a little at each sway, the whole time it works.
-                var (angle, hop) = DancePose(i);
-                var state = g.Save();
-                g.TranslateTransform(16, 30);
-                g.RotateTransform(angle);
-                g.TranslateTransform(-16, -30 + hop);
-                g.DrawImage(baseBitmap, 0, 0, 32, 32);
-                g.Restore(state);
-                var badge = new RectangleF(17.5f, 17.5f, 14, 14);
-                using var bg = new SolidBrush(back);
-                g.FillEllipse(bg, badge);
-                var ring = RectangleF.Inflate(badge, -3.6f, -3.6f);
-                using var track = new Pen(Color.FromArgb(90, fore), 2.2f);
-                g.DrawEllipse(track, ring);
-                using var pen = new Pen(fore, 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-                g.DrawArc(pen, ring, i * (360f / Frames) - 90, 110);
-            }
-            var handle = bmp.GetHicon();
-            frames[i] = (Icon)Icon.FromHandle(handle).Clone();
-            DestroyIcon(handle);
+                var (angle, hop) = DancePose(frame);
+                dc.PushTransform(new RotateTransform(angle, 16, 30));
+                dc.PushTransform(new TranslateTransform(0, hop));
+                dc.DrawImage(bear, new Rect(0, 0, 32, 32));
+                dc.Pop();
+                dc.Pop();
+                var center = new Point(24.5, 24.5);
+                dc.DrawEllipse(back, null, center, 7, 7);
+                const double ring = 3.4; // 7 minus the 3.6 inset
+                dc.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(90, fore.R, fore.G, fore.B)), 2.2), center, ring, ring);
+                dc.DrawGeometry(null, new Pen(new SolidColorBrush(fore), 2.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round },
+                    Arc(center, ring, frame * (360.0 / Frames) - 90, 110));
+            });
         }
         return frames;
+    }
+
+    private static Geometry Arc(Point center, double radius, double startDegrees, double sweepDegrees)
+    {
+        Point At(double degrees) => new(center.X + radius * Math.Cos(degrees * Math.PI / 180), center.Y + radius * Math.Sin(degrees * Math.PI / 180));
+        var figure = new PathFigure { StartPoint = At(startDegrees), IsClosed = false };
+        figure.Segments.Add(new ArcSegment(At(startDegrees + sweepDegrees), new Size(radius, radius), 0, sweepDegrees > 180, SweepDirection.Clockwise, true));
+        return new PathGeometry([figure]);
     }
 
     /// <summary>
@@ -155,35 +160,26 @@ public sealed class WorkingIcon : IDisposable
         return ((float)(9 * Math.Sin(t)), (float)(-2 * Math.Abs(Math.Sin(t))));
     }
 
-    private static Color ThemeColor(string key, Color fallback)
-    {
-        var brush = System.Windows.Application.Current?.TryFindResource(key) as System.Windows.Media.SolidColorBrush;
-        if (brush is null) return fallback;
-        var c = brush.Color;
-        return Color.FromArgb(c.A, c.R, c.G, c.B);
-    }
-
-    [DllImport("user32.dll")]
-    private static extern bool DestroyIcon(IntPtr handle);
-
     public void Dispose()
     {
         _run.Changed -= OnChanged;
         var loop = _loop;
-        if (loop is not null)
+        if (loop is not null && !loop.HasShutdownStarted)
         {
-            using var done = new ManualResetEventSlim();
-            loop.Post(_ =>
+            try
             {
-                _timer?.Stop();
-                _timer?.Dispose();
-                if (_icon is not null) { _icon.Visible = false; _icon.Dispose(); }
-                WinForms.Application.ExitThread();
-                done.Set();
-            }, null);
-            done.Wait(TimeSpan.FromSeconds(3));
+                loop.Invoke(() =>
+                {
+                    _timer?.Stop();
+                    _icon?.Dispose();
+                    _icon = null;
+                }, DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(3));
+            }
+            catch (Exception e) when (e is TimeoutException or TaskCanceledException or OperationCanceledException) { }
+            loop.InvokeShutdown();
         }
-        foreach (var f in _frames) f.Dispose();
+        foreach (var f in _frames) if (f != IntPtr.Zero) NativeTrayIcon.DestroyIcon(f);
+        _frames = [];
         _ready.Dispose();
     }
 }

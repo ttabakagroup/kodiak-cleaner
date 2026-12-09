@@ -72,4 +72,13 @@ public sealed class SizeReviewTests : IDisposable
         foreach (var part in new[] { "mscordbi", "mscordaccore", "Microsoft.DiaSymReader.Native.amd64", "clrgc", "clrgcexp" })
             Assert.Contains($"'{part}'", remove);
     }
+
+    [Fact]
+    public void Windows_Forms_stays_out()
+    {
+        // The tray icons were the only reason Windows Forms (about 9 MB of the download) shipped; they now use Shell_NotifyIcon.
+        var csproj = XDocument.Load(Repo.File("src", "KodiakCleaner.App", "KodiakCleaner.App.csproj"));
+        Assert.Empty(csproj.Descendants("UseWindowsForms"));
+        Assert.Contains("Shell_NotifyIcon", Repo.Read("src", "KodiakCleaner.App", "NativeTrayIcon.cs"));
+    }
 }

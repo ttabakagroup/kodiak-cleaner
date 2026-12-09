@@ -3,16 +3,13 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <!-- Only for the system tray icon (WPF has none). -->
-    <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>KodiakCleaner</AssemblyName>
     <RootNamespace>KodiakCleaner.App</RootNamespace>
     <StartupObject>KodiakCleaner.App.Program</StartupObject>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- WinForms is only used for the tray icon; WPF handles DPI through app.manifest. -->
-    <NoWarn>$(NoWarn);WFAC010;WFO0003</NoWarn>
+    <!-- No Windows Forms (size review, Ted 2026-12-09): the icons by the clock use Windows' own Shell_NotifyIcon (NativeTrayIcon). -->
   </PropertyGroup>
 
   <!-- dotnet publish -r win-x64 produces one self-contained KodiakCleaner.exe (no .NET install needed). -->
@@ -83,9 +80,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Keep WPF types unambiguous: WinForms is only used by its full name in TrayIcon.cs. -->
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
     <Using Include="System.IO" />
   </ItemGroup>
 

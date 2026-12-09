@@ -719,9 +719,11 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Pop-ups (0.8.19, Ted): always `Dialogs` (Confirm, Warn with a caution box, YesNoCancel, Info, Error), which shows the themed `MessageWindow`;
   never `MessageBox` directly. Yes/No pop-ups show No on the left and Yes on the right as the default (Enter) button (Ted, 0.8.50,
   replacing No as the default); Esc or closing means No. On a warning, Yes is a `DangerButton`.
-- Every menu follows the scheme (Ted, 2026-12-06): tray icons' menus come from `TrayMenu.Create` (a WinForms renderer that reads the
-  scheme's Surface/Text/Muted/Line/RowHover/AccentText and Radius on each open, Fredoka via AddFontMemResourceEx, Segoe Fluent glyphs,
-  Windows 11 rounded corners via DWM); never a plain ContextMenuStrip. Every TextBox style sets `ContextMenu` to `TextMenu` (Windows'
+- Every menu follows the scheme (Ted, 2026-12-06): tray icons' menus come from `TrayMenu.Create` (a WPF ContextMenu
+  carrying its own copy of Controls.xaml's menu look, colors read from the scheme on each open, so the moving icon's own thread can use it).
+  No Windows Forms (size review, Ted 2026-12-09: it was ~9 MB of the download): icons by the clock are `NativeTrayIcon` (Shell_NotifyIcon,
+  hidden HwndSource for clicks, re-added on TaskbarCreated), pictures from `TrayIconImages` (exe icon via PrivateExtractIcons, WPF drawings
+  to HICON); never add UseWindowsForms back (SizeReviewTests). Every TextBox style sets `ContextMenu` to `TextMenu` (Windows'
   own text box menu ignores implicit styles); read-only boxes show only Copy and Select All. `WindowMenu` replaces the title bar's
   window menu (right-click caption/icon, Alt+Space) with a themed ContextMenu that posts the same WM_SYSCOMMANDs. `ThemedMenuTests`
   checks these. Always Show the Tray Icon (`[Advanced] AlwaysShowTrayIcon`, default on, Ted 2026-12-06): `TrayIcon.SyncWithSetting` keeps the

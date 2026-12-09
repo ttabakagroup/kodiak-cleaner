@@ -17,6 +17,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - Smaller download: Kodiak Cleaner no longer carries .NET's built-in messages in 13 other languages or the parts only a developer's debugger uses. The program is about 6 MB smaller and works the same.
 - Kodiak Cleaner tidies up after itself in your Temp folder. Each version unpacked about 10 MB of its built-in Windows parts to Temp\.net the first time it ran, and those copies were never removed, so every update left one behind. Now only the copy in use is kept.
 - Checking for updates and reading what an update brings use less data: the website's answers come compressed.
+- Smaller download again: the icons by the clock (the tray icon, the CPU and Memory readout and the moving icon) and their menus are now drawn by Kodiak Cleaner itself instead of a whole extra Windows library. The program is about 8 MB smaller. The menus look and work the same.
 
 ## [0.9.57 Beta] - 2026-12-09
 

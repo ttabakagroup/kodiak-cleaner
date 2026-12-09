@@ -216,13 +216,15 @@ public sealed class RunLogTests : IDisposable
         Assert.Contains("var console = !silent && Output.Attach(openWindow: Has(\"console\"))", cli);
         // The moving icon never draws its own colors: they come from the scheme.
         var icon = Repo.Read("src", "KodiakCleaner.App", "WorkingIcon.cs");
-        Assert.Contains("ThemeColor(\"Primary\"", icon);
-        Assert.Contains("ThemeColor(\"OnPrimary\"", icon);
+        // (Since the size review, 2026-12-09, the scheme's Primary and OnPrimary arrive through TrayMenuTheme.)
+        Assert.Contains("theme.Primary", icon);
+        Assert.Contains("theme.OnPrimary", icon);
+        Assert.Matches(new Regex(@"Brush\(""Primary"""), Repo.Read("src", "KodiakCleaner.App", "TrayMenu.cs"));
         Assert.Contains("Settings.Current.WorkingIcon", icon);
         // It dances in every frame for the whole run (Ted, 2026-12-03), and the icon goes when the run ends, so idle stays still.
-        Assert.Contains("DancePose(i)", icon);
-        Assert.Contains("RotateTransform(angle)", icon);
-        Assert.Contains("_icon.Visible = false", icon);
+        Assert.Contains("DancePose(frame)", icon);
+        Assert.Contains("new RotateTransform(angle", icon);
+        Assert.Contains("_icon?.Dispose()", icon);
         Assert.Matches(new Regex(@"ini\.GetBool\(""General"", ""WorkingIcon"""), Repo.Read("src", "KodiakCleaner.App", "Settings.cs"));
         Assert.Contains("IsChecked=\"{Binding WorkingIcon}\"", Repo.Read("src", "KodiakCleaner.App", "Views", "SettingsView.xaml"));
         // The open window answers /status too.

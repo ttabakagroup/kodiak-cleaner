@@ -17,12 +17,12 @@ public class ThemedMenuTests
     [Fact]
     public void Tray_menus_are_made_by_TrayMenu()
     {
-        // A plain ContextMenuStrip is drawn in Windows' gray style; TrayMenu.Create gives it the scheme's colors, Fredoka and icons.
-        foreach (var file in Sources("*.cs").Where(f => Path.GetFileName(f) != "TrayMenu.cs"))
+        // TrayMenu.Create gives the tray menus the scheme's colors, Fredoka and icons. Since the size review (2026-12-09) they are WPF
+        // menus and nothing uses Windows Forms.
+        foreach (var file in Sources("*.cs"))
         {
             var text = File.ReadAllText(file);
-            Assert.DoesNotMatch(@"new\s+(WinForms\.|System\.Windows\.Forms\.)?ContextMenuStrip\s*\(", text);
-            Assert.DoesNotMatch(@"ContextMenuStrip\.Items\.Add\(", text);
+            Assert.DoesNotMatch(@"using\s+[^;]*System\.(Windows\.Forms|Drawing)\b|\bWinForms\.|ContextMenuStrip\s*[({]|new\s+(\w+\.)*NotifyIcon\s*[({]", text);
         }
         foreach (var name in new[] { "TrayIcon.cs", "TaskManagerTray.cs", "WorkingIcon.cs" })
             Assert.Contains("TrayMenu.Create(", Repo.Read("src", "KodiakCleaner.App", name));
