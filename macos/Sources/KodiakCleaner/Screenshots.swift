@@ -107,6 +107,16 @@ enum Screenshots {
         DriveHealthState.shared.status = "Sample: a hard drive whose replaced sectors keep growing, and this Mac's own drives."
         model.checkupAt = Date()
 
+        // Service Options (Windows 0.9.54): a sample launch agent, running, with Disabled picked. First, so the
+        // 4-minute screenshot limit on CI never cuts it off.
+        let options = ServiceOptionsState.shared
+        options.items = [Triggers.sampleAgent(kind: .globalAgent, label: "com.example.updater", name: "Example Updater",
+                                              path: "/Library/LaunchAgents/com.example.updater.plist")]
+        options.states = [options.items[0].id: .running(pid: 812)]
+        options.wanted = false
+        await capture(ServiceOptionsView(), dark: false, to: "\(folder)/service-options.png", model: model, fit: true)
+        options.items = []
+        options.wanted = nil
         let pages: [(String, Page, SettingsPage?)] = [
             ("home", .home, nil), ("checkup", .checkup, nil), ("settings-undo", .settings, .undo), ("sysinfo", .sysinfo, nil),
             ("settings-tools", .settings, .tools),

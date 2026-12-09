@@ -74,6 +74,7 @@ struct MainLayout: View {
                 case .usbHistory: UsbHistoryView()
                 case .unusualUse: UnusualUseView()
                 case .runningTasks: RunningTasksView()
+                case .serviceOptions: ServiceOptionsView()
                 }
             }
             .environmentObject(model)

@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.27 Dev] - 2026-12-09
+
+### Triggers
+- **Service Options** (as the Windows edition 0.9.54): for launch agents and launch daemons, choose Service Options from a row's menu or right-click menu, double-click the row, or use the Service Options button for the ticked ones. One pop-up shows whether each is running, with Start, Stop and Restart, and its start type as choices with what each means: Automatic (launchd starts it) or Disabled (it won't start at all). Launch daemons ask for your administrator password once per change. Start type changes keep their backup in Triggers History, and Apple's own items are never changed. Not on the Mac: Manual and Automatic (Delayed), because when an enabled agent runs is written in its own file, which Kodiak Cleaner doesn't edit. Stop unloads it until it's started again or until the next login or startup.
+
 ## [0.8.26 Dev] - 2026-12-09
 
 ### General

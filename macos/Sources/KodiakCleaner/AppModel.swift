@@ -103,12 +103,13 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks
+    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
         case .unusualUse: return "unusual-use"
         case .runningTasks: return "running-tasks"
+        case .serviceOptions: return "service-options"
         case .keepList: return "keep-list"
         case .keepReview: return "keep-review"
         case .usbHistory: return "usb-history"

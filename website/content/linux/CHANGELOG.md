@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.35 Dev] - 2026-12-09
+
+### Added
+- **Service Options** (as the Windows edition 0.9.54): on Triggers, right-click a service, timer, socket or path unit and choose Service Options, double-click it, or use the Service Options button. One pop-up shows whether it's running, with Start, Stop and Restart, and its start type as three choices with what each means: Automatic (starts by itself), Manual (starts only when asked) and Disabled (can't start at all). It works on every highlighted unit at once. System units ask for the administrator password once per change, and units the system needs are never changed. Start type changes are kept in Triggers > History, and Restore puts the old one back. Not on Linux: Automatic (Delayed), because systemd starts units in the order they need each other, not on a timer after you sign in.
+
 ## [0.8.34 Dev] - 2026-12-09
 
 ### Added

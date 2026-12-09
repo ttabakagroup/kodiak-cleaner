@@ -214,15 +214,15 @@
   },
   "linux": {
     "appimage": "KodiakCleanerLinux-AppImage.zip",
-    "appimageSize": "1007 KB",
+    "appimageSize": "1013 KB",
     "deb": "KodiakCleanerLinux-DEB.zip",
-    "debSize": "454 KB"
+    "debSize": "458 KB"
   },
   "mac": {
     "dmg": "KodiakCleanerMac.dmg",
-    "dmgSize": "9.1 MB",
+    "dmgSize": "9.2 MB",
     "zip": "KodiakCleanerMac.zip",
-    "zipSize": "7.9 MB"
+    "zipSize": "8.0 MB"
   },
   "launchVideo": {
     "file": "kodiak-cleaner-video.mp4",
