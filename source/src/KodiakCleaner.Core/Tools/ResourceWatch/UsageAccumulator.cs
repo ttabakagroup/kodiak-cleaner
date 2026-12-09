@@ -95,6 +95,12 @@ public sealed class UsageAccumulator
             all = (all.cpu + a.cpu, all.mem + a.mem, all.reads + a.reads, all.writes + a.writes, Math.Max(all.gpu, a.gpu), all.gpuMem + a.gpuMem);
         }
         Fold(AppIds.All, Math.Min(100, all.cpu), all.mem, all.reads, all.writes, all.gpu, all.gpuMem, dt, counting);
+        if (s.CpuBusy is { } busy && s.CpuDriver is { } driver && counting && _last!.CpuBusy is { } lb && _last.CpuDriver is { } ld)
+        {
+            // Hidden Activity: busy time no listed process was charged for (all.cpu is the sum before the 100% cap).
+            long processes = (long)(all.cpu / 100 * dt * _cores * 1e7);
+            Fold(AppIds.Unseen, UnseenUse.Percent(busy - lb, driver - ld, processes, dt, _cores), 0, 0, 0, 0, 0, dt, counting);
+        }
         if (s.DiskWrites is { } dw && s.DiskReads is { } dr)
         {
             long r = 0, w = 0;

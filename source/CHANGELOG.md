@@ -10,10 +10,20 @@ the changes since your previous version, and About > See All Changes shows the f
 ### New
 - Running Tasks: when you open Kodiak Cleaner from the tray while something is still running, like a scan, a clean or a wipe, a Running Tasks window pops up with each task, its progress and time left, and an Open button that takes you to its page. Work that isn't finished yet, like an archive with changes not saved, is listed too. Right-click the tray icon and choose Show Running Tasks to see it any time.
 - Open To (Settings > General > Window and System Tray): pick the page Kodiak Cleaner shows when it starts and each time you open it again from the tray. It's the Cleaner unless you change it; Last Page Used picks up where you left off. Show Running Tasks First turns the Running Tasks window on or off.
+- Resource Watch: Hidden Activity, a new section that looks for things that are easy to miss. It checks two minutes after Kodiak Cleaner starts and every 6 hours while Resource Watch records, or when you click Check Now, and saves a report you can open later in Reports\Resource Watch. Simple shows only what's worth a look; Advanced shows every list.
+- Hidden Activity: Services Added in the Last 30, 60 or 90 Days, each with the program it runs, its signature and its process now.
+- Hidden Activity: Programs That Run On and Off, programs that start and end again within minutes, over several days, with why each one runs (a scheduled task, a service, a startup entry, part of Windows or the program that started it). Programs that don't appear in Task Scheduler or Startup are caught too. As administrator it also catches programs that run for under 5 seconds.
+- Hidden Activity: Hidden Processes, a running process missing from Windows' process list, which programs rarely do and malware often does.
+- Hidden Activity: Use No Program Accounts For, a warning when the processor is busy but no program in the list accounts for it, which can mean something is hiding.
+- Hidden Activity: Crypto Miners, known mining programs and programs with mining settings or connections, with what to do about them.
+- Hidden Activity: AI Tools and Programs That Watch, AI tools that are running and programs that used screen capture, the microphone or the camera in the last 7 days, with a note that they may collect information about your PC.
+- Resource Watch: Kodiak Cleaner's Own Use, how much processor, memory and disk Kodiak Cleaner itself uses, with set limits. Over them it takes snapshots less often, hands unused memory back, and stops writing history for the day, and it notes a slow memory climb.
+- A tray notification, at most once a day, when a miner, a hidden process or unexplained use is found (with Alert When a Flagged Program Starts on).
 
 ### Improved
 - Settings search lists what it finds in its own titled sections above the pages: Recent (settings you opened from the search), Most Changed (the settings you change most), Exact Matches, then Similar Settings, which uses words with a related meaning, so "notification area" also finds the tray icon setting. With nothing typed, Recent and Most Changed are there for one click. Clicking a result opens its page and briefly marks the setting.
 - Settings > General > Settings Search: turn off Recent, Most Changed or Similar Settings (off = search for the exact words only), and Clear Search History.
+- Resource Watch writes to the disk far less: minute history is saved every 5 minutes instead of every minute, and the program list is saved every 30 minutes instead of every minute (right away when a new program is seen). Programs not seen for months are forgotten.
 
 ### Fixed
 - Starting in the system tray (Start in the System Tray When Windows Starts, Open Kodiak Cleaner As In the System Tray, or `--tray`) still put the window on screen. Now nothing shows until you click the tray icon, and the reminders and update check still run in the background.

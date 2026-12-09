@@ -396,6 +396,17 @@ privacy first, local first, security paramount, convenient, practical and useful
   hour rows (scaled to minutes run) is compared with the median of the 14 days before; listed at 3x usual (memory 2x) and over a floor (10% CPU,
   1 GB/hour writes, 10% GPU, 1 GB memory), a new program already over a floor, or one over its Resource Watch limit (half if new or unsigned) in 75% of hours over 3+ days. That's Normal
   stores the level (`[Resource Watch] Normal`), each program is asked once a day at most (`Asked`), Trusted never listed, `Unusual` turns it off.
+  Hidden Activity (Ted, 2026-12-09, Core `HiddenActivity`, `HiddenActivityReader`, `HiddenActivityReport`, `ShortRuns`, `OwnUse`; App
+  `HiddenActivityService`, `ResourceWatchViewModel.Hidden`): a third segment of Resource Watch. Checks 2 min after start and every 6 h (and Check Now),
+  never a second sampler (`watcher.Last` or 2 subscribed samples). Each part is wrapped so one failure lands in Couldn't Read, never a crash.
+  New services (event 7045, else program file created + service key written in the 30/60/90 days), on-and-off programs (`runs yyyy-MM.csv`,
+  one row per program per hour, kept 90+ days; blinks from WMI process start trace only as admin), hidden PIDs (OpenProcess over every PID vs
+  two process lists, rechecked), unseen CPU (`_unseen` = busy - DPC/interrupt - all processes), miners (names, command line signs, pool ports),
+  AI tools (known names + ConsentStore screen capture/mic/camera in 7 days + Recall snapshots). Report `Reports\Resource Watch\yyyy-MM-dd
+  Hidden Activity.html`, one a day, written .part then moved, HTML-encoded, no scripts. Findings use `WarningBanner` (not `DangerBanner`: nothing
+  is deleted). Never name third-party security tools; send people to Windows Security. Own use (`OwnUseGuard`): CPU 2% over 10 min (after a 3 min
+  start grace) -> 15 s snapshots; 500 MB -> trim hourly; 900 MB after a trim -> 30 s snapshots, GPU off; writes 64 MB/day -> minute rows paused.
+  Minute rows batch every 5 min; programs.json saves LastSeen-only changes every 30 min. Tables pass the wheel to the page (`Inner_PreviewMouseWheel`).
 - Task Manager (Ted, 2026-11-27, Core `Tools/TaskManager`, `TaskManagerViewModel`, `TaskManagerTools`, key `taskmanager`, glyph E7C4): its own
   tool. The five summary tiles are toggles (Ted, 2026-12-07, `UsageFocus`): one list sorted by that column, busiest first; Processor, Disk,
   Graphics and Network hide rows at zero, Memory keeps every row; clicking again shows all. It's its own

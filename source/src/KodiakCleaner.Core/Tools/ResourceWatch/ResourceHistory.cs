@@ -36,6 +36,7 @@ public sealed class ResourceHistory
     public static readonly int[] KeepChoices = [7, 14, 30, 90];
     private const string UsageHeader = "start_utc,program,cpu_percent,cpu_peak,memory_bytes,read_bytes,write_bytes,gpu_percent,gpu_peak,gpu_memory_bytes,minutes";
     private const string FlagHeader = "time_utc,program,limit,value";
+    private const string RunHeader = "hour_utc,program,short_runs,shortest_seconds,started_by,blinks";
 
     public ResourceHistory(string folder) => Folder = folder;
 
@@ -44,7 +45,11 @@ public sealed class ResourceHistory
     private string MinuteFile(DateTime utc) => Path.Combine(Folder, $"minutes {utc:yyyy-MM-dd}.csv");
     private string HourFile(DateTime utc) => Path.Combine(Folder, $"hours {utc:yyyy-MM-dd}.csv");
     private string FlagFile(DateTime utc) => Path.Combine(Folder, $"flags {utc:yyyy-MM}.csv");
+    private string RunFile(DateTime utc) => Path.Combine(Folder, $"runs {utc:yyyy-MM}.csv");
     private string ProgramsFile => Path.Combine(Folder, "programs.json");
+
+    /// <summary>Called with the bytes of every write, so Kodiak Cleaner can hold its own writing to a budget (<see cref="OwnUseGuard"/>).</summary>
+    public Action<long>? Wrote { get; set; }
     private string StateFile => Path.Combine(Folder, "watch.json");
 
     // ---- Writing (the watcher) ----
@@ -56,6 +61,22 @@ public sealed class ResourceHistory
     {
         foreach (var g in events.GroupBy(e => FlagFile(e.Utc)))
             Append(g.Key, FlagHeader, g.Select(e => e.ToLine()));
+    }
+
+    /// <summary>Short runs, one row per program per hour (Hidden Activity).</summary>
+    public void AppendRuns(IEnumerable<RunRow> rows)
+    {
+        foreach (var g in rows.GroupBy(r => RunFile(r.Hour)))
+            Append(g.Key, RunHeader, g.Select(r => r.ToLine()));
+    }
+
+    public List<RunRow> ReadRuns(DateTime fromUtc, DateTime toUtc)
+    {
+        var rows = new List<RunRow>();
+        for (var m = new DateTime(fromUtc.Year, fromUtc.Month, 1, 0, 0, 0, DateTimeKind.Utc); m < toUtc; m = m.AddMonths(1))
+            foreach (var line in Lines(RunFile(m)))
+                if (RunRow.Parse(line) is { } r && r.Hour >= fromUtc && r.Hour < toUtc) rows.Add(r);
+        return rows;
     }
 
     private void AppendRows(IEnumerable<UsageRow> rows, Func<DateTime, string> file, string header)
@@ -73,6 +94,7 @@ public sealed class ResourceHistory
         using var fs = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
         var bytes = Encoding.UTF8.GetBytes(sb.ToString());
         fs.Write(bytes);
+        Wrote?.Invoke(bytes.Length);
     }
 
     private static readonly JsonSerializerOptions Json = new()
@@ -88,8 +110,10 @@ public sealed class ResourceHistory
     {
         Directory.CreateDirectory(Folder);
         var temp = path + ".part";
-        File.WriteAllText(temp, JsonSerializer.Serialize(value, Json));
+        var text = JsonSerializer.Serialize(value, Json);
+        File.WriteAllText(temp, text);
         File.Move(temp, path, overwrite: true);
+        Wrote?.Invoke(text.Length);
     }
 
     /// <summary>Deletes minute files older than 3 days, and hour and flag files older than <paramref name="keepDays"/>.</summary>
@@ -104,6 +128,8 @@ public sealed class ResourceHistory
             if (TryDate(name, "minutes ", "yyyy-MM-dd", out var d)) last = d.AddDays(1) < nowUtc.AddDays(-MinuteDaysKept) ? d : null;
             else if (TryDate(name, "hours ", "yyyy-MM-dd", out d)) last = d.AddDays(1) < nowUtc.AddDays(-keepDays) ? d : null;
             else if (TryDate(name, "flags ", "yyyy-MM", out d)) last = d.AddMonths(1) < nowUtc.AddDays(-keepDays) ? d : null;
+            // Short runs feed Hidden Activity's 30 to 90 days, so they're kept at least 90 days (one small row per program per hour).
+            else if (TryDate(name, "runs ", "yyyy-MM", out d)) last = d.AddMonths(1) < nowUtc.AddDays(-Math.Max(keepDays, 90)) ? d : null;
             if (last is null) continue;
             try { File.Delete(file); removed++; }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }

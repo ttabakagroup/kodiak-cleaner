@@ -39,6 +39,20 @@ public sealed class ResourceWatcher : IDisposable
     private Dictionary<(int, long), ProcessSample> _previous = new();
     private DateTime _previousUtc;
     private int _busy;
+    private readonly ShortRunTracker _runs;
+    private readonly OwnUseGuard _guard = new();
+    private readonly List<UsageRow> _pendingMinutes = new();
+    private DateTime _lastMinuteWrite, _lastProgramsSave;
+    private bool _lastSeenDirty;
+    private TimeSpan _interval = Interval;
+    private readonly int _ownPid = Environment.ProcessId;
+
+    /// <summary>Minute rows are written in batches this often (fewer, larger writes; at most this much is lost if the PC loses power).</summary>
+    public static readonly TimeSpan MinuteWriteEvery = TimeSpan.FromMinutes(5);
+    /// <summary>"Last seen" times alone are saved this often; new programs are saved within a minute.</summary>
+    public static readonly TimeSpan LastSeenSaveEvery = TimeSpan.FromMinutes(30);
+    /// <summary>Programs not seen for this long (and longer than the history is kept) are forgotten, so programs.json can't grow without end.</summary>
+    public const int ForgetProgramsAfterDays = 120;
 
     /// <param name="checkFile">Reads a program file's signature, description and creation time (Windows only; the app passes it in).</param>
     public ResourceWatcher(ResourceHistory history, Func<string, SignatureInfo> checkFile)
@@ -47,6 +61,30 @@ public sealed class ResourceWatcher : IDisposable
         _checkFile = checkFile;
         foreach (var a in history.LoadPrograms()) _apps[a.Id] = a;
         _state = history.LoadState() ?? new WatchState();
+        _runs = new ShortRunTracker(IdOf, IdOfName, _ownPid);
+        history.Wrote = bytes =>
+        {
+            if (_guard.NoteWritten(bytes, DateTime.UtcNow) is { } line) Util.ActivityLog.Write("Resource Watch", line);
+        };
+    }
+
+    /// <summary>Kodiak Cleaner's own use and what its guard did, for the page and the report.</summary>
+    public OwnUseSummary OwnUse { get { lock (_lock) return _guard.Summary(); } }
+
+    /// <summary>The newest snapshot with rates, or null before the first one.</summary>
+    public LiveSnapshot? Last { get; private set; }
+
+    /// <summary>Raised (on the sampler's thread, outside the lock) when Kodiak Cleaner should hand unused memory back to Windows.</summary>
+    public event Action? TrimRequested;
+
+    /// <summary>
+    /// Windows reported a process start (only while Kodiak Cleaner runs as administrator). One that never shows in a snapshot ran for
+    /// under 5 seconds and is counted as a blink in Hidden Activity.
+    /// </summary>
+    public void NoteProcessStart(string imageName, int pid, int parentPid)
+    {
+        lock (_lock)
+            if (_recording) _runs.AddBlink(imageName, pid, parentPid, DateTime.UtcNow);
     }
 
     public ResourceHistory History => _history;
@@ -120,8 +158,8 @@ public sealed class ResourceWatcher : IDisposable
         bool needed = _recording || _subscribers > 0;
         if (needed && _timer is null)
         {
-            _gpu ??= new GpuSampler();
-            _timer = new Timer(_ => Tick(), null, TimeSpan.Zero, Interval);
+            if (_guard.Mode != OwnUseMode.Reduced) _gpu ??= new GpuSampler();
+            _timer = new Timer(_ => Tick(), null, TimeSpan.Zero, _interval);
         }
         else if (!needed && _timer is not null)
         {
@@ -150,30 +188,39 @@ public sealed class ResourceWatcher : IDisposable
                 return;
             }
             LiveSnapshot live;
+            bool trim = false;
             List<WatchedApp>? started = null;
             bool atStart = false;
             List<LimitEvent>? passed = null;
             lock (_lock)
             {
+                double dt = _previousUtc == default ? 0 : (snap.Utc - _previousUtc).TotalSeconds;
                 live = Live(snap);
+                trim = GuardSelf(snap, live, dt);
                 if (_recording)
                 {
                     _acc ??= new UsageAccumulator(IdOf, Environment.ProcessorCount);
                     var r = _acc.Add(snap);
                     if (r.Minutes.Count > 0)
                     {
-                        Try(() => _history.AppendMinutes(r.Minutes));
+                        if (!_guard.MinuteRowsPaused) _pendingMinutes.AddRange(r.Minutes);
                         passed = _tracker.Add(r.Minutes);
                         if (passed.Count > 0) Try(() => _history.AppendFlags(passed));
                     }
+                    if (_pendingMinutes.Count > 0 && (snap.Utc - _lastMinuteWrite >= MinuteWriteEvery || r.Hours.Count > 0)) WriteMinutesLocked(snap.Utc);
                     if (r.Hours.Count > 0) Try(() => _history.AppendHours(r.Hours));
+                    var runRows = _runs.Add(snap);
+                    _runs.SettleBlinks(snap.Utc, ParentIdOf(snap));
+                    if (runRows.Count > 0) Try(() => _history.AppendRuns(runRows));
                     foreach (var id in _acc.Running)
-                        if (_apps.TryGetValue(id, out var a) && a.LastSeenUtc < snap.Utc.AddMinutes(-1)) { a.LastSeenUtc = snap.Utc; _programsDirty = true; }
+                        if (_apps.TryGetValue(id, out var a) && a.LastSeenUtc < snap.Utc.AddMinutes(-1)) { a.LastSeenUtc = snap.Utc; _lastSeenDirty = true; }
                     started = r.Started.Where(id => _apps.ContainsKey(id)).Select(id => _apps[id]).ToList();
                     atStart = r.First;
                     Housekeeping(snap.Utc);
                 }
             }
+            Last = live;
+            if (trim) TrimRequested?.Invoke();
             Sampled?.Invoke(live);
             if (passed is { Count: > 0 }) LimitsPassed?.Invoke(passed);
             if (started is { Count: > 0 }) ProgramsStarted?.Invoke(started, atStart);
@@ -183,6 +230,45 @@ public sealed class ResourceWatcher : IDisposable
             Util.ActivityLog.Write("Resource Watch", "A reading failed: " + e.Message);
         }
         finally { Volatile.Write(ref _busy, 0); }
+    }
+
+    private void WriteMinutesLocked(DateTime now)
+    {
+        var rows = _pendingMinutes.ToList();
+        _pendingMinutes.Clear();
+        _lastMinuteWrite = now;
+        if (rows.Count > 0) Try(() => _history.AppendMinutes(rows));
+    }
+
+    private Func<int, string> ParentIdOf(Snapshot snap)
+    {
+        Dictionary<int, ProcessSample>? byPid = null;
+        return pid =>
+        {
+            byPid ??= snap.Processes.GroupBy(p => p.Pid).ToDictionary(g => g.Key, g => g.First());
+            return byPid.TryGetValue(pid, out var p) ? IdOf(p) : "";
+        };
+    }
+
+    /// <summary>Feeds Kodiak Cleaner's own row to the guard and applies what it decides. True when memory should be handed back.</summary>
+    private bool GuardSelf(Snapshot snap, LiveSnapshot live, double dt)
+    {
+        var own = snap.Processes.FirstOrDefault(p => p.Pid == _ownPid);
+        if (own is null) return false;
+        var cpu = live.Processes.FirstOrDefault(p => p.Pid == _ownPid)?.Cpu ?? 0;
+        var d = _guard.Add(snap.Utc, cpu, dt is > 0 and <= 60 ? dt : 0, own.Memory, own.Handles, own.Threads);
+        if (d.LogLine is { } line) Util.ActivityLog.Write("Resource Watch", line);
+        if (d.StopGpu && _gpu is not null)
+        {
+            _gpu.Dispose();
+            _gpu = null;
+        }
+        if (d.Interval != _interval)
+        {
+            _interval = d.Interval;
+            _timer?.Change(_interval, _interval);
+        }
+        return d.TrimMemory;
     }
 
     private LiveSnapshot Live(Snapshot snap)
@@ -259,15 +345,46 @@ public sealed class ResourceWatcher : IDisposable
         {
             _state.HeartbeatUtc = now;
             Try(() => _history.SaveState(_state));
-            if (_programsDirty) Try(() => _history.SavePrograms(_apps.Values));
-            _programsDirty = false;
+            if (_programsDirty || (_lastSeenDirty && now - _lastProgramsSave >= LastSeenSaveEvery)) SaveProgramsLocked(now);
             _lastState = now;
         }
         if (now - _lastPrune >= TimeSpan.FromHours(6))
         {
             _lastPrune = now;
             Try(() => _history.Prune(now, KeepDays));
+            if (ForgetOldPrograms(now) > 0) _programsDirty = true;
         }
+    }
+
+    private void SaveProgramsLocked(DateTime now)
+    {
+        Try(() => _history.SavePrograms(_apps.Values));
+        _programsDirty = _lastSeenDirty = false;
+        _lastProgramsSave = now;
+    }
+
+    /// <summary>Forgets programs not seen for <see cref="ForgetProgramsAfterDays"/> days (or the history length, if longer).</summary>
+    private int ForgetOldPrograms(DateTime now)
+    {
+        var cutoff = now.AddDays(-Math.Max(ForgetProgramsAfterDays, KeepDays + 7));
+        var old = _apps.Values.Where(a => a.LastSeenUtc < cutoff).Select(a => a.Id).ToList();
+        foreach (var id in old) _apps.Remove(id);
+        return old.Count;
+    }
+
+    /// <summary>The id for a program known only by its file name (a process that ended before any snapshot saw it).</summary>
+    private string IdOfName(string imageName)
+    {
+        var id = AppIds.For("", imageName);
+        if (!_apps.ContainsKey(id))
+        {
+            var now = DateTime.UtcNow;
+            var app = new WatchedApp { Id = id, Image = imageName, FirstSeenUtc = now, LastSeenUtc = now };
+            Describe(app);
+            _apps[id] = app;
+            _programsDirty = true;
+        }
+        return id;
     }
 
     /// <summary>Marks a program alerted (saved with programs.json).</summary>
@@ -281,13 +398,16 @@ public sealed class ResourceWatcher : IDisposable
     {
         if (_acc is null || !_recording) return;
         var (minutes, hours) = _acc.Flush();
-        Try(() => _history.AppendMinutes(minutes));
+        if (!_guard.MinuteRowsPaused) _pendingMinutes.AddRange(minutes);
+        WriteMinutesLocked(DateTime.UtcNow);
+        var runs = _runs.Flush();
+        if (runs.Count > 0) Try(() => _history.AppendRuns(runs));
         Try(() => _history.AppendHours(hours));
         var passed = _tracker.Add(minutes);
         if (passed.Count > 0) Try(() => _history.AppendFlags(passed));
         _state.HeartbeatUtc = DateTime.UtcNow;
         Try(() => _history.SaveState(_state));
-        Try(() => _history.SavePrograms(_apps.Values));
+        SaveProgramsLocked(DateTime.UtcNow);
         _acc = null;
     }
 

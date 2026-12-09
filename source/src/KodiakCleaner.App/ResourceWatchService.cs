@@ -28,6 +28,8 @@ public static class ResourceWatchService
             Apply();
             _watcher.ProgramsStarted += OnProgramsStarted;
             _watcher.LimitsPassed += e => { lock (_events) _events.AddRange(e); };
+            // Kodiak Cleaner's own guard asked for memory back (over its budget or climbing for hours).
+            _watcher.TrimRequested += () => IdleMemory.Trim("over Resource Watch's memory budget");
             return _watcher;
         }
     }
@@ -49,7 +51,7 @@ public static class ResourceWatchService
     public static void StartIfOn()
     {
         if (!Settings.Current.ResourceWatch) return;
-        try { Watcher.SetRecording(true); }
+        try { Watcher.SetRecording(true); HiddenActivityService.Start(); }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
         {
             ActivityLog.Write("Resource Watch", "Couldn't start: " + e.Message);
@@ -61,10 +63,15 @@ public static class ResourceWatchService
         Settings.Current.ResourceWatch = on;
         Settings.Current.Save();
         Watcher.SetRecording(on);
+        HiddenActivityService.Apply();
         ActivityLog.Write("Resource Watch", on ? "Turned on" : "Turned off");
     }
 
-    public static void Stop() => _watcher?.Dispose();
+    public static void Stop()
+    {
+        HiddenActivityService.Stop();
+        _watcher?.Dispose();
+    }
 
     /// <summary>The limits gone over in the last 7 days, read from the history at most once a minute (and added to as they happen).</summary>
     public static List<LimitEvent> RecentEvents()

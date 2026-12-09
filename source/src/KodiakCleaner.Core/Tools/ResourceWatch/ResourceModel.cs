@@ -21,8 +21,11 @@ public sealed record ProcessSample(int Pid, long CreateTime, string ImageName, l
 /// <param name="Gpu">Busiest GPU engine per PID, 0-100 (empty when Windows has no GPU counters).</param>
 /// <param name="GpuMemory">Dedicated GPU memory per PID.</param>
 /// <param name="DiskWrites">Total bytes written to every physical drive so far, or null when Windows doesn't share it.</param>
+/// <param name="CpuBusy">Every core's busy time so far (100 ns), from Windows' processor totals; null when unknown.</param>
+/// <param name="CpuDriver">The part of it spent on interrupts and deferred calls (drivers), which no process is charged for.</param>
 public sealed record Snapshot(DateTime Utc, IReadOnlyList<ProcessSample> Processes,
-    IReadOnlyDictionary<int, double> Gpu, IReadOnlyDictionary<int, long> GpuMemory, long? DiskReads = null, long? DiskWrites = null);
+    IReadOnlyDictionary<int, double> Gpu, IReadOnlyDictionary<int, long> GpuMemory, long? DiskReads = null, long? DiskWrites = null,
+    long? CpuBusy = null, long? CpuDriver = null);
 
 /// <summary>
 /// One program's use over a minute or an hour. Percentages are averages over the whole period (a minute or an hour), so rows of
@@ -104,6 +107,8 @@ public static class AppIds
     public const string All = "_all";
     /// <summary>What the drives themselves counted, including writes Windows can't put on a program (drivers, the file system).</summary>
     public const string Drives = "_drives";
+    /// <summary>Processor time no listed process was charged for (Hidden Activity, Ted 2026-12-09), driver work taken out.</summary>
+    public const string Unseen = "_unseen";
 
     /// <summary>A short, stable id from the path (or the image name when there's no path), the same in every process.</summary>
     public static string For(string path, string image)

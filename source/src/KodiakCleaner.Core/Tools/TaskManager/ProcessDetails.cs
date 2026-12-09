@@ -54,7 +54,7 @@ public static class ProcessDetails
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
     /// <summary>The full command line, from Windows' ProcessCommandLineInformation (a UNICODE_STRING followed by its text).</summary>
-    private static string? CommandLine(SafeProcessHandle h)
+    internal static string? CommandLine(SafeProcessHandle h)
     {
         int size = 4096;
         for (int attempt = 0; attempt < 3; attempt++)

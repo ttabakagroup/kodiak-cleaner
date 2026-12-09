@@ -73,6 +73,8 @@
             <Border DockPanel.Dock="Left" Style="{StaticResource SegmentHost}" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal">
                     <RadioButton GroupName="WatchView" Style="{StaticResource Segment}" Content="Programs" IsChecked="{Binding ShowPrograms}" />
+                    <RadioButton GroupName="WatchView" Style="{StaticResource Segment}" Content="Hidden Activity" IsChecked="{Binding ShowHidden}"
+                                 ToolTip="New services, programs that run on and off, use no program accounts for, hidden processes, crypto miners and AI tools" />
                     <RadioButton GroupName="WatchView" Style="{StaticResource Segment}" Content="Limits and Settings" IsChecked="{Binding ShowSettings}" />
                 </StackPanel>
             </Border>
@@ -255,6 +257,189 @@
                 </DockPanel>
             </Border>
         </Grid>
+
+        <!-- Hidden Activity (Ted, 2026-12-09): one Check Now; Simple shows only what needs a look, Advanced every table and option. -->
+        <ScrollViewer x:Name="HiddenPage" Visibility="{Binding ShowHidden, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Button Command="{Binding OpenHiddenReportCommand}" Content="Open Report" Margin="0,0,8,0"
+                                    ToolTip="Opens today's saved report (Reports\Resource Watch)" />
+                            <Button Command="{Binding CheckNowCommand}" Style="{StaticResource AccentButton}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Check Now" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel>
+                            <DockPanel LastChildFill="False">
+                                <TextBlock Text="Hidden Activity" Style="{StaticResource SectionTitle}" DockPanel.Dock="Left" />
+                                <Border DockPanel.Dock="Left" Style="{StaticResource SegmentHost}" Margin="16,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton GroupName="HiddenView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding HiddenSimple}"
+                                                     ToolTip="Only what needs a look, with what to do" />
+                                        <RadioButton GroupName="HiddenView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding HiddenAdvanced}"
+                                                     ToolTip="Every table: new services, programs that run on and off, AI tools, Kodiak Cleaner's own use, and the options" />
+                                    </StackPanel>
+                                </Border>
+                            </DockPanel>
+                            <TextBlock Text="{Binding HiddenHeadline}" Style="{StaticResource SettingTitle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <TextBlock Text="{Binding HiddenChecked}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" MinHeight="16" />
+                            <ProgressBar IsIndeterminate="{Binding HiddenChecking}" Height="4" Margin="0,8,0,0"
+                                         Visibility="{Binding HiddenChecking, Converter={StaticResource BoolToVisHidden}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowMinersCard, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Crypto Miners" Style="{StaticResource SectionTitle}" />
+                        <ContentControl Style="{StaticResource WarningBanner}" Margin="0,8,0,0" Content="{Binding MinerWarning}"
+                                        Visibility="{Binding HasMiners, Converter={StaticResource BoolToVis}}" />
+                        <DataGrid PreviewMouseWheel="Inner_PreviewMouseWheel" ItemsSource="{Binding MinerRows}" IsReadOnly="True" RowStyle="{StaticResource DetailsRow}" MaxHeight="340" Margin="0,10,0,0"
+                                  views:Placeholder.Text="Known crypto miners, and programs with mining settings or connections, show here after Check Now.">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Found" Binding="{Binding Status}" Width="130" />
+                                <DataGridTextColumn Header="Signs" Binding="{Binding Detail}" Width="3*" />
+                                <DataGridTextColumn Header="Process" Binding="{Binding Extra}" Width="100" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowHiddenCard, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Hidden Processes" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Text="Every process number is tried and compared with Windows' process list. A running process missing from the list is hiding, which programs rarely do and malware often does." />
+                        <ContentControl Style="{StaticResource WarningBanner}" Margin="0,8,0,0"
+                                        Content="A process is hiding from Windows' process list. Run a full scan in Windows Security, or its offline scan, which runs before Windows starts."
+                                        Visibility="{Binding HasHiddenProcesses, Converter={StaticResource BoolToVis}}" />
+                        <DataGrid PreviewMouseWheel="Inner_PreviewMouseWheel" ItemsSource="{Binding HiddenProcessRows}" IsReadOnly="True" RowStyle="{StaticResource DetailsRow}" MaxHeight="340" Margin="0,10,0,0"
+                                  views:Placeholder.Text="Processes hiding from Windows' process list show here. None is good news.">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Found" Binding="{Binding Status}" Width="200" />
+                                <DataGridTextColumn Header="Note" Binding="{Binding Detail}" Width="*" />
+                                <DataGridTextColumn Header="Process" Binding="{Binding Extra}" Width="110" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowUnseenCard, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Use No Program Accounts For" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{Binding UnseenText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <Button Content="Open Windows Security" Command="{Binding OpenWindowsSecurityCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                ToolTip="Opens Windows Security's Virus and Threat Protection, where a full or offline scan starts" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowOnOffCard, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Programs That Run On and Off" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{Binding OnOffText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <DataGrid PreviewMouseWheel="Inner_PreviewMouseWheel" ItemsSource="{Binding OnOffRows}" IsReadOnly="True" RowStyle="{StaticResource DetailsRow}" MaxHeight="340" Margin="0,10,0,0"
+                                  views:Placeholder.Text="Programs that start and end again within 10 minutes, in 3 different hours on 2 or more days, show here while Resource Watch records.">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Why It Runs" Binding="{Binding Status}" Width="170" />
+                                <DataGridTextColumn Header="Runs" Binding="{Binding Detail}" Width="2*" />
+                                <DataGridTextColumn Header="Last Seen" Binding="{Binding When}" Width="130" />
+                                <DataGridTextColumn Header="Started By and Signature" Binding="{Binding Extra}" Width="2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding HiddenAdvanced, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Text="{Binding ServicesTitle}" Style="{StaticResource SectionTitle}" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="NewServiceDays" Style="{StaticResource Segment}" Content="30 Days" IsChecked="{Binding Is30Days}" />
+                                    <RadioButton GroupName="NewServiceDays" Style="{StaticResource Segment}" Content="60 Days" IsChecked="{Binding Is60Days}" />
+                                    <RadioButton GroupName="NewServiceDays" Style="{StaticResource Segment}" Content="90 Days" IsChecked="{Binding Is90Days}" />
+                                </StackPanel>
+                            </Border>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Text="Each new service, the program it runs and its process now. Services start with Windows and often run with full rights, so one you don't recognise is worth a look." />
+                        <DataGrid PreviewMouseWheel="Inner_PreviewMouseWheel" ItemsSource="{Binding NewServiceRows}" IsReadOnly="True" RowStyle="{StaticResource DetailsRow}" MaxHeight="340" Margin="0,10,0,0"
+                                  views:Placeholder.Text="Services added in this period show here after Check Now.">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Service" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Added" Binding="{Binding When}" Width="110" />
+                                <DataGridTextColumn Header="State" Binding="{Binding Status}" Width="90" />
+                                <DataGridTextColumn Header="Start Type and Process" Binding="{Binding Detail}" Width="2*" />
+                                <DataGridTextColumn Header="Signature" Binding="{Binding Extra}" Width="2*" />
+                                <DataGridTextColumn Header="Program" Binding="{Binding Path}" Width="2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowAiCard, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="AI Tools and Programs That Watch" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{Binding AiWarning}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Visibility="{Binding HasAiTools, Converter={StaticResource BoolToVis}}" />
+                        <DataGrid PreviewMouseWheel="Inner_PreviewMouseWheel" ItemsSource="{Binding AiRows}" IsReadOnly="True" RowStyle="{StaticResource DetailsRow}" MaxHeight="340" Margin="0,10,0,0"
+                                  views:Placeholder.Text="AI tools that are running, and programs that used screen capture, the microphone or the camera in the last 7 days, show here.">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Now" Binding="{Binding Status}" Width="100" />
+                                <DataGridTextColumn Header="What It Did" Binding="{Binding Detail}" Width="3*" />
+                                <DataGridTextColumn Header="Last Used" Binding="{Binding When}" Width="130" />
+                                <DataGridTextColumn Header="What It Can See" Binding="{Binding Extra}" Width="2*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Kodiak Cleaner's Own Use" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{Binding OwnUseText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <DataGrid PreviewMouseWheel="Inner_PreviewMouseWheel" ItemsSource="{Binding OwnUseRows}" IsReadOnly="True" RowStyle="{StaticResource DetailsRow}" Margin="0,10,0,0"
+                                  Visibility="{Binding HiddenAdvanced, Converter={StaticResource BoolToVis}}"
+                                  views:Placeholder.Text="Kodiak Cleaner's own processor, memory and writing show here after Check Now.">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Measure" Binding="{Binding Name}" Width="220" />
+                                <DataGridTextColumn Header="Now" Binding="{Binding Status}" Width="130" />
+                                <DataGridTextColumn Header="Budget and What Happens" Binding="{Binding Detail}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Visibility="{Binding HiddenAdvanced, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Options" Style="{StaticResource SectionTitle}" />
+                        <DockPanel Style="{StaticResource WatchRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding HiddenQuick}" />
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Catch Programs That Run for Under 5 Seconds" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="{Binding QuickText}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Style="{StaticResource WatchDivider}" />
+                        <DockPanel Style="{StaticResource WatchRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding HiddenAuto}" />
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Check Automatically" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Two minutes after Kodiak Cleaner starts and every 6 hours while Resource Watch records. Each check replaces the day's report, and a miner, hidden process or unexplained use gets one notification a day (with Alert When a Flagged Program Starts on)." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- Limits and Settings. -->
         <ScrollViewer Visibility="{Binding ShowSettings, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">

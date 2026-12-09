@@ -323,6 +323,12 @@ public sealed class Settings
     public List<string> ResourceNormal { get; set; } = new();
     /// <summary>When each program was last asked about, as "id=yyyy-MM-ddTHH:mm" (UTC): asked once a day at most.</summary>
     public List<string> ResourceAsked { get; set; } = new();
+    /// <summary>Hidden Activity (Ted, 2026-12-09): check 2 minutes after start and every 6 hours while Resource Watch records.</summary>
+    public bool HiddenActivityAuto { get; set; } = true;
+    /// <summary>How far back new services are listed: 30, 60 or 90 days.</summary>
+    public int HiddenActivityDays { get; set; } = 30;
+    /// <summary>As administrator, listen to Windows' process-start events to catch programs that run for under 5 seconds.</summary>
+    public bool HiddenActivityQuick { get; set; } = true;
 
     // [Update History] (Ted, 2026-12-01): two checks, each its own switch. While open: at start and hourly (on by default).
     // Daily: a Windows task at noon (off by default). ShowDefinitionUpdates: Microsoft Defender's several-a-day updates.
@@ -589,6 +595,10 @@ public sealed class Settings
         ResourceUnusual = ini.GetBool("Resource Watch", "Unusual", ResourceUnusual);
         ResourceNormal = (ini.Get("Resource Watch", "Normal") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         ResourceAsked = (ini.Get("Resource Watch", "Asked") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        HiddenActivityAuto = ini.GetBool("Resource Watch", "HiddenActivity", HiddenActivityAuto);
+        HiddenActivityDays = KodiakCleaner.Core.Tools.ResourceWatch.NewServices.DayChoices.Contains(ini.GetInt("Resource Watch", "NewServiceDays", HiddenActivityDays))
+            ? ini.GetInt("Resource Watch", "NewServiceDays", HiddenActivityDays) : 30;
+        HiddenActivityQuick = ini.GetBool("Resource Watch", "CatchQuickPrograms", HiddenActivityQuick);
         var l = KodiakCleaner.Core.Tools.ResourceWatch.ResourceLimits.Default;
         ResourceLimits = new KodiakCleaner.Core.Tools.ResourceWatch.ResourceLimits
         {
@@ -732,6 +742,9 @@ public sealed class Settings
         ini.Set("Resource Watch", "Unusual", ResourceUnusual);
         ini.Set("Resource Watch", "Normal", string.Join(",", ResourceNormal));
         ini.Set("Resource Watch", "Asked", string.Join(",", ResourceAsked));
+        ini.Set("Resource Watch", "HiddenActivity", HiddenActivityAuto);
+        ini.Set("Resource Watch", "NewServiceDays", HiddenActivityDays);
+        ini.Set("Resource Watch", "CatchQuickPrograms", HiddenActivityQuick);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         ini.Set("Resource Watch", "WriteGbPerHour", ResourceLimits.WriteGbPerHour.ToString(inv));
         ini.Set("Resource Watch", "CpuPercent", ResourceLimits.CpuPercent.ToString(inv));

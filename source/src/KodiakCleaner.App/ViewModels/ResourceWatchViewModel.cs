@@ -84,7 +84,7 @@ public sealed record WatchTile(string Title, string Value, string Caption);
 /// Resource Watch (Ted, 2026-11-27): which programs used the processor, memory, disk and GPU, how much and when, from the history
 /// recorded while Kodiak Cleaner runs; flags programs that went over the limits, with alerts when they start.
 /// </summary>
-public sealed class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed partial class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
 {
     private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromMinutes(1) };
     private List<UsageRow> _rows = new();
@@ -142,7 +142,8 @@ public sealed class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
     /// <summary>Picks a program (an alert or the Flagged card was clicked).</summary>
     public void ShowProgram(string id)
     {
-        ShowSettings = false;
+        if (id == HiddenActivityService.HiddenActivityPageArg) { ShowHidden = true; return; }
+        ShowPrograms = true;
         var row = Rows.FirstOrDefault(r => r.Id == id);
         if (row is not null) Selected = row;
         else
@@ -248,13 +249,20 @@ public sealed class ResourceWatchViewModel : ObservableObject, ILoadOnFirstVisit
 
     // ---- Programs or Limits and Settings ----
 
-    private bool _showSettings;
-    public bool ShowSettings
+    // Programs, Hidden Activity (Ted, 2026-12-09) or Limits and Settings.
+    private int _view;
+    private void SetView(int view)
     {
-        get => _showSettings;
-        set { if (Set(ref _showSettings, value)) OnPropertyChanged(nameof(ShowPrograms)); }
+        if (_view == view) return;
+        _view = view;
+        OnPropertyChanged(nameof(ShowPrograms));
+        OnPropertyChanged(nameof(ShowHidden));
+        OnPropertyChanged(nameof(ShowSettings));
+        if (view == 1) EnsureHidden();
     }
-    public bool ShowPrograms { get => !_showSettings; set => ShowSettings = !value; }
+    public bool ShowPrograms { get => _view == 0; set { if (value) SetView(0); } }
+    public bool ShowHidden { get => _view == 1; set { if (value) SetView(1); } }
+    public bool ShowSettings { get => _view == 2; set { if (value) SetView(2); else if (_view == 2) SetView(0); } }
 
     // ---- Period and chart ----
 

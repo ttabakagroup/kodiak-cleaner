@@ -22,7 +22,35 @@ public sealed class ProcessSampler
         foreach (var k in _paths.Keys.Where(k => !keys.Contains(k)).ToList()) _paths.Remove(k);
         var (gpuUse, gpuMem) = gpu?.Read() ?? (new Dictionary<int, double>(), new Dictionary<int, long>());
         var (reads, writes) = drives?.Read() ?? (null, null);
-        return new Snapshot(DateTime.UtcNow, list, gpuUse, gpuMem, reads, writes);
+        var times = ProcessorTimes();
+        return new Snapshot(DateTime.UtcNow, list, gpuUse, gpuMem, reads, writes, times?.Busy, times?.Driver);
+    }
+
+    private byte[] _cpuBuffer = new byte[48 * 64];
+
+    /// <summary>
+    /// Every core's busy time so far (kernel minus idle, plus user) and the part spent on interrupts and deferred calls (driver work
+    /// no process is charged for), in 100 ns units, from SystemProcessorPerformanceInformation. Null when Windows won't say.
+    /// </summary>
+    public unsafe (long Busy, long Driver)? ProcessorTimes()
+    {
+        int cores = Math.Max(1, Environment.ProcessorCount);
+        if (_cpuBuffer.Length < cores * 48) _cpuBuffer = new byte[cores * 48];
+        int status;
+        int returned;
+        fixed (byte* b = _cpuBuffer) status = NtQuerySystemInformation(SystemProcessorPerformanceInformation, (IntPtr)b, _cpuBuffer.Length, out returned);
+        if (status != 0 || returned < 48) return null;
+        long busy = 0, driver = 0;
+        fixed (byte* b = _cpuBuffer)
+            for (int off = 0; off + 48 <= returned; off += 48)
+            {
+                // SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION: IdleTime, KernelTime (includes idle), UserTime, DpcTime, InterruptTime, InterruptCount.
+                long idle = *(long*)(b + off), kernel = *(long*)(b + off + 8), user = *(long*)(b + off + 16);
+                long dpc = *(long*)(b + off + 24), interrupt = *(long*)(b + off + 32);
+                busy += Math.Max(0, kernel - idle) + user;
+                driver += dpc + interrupt;
+            }
+        return (busy, driver);
     }
 
     /// <summary>The program file behind a process, or "" when Windows won't say (protected processes, System, Idle).</summary>
@@ -98,6 +126,7 @@ public sealed class ProcessSampler
     }
 
     private const int SystemProcessInformation = 5;
+    private const int SystemProcessorPerformanceInformation = 8;
     private const int StatusInfoLengthMismatch = unchecked((int)0xC0000004);
     private const uint ProcessQueryLimitedInformation = 0x1000;
 
