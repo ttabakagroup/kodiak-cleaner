@@ -15,6 +15,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - Settings search now hides every setting that doesn't match what you type, not just the pages. The page shows only the matching settings with their card's title, and a note above it says so, with Show All to see the whole page again. When the page you're on has nothing that matches, the first page that does opens by itself. A match can be a setting's name, its help text or one of its drop-down choices.
 
 ### Fixed
+- Starting in the system tray (Start in the System Tray When Windows Starts, Open Kodiak Cleaner As In the System Tray, or `--tray`) still put the window on screen. Now nothing shows until you click the tray icon, and the reminders and update check still run in the background.
 - Updates: with Close to System Tray on, a downloaded update never installed, because the X only hid Kodiak Cleaner in the tray and it never really closed. Now, when an update is waiting, the X closes Kodiak Cleaner, installs the update and opens the new version. After that the X goes back to hiding it in the tray.
 
 ## [0.9.54 Beta] - 2026-12-07

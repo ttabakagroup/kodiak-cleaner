@@ -42,36 +42,54 @@ public partial class MainWindow : Window
         };
         // Everything that can wait (pop-ups, the update check) waits until the window has been drawn once (0.8.47), so a
         // first start, which is slower while Windows checks the new program, never shows a blank or frozen window.
-        ContentRendered += async (_, _) =>
+        ContentRendered += (_, _) => AfterStart(inTray: false);
+    }
+
+    /// <summary>
+    /// Started in the system tray (Ted, 2026-12-09 fix): the window isn't shown at all, so nothing flashes on screen at sign-in,
+    /// but the watchers and the update check still start; the start-up pop-ups wait until the window is opened.
+    /// </summary>
+    public void StartInTray() => AfterStart(inTray: true);
+
+    private async void AfterStart(bool inTray)
+    {
+        if (_started) return;
+        _started = true;
+        if (!inTray) LogSlowStart();
+        if (BringToFront && !inTray) ComeForward();
+        if (inTray)
         {
-            if (_started) return;
-            _started = true;
-            LogSlowStart();
-            if (BringToFront) ComeForward();
-            // Started minimized (or to the tray, which draws the window only when it's opened): the pop-ups wait until the window
-            // is opened, so a quiet start stays quiet (Ted, 2026-12-01).
-            if (WindowState == WindowState.Minimized)
+            void Shown(object? s, DependencyPropertyChangedEventArgs e)
             {
-                void Opened(object? s, EventArgs e)
-                {
-                    if (WindowState == WindowState.Minimized) return;
-                    StateChanged -= Opened;
-                    ShowStartPopups();
-                }
-                StateChanged += Opened;
+                if (!IsVisible) return;
+                IsVisibleChanged -= Shown;
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, ShowStartPopups);
             }
-            else ShowStartPopups();
-            // New startup programs are looked for once the start-up pop-ups are out of the way (0.8.53).
-            NewStartupWatch.Start();
-            LowSpaceWatch.Start(); // Low Space Alert (0.9.43)
-            UnusualUseWatch.Start(); // Is This Normal? (Ted, 2026-12-07): half a minute after start, then hourly
-            DueToolsWatch.Start(_vm); // Tools That Are Due (Ted, 2026-12-06): a minute after start, then hourly
-            await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: true);
-            // Intervals shorter than a session (Every Hour, Every 4 Hours) are checked while Kodiak Cleaner stays open.
-            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
-            timer.Tick += async (_, _) => await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: false);
-            timer.Start();
-        };
+            IsVisibleChanged += Shown;
+        }
+        // Started minimized (or to the tray, which draws the window only when it's opened): the pop-ups wait until the window
+        // is opened, so a quiet start stays quiet (Ted, 2026-12-01).
+        else if (WindowState == WindowState.Minimized)
+        {
+            void Opened(object? s, EventArgs e)
+            {
+                if (WindowState == WindowState.Minimized) return;
+                StateChanged -= Opened;
+                ShowStartPopups();
+            }
+            StateChanged += Opened;
+        }
+        else ShowStartPopups();
+        // New startup programs are looked for once the start-up pop-ups are out of the way (0.8.53).
+        NewStartupWatch.Start();
+        LowSpaceWatch.Start(); // Low Space Alert (0.9.43)
+        UnusualUseWatch.Start(); // Is This Normal? (Ted, 2026-12-07): half a minute after start, then hourly
+        DueToolsWatch.Start(_vm); // Tools That Are Due (Ted, 2026-12-06): a minute after start, then hourly
+        await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: true);
+        // Intervals shorter than a session (Every Hour, Every 4 Hours) are checked while Kodiak Cleaner stays open.
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
+        timer.Tick += async (_, _) => await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: false);
+        timer.Start();
     }
 
     private bool _started;

@@ -164,6 +164,7 @@ public partial class App : Application
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
         if (openMode == OpenMode.Tray) _tray.StartHidden();
         if (scheduledNotice is not null) _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage(scheduledPage));
+        else if (openMode == OpenMode.Tray) window.StartInTray(); // nothing on screen until the tray icon is clicked
         else
         {
             if (openMode == OpenMode.Minimized) window.WindowState = WindowState.Minimized;
