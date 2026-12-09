@@ -1,5 +1,21 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.34 Dev] - 2026-12-09
+
+### Added
+- **Running Tasks** (as the Windows edition 0.9.56): open Kodiak Cleaner again from the tray while something is still running, like a scan, a clean or a wipe, and a Running Tasks window lists each one with its progress, time left and an Open button that takes you to its page. The tray menu has Show Running Tasks too. Turn it off with Settings > General > System Tray > Show Running Tasks First.
+- **Open To** (Settings > General > System Tray): the page Kodiak Cleaner shows when it starts and each time you open it again from the tray. The Cleaner at first; pick any tool, or Last Page Used to pick up where you left off. The very first start still opens Getting Started.
+- **Resource Watch > Hidden Activity** (as the Windows edition 0.9.56): looks for things that are easy to miss, two minutes after Kodiak Cleaner starts and every 6 hours while Resource Watch records, or when you click Check Now, and saves a report you can open later (Reports/Resource Watch). Simple shows only what's worth a look; Advanced shows every list. It lists services (systemd) added in the last 30, 60 or 90 days with the program each runs and whether it came from a package; programs that run on and off over several days with why each runs (a service, a timer, a cron job, part of the system or what started it), including ones no timer or autostart entry explains; processes hiding from the process list; processor time no program accounts for; crypto miners; and AI tools and programs that have the camera or microphone open, with a note that they may collect information about the computer. A miner, a hidden process or unexplained use gets one notification a day. Not on Linux: programs that run for under 5 seconds (Linux has no start feed without administrator rights), screen capture use, and past camera or microphone use (Linux keeps no history of either).
+- **Kodiak Cleaner's own use** (Resource Watch > Hidden Activity): how much processor, memory and disk Kodiak Cleaner itself uses, with set limits. Over them it takes snapshots less often, hands unused memory back and stops saving the hour so far for the day, and it notes a slow memory climb.
+
+### Improved
+- **Search box above the Settings list** (as the Windows edition): type to find a setting. What it finds is listed in its own titled sections above the pages: Recent (settings you opened from the search), Most Changed (the settings you change most), Exact Matches, then Similar Settings, which uses words with a related meaning, so "notification area" also finds the tray settings. With nothing typed, Recent and Most Changed are there for one click. Clicking a result opens its page and shows the setting, and the open page shows only the settings the search lists, with Show All.
+- **Settings > General > Settings Search:** turn off Recent, Most Changed or Similar Settings (off = search for the exact words only), and Clear Search History.
+- **Resource Watch writes to the drive less:** the hour so far is saved every 5 minutes instead of every minute.
+
+### Fixed
+- **Empty lists** showed nothing after their first refresh; they show their note (like "Nothing recorded yet") again.
+
 ## [0.8.33 Dev] - 2026-12-09
 
 ### Improved

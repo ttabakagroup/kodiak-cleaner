@@ -154,6 +154,29 @@ enum Screenshots {
         wiper.selectAll(false)
         wiper.mode = "free"
         wiper.simple = true
+        // Task Manager tiles and Is This Normal? (Windows 0.9.53): Processor on, then a sample pop-up.
+        let tasks = TaskManagerState.shared
+        tasks.refresh()
+        try? await Task.sleep(nanoseconds: 2_500_000_000)
+        tasks.refresh()
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        model.page = .taskmanager
+        tasks.tile = "cpu"
+        await capture(MainLayout(), dark: false, to: "\(folder)/taskmanager-processor.png", model: model)
+        tasks.tile = "memory"
+        await capture(MainLayout(), dark: false, to: "\(folder)/taskmanager-memory.png", model: model)
+        tasks.tile = nil
+        let gb = 1_073_741_824.0
+        UnusualUseWatch.shared.found = [
+            ResourceTrends.Trend(program: "/Library/Application Support/Vendor/gpu-helper", name: "gpu-helper",
+                                 changes: [.init(metric: .writes, recent: 30 * gb, usual: 200 * 1_048_576)]),
+            ResourceTrends.Trend(program: "/Applications/Indexer.app", name: "Indexer",
+                                 changes: [.init(metric: .cpu, recent: 56, usual: 55, steady: true)]),
+            ResourceTrends.Trend(program: "/Applications/Photo Studio.app", name: "Photo Studio",
+                                 changes: [.init(metric: .memory, recent: 5 * gb, usual: 2 * gb)], isNew: true),
+        ]
+        await capture(UnusualUseView(), dark: false, to: "\(folder)/is-this-normal.png", model: model, fit: true)
+        UnusualUseWatch.shared.found = []
         // Archives editor (as Windows): a sample ZIP made with bsdtar, the Edit group open and one row picked.
         let sampleFolder = NSTemporaryDirectory() + "kc-archive-sample"
         try? FileManager.default.removeItem(atPath: sampleFolder)

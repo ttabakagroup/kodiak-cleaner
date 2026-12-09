@@ -1,5 +1,30 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.26 Dev] - 2026-12-09
+
+### General
+- **Running Tasks** (as the Windows edition 0.9.56): open Kodiak Cleaner again from the menu bar while something is still running, like a scan, a clean or a wipe, and a Running Tasks window lists each one with its progress, how long it has been running and an Open button that takes you to its page. The menu bar icon's menu has Show Running Tasks too. Turn it off with Settings > General > Menu Bar > Show Running Tasks First. Not on the Mac yet: time left for most tasks (only Drive Wiper and USB Writer report how far along they are).
+- **Open To** (Settings > General > Menu Bar): the page Kodiak Cleaner shows when it starts and each time you open it again from the menu bar. The Cleaner at first; pick any tool, or Last Page Used to pick up where you left off. The very first start still opens Getting Started.
+
+### Tools
+- **Resource Watch > Hidden Activity** (as the Windows edition 0.9.56): looks for things that are easy to miss, two minutes after Kodiak Cleaner starts and every 6 hours while Resource Watch records, or when you click Check Now, and saves a report you can open later (Reports/Resource Watch). Simple shows only what's worth a look; Advanced shows every list. It lists launch daemons and agents added in the last 30, 60 or 90 days with the program each runs and who signed it; programs that run on and off over several days with why each runs (a launchd job, a cron job, part of macOS or what started it), including ones nothing explains; processes hiding from the process list; processor time no program accounts for; crypto miners; and AI tools, with a note that they may collect information about the Mac. A miner, a hidden process or unexplained use gets one notification a day. Not on the Mac: programs that run for under 5 seconds (macOS has no start feed without administrator rights), camera, microphone and screen recording use (macOS shows these itself, with the dot in the menu bar), and services in other people's accounts or protected folders without Full Disk Access.
+- **Kodiak Cleaner's own use** (Resource Watch > Hidden Activity): how much processor, memory and disk Kodiak Cleaner itself uses, with set limits. Over them it takes snapshots less often, hands unused memory back and stops saving the hour so far for the day, and it notes a slow memory climb.
+
+### Settings
+- **Search box above the Settings list** (as the Windows edition): type to find a setting. What it finds is listed in its own titled sections above the pages: Recent (settings you opened from the search), Most Changed (the settings you change most), Exact Matches, then Similar Settings, which uses words with a related meaning, so "notification area" also finds the menu bar settings. With nothing typed, Recent and Most Changed are there for one click. Clicking a result opens its page and marks the setting, and the open page shows only the settings the search lists, with Show All.
+- **Settings > General > Settings Search:** turn off Recent, Most Changed or Similar Settings (off = search for the exact words only), and Clear Search History.
+
+## [0.8.25 Dev] - 2026-12-09
+
+### Settings
+- **Search Settings shows only what matches** (as the Windows edition): when Find a Tool's Search Settings opens a page, the page shows only the cards and switches that hold every word you typed, each switch with its card, and hides the rest. A note under the page title says so, with Show All to see the whole page again; opening another page shows it whole. A card whose title or help matches keeps everything in it. Not on the Mac yet: the Windows edition's search box above the Settings list (on the Mac, search from Find a Tool).
+
+## [0.8.24 Dev] - 2026-12-07
+
+### Tools
+- **Is This Normal?** (as the Windows edition 0.9.53): Resource Watch learns what each program usually uses and, half a minute after Kodiak Cleaner starts and every hour after, asks about any that changed, like a helper that usually writes 200 MB an hour now writing 30 GB. It compares the last day with the two weeks before it, and also lists a new program that's already busy, or one that's heavy almost every hour it runs over several days. Each program shows what changed and its usual level, with That's Normal (remembers this level, so it's only asked about again if it climbs well past it) and Look Into It (opens Resource Watch on it); right-click for Show in Task Manager and Trust This Program. Ask Me Tomorrow waits a day. While Kodiak Cleaner waits in the menu bar it's a notification instead. Resource Watch > Unusual Use has Warn Me About Unusual Use (on), Check Now and Forget What's Normal. Only reads the history Resource Watch keeps on this Mac, and only while Resource Watch is on. Resource Watch now also records how much each program writes to the drives.
+- **Task Manager tiles** (as the Windows edition 0.9.53): Processor, Memory, Disk, Graphics and Network tiles at the top. Click one to list only the programs using it now, busiest first (Memory lists every program, most first); click it again to show them all. A Disk column shows what each of your programs reads and writes each second. Not on the Mac: Graphics (macOS doesn't say how much of the graphics processor each program uses without an administrator), and Network lists the programs with network connections open, most first, since macOS doesn't count network use per program without one. Not on the Mac: the Windows edition's Unsigned tag.
+
 ## [0.8.23 Dev] - 2026-12-07
 
 ### General

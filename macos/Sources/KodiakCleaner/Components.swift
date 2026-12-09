@@ -187,10 +187,16 @@ struct SwitchRow: View {
     var title: String
     var help: String? = nil
     @Binding var isOn: Bool
+    @Environment(\.settingsChanged) private var changed
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.settingsShown) private var shown
 
     var body: some View {
+        if shown == nil || shown!.contains(title) { row }
+    }
+
+    private var row: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 // A switch that can't be changed yet is greyed out, its name included.
@@ -198,10 +204,34 @@ struct SwitchRow: View {
                 if let help { Text(help).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 12)
-            Toggle(title, isOn: $isOn).toggleStyle(KCSwitchStyle()).labelsHidden()
+            Toggle(title, isOn: Binding(get: { isOn }, set: { isOn = $0; changed?(title) })).toggleStyle(KCSwitchStyle()).labelsHidden()
         }
         .padding(.vertical, 4)
         .searchMark(title)
+    }
+}
+
+/// A setting with a control other than a switch at the right (a drop-down), hidden like SwitchRow by Search Settings.
+struct PickerRow<Control: View>: View {
+    var title: String
+    var help: String? = nil
+    @ViewBuilder var control: Control
+    @Environment(\.theme) private var theme
+    @Environment(\.settingsShown) private var shown
+
+    var body: some View {
+        if shown == nil || shown!.contains(title) {
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    if let help { Text(help).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true) }
+                }
+                Spacer(minLength: 12)
+                control.environment(\.settingsCardTitle, title)
+            }
+            .padding(.vertical, 4)
+            .searchMark(title)
+        }
     }
 }
 
@@ -210,12 +240,18 @@ struct Card<Content: View>: View {
     var subtitle: String? = nil
     @ViewBuilder var content: Content
     @Environment(\.theme) private var theme
+    @Environment(\.settingsShown) private var shown
 
     var body: some View {
+        // Search Settings shows only the cards that hold the words (a card without a title always shows).
+        if let title, let shown, !shown.contains(title) { EmptyView() } else { card }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let title { Text(title).font(theme.display(17)).foregroundStyle(theme.text) }
             if let subtitle { Caption(subtitle) }
-            content
+            content.environment(\.settingsCardTitle, title)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -287,6 +323,7 @@ struct PageHeader: View {
     var title: String
     var subtitle: String
     @Environment(\.theme) private var theme
+    @Environment(\.settingsFilterNote) private var note
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -294,6 +331,18 @@ struct PageHeader: View {
             Text(subtitle).font(theme.body(13)).foregroundStyle(theme.muted)
         }
         .padding(.bottom, 4)
+        // A Settings page Search Settings filtered: what it shows, with Show All (as the Windows edition).
+        if let note {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(theme.muted)
+                Text("Showing only the settings that match \u{201C}\(note.words)\u{201D}.").font(theme.body(13)).foregroundStyle(theme.text)
+                Spacer(minLength: 12)
+                Button("Show All", action: note.showAll).kcButton(.secondary)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.line, lineWidth: 1))
+        }
     }
 }
 
@@ -336,11 +385,16 @@ struct Segmented: View {
     var options: [(String, String)]
     @Binding var selection: String
     @Environment(\.theme) private var theme
+    @Environment(\.settingsChanged) private var changed
+    @Environment(\.settingsCardTitle) private var setting
 
     var body: some View {
         HStack(spacing: 6) {
             ForEach(options, id: \.0) { key, label in
-                Button(label) { selection = key }
+                Button(label) {
+                    if selection != key, let setting { changed?(setting) }
+                    selection = key
+                }
                     .kcButton(selection == key ? .primary : .secondary)
                     .accessibilityAddTraits(selection == key ? .isSelected : [])
             }

@@ -17,6 +17,10 @@ public struct RunningProcess: Identifiable, Hashable, Sendable {
     public var nice: Int32
     /// Processor time used since it started, in seconds (every core added together).
     public var cpuSeconds: Double = 0
+    /// Bytes read from and written to the drives since it started (proc_pid_rusage); -1 when macOS doesn't say, as for
+    /// another user's process.
+    public var diskRead: Int64 = -1
+    public var diskWritten: Int64 = -1
     public var path: String      // the program file, or the name when ps doesn't know it
     public var id: Int32 { pid }
 
@@ -84,10 +88,74 @@ public enum Processes {
         return String(decoding: data, as: UTF8.self)
     }
 
-    /// Every process now.
+    /// Every process now, with what each read and wrote where macOS says.
     public static func snapshot() -> [RunningProcess] {
-        parse(run("/bin/ps", ["-axww", "-o", "pid=,ppid=,uid=,user=,pcpu=,rss=,nice=,time=,comm="]))
+        parse(run("/bin/ps", ["-axww", "-o", "pid=,ppid=,uid=,user=,pcpu=,rss=,nice=,time=,comm="])).map { p in
+            var p = p
+            if let io = diskIO(p.pid) { (p.diskRead, p.diskWritten) = io }
+            return p
+        }
     }
+
+    /// (read, written) bytes since the process started, or nil.
+    public static func diskIO(_ pid: Int32) -> (Int64, Int64)? {
+        #if canImport(Darwin)
+        var info = rusage_info_v2()
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(pid, RUSAGE_INFO_V2, $0) }
+        }
+        return result == 0 ? (Int64(info.ri_diskio_bytesread), Int64(info.ri_diskio_byteswritten)) : nil
+        #else
+        return nil
+        #endif
+    }
+
+    /// Bytes a second each process read and wrote between two snapshots, by process ID (Task Manager's Disk column).
+    public static func diskRates(_ before: [RunningProcess], _ now: [RunningProcess], seconds: Double) -> [Int32: Double] {
+        guard seconds > 0 else { return [:] }
+        var old: [Int32: Int64] = [:]
+        for p in before where p.diskRead >= 0 { old[p.pid] = p.diskRead + p.diskWritten }
+        var rates: [Int32: Double] = [:]
+        for p in now where p.diskRead >= 0 {
+            if let was = old[p.pid] { rates[p.pid] = Double(max(0, p.diskRead + p.diskWritten - was)) / seconds }
+        }
+        return rates
+    }
+
+    /// Open network connections per process ID, from `lsof -nP -i -F pn` (only the person's own processes without an
+    /// administrator). A connection has a far end ("->"); a program only listening doesn't count.
+    public static func parseConnections(_ text: String) -> [Int32: Int] {
+        var found: [Int32: Int] = [:]
+        var pid: Int32?
+        for line in text.split(separator: "\n") {
+            if line.hasPrefix("p") { pid = Int32(line.dropFirst()) }
+            else if line.hasPrefix("n"), line.contains("->"), let pid { found[pid, default: 0] += 1 }
+        }
+        return found
+    }
+
+    public static func connections() -> [Int32: Int] {
+        parseConnections(run("/usr/sbin/lsof", ["-nP", "-i", "-F", "pn"]))
+    }
+
+    /// Bytes received and sent by every network interface since the Mac started, from `netstat -ibn` (each interface's
+    /// link row only, loopback left out).
+    public static func parseNetstat(_ text: String) -> Int64 {
+        var lines = text.split(separator: "\n").map { $0.split(separator: " ", omittingEmptySubsequences: true).map(String.init) }
+        guard let header = lines.first, let ib = header.firstIndex(of: "Ibytes"), let ob = header.firstIndex(of: "Obytes") else { return 0 }
+        lines.removeFirst()
+        var seen = Set<String>()
+        var total: Int64 = 0
+        // Counted from the end: a link row without a hardware address (utun, bridge) has one field fewer.
+        let fromEndIn = header.count - ib, fromEndOut = header.count - ob
+        for f in lines where f.count >= header.count - 1 && f[2].hasPrefix("<Link#") && !f[0].hasPrefix("lo") && !seen.contains(f[0]) {
+            seen.insert(f[0])
+            total += (Int64(f[f.count - fromEndIn]) ?? 0) + (Int64(f[f.count - fromEndOut]) ?? 0)
+        }
+        return total
+    }
+
+    public static func networkBytes() -> Int64 { parseNetstat(run("/usr/sbin/netstat", ["-ibn"])) }
 
     /// Memory in use (active + wired + compressed pages, as Activity Monitor counts it) from `vm_stat`, and the total.
     public static func parseVMStat(_ text: String) -> Int64 {

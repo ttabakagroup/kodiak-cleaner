@@ -15,6 +15,16 @@ final class TaskManagerState: ObservableObject {
     @Published var paused = false
     @Published var selected: Int32?
     @Published var memory: (used: Int64, total: Int64) = (0, 0)
+    /// The tile that's on (Windows 0.9.53): only the processes using it now, busiest first. nil: every process.
+    @Published var tile: String?
+    /// Bytes a second each process reads and writes, the whole Mac's disk and network bytes a second, and open connections.
+    @Published var diskRates: [Int32: Double] = [:]
+    @Published var diskTotal = 0.0
+    @Published var netRate = 0.0
+    @Published var links: [Int32: Int] = [:]
+    private var lastList: [RunningProcess] = []
+    private var lastNet: Int64 = 0
+    private var lastTime: Date?
     private var timer: Timer?
     private var reading = false
 
@@ -34,22 +44,60 @@ final class TaskManagerState: ObservableObject {
     func refresh() {
         guard !paused, !reading else { return }
         reading = true
+        let wantLinks = tile == "net"
         Task.detached(priority: .utility) {
             let list = Processes.snapshot()
             let memory = Processes.memoryTotals()
+            let net = Processes.networkBytes()
+            let links = wantLinks ? Processes.connections() : [:]
             await MainActor.run {
                 let state = TaskManagerState.shared
+                let now = Date()
+                let seconds = state.lastTime.map { now.timeIntervalSince($0) } ?? 0
+                state.diskRates = Processes.diskRates(state.lastList, list, seconds: seconds)
+                state.diskTotal = state.diskRates.values.reduce(0, +)
+                state.netRate = seconds > 0 && state.lastNet > 0 ? Double(max(0, net - state.lastNet)) / seconds : 0
+                state.lastList = list
+                state.lastNet = net
+                state.lastTime = now
                 state.list = list
                 state.memory = memory
+                state.links = links
                 state.reading = false
             }
         }
     }
 
+    func toggle(_ key: String) {
+        tile = tile == key ? nil : key
+        if tile == "net" { refresh() }
+    }
+
+    /// With a tile on, only what uses it now (Memory lists everything).
+    func busy(_ p: RunningProcess) -> Bool {
+        switch tile {
+        case "cpu": return p.cpu > 0
+        case "disk": return (diskRates[p.pid] ?? 0) > 0
+        case "net": return (links[p.pid] ?? 0) > 0
+        default: return true
+        }
+    }
+
     var visible: [RunningProcess] {
         let me = getuid()
-        return Processes.sorted(list.filter { (!mineOnly || $0.uid == me) && Processes.matches($0, search) }, by: order)
+        let shown = list.filter { (!mineOnly || $0.uid == me) && Processes.matches($0, search) && busy($0) }
+        switch tile {
+        case "disk": return shown.sorted { (diskRates[$0.pid] ?? 0, $1.name) > (diskRates[$1.pid] ?? 0, $0.name) }
+        case "net": return shown.sorted { (links[$0.pid] ?? 0, $1.name.lowercased()) > (links[$1.pid] ?? 0, $0.name.lowercased()) }
+        case let key?: return Processes.sorted(shown, by: key)
+        default: return Processes.sorted(shown, by: order)
+        }
     }
+
+    static let tiles = [("cpu", "Processor"), ("memory", "Memory"), ("disk", "Disk"), ("gpu", "Graphics"), ("net", "Network")]
+    static let focusWords = ["cpu": "using the processor now, busiest first", "memory": "by memory, most first",
+                             "disk": "reading or writing the disk now, busiest first",
+                             "net": "with network connections open, busiest first"]
 
     func end(_ p: RunningProcess, force: Bool) {
         let model = AppModel.shared
@@ -86,11 +134,9 @@ struct TaskManagerView: View {
     var body: some View {
         let shown = state.visible
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Task Manager", subtitle: "The programs running now and how much of the processor and memory each one uses. End Task asks a program to quit; Force End stops it at once.")
-            HStack(spacing: 8) {
-                Chip(text: String(format: "Processor %.0f%%", Processes.totalCPU(state.list)), icon: "cpu")
-                Chip(text: "Memory \(formatBytes(state.memory.used)) of \(formatBytes(state.memory.total))", icon: "memorychip")
-                Chip(text: plural(state.list.count, "process", "processes"))
+            PageHeader(title: "Task Manager", subtitle: "The programs running now and how much each one uses. Click a tile to list what uses it most. End Task asks a program to quit; Force End stops it at once.")
+            HStack(spacing: 10) {
+                ForEach(TaskManagerState.tiles, id: \.0) { key, title in tile(key, title) }
             }
             HStack(spacing: 10) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
@@ -98,9 +144,13 @@ struct TaskManagerView: View {
                 Picker("Sort By", selection: $state.order) {
                     ForEach(TaskManagerState.orders, id: \.0) { key, label in Text(label).tag(key) }
                 }
-                .font(theme.body(13)).fixedSize()
+                .font(theme.body(13)).fixedSize().disabled(state.tile != nil)
                 Spacer()
                 Toggle("Pause", isOn: $state.paused).toggleStyle(KCCheckboxStyle()).help("Stops updating the numbers so the list holds still")
+                Chip(text: plural(state.list.count, "process", "processes"))
+            }
+            if let key = state.tile {
+                Caption("\(shown.count) of \(plural(state.list.count, "process", "processes")), \(TaskManagerState.focusWords[key] ?? "")\(state.search.isEmpty ? "" : ", that match the search"). Click the tile again to show them all.")
             }
             HStack(spacing: 0) {
                 Text("Name").frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 32)
@@ -108,6 +158,7 @@ struct TaskManagerView: View {
                 Text("User").frame(width: 100, alignment: .leading)
                 Text("Processor").frame(width: 90, alignment: .trailing)
                 Text("Memory").frame(width: 100, alignment: .trailing)
+                Text("Disk").frame(width: 100, alignment: .trailing)
                 Text("Priority").frame(width: 110, alignment: .leading).padding(.leading, 16)
             }
             .font(theme.body(12, weight: .semibold)).foregroundStyle(theme.muted).padding(.horizontal, 12)
@@ -134,6 +185,41 @@ struct TaskManagerView: View {
         .onDisappear { state.stop() }
     }
 
+    private func tileValue(_ key: String) -> String {
+        switch key {
+        case "cpu": return String(format: "%.0f%%", Processes.totalCPU(state.list))
+        case "memory": return state.memory.total > 0 ? String(format: "%.0f%% of %@", 100 * Double(state.memory.used) / Double(state.memory.total), formatBytes(state.memory.total)) : "…"
+        case "disk": return formatBytes(Int64(state.diskTotal)) + "/s"
+        case "net": return formatBytes(Int64(state.netRate)) + "/s"
+        default: return "Not Available"
+        }
+    }
+
+    /// A summary tile that's also a toggle (Windows 0.9.53). Graphics can't be measured per program on a Mac.
+    private func tile(_ key: String, _ title: String) -> some View {
+        let on = state.tile == key
+        let available = key != "gpu"
+        return Button { state.toggle(key) } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(theme.body(12)).foregroundStyle(theme.muted)
+                Text(tileValue(key)).font(theme.body(16, weight: .semibold)).foregroundStyle(theme.text).monospacedDigit().lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 12).fill(on ? theme.accentTint : theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(on ? theme.accent : theme.line, lineWidth: on ? 2 : 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!available)
+        .opacity(available ? 1 : 0.55)
+        .help(available ? "List the processes \(TaskManagerState.focusWords[key]?.components(separatedBy: ",").first ?? ""). Click again to show them all."
+              : "macOS doesn't say how much of the graphics processor each program uses without an administrator.")
+        .accessibilityLabel(title)
+        .accessibilityValue(tileValue(key))
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
     private func row(_ p: RunningProcess, alternate: Bool) -> some View {
         let selected = state.selected == p.pid
         let canEnd = Processes.whyNotEnd(p) == nil
@@ -152,6 +238,8 @@ struct TaskManagerView: View {
             Text(p.user).font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1).frame(width: 100, alignment: .leading)
             Text(String(format: "%.1f%%", p.cpu)).font(theme.body(12)).foregroundStyle(theme.text).monospacedDigit().frame(width: 90, alignment: .trailing)
             Text(formatBytes(p.memory)).font(theme.body(12)).foregroundStyle(theme.text).monospacedDigit().frame(width: 100, alignment: .trailing)
+            Text(state.diskRates[p.pid].map { formatBytes(Int64($0)) + "/s" } ?? "").font(theme.body(12)).foregroundStyle(theme.text)
+                .monospacedDigit().frame(width: 100, alignment: .trailing)
             Text(Processes.priorityLabel(p.nice)).font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 110, alignment: .leading).padding(.leading, 16)
         }
         .padding(.horizontal, 12).padding(.vertical, 5)

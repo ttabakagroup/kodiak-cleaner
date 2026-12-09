@@ -158,15 +158,21 @@ extension AppModel {
     }
 }
 
-/// Clicking a Low Space Alert notification opens the Cleaner.
+/// Clicking a Low Space Alert notification opens the Cleaner; an Is This Normal? one opens its pop-up.
 final class NotificationOpener: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationOpener()
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
+        let unusual = response.notification.request.identifier.hasPrefix("unusual-use")
         Task { @MainActor in
-            NSApp.activate(ignoringOtherApps: true)
-            AppModel.shared.page = .cleaner
+            if unusual {
+                MenuBarIcon.shared.open()       // also brings the window back from the menu bar
+                UnusualUseWatch.shared.ask()
+            } else {
+                NSApp.activate(ignoringOtherApps: true)
+                AppModel.shared.page = .cleaner
+            }
         }
         completionHandler()
     }

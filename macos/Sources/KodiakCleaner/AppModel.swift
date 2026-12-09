@@ -103,10 +103,12 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory
+    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
+        case .unusualUse: return "unusual-use"
+        case .runningTasks: return "running-tasks"
         case .keepList: return "keep-list"
         case .keepReview: return "keep-review"
         case .usbHistory: return "usb-history"
@@ -139,9 +141,18 @@ final class AppModel: ObservableObject {
             if settings != oldValue { settings.save() }
         }
     }
-    @Published var page: Page = .home
+    @Published var page: Page = .home {
+        // Last Page Used (Open To): remembers the page while that's the choice.
+        didSet { if settings.openTo == OpenTo.lastPage && Page.tools.contains(page) && settings.lastPage != page.rawValue { settings.lastPage = page.rawValue } }
+    }
     /// Search Settings: the card or switch to scroll to and mark for a moment.
     @Published var settingsFocus: String?
+    /// The words Search Settings looked for: the page shows only what matches until Show All or another page (Windows 0.9.55).
+    @Published var settingsFilter: String? {
+        didSet { if settingsFilter != oldValue { settingsUnfiltered = false } }
+    }
+    /// Show All: the open page shows every setting again while the words stay in the search box (as Windows and Linux).
+    @Published var settingsUnfiltered = false
     /// Opens the main window again after it was closed to the menu bar (set by RootView).
     var openMainWindow: (() -> Void)?
     @Published var settingsPage: SettingsPage = .general
@@ -222,14 +233,39 @@ final class AppModel: ObservableObject {
     /// or switch that holds every word and scrolls to it. Returns false when nothing matched.
     @discardableResult
     func searchSettings(_ words: String) -> Bool {
-        guard let hit = SettingsIndex.find(words) else {
+        let results = settingsResults(words)
+        guard let hit = (results.matches + results.similar + results.recent + results.mostChanged).first,
+              let page = SettingsPage(rawValue: hit.page) else {
+            settingsFilter = nil
             showSettings(.general)
             showNotice("Nothing in Settings matches \u{201C}\(words)\u{201D}.")
             return false
         }
-        showSettings(hit.page)
+        showSettings(page)
+        settingsFilter = words
         settingsFocus = hit.title
         return true
+    }
+
+    /// The Settings search's sections for these words (Ted, 2026-12-09, as the Windows edition): Recent, Most Changed, Exact
+    /// Matches and Similar Settings, each section on or off in Settings > General > Settings Search.
+    func settingsResults(_ words: String) -> SettingsSearch.Results {
+        SettingsSearch.find(words, entries: SettingsIndex.searchEntries, recent: settings.searchRecent,
+                            changed: settings.searchChanged, showRecent: settings.searchShowRecent,
+                            showMostChanged: settings.searchShowMostChanged, showSimilar: settings.searchShowSimilar)
+    }
+
+    /// A result clicked: its page opens, the setting is marked, and it goes first in Recent.
+    func openSettingResult(_ entry: SettingsSearch.Entry) {
+        settings.searchRecent = SettingsSearch.addRecent(settings.searchRecent, entry.key)
+        if let page = SettingsPage(rawValue: entry.page) { settingsPage = page }
+        settingsUnfiltered = false
+        settingsFocus = entry.title
+    }
+
+    /// A setting changed by hand (a switch or choice on a Settings page), for Most Changed.
+    func noteSettingChanged(_ title: String) {
+        settings.searchChanged = SettingsSearch.noteChanged(settings.searchChanged, settingsPage.rawValue + "|" + title)
     }
 
     // MARK: Simple and Advanced (ToolViews; Settings > General > Open Tools In)
@@ -245,6 +281,33 @@ final class AppModel: ObservableObject {
 
     func tell(_ title: String, _ message: String) {
         dialog = DialogRequest(title: title, message: message, confirm: "OK", cancel: nil)
+    }
+
+    // MARK: Open To and Running Tasks (Windows 0.9.56, Ted 2026-12-09)
+
+    var openToKey: String { OpenTo.normalize(settings.openTo, pages: Page.tools.map(\.rawValue)) }
+
+    /// "the Cleaner", a tool's name, or "the page you were on" (Last Page Used).
+    var openToTitle: String {
+        if openToKey == OpenTo.lastPage { return "the page you were on" }
+        let title = Page(rawValue: openToKey)?.title ?? "Cleaner"
+        return title == "Cleaner" ? "the Cleaner" : title
+    }
+
+    /// The Open To page, or the Cleaner when it's a hidden tool or Last Page Used has nothing yet.
+    func startPage() -> Page {
+        let choice = OpenTo.decide(openToKey, lastUsed: settings.lastPage, running: 0, showRunningFirst: false)
+        if let key = choice.page, let found = Page(rawValue: key), Page.tools.contains(found), !settings.hiddenTools.contains(key) { return found }
+        return .cleaner
+    }
+
+    /// Opened again from the menu bar: goes to the Open To page and shows Running Tasks while work runs.
+    func returned() {
+        let running = RunningTasks.current().count
+        let choice = OpenTo.decide(openToKey, lastUsed: settings.lastPage, running: running, showRunningFirst: settings.showRunningTasksFirst)
+        let target = startPage()
+        if page != target { page = target }
+        if choice.showRunning && sheet == nil { sheet = .runningTasks }
     }
 
     // MARK: Startup
@@ -268,12 +331,16 @@ final class AppModel: ObservableObject {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
             startDueWatch()
+            UnusualUseWatch.shared.start()
+            HiddenActivityWatch.shared.start()
             let quick = settings.driveHealthQuick
             DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
                 DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")
             }
         }
         let previous = settings.lastVersionRun
+        // The very first start opens Getting Started; after that, the Open To page (Windows 0.9.56).
+        if !previous.isEmpty && !AppModel.isAutomatedRun { page = startPage() }
         settings.lastVersionRun = AppInfo.version
         let counted = !AppModel.isAutomatedRun
         let isSupporter = plan.isSupporter

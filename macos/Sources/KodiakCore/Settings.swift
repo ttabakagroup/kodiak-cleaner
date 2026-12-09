@@ -13,6 +13,11 @@ public struct AppSettings: Codable, Equatable {
     /// Start in the Menu Bar When You Log In (Windows 0.9.51's Start in the System Tray When Windows Starts): a login item
     /// that starts with no window, only the menu bar icon.
     public var startInMenuBar = false
+    /// Open To (Windows 0.9.56, OpenTo): the page shown at start and when opened again from the menu bar ("last" = Last Page
+    /// Used, kept in lastPage), and Show Running Tasks First.
+    public var openTo = OpenTo.defaultPage
+    public var lastPage = ""
+    public var showRunningTasksFirst = true
     public var lastVersionRun = ""
     /// How many times the main window has opened (the support reminder counts these). Reset keeps it.
     public var launchCount = 0
@@ -20,6 +25,13 @@ public struct AppSettings: Codable, Equatable {
     public var showDonationPrompt = true
     /// The Settings list's Sort By: "default" (General first, as listed) or "a-z" (Ted, 2026-10-23).
     public var settingsSort = "default"
+    /// The Settings search (SettingsSearch, Ted 2026-12-09, as the Windows edition's [Settings Search]): each section on or
+    /// off, the settings opened from the search (newest first) and how often each setting was changed ("page|title").
+    public var searchShowRecent = true
+    public var searchShowMostChanged = true
+    public var searchShowSimilar = true
+    public var searchRecent: [String] = []
+    public var searchChanged: [String: Int] = [:]
     // Sidebar (Ted, 2026-12-06, as the Windows and Linux editions): Favorites (nil = the default four), their order A to Z or
     // as moved, the Tools order (nil = A to Z), tools hidden in Settings > Tools, and Group the Tools (headings by job).
     public var favorites: [String]? = nil
@@ -76,6 +88,16 @@ public struct AppSettings: Codable, Equatable {
     // Resource Watch (the Windows edition's [Resource Watch]): records only while Kodiak Cleaner is open, off until turned on.
     public var resourceWatch = false
     public var resourceKeepDays = 30
+    /// Is This Normal? (Windows 0.9.53): the warning on; levels marked normal ("program:Metric=value"), programs asked today
+    /// ("program=YYYY-MM-DD") and programs trusted (never listed).
+    public var resourceUnusual = true
+    public var resourceNormal: [String] = []
+    public var resourceAsked: [String] = []
+    public var resourceTrusted: [String] = []
+    /// Hidden Activity (Windows 0.9.56): check 2 minutes after start and every 6 hours while recording; the look back for
+    /// new services and programs that run on and off (30, 60 or 90 days).
+    public var resourceHiddenActivity = true
+    public var resourceNewServiceDays = 30
     // Supporter
     public var supporterCode = ""
     public var showBadge = true
@@ -96,10 +118,18 @@ public struct AppSettings: Codable, Equatable {
         showMenuBarIcon = get(.showMenuBarIcon, d.showMenuBarIcon)
         closeToMenuBar = get(.closeToMenuBar, d.closeToMenuBar)
         startInMenuBar = get(.startInMenuBar, d.startInMenuBar)
+        openTo = get(.openTo, d.openTo)
+        lastPage = get(.lastPage, d.lastPage)
+        showRunningTasksFirst = get(.showRunningTasksFirst, d.showRunningTasksFirst)
         lastVersionRun = get(.lastVersionRun, d.lastVersionRun)
         launchCount = max(0, get(.launchCount, d.launchCount))
         showDonationPrompt = get(.showDonationPrompt, d.showDonationPrompt)
         settingsSort = get(.settingsSort, d.settingsSort)
+        searchShowRecent = get(.searchShowRecent, d.searchShowRecent)
+        searchShowMostChanged = get(.searchShowMostChanged, d.searchShowMostChanged)
+        searchShowSimilar = get(.searchShowSimilar, d.searchShowSimilar)
+        searchRecent = Array(get(.searchRecent, d.searchRecent).prefix(SettingsSearch.recentMax))
+        searchChanged = get(.searchChanged, d.searchChanged)
         favorites = (try? c.decodeIfPresent([String].self, forKey: .favorites)) ?? nil
         favoritesAToZ = get(.favoritesAToZ, d.favoritesAToZ)
         toolsOrder = (try? c.decodeIfPresent([String].self, forKey: .toolsOrder)) ?? nil
@@ -131,6 +161,12 @@ public struct AppSettings: Codable, Equatable {
         driveHealthQuick = get(.driveHealthQuick, d.driveHealthQuick)
         if !DriveHealthSchedule.choices.map(\.0).contains(driveHealthQuick) { driveHealthQuick = "weekly" }
         driveHealthAdvanced = get(.driveHealthAdvanced, d.driveHealthAdvanced)
+        resourceUnusual = get(.resourceUnusual, d.resourceUnusual)
+        resourceNormal = get(.resourceNormal, d.resourceNormal)
+        resourceAsked = get(.resourceAsked, d.resourceAsked)
+        resourceTrusted = get(.resourceTrusted, d.resourceTrusted)
+        resourceHiddenActivity = get(.resourceHiddenActivity, d.resourceHiddenActivity)
+        resourceNewServiceDays = HiddenActivity.dayChoices.contains(get(.resourceNewServiceDays, d.resourceNewServiceDays)) ? get(.resourceNewServiceDays, d.resourceNewServiceDays) : 30
         resourceKeepDays = ResourceWatch.keepChoices.contains(get(.resourceKeepDays, d.resourceKeepDays)) ? get(.resourceKeepDays, d.resourceKeepDays) : 30
         if !["default", "a-z"].contains(settingsSort) { settingsSort = "default" }
         confirmBeforeCleaning = get(.confirmBeforeCleaning, d.confirmBeforeCleaning)

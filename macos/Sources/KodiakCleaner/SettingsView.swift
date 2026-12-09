@@ -45,9 +45,62 @@ struct SettingsView: View {
     /// Sort By (Ted, 2026-10-23, as in the Windows edition): Default keeps General first; A to Z sorts each heading's pages.
     static let sorts = [("default", "Default"), ("a-z", "A to Z")]
 
+    /// The search box's words ("" when empty); typing opens the first page with a match when the open one has none.
+    private var query: Binding<String> {
+        Binding(get: { model.settingsFilter ?? "" }, set: { text in
+            model.settingsFilter = text.isEmpty ? nil : text
+            let results = model.settingsResults(text)
+            let pages = (results.matches + results.similar + results.recent + results.mostChanged).map(\.page)
+            if !SettingsFilter.words(text).isEmpty, let first = pages.first, !pages.contains(model.settingsPage.rawValue),
+               let page = SettingsPage(rawValue: first) {
+                model.settingsPage = page
+            }
+        })
+    }
+
+    private var searching: Bool { !SettingsFilter.words(model.settingsFilter ?? "").isEmpty }
+
     var body: some View {
         HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 3) {
+            ScrollView(.vertical) { nav }
+            .frame(width: 210 * max(1, theme.scale))
+            .background(theme.surfaceAlt)
+            Rectangle().fill(theme.line).frame(width: 1)
+            ScrollViewReader { proxy in
+                PageScroll {
+                    page
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Copyright © \(String(Calendar.current.component(.year, from: Date()))) TED TABAKA.")
+                        Text("Free and open source under the MIT License.")
+                    }
+                    .font(theme.body(11)).foregroundStyle(theme.muted).padding(.top, 10)
+                }
+                .environment(\.settingsFocus, model.settingsFocus)
+                .environment(\.settingsShown, shown)
+                .environment(\.settingsFilterNote, shown == nil ? nil : SettingsFilterNote(words: model.settingsFilter ?? "",
+                                                                                                 showAll: { model.settingsUnfiltered = true }))
+                .environment(\.settingsChanged, { title in model.noteSettingChanged(title) })
+                // Search Settings: scroll to what it found, mark it for a moment, then let it go.
+                .onChange(of: model.settingsFocus) { reveal(proxy) }
+                .onAppear { reveal(proxy) }
+            }
+        }
+    }
+
+    /// The search box, Sort By, the search's sections (Recent, Most Changed, Exact Matches, Similar Settings, each with its
+    /// title, as the Windows edition), then the pages (hidden while searching).
+    private var nav: some View {
+        let results = model.settingsResults(model.settingsFilter ?? "")
+        let sections = [("Recent", results.recent), ("Most Changed", results.mostChanged),
+                        ("Exact Matches", results.matches), ("Similar Settings", results.similar)].filter { !$0.1.isEmpty }
+        return VStack(alignment: .leading, spacing: 3) {
+                SearchField(prompt: "Search settings", text: query, width: nil) {
+                    if let first = (results.recent + results.mostChanged + results.matches + results.similar).first {
+                        model.openSettingResult(first)
+                    }
+                }
+                .padding(.bottom, 6)
+                .accessibilityLabel("Search Settings")
                 Menu {
                     ForEach(SettingsView.sorts, id: \.0) { key, label in
                         Button {
@@ -63,37 +116,52 @@ struct SettingsView: View {
                 .kcButton(.secondary)
                 .fixedSize()
                 .padding(.bottom, 4)
-                ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
-                    if let page = entry.0 {
-                        Button { model.settingsPage = page } label: { Label(entry.1, systemImage: entry.2).labelStyle(SidebarLabelStyle()) }
-                            .kcButton(.nav(selected: model.settingsPage == page))
-                            .accessibilityAddTraits(model.settingsPage == page ? .isSelected : [])
-                    } else {
-                        Text(entry.1).font(theme.body(11, weight: .semibold)).foregroundStyle(theme.muted)
-                            .padding(.leading, 10).padding(.top, 10)
+                ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
+                    if index > 0 { Rectangle().fill(theme.line).frame(height: 1).padding(.vertical, 4) }
+                    Text(section.0).font(theme.body(11, weight: .semibold)).foregroundStyle(theme.muted)
+                        .padding(.leading, 10).padding(.top, 6)
+                    ForEach(section.1, id: \.key) { entry in resultButton(entry) }
+                }
+                if searching && sections.isEmpty {
+                    Caption("No settings match.").padding(.leading, 10)
+                }
+                if !searching && !sections.isEmpty { Rectangle().fill(theme.line).frame(height: 1).padding(.vertical, 4) }
+                if !searching {
+                    ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
+                        if let page = entry.0 {
+                            Button { model.settingsFilter = nil; model.settingsPage = page } label: { Label(entry.1, systemImage: entry.2).labelStyle(SidebarLabelStyle()) }
+                                .kcButton(.nav(selected: model.settingsPage == page))
+                                .accessibilityAddTraits(model.settingsPage == page ? .isSelected : [])
+                        } else {
+                            Text(entry.1).font(theme.body(11, weight: .semibold)).foregroundStyle(theme.muted)
+                                .padding(.leading, 10).padding(.top, 10)
+                        }
                     }
                 }
                 Spacer()
             }
             .padding(.horizontal, 12).padding(.vertical, 18)
-            .frame(width: 210 * max(1, theme.scale))
-            .background(theme.surfaceAlt)
-            Rectangle().fill(theme.line).frame(width: 1)
-            ScrollViewReader { proxy in
-                PageScroll {
-                    page
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Copyright © \(String(Calendar.current.component(.year, from: Date()))) TED TABAKA.")
-                        Text("Free and open source under the MIT License.")
-                    }
-                    .font(theme.body(11)).foregroundStyle(theme.muted).padding(.top, 10)
-                }
-                .environment(\.settingsFocus, model.settingsFocus)
-                // Search Settings: scroll to what it found, mark it for a moment, then let it go.
-                .onChange(of: model.settingsFocus) { reveal(proxy) }
-                .onAppear { reveal(proxy) }
+    }
+
+    private func resultButton(_ entry: SettingsSearch.Entry) -> some View {
+        let place = entry.pageTitle + (entry.card.isEmpty || entry.card == entry.title ? "" : " \u{203A} " + entry.card)
+        return Button { model.openSettingResult(entry) } label: {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(entry.title).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1)
+                Text(place).font(theme.body(10)).foregroundStyle(theme.muted).lineLimit(1)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .kcButton(.nav(selected: false))
+        .help("\(entry.title) (\(place))")
+        .accessibilityLabel("\(entry.title), \(place)")
+    }
+
+    /// While Search Settings filters the page: the cards and switches it keeps (nil = the whole page).
+    private var shown: Set<String>? {
+        guard let words = model.settingsFilter, !model.settingsUnfiltered else { return nil }
+        let name = entries.first { $0.0 == model.settingsPage }?.1 ?? ""
+        return SettingsIndex.shown(words, page: model.settingsPage, name: name, related: model.settings.searchShowSimilar)
     }
 
     private func reveal(_ proxy: ScrollViewProxy) {
@@ -157,6 +225,14 @@ private struct GeneralSettings: View {
                       isOn: $model.settings.showMenuBarIcon)
             SwitchRow(title: "Close to the Menu Bar", help: "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good.",
                       isOn: $model.settings.closeToMenuBar)
+            PickerRow(title: "Open To", help: "The page Kodiak Cleaner shows when it starts and each time you open it again from the menu bar. Last Page Used picks up where you left off.") {
+                Picker("Open To", selection: Binding(get: { model.openToKey }, set: { model.settings.openTo = $0 })) {
+                    Text("Last Page Used").tag(OpenTo.lastPage)
+                    ForEach(Page.tools.sorted { $0.title < $1.title }, id: \.self) { Text($0.title).tag($0.rawValue) }
+                }.labelsHidden().frame(width: 200)
+            }
+            SwitchRow(title: "Show Running Tasks First", help: "When you open Kodiak Cleaner from the menu bar while something is still running, like a scan, a clean or a wipe, a Running Tasks window lists each one with its progress and a button to its page. When nothing is running, it opens to the page above.",
+                      isOn: $model.settings.showRunningTasksFirst)
             SwitchRow(title: "Start in the Menu Bar When You Log In", help: "Kodiak Cleaner starts by itself when you log in and waits in the menu bar, with nothing on screen. Click its icon to open it. Turned on for you when you turn on Close to the Menu Bar; turn it off here if you'd rather start it yourself.",
                       isOn: $model.settings.startInMenuBar)
         }
@@ -191,6 +267,22 @@ private struct GeneralSettings: View {
                 }
                 .kcButton(.secondary)
             }
+        }
+        Card(title: "Settings Search", subtitle: "What the search box above the Settings pages lists, each in its own section: Recent, Most Changed, Exact Matches, then Similar Settings.") {
+            PickerRow(title: "Clear Search History", help: "Forgets which settings you opened from the search and which you change most, so Recent and Most Changed start empty.") {
+                Button("Clear") {
+                    model.settings.searchRecent = []
+                    model.settings.searchChanged = [:]
+                    model.showNotice("Search history cleared. Recent and Most Changed start empty.")
+                }
+                .kcButton(.secondary)
+            }
+            SwitchRow(title: "Find Similar Settings", help: "Also lists settings found through words with a related meaning, under Similar Settings. Off searches for the exact words you type only.",
+                      isOn: $model.settings.searchShowSimilar)
+            SwitchRow(title: "Show Most Changed Settings", help: "Lists the settings you change most, under Most Changed at the top. Counted only on this Mac, in the settings file.",
+                      isOn: $model.settings.searchShowMostChanged)
+            SwitchRow(title: "Show Recent Settings", help: "Lists the last settings you opened from the search, under Recent at the top.",
+                      isOn: $model.settings.searchShowRecent)
         }
         Card(title: "Sidebar") {
             SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
