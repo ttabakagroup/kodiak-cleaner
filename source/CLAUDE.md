@@ -602,6 +602,11 @@ privacy first, local first, security paramount, convenient, practical and useful
   folders, a drive root, hidden/system files or linked folders. Rules are remembered in `[Mass Rename]` (values quoted, so spaces survive).
 - Settings search (Ted, 0.8.45): a `SearchBox` above General filters the Settings sidebar (`SettingsSearch`: every word must appear in the page's title,
   description or labels). Labels are read from the page templates themselves on the first search, so new settings are found automatically.
+  While it has words, the page on screen shows only matching settings (Ted, 2026-12-09; `SettingsPageFilter` in Core decides, `SettingsView.Filter.cs`
+  reads the realized page: Card borders, their SectionTitle, RowDivider lines, SettingTitle sub-headings, loose text, rows and plain ItemsControl
+  lists entry by entry). Hidden parts get Visibility Collapsed and their old value or binding back afterwards. A note with Show All sits above the page;
+  a page whose name matches, or that shows nothing matching, stays whole; when the open page doesn't match, the first matching page opens.
+  Keep settings pages as cards whose rows are direct children of the card's panel so the filter sees each setting.
   The Check for Updates interval is a dropdown (Ted, 0.8.45) so more choices fit.
 - Registry checks (Ted, 0.8.30): 15 categories in `RegistryScanner.Categories` (A to Z, Look For grid of 3 columns, Select All). Only report what is
   definitely gone (`PathChecks.IsMissing`); never files in the Windows folder (`MissingOutsideWindows`), drivers, boot/system-start services,
