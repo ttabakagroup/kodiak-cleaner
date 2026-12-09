@@ -428,6 +428,16 @@ public partial class MainWindow : Window
 
     public void RefreshStartup() => _vm.Startup.RefreshCommand.Execute(null);
 
+    /// <summary>Opened again from the tray (Ted, 2026-12-09): Open To's page, and Running Tasks over it while something runs.</summary>
+    public void Returned()
+    {
+        if (_vm.ReturnToOpenToPage())
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, ShowRunningTasks); // once the window is up
+    }
+
+    /// <summary>The Running Tasks pop-up over this window.</summary>
+    public void ShowRunningTasks() => RunningTasksWindow.ShowFor(this, _vm);
+
     /// <summary>Opens a Settings page by key ("terms", "about", ...).</summary>
     public void OpenSettings(string key)
     {

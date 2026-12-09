@@ -187,7 +187,12 @@ public partial class App : Application
             if (!a.All(x => x.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase) ||
                             x.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase) ||
                             x.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase) ||
-                            KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(x) is not null)) _tray.Restore();
+                            KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(x) is not null))
+            {
+                // Started again with nothing to open (Start menu, desktop shortcut): like a click on the tray icon, Open To applies.
+                if (a.All(x => x == "--activate")) _tray.Reopen();
+                else _tray.Restore();
+            }
             window.HandleArgs(a);
         });
         window.HandleArgs(args);

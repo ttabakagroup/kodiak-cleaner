@@ -121,6 +121,8 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Windows Image", "\uE770", WindowsImage, OnNavigated, key: "windowsimage"));
         // Settings › Tools lists every one of them with a switch that hides it from the sidebar (Ted, 0.9.1 Beta).
         SettingsPage.SetTools(Pinnable.Select(p => new ToolChoice(p.Key, p.Title, p.Glyph, p.Badge)));
+        // Settings › General › Open To (Ted, 2026-12-09): Last Page Used, then every tool A to Z.
+        SettingsPage.SetOpenToPages(Pinnable.OrderBy(p => p.Title, StringComparer.OrdinalIgnoreCase).Select(p => (p.Key, p.Title)));
         ArrangeSidebar();
         FooterPages.Add(new NavPage("Settings", "", SettingsPage, OnNavigated));
         // System Information sits with Settings and About (Ted, 0.8.46), not in Tools.
@@ -144,7 +146,7 @@ public sealed class MainViewModel : ObservableObject
         HomeCommand = new RelayCommand(OpenHome);
         OpenToolsSettingsCommand = new RelayCommand(() => Navigate("tools"));
         SearchSettingsCommand = new RelayCommand(SearchSettings);
-        OpenHome();
+        OpenStartPage();
 
         BackgroundTasks.Changed += UpdateCornerTask;
         _cornerDelay.Tick += (_, _) => { _cornerDelay.Stop(); UpdateCornerTask(); };
@@ -342,6 +344,55 @@ public sealed class MainViewModel : ObservableObject
                    ?? FavoritePages.FirstOrDefault() ?? ToolPages.FirstOrDefault();
         if (home is not null) home.IsSelected = true;
         else Navigate("tools");
+    }
+
+    // ---------- Open To and Running Tasks (Ted, 2026-12-09) ----------
+
+    /// <summary>The Open To choice, checked against the pages there are.</summary>
+    public string OpenToKey => OpenToPage.Normalize(Settings.Current.OpenTo, Pinnable.Select(p => p.Key));
+
+    /// <summary>What Open To opens, for the Running Tasks pop-up's sentences ("the Cleaner", "the page you were on").</summary>
+    public string OpenToTitle => OpenToKey == OpenToPage.LastPage ? "the page you were on"
+        : Pinnable.FirstOrDefault(p => p.Key == OpenToKey)?.Title is { } t ? (t == "Cleaner" ? "the Cleaner" : t) : "the Cleaner";
+
+    /// <summary>The page Kodiak Cleaner starts on: Open To's page (Last Page Used: the one open last time), else Home.</summary>
+    private void OpenStartPage()
+    {
+        var choice = OpenToPage.Decide(OpenToKey, Settings.Current.LastPage, 0, showRunningFirst: false);
+        if (choice.Page is null || !OpenPage(choice.Page)) OpenHome();
+    }
+
+    /// <summary>
+    /// The window was opened again from the tray (Ted, 2026-12-09): goes to Open To's page, and says whether the Running Tasks
+    /// pop-up should come up over it (something is running and Show Running Tasks First is on).
+    /// </summary>
+    public bool ReturnToOpenToPage()
+    {
+        var choice = OpenToPage.Decide(OpenToKey, Settings.Current.LastPage, BackgroundTasks.Running.Count, Settings.Current.ShowRunningTasksFirst);
+        if (choice.Page is not null && choice.Page != CurrentKey && !OpenPage(choice.Page)) OpenHome();
+        return choice.ShowRunningTasks;
+    }
+
+    /// <summary>Opens a page by key unless it's a tool hidden from the sidebar (then Home); false when there's no such page.</summary>
+    private bool OpenPage(string key)
+    {
+        if (key == OpenToPage.Default) { OpenHome(); return true; } // the Cleaner, or the first tool shown when it's hidden
+        if (Pinnable.Any(p => p.Key == key) && HiddenTools().Contains(key)) return false;
+        if (!PageByKey.ContainsKey(key)) return false;
+        Navigate(key);
+        return true;
+    }
+
+    /// <summary>The key of the page on screen (Apps and Privacy Switches by their page, not their tab).</summary>
+    private string? CurrentKey => CurrentContent is null ? null : PageByKey.FirstOrDefault(p => p.Value == CurrentContent).Key;
+
+    /// <summary>The sidebar entry of the page running a task (its name and icon in the Running Tasks pop-up).</summary>
+    public NavPage? PageFor(RunningTask task) => PageOf(task);
+
+    /// <summary>Running Tasks' Open: the page doing the work.</summary>
+    public void OpenTaskPage(RunningTask task)
+    {
+        if (PageOf(task) is { } page) page.IsSelected = true;
     }
 
     /// <summary>
@@ -744,6 +795,12 @@ public sealed class MainViewModel : ObservableObject
         Elevation.CurrentPage = page.Content == Apps ? Apps.Tab : page.Content == PrivacySwitches ? PrivacySwitches.Tab
             : PageByKey.FirstOrDefault(p => p.Value == page.Content).Key;
         PageAdminNeed = IsAdministrator ? null : AdminNeed.For(page.Content);
+        // Open To's Last Page Used remembers the page (only while it's chosen, so other choices never write on every click).
+        if (OpenToKey == OpenToPage.LastPage && CurrentKey is { } key && key != Settings.Current.LastPage)
+        {
+            Settings.Current.LastPage = key;
+            Settings.Current.Save();
+        }
         UpdateCornerTask();
         if (ToolPages.Contains(page)) ToolsExpanded = true; // opened from a jump list or link: show where it lives
         // Lists are read when their page is first shown, not at startup.

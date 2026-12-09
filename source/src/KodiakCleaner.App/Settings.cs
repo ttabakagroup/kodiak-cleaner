@@ -147,6 +147,13 @@ public sealed class Settings
     public List<string> HiddenTools { get; set; } = new();
     /// <summary>Settings › General › Open Tools In (one-click audit, Ted 2026-12-06; <c>[Layout] OpenToolsIn</c>).</summary>
     public KodiakCleaner.Core.Util.OpenToolsIn OpenToolsIn { get; set; } = KodiakCleaner.Core.Util.OpenToolsIn.LastUsed;
+    /// <summary>Settings › General › Open To (Ted, 2026-12-09; <c>[Layout] OpenTo</c>): the page shown at start and on every return
+    /// from the tray, or <see cref="KodiakCleaner.Core.Util.OpenToPage.LastPage"/>. Normalized against the page keys by MainViewModel.</summary>
+    public string OpenTo { get; set; } = KodiakCleaner.Core.Util.OpenToPage.Default;
+    /// <summary>The page last opened, for Open To's Last Page Used (<c>[Layout] LastPage</c>; written only while that's chosen).</summary>
+    public string LastPage { get; set; } = "";
+    /// <summary>Settings › General › Show Running Tasks First (Ted, 2026-12-09; <c>[Layout] ShowRunningTasks</c>, default on).</summary>
+    public bool ShowRunningTasksFirst { get; set; } = true;
     /// <summary>The view each tool with a Simple and Advanced switch was last left in (<c>[Layout] ToolViews</c>; true = Simple).</summary>
     public Dictionary<string, bool> ToolViews { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Cookies to Keep (0.9.43, <c>[Cleaning] CookiesToKeep</c>): sites whose cookies the Cleaner leaves alone.</summary>
@@ -456,6 +463,9 @@ public sealed class Settings
         PaneSizes = ini.Get("Layout", "Panes") ?? "";
         WindowPlacement = ini.Get("Layout", "Window") ?? "";
         OpenToolsIn = KodiakCleaner.Core.Util.ToolViews.ParseOpenIn(ini.Get("Layout", "OpenToolsIn"));
+        OpenTo = (ini.Get("Layout", "OpenTo") ?? OpenTo).Trim().ToLowerInvariant();
+        LastPage = (ini.Get("Layout", "LastPage") ?? "").Trim().ToLowerInvariant();
+        ShowRunningTasksFirst = ini.GetBool("Layout", "ShowRunningTasks", ShowRunningTasksFirst);
         ToolViews = KodiakCleaner.Core.Util.ToolViews.Parse(ini.Get("Layout", "ToolViews"));
         HiddenTools = (ini.Get("Layout", "HiddenTools") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         CookiesToKeep = (ini.Get("Cleaning", "CookiesToKeep") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -604,6 +614,9 @@ public sealed class Settings
         ini.Set("Layout", "Window", WindowPlacement);
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
         ini.Set("Layout", "OpenToolsIn", OpenToolsIn.ToString());
+        ini.Set("Layout", "OpenTo", OpenTo);
+        ini.Set("Layout", "LastPage", LastPage);
+        ini.Set("Layout", "ShowRunningTasks", ShowRunningTasksFirst);
         ini.Set("Layout", "ToolViews", KodiakCleaner.Core.Util.ToolViews.Format(ToolViews));
         ini.Set("Cleaning", "CookiesToKeep", string.Join(",", CookiesToKeep));
         ini.Set("Programs", "UpdatesAllowed", ProgramUpdatesAllowed);

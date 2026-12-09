@@ -87,7 +87,8 @@ public sealed class TrayIcon : IDisposable
         // Ted (2026-12-05): the everyday jobs from the tray: open, run a clean, fix the registry, exit. Drawn in the app's own
         // scheme (Ted, 2026-12-06), with the same icons as the app's buttons.
         var menu = _icon.ContextMenuStrip;
-        TrayMenu.Add(menu, $"Open {AppInfo.Name}", "\uE8A7", Restore);
+        TrayMenu.Add(menu, $"Open {AppInfo.Name}", "\uE8A7", Reopen);
+        TrayMenu.Add(menu, "Show Running Tasks", "\uE9F5", ShowRunningTasks);
         TrayMenu.Line(menu);
         TrayMenu.Add(menu, "Run Cleaner Now", "\uE74D", () => Task.Run(AutoClean.RunFromTray));
         TrayMenu.Add(menu, "Fix Registry Issues Now", "\uE943", () => Task.Run(AutoClean.RunRegistry));
@@ -98,8 +99,8 @@ public sealed class TrayIcon : IDisposable
             _exiting = true;
             Application.Current.Shutdown();
         });
-        _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) Restore(); };
-        _icon.DoubleClick += (_, _) => Restore();
+        _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) Reopen(); };
+        _icon.DoubleClick += (_, _) => Reopen();
         _icon.BalloonTipClicked += (_, _) => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
         _icon.BalloonTipClosed += (_, _) => OnBalloonClosed();
     }
@@ -135,6 +136,24 @@ public sealed class TrayIcon : IDisposable
         _onBalloonClick = null;
         if (_iconOnlyForBalloon && _window.IsVisible && _icon is not null && !Settings.Current.AlwaysShowTrayIcon) _icon.Visible = false;
         _iconOnlyForBalloon = false;
+    }
+
+    /// <summary>
+    /// The person opens Kodiak Cleaner again (tray icon, Open in its menu, or starting it while it's in the tray): when the window was
+    /// hidden or minimized it goes to Open To's page, with Running Tasks over it while something runs (Ted, 2026-12-09).
+    /// </summary>
+    public void Reopen()
+    {
+        bool wasAway = !_window.IsVisible || _window.WindowState == WindowState.Minimized;
+        Restore();
+        if (wasAway) (_window as MainWindow)?.Returned();
+    }
+
+    /// <summary>The tray menu's Show Running Tasks: the window, with the pop-up over it.</summary>
+    private void ShowRunningTasks()
+    {
+        Restore();
+        (_window as MainWindow)?.ShowRunningTasks();
     }
 
     public void Restore()

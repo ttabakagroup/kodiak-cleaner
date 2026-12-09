@@ -669,6 +669,12 @@ privacy first, local first, security paramount, convenient, practical and useful
   KodiakCleaner.ini/Backups/Logs/Reports, renames each replaced file to *.kodiak-old, moves the new one in from the .kodiak-update staging
   folder and rolls everything back on any failure; then the new exe opens with --updated (Claim waits for the closing copy) and the next
   start deletes the *.kodiak-old files (`CleanUpAfterPortableUpdate`). Never overwrite the running exe in place.
+  Open To (Ted, 2026-12-09, Core `OpenToPage`): `[Layout] OpenTo` (a page key, default cleaner, or `last` = Last Page Used via `[Layout] LastPage`,
+  written in OnNavigated only while `last` is chosen) is the page at start and on every return from the tray (`TrayIcon.Reopen`: tray click,
+  Open, or a second start with nothing to open; notification clicks and --page= keep using Restore). A hidden tool falls back to Home. With
+  `[Layout] ShowRunningTasks` (Show Running Tasks First, default on) and a task running, `RunningTasksWindow` (modeless, owned by the main
+  window) lists every `BackgroundTasks.Running` task with its page, bar, percent, time and Open, plus `BackgroundTasks.Pending()` lines;
+  the tray menu's Show Running Tasks opens it any time.
   Close to System Tray never holds back a downloaded update (Ted, 2026-12-09, 0.9.55: 0.9.51 never installed 0.9.54 because the X only hid it): while `UpdateService.PendingVersion` is set the X quits through `MainWindow.ConfirmExit`, installs and reopens (Core `CloseActions.Decide`, `TrayIcon.OnClosing`); after that the X hides to the tray again.
 - Pop-ups (0.8.19, Ted): always `Dialogs` (Confirm, Warn with a caution box, YesNoCancel, Info, Error), which shows the themed `MessageWindow`;
   never `MessageBox` directly. Yes/No pop-ups show No on the left and Yes on the right as the default (Enter) button (Ted, 0.8.50,

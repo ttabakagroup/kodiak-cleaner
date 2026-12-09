@@ -333,6 +333,24 @@
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
+                    <!-- Open To and Show Running Tasks First (Ted, 2026-12-09): where the window opens, and the Running Tasks pop-up. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding OpenToChoices}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                  SelectedValue="{Binding OpenTo}" MinWidth="220" VerticalAlignment="Center" AutomationProperties.Name="Open To" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Open To" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="The page Kodiak Cleaner shows when it starts and each time you open it again from the tray. Last Page Used picks up where you left off." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowRunningTasksFirst}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show Running Tasks First" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When you open Kodiak Cleaner from the tray while something is still running, like a scan, a clean or a wipe, a Running Tasks window lists each one with its progress and a button to its page. When nothing is running, it opens to the page above." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartInTray}" />
                         <StackPanel Margin="0,0,24,0">

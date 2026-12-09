@@ -359,6 +359,39 @@ public sealed class SettingsViewModel : ObservableObject
         RefreshToolChoices();
     }
 
+    /// <summary>Open To's drop-down (Ted, 2026-12-09): Last Page Used, then every tool A to Z.</summary>
+    public ObservableCollection<OpenToOption> OpenToChoices { get; } = new();
+
+    public void SetOpenToPages(IEnumerable<(string Key, string Title)> pages)
+    {
+        OpenToChoices.Clear();
+        OpenToChoices.Add(new OpenToOption(KodiakCleaner.Core.Util.OpenToPage.LastPage, "Last Page Used"));
+        foreach (var (key, title) in pages) OpenToChoices.Add(new OpenToOption(key, title));
+        OnPropertyChanged(nameof(OpenTo));
+    }
+
+    /// <summary>Open To: the page Kodiak Cleaner starts on and goes back to each time it's opened from the tray.</summary>
+    public string OpenTo
+    {
+        get => KodiakCleaner.Core.Util.OpenToPage.Normalize(S.OpenTo, OpenToChoices.Select(c => c.Key).Where(k => k != KodiakCleaner.Core.Util.OpenToPage.LastPage));
+        set
+        {
+            if (value is null || value == S.OpenTo) return;
+            S.OpenTo = value;
+            S.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SaveError));
+            OnPropertyChanged(nameof(HasSaveError));
+        }
+    }
+
+    /// <summary>Show Running Tasks First (Ted, 2026-12-09): opening from the tray while something runs shows the Running Tasks pop-up.</summary>
+    public bool ShowRunningTasksFirst
+    {
+        get => S.ShowRunningTasksFirst;
+        set => Apply(value, v => S.ShowRunningTasksFirst = v);
+    }
+
     private void RefreshToolChoices()
     {
         foreach (var t in ToolChoices) t.Refresh(!S.HiddenTools.Contains(t.Key, StringComparer.OrdinalIgnoreCase));
@@ -1352,6 +1385,12 @@ public sealed class SettingsViewModel : ObservableObject
         _cleanerOptionsChanged();
         OnPropertyChanged(string.Empty);
     }
+}
+
+/// <summary>One Open To choice: a page key (or "last") and its name.</summary>
+public sealed record OpenToOption(string Key, string Label)
+{
+    public override string ToString() => Label;
 }
 
 /// <summary>One choice in the Settings sidebar's Sort By dropdown.</summary>
