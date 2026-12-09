@@ -73,6 +73,7 @@ struct MainLayout: View {
                 case .keepReview: KeepReviewView()
                 case .usbHistory: UsbHistoryView()
                 case .unusualUse: UnusualUseView()
+                case .runningTasks: RunningTasksView()
                 }
             }
             .environmentObject(model)

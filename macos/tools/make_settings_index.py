@@ -21,7 +21,7 @@ def entries():
         page = PAGES.get(name)
         if not page:
             continue
-        pattern = (r'(Card|SwitchRow|LabeledSwitch|LabeledCheckbox)\(title:\s*' + STRING +
+        pattern = (r'(Card|SwitchRow|PickerRow|LabeledSwitch|LabeledCheckbox)\(title:\s*' + STRING +
                    r'(?:,\s*(?:subtitle|help):\s*' + STRING + r')?')
         for kind, title, help_text in re.findall(pattern, body):
             if "\\(" in title:

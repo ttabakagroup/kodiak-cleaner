@@ -76,8 +76,9 @@ final class MenuBarIcon: NSObject {
             item.button?.toolTip = AppInfo.shortName
             item.button?.setAccessibilityLabel(AppInfo.shortName)
             let menu = NSMenu()
-            // The Windows tray menu's order: Open, a line, Run Cleaner Now, a line, Exit (Quit on a Mac).
+            // The Windows tray menu's order: Open, Show Running Tasks, a line, Run Cleaner Now, a line, Exit (Quit on a Mac).
             menu.addItem(entry("Open Kodiak Cleaner", #selector(open)))
+            menu.addItem(entry("Show Running Tasks", #selector(showRunningTasks)))
             menu.addItem(.separator())
             menu.addItem(entry("Run Cleaner Now", #selector(runCleaner)))
             menu.addItem(.separator())
@@ -97,6 +98,8 @@ final class MenuBarIcon: NSObject {
     }
 
     @objc func open() {
+        // Opened again while hidden in the menu bar: the Open To page, with Running Tasks while work runs (Windows 0.9.56).
+        let returning = !NSApp.windows.contains { $0.canBecomeMain && $0.isVisible }
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         if let window = NSApp.windows.first(where: { $0.canBecomeMain }) {
@@ -106,6 +109,12 @@ final class MenuBarIcon: NSObject {
             AppModel.shared.openMainWindow?()
         }
         update(AppModel.shared.settings.showMenuBarIcon)
+        if returning { AppModel.shared.returned() }
+    }
+
+    @objc func showRunningTasks() {
+        open()
+        if AppModel.shared.sheet == nil { AppModel.shared.sheet = .runningTasks }
     }
 
     /// Waits in the menu bar with no window and no Dock icon (Start in the Menu Bar, Close to the Menu Bar).

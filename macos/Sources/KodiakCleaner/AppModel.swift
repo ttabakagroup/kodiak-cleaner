@@ -103,11 +103,12 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse
+    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
         case .unusualUse: return "unusual-use"
+        case .runningTasks: return "running-tasks"
         case .keepList: return "keep-list"
         case .keepReview: return "keep-review"
         case .usbHistory: return "usb-history"
@@ -140,7 +141,10 @@ final class AppModel: ObservableObject {
             if settings != oldValue { settings.save() }
         }
     }
-    @Published var page: Page = .home
+    @Published var page: Page = .home {
+        // Last Page Used (Open To): remembers the page while that's the choice.
+        didSet { if settings.openTo == OpenTo.lastPage && Page.tools.contains(page) && settings.lastPage != page.rawValue { settings.lastPage = page.rawValue } }
+    }
     /// Search Settings: the card or switch to scroll to and mark for a moment.
     @Published var settingsFocus: String?
     /// The words Search Settings looked for: the page shows only what matches until Show All or another page (Windows 0.9.55).
@@ -252,6 +256,33 @@ final class AppModel: ObservableObject {
         dialog = DialogRequest(title: title, message: message, confirm: "OK", cancel: nil)
     }
 
+    // MARK: Open To and Running Tasks (Windows 0.9.56, Ted 2026-12-09)
+
+    var openToKey: String { OpenTo.normalize(settings.openTo, pages: Page.tools.map(\.rawValue)) }
+
+    /// "the Cleaner", a tool's name, or "the page you were on" (Last Page Used).
+    var openToTitle: String {
+        if openToKey == OpenTo.lastPage { return "the page you were on" }
+        let title = Page(rawValue: openToKey)?.title ?? "Cleaner"
+        return title == "Cleaner" ? "the Cleaner" : title
+    }
+
+    /// The Open To page, or the Cleaner when it's a hidden tool or Last Page Used has nothing yet.
+    func startPage() -> Page {
+        let choice = OpenTo.decide(openToKey, lastUsed: settings.lastPage, running: 0, showRunningFirst: false)
+        if let key = choice.page, let found = Page(rawValue: key), Page.tools.contains(found), !settings.hiddenTools.contains(key) { return found }
+        return .cleaner
+    }
+
+    /// Opened again from the menu bar: goes to the Open To page and shows Running Tasks while work runs.
+    func returned() {
+        let running = RunningTasks.current().count
+        let choice = OpenTo.decide(openToKey, lastUsed: settings.lastPage, running: running, showRunningFirst: settings.showRunningTasksFirst)
+        let target = startPage()
+        if page != target { page = target }
+        if choice.showRunning && sheet == nil { sheet = .runningTasks }
+    }
+
     // MARK: Startup
 
     /// `--screenshots` opens the window too, but isn't a start the person made: it isn't counted and shows no reminder.
@@ -280,6 +311,8 @@ final class AppModel: ObservableObject {
             }
         }
         let previous = settings.lastVersionRun
+        // The very first start opens Getting Started; after that, the Open To page (Windows 0.9.56).
+        if !previous.isEmpty && !AppModel.isAutomatedRun { page = startPage() }
         settings.lastVersionRun = AppInfo.version
         let counted = !AppModel.isAutomatedRun
         let isSupporter = plan.isSupporter

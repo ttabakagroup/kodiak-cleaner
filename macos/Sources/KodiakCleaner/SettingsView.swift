@@ -167,6 +167,14 @@ private struct GeneralSettings: View {
                       isOn: $model.settings.showMenuBarIcon)
             SwitchRow(title: "Close to the Menu Bar", help: "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good.",
                       isOn: $model.settings.closeToMenuBar)
+            PickerRow(title: "Open To", help: "The page Kodiak Cleaner shows when it starts and each time you open it again from the menu bar. Last Page Used picks up where you left off.") {
+                Picker("Open To", selection: Binding(get: { model.openToKey }, set: { model.settings.openTo = $0 })) {
+                    Text("Last Page Used").tag(OpenTo.lastPage)
+                    ForEach(Page.tools.sorted { $0.title < $1.title }, id: \.self) { Text($0.title).tag($0.rawValue) }
+                }.labelsHidden().frame(width: 200)
+            }
+            SwitchRow(title: "Show Running Tasks First", help: "When you open Kodiak Cleaner from the menu bar while something is still running, like a scan, a clean or a wipe, a Running Tasks window lists each one with its progress and a button to its page. When nothing is running, it opens to the page above.",
+                      isOn: $model.settings.showRunningTasksFirst)
             SwitchRow(title: "Start in the Menu Bar When You Log In", help: "Kodiak Cleaner starts by itself when you log in and waits in the menu bar, with nothing on screen. Click its icon to open it. Turned on for you when you turn on Close to the Menu Bar; turn it off here if you'd rather start it yourself.",
                       isOn: $model.settings.startInMenuBar)
         }

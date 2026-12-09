@@ -210,6 +210,30 @@ struct SwitchRow: View {
     }
 }
 
+/// A setting with a control other than a switch at the right (a drop-down), hidden like SwitchRow by Search Settings.
+struct PickerRow<Control: View>: View {
+    var title: String
+    var help: String? = nil
+    @ViewBuilder var control: Control
+    @Environment(\.theme) private var theme
+    @Environment(\.settingsShown) private var shown
+
+    var body: some View {
+        if shown == nil || shown!.contains(title) {
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    if let help { Text(help).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true) }
+                }
+                Spacer(minLength: 12)
+                control
+            }
+            .padding(.vertical, 4)
+            .searchMark(title)
+        }
+    }
+}
+
 struct Card<Content: View>: View {
     var title: String? = nil
     var subtitle: String? = nil

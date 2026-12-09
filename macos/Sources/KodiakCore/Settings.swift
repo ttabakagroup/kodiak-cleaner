@@ -13,6 +13,11 @@ public struct AppSettings: Codable, Equatable {
     /// Start in the Menu Bar When You Log In (Windows 0.9.51's Start in the System Tray When Windows Starts): a login item
     /// that starts with no window, only the menu bar icon.
     public var startInMenuBar = false
+    /// Open To (Windows 0.9.56, OpenTo): the page shown at start and when opened again from the menu bar ("last" = Last Page
+    /// Used, kept in lastPage), and Show Running Tasks First.
+    public var openTo = OpenTo.defaultPage
+    public var lastPage = ""
+    public var showRunningTasksFirst = true
     public var lastVersionRun = ""
     /// How many times the main window has opened (the support reminder counts these). Reset keeps it.
     public var launchCount = 0
@@ -102,6 +107,9 @@ public struct AppSettings: Codable, Equatable {
         showMenuBarIcon = get(.showMenuBarIcon, d.showMenuBarIcon)
         closeToMenuBar = get(.closeToMenuBar, d.closeToMenuBar)
         startInMenuBar = get(.startInMenuBar, d.startInMenuBar)
+        openTo = get(.openTo, d.openTo)
+        lastPage = get(.lastPage, d.lastPage)
+        showRunningTasksFirst = get(.showRunningTasksFirst, d.showRunningTasksFirst)
         lastVersionRun = get(.lastVersionRun, d.lastVersionRun)
         launchCount = max(0, get(.launchCount, d.launchCount))
         showDonationPrompt = get(.showDonationPrompt, d.showDonationPrompt)
