@@ -212,18 +212,31 @@ struct SwitchRow: View {
 }
 
 /// A setting with a control other than a switch at the right (a drop-down), hidden like SwitchRow by Search Settings.
+extension View {
+    /// A setting that only works when the one above it is on (Windows 0.9.57's SubSettingRow): set in under it, and
+    /// half-faded while it can't be used.
+    func subSetting() -> some View { modifier(SubSetting()) }
+}
+
+private struct SubSetting: ViewModifier {
+    @Environment(\.isEnabled) private var enabled
+    func body(content: Content) -> some View { content.padding(.leading, 28).opacity(enabled ? 1 : 0.5) }
+}
+
 struct PickerRow<Control: View>: View {
     var title: String
     var help: String? = nil
     @ViewBuilder var control: Control
     @Environment(\.theme) private var theme
     @Environment(\.settingsShown) private var shown
+    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
         if shown == nil || shown!.contains(title) {
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    // As SwitchRow: a setting that can't be changed yet is greyed out, its name included.
+                    Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(enabled ? theme.text : theme.muted)
                     if let help { Text(help).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true) }
                 }
                 Spacer(minLength: 12)

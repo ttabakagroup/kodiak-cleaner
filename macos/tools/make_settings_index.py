@@ -7,16 +7,19 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "Sources", "KodiakCleaner", "SettingsView.swift")
+DUE_SOURCE = os.path.join(ROOT, "Sources", "KodiakCleaner", "DueToolsView.swift")
 TARGET = os.path.join(ROOT, "Sources", "KodiakCleaner", "SettingsIndex.swift")
 PAGES = {"GeneralSettings": "general", "CleaningSettings": "cleaning", "TriggersSettings": "triggers",
-         "ToolsSettings": "tools", "AppearanceSettings": "appearance", "SupporterSettings": "supporter"}
+         "ToolsSettings": "tools", "AppearanceSettings": "appearance", "SupporterSettings": "supporter",
+         "ApplicationSettings": "application", "DueToolsCard": "tools"}
 PAGE_TITLES = [("general", "General"), ("cleaning", "Cleaning"), ("triggers", "Triggers"), ("tools", "Tools"),
-               ("appearance", "Appearance"), ("supporter", "Supporter")]
+               ("appearance", "Appearance"), ("supporter", "Supporter"), ("application", "Application")]
 STRING = r'"((?:[^"\\]|\\.)*)"'
 
 
 def entries():
-    text = open(SOURCE, encoding="utf-8").read()
+    # Reminders for Tools That Are Due (Settings > Tools) is DueToolsCard in DueToolsView.swift.
+    text = open(SOURCE, encoding="utf-8").read() + open(DUE_SOURCE, encoding="utf-8").read()
     blocks = re.split(r"\n(?:private )?struct (\w+)", text)
     found = []
     for name, body in zip(blocks[1::2], blocks[2::2]):

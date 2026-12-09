@@ -1,5 +1,14 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.28 Dev] - 2026-12-09
+
+### Improved
+- **Settings are tidier** (as the Windows edition 0.9.57). Every setting has its title and help on the left and its switch, dropdown or button on the right, and a setting that only works when the one above it is on sits right under it, set in a little, and fades when it can't be used.
+- **Settings > General** has cards by what you want to do: Full Disk Access, Menu Bar, Opening Kodiak Cleaner (Open To, Show Running Tasks First, Start Kodiak Cleaner When You Log In), Pop-Ups and Alerts (the startup messages and Warn Me When a Drive Is Almost Full, now a dropdown), Settings Search and Sidebar. Start in the Menu Bar When You Log In is now called Start Kodiak Cleaner When You Log In; it still starts in the menu bar.
+- **Settings > Application** is new, as on Windows: Backups, Logs and Reports, Your Settings (Back Up Settings, Restore Settings, Settings File) and Reset to Default, which moved there from General.
+- **Settings > Tools** now has Reminders for Tools That Are Due and Simple and Advanced Views (Open Tools In) above the list of tools in the sidebar.
+- **Settings > Cleaning** has cards by job: Automatic Cleaning, Cookies to Keep, Keep Recent Files, Safety (Ask Before Cleaning, Big Cleaning Safeguard with When a Cleaning Is Big under it, Skip Programs That Are Open) and What Kodiak Cleaner Touches.
+
 ## [0.8.27 Dev] - 2026-12-09
 
 ### Triggers
