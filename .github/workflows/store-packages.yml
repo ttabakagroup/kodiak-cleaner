@@ -1,12 +1,17 @@
 name: Store Packages
 
-# Sends a published Windows release to Chocolatey and Winget.
+# Sends a published Windows release to Chocolatey, Winget and the Microsoft Store.
 # Runs on its own after Create GitHub Release makes a new release, or by hand with Run workflow and a tag.
 #
 # Chocolatey: packs packaging/chocolatey/kodiak-cleaner (MSI inside) and kodiak-cleaner.portable (downloads the
 #   Portable ZIP) from the release files and pushes both. Needs the repo secret CHOCOLATEY_API_KEY.
 # Winget: opens a pull request on microsoft/winget-pkgs with wingetcreate for TedTabaka.KodiakCleaner. Needs the repo
 #   secret WINGET_TOKEN (a classic GitHub token with public_repo) and the package already in winget-pkgs.
+# Microsoft Store: takes the Store MSIX from the Build MSI run of the release's commit (artifact ...-msix-run<N>, kept 7
+#   days), uploads it to Partner Center and submits it for certification with Microsoft's msstore tool. Needs four repo
+#   secrets from Partner Center > Account settings > User management > Microsoft Entra applications: MSSTORE_TENANT_ID,
+#   MSSTORE_SELLER_ID, MSSTORE_CLIENT_ID and MSSTORE_CLIENT_SECRET. The Store refuses a new submission while the last one
+#   is still in certification; that only shows a warning. The publish choice from the last submission carries over.
 # A store whose secret isn't set is skipped. A version that's already there is skipped too.
 
 on:
@@ -15,6 +20,10 @@ on:
       tag:
         type: string
         required: true
+      stores:
+        type: string
+        required: false
+        default: all
   workflow_dispatch:
     inputs:
       tag:
@@ -23,15 +32,16 @@ on:
       stores:
         description: Which stores
         type: choice
-        options: [both, chocolatey, winget]
-        default: both
+        options: [all, chocolatey, winget, microsoft-store]
+        default: all
 
 permissions:
   contents: read
+  actions: read # the Store MSIX artifact
 
 env:
   TAG: ${{ inputs.tag }}
-  STORES: ${{ inputs.stores || 'both' }}
+  STORES: ${{ inputs.stores || 'all' }}
 
 jobs:
   release-info:
@@ -77,7 +87,7 @@ jobs:
         id: key
         shell: pwsh
         run: |
-          if ($env:STORES -eq 'winget') { 'run=false' >> $env:GITHUB_OUTPUT; exit 0 }
+          if ($env:STORES -notin 'all', 'both', 'chocolatey') { 'run=false' >> $env:GITHUB_OUTPUT; exit 0 }
           if (-not $env:CHOCOLATEY_API_KEY) {
             Write-Output '::warning::CHOCOLATEY_API_KEY isn''t set, so Chocolatey was skipped.'
             'run=false' >> $env:GITHUB_OUTPUT; exit 0
@@ -163,7 +173,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:STORES -eq 'chocolatey') { exit 0 }
+          if ($env:STORES -notin 'all', 'both', 'winget') { exit 0 }
           if (-not $env:WINGET_TOKEN) { Write-Output '::warning::WINGET_TOKEN isn''t set, so Winget was skipped.'; exit 0 }
           $id = 'TedTabaka.KodiakCleaner'
           $headers = @{ Authorization = "Bearer $env:WINGET_TOKEN"; 'User-Agent' = 'kodiakcleaner-store-packages' }
@@ -185,3 +195,67 @@ jobs:
           $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/$env:MSI"
           .\wingetcreate.exe update $id --version $env:WINGET_VERSION --urls $url --submit --token $env:WINGET_TOKEN
           if ($LASTEXITCODE) { throw 'wingetcreate update failed' }
+
+  microsoft-store:
+    needs: release-info
+    runs-on: windows-latest
+    env:
+      TENANT: ${{ secrets.MSSTORE_TENANT_ID }}
+      SELLER: ${{ secrets.MSSTORE_SELLER_ID }}
+      CLIENT: ${{ secrets.MSSTORE_CLIENT_ID }}
+      SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Find the Store package
+        id: msix
+        shell: pwsh
+        run: |
+          if ($env:STORES -notin 'all', 'microsoft-store') { 'run=false' >> $env:GITHUB_OUTPUT; exit 0 }
+          if (-not ($env:TENANT -and $env:SELLER -and $env:CLIENT -and $env:SECRET)) {
+            Write-Output '::warning::The MSSTORE_* secrets aren''t all set, so the Microsoft Store was skipped.'
+            'run=false' >> $env:GITHUB_OUTPUT; exit 0
+          }
+          # The release's commit, then its Build MSI run and that run's Store package artifact.
+          $sha = gh api "repos/$env:GITHUB_REPOSITORY/commits/$env:TAG" -q .sha
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$sha&status=success&per_page=1" -q '.workflow_runs[0].id // empty'
+          if (-not $run) {
+            $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&status=success&event=push&per_page=1" -q '.workflow_runs[0].id // empty'
+          }
+          $art = if ($run) { gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" -q '[.artifacts[] | select(.expired | not) | select(.name | contains("-msix-"))][0].id // empty' }
+          if (-not $art) {
+            Write-Output '::warning::No unexpired Store package (msix artifact) for this release, so the Microsoft Store was skipped. Run Build MSI again, then this workflow with microsoft-store.'
+            'run=false' >> $env:GITHUB_OUTPUT; exit 0
+          }
+          gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/$art/zip" > msix.zip
+          Expand-Archive msix.zip msix
+          $file = Get-ChildItem msix -Filter '*-Store.msix' | Select-Object -First 1
+          if (-not $file) { Write-Output '::warning::The msix artifact has no Store package, so the Microsoft Store was skipped.'; 'run=false' >> $env:GITHUB_OUTPUT; exit 0 }
+          'run=true' >> $env:GITHUB_OUTPUT
+          "file=$($file.FullName)" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@v5
+        if: steps.msix.outputs.run == 'true'
+        with:
+          sparse-checkout: packaging
+
+      - uses: actions/setup-dotnet@v5
+        if: steps.msix.outputs.run == 'true'
+        with:
+          dotnet-version: 9.0.x # the msstore tool runs on .NET 9
+
+      - uses: microsoft/microsoft-store-apppublisher@v1.1
+        if: steps.msix.outputs.run == 'true'
+
+      - name: Submit to the Microsoft Store
+        if: steps.msix.outputs.run == 'true'
+        continue-on-error: true # a submission still in certification mustn't fail the other stores
+        shell: pwsh
+        env:
+          MSIX: ${{ steps.msix.outputs.file }}
+        run: |
+          $storeId = (Get-Content packaging/store/identity.json -Raw | ConvertFrom-Json).storeId
+          msstore reconfigure --tenantId $env:TENANT --sellerId $env:SELLER --clientId $env:CLIENT --clientSecret $env:SECRET
+          if ($LASTEXITCODE) { Write-Output '::warning::msstore couldn''t sign in to Partner Center. Check the MSSTORE_* secrets.'; exit 1 }
+          msstore publish (Split-Path $env:MSIX) --inputFile $env:MSIX --appId $storeId
+          if ($LASTEXITCODE) { Write-Output '::warning::The Microsoft Store submission failed. If the last one is still in certification, submit this package by hand later (it''s in the msix artifact).'; exit 1 }
+          Write-Output "::notice::Submitted $(Split-Path $env:MSIX -Leaf) to the Microsoft Store for certification."

@@ -1,16 +1,25 @@
 name: Create GitHub Release
 
-# Makes a pre-release for the newest builds when you click Run workflow (Windows from this commit's Build MSI artifact,
-# kept 14 days; Linux and Mac from releases/). If that version's release
-# already exists, it updates its title, notes and files instead (run it again after a Linux or Mac build lands).
+# Makes a pre-release for the newest builds (Windows from this commit's Build MSI artifact, kept 14 days; Linux and Mac
+# from releases/). Runs by itself on every push to main that changes the Windows version (source/version.json) or adds a
+# Linux or Mac build (releases/), so Winget, Chocolatey and the Microsoft Store never fall behind again (2026-12-10: the
+# newest release was still 0.9.15 because this only ran by hand). Run workflow still works by hand.
+# If that version's release already exists, it updates its title, notes and files instead (a Linux or Mac build landed).
 # Tag: v<windows version>-<channel>, for example v0.9.0-beta (v0.8.121-dev before the Beta).
 # Notes: website/github/release-notes/<version>-<channel>.md, for example 0.9.0-beta.md.
 # Attaches the MSI, the Portable ZIP, the Linux AppImage and .deb ZIPs, the Mac DMG and ZIP and a source ZIP.
 # A tag made by this workflow doesn't start the Build MSI release build.
-# A new release (not a refresh of one) is then sent to Chocolatey and Winget by store-packages.yml.
+# A new release (not a refresh of one) is then sent to Chocolatey, Winget and the Microsoft Store by store-packages.yml.
 
 on:
+  push:
+    branches: [main]
+    paths: ['source/version.json', 'releases/Linux-*/**', 'releases/Mac-*/**']
   workflow_dispatch:
+
+concurrency:
+  group: create-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -65,6 +74,11 @@ jobs:
                  "${extra[@]}" "KodiakCleaner-$ver-source.zip")
           title="Kodiak Cleaner $ver $label ($title_extra)"
           if gh release view "$tag" >/dev/null 2>&1; then
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$(gh release view "$tag" --json name -q .name)" = "$title" ]; then
+              # Pushed with nothing new for this release (same Windows, Linux and Mac versions): leave it alone.
+              echo "created=false" >> "$GITHUB_OUTPUT"; echo "tag=$tag" >> "$GITHUB_OUTPUT"
+              echo "$tag is already up to date."; exit 0
+            fi
             # Already released (for example a Linux or Mac build arrived later): refresh the title, notes and files.
             gh release edit "$tag" --title "$title" --notes-file notes.md --prerelease
             gh release upload "$tag" --clobber "${files[@]}"
