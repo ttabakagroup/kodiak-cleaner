@@ -225,7 +225,7 @@ enum DriveHealthHeadless {
 
     /// A notification from the quick-scan launch agent when a drive needs attention.
     static func notify(_ text: String, title: String = "Drive Health") {
-        guard Bundle.main.bundleIdentifier != nil else { return }
+        guard Bundle.main.bundleIdentifier != nil, AppSettings.load().notices.shows(.warning) else { return }
         let done = DispatchSemaphore(value: 0)
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert]) { granted, _ in

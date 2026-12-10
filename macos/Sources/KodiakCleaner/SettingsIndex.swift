@@ -15,6 +15,7 @@ enum SettingsIndex {
         (.general, false, "Show Running Tasks First", "When you open Kodiak Cleaner from the menu bar while something is still running, like a scan, a clean or a wipe, a Running Tasks window lists each one with its progress and a button to its page. When nothing is running, it opens to the page above."),
         (.general, false, "Start Kodiak Cleaner When You Log In", "Kodiak Cleaner starts by itself when you log in and waits in the menu bar, with nothing on screen. Click its icon to open it. Turned on for you when you turn on Close to the Menu Bar; turn it off here if you'd rather start it yourself."),
         (.general, true, "Pop-Ups and Alerts", "What Kodiak Cleaner may tell you about. The low space alert checks every 10 minutes while Kodiak Cleaner is open."),
+        (.general, false, "Notifications", ""),
         (.general, false, "Remind Me to Support Kodiak Cleaner at Startup", ""),
         (.general, false, "Show the Beta Notice at Startup", "Reminds you this is test software each time it opens."),
         (.general, false, "Show What's New After Updates", "Opens the list of changes the first time a new version starts."),

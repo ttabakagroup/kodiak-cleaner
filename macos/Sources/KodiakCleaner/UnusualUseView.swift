@@ -67,7 +67,7 @@ final class UnusualUseWatch: ObservableObject {
     }
 
     private func notify(_ text: String) {
-        guard Bundle.main.bundleIdentifier != nil else { return }
+        guard Bundle.main.bundleIdentifier != nil, AppModel.shared.settings.notices.shows(.warning) else { return }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert]) { granted, _ in
             guard granted else { return }

@@ -46,13 +46,17 @@ extension AppModel {
         }
     }
 
-    /// A short line at the bottom of the window that goes away by itself.
-    func showNotice(_ text: String) {
-        notice = text
-        let shown = text
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
-            if AppModel.shared.notice == shown { AppModel.shared.notice = nil }
+    /// The notice bar at the top of the page (Windows 0.9.64): good news with a green checkmark, warnings with the warning sign.
+    /// It hides by itself after Settings > General > Notifications' time. asked is true for answers to a click, which always
+    /// show; notices that come by themselves follow the kinds chosen there.
+    func showNotice(_ text: String, kind: NoticeKind = .info, asked: Bool = true) {
+        guard settings.notices.shows(kind, asked: asked) else {
+            ActivityLog.log("Notifications", "Not shown (\(kind.rawValue) turned off): \(text)")
+            return
         }
+        notice = text
+        noticeKind = kind
+        noticeID += 1
     }
 
     // MARK: Low Space Alert
@@ -77,13 +81,13 @@ extension AppModel {
         if warned.sorted() != settings.lowSpaceWarned { settings.lowSpaceWarned = warned.sorted() }
         for volume in warn {
             let text = LowSpace.message(name: volume.name, free: volume.free, total: volume.total)
-            showNotice(text)
-            postNotification("Drive Almost Full", text)
+            showNotice(text, kind: .warning, asked: false)
+            postNotification("Drive Almost Full", text, kind: .warning)
         }
     }
 
-    func postNotification(_ title: String, _ body: String) {
-        guard Bundle.main.bundleIdentifier != nil else { return }
+    func postNotification(_ title: String, _ body: String, kind: NoticeKind = .info, asked: Bool = false) {
+        guard Bundle.main.bundleIdentifier != nil, settings.notices.shows(kind, asked: asked) else { return }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }

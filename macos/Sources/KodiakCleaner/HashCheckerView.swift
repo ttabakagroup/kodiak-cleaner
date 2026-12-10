@@ -233,7 +233,7 @@ struct HashCheckerView: View {
                     if let digest = hashes.hashes[state.kind] {
                         do {
                             let target = try HashChecker.writeHashFile(row.path, kind: state.kind, digest: digest)
-                            model.showNotice("Saved \((target as NSString).lastPathComponent).")
+                            model.showNotice("Saved \((target as NSString).lastPathComponent).", kind: .good)
                         } catch {
                             model.tell("Couldn't Save the Hash File", "macOS didn't let Kodiak Cleaner write beside that file.")
                         }
@@ -275,7 +275,7 @@ struct HashCheckerView: View {
         }
         do {
             try (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
-            model.showNotice("Saved \(url.lastPathComponent).")
+            model.showNotice("Saved \(url.lastPathComponent).", kind: .good)
         } catch {
             model.tell("Couldn't Save the Checksum File", "macOS didn't let Kodiak Cleaner write there.")
         }

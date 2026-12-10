@@ -46,7 +46,7 @@ extension AppModel {
         if settings.dueAutoRun && !fromSettings {
             let names = due.map(\.tool.name)
             runDueTools(due.map(\.tool.key))
-            showNotice(DueTools.ranNotice(names))
+            showNotice(DueTools.ranNotice(names), kind: .good, asked: false)
         } else if fromSettings || (DueTools.mayAsk(settings) && sheet == nil && dialog == nil) {
             settings.dueQuietUntil = Date().timeIntervalSince1970 + DueTools.quietAfterAsking
             dueList = due

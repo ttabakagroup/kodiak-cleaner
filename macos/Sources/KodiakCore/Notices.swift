@@ -1,0 +1,86 @@
+import Foundation
+
+/// What a notice is about (Windows 0.9.64, Ted 2026-12-10): good news gets a green circle with a white checkmark, never the
+/// warning sign, so "You have the latest version" no longer looks like an error. Only real problems get the warning sign.
+public enum NoticeKind: String, Codable, Sendable {
+    case good, info, warning
+}
+
+/// Settings > General > Notifications (a pop-up, not a switch): which kinds show by themselves and how long a notice stays.
+public struct NoticeChoices: Equatable, Sendable {
+    public var seconds: Int
+    public var good: Bool
+    public var info: Bool
+    public var warnings: Bool
+
+    public init(seconds: Int = Notices.defaultSeconds, good: Bool = true, info: Bool = true, warnings: Bool = true) {
+        self.seconds = Notices.normalize(seconds)
+        self.good = good
+        self.info = info
+        self.warnings = warnings
+    }
+
+    /// An answer to something the person just asked for (like Check for Updates in the menu bar menu) always shows.
+    public func shows(_ kind: NoticeKind, asked: Bool = false) -> Bool {
+        if asked { return true }
+        switch kind {
+        case .good: return good
+        case .info: return info
+        case .warning: return warnings
+        }
+    }
+
+    public var hidesByItself: Bool { seconds > 0 }
+}
+
+public enum Notices {
+    /// Two minutes, Ted's example.
+    public static let defaultSeconds = 120
+
+    /// The choices in the Notifications pop-up, shortest first; 0 means the notice stays until it's closed.
+    public static let hideChoices: [(seconds: Int, label: String)] = [
+        (30, "30 Seconds"), (60, "1 Minute"), (120, "2 Minutes"), (300, "5 Minutes"), (600, "10 Minutes"), (0, "Until I Close Them"),
+    ]
+
+    /// A saved value as one of the choices: 0 stays 0, anything else goes to the nearest choice, junk to the default.
+    public static func normalize(_ seconds: Int) -> Int {
+        if seconds == 0 { return 0 }
+        if seconds < 0 { return defaultSeconds }
+        return hideChoices.map(\.seconds).filter { $0 > 0 }
+            .min { (abs($0 - seconds), $0) < (abs($1 - seconds), $1) } ?? defaultSeconds
+    }
+
+    /// "2 minutes", "30 seconds" or "until you close them", for sentences.
+    public static func hideText(_ seconds: Int) -> String {
+        let s = normalize(seconds)
+        if s == 0 { return "until you close them" }
+        if s < 60 { return "\(s) seconds" }
+        return s == 60 ? "1 minute" : "\(s / 60) minutes"
+    }
+
+    /// The line under Notifications in Settings: what shows and how long it stays.
+    public static func summary(_ c: NoticeChoices) -> String {
+        let kinds = [("good news", c.good), ("updates and progress", c.info), ("warnings", c.warnings)].filter(\.1).map(\.0)
+        let what: String
+        switch kinds.count {
+        case 0: what = "Only answers to something you asked for are shown"
+        case 3: what = "Good news, updates and progress, and warnings are shown"
+        case 1: what = "Only \(kinds[0]) \(kinds[0] == "warnings" ? "are" : "is") shown"
+        default: what = kinds[0].prefix(1).uppercased() + kinds[0].dropFirst() + " and \(kinds[1]) are shown"
+        }
+        let stay = c.hidesByItself ? "they hide by themselves after \(hideText(c.seconds))" : "they stay until you close them"
+        return "\(what); \(stay)."
+    }
+}
+
+/// Counts only while the notice can be seen and nobody is pointing at it.
+public struct NoticeCountdown: Sendable {
+    public private(set) var shown: Double = 0
+    public init() {}
+    public mutating func restart() { shown = 0 }
+    /// True once the notice has been seen for hideAfter seconds (never when that is 0, Until I Close Them).
+    public mutating func tick(_ seconds: Double, paused: Bool, hideAfter: Int) -> Bool {
+        if !paused { shown += seconds }
+        return hideAfter > 0 && shown >= Double(hideAfter)
+    }
+}

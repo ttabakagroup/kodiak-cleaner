@@ -69,6 +69,9 @@ struct Theme {
     var brand1: Color { self["brand_1"] }
     var brand2: Color { self["brand_2"] }
     /// Hazard stripes are the same black and yellow in every scheme (as the Windows edition's HazardYellow/HazardBlack).
+    /// Good news (Windows 0.9.64 GoodBadge): a green circle with a white checkmark, the same greens in every scheme.
+    var goodBadge: Color { Theme.color(dark ? "#37A05A" : "#2E7D46") }
+    var onGoodBadge: Color { Theme.color("#FFFFFF") }
     var hazardYellow: Color { Theme.color("#F5C400") }
     var hazardBlack: Color { Theme.color("#1A1A1A") }
 
