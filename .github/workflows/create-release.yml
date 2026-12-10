@@ -69,6 +69,15 @@ jobs:
           [ -f "$notes" ] || { echo "::error::Missing $notes"; exit 1; }
           git archive --format=zip --prefix=kodiakcleaner/ -o "KodiakCleaner-$ver-source.zip" HEAD source macos
           tail -n +2 "$notes" > notes.md   # the release has its own title
+          # GitHub takes at most 125,000 characters: keep the newest versions that fit and link the rest.
+          python3 - notes.md <<'PY'
+          import sys
+          p = sys.argv[1]; text = open(p, encoding="utf-8").read(); limit = 120000
+          if len(text) > limit:
+              more = "\n\n## Earlier Versions\n\nEvery earlier change is on the website: https://www.kodiakcleaner.app/changelog/\n"
+              cut = text.rfind("\n## What's New in ", 0, limit - len(more))
+              open(p, "w", encoding="utf-8").write(text[:cut].rstrip() + more)
+          PY
           files=("${win}KodiakCleaner-$label-Setup.msi" "${win}KodiakCleaner-$label-Portable.zip"
                  "${lin}KodiakCleaner-Dev-AppImage.zip" "${lin}KodiakCleaner-Dev-Deb.zip"
                  "${extra[@]}" "KodiakCleaner-$ver-source.zip")
