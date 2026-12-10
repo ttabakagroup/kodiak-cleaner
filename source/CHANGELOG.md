@@ -3,7 +3,7 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [Unreleased]
+## [0.9.63 Beta] - 2026-12-10
 
 ### New
 - Tools open instantly. A few seconds after Kodiak Cleaner starts, it gets the tools you're likely to open next ready in the background, one at a time and only while nothing else is going on: the page it opens to, the tools you've opened most lately and your Favorites. Their pages are built and their lists read (Startup, Programs, Services and the rest), so clicking one shows everything at once. Resting the mouse on a tool in the sidebar gets it ready before you click.

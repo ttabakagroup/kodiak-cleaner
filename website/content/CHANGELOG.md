@@ -3,6 +3,13 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.63 Beta] - 2026-12-10
+
+### New
+- Tools open instantly. A few seconds after Kodiak Cleaner starts, it gets the tools you're likely to open next ready in the background, one at a time and only while nothing else is going on: the page it opens to, the tools you've opened most lately and your Favorites. Their pages are built and their lists read (Startup, Programs, Services and the rest), so clicking one shows everything at once. Resting the mouse on a tool in the sidebar gets it ready before you click.
+- Optimized Mode (Settings > Tools > Ready Tools, off by default): every tool is got ready when Kodiak Cleaner starts and kept ready, including Check My PC's and Drive Health's full checks. Read the Lists Again refreshes the lists of tools you aren't looking at every 15 minutes up to every 4 hours (never on battery or while a tool is working).
+- Unused Tools Give Back Memory (Settings > Tools > Ready Tools): a tool you haven't opened for 30 minutes lets go of its page and list, and the memory goes back to Windows. The tools you're likely to use stay ready, and nothing a tool is doing or holding for you is lost. Choose 10 minutes, 1 hour or Never.
+
 ## [0.9.62 Beta] - 2026-12-10
 
 ### New

@@ -1,5 +1,12 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.42 Dev] - 2026-12-10
+
+### Added
+- **Tools open instantly** (as the Windows edition 0.9.63): a few seconds after Kodiak Cleaner starts, the tools you're likely to open next (the page it opens to, the tools you use most and your Favorites) are got ready in the background, one at a time, so they open with their list already read. Resting the mouse on a tool in the sidebar gets it ready before you click. Turn it off in Settings > Tools > Ready Tools.
+- **Optimized Mode** (Settings > Tools > Ready Tools, off): gets every tool ready and keeps it ready, and can read the lists again on a schedule (never while a tool is working or the computer is on battery). Uses more memory.
+- **Unused Tools Give Back Memory** (Settings > Tools > Ready Tools): a tool you haven't opened for 30 minutes (10 minutes, 1 hour or Never) lets go of its page and list, and reads it again when you open it. Tools with results or changes you haven't saved always stay.
+
 ## [0.8.41 Dev] - 2026-12-10
 
 ### Added
