@@ -139,7 +139,7 @@ public final class StepTimes: @unchecked Sendable {
 }
 
 /// What a running job is doing, in plain words, and how long it usually takes, found from the title the Running Tasks list
-/// gives it. The Time Guide line at the top of a page lists that page's rules with this Mac's average.
+/// gives it. The Time Guide line at the bottom of a page lists that page's rules with this Mac's average.
 public enum TaskGuide {
     public struct Rule: Equatable {
         public let prefix: String, key: String, page: String, name: String, explain: String, estimate: String
