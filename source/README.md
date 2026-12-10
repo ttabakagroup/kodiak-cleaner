@@ -496,7 +496,7 @@ Every setting is a switch and is saved straight away. Pages are A to Z under eac
 | **Appearance** | Honey, Classic, Glacier or Lagoon color scheme, an optional accent color, Match Device, Light or Dark, an Animations switch, and a Text Size slider (80% to 200%, on top of Windows' display scaling). |
 | **Cleaning** | Clean when Windows starts, ask before cleaning, and keep recent temp and Recycle Bin files from the last 24 hours. |
 | **Command Line** | Every command-line switch, exit code and `--page=` key, with a Copy button for each example (see [Command Line](#command-line)). |
-| **Contact & Feedback** | Send Feedback, Report a Bug, Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. |
+| **Contact & Feedback** | Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. |
 | **FAQ** | Plain answers about going online, moving to a new PC, undoing a change, Supporter codes, updates, safety, Reset to Default and where backups are. Works offline. |
 | **General** | What's New after updates, the Beta notice, minimize or close to the system tray, the page it opens to (Open To) and the Running Tasks window when you come back from the tray, the sidebar width and paperclip lock, the Recycle Bin menu and Jump List tasks. |
 | **Protect** | Back Up Now saves the registry areas Kodiak Cleaner can change into one `.reg` file (the very large ones are backed up with each fix instead), with an optional prompt before each registry fix. Back up, open or reset the settings file. |

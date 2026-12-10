@@ -44,7 +44,9 @@ public class UpdateSignatureTests
     public void The_workflow_signs_the_same_lines_and_the_private_key_never_goes_in_git()
     {
         var workflow = File.ReadAllText(Path.Combine(Repo.Root, "..", ".github", "workflows", "publish-downloads.yml"));
-        Assert.Contains("printf '%s\\n' kodiak-cleaner-update-1 \"$c\" \"$WIN_VER\"", workflow);
+        // sign <file> <channel> <version> <msi url> <msi sha> <portable url> <portable sha>: the lines of UpdateSignature.Payload.
+        Assert.Contains("printf '%s\\n' kodiak-cleaner-update-1 \"$2\" \"$3\" \"$4\" \"$(tr A-F a-f <<<\"$5\")\" \"$6\" \"$(tr A-F a-f <<<\"$7\")\"", workflow);
+        Assert.Contains("sign \"src/static/updates/$c.json\" \"$c\" \"$WIN_VER\" \"$u\" \"$hash\" \"$zu\" \"$zhash\"", workflow);
         Assert.Contains("openssl dgst -sha256 -sign", workflow);
         Assert.Contains("keys/update-private.pem", Repo.Read(".gitignore"));
         Assert.Contains("update-public.pem", Repo.Read("src", "KodiakCleaner.App", "UpdateService.cs"));

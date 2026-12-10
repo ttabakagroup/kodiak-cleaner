@@ -147,18 +147,13 @@ jobs:
           hash=$(sha256sum "$msi" | cut -d' ' -f1)
           zhash=$(sha256sum "../$WIN_PORTABLE" | cut -d' ' -f1)
           mkdir -p src/static/updates
-          channels=(dev); [ "$WIN_CHANNEL" = beta ] && channels=(beta dev)
-          for c in "${channels[@]}"; do
-            jq -n --arg c "$c" --arg v "$WIN_VER" --arg h "$hash" \
-               --arg u "https://www.kodiakcleaner.app/download/$R2_INSTALLER" \
-               --arg zh "$zhash" --arg zu "https://www.kodiakcleaner.app/download/$R2_PORTABLE" \
-               '{channel: $c, version: $v, msi: {url: $u, sha256: $h}, portable: {url: $zu, sha256: $zh}}' > "src/static/updates/$c.json"
-            # The signature covers exactly these lines (UpdateSignature.Payload in the app's Core).
+          # sign <file> <channel> <version> <url 1> <sha 1> <url 2> <sha 2>: adds "signature" to an update file. The signature
+          # covers exactly these lines (UpdateSignature.Payload in the Windows Core, update_check.payload on Linux,
+          # UpdateCheck.payload on Mac).
+          sign() {
+            local f=$1
             if [ -n "${UPDATE_SIGNING_KEY:-}" ]; then
-              f="src/static/updates/$c.json"
-              printf '%s\n' kodiak-cleaner-update-1 "$c" "$WIN_VER" \
-                "$(jq -r .msi.url "$f")" "$(jq -r .msi.sha256 "$f" | tr A-F a-f)" \
-                "$(jq -r .portable.url "$f")" "$(jq -r .portable.sha256 "$f" | tr A-F a-f)" > /tmp/update-payload
+              printf '%s\n' kodiak-cleaner-update-1 "$2" "$3" "$4" "$(tr A-F a-f <<<"$5")" "$6" "$(tr A-F a-f <<<"$7")" > /tmp/update-payload
               printf '%s\n' "$UPDATE_SIGNING_KEY" > /tmp/update-key.pem
               sig=$(openssl dgst -sha256 -sign /tmp/update-key.pem /tmp/update-payload | base64 -w0)
               openssl pkey -in /tmp/update-key.pem -pubout > /tmp/update-key.pub
@@ -171,10 +166,37 @@ jobs:
             elif [ -f ../source/keys/update-public.pem ]; then
               echo "::error::source/keys/update-public.pem is in the app but the UPDATE_SIGNING_KEY secret is missing, so installed copies would refuse this update."; exit 1
             else
-              echo "::warning::No UPDATE_SIGNING_KEY secret yet: updates/$c.json is unsigned."
+              echo "::warning::No UPDATE_SIGNING_KEY secret yet: $f is unsigned."
             fi
-            echo "updates/$c.json:"; cat "src/static/updates/$c.json"
+            echo "$f:"; cat "$f"
+          }
+          channels=(dev); [ "$WIN_CHANNEL" = beta ] && channels=(beta dev)
+          for c in "${channels[@]}"; do
+            u="https://www.kodiakcleaner.app/download/$R2_INSTALLER"; zu="https://www.kodiakcleaner.app/download/$R2_PORTABLE"
+            jq -n --arg c "$c" --arg v "$WIN_VER" --arg h "$hash" --arg u "$u" --arg zh "$zhash" --arg zu "$zu" \
+               '{channel: $c, version: $v, msi: {url: $u, sha256: $h}, portable: {url: $zu, sha256: $zh}}' > "src/static/updates/$c.json"
+            sign "src/static/updates/$c.json" "$c" "$WIN_VER" "$u" "$hash" "$zu" "$zhash"
           done
+          # Linux and Mac check for updates too (2026-12-10): updates/linux.json names the AppImage and .deb ZIPs,
+          # updates/mac.json the DMG and Mac ZIP, signed the same way with the channel "linux" or "mac".
+          linver=$(basename "$LIN_DIR"); linver=${linver#Linux-}; linver=${linver%-*}
+          au="https://www.kodiakcleaner.app/download/$R2_APPIMAGE"; du="https://www.kodiakcleaner.app/download/$R2_DEB"
+          ah=$(sha256sum "../${LIN_DIR}KodiakCleaner-Dev-AppImage.zip" | cut -d' ' -f1)
+          dh=$(sha256sum "../${LIN_DIR}KodiakCleaner-Dev-Deb.zip" | cut -d' ' -f1)
+          jq -n --arg v "$linver" --arg au "$au" --arg ah "$ah" --arg du "$du" --arg dh "$dh" \
+             '{channel: "linux", version: $v, page: "https://www.kodiakcleaner.app/download/#linux", appimage: {url: $au, sha256: $ah}, deb: {url: $du, sha256: $dh}}' \
+             > src/static/updates/linux.json
+          sign src/static/updates/linux.json linux "$linver" "$au" "$ah" "$du" "$dh"
+          if [ -n "$MAC_DIR" ]; then
+            macver=$(basename "$MAC_DIR"); macver=${macver#Mac-}; macver=${macver%-*}
+            gu="https://www.kodiakcleaner.app/download/$R2_MAC_DMG"; mu="https://www.kodiakcleaner.app/download/$R2_MAC_ZIP"
+            gh_=$(sha256sum "../${MAC_DIR}KodiakCleaner-Dev-Mac.dmg" | cut -d' ' -f1)
+            mh=$(sha256sum "../${MAC_DIR}KodiakCleaner-Dev-Mac.zip" | cut -d' ' -f1)
+            jq -n --arg v "$macver" --arg gu "$gu" --arg gh "$gh_" --arg mu "$mu" --arg mh "$mh" \
+               '{channel: "mac", version: $v, page: "https://www.kodiakcleaner.app/download/#mac", dmg: {url: $gu, sha256: $gh}, zip: {url: $mu, sha256: $mh}}' \
+               > src/static/updates/mac.json
+            sign src/static/updates/mac.json mac "$macver" "$gu" "$gh_" "$mu" "$mh"
+          fi
           node build.mjs
           node --test tests/*.test.mjs
           # Deploy to the project's production branch so www.kodiakcleaner.app gets it (any other branch is only a preview).

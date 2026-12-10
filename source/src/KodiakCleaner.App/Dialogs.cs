@@ -88,9 +88,12 @@ public static class Dialogs
     public static void Problem(Exception e)
     {
         try { KodiakCleaner.Core.Util.ActivityLog.Error("Error", e); } catch (Exception) { } // logging must never hide the message
-        Error(KodiakCleaner.Core.Util.ActivityLog.IsUnexpected(e)
-            ? $"Something went wrong inside {AppInfo.Name}, so that step stopped. Nothing else was changed.\n\n" +
-              "The details were saved to the activity log (Settings > Application). Settings > Help > Contact & Feedback > Report a Bug helps get it fixed."
-            : e.Message);
+        if (!KodiakCleaner.Core.Util.ActivityLog.IsUnexpected(e)) { Error(e.Message); return; }
+        // A mistake in Kodiak Cleaner itself: Report a Problem right here (2026-12-10), one click to copy the report and open the form.
+        var message = $"Something went wrong inside {AppInfo.Name}, so that step stopped. Nothing else was changed.\n\n" +
+                      "The details were saved to the activity log. Report a Problem copies a short report (never your files or name) and opens the Contact Us form, so it can be fixed.";
+        if (!AppInfo.Feedback.IsConfigured) { Error(message); return; }
+        if (Show(MessageKind.Problem, "Something Needs Attention", message, null, new[] { "Report a Problem", "OK" }, 1, 1) == 0)
+            Info(ViewModels.FeedbackViewModel.ReportProblem(), "Report a Problem");
     }
 }

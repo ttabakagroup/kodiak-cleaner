@@ -12,7 +12,7 @@
             <StackPanel>
                 <TextBlock Text="Send a Message" Style="{StaticResource SectionTitle}" />
                 <TextBlock Text="{Binding Intro}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                <TextBlock Text="Each button opens the Contact Us form on kodiakcleaner.app in your browser, with the topic picked. Nothing is sent until you press Send Message there."
+                <TextBlock Text="Each button opens the Contact Us form on kodiakcleaner.app in your browser, with the topic picked. Report a Problem also copies a short report to paste in. Nothing is sent until you press Send Message there."
                            Style="{StaticResource Caption}" Margin="0,6,0,0" />
                 <TextBlock Text="Feedback isn't set up in this build yet." Foreground="{DynamicResource WarnText}" Margin="0,8,0,0"
                            Visibility="{Binding IsNotConfigured, Converter={StaticResource BoolToVis}}" />
@@ -23,10 +23,12 @@
                             <TextBlock Text="Send Feedback" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding ReportBugCommand}" Margin="0,0,8,8">
+                    <!-- Report a Problem (2026-12-10, was Report a Bug): copies the problem report and opens the form in one click. -->
+                    <Button Command="{Binding ReportProblemCommand}" Margin="0,0,8,8"
+                            ToolTip="Copies a short problem report (version, Windows and recent errors, never your files or name) and opens the Contact Us form. Paste it in and press Send Message.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEBE8;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                            <TextBlock Text="Report a Bug" />
+                            <TextBlock Text="Report a Problem" />
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding RequestFeatureCommand}" Margin="0,0,8,8">
@@ -54,7 +56,7 @@
                     <Button DockPanel.Dock="Right" Content="Copy Details" Command="{Binding CopyDetailsCommand}" Margin="0" VerticalAlignment="Top" />
                     <StackPanel>
                         <TextBlock Text="Details for Your Report" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="Copy these into a bug report so the problem is easier to find. They never include your files, folders or anything you cleaned."
+                        <TextBlock Text="Report a Problem copies these for you, with the recent errors from the activity log. They never include your files, folders, name or anything you cleaned."
                                    Style="{StaticResource Caption}" Margin="0,4,16,0" />
                     </StackPanel>
                 </DockPanel>

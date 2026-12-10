@@ -52,7 +52,7 @@ Program Updates asks Windows Package Manager (winget, part of Windows) which of 
 
 ## Feedback
 
-Send Feedback, Report a Bug, Request a Feature and Security open the Contact Us form on www.kodiakcleaner.app in your browser, with the topic picked and your Kodiak Cleaner version in the link. Nothing is sent until you fill in the form and press Send Message there; the website's own privacy policy covers what happens to a message. Copy Details copies a few facts (Kodiak Cleaner version, Windows version, plan, install type and theme) you can paste into a bug report. They never include file names, folders, user names or anything you cleaned.
+Send Feedback, Report a Problem, Request a Feature and Security open the Contact Us form on www.kodiakcleaner.app in your browser, with the topic picked and your Kodiak Cleaner version in the link. Nothing is sent until you fill in the form and press Send Message there; the website's own privacy policy covers what happens to a message. Copy Details copies a few facts (Kodiak Cleaner version, Windows version, plan, install type and theme) you can paste into a bug report. Report a Problem copies the same facts plus up to 15 error lines from the last 14 days of the activity log, with your user folder, user name and PC name replaced, so you can paste them into the form. None of these ever include file contents or anything you cleaned.
 
 ## Children
 

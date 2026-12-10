@@ -37,7 +37,9 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Update files are signed (audit, 2026-12-05, Core `UpdateSignature`): the publish workflow signs updates/*.json with the
   UPDATE_SIGNING_KEY secret (`printf '%s\n'` lines = `UpdateSignature.Payload`); once keys/update-public.pem exists the app
   embeds it and ignores an update file without a valid signature (and publish fails if the secret is missing). Ted makes the key
-  with `tools/SupporterCodes make-update-key`; never make or hold his private key.
+  with `tools/SupporterCodes make-update-key` or the one-click `tools/MakeUpdateKey` exe (2026-12-10, publish it win-x64 single-file and hand it
+  to him; it saves the pair beside itself, copies the private key and opens GitHub's New secret page); never make or hold his private key.
+  The same key signs updates/linux.json and updates/mac.json (channel "linux"/"mac", AppImage/deb or DMG/ZIP in the msi/portable lines).
 - CSV exports go through Core `CsvCell.Of` (formula guard); a test fails on hand-rolled CSV quoting.
 
 ## Interface
@@ -744,8 +746,11 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Web links always open through `Shell.OpenUrl`: run as administrator it hands http(s) links to explorer.exe (the running shell opens them as the
   signed-in user), so the browser never starts elevated (pre-Beta review, 2026-10-25).
 - Security issues are reported privately, never in public issues. Contact & Feedback has four buttons (Ted, 0.8.24):
-  Send Feedback, Report a Bug, Request a Feature and Security (the security form); no separate security link. Only Send Feedback is
+  Send Feedback, Report a Problem, Request a Feature and Security (the security form); no separate security link. Only Send Feedback is
   filled (AccentButton); the other three and Star on GitHub are plain (one primary per page, 0.9.9 Beta, Ted left it to us 2026-11-19).
+  Report a Problem (2026-12-10, was Report a Bug; Core `ProblemReport`, `FeedbackViewModel.ReportProblem`) copies ReportDetails + up to 15
+  error lines of the last 14 days' activity log, PC name, user folder and user name replaced, then opens the form on Bug Report. The error
+  pop-up for a mistake inside Kodiak Cleaner (`Dialogs.Problem`) offers the same button. Never send it from the app.
 - Website: https://www.kodiakcleaner.app/ (Ted, 0.8.28; `AppInfo.HomepageUrl`): About > Learn More Website, HOMEPAGE.url and the MSI support/help/update links. Updates come from the website since 0.8.40; release files also go on GitHub releases; source and Star on GitHub stay on the repo.
 - The repository (ttabakagroup/kodiak-cleaner) was private 2026-10-06 to 0.9.0 Beta; Ted chose to make it public at 0.9.0 (2026-10-25), so "repositoryPublic" is true. version.json's
   `"repositoryPublic"` (false, and false when missing; `DocsFolder.RepositoryIsPublic(json)`, `AppInfo.RepositoryIsPublic` from the build's

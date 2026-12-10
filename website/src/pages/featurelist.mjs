@@ -46,7 +46,7 @@ const GROUPS = [
     ["Back Up and Restore Settings", "Save your settings to a file and restore them later.", "WL"],
     ["Close to Tray", "Minimize or close Kodiak Cleaner to the system tray.", "W"],
     ["Command Line", "Clean, Deep Clean, scan or fix the registry, and uninstall programs from a script with no window, with exit codes for each result.", "W"],
-    ["Contact and Feedback", "Send Feedback, Report a Bug, Request a Feature and Security forms.", "WML"],
+    ["Contact and Feedback", "Send Feedback, Report a Problem, Request a Feature and Security forms.", "WML"],
     ["Recycle Bin Menu and Jump List", "Clean from the Recycle Bin's right-click menu or the taskbar.", "W"],
     ["Settings Search", "Type to find any setting.", "W"],
     ["Updates", "Check for new versions as often as you like, and optionally download and install them when you close Kodiak Cleaner. The portable version updates itself too. Checked against SHA-256.", "W"],

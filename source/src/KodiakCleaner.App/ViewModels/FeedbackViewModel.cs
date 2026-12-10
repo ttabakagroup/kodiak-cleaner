@@ -13,7 +13,7 @@ public sealed class FeedbackViewModel : ObservableObject
     public FeedbackViewModel()
     {
         SendFeedbackCommand = new RelayCommand(() => Send(FeedbackKind.Feedback), () => IsConfigured);
-        ReportBugCommand = new RelayCommand(() => Send(FeedbackKind.Bug), () => IsConfigured);
+        ReportProblemCommand = new RelayCommand(() => Status = ReportProblem(), () => IsConfigured);
         RequestFeatureCommand = new RelayCommand(() => Send(FeedbackKind.Idea), () => IsConfigured);
         ReportSecurityCommand = new RelayCommand(() => Send(FeedbackKind.Security), () => IsConfigured);
         CopyDetailsCommand = new RelayCommand(() =>
@@ -51,11 +51,30 @@ public sealed class FeedbackViewModel : ObservableObject
     public string Status { get => _status; private set => Set(ref _status, value); }
 
     public ICommand SendFeedbackCommand { get; }
-    public ICommand ReportBugCommand { get; }
+    public ICommand ReportProblemCommand { get; }
     public ICommand RequestFeatureCommand { get; }
     public ICommand ReportSecurityCommand { get; }
     public ICommand CopyDetailsCommand { get; }
     public ICommand StarCommand { get; }
+
+    /// <summary>
+    /// Report a Problem (2026-12-10): one click copies the problem report (details + recent errors from the activity log, with the
+    /// user folder, user name and PC name taken out) and opens the Contact Us form on Bug Report. Also offered by the error pop-up.
+    /// Returns the line to show.
+    /// </summary>
+    public static string ReportProblem()
+    {
+        var errors = ProblemReport.RecentErrors(KodiakCleaner.Core.Util.ActivityLog.Folder, DateTime.Now);
+        var text = ProblemReport.Scrub(ProblemReport.Build(AppInfo.Details, errors),
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.UserName, Environment.MachineName);
+        var copied = ClipboardHelper.TryCopy(text);
+        var link = FeedbackLinks.Build(FeedbackKind.Bug, AppInfo.Feedback, AppInfo.Details);
+        if (link is not null) Shell.OpenUrl(link);
+        KodiakCleaner.Core.Util.ActivityLog.Write("Feedback", $"Report a Problem: report copied with {errors.Count} recent error line(s); the Contact Us form opened.");
+        return copied
+            ? "Your problem report is copied. In the form that just opened, click the message box, press Ctrl+V, add what happened and press Send Message."
+            : "The Contact Us form opened, but the report couldn't be copied. Use Copy Details below and paste them into your message.";
+    }
 
     /// <summary>Opens the Contact Us form for this kind of message (also used by About and other pages).</summary>
     public void Send(FeedbackKind kind)

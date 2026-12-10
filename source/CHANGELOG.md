@@ -5,6 +5,12 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+### New
+- Report a Problem (Settings > Help > Contact & Feedback, was Report a Bug): one click copies a short problem report and opens the Contact Us form, so you only paste it in and press Send Message. The report has your Kodiak Cleaner and Windows versions and the recent errors from the activity log, with your user folder, user name and PC name taken out. When something goes wrong inside Kodiak Cleaner, the error message offers Report a Problem too. Nothing is ever sent by Kodiak Cleaner itself.
+
+### Improved
+- New versions now reach Winget, Chocolatey and the Microsoft Store by themselves, on the same day they reach the website.
+
 ## [0.9.59 Beta] - 2026-12-10
 
 ### Improved

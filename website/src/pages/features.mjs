@@ -99,7 +99,7 @@ export default function features(ctx) {
     ["Application", "Shows where your backups, logs and reports are kept, with Open Folder, and the Keep an Activity Log switch."],
     ["Appearance", "Honey (free), Classic, Glacier or Lagoon (supporter themes) color scheme, an accent color for everyone (the scheme's own, your Windows accent, Blue, Teal, Green, Purple, Pink, Orange or Slate), Match Device, Light or Dark, and an Animations switch. Every combination meets WCAG 2.2 AA contrast."],
     ["Cleaning", "Clean when Windows starts, ask before cleaning, and keep recent temp and Recycle Bin files from the last 24 hours."],
-    ["Contact & Feedback", "Send Feedback, Report a Bug, Request a Feature and Security, each opening the Contact Us form on this website."],
+    ["Contact & Feedback", "Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on this website."],
     ["General", "What's New after updates, the beta notice, minimize or close to the system tray, the sidebar width and paperclip lock, the Recycle Bin menu and Jump List tasks."],
     ["Protect", "Back Up Now saves every registry area Kodiak Cleaner can change into one .reg file, including fonts, help files, installer folders, sounds and Start menu ordering. Back up, open or reset the settings file."],
     ["Updates", "Check Now, or keep Kodiak Cleaner updated automatically (off by default). Installed and portable copies both update themselves, and downloads are checked against their SHA-256 checksum."],
