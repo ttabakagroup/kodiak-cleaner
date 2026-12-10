@@ -59,6 +59,8 @@ struct NoticeBar: View {
 struct AutoHide<Key: Equatable>: ViewModifier {
     var restart: Key
     var mayHide: Bool
+    /// False for a pop-up of its own (the menu bar answer), which counts whether or not the main window shows.
+    var followsWindow = true
     var hide: () -> Void
     @EnvironmentObject var model: AppModel
     @State private var countdown = NoticeCountdown()
@@ -82,13 +84,13 @@ struct AutoHide<Key: Equatable>: ViewModifier {
     }
 
     private var paused: Bool {
-        hovering || !mayHide || !NSApp.windows.contains { $0.canBecomeMain && $0.isVisible && !$0.isMiniaturized }
+        hovering || !mayHide || (followsWindow && !NSApp.windows.contains { $0.canBecomeMain && $0.isVisible && !$0.isMiniaturized })
     }
 }
 
 extension View {
-    func autoHide<Key: Equatable>(restart: Key, mayHide: Bool = true, hide: @escaping () -> Void) -> some View {
-        modifier(AutoHide(restart: restart, mayHide: mayHide, hide: hide))
+    func autoHide<Key: Equatable>(restart: Key, mayHide: Bool = true, followsWindow: Bool = true, hide: @escaping () -> Void) -> some View {
+        modifier(AutoHide(restart: restart, mayHide: mayHide, followsWindow: followsWindow, hide: hide))
     }
 }
 
@@ -152,5 +154,77 @@ struct NotificationsView: View {
         model.settings.noticeWarnings = warnings
         ActivityLog.log("Settings", "Notifications: " + Notices.summary(model.settings.notices))
         model.sheet = nil
+    }
+}
+
+/// The answer to the menu bar menu's Check for Updates (Windows 0.9.64's TrayNoticeWindow, Ted 2026-12-10: "a pop-up appears with
+/// the green check mark"): a small panel under the menu bar, top right, with "You're Up to Date" and the green checkmark, an update on
+/// its way with the info sign, or a problem with the warning sign. Kodiak Cleaner's own pop-up, so it shows even when notifications
+/// are off; it hides by itself after Settings > General > Notifications' time. One at a time: a newer answer replaces it.
+@MainActor
+enum MenuBarAnswer {
+    private static var panel: NSPanel?
+    private static var shown = 0
+
+    static func show(_ kind: NoticeKind, _ text: String) {
+        ActivityLog.log("Notifications", "Menu bar pop-up (\(kind.rawValue)): \(text)")
+        shown += 1
+        let root = Themed {
+            MenuBarAnswerView(kind: kind, text: text, id: shown) { close() }
+        }
+        .environmentObject(AppModel.shared)
+        let hosting = NSHostingView(rootView: root)
+        let size = hosting.fittingSize
+        let p = panel ?? NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel],
+                                 backing: .buffered, defer: false)
+        p.isFloatingPanel = true
+        p.level = .floating
+        p.hidesOnDeactivate = false
+        p.isOpaque = false
+        p.backgroundColor = .clear
+        p.hasShadow = true
+        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        p.contentView = hosting
+        p.setContentSize(size)
+        if let area = NSScreen.main?.visibleFrame {
+            p.setFrameOrigin(NSPoint(x: area.maxX - size.width - 16, y: area.maxY - size.height - 12))
+        }
+        p.orderFrontRegardless()
+        panel = p
+    }
+
+    static func close() {
+        panel?.orderOut(nil)
+        panel = nil
+    }
+}
+
+struct MenuBarAnswerView: View {
+    var kind: NoticeKind
+    var text: String
+    var id: Int
+    var close: () -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            NoticeBadge(kind: kind, size: 32)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(TrayUpdate.resultTitle(kind)).font(theme.display(17)).foregroundStyle(theme.text)
+                Text(text).font(theme.body(13)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Spacer()
+                    Button("OK") { close() }.kcButton(.primary).keyboardShortcut(.defaultAction)
+                }
+                .padding(.top, 8)
+            }
+        }
+        .padding(.horizontal, 20).padding(.vertical, 16)
+        .frame(width: 400)
+        .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
+        .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.controlBorder, lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(TrayUpdate.resultTitle(kind) + ". " + text)
+        .autoHide(restart: id, followsWindow: false) { close() }
     }
 }

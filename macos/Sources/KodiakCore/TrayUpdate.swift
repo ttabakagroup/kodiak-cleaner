@@ -27,6 +27,16 @@ public enum TrayUpdate {
         }
     }
 
+    /// The heading of the pop-up that answers the menu bar menu's Check for Updates (Windows 0.9.64, Ted 2026-12-10: "a pop-up
+    /// appears with the green check mark").
+    public static func resultTitle(_ kind: NoticeKind) -> String {
+        switch kind {
+        case .good: return "You're Up to Date"
+        case .warning: return "Couldn't Update"
+        case .info: return "Kodiak Cleaner Update"
+        }
+    }
+
     /// Said when the download starts.
     public static func downloading(_ app: String, _ version: String) -> String {
         "Downloading \(app) \(version). When it's ready, it opens so you can drag it to Applications."
