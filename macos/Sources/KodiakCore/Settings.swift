@@ -39,6 +39,8 @@ public struct AppSettings: Codable, Equatable {
     public var toolsOrder: [String]? = nil
     public var hiddenTools: [String] = []
     public var groupTools = true
+    /// Time Guide (Windows 0.9.57.3 [General] ShowTimeGuide, Ted 2026-12-09): the "how long it usually takes" line on tool pages.
+    public var showTimeGuide = true
     /// Low Space Alert: 0 (Off) or warn under 5, 10, 20 or 50 GB free; the drives already warned about.
     public var lowSpaceGB = 10
     /// Open Tools In (ToolViews): "last", "simple" or "advanced", and each tool's last view (true = Simple).
@@ -135,6 +137,7 @@ public struct AppSettings: Codable, Equatable {
         toolsOrder = (try? c.decodeIfPresent([String].self, forKey: .toolsOrder)) ?? nil
         hiddenTools = get(.hiddenTools, d.hiddenTools)
         groupTools = get(.groupTools, d.groupTools)
+        showTimeGuide = get(.showTimeGuide, d.showTimeGuide)
         lowSpaceGB = LowSpace.normalize(get(.lowSpaceGB, d.lowSpaceGB))
         lowSpaceWarned = get(.lowSpaceWarned, d.lowSpaceWarned)
         openToolsIn = ToolViews.normalizeOpenIn(get(.openToolsIn, d.openToolsIn))

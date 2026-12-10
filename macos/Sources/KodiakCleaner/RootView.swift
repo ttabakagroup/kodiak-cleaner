@@ -45,6 +45,9 @@ struct MainLayout: View {
                 if model.showDonationBanner && !model.plan.isSupporter {
                     DonationBanner().padding(.horizontal, 28).padding(.top, 16)
                 }
+                if model.settings.showTimeGuide && !TaskGuide.forPage(model.page.rawValue).isEmpty {
+                    TimeGuideBar(page: model.page)
+                }
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
                     .enterMotion(page: true)
                     .id(model.page)
@@ -126,5 +129,54 @@ struct SidebarLabelStyle: LabelStyle {
             configuration.icon.frame(width: 18)
             configuration.title
         }
+    }
+}
+
+/// Time Guide (Windows 0.9.57.3, Ted 2026-12-09): a line at the top of each tool page with how long its jobs usually take and
+/// this Mac's average; while one runs, what it's doing now; after a run, how it compared. Settings > Tools > Time Guide.
+struct TimeGuideBar: View {
+    let page: Page
+    @Environment(\.theme) private var theme
+    static let shown = 4
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let rules = TaskGuide.forPage(page.rawValue)
+            let running = RunningTasks.current().filter { $0.page == page }
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "stopwatch").font(.system(size: 14)).foregroundStyle(theme.accentText)
+                VStack(alignment: .leading, spacing: 3) {
+                    if let task = running.first, let rule = task.rule {
+                        Text("Now: \(task.title). \(rule.explain)").font(theme.body(12, weight: .semibold)).foregroundStyle(theme.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Caption(TaskGuide.timesText(rule) + " · " + OpenTo.elapsed(context.date.timeIntervalSince(RunningTasks.started(task))))
+                    } else {
+                        Text(summary(rules)).font(theme.body(12)).foregroundStyle(theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .help(rules.dropFirst(Self.shown).map { "\($0.name): \($0.estimate)" }.joined(separator: "\n"))
+                        if let last = RunningTasks.lastResults[page] {
+                            Caption("Last run (\(last.when.formatted(date: .omitted, time: .shortened))): \(last.title). \(last.compare).")
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 28).padding(.vertical, 8)
+            .background(theme.surface)
+            .overlay(alignment: .bottom) { Rectangle().fill(theme.line).frame(height: 1) }
+        }
+    }
+
+    private func summary(_ rules: [TaskGuide.Rule]) -> String {
+        var parts = rules.prefix(Self.shown).map { rule -> String in
+            var text = "\(rule.name): \(rule.estimate)"
+            if let mine = StepTimes.shared.summary(rule.key) {
+                text += mine.runs == 1 ? " · Yours: \(StepTime.clock(mine.last)) last time"
+                                       : " · Yours: \(StepTime.clock(mine.average)) on average (\(mine.runs) runs)"
+            }
+            return text
+        }
+        if rules.count > Self.shown { parts.append("and \(rules.count - Self.shown) more") }
+        return parts.joined(separator: "     ")
     }
 }

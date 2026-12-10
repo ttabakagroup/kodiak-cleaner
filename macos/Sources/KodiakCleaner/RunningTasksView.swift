@@ -6,7 +6,9 @@ struct RunningTask: Identifiable {
     let page: Page
     let title: String
     let fraction: Double?   // 0 to 1, nil when there's no telling
-    var id: String { page.rawValue }
+    var id: String { page.rawValue + "|" + title }
+    /// What it's doing and how long that usually takes (TaskGuide, Windows 0.9.57.3).
+    var rule: TaskGuide.Rule? { TaskGuide.rule(for: title) }
 }
 
 /// Which long jobs are running now, read from each page's state, and when each one was first seen (for its elapsed time).
@@ -21,14 +23,19 @@ enum RunningTasks {
             let text = working.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "…", with: "")
             tasks.append(RunningTask(page: .cleaner, title: text.hasPrefix("Analyzing") ? "Analyzing" : text.hasPrefix("Backing") ? "Backing Up the Files First" : "Cleaning", fraction: nil))
         }
-        if model.checkupRunning { tasks.append(RunningTask(page: .checkup, title: "Checking", fraction: nil)) }
+        if model.checkupRunning { tasks.append(RunningTask(page: .checkup, title: "Checking Your Mac", fraction: nil)) }
         if DiskState.shared.working { tasks.append(RunningTask(page: .disk, title: "Scanning Folders", fraction: nil)) }
         if DuplicatesState.shared.working { tasks.append(RunningTask(page: .duplicates, title: "Looking for Duplicates", fraction: nil)) }
         if EmptyFoldersState.shared.working { tasks.append(RunningTask(page: .empty, title: "Looking for Empty Folders", fraction: nil)) }
         if LargeFilesState.shared.working { tasks.append(RunningTask(page: .large, title: "Looking for Large Files", fraction: nil)) }
         if HashState.shared.working { tasks.append(RunningTask(page: .hash, title: "Working Out Hashes", fraction: nil)) }
         if DriveHealthState.shared.busy { tasks.append(RunningTask(page: .drivehealth, title: "Checking Drives", fraction: nil)) }
-        if !IntegrityCheckState.shared.busy.isEmpty { tasks.append(RunningTask(page: .integrity, title: "Checking", fraction: nil)) }
+        // One task per check, so each is explained and timed on its own (Windows 0.9.57.3).
+        let checks = ["apps": "Checking Apps", "protection": "Checking System Protection", "filesystem": "Checking the Startup Disk",
+                      "history": "Checking Drive Error History", "health": "Checking Drive Health"]
+        for card in IntegrityCheckState.shared.busy.sorted() {
+            tasks.append(RunningTask(page: .integrity, title: checks[card] ?? "Checking", fraction: nil))
+        }
         if !ArchivesState.shared.busy.isEmpty { tasks.append(RunningTask(page: .archives, title: "Working on the Archive", fraction: nil)) }
         if WiperModel.shared.busy {
             tasks.append(RunningTask(page: .wiper, title: "Wiping", fraction: WiperModel.shared.percent.map { min(1, max(0, $0 / 100)) }))
@@ -43,6 +50,39 @@ enum RunningTasks {
     }
 
     static func started(_ task: RunningTask) -> Date { firstSeen[task.id] ?? Date() }
+
+    // --- Timing (Time Guide, Windows 0.9.57.3, Ted 2026-12-09) ----------------------------------------------------------
+    // Each running job is looked at once a second; when one ends, its time goes to Logs/Step Times.csv and the page's Time
+    // Guide line says how it compared with this Mac's average (nothing to compare on a first run).
+
+    private static var watched: [String: (task: RunningTask, started: Date, before: StepTimes.Summary?)] = [:]
+    /// page -> (title, comparison, when): the Time Guide line's "Last run" (cleared when that page starts a job again).
+    static var lastResults: [Page: (title: String, compare: String, when: Date)] = [:]
+    private static var watchTimer: Timer?
+
+    static func startWatching() {
+        guard watchTimer == nil else { return }
+        watchTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            Task { @MainActor in RunningTasks.poll() }
+        }
+    }
+
+    static func poll(now: Date = Date()) {
+        let tasks = current()
+        let ids = Set(tasks.map(\.id))
+        for task in tasks where watched[task.id] == nil {
+            lastResults[task.page] = nil
+            watched[task.id] = (task, now, task.rule.flatMap { StepTimes.shared.summary($0.key) })
+        }
+        for (id, entry) in watched where !ids.contains(id) {
+            watched[id] = nil
+            guard let rule = entry.task.rule else { continue }
+            let took = now.timeIntervalSince(entry.started)
+            guard took >= 1 else { continue }
+            StepTimes.shared.add(rule.key, seconds: took)
+            lastResults[entry.task.page] = (entry.task.title, StepTimes.compare(took, entry.before), now)
+        }
+    }
 }
 
 struct RunningTasksView: View {
@@ -90,6 +130,10 @@ struct RunningTasksView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(task.title).font(theme.body(14, weight: .semibold)).foregroundStyle(theme.text)
                 Caption(task.page.title)
+                if let rule = task.rule {
+                    Text(rule.explain).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true)
+                    Caption(TaskGuide.timesText(rule))
+                }
                 HStack(spacing: 8) {
                     if let fraction = task.fraction {
                         ProgressView(value: fraction).tint(theme.accent)
