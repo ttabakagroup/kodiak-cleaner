@@ -15,10 +15,13 @@ struct Theme {
     let bodyFont: String
     /// Settings > Appearance > Text Size as a factor (1 = 100%); every font is multiplied by it.
     let scale: CGFloat
+    /// Page edge padding: tighter at Settings > Appearance > Size > Compact (Windows 0.9.61).
+    let pagePadding: CGFloat
 
-    init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1) {
+    init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28) {
         self.scheme = scheme
         self.scale = scale
+        self.pagePadding = pagePadding
         self.dark = dark
         tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent)
         let info = Themes.schemes[scheme] ?? Themes.schemes["honey"]!

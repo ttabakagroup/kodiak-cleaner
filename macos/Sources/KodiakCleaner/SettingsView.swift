@@ -461,7 +461,7 @@ private struct ToolsSettings: View {
         }
         // Time Guide (Windows 0.9.57.3, Ted 2026-12-09): how long each tool usually takes, before, during and after a run.
         Card(title: "Time Guide", subtitle: "While a tool runs, the line at the bottom of its page says what it's doing now and how long that usually takes. Kodiak Cleaner also times each job on this Mac, so it can show your own average and, after a run, whether it was faster or slower than usual. The times stay on this Mac in Logs/Step Times.csv.") {
-            SwitchRow(title: "Show How Long Tools Take", help: "A line at the bottom of each tool page with how long its jobs usually take, your average and how the last run compared.",
+            SwitchRow(title: "Show How Long Tools Take", help: "A line at the bottom of each tool page with how long its jobs usually take, your average and how the last run compared. The X at the end of that line hides it; turn it back on here.",
                       isOn: $model.settings.showTimeGuide)
             PickerRow(title: "Your Step Times", help: "Every finished job with its date and how long it took, to compare over time in a spreadsheet.") {
                 Button("Open Step Times") {
@@ -496,7 +496,7 @@ private struct AppearanceSettings: View {
     @State private var textSize = 100.0
 
     var body: some View {
-        PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion and text size.")
+        PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion, size and text size.")
         Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings.") {
             HStack(spacing: 12) {
                 let scheme = model.scheme
@@ -533,6 +533,12 @@ private struct AppearanceSettings: View {
         Card(title: "Motion") {
             SwitchRow(title: "Animations", help: "Fades and slides between pages. Turn off for a calmer, faster feel.",
                       isOn: $model.settings.animations)
+        }
+        // Size (Windows 0.9.61, Ted 2026-12-10): Compact for small screens, Medium as laid out, Large grows with the window.
+        Card(title: "Size", subtitle: "How much room Kodiak Cleaner takes. Medium suits most screens.") {
+            Segmented(options: AppSize.sizes, selection: Binding(get: { AppSize.parse(model.settings.appSize) }, set: { model.settings.appSize = $0 }))
+                .fixedSize()
+            Caption(AppSize.help[AppSize.parse(model.settings.appSize)] ?? "")
         }
         Card(title: "Text Size", subtitle: "Makes every word in Kodiak Cleaner bigger or smaller, from 80% to 200%.") {
             HStack(spacing: 14) {
@@ -721,7 +727,7 @@ private struct UpdatesSettings: View {
             HStack(spacing: 14) {
                 Caption(model.updateStatus.isEmpty ? "You have \(AppInfo.versionName)." : model.updateStatus)
                 Spacer()
-                Button("Check for Updates") { model.checkForUpdates() }.kcButton(.primary).disabled(model.checkingForUpdates)
+                UpdateButtonView()   // follows every download and animates while it runs (Windows 0.9.61)
             }
             SwitchRow(title: "Check for Updates Automatically", help: "Looks once a day when Kodiak Cleaner starts and tells you when a new version is out.",
                       isOn: $model.settings.checkUpdatesAutomatically)

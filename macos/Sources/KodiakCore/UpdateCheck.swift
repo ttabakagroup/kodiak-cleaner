@@ -99,11 +99,33 @@ public enum UpdateCheck {
         return newer ? info : nil
     }
 
-    /// Downloads the DMG to ~/Downloads, checks its SHA-256 and returns its path.
-    public static func downloadDMG(_ info: Info) async throws -> URL {
+    /// Downloads the DMG to ~/Downloads, checks its SHA-256 and returns its path. onBytes (about four times a second) and
+    /// onCheck feed the update banner (Windows 0.9.61): "12.3 MB of 61.0 MB", then "Checking the download…".
+    public static func downloadDMG(_ info: Info, onBytes: (@Sendable (Int64, Int64) -> Void)? = nil,
+                                   onCheck: (@Sendable () -> Void)? = nil) async throws -> URL {
         guard info.dmg.url.hasPrefix(site), let source = URL(string: info.dmg.url) else { throw Failure.notOnSite }
-        let temp: URL
-        do { temp = try await URLSession.shared.download(from: source).0 } catch { throw Failure.unreachable(error.localizedDescription) }
+        let temp: URL = try await withCheckedThrowingContinuation { continuation in
+            let task = URLSession.shared.downloadTask(with: source) { file, _, error in
+                if let error { continuation.resume(throwing: Failure.unreachable(error.localizedDescription)); return }
+                guard let file else { continuation.resume(throwing: Failure.unreachable("No file arrived.")); return }
+                // The system deletes the file when this returns, so it is moved somewhere of our own first.
+                let kept = FileManager.default.temporaryDirectory.appendingPathComponent("kodiak-update-\(UUID().uuidString).dmg")
+                do { try FileManager.default.moveItem(at: file, to: kept); continuation.resume(returning: kept) }
+                catch { continuation.resume(throwing: Failure.unreachable(error.localizedDescription)) }
+            }
+            if let onBytes {
+                // How far it has got, read from the task about four times a second until it finishes.
+                @Sendable func poll() {
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.25) {
+                        onBytes(task.countOfBytesReceived, max(0, task.countOfBytesExpectedToReceive))
+                        if task.state == .running || task.state == .suspended { poll() }
+                    }
+                }
+                poll()
+            }
+            task.resume()
+        }
+        onCheck?()
         guard let data = try? Data(contentsOf: temp, options: .mappedIfSafe),
               sha256(data) == info.dmg.sha256.lowercased() else {
             try? FileManager.default.removeItem(at: temp)

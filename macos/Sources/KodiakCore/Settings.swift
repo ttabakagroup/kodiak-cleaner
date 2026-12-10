@@ -86,6 +86,8 @@ public struct AppSettings: Codable, Equatable {
     public var animations = true
     /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
     public var textSize = 100
+    /// Size: compact, medium or large (Windows 0.9.61 [Appearance] Size, Ted 2026-12-10; AppSize.swift).
+    public var appSize = "medium"
     /// Strong Danger Warnings (Appearance > Danger Warnings, as the Windows edition's 0.9.42): off until turned on.
     /// On by default since 0.8.23 (Windows 0.9.52); turned on once for older settings (strongDangerDefaultApplied).
     public var strongDangerWarnings = true
@@ -161,6 +163,7 @@ public struct AppSettings: Codable, Equatable {
         bigCleaningGB = BigCleaning.normalizeSize(get(.bigCleaningGB, d.bigCleaningGB))
         bigCleaningAction = BigCleaning.normalizeAction(get(.bigCleaningAction, d.bigCleaningAction))
         textSize = min(200, max(80, get(.textSize, d.textSize)))
+        appSize = AppSize.parse(get(.appSize, d.appSize))
         strongDangerWarnings = get(.strongDangerWarnings, d.strongDangerWarnings)
         strongDangerDefaultApplied = get(.strongDangerDefaultApplied, d.strongDangerDefaultApplied)
         // Strong Danger Warnings is on by default since 0.8.23: settings from an older version get it turned on once,

@@ -214,8 +214,11 @@ final class AppModel: ObservableObject {
     var scheme: String { plan.scheme(settings.scheme) }
 
     func theme(dark: Bool) -> Theme {
-        Theme(scheme: scheme, dark: forcedDark ?? dark, accent: settings.accent, systemAccent: systemAccent,
-              scale: CGFloat(settings.textSize) / 100)
+        // Settings > Appearance > Size (Windows 0.9.61): Compact's smaller scale and Large's growth with the window on top of Text Size.
+        let size = AppSize.parse(settings.appSize)
+        return Theme(scheme: scheme, dark: forcedDark ?? dark, accent: settings.accent, systemAccent: systemAccent,
+                     scale: CGFloat(settings.textSize) / 100 * CGFloat(AppSize.scale(size)) * CGFloat(size == "large" ? largeExtra : 1),
+                     pagePadding: CGFloat(AppSize.pagePadding(size)))
     }
 
     func applyAppearance() {
@@ -238,12 +241,52 @@ final class AppModel: ObservableObject {
     @Published var updateStatus = ""
     @Published var checkingForUpdates = false
 
+    // The update banner (Windows 0.9.61, Ted 2026-12-10): what the update is doing in full words, a thin progress bar along
+    // its top, then Open the Update beside Dismiss. Every Check for Updates button follows it and animates while it downloads.
+    @Published var updateStage: UpdateBanner.Stage = .none
+    @Published var updateText = ""
+    @Published var updateProgress = 0.0
+    @Published var updateTotal: Int64 = 0
+    @Published var updateDismissed = false
+    var updateInfo: UpdateCheck.Info?
+    var readyDMG: URL?
+
+    var updateBusy: Bool { [.checking, .downloading, .verifying].contains(updateStage) }
+    var showUpdateBanner: Bool { updateStage != .none && !updateDismissed }
+    var updateDownloading: Bool { updateStage == .downloading || updateStage == .verifying }
+
+    func setUpdateStage(_ stage: UpdateBanner.Stage, _ text: String) {
+        if stage != updateStage && [.ready, .failed, .available, .checking].contains(stage) { updateDismissed = false }
+        updateStage = stage
+        updateText = text
+    }
+
+    var updateButtonText: String {
+        switch updateStage {
+        case .checking: return "Checking…"
+        case .downloading, .verifying: return updateTotal > 0 ? "Downloading \(Int((updateProgress * 100).rounded()))%" : "Downloading…"
+        case .ready: return "Open the Update"
+        default: return "Check for Updates"
+        }
+    }
+
+    /// The Check for Updates button: checks, or opens the update once it's downloaded.
+    func updateButtonTapped() {
+        if updateStage == .ready { openUpdate() } else if !updateBusy { checkForUpdates() }
+    }
+
     func checkForUpdates(quiet: Bool = false) {
-        guard !checkingForUpdates else { return }
+        guard !checkingForUpdates, !updateDownloading else { return }
         checkingForUpdates = true
-        if !quiet { updateStatus = "Checking…" }
+        if !quiet {
+            updateStatus = "Checking…"
+            if updateStage != .ready { setUpdateStage(.checking, UpdateBanner.checking(AppInfo.name)) }
+        }
         Task { @MainActor in
-            defer { checkingForUpdates = false }
+            defer {
+                checkingForUpdates = false
+                if updateStage == .checking { setUpdateStage(.none, "") }
+            }
             do {
                 let found = try await UpdateCheck.check()
                 settings.lastUpdateCheck = Date().timeIntervalSince1970
@@ -251,8 +294,11 @@ final class AppModel: ObservableObject {
                     if !quiet { updateStatus = "You have the newest version (\(AppInfo.versionName))." }
                     return
                 }
-                updateStatus = "\(AppInfo.versionName(info.version, channel: AppInfo.channel)) is available."
-                offerUpdate(info)
+                let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
+                updateStatus = "\(name) is available."
+                updateInfo = info
+                setUpdateStage(.available, UpdateBanner.available("\(name) is available. You have \(AppInfo.versionName).", app: AppInfo.name))
+                if !quiet { offerUpdate(info) }
             } catch {
                 ActivityLog.log("Updates", "Couldn't check for updates: \(error.localizedDescription)")
                 if !quiet { updateStatus = error.localizedDescription }
@@ -269,19 +315,61 @@ final class AppModel: ObservableObject {
                           other: "See What's New", otherPlain: true, otherAction: { NSWorkspace.shared.open(UpdateCheck.changesURL) }))
     }
 
+    /// Downloads the update with its progress in the banner and on the Check for Updates buttons (Windows 0.9.61).
     func installUpdate(_ info: UpdateCheck.Info) {
-        updateStatus = "Downloading \(AppInfo.versionName(info.version, channel: AppInfo.channel))…"
+        guard !updateDownloading else { return }
+        let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
+        updateInfo = info
+        updateProgress = 0
+        updateTotal = 0
+        updateDismissed = false
+        setUpdateStage(.downloading, UpdateBanner.downloading(AppInfo.name, name, done: 0, total: 0))
+        updateStatus = updateText
         Task { @MainActor in
             do {
-                let dmg = try await UpdateCheck.downloadDMG(info)
+                let dmg = try await UpdateCheck.downloadDMG(info, onBytes: { done, total in
+                    Task { @MainActor in
+                        guard self.updateStage == .downloading else { return }
+                        self.updateTotal = total
+                        self.updateProgress = total > 0 ? min(1, Double(done) / Double(total)) : 0
+                        self.updateText = UpdateBanner.downloading(AppInfo.name, name, done: done, total: total)
+                        self.updateStatus = self.updateText
+                    }
+                }, onCheck: {
+                    Task { @MainActor in
+                        self.updateProgress = 1
+                        self.setUpdateStage(.verifying, UpdateBanner.verifying(AppInfo.name, name))
+                    }
+                })
+                readyDMG = dmg
+                updateProgress = 1
+                setUpdateStage(.ready, UpdateBanner.ready(AppInfo.name, name))
                 updateStatus = "\(dmg.lastPathComponent) is in your Downloads folder."
-                NSWorkspace.shared.open(dmg)
             } catch {
                 ActivityLog.log("Updates", "Couldn't download the update: \(error.localizedDescription)")
+                updateProgress = 0
+                setUpdateStage(.failed, UpdateBanner.failed(AppInfo.name, name, why: error.localizedDescription))
                 updateStatus = error.localizedDescription
-                ask(DialogRequest(title: "Couldn't Download the Update", message: error.localizedDescription, cancel: nil))
             }
         }
+    }
+
+    /// Open the Update (banner and buttons): opens the downloaded DMG so the new copy can be dragged to Applications.
+    func openUpdate() {
+        if let dmg = readyDMG { NSWorkspace.shared.open(dmg) }
+    }
+
+    /// The X on the Time Guide line (Windows 0.9.61): turns Settings > Tools > Time Guide off and says where it went.
+    func hideTimeGuide() {
+        settings.showTimeGuide = false
+        showNotice("The Time Guide is hidden. Turn it back on in Settings > Tools > Time Guide.")
+    }
+
+    /// Settings > Appearance > Size > Large: the extra scale from the window's size (Windows 0.9.61).
+    @Published var largeExtra = 1.0
+    func followWindowSize(_ size: CGSize) {
+        let extra = AppSize.largeScale(width: Double(size.width), height: Double(size.height))
+        if abs(extra - largeExtra) > 0.001 { largeExtra = extra }
     }
 
     /// Report a Problem (Windows 0.9.60): copies the problem report and opens the contact form on Bug Report.

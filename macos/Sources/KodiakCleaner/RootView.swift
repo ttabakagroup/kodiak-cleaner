@@ -42,6 +42,10 @@ struct MainLayout: View {
             Sidebar()
             Rectangle().fill(theme.line).frame(width: 1)
             VStack(spacing: 0) {
+                // Kodiak Cleaner's own update (Windows 0.9.61).
+                if model.showUpdateBanner {
+                    UpdateBannerView().padding(.horizontal, theme.pagePadding).padding(.top, 12)
+                }
                 if model.showDonationBanner && !model.plan.isSupporter {
                     DonationBanner().padding(.horizontal, 28).padding(.top, 16)
                 }
@@ -58,6 +62,12 @@ struct MainLayout: View {
             .background(theme.bg)
         }
         .background(theme.bg)
+        // Settings > Appearance > Size > Large grows everything with the window (Windows 0.9.61).
+        .background(GeometryReader { g in
+            Color.clear
+                .onAppear { model.followWindowSize(g.size) }
+                .onChange(of: g.size) { _, size in model.followWindowSize(size) }
+        })
         // A pop-up shows over the window, or over the sheet that's open (macOS can't stack two sheets on one view).
         .sheet(item: Binding(get: { model.sheet == nil ? model.dialog : nil }, set: { model.dialog = $0 })) { request in
             Themed { DialogView(request: request).popMotion() }.environmentObject(model)
@@ -138,6 +148,7 @@ struct SidebarLabelStyle: LabelStyle {
 /// runs, what it's doing now; after a run, how it compared. Settings > Tools > Time Guide.
 struct TimeGuideBar: View {
     let page: Page
+    @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     static let shown = 4
 
@@ -167,8 +178,13 @@ struct TimeGuideBar: View {
                     }
                 }
                 Spacer(minLength: 0)
+                // The X hides it (Windows 0.9.61): Settings > Tools > Time Guide turns it back on.
+                Button { model.hideTimeGuide() } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)) }
+                    .buttonStyle(.plain).foregroundStyle(theme.muted)
+                    .help("Hide the Time Guide (turn it back on in Settings > Tools)")
+                    .accessibilityLabel("Hide the Time Guide")
             }
-            .padding(.horizontal, 28).padding(.vertical, 8)
+            .padding(.horizontal, theme.pagePadding).padding(.vertical, 8)
             .background(theme.surface)
             .overlay(alignment: .top) { Rectangle().fill(theme.line).frame(height: 1) }
         }

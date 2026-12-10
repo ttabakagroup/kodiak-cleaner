@@ -1,0 +1,50 @@
+import XCTest
+@testable import KodiakCore
+
+/// Windows 0.9.61 (Ted, 2026-12-10): Settings > Appearance > Size and the update banner's words.
+final class SizeAndUpdateBannerTests: XCTestCase {
+    func testSavedSizesReadBackOrFallBackToMedium() {
+        XCTAssertEqual(AppSize.parse("Compact"), "compact")
+        XCTAssertEqual(AppSize.parse(" large "), "large")
+        XCTAssertEqual(AppSize.parse(""), "medium")
+        XCTAssertEqual(AppSize.parse(nil), "medium")
+        XCTAssertEqual(AppSize.parse("huge"), "medium")
+        XCTAssertEqual(AppSize.sizes.map(\.1), ["Compact", "Medium", "Large"])
+        XCTAssertEqual(AppSettings().appSize, "medium")
+    }
+
+    func testCompactIsSmallerWithTighterEdges() {
+        XCTAssertLessThan(AppSize.scale("compact"), 0.95)
+        XCTAssertGreaterThanOrEqual(AppSize.scale("compact"), 0.8)
+        XCTAssertEqual(AppSize.scale("medium"), 1)
+        XCTAssertEqual(AppSize.scale("large"), 1)
+        XCTAssertLessThan(AppSize.pagePadding("compact"), AppSize.pagePadding("medium"))
+        XCTAssertEqual(AppSize.pagePadding("medium"), 28)
+    }
+
+    func testLargeGrowsWithTheWindowInStepsAndNeverShrinks() {
+        let (w, h) = WindowFit.comfortable
+        XCTAssertEqual(AppSize.largeScale(width: w, height: h), 1)
+        XCTAssertEqual(AppSize.largeScale(width: w / 2, height: h / 2), 1)
+        XCTAssertEqual(AppSize.largeScale(width: w * 1.2, height: h * 1.12), 1.1, accuracy: 0.0001)
+        XCTAssertEqual(AppSize.largeScale(width: w * 3, height: h * 3), 1.4, accuracy: 0.0001)
+        XCTAssertEqual(AppSize.largeScale(width: 0, height: 0), 1)
+        XCTAssertEqual(AppSize.largeScale(width: .nan, height: 800), 1)
+    }
+
+    func testTheBannerSaysEverythingInFull() {
+        XCTAssertEqual(UpdateBanner.downloading("Kodiak Cleaner", "0.8.32 Dev", done: 12 * 1024 * 1024, total: 60 * 1024 * 1024),
+                       "Downloading Kodiak Cleaner 0.8.32 Dev: 12.0 MB of 60.0 MB (20%).")
+        XCTAssertTrue(UpdateBanner.downloading("Kodiak Cleaner", "0.8.32", done: 1024, total: 0).hasSuffix("so far."))
+        XCTAssertEqual(UpdateBanner.percent(999, 1000), 99)
+        XCTAssertEqual(UpdateBanner.percent(1000, 1000), 100)
+        XCTAssertTrue(UpdateBanner.ready("Kodiak Cleaner", "0.8.32").contains("Open the Update"))
+        XCTAssertTrue(UpdateBanner.available("Found.", app: "Kodiak Cleaner").contains("Download Update"))
+        XCTAssertTrue(UpdateBanner.failed("Kodiak Cleaner", "0.8.32", why: "Gone.").contains("Try Again"))
+        XCTAssertFalse(UpdateBanner.failed("Kodiak Cleaner", "0.8.32", why: "Gone.").contains(".."))
+        XCTAssertTrue(UpdateBanner.showsBar(.downloading))
+        XCTAssertFalse(UpdateBanner.showsBar(.ready))
+        XCTAssertTrue(UpdateBanner.barMoves(.downloading, total: 0))
+        XCTAssertFalse(UpdateBanner.barMoves(.downloading, total: 10))
+    }
+}

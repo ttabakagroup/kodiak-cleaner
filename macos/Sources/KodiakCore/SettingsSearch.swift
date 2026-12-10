@@ -11,6 +11,7 @@ public enum SettingsSearch {
         ["theme", "color scheme", "colour", "color", "colors", "appearance", "look", "skin", "style", "palette"],
         ["accent", "highlight", "tint", "color"],
         ["text size", "font", "zoom", "bigger", "smaller", "larger", "scale", "magnify", "readability", "dpi", "read"],
+        ["size", "compact", "dense", "density", "small screen", "laptop", "fit", "spacing", "room", "medium", "large", "zoom", "scale"],
         ["animation", "animations", "motion", "effects", "transitions", "movement", "fade", "slide"],
         ["tray", "notification area", "system tray", "clock", "taskbar", "menu bar", "icon"],
         ["minimize", "hide", "hidden", "tray", "background"],
