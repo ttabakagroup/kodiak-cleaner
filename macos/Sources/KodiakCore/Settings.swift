@@ -44,6 +44,14 @@ public struct AppSettings: Codable, Equatable {
     public var groupTools = true
     /// Time Guide (Windows 0.9.57.3 [General] ShowTimeGuide, Ted 2026-12-09): the "how long it usually takes" line on tool pages.
     public var showTimeGuide = true
+    /// Ready Tools (Windows 0.9.63's [Performance], Ted 2026-12-10): Optimized Mode (every tool ready, off), Ready the Tools
+    /// You Use Most (on), Read the Lists Again (minutes, 0 = only at start), Unused Tools Give Back Memory (minutes, 0 =
+    /// never) and how often each tool was opened (older visits fade).
+    public var optimizedMode = false
+    public var readyAhead = true
+    public var readyRefreshMinutes = ReadyTools.defaultRefresh
+    public var readyFreeAfterMinutes = ReadyTools.defaultFreeAfter
+    public var pageUses: [String: Double] = [:]
     /// Low Space Alert: 0 (Off) or warn under 5, 10, 20 or 50 GB free; the drives already warned about.
     public var lowSpaceGB = 10
     /// Open Tools In (ToolViews): "last", "simple" or "advanced", and each tool's last view (true = Simple).
@@ -147,6 +155,11 @@ public struct AppSettings: Codable, Equatable {
         hiddenTools = get(.hiddenTools, d.hiddenTools)
         groupTools = get(.groupTools, d.groupTools)
         showTimeGuide = get(.showTimeGuide, d.showTimeGuide)
+        optimizedMode = get(.optimizedMode, d.optimizedMode)
+        readyAhead = get(.readyAhead, d.readyAhead)
+        readyRefreshMinutes = ReadyTools.normalize(get(.readyRefreshMinutes, d.readyRefreshMinutes), ReadyTools.refreshChoices, fallback: ReadyTools.defaultRefresh)
+        readyFreeAfterMinutes = ReadyTools.normalize(get(.readyFreeAfterMinutes, d.readyFreeAfterMinutes), ReadyTools.freeAfterChoices, fallback: ReadyTools.defaultFreeAfter)
+        pageUses = get(.pageUses, d.pageUses).filter { $0.value > 0 && $0.value.isFinite }
         lowSpaceGB = LowSpace.normalize(get(.lowSpaceGB, d.lowSpaceGB))
         lowSpaceWarned = get(.lowSpaceWarned, d.lowSpaceWarned)
         openToolsIn = ToolViews.normalizeOpenIn(get(.openToolsIn, d.openToolsIn))

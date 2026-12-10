@@ -142,12 +142,18 @@ final class AppModel: ObservableObject {
             if settings.closeToMenuBar && !oldValue.closeToMenuBar && !settings.startInMenuBar { settings.startInMenuBar = true }
             if settings.minimizeToMenuBar && !oldValue.minimizeToMenuBar && !settings.startInMenuBar { settings.startInMenuBar = true }
             if settings.startInMenuBar != oldValue.startInMenuBar { LoginItem.set(settings.startInMenuBar) }
+            if settings.optimizedMode != oldValue.optimizedMode || settings.readyAhead != oldValue.readyAhead {
+                ReadyToolsRunner.shared.settingsChanged()
+            }
             if settings != oldValue { settings.save() }
         }
     }
     @Published var page: Page = .home {
         // Last Page Used (Open To): remembers the page while that's the choice.
-        didSet { if settings.openTo == OpenTo.lastPage && Page.tools.contains(page) && settings.lastPage != page.rawValue { settings.lastPage = page.rawValue } }
+        didSet {
+            if settings.openTo == OpenTo.lastPage && Page.tools.contains(page) && settings.lastPage != page.rawValue { settings.lastPage = page.rawValue }
+            ReadyToolsRunner.shared.visited(page)   // Ready Tools counts the visit (Windows 0.9.63)
+        }
     }
     /// Search Settings: the card or switch to scroll to and mark for a moment.
     @Published var settingsFocus: String?
@@ -534,6 +540,7 @@ final class AppModel: ObservableObject {
             UnusualUseWatch.shared.start()
             HiddenActivityWatch.shared.start()
             RunningTasks.startWatching()   // times each job for the Time Guide (Windows 0.9.57.3)
+            ReadyToolsRunner.shared.start()   // gets the likely tools' lists ready (Windows 0.9.63)
             if UpdateCheck.isDue(enabled: settings.checkUpdatesAutomatically, lastCheck: settings.lastUpdateCheck) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 30) { self.checkForUpdates(quiet: true) }
             }

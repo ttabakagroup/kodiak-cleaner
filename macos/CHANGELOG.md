@@ -1,5 +1,12 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.34 Dev] - 2026-12-10
+
+### Added
+- **Tools open instantly** (as the Windows edition 0.9.63): a few seconds after Kodiak Cleaner starts, the tools you're likely to open next (the page it opens to, the tools you use most and your Favorites) have their lists read in the background, one at a time, so they open with everything already there. Resting the pointer on a tool in the sidebar gets it ready before you click. Turn it off in Settings > Tools > Ready Tools.
+- **Optimized Mode** (Settings > Tools > Ready Tools, off): gets every tool ready and keeps it ready, and can read the lists again on a schedule (never while a tool is working or the Mac is on battery). Uses more memory.
+- **Unused Tools Give Back Memory** (Settings > Tools > Ready Tools): a tool you haven't opened for 30 minutes (10 minutes, 1 hour or Never) lets go of its list and reads it again when you open it. Nothing ticked or still running is ever let go.
+
 ## [0.8.33 Dev] - 2026-12-10
 
 ### Added

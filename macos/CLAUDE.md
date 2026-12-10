@@ -144,6 +144,14 @@ After each completed, tested change:
    folder's `Application\Mac` holds both.
 Never publish a release unless Ted asks.
 
+## Ready Tools
+
+Ready Tools (Ted 2026-12-10, as Windows 0.9.63): rules in KodiakCore/ReadyTools.swift (tested); ReadyToolsRunner.swift reads
+the lists of likely tools ahead into the shared page states, one at a time, and lets go of plain-read lists after
+readyFreeAfterMinutes. A new tool whose page reads a list in `.onAppear { if !state.loaded { state.load() } }` gets an entry
+there (with `free` only when letting go loses nothing). Settings: optimizedMode, readyAhead, readyRefreshMinutes,
+readyFreeAfterMinutes, pageUses.
+
 ## Running Tasks and Open To
 Windows 0.9.56 (Ted, 2026-12-09): opening from the menu bar (MenuBarIcon.open while no window shows) goes to `openTo`
 (OpenTo in KodiakCore; "last" = Last Page Used, kept in `lastPage`) and shows RunningTasksView while a long job runs.
