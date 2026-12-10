@@ -155,7 +155,7 @@ jobs:
           }
           if ($failed) { exit 1 }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: steps.key.outputs.run == 'true'
         with:
           name: chocolatey-packages
