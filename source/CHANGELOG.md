@@ -5,6 +5,8 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.58 Beta] - 2026-12-10
+
 ### New
 - Every tool now says what it's doing while it runs. Under the progress bar (and in the corner card and Running Tasks) you see the step it's on in plain words, what that step means and how long it usually takes. Integrity Check names each of Windows' own steps, like "Step 4 of 4: Checking the change journal on C:", with estimates for your drive's size and type.
 - Time Guide: a line at the top of each tool page says how long its jobs usually take. Kodiak Cleaner times every step on this PC, shows your own average next to it, and after a run says how long it took and whether that was faster or slower than usual (the first run just says how long it took). The times stay on this PC; open them from Settings > Tools > Time Guide, where you can also turn the line off.
