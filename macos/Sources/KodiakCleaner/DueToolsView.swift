@@ -196,7 +196,7 @@ struct DueToolsCard: View {
                     Button("Open \(tool.name)") { if let page = Page(rawValue: tool.key) { model.page = page } }
                     Button("Don't Watch") { model.settings.dueDays[tool.key] = 0 }
                 }
-                .subSetting()
+                .subSetting(arrow: false)
             }
         }
     }

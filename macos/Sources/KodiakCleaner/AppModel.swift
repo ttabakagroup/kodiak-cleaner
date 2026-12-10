@@ -252,7 +252,11 @@ final class AppModel: ObservableObject {
     var readyDMG: URL?
 
     var updateBusy: Bool { [.checking, .downloading, .verifying].contains(updateStage) }
-    var showUpdateBanner: Bool { updateStage != .none && !updateDismissed }
+    /// Not on About or Settings > Updates, where the Check for Updates button does the work and shows it (Windows 0.9.62,
+    /// Ted 2026-12-10: "the button should handle all the work").
+    var showUpdateBanner: Bool {
+        UpdateBanner.shows(updateStage, dismissed: updateDismissed, onUpdatePage: page == .about || (page == .settings && settingsPage == .updates))
+    }
     var updateDownloading: Bool { updateStage == .downloading || updateStage == .verifying }
 
     func setUpdateStage(_ stage: UpdateBanner.Stage, _ text: String) {
@@ -273,6 +277,47 @@ final class AppModel: ObservableObject {
     /// The Check for Updates button: checks, or opens the update once it's downloaded.
     func updateButtonTapped() {
         if updateStage == .ready { openUpdate() } else if !updateBusy { checkForUpdates() }
+    }
+
+    /// Check for Updates in the menu bar menu (Windows 0.9.62, Ted 2026-12-10): checks, downloads with the banner showing
+    /// its progress, then opens the update to drag to Applications. Said in the window when it's open, otherwise as a notification.
+    func checkForUpdatesFromMenuBar() {
+        switch TrayUpdate.step(updateStage) {
+        case .openUpdate: openUpdate(); return
+        case .wait: return
+        case .checkAndInstall: break
+        }
+        guard !checkingForUpdates else { return }
+        checkingForUpdates = true
+        setUpdateStage(.checking, UpdateBanner.checking(AppInfo.name))
+        Task { @MainActor in
+            defer {
+                checkingForUpdates = false
+                if updateStage == .checking { setUpdateStage(.none, "") }
+            }
+            do {
+                let found = try await UpdateCheck.check()
+                settings.lastUpdateCheck = Date().timeIntervalSince1970
+                guard let info = found else {
+                    tellFromMenuBar("You have the newest version (\(AppInfo.versionName)).")
+                    return
+                }
+                let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
+                tellFromMenuBar(TrayUpdate.downloading(AppInfo.name, name))
+                installUpdate(info, then: { self.openUpdate() })
+            } catch {
+                ActivityLog.log("Updates", "Couldn't check for updates: \(error.localizedDescription)")
+                tellFromMenuBar(error.localizedDescription)
+            }
+        }
+    }
+
+    private func tellFromMenuBar(_ text: String) {
+        if NSApp.windows.contains(where: { $0.canBecomeMain && $0.isVisible }) {
+            showNotice(text)
+        } else {
+            postNotification(AppInfo.name, text)
+        }
     }
 
     func checkForUpdates(quiet: Bool = false) {
@@ -316,7 +361,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Downloads the update with its progress in the banner and on the Check for Updates buttons (Windows 0.9.61).
-    func installUpdate(_ info: UpdateCheck.Info) {
+    func installUpdate(_ info: UpdateCheck.Info, then: (() -> Void)? = nil) {
         guard !updateDownloading else { return }
         let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
         updateInfo = info
@@ -345,6 +390,7 @@ final class AppModel: ObservableObject {
                 updateProgress = 1
                 setUpdateStage(.ready, UpdateBanner.ready(AppInfo.name, name))
                 updateStatus = "\(dmg.lastPathComponent) is in your Downloads folder."
+                then?()
             } catch {
                 ActivityLog.log("Updates", "Couldn't download the update: \(error.localizedDescription)")
                 updateProgress = 0
