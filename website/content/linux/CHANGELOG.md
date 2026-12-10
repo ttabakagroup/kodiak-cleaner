@@ -1,5 +1,15 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.39 Dev] - 2026-12-10
+
+### Added
+- **Check for Updates** (as the Windows edition): a button on About and a new Settings > Updates page. When a new version is out, Install Update downloads it, checks it and, for the AppImage, replaces itself and restarts; the .deb is saved to Downloads and opens in your software installer. Check for Updates Automatically (off until you turn it on) looks once a day at start-up. Downloads are checked against their SHA-256 and Ted's signature before they're used.
+- **Report a Problem** (as the Windows edition 0.9.60, was Report a Bug): one click copies a short problem report (your version, system and the recent errors from the activity log, with your home folder, user name and computer name taken out) and opens the contact form, so you only paste it in and press Send. Errors inside Kodiak Cleaner now go in the activity log too.
+- **Minimize to the System Tray** (as the Windows edition, off at first, Settings > General > System Tray): minimizing hides Kodiak Cleaner by the clock instead of the taskbar. Works on desktops that report minimizing (X11 ones such as Xfce, Cinnamon and MATE); GNOME and most Wayland desktops don't tell apps, so there it minimizes as usual. Without a tray it also minimizes as usual.
+
+### Improved
+- Contact & Feedback looks like the Windows edition: only Send Feedback is filled; the other buttons and Star on GitHub are plain.
+
 ## [0.8.38 Dev] - 2026-12-10
 
 ### Improved
