@@ -1,5 +1,15 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.43 Dev] - 2026-12-10
+
+### Added
+- **Notifications** (Settings > General > Pop-Ups and Alerts > Change, as the Windows edition 0.9.64): one pop-up to pick how long notices stay (30 seconds, 1, 2, 5 or 10 minutes, or until you close them; 2 minutes unless you change it) and what Kodiak Cleaner tells you about by itself: good news, updates and progress, and warnings. An answer to something you just clicked always shows.
+
+### Changed
+- Check for Updates in the tray menu answers in a pop-up: "You're Up to Date" with the green checkmark, or what it found and how far the update has got. It shows even when desktop notifications are off, and hides by itself after the Notifications time (as the Windows edition 0.9.64).
+- Good news now looks like good news: "You have the latest version" and other notices that something went well show a green circle with a white checkmark, at the top of the window and in desktop notifications. Notes show the info sign; only real problems, like a drive almost full, show the warning sign.
+- Notices now show in a bar along the top of the page area, like the Windows edition (they were a small note in the sidebar that vanished after 8 seconds). The notice bar, the update banner and the Ko-fi banner hide by themselves after the Notifications time, counting only while you can see them: not while Kodiak Cleaner is hidden or minimized, while your mouse is over the notice, or while an update is checking or downloading.
+
 ## [0.8.42 Dev] - 2026-12-10
 
 ### Added

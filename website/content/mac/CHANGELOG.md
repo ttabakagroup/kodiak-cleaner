@@ -1,5 +1,15 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.35 Dev] - 2026-12-10
+
+### Added
+- **Notifications** (Settings > General > Pop-Ups and Alerts, as the Windows edition 0.9.64): Change opens a pop-up where you pick how long notices stay (30 seconds to 10 minutes, or until you close them; 2 minutes unless changed) and what Kodiak Cleaner tells you about by itself: good news, updates and progress, and warnings. Answers to something you asked for, like Check for Updates, always show.
+
+### Improved
+- Check for Updates in the menu bar menu answers in a pop-up under the menu bar: "You're Up to Date" with the green checkmark, or what it found and how far the update has got. It shows even when notifications are off, and hides by itself after the Notifications time (as the Windows edition 0.9.64).
+- Good news, like "You have the latest version", now shows a green circle with a white checkmark instead of looking like an error. Only real problems, like a drive that's almost full, show the warning sign.
+- Notices now show at the top of the page under the update banner, as on Windows, and hide by themselves after the time you pick. The time counts only while you can see them and stops while the pointer is over one. The update banner (when nothing is downloading) and the support banner hide the same way.
+
 ## [0.8.34 Dev] - 2026-12-10
 
 ### Added
