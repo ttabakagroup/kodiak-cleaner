@@ -114,7 +114,7 @@ struct AboutView: View {
                     Caption("Made by \(AppInfo.developer), an independent developer.")
                     // Check for Updates under the version (as Windows' About).
                     HStack(spacing: 12) {
-                        Button("Check for Updates") { model.checkForUpdates() }.kcButton(.accent).disabled(model.checkingForUpdates)
+                        Button("Check for Updates") { model.checkForUpdates() }.kcButton(.primary).disabled(model.checkingForUpdates)
                         Caption(model.updateStatus.isEmpty ? "Checks kodiakcleaner.app for a newer version. Nothing else is sent." : model.updateStatus)
                     }
                 }
