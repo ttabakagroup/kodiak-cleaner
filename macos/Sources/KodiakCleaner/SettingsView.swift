@@ -721,7 +721,7 @@ private struct UpdatesSettings: View {
             HStack(spacing: 14) {
                 Caption(model.updateStatus.isEmpty ? "You have \(AppInfo.versionName)." : model.updateStatus)
                 Spacer()
-                Button("Check for Updates") { model.checkForUpdates() }.kcButton(.accent).disabled(model.checkingForUpdates)
+                Button("Check for Updates") { model.checkForUpdates() }.kcButton(.primary).disabled(model.checkingForUpdates)
             }
             SwitchRow(title: "Check for Updates Automatically", help: "Looks once a day when Kodiak Cleaner starts and tells you when a new version is out.",
                       isOn: $model.settings.checkUpdatesAutomatically)
@@ -746,7 +746,7 @@ private struct FeedbackSettings: View {
                 .font(theme.body(13)).foregroundStyle(theme.text)
             HStack(spacing: 8) {
                 // As Windows: only Send Feedback is filled; Report a Problem (was Report a Bug, 2026-12-10) also copies a short report.
-                Button("Send Feedback") { openLink(Feedback.link(kind: "feedback")) }.kcButton(.accent)
+                Button("Send Feedback") { openLink(Feedback.link(kind: "feedback")) }.kcButton(.primary)
                 Button("Report a Problem") { status = model.reportProblem() }.kcButton(.secondary)
                     .help("Copies a short problem report (version, macOS and recent errors, never your files or name) and opens the contact form. Paste it in and press Send Message.")
                 Button("Request a Feature") { openLink(Feedback.link(kind: "idea")) }.kcButton(.secondary)
