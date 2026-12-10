@@ -450,7 +450,7 @@ struct PageScroll<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) { content }
-                .padding(28)
+                .padding(theme.pagePadding)
                 .frame(maxWidth: 1000, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
