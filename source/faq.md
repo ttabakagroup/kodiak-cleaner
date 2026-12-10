@@ -66,7 +66,7 @@ Click a list or table (or Tab to it) and start typing, just like in File Explore
 
 ## How Do I Make Kodiak Cleaner Take Less Room?
 
-Under Settings, Appearance, pick a Size. Compact draws everything a little smaller with tighter page edges, keeping the spacing between things, so every tool fits a small laptop screen or a smaller window. Medium is the normal size. Large does the opposite: the pages grow with the window, so a big or maximized window is filled. Size works together with Text Size.
+Under Settings, Appearance, pick a Size. Compact draws everything a little smaller with tighter page edges, keeping the spacing between things, so every tool fits a small laptop screen or a smaller window. Medium is the normal size. Large does the opposite: everything is at least 15% bigger than Medium, and it grows with the window up to 150%, so a big or maximized window is filled. Size works together with Text Size.
 
 ## How Do I Make the Text Bigger?
 

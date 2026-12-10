@@ -98,8 +98,8 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Settings › Appearance › Size › Large (Ted, 2026-12-10: "a larger mode that adjusts to the window size"): the whole window's
-    /// content grows with the room it has, in 5% steps up to 140%, so a big or maximized window is filled; at the comfortable size
-    /// or smaller it is Medium. Compact and Medium leave it at 1 (Compact's smaller size is in Text Size's scale, TextScale.Factor).
+    /// content is at least 115% and grows with the room it has, in 5% steps up to 150%, so a big or maximized window is filled
+    /// (2026-12-10 round 2: Ted found Large looked like Medium at a normal window size). Compact and Medium leave it at 1 (Compact's smaller size is in Text Size's scale, TextScale.Factor).
     /// </summary>
     private void ApplyLargeSize()
     {

@@ -43,13 +43,14 @@ public class SizeAndUpdateBannerTests
     }
 
     [Theory]
-    [InlineData(1600, 960, 1.0)]
-    [InlineData(1200, 700, 1.0)]   // a small window is never shrunk by Large
-    [InlineData(1920, 1040, 1.05)] // limited by the height
-    [InlineData(2560, 1400, 1.45 - 0.05)]
-    [InlineData(3840, 2100, 1.4)]  // never past the top
-    [InlineData(0, 0, 1.0)]
-    [InlineData(double.NaN, 900, 1.0)]
+    [InlineData(1280, 800, 1.15)]  // never below 115%: Large is always clearly bigger than Medium
+    [InlineData(1000, 640, 1.15)]  // a small window too
+    [InlineData(1600, 960, 1.2)]   // the comfortable size
+    [InlineData(1920, 1030, 1.25)] // a maximized 1920 by 1080 screen, limited by the height
+    [InlineData(2560, 1400, 1.5)]
+    [InlineData(3840, 2100, 1.5)]  // never past the top
+    [InlineData(0, 0, 1.15)]
+    [InlineData(double.NaN, 900, 1.15)]
     public void Large_grows_with_the_window_in_steps(double width, double height, double expected) =>
         Assert.Equal(expected, AppSizes.LargeScale(width, height), 3);
 

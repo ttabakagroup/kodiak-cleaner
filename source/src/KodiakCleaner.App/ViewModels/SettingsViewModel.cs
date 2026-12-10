@@ -213,7 +213,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string AppSizeHelp => S.AppSize switch
     {
         KodiakCleaner.Core.Util.AppSize.Compact => "Compact draws everything a little smaller, with tighter page edges and the same spacing between things, so every tool fits a smaller window or screen.",
-        KodiakCleaner.Core.Util.AppSize.Large => "Large grows the pages with the window: make the window bigger or maximize it and everything gets bigger to fill it. At the normal window size it looks like Medium.",
+        KodiakCleaner.Core.Util.AppSize.Large => "Large draws everything at least 15% bigger than Medium, and more as the window grows: make the window bigger or maximize it and everything gets bigger to fill it, up to 150%.",
         _ => "Medium is the size every tool was laid out at. Compact fits more on a small screen; Large grows with the window.",
     };
     /// <summary>Favorites Order: Default Order (as set by dragging or Move Up and Move Down) or A to Z (Ted, 2026-10-23).</summary>
