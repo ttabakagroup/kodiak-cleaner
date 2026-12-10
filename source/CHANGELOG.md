@@ -3,7 +3,7 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [Unreleased]
+## [0.9.60 Beta] - 2026-12-10
 
 ### New
 - Report a Problem (Settings > Help > Contact & Feedback, was Report a Bug): one click copies a short problem report and opens the Contact Us form, so you only paste it in and press Send Message. The report has your Kodiak Cleaner and Windows versions and the recent errors from the activity log, with your user folder, user name and PC name taken out. When something goes wrong inside Kodiak Cleaner, the error message offers Report a Problem too. Nothing is ever sent by Kodiak Cleaner itself.
