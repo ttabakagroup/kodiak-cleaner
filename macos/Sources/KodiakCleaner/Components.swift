@@ -214,42 +214,13 @@ struct SwitchRow: View {
 /// A setting with a control other than a switch at the right (a drop-down), hidden like SwitchRow by Search Settings.
 extension View {
     /// A setting that only works when the one above it is on (Windows 0.9.57's SubSettingRow): set in under it, and
-    /// half-faded while it can't be used. A small arrow (↳) leads into it from the setting above (Windows 0.9.62, Ted
-    /// 2026-12-10), so the two read as one; a plain list set in under a heading leaves it out.
-    func subSetting(arrow: Bool = true) -> some View { modifier(SubSetting(arrow: arrow)) }
+    /// half-faded while it can't be used.
+    func subSetting() -> some View { modifier(SubSetting()) }
 }
 
 private struct SubSetting: ViewModifier {
-    var arrow: Bool
     @Environment(\.isEnabled) private var enabled
-    @Environment(\.theme) private var theme
-    func body(content: Content) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            if arrow {
-                SubSettingArrow().stroke(theme.muted, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                    .frame(width: 20, height: 14)
-                    .accessibilityHidden(true)
-            }
-            content
-        }
-        .padding(.leading, arrow ? 8 : 28)
-        .opacity(enabled ? 1 : 0.5)
-    }
-}
-
-/// The arrow's line: down from the setting above, round the corner and into the sub-setting's title (as Windows' Path).
-struct SubSettingArrow: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: 5, y: -9))
-        p.addLine(to: CGPoint(x: 5, y: 6))
-        p.addQuadCurve(to: CGPoint(x: 9.5, y: 10.5), control: CGPoint(x: 5, y: 10.5))
-        p.addLine(to: CGPoint(x: 15, y: 10.5))
-        p.move(to: CGPoint(x: 12, y: 7.5))
-        p.addLine(to: CGPoint(x: 15, y: 10.5))
-        p.addLine(to: CGPoint(x: 12, y: 13.5))
-        return p
-    }
+    func body(content: Content) -> some View { content.padding(.leading, 28).opacity(enabled ? 1 : 0.5) }
 }
 
 struct PickerRow<Control: View>: View {

@@ -3,6 +3,18 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.62 Beta] - 2026-12-10
+
+### New
+- Check for Updates in the system tray icon's menu (right-click the icon by the clock): one click checks for a new version, downloads it, checks the download, then closes Kodiak Cleaner, installs it and opens it again, with your settings kept. While it works, the menu item says how far it has got (Downloading Update (42%)), and the update banner shows the same when the window is open. If something is still running, like a scan or a wipe, you're asked first; Keep Open installs it the next time you close Kodiak Cleaner.
+
+### Improved
+- The update banner at the top of the window no longer shows on Settings > Updates or About. There, the Check for Updates button does the work and shows it (checking, downloading with its progress, then Restart to Update). On every other page the banner shows as before.
+- Settings: a setting that belongs to the one above it, like Open As When Windows Starts under Start Kodiak Cleaner When Windows Starts, now has a small arrow leading into it from that setting, so it's clear the two go together.
+
+### Fixed
+- Size > Large is now clearly bigger than Medium at any window size: it starts at 115% and grows with the window up to 150% (a maximized 1920 by 1080 window is about 125%). Before, a normal or maximized window looked the same as Medium.
+
 ## [0.9.61 Beta] - 2026-12-10
 
 ### New

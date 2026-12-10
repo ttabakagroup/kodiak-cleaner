@@ -8,17 +8,13 @@ public enum AppSize {
     public static let sizes: [(String, String)] = [("compact", "Compact"), ("medium", "Medium"), ("large", "Large")]
     public static let defaultSize = "medium"
     public static let compactScale = 0.88
-    /// Large is never below largeMin, so it is always clearly bigger than Medium (Ted 2026-12-10: "medium and large take up the
-    /// same space"), and grows past largeBase (1280 by 800 = 100%) up to largeMax, as the Windows edition.
-    public static let largeMin = 1.15
-    public static let largeMax = 1.5
-    public static let largeBase = (width: 1280.0, height: 800.0)
+    public static let largeMax = 1.4
     public static let largeStep = 0.05
 
     public static let help: [String: String] = [
         "compact": "Compact draws everything a little smaller, with tighter page edges and the same spacing between things, so every tool fits a smaller window or screen.",
         "medium": "Medium is the size every tool was laid out at. Compact fits more on a small screen; Large grows with the window.",
-        "large": "Large draws everything at least 15% bigger than Medium, and more as the window grows: make the window bigger or fill the screen and everything gets bigger to fill it, up to 150%.",
+        "large": "Large grows the pages with the window: make the window bigger or fill the screen and everything gets bigger to fill it. At the normal window size it looks like Medium.",
     ]
 
     /// A saved value read back: compact, medium or large (any case); medium for anything else.
@@ -30,13 +26,13 @@ public enum AppSize {
     /// The fixed part of the size, multiplied into Text Size: smaller for Compact, 1 otherwise.
     public static func scale(_ size: String) -> Double { parse(size) == "compact" ? compactScale : 1 }
 
-    /// Large's extra scale from the window's size: never below 115%, growing with whichever side has less room past largeBase,
-    /// in 5% steps, up to 150%.
+    /// Large's extra scale from the window's size: 1 at the comfortable size or smaller, growing with whichever side has less
+    /// room to spare, in 5% steps, up to 140%. Never below 1 (that's Compact's job).
     public static func largeScale(width: Double, height: Double) -> Double {
-        guard width.isFinite, height.isFinite, width > 0, height > 0 else { return largeMin }
-        let fit = min(width / largeBase.width, height / largeBase.height)
+        guard width.isFinite, height.isFinite, width > 0, height > 0 else { return 1 }
+        let fit = min(width / WindowFit.comfortable.width, height / WindowFit.comfortable.height)
         let stepped = (fit / largeStep + 1e-9).rounded(.down) * largeStep
-        return (min(largeMax, max(largeMin, stepped)) * 100).rounded() / 100
+        return (min(largeMax, max(1, stepped)) * 100).rounded() / 100
     }
 
     /// Page edge padding: tighter for Compact.
@@ -87,11 +83,6 @@ public enum UpdateBanner {
     public static func failed(_ app: String, _ version: String, why: String) -> String {
         let reason = why.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "."))
         return "\(app) \(version) couldn't be downloaded: \(reason). Click Try Again, or download it from the website."
-    }
-
-    /// Whether the banner shows: something to say, not dismissed, and not on a page with its own Check for Updates button.
-    public static func shows(_ stage: Stage, dismissed: Bool, onUpdatePage: Bool) -> Bool {
-        stage != .none && !dismissed && !onUpdatePage
     }
 
     public static func showsBar(_ stage: Stage) -> Bool { [.checking, .downloading, .verifying].contains(stage) }

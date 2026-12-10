@@ -1,5 +1,17 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.41 Dev] - 2026-12-10
+
+### Added
+- **Check for Updates in the tray icon's menu** (as the Windows edition 0.9.62): one click checks for a new version, downloads it and checks it, then restarts into the new AppImage (the .deb opens in your software installer). While it works, the menu item says how far it has got, and the update banner shows the same when the window is open. If something is still running, the AppImage waits and is used the next time you open Kodiak Cleaner.
+
+### Improved
+- The update banner no longer shows on Settings > Updates or About, where the Check for Updates button does the work and shows it (as the Windows edition 0.9.62).
+- Settings: a setting that belongs to the one above it, like When a Cleaning Is Big under Big Cleaning Safeguard, now has a small arrow leading into it, so it's clear the two go together.
+
+### Fixed
+- Size > Large is now clearly bigger than Medium at any window size: it starts at 115% and grows with the window up to 150% (a maximized 1920 by 1080 window is about 125%). Before, a normal or maximized window looked the same as Medium.
+
 ## [0.8.40 Dev] - 2026-12-10
 
 ### Added

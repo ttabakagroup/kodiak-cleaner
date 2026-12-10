@@ -60,7 +60,7 @@ struct KodiakCleanerApp: App {
 /// The menu bar icon (the Windows edition's tray icon, Ted 2026-12-06): an AppKit status item, made after launch and
 /// never in --screenshots or --self-test runs. General > Menu Bar > Always Show the Menu Bar Icon turns it off.
 @MainActor
-final class MenuBarIcon: NSObject, NSMenuDelegate {
+final class MenuBarIcon: NSObject {
     static let shared = MenuBarIcon()
     private var item: NSStatusItem?
 
@@ -82,13 +82,7 @@ final class MenuBarIcon: NSObject, NSMenuDelegate {
             menu.addItem(.separator())
             menu.addItem(entry("Run Cleaner Now", #selector(runCleaner)))
             menu.addItem(.separator())
-            // One click checks, downloads and opens the update (Windows 0.9.62); the label follows the update banner.
-            let update = entry(TrayUpdate.label(.none, progress: 0), #selector(checkForUpdates))
-            updateItem = update
-            menu.addItem(update)
-            menu.addItem(.separator())
             menu.addItem(entry("Quit Kodiak Cleaner", #selector(quit)))
-            menu.delegate = self
             item.menu = menu
             self.item = item
         } else if !on, let item {
@@ -116,19 +110,6 @@ final class MenuBarIcon: NSObject, NSMenuDelegate {
         }
         update(AppModel.shared.settings.showMenuBarIcon)
         if returning { AppModel.shared.returned() }
-    }
-
-    private var updateItem: NSMenuItem?
-
-    func menuWillOpen(_ menu: NSMenu) {
-        let model = AppModel.shared
-        updateItem?.title = TrayUpdate.label(model.updateStage, progress: model.updateProgress)
-        updateItem?.isEnabled = TrayUpdate.step(model.updateStage) != .wait
-    }
-
-    /// Check for Updates in the menu: checks, downloads (the banner shows its progress) and opens the update when it's ready.
-    @objc func checkForUpdates() {
-        AppModel.shared.checkForUpdatesFromMenuBar()
     }
 
     @objc func showRunningTasks() {
