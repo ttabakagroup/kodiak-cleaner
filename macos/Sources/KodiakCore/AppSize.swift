@@ -89,6 +89,11 @@ public enum UpdateBanner {
         return "\(app) \(version) couldn't be downloaded: \(reason). Click Try Again, or download it from the website."
     }
 
+    /// Whether the banner shows: something to say, not dismissed, and not on a page with its own Check for Updates button.
+    public static func shows(_ stage: Stage, dismissed: Bool, onUpdatePage: Bool) -> Bool {
+        stage != .none && !dismissed && !onUpdatePage
+    }
+
     public static func showsBar(_ stage: Stage) -> Bool { [.checking, .downloading, .verifying].contains(stage) }
     public static func barMoves(_ stage: Stage, total: Int64) -> Bool {
         stage == .checking || stage == .verifying || (stage == .downloading && total <= 0)

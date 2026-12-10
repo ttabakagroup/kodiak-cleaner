@@ -59,6 +59,15 @@ public static class UpdateBanner
     public static string Failed(string app, string version, string why) =>
         $"{app} {version} couldn't be downloaded: {why.Trim().TrimEnd('.')}. Click Try Again, or download it from the website.";
 
+    /// <summary>
+    /// Whether the banner shows at all: something to say, not dismissed, and not on Settings › Updates or About, where the Check
+    /// for Updates button does the work and shows it (Ted, 2026-12-10: "the button should handle all the work").
+    /// </summary>
+    public static bool Shows(UpdateStage stage, bool dismissed, bool onUpdatePage) => stage != UpdateStage.None && !dismissed && !onUpdatePage;
+
+    /// <summary>The Settings section with its own Check for Updates button (About, the other one, is a page of its own).</summary>
+    public static bool IsUpdatePage(string? settingsSection) => settingsSection == "updates";
+
     /// <summary>Whether the banner shows its thin progress bar along its top edge.</summary>
     public static bool ShowsBar(UpdateStage stage) => stage is UpdateStage.Checking or UpdateStage.Downloading or UpdateStage.Verifying;
 

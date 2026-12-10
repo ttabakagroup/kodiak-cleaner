@@ -70,4 +70,18 @@ public class TrayUpdateTests
         Assert.False(UpdateManifest.IsNewer(Site("0.9.61"), Version.Parse("0.9.61.3"))); // never "updates" a review back to the release it came after
         Assert.True(File.Exists(Repo.File(["tools", "release", "review-version.sh"])));
     }
+
+    [Fact]
+    public void Banner_stays_off_the_pages_with_their_own_button()
+    {
+        // Ted, 2026-12-10: "The progress bar at the top should only appear in the other tools ... The button should handle all the work."
+        Assert.True(UpdateBanner.Shows(UpdateStage.Downloading, dismissed: false, onUpdatePage: false));
+        Assert.False(UpdateBanner.Shows(UpdateStage.Downloading, dismissed: false, onUpdatePage: true));
+        Assert.False(UpdateBanner.Shows(UpdateStage.Ready, dismissed: true, onUpdatePage: false));
+        Assert.False(UpdateBanner.Shows(UpdateStage.None, dismissed: false, onUpdatePage: false));
+        Assert.True(UpdateBanner.IsUpdatePage("updates"));
+        Assert.False(UpdateBanner.IsUpdatePage("general"));
+        var main = App("ViewModels", "MainViewModel.cs");
+        Assert.Contains("CurrentContent == SettingsPage.About", main);
+    }
 }

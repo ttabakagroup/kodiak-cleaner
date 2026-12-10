@@ -9,6 +9,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - Check for Updates in the system tray icon's menu (right-click the icon by the clock): one click checks for a new version, downloads it, checks the download, then closes Kodiak Cleaner, installs it and opens it again, with your settings kept. While it works, the menu item says how far it has got (Downloading Update (42%)), and the update banner shows the same when the window is open. If something is still running, like a scan or a wipe, you're asked first; Keep Open installs it the next time you close Kodiak Cleaner.
 
 ### Improved
+- The update banner at the top of the window no longer shows on Settings > Updates or About. There, the Check for Updates button does the work and shows it (checking, downloading with its progress, then Restart to Update). On every other page the banner shows as before.
 - Settings: a setting that belongs to the one above it, like Open As When Windows Starts under Start Kodiak Cleaner When Windows Starts, now has a small arrow leading into it from that setting, so it's clear the two go together.
 
 ### Fixed

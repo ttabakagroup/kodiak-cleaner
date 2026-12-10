@@ -252,7 +252,11 @@ final class AppModel: ObservableObject {
     var readyDMG: URL?
 
     var updateBusy: Bool { [.checking, .downloading, .verifying].contains(updateStage) }
-    var showUpdateBanner: Bool { updateStage != .none && !updateDismissed }
+    /// Not on About or Settings > Updates, where the Check for Updates button does the work and shows it (Windows 0.9.62,
+    /// Ted 2026-12-10: "the button should handle all the work").
+    var showUpdateBanner: Bool {
+        UpdateBanner.shows(updateStage, dismissed: updateDismissed, onUpdatePage: page == .about || (page == .settings && settingsPage == .updates))
+    }
     var updateDownloading: Bool { updateStage == .downloading || updateStage == .verifying }
 
     func setUpdateStage(_ stage: UpdateBanner.Stage, _ text: String) {

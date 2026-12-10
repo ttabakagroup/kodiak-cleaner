@@ -20,4 +20,11 @@ final class TrayUpdateTests: XCTestCase {
         XCTAssertEqual(TrayUpdate.label(.ready, progress: 1), "Open the Update")
         XCTAssertTrue(TrayUpdate.downloading("Kodiak Cleaner", "0.8.33").contains("Applications"))
     }
+
+    func testBannerStaysOffPagesWithTheirOwnButton() {
+        XCTAssertTrue(UpdateBanner.shows(.downloading, dismissed: false, onUpdatePage: false))
+        XCTAssertFalse(UpdateBanner.shows(.downloading, dismissed: false, onUpdatePage: true))
+        XCTAssertFalse(UpdateBanner.shows(.ready, dismissed: true, onUpdatePage: false))
+        XCTAssertFalse(UpdateBanner.shows(.none, dismissed: false, onUpdatePage: false))
+    }
 }

@@ -6,6 +6,7 @@
 - **Check for Updates in the menu bar icon's menu** (as the Windows edition 0.9.62): one click checks for a new version, downloads it, checks it and opens it, ready to drag to Applications. While it works, the menu item says how far it has got, and the update banner shows the same when the window is open.
 
 ### Improved
+- The update banner no longer shows on Settings > Updates or About, where the Check for Updates button does the work and shows it (as the Windows edition 0.9.62).
 - Settings: a setting that belongs to the one above it, like When a Cleaning Is Big under Big Cleaning Safeguard, now has a small arrow leading into it, so it's clear the two go together.
 
 ### Fixed

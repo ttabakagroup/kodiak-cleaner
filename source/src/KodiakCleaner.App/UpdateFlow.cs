@@ -70,7 +70,18 @@ public sealed class UpdateFlow : ObservableObject
         set { if (Set(ref _dismissed, value)) OnPropertyChanged(nameof(ShowBanner)); }
     }
 
-    public bool ShowBanner => Stage != UpdateStage.None && !Dismissed;
+    public bool ShowBanner => UpdateBanner.Shows(Stage, Dismissed, _onUpdatePage);
+
+    private bool _onUpdatePage;
+    /// <summary>
+    /// Settings › Updates or About is showing: its Check for Updates button does all the work and shows it, so the banner stays
+    /// out of the way there and only shows on the other pages (Ted, 2026-12-10).
+    /// </summary>
+    public bool OnUpdatePage
+    {
+        get => _onUpdatePage;
+        set { if (Set(ref _onUpdatePage, value)) OnPropertyChanged(nameof(ShowBanner)); }
+    }
     public bool IsBusy => Stage is UpdateStage.Checking or UpdateStage.Downloading or UpdateStage.Verifying;
 
     /// <summary>The version found (or being downloaded).</summary>

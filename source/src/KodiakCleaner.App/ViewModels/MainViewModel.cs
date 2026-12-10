@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using KodiakCleaner.Core.Util;
+using KodiakCleaner.Core.Updates;
 
 namespace KodiakCleaner.App.ViewModels;
 
@@ -74,6 +75,8 @@ public sealed class MainViewModel : ObservableObject
         UndoCenter = SettingsPage.Undo;
         UndoCenter.Navigate = Navigate;
         UndoCenter.DuplicatesRestore = Duplicates.RestoreCommand;
+        // The update banner stays off Settings › Updates and About, whose Check for Updates button shows the work (Ted, 2026-12-10).
+        SettingsPage.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SettingsViewModel.CurrentSection)) FollowUpdatePage(); };
         SettingsPage.About.ShowUpdateHistory = () => { Navigate("updatehistory"); UpdateHistory.ShowProgram(AppInfo.Name); };
         // Entering a Supporter code turns the donation reminder off and hides the banner.
         Supporter.Changed += () =>
@@ -854,6 +857,10 @@ public sealed class MainViewModel : ObservableObject
         if (page is not null) page.IsSelected = true;
     }
 
+    private void FollowUpdatePage() =>
+        UpdateFlow.Current.OnUpdatePage = CurrentContent == SettingsPage.About
+            || (CurrentContent == SettingsPage && UpdateBanner.IsUpdatePage(SettingsPage.CurrentSection?.Key));
+
     private void OnNavigated(NavPage page)
     {
         foreach (var p in AllPages)
@@ -873,6 +880,7 @@ public sealed class MainViewModel : ObservableObject
         }
         UpdateCornerTask();
         UpdateTimeGuide();
+        FollowUpdatePage();
         if (ToolPages.Contains(page)) ToolsExpanded = true; // opened from a jump list or link: show where it lives
         // Lists are read when their page is first shown, not at startup.
         (page.Content as ILoadOnFirstVisit)?.EnsureLoaded();
