@@ -51,6 +51,9 @@ public struct AppSettings: Codable, Equatable {
     public var dueAutoRun = false
     /// Program Updates asks before its first online check (Homebrew, mas and Software Update look versions up online).
     public var programUpdatesAllowed = false
+    /// Check for Updates (2026-12-10, as the Windows and Linux editions): off until turned on; at most once a day at start.
+    public var checkUpdatesAutomatically = false
+    public var lastUpdateCheck: Double = 0
     public var dueDays: [String: Int] = [:]
     public var dueQuietUntil: Double? = nil
     public var lowSpaceWarned: [String] = []
@@ -145,6 +148,8 @@ public struct AppSettings: Codable, Equatable {
         dueRemind = get(.dueRemind, d.dueRemind)
         dueAutoRun = get(.dueAutoRun, d.dueAutoRun)
         programUpdatesAllowed = get(.programUpdatesAllowed, d.programUpdatesAllowed)
+        checkUpdatesAutomatically = get(.checkUpdatesAutomatically, d.checkUpdatesAutomatically)
+        lastUpdateCheck = get(.lastUpdateCheck, d.lastUpdateCheck)
         dueDays = get(.dueDays, d.dueDays)
         dueQuietUntil = (try? c.decodeIfPresent(Double.self, forKey: .dueQuietUntil)) ?? nil
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil

@@ -48,7 +48,7 @@ struct DialogView: View {
                             let action = request.otherAction
                             model.dialog = nil
                             DispatchQueue.main.async { action?() }
-                        }.kcButton(.danger)
+                        }.kcButton(request.otherPlain ? .secondary : .danger)
                     }
                     Button(request.confirm) { finish() }.kcButton(request.danger ? .danger : .primary).fixedSize()
                 } else {

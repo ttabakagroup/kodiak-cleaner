@@ -62,6 +62,8 @@ enum SettingsIndex {
         (.supporter, true, "Support Kodiak Cleaner", "Supporting is optional. Every cleaning feature works without it. A one-time $10 or more unlocks the Supporter color schemes; your code arrives by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/."),
         (.supporter, true, "Supporter Code", "Codes are checked on this Mac; nothing is sent anywhere. The same code works in the Windows and Linux editions."),
         (.supporter, false, "Show Supporter Badge", "Shows the badge in the sidebar."),
+        (.updates, true, "Updates", "Kodiak Cleaner only goes online when you click Check for Updates, or once a day at start-up when Check for Updates Automatically is on. It reads one small file from kodiakcleaner.app; downloads are checked against their SHA-256 and Ted's signature before they're used."),
+        (.updates, false, "Check for Updates Automatically", "Looks once a day when Kodiak Cleaner starts and tells you when a new version is out."),
         (.tools, true, "Reminders for Tools That Are Due", "Some tools work best when they run every so often: Check My Mac and Drive Health keep their reports and history up to date. Each run only reads; nothing is fixed, cleaned or removed."),
         (.tools, false, "Remind Me When Tools Are Due", "A pop-up lists the tools that haven't run within their period, at most once a day, with Run Now."),
         (.tools, false, "Run Them Automatically", "Tools that are due run by themselves in the background instead, and a notice says what ran."),
@@ -87,7 +89,7 @@ enum SettingsIndex {
             .map { SettingsFilter.Entry(isCard: $0.isCard, title: $0.title, text: $0.text) }, related: related)
     }
 
-    static let pageTitles: [SettingsPage: String] = [.general: "General", .cleaning: "Cleaning", .triggers: "Triggers", .tools: "Tools", .appearance: "Appearance", .supporter: "Supporter", .application: "Application"]
+    static let pageTitles: [SettingsPage: String] = [.general: "General", .cleaning: "Cleaning", .triggers: "Triggers", .tools: "Tools", .updates: "Updates", .appearance: "Appearance", .supporter: "Supporter", .application: "Application"]
 
     /// What the Settings search lists (SettingsSearch, as the Windows edition): each page, each switch with its card,
     /// and each card with no switches in it.
