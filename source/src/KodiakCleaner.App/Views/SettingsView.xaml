@@ -20,7 +20,22 @@
         <!-- A setting that only works when the one above it is on (or a choice that belongs to it): indented under it with no line
              between, so the two read as one. Its title uses SubSettingTitle, so it isn't counted in the card's A to Z order. -->
         <Style x:Key="SubSettingRow" TargetType="DockPanel" BasedOn="{StaticResource SettingRow}">
-            <Setter Property="Margin" Value="28,12,0,0" />
+            <Setter Property="Margin" Value="8,12,0,0" />
+        </Style>
+        <!-- The small arrow (↳) at the left of a sub-setting, drawn from the setting above down and into this one's title, so it's
+             clear the two go together (Ted, 2026-12-10). With the row's 8 px margin, the title still starts 28 px in. -->
+        <Style x:Key="SubSettingArrow" TargetType="Path">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+            <Setter Property="Width" Value="20" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Data" Value="M 5,-9 L 5,6 Q 5,10.5 9.5,10.5 L 15,10.5 M 12,7.5 L 15,10.5 L 12,13.5" />
+            <Setter Property="Stroke" Value="{DynamicResource Muted}" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap" Value="Round" />
+            <Setter Property="StrokeLineJoin" Value="Round" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Focusable" Value="False" />
         </Style>
         <!-- The help line under a card's title. -->
         <Style x:Key="IntroText" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
@@ -137,6 +152,7 @@
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding StartWithWindows}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
                         <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding StartModes}" DisplayMemberPath="Label" SelectedValuePath="Mode"
                                   SelectedValue="{Binding StartAs}" AutomationProperties.Name="Open As When Windows Starts" />
                         <StackPanel Margin="0,0,24,0">
@@ -257,6 +273,7 @@
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding SidebarAdjustable}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowSidebarLock}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Show the Paperclip" Style="{StaticResource SubSettingTitle}" />
@@ -488,6 +505,7 @@
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding BigCleaningOn}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
                         <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding BigCleaningActions}" DisplayMemberPath="Label" SelectedValuePath="Action"
                                   SelectedValue="{Binding BigCleaningAction}" AutomationProperties.Name="When a Cleaning Is Big" />
                         <StackPanel Margin="0,0,24,0">
@@ -516,6 +534,7 @@
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding AutoUpdate}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoInstall}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Download and Install Updates Automatically" Style="{StaticResource SubSettingTitle}" />
@@ -524,6 +543,7 @@
                     </DockPanel>
                     <!-- How often to check (Ted, 0.8.44): shortest to longest, the order Ted listed them; a dropdown since 0.8.45 so more fit. -->
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding AutoUpdate}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
                         <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding UpdateIntervals}" DisplayMemberPath="Label" SelectedValuePath="Interval"
                                   SelectedValue="{Binding UpdateInterval}" AutomationProperties.Name="How Often to Check" />
                         <StackPanel Margin="0,0,24,0">
@@ -572,6 +592,7 @@
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding ScheduledUpdateCheck}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox ItemsSource="{Binding ScheduledEveryOptions}" DisplayMemberPath="Label" SelectedValuePath="Every"
                                       SelectedValue="{Binding ScheduledUpdateEvery}" MinWidth="140" Margin="0,0,8,0"
@@ -597,6 +618,7 @@
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding ScheduledUpdateCheck}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ScheduledUpdateInstall}"
                                   AutomationProperties.Name="Install Updates the Scheduled Check Finds" />
                         <StackPanel Margin="0,0,24,0">
@@ -1031,6 +1053,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel Style="{StaticResource SubSettingRow}">
+                                    <Path Style="{StaticResource SubSettingArrow}" />
                                     <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding DataContext.DueDayChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                               DisplayMemberPath="Label" SelectedValuePath="Days" SelectedValue="{Binding Days}"
                                               AutomationProperties.Name="{Binding PickerName}" />

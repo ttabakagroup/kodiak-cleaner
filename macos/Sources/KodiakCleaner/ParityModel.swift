@@ -82,7 +82,7 @@ extension AppModel {
         }
     }
 
-    private func postNotification(_ title: String, _ body: String) {
+    func postNotification(_ title: String, _ body: String) {
         guard Bundle.main.bundleIdentifier != nil else { return }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in

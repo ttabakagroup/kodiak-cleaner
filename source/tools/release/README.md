@@ -4,6 +4,12 @@ These are the scripts the code owner uses to package and ship each Windows build
 Paths inside are written for the build container (Source at `/home/claude/k/Kodiak Cleaner/Source`, a clone of the repo at
 `/home/claude/kodiakcleaner`, the shared project folder at `/mnt/project-files`). Adjust them for a new setup.
 
+## Review builds (Ted, 2026-12-10)
+A build Ted tries on his PC before "push" is numbered from the last released version plus a fourth part, never from the version
+it becomes: `bash review-version.sh` prints the next one (0.9.61.2 while 0.9.61 is the latest release). Set it in version.json for
+the review build only, and put the MSI parts in `/mnt/project-files/review/<that number>/`. The pushed build gets the next
+three-part number (0.9.62), which the update check offers and whose MSI replaces the review's exe, settings kept.
+
 ## Order for a release V (previous PV, Linux LV)
 1. In Source: apply patches, move CHANGELOG [Unreleased] under `## [V Dev] - date`, set version.json, run
    `dotnet test tests/KodiakCleaner.Core.Tests -p:EnableWindowsTargeting=true`, publish, `bash installer/package-linux.sh publish dist-out`,

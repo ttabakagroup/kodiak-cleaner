@@ -586,6 +586,10 @@ privacy first, local first, security paramount, convenient, practical and useful
   Never name other multi-boot tools.
 - PageHost centres the page scroll bar in the 32 px gap right of the page (`BarReach`).
 - Review builds show the fourth version number (`AppInfo.Revision`, e.g. 0.9.10.8 Beta); releases (revision 0) show three.
+  Review builds are numbered from the LAST RELEASED version, never the one they become (Ted, 2026-12-10): work for 0.9.62 is
+  reviewed as 0.9.61.1, 0.9.61.2, ... (`tools/release/review-version.sh` prints the next one) and pushed as 0.9.62, so the update
+  check offers the release to a review copy and the release MSI's exe (x.y.z.0) replaces the review's. Never number a review
+  0.9.62.N: `UpdateManifest.IsNewer` ignores the fourth part, so 0.9.62 would never be offered and its MSI wouldn't overwrite the exe.
 - GroupToolbar pop-outs: the window's PreviewMouseDown also sees clicks inside the open panel (it's in this window's logical tree), so
   those are let through; Deactivated ignores a panel under the pointer (Wine activates the panel's window on click).
 - Search boxes above tables use `Views/SearchBox`; Select All ticks only what the search shows. Every search box must be a SearchBox (Ted, 0.9.42: it has the clear X, and Esc clears; SearchClearTests fails on a hand-made search TextBox).

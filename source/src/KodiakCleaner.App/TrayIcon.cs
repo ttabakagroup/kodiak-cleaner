@@ -1,4 +1,5 @@
 using KodiakCleaner.Core.Updates;
+using KodiakCleaner.Core.Util;
 using System.Windows;
 
 namespace KodiakCleaner.App;
@@ -89,6 +90,16 @@ public sealed class TrayIcon : IDisposable
         TrayMenu.Add(menu, "Run Cleaner Now", "\uE74D", () => Task.Run(AutoClean.RunFromTray));
         TrayMenu.Add(menu, "Fix Registry Issues Now", "\uE943", () => Task.Run(AutoClean.RunRegistry));
         TrayMenu.Line(menu);
+        // One click checks, downloads, installs and opens Kodiak Cleaner again (Ted, 2026-12-10). The label follows the update
+        // banner, so opening the menu mid-download shows how far it has got.
+        var update = TrayMenu.Add(menu, TrayUpdate.CheckLabel, "\uE896", () => _ = CheckForUpdatesAsync());
+        menu.Opened += (_, _) =>
+        {
+            var flow = UpdateFlow.Current;
+            update.Header = TrayUpdate.Label(flow.Stage, flow.Progress, Integration.IsStore);
+            update.IsEnabled = TrayUpdate.Step(flow.Stage, Integration.IsStore) != TrayUpdateStep.Wait;
+        };
+        TrayMenu.Line(menu);
         TrayMenu.Add(menu, "Exit", "\uE7E8", () =>
         {
             if (!MainWindow.ConfirmExit()) return; // something is still running and the person chose Keep Open
@@ -100,6 +111,53 @@ public sealed class TrayIcon : IDisposable
         _icon.RightClick += () => NativeTrayIcon.ShowMenu(menu);
         _icon.BalloonClicked += () => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
         _icon.BalloonClosed += OnBalloonClosed;
+    }
+
+    /// <summary>
+    /// The tray menu's Check for Updates: asks the website, downloads what it finds with the banner showing its progress, checks it,
+    /// then closes, installs and opens Kodiak Cleaner again. Something still running is asked about first (Keep Open waits for the
+    /// next close). What happens is told on the page when the window is open, by the clock when it isn't.
+    /// </summary>
+    private static async Task CheckForUpdatesAsync()
+    {
+        var flow = UpdateFlow.Current;
+        switch (TrayUpdate.Step(flow.Stage, Integration.IsStore))
+        {
+            case TrayUpdateStep.OpenStore:
+                try { Shell.OpenUrl("ms-windows-store://downloadsandupdates"); } catch (System.ComponentModel.Win32Exception) { }
+                return;
+            case TrayUpdateStep.InstallNow:
+                UpdateFlow.RestartToUpdate();
+                return;
+            case TrayUpdateStep.Wait:
+                return;
+        }
+        var app = (App)Application.Current;
+        flow.Checking();
+        UpdateCheckResult result;
+        try { result = await UpdateService.CheckAsync(); }
+        finally { flow.CheckDone(); }
+        ActivityLog.Write("Updates", "Tray check: " + result.Message);
+        if (!result.Available || result.Info is not { } info)
+        {
+            app.Notify(result.Message, "updates");
+            return;
+        }
+        if (!UpdateService.CanInstall(info))
+        {
+            flow.Found(info, result.Message);
+            app.Notify(UpdateBanner.Available(result.Message, false, AppInfo.Name), "updates");
+            return;
+        }
+        var version = info.Version.ToString(3);
+        app.Notify(TrayUpdate.Downloading(AppInfo.Name, version, AppInfo.ShortName), "updates");
+        if (!await flow.DownloadAsync(info))
+        {
+            app.Notify(flow.Text, "updates");
+            return;
+        }
+        if (MainWindow.ConfirmExit()) UpdateService.InstallPendingNow();
+        else app.Notify(TrayUpdate.Waiting(AppInfo.Name, version, AppInfo.ShortName), "updates");
     }
 
     /// <summary>Start Kodiak Cleaner When Windows Starts with Start in the System Tray: the window stays hidden until opened.</summary>

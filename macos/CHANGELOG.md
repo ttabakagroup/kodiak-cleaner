@@ -1,5 +1,16 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.33 Dev] - 2026-12-10
+
+### Added
+- **Check for Updates in the menu bar icon's menu** (as the Windows edition 0.9.62): one click checks for a new version, downloads it, checks it and opens it, ready to drag to Applications. While it works, the menu item says how far it has got, and the update banner shows the same when the window is open.
+
+### Improved
+- Settings: a setting that belongs to the one above it, like When a Cleaning Is Big under Big Cleaning Safeguard, now has a small arrow leading into it, so it's clear the two go together.
+
+### Fixed
+- Size > Large is now clearly bigger than Medium at any window size: it starts at 115% and grows with the window up to 150% (a maximized 1920 by 1080 window is about 125%). Before, a normal or maximized window looked the same as Medium.
+
 ## [0.8.32 Dev] - 2026-12-10
 
 ### Added
