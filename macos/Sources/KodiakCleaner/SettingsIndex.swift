@@ -9,6 +9,7 @@ enum SettingsIndex {
         (.general, true, "Menu Bar", "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Run Cleaner Now and Quit (the Windows edition's tray icon)."),
         (.general, false, "Always Show the Menu Bar Icon", "Keep the icon in the menu bar the whole time Kodiak Cleaner is running."),
         (.general, false, "Close to the Menu Bar", "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good."),
+        (.general, false, "Minimize to the Menu Bar", "Minimizing hides Kodiak Cleaner in the menu bar instead of the Dock. Click its icon and choose Open Kodiak Cleaner to bring it back."),
         (.general, true, "Opening Kodiak Cleaner", "Where Kodiak Cleaner opens, and whether it starts when you log in."),
         (.general, false, "Open To", "The page Kodiak Cleaner shows when it starts and each time you open it again from the menu bar. Last Page Used picks up where you left off."),
         (.general, false, "Show Running Tasks First", "When you open Kodiak Cleaner from the menu bar while something is still running, like a scan, a clean or a wipe, a Running Tasks window lists each one with its progress and a button to its page. When nothing is running, it opens to the page above."),

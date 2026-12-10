@@ -140,6 +140,7 @@ final class AppModel: ObservableObject {
             if settings.showMenuBarIcon != oldValue.showMenuBarIcon { MenuBarIcon.shared.update(settings.showMenuBarIcon) }
             // As on Windows: turning on Close to the Menu Bar also starts Kodiak Cleaner in the menu bar at login.
             if settings.closeToMenuBar && !oldValue.closeToMenuBar && !settings.startInMenuBar { settings.startInMenuBar = true }
+            if settings.minimizeToMenuBar && !oldValue.minimizeToMenuBar && !settings.startInMenuBar { settings.startInMenuBar = true }
             if settings.startInMenuBar != oldValue.startInMenuBar { LoginItem.set(settings.startInMenuBar) }
             if settings != oldValue { settings.save() }
         }

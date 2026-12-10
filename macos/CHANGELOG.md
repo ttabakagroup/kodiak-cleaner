@@ -3,6 +3,7 @@
 ## [0.8.31 Dev] - 2026-12-10
 
 ### Added
+- **Minimize to the Menu Bar** (as the Windows edition's Minimize to System Tray, off at first, Settings > General > Menu Bar): the yellow minimize button hides Kodiak Cleaner in the menu bar instead of the Dock. Turning it on also turns on Start Kodiak Cleaner When You Log In, as on Windows.
 - **Check for Updates** (as the Windows edition): a button on About and a new Settings > Updates page. When a new version is out, Download and Open saves it to your Downloads folder, checks it and opens it, so you can drag Kodiak Cleaner to Applications. Check for Updates Automatically (off until you turn it on) looks once a day at start-up. Downloads are checked against their SHA-256 and Ted's signature before they're used.
 - **Report a Problem** (as the Windows edition 0.9.60, was Report a Bug): one click copies a short problem report (your version, macOS and recent errors, with your home folder, user name and computer name taken out) and opens the contact form, so you only paste it in and press Send.
 - A small activity log that notes update checks and errors, so Report a Problem has something to go on. It stays on this Mac.

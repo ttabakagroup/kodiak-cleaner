@@ -225,6 +225,8 @@ private struct GeneralSettings: View {
                       isOn: $model.settings.showMenuBarIcon)
             SwitchRow(title: "Close to the Menu Bar", help: "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good.",
                       isOn: $model.settings.closeToMenuBar)
+            SwitchRow(title: "Minimize to the Menu Bar", help: "Minimizing hides Kodiak Cleaner in the menu bar instead of the Dock. Click its icon and choose Open Kodiak Cleaner to bring it back.",
+                      isOn: $model.settings.minimizeToMenuBar)
         }
         Card(title: "Opening Kodiak Cleaner", subtitle: "Where Kodiak Cleaner opens, and whether it starts when you log in.") {
             PickerRow(title: "Open To", help: "The page Kodiak Cleaner shows when it starts and each time you open it again from the menu bar. Last Page Used picks up where you left off.") {

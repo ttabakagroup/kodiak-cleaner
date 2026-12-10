@@ -10,6 +10,9 @@ public struct AppSettings: Codable, Equatable {
     public var showMenuBarIcon = true
     /// Close to the Menu Bar (the Windows edition's Close to System Tray): closing the window keeps Kodiak Cleaner running.
     public var closeToMenuBar = false
+    /// Minimize to the Menu Bar (the Windows edition's Minimize to System Tray): the yellow minimize button hides the window
+    /// to the menu bar instead of the Dock.
+    public var minimizeToMenuBar = false
     /// Start in the Menu Bar When You Log In (Windows 0.9.51's Start in the System Tray When Windows Starts): a login item
     /// that starts with no window, only the menu bar icon.
     public var startInMenuBar = false
@@ -122,6 +125,7 @@ public struct AppSettings: Codable, Equatable {
         showWhatsNew = get(.showWhatsNew, d.showWhatsNew)
         showMenuBarIcon = get(.showMenuBarIcon, d.showMenuBarIcon)
         closeToMenuBar = get(.closeToMenuBar, d.closeToMenuBar)
+        minimizeToMenuBar = get(.minimizeToMenuBar, d.minimizeToMenuBar)
         startInMenuBar = get(.startInMenuBar, d.startInMenuBar)
         openTo = get(.openTo, d.openTo)
         lastPage = get(.lastPage, d.lastPage)
