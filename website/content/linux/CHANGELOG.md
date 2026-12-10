@@ -1,5 +1,15 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.40 Dev] - 2026-12-10
+
+### Added
+- **Size** (Settings > Appearance, as the Windows edition 0.9.61): Compact, Medium or Large. Compact draws everything a little smaller with tighter page edges, keeping the spacing between things, so every page fits a small screen. Medium is the size you have now and stays the default. Large grows the text with the window, so a big or maximized window is filled.
+- The Time Guide line at the bottom of each tool page has an X to hide it. Turn it back on in Settings > Tools > Time Guide.
+
+### Improved
+- **Update banner** (as the Windows edition 0.9.61): a banner along the top of the page says what the update is doing in full words, with a thin progress bar along its top: checking the website, downloading (how much of how much), then checking the download. When it's ready, Restart to Update (the AppImage) or Open Installer (the .deb) sits next to Dismiss. Dismiss only hides the banner; the download carries on and the banner comes back when it's ready. A new version found by the automatic check shows there with Download Update.
+- Check for Updates (About and Settings > Updates) says "Downloading 42%" with a light sweeping across it while an update downloads, however it was started, then Restart to Update.
+
 ## [0.8.39 Dev] - 2026-12-10
 
 ### Added

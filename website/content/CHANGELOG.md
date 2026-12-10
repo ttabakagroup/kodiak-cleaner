@@ -3,7 +3,15 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [Unreleased]
+## [0.9.61 Beta] - 2026-12-10
+
+### New
+- Size (Settings > Appearance): Compact, Medium or Large. Compact draws everything a little smaller with tighter page edges, keeping the spacing between things, so every tool fits a small screen or window. Medium is the size you have now and stays the default. Large grows the pages with the window, so a big or maximized window is filled.
+- The Time Guide line at the bottom of each tool page has an X to hide it. Turn it back on in Settings > Tools > Time Guide.
+
+### Improved
+- The update banner at the top of the window now shows what the update is doing in full words, with a thin progress bar along its top: checking the website, downloading (how much of how much), then checking the download. When it's ready, Restart to Update next to Dismiss closes Kodiak Cleaner, installs the update and opens it again. Dismiss only hides the banner; the download carries on, and the banner comes back when the update is ready. When a new version is found and isn't downloaded yet, Download Update gets it from the banner.
+- Check for Updates (About and Settings) animates while an update downloads, however it was started: its arrow keeps dropping, a light sweeps across it and a line runs round its edge as far as the download has got. When the download is done it says Restart to Update.
 
 ## [0.9.60 Beta] - 2026-12-10
 
