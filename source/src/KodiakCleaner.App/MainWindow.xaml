@@ -69,7 +69,8 @@
                     BorderBrush="{DynamicResource Accent}" Background="{DynamicResource AccentTint}" Visibility="Collapsed" IsHitTestVisible="False" />
             <RadioButton GroupName="Nav" Style="{StaticResource NavButton}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                          ToolTip="{Binding Title}" AutomationProperties.Name="{Binding Title}"
-                         ContextMenuOpening="Nav_ContextMenuOpening" PreviewMouseLeftButtonDown="Nav_PreviewMouseDown" PreviewMouseMove="Nav_PreviewMouseMove">
+                         ContextMenuOpening="Nav_ContextMenuOpening" PreviewMouseLeftButtonDown="Nav_PreviewMouseDown" PreviewMouseMove="Nav_PreviewMouseMove"
+                         MouseEnter="Nav_MouseEnter">
                 <StackPanel x:Name="Row" Orientation="Horizontal">
                     <Grid x:Name="IconBox" Margin="0,0,14,0" VerticalAlignment="Center">
                         <TextBlock x:Name="IconText" Text="{Binding Glyph}" Style="{StaticResource Icon}" />

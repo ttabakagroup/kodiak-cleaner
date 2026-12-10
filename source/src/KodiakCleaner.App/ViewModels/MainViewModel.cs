@@ -882,7 +882,26 @@ public sealed class MainViewModel : ObservableObject
         UpdateTimeGuide();
         FollowUpdatePage();
         if (ToolPages.Contains(page)) ToolsExpanded = true; // opened from a jump list or link: show where it lives
-        // Lists are read when their page is first shown, not at startup.
+        // Lists are read when their page is first shown, not at startup (unless Ready Tools read them ahead).
         (page.Content as ILoadOnFirstVisit)?.EnsureLoaded();
+        if (page.Key.Length > 0) ReadyToolsService.Visited(page.Key);
     }
+
+    // ---------- Ready Tools (Ted, 2026-12-10) ----------
+
+    /// <summary>The page view model for a sidebar key, or null.</summary>
+    public object? PageFor(string key) => PageByKey.GetValueOrDefault(key.ToLowerInvariant());
+
+    /// <summary>The tools shown in the sidebar (Favorites and Tools, not hidden ones), key and title.</summary>
+    public IReadOnlyList<(string Key, string Title)> ShownTools =>
+        Pinnable.Where(p => !IsHidden(p)).Select(p => (p.Key, p.Title)).ToList();
+
+    /// <summary>The keys in Favorites, in their order.</summary>
+    public IReadOnlyList<string> FavoriteKeys => FavoritePages.Select(p => p.Key).Where(k => k.Length > 0).ToList();
+
+    /// <summary>The sidebar key of a tool page (Favorites and Tools only), or null.</summary>
+    public string? ToolKeyOf(object page) => Pinnable.FirstOrDefault(p => ReferenceEquals(p.Content, page))?.Key;
+
+    /// <summary>The title of a sidebar key ("Startup"), or the key.</summary>
+    public string TitleOf(string key) => Pinnable.FirstOrDefault(p => p.Key == key)?.Title ?? key;
 }

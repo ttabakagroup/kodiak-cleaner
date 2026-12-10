@@ -73,6 +73,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         // The tray icon's menu can turn the Recycle Bin menu entry on or off too (Ted, 2026-12-05).
         Integration.RecycleBinMenuSettingChanged += () => OnPropertyChanged(nameof(RecycleBinMenu));
+        ReadyToolsService.Changed += () => OnPropertyChanged(nameof(ReadySummary));
         _cleanerOptionsChanged = cleanerOptionsChanged;
         About = new AboutViewModel(this);
         Feedback = new FeedbackViewModel();
@@ -807,6 +808,55 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     public static event Action? TimeGuideChanged;
+
+    // ---------- Ready Tools (Ted, 2026-12-10): Settings › Tools ----------
+
+    /// <summary>Optimized Mode: every tool is got ready when Kodiak Cleaner starts and kept ready.</summary>
+    public bool OptimizedMode
+    {
+        get => S.OptimizedMode;
+        set => Apply(value, v => { S.OptimizedMode = v; ReadyToolsService.SettingsChanged(); });
+    }
+
+    /// <summary>Ready the Tools You Use Most (default on).</summary>
+    public bool ReadyAhead
+    {
+        get => S.ReadyAhead;
+        set => Apply(value, v => { S.ReadyAhead = v; ReadyToolsService.SettingsChanged(); });
+    }
+
+    public IReadOnlyList<KodiakCleaner.Core.Util.ReadyChoice> ReadyRefreshChoices => KodiakCleaner.Core.Util.ReadyTools.RefreshChoices;
+    public IReadOnlyList<KodiakCleaner.Core.Util.ReadyChoice> ReadyFreeAfterChoices => KodiakCleaner.Core.Util.ReadyTools.FreeAfterChoices;
+
+    /// <summary>Optimized Mode › Read the Lists Again (minutes; 0 = only at start).</summary>
+    public int ReadyRefreshMinutes
+    {
+        get => S.ReadyRefreshMinutes;
+        set
+        {
+            if (value == S.ReadyRefreshMinutes) return;
+            S.ReadyRefreshMinutes = value;
+            S.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Unused Tools Give Back Memory (minutes; 0 = never).</summary>
+    public int ReadyFreeAfterMinutes
+    {
+        get => S.ReadyFreeAfterMinutes;
+        set
+        {
+            if (value == S.ReadyFreeAfterMinutes) return;
+            S.ReadyFreeAfterMinutes = value;
+            S.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Which tools are ready now.</summary>
+    public string ReadySummary => ReadyToolsService.Summary;
+
 
     /// <summary>The X on the Time Guide line (Ted, 2026-12-10): the same as turning the switch off here.</summary>
     public void HideTimeGuide() => ShowTimeGuide = false;

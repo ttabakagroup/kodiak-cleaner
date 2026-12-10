@@ -84,7 +84,7 @@ public sealed class StartupItemViewModel : ObservableObject
     }
 }
 
-public sealed class StartupViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
 {
     public StartupViewModel()
     {
@@ -123,7 +123,27 @@ public sealed class StartupViewModel : ObservableObject, ILoadOnFirstVisit
     }
 
     /// <summary>The first visit reads the entries in the background, so the page opens straight away (Ted, 2026-10-23).</summary>
-    private async void LoadFirstTime() => Fill(await Task.Run(StartupManager.List));
+    private async void LoadFirstTime()
+    {
+        _reading = true;
+        try { Fill(await Task.Run(StartupManager.List)); }
+        finally { _reading = false; }
+    }
+
+    private bool _reading;
+
+    /// <summary>Ready Tools: the list can be let go when it isn't being read and nothing is ticked.</summary>
+    public bool CanUnload => _loaded && !_reading && !Items.Any(i => i.IsChecked);
+
+    /// <summary>Ready Tools: forgets the entries (and their icons); the next visit reads them again.</summary>
+    public void Unload()
+    {
+        Selected = null;
+        Highlighted = Array.Empty<StartupItemViewModel>();
+        Items.Clear();
+        OnPropertyChanged(nameof(AllChecked));
+        _loaded = false;
+    }
 
     public ICommand EnableSelectedCommand { get; }
     public ICommand AddCommand { get; }

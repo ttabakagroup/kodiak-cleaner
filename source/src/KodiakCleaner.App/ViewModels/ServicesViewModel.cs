@@ -18,7 +18,7 @@ namespace KodiakCleaner.App.ViewModels;
 /// Stop, Restart and Change Start Type (also in the Service Options pop-up, 0.9.52) go through Windows' own sc.exe, need administrator rights, and save the old start type to a .reg
 /// file first. Windows' own services are hidden unless asked; the ones Windows can't do without are never changed.
 /// </summary>
-public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed class ServicesViewModel : ObservableObject, IUnloadWhenIdle
 {
     public ServicesViewModel()
     {
@@ -81,6 +81,17 @@ public sealed class ServicesViewModel : ObservableObject, ILoadOnFirstVisit
         if (_loaded) return;
         _loaded = true;
         _ = LoadAsync();
+    }
+
+    /// <summary>Ready Tools: the list can be let go when nothing is reading or changing it.</summary>
+    public bool CanUnload => _loaded && !IsBusy;
+
+    /// <summary>Ready Tools: forgets the list; the next visit reads it again.</summary>
+    public void Unload()
+    {
+        Rows.Clear();
+        Summary = "";
+        _loaded = false;
     }
 
     internal static List<ServiceInfo> Read()

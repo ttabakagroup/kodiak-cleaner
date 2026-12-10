@@ -39,7 +39,7 @@ public sealed class ProgramItem : ObservableObject
         ("Product Code", ProductCode), ("Registry Key", Program.Location.ToString()));
 }
 
-public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit, ITickRows
+public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITickRows
 {
     /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
     public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
@@ -78,7 +78,25 @@ public sealed class ProgramsViewModel : ObservableObject, ILoadOnFirstVisit, ITi
     private async void LoadFirstTime()
     {
         Summary = "Reading installed programs…";
-        Fill(await Task.Run(ProgramInventory.List));
+        _reading = true;
+        try { Fill(await Task.Run(ProgramInventory.List)); }
+        finally { _reading = false; }
+    }
+
+    private bool _reading;
+
+    /// <summary>Ready Tools: the list can be let go when it isn't being read, nothing runs and nothing is ticked.</summary>
+    public bool CanUnload => _loaded && !_reading && !IsBusy && !Programs.Any(p => p.IsChecked);
+
+    /// <summary>Ready Tools: forgets the programs and their icons (the biggest part of this page); the next visit reads them again.</summary>
+    public void Unload()
+    {
+        Selected = null;
+        Highlighted = Array.Empty<ProgramItem>();
+        Programs.Clear();
+        OnPropertyChanged(nameof(AllChecked));
+        Summary = "";
+        _loaded = false;
     }
 
     /// <summary>Opens Update History on one program (set by the main window).</summary>

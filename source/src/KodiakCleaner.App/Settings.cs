@@ -165,6 +165,17 @@ public sealed class Settings
     public string LastPage { get; set; } = "";
     /// <summary>Settings › General › Show Running Tasks First (Ted, 2026-12-09; <c>[Layout] ShowRunningTasks</c>, default on).</summary>
     public bool ShowRunningTasksFirst { get; set; } = true;
+    /// <summary>Settings › Tools › Ready Tools › Optimized Mode (Ted, 2026-12-10; <c>[Performance] OptimizedMode</c>, off by default):
+    /// every tool is got ready at start and kept ready. See Core <see cref="KodiakCleaner.Core.Util.ReadyTools"/>.</summary>
+    public bool OptimizedMode { get; set; }
+    /// <summary>Ready the Tools You Use Most (<c>[Performance] ReadyAhead</c>, default on): the likely tools are got ready after start.</summary>
+    public bool ReadyAhead { get; set; } = true;
+    /// <summary>Optimized Mode's Read the Lists Again, in minutes; 0 = only at start (<c>[Performance] RefreshMinutes</c>).</summary>
+    public int ReadyRefreshMinutes { get; set; } = KodiakCleaner.Core.Util.ReadyTools.DefaultRefresh;
+    /// <summary>Unused Tools Give Back Memory, in minutes; 0 = never (<c>[Performance] FreeAfterMinutes</c>, default 30).</summary>
+    public int ReadyFreeAfterMinutes { get; set; } = KodiakCleaner.Core.Util.ReadyTools.DefaultFreeAfter;
+    /// <summary>How often each page is opened, older visits counting less (<c>[Layout] PageUses</c>), for Ready Tools' guess.</summary>
+    public Dictionary<string, double> PageUses { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>The view each tool with a Simple and Advanced switch was last left in (<c>[Layout] ToolViews</c>; true = Simple).</summary>
     public Dictionary<string, bool> ToolViews { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Cookies to Keep (0.9.43, <c>[Cleaning] CookiesToKeep</c>): sites whose cookies the Cleaner leaves alone.</summary>
@@ -486,6 +497,13 @@ public sealed class Settings
         OpenTo = (ini.Get("Layout", "OpenTo") ?? OpenTo).Trim().ToLowerInvariant();
         LastPage = (ini.Get("Layout", "LastPage") ?? "").Trim().ToLowerInvariant();
         ShowRunningTasksFirst = ini.GetBool("Layout", "ShowRunningTasks", ShowRunningTasksFirst);
+        OptimizedMode = ini.GetBool("Performance", "OptimizedMode", OptimizedMode);
+        ReadyAhead = ini.GetBool("Performance", "ReadyAhead", ReadyAhead);
+        ReadyRefreshMinutes = KodiakCleaner.Core.Util.ReadyTools.Normalize(ini.GetInt("Performance", "RefreshMinutes", ReadyRefreshMinutes),
+            KodiakCleaner.Core.Util.ReadyTools.RefreshChoices, KodiakCleaner.Core.Util.ReadyTools.DefaultRefresh);
+        ReadyFreeAfterMinutes = KodiakCleaner.Core.Util.ReadyTools.Normalize(ini.GetInt("Performance", "FreeAfterMinutes", ReadyFreeAfterMinutes),
+            KodiakCleaner.Core.Util.ReadyTools.FreeAfterChoices, KodiakCleaner.Core.Util.ReadyTools.DefaultFreeAfter);
+        PageUses = KodiakCleaner.Core.Util.ReadyTools.ParseUses(ini.Get("Layout", "PageUses"));
         ToolViews = KodiakCleaner.Core.Util.ToolViews.Parse(ini.Get("Layout", "ToolViews"));
         HiddenTools = (ini.Get("Layout", "HiddenTools") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         CookiesToKeep = (ini.Get("Cleaning", "CookiesToKeep") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -648,6 +666,11 @@ public sealed class Settings
         ini.Set("Layout", "OpenTo", OpenTo);
         ini.Set("Layout", "LastPage", LastPage);
         ini.Set("Layout", "ShowRunningTasks", ShowRunningTasksFirst);
+        ini.Set("Performance", "OptimizedMode", OptimizedMode);
+        ini.Set("Performance", "ReadyAhead", ReadyAhead);
+        ini.Set("Performance", "RefreshMinutes", ReadyRefreshMinutes);
+        ini.Set("Performance", "FreeAfterMinutes", ReadyFreeAfterMinutes);
+        ini.Set("Layout", "PageUses", KodiakCleaner.Core.Util.ReadyTools.FormatUses(PageUses));
         ini.Set("Layout", "ToolViews", KodiakCleaner.Core.Util.ToolViews.Format(ToolViews));
         ini.Set("Cleaning", "CookiesToKeep", string.Join(",", CookiesToKeep));
         ini.Set("Programs", "UpdatesAllowed", ProgramUpdatesAllowed);

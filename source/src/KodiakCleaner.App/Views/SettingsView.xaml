@@ -1012,6 +1012,49 @@
              from the sidebar). The long list is the last card so the two short ones aren't buried under it. -->
         <DataTemplate x:Key="toolsPage">
             <StackPanel DataContext="{Binding Context}">
+            <!-- Ready Tools (Ted, 2026-12-10): tools got ready ahead of time so they open at once; Optimized Mode gets every tool ready and keeps
+                 it ready. The details are greyed out (never hidden) while Optimized Mode covers them. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Ready Tools" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="A tool that's ready opens at once, with its list already read, like Task Manager's list of programs. A few seconds after Kodiak Cleaner starts, it gets the tools you're likely to open next ready in the background, one at a time and only while nothing else is going on. Resting the mouse on a tool in the sidebar gets it ready before you click."
+                               Style="{StaticResource IntroText}" />
+                    <TextBlock Text="{Binding ReadySummary}" Style="{StaticResource Caption}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding OptimizedMode}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Optimized Mode" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Gets every tool ready when Kodiak Cleaner starts and keeps it ready, so each one opens instantly, including the full checks in Check My PC and Drive Health. Uses more memory while Kodiak Cleaner is open." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding OptimizedMode}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding ReadyRefreshChoices}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Minutes" SelectedValue="{Binding ReadyRefreshMinutes}" AutomationProperties.Name="Read the Lists Again" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Read the Lists Again" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Reads the lists of tools you aren't looking at again on a schedule, so they stay current. Never while a tool is working or the PC is on battery." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding OptimizedMode, Converter={StaticResource Not}}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ReadyAhead}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Ready the Tools You Use Most" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Up to six: the page Kodiak Cleaner opens to, the tools you open most lately, then your Favorites. Optimized Mode covers every tool." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding OptimizedMode, Converter={StaticResource Not}}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding ReadyFreeAfterChoices}" DisplayMemberPath="Label"
+                                  SelectedValuePath="Minutes" SelectedValue="{Binding ReadyFreeAfterMinutes}" AutomationProperties.Name="Unused Tools Give Back Memory" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Unused Tools Give Back Memory" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="A tool you haven't opened for this long lets go of its page and list, and Kodiak Cleaner hands the memory back to Windows. Your likely tools stay ready, and anything a tool is still doing or holding for you stays. Optimized Mode keeps every tool." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <!-- Tools That Are Due (Ted, 2026-12-06): a reminder pop-up, or run them by themselves (off by default). Moved from General. -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>

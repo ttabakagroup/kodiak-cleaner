@@ -185,3 +185,16 @@ public interface ILoadOnFirstVisit
 {
     void EnsureLoaded();
 }
+
+/// <summary>
+/// A page whose lists Ready Tools may let go after it hasn't been used for a while (Ted, 2026-12-10), and read again ahead of
+/// time in Optimized Mode. Only pages whose lists are a plain read of the PC (nothing the person made or picked would be lost).
+/// </summary>
+public interface IUnloadWhenIdle : ILoadOnFirstVisit
+{
+    /// <summary>Nothing is running and nothing is ticked, so forgetting the list loses nothing.</summary>
+    bool CanUnload { get; }
+
+    /// <summary>Forgets the list; the next <see cref="ILoadOnFirstVisit.EnsureLoaded"/> reads it again.</summary>
+    void Unload();
+}

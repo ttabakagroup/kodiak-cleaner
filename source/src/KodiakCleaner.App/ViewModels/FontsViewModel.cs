@@ -13,7 +13,7 @@ namespace KodiakCleaner.App.ViewModels;
 /// Fonts (clarity review feature, 0.9.43): every installed font with a preview, who it's for and whether it came with Windows.
 /// Added fonts can be removed (registry value backed up, file to the Recycle Bin); Windows' own fonts never are.
 /// </summary>
-public sealed class FontsViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed class FontsViewModel : ObservableObject, IUnloadWhenIdle
 {
     public FontsViewModel()
     {
@@ -58,6 +58,17 @@ public sealed class FontsViewModel : ObservableObject, ILoadOnFirstVisit
         if (_loaded) return;
         _loaded = true;
         _ = LoadAsync();
+    }
+
+    /// <summary>Ready Tools: the list can be let go when nothing is reading or changing it.</summary>
+    public bool CanUnload => _loaded && !IsBusy;
+
+    /// <summary>Ready Tools: forgets the list; the next visit reads it again.</summary>
+    public void Unload()
+    {
+        Rows.Clear();
+        Summary = "";
+        _loaded = false;
     }
 
     private async Task LoadAsync()

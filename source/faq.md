@@ -72,6 +72,10 @@ Under Settings, Appearance, pick a Size. Compact draws everything a little small
 
 Under Settings, Appearance, move the Text Size slider. It makes text, icons and buttons bigger or smaller in every Kodiak Cleaner window, from 80% to 200% of the normal size, and the new size is used when you let go (or straight away with the arrow keys). It adds to the display scaling set in Windows, which Kodiak Cleaner already follows. On a small screen, a window grows only as far as it still fits on the screen. Click Default Size to go back to 100%.
 
+## How Do I Make Tools Open Instantly?
+
+They mostly do already. A few seconds after Kodiak Cleaner starts, it gets the tools you're likely to open next ready in the background: the page it opens to, the tools you've opened most lately and your Favorites, up to six. Their pages are built and their lists read, so they open at once. Resting the mouse on a tool in the sidebar gets it ready before you click. For every tool, turn on Optimized Mode under Settings, Tools, Ready Tools: every tool is got ready at start and kept ready, and Read the Lists Again can refresh them on a schedule. It uses more memory. Without Optimized Mode, a tool you haven't opened for 30 minutes lets go of its page and list and the memory goes back to Windows (Unused Tools Give Back Memory sets how long, or Never).
+
 ## How Do I Move Kodiak Cleaner to a New PC?
 
 Under Settings, Application, click Back Up Settings. It saves a dated copy of your settings and your Programs and Startup histories in Backups\Settings. Install Kodiak Cleaner on the new PC, close it, then copy those files over KodiakCleaner.ini, Backups\Programs History\history.json and Backups\Startup History\history.json. A Supporter code is part of the settings, so it moves with them.

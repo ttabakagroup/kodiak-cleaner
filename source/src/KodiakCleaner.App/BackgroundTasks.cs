@@ -12,6 +12,9 @@ namespace KodiakCleaner.App;
 /// </summary>
 public sealed class RunningTask : ObservableObject, IDisposable
 {
+    /// <summary>Started by Ready Tools reading ahead: never shown or timed.</summary>
+    internal bool Quiet { get; set; }
+
     internal RunningTask(object owner, string title)
     {
         Owner = owner;
@@ -205,6 +208,14 @@ public static class BackgroundTasks
     public static RunningTask Start(object owner, string title)
     {
         var task = new RunningTask(owner, title);
+        // Ready Tools reading a page's list ahead of time (Ted, 2026-12-10): no corner card, no Running Tasks entry, no close
+        // warning and no Time Guide record for it; only Ready Tools knows it's still reading (IsQuietlyBusy).
+        if (ReferenceEquals(owner, _quietOwner))
+        {
+            task.Quiet = true;
+            lock (QuietTasks) QuietTasks.Add(task);
+            return task;
+        }
         OnUi(() => LastResults.Remove(owner));
         OnUi(() =>
         {
@@ -221,7 +232,38 @@ public static class BackgroundTasks
     /// </summary>
     public static Dictionary<object, (string Title, string Compare, DateTime When)> LastResults { get; } = new();
 
-    internal static void End(RunningTask task) => OnUi(() =>
+    private static object? _quietOwner;
+    private static readonly HashSet<RunningTask> QuietTasks = new();
+
+    /// <summary>Runs <paramref name="start"/> (a page's EnsureLoaded) so the tasks that page starts meanwhile are quiet.</summary>
+    public static void Quietly(object owner, Action start)
+    {
+        var before = _quietOwner;
+        _quietOwner = owner;
+        try { start(); }
+        finally { _quietOwner = before; }
+    }
+
+    /// <summary>Whether a page is still reading quietly for Ready Tools.</summary>
+    public static bool IsQuietlyBusy(object owner)
+    {
+        lock (QuietTasks) return QuietTasks.Any(t => ReferenceEquals(t.Owner, owner));
+    }
+
+    /// <summary>Whether a page has a task running, quiet or not.</summary>
+    public static bool IsBusy(object owner) => IsQuietlyBusy(owner) || Running.Any(t => ReferenceEquals(t.Owner, owner));
+
+    internal static void End(RunningTask task)
+    {
+        if (task.Quiet)
+        {
+            lock (QuietTasks) QuietTasks.Remove(task);
+            return;
+        }
+        EndShown(task);
+    }
+
+    private static void EndShown(RunningTask task) => OnUi(() =>
     {
         if (!Running.Contains(task)) return;
         try

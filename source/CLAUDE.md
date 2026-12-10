@@ -461,6 +461,16 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Scheduled Cleaning (Ted, 0.8.21): `CleaningSchedule` in `[Schedule id]` sections, each with a Task Scheduler task `<AppInfo.Id>\Cleaning <id>`
   that runs `KodiakCleaner.exe /schedule:<id>` (no window; an open copy runs it instead). No background service. Caution items can't be
   scheduled; Run as Administrator only for an administrator on the installed copy. Settings > Reset keeps schedules and history.
+- Ready Tools and Optimized Mode (Ted, 2026-12-10, Core `Util/ReadyTools`, App `ReadyToolsService`, Settings > Tools > Ready Tools): 4 s after the
+  window is first shown, the likely tools (`ReadyTools.Predict`: Open To page, `[Layout] PageUses` fading counts, Favorites; 6) are got ready one at a
+  time at ApplicationIdle: `PageHost.Prepare` lays the page out Hidden then collapses it, and `EnsureLoaded` runs inside `BackgroundTasks.Quietly`
+  (quiet tasks: no corner card, Running Tasks, close warning or Step Times). Sidebar hover (180 ms) readies a tool first. `ReadyTools.LevelOf`:
+  Resource Watch only builds its page (its list read starts a forever timer); Check My PC, Drive Health, Driver Cleaner and Update History read ahead
+  only in Optimized Mode (full checks). A new tool whose EnsureLoaded starts a timer, writes, or runs a long check needs a LevelOf entry. Once a
+  minute, built tool pages not open, not busy, not likely and unused for `[Performance] FreeAfterMinutes` (default 30, 0 = never) are `Drop`ped
+  (view model kept; presenter Content nulled so views unsubscribe) and `IUnloadWhenIdle` pages (Startup, Programs, Services, Fonts) forget their
+  lists when `CanUnload` (nothing ticked or running), then `IdleMemory.Trim`. Optimized Mode (`[Performance] OptimizedMode`, off) readies every
+  shown tool and never lets go; `RefreshMinutes` re-reads IUnloadWhenIdle lists (not on battery). Tray starts read lists but build pages on first show.
 - Startup speed (Ted, 0.8.33): only the Cleaner page loads at startup. Other pages read their lists on first visit through
   `ILoadOnFirstVisit.EnsureLoaded` (MainViewModel.OnNavigated); never call Refresh in a page view model's constructor. Grouped tables
   keep `VirtualizingPanel.IsVirtualizingWhenGrouping="True"`. Releases stay compressed single files (review, 2026-12-06: uncompressed made the Wine-built MSI 192 MB instead of 84 MB, because its cabinet isn't compressed, and Wine can't start an uncompressed single file). ReadyToRun was measured: +12 MB, no faster start; don't use it. While hidden in the tray for 30 s, `IdleMemory` compacts .NET memory and hands the working set back (EmptyWorkingSet), skipped while a background task runs; it logs before/after, and a "Memory 30 s after start" line is logged at every start.

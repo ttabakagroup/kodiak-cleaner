@@ -82,6 +82,8 @@ public partial class MainWindow : Window
             StateChanged += Opened;
         }
         else ShowStartPopups();
+        // Ready Tools (Ted, 2026-12-10): the tools likely to be opened next are got ready in the background.
+        ReadyToolsService.Start(_vm, Pages);
         // New startup programs are looked for once the start-up pop-ups are out of the way (0.8.53).
         NewStartupWatch.Start();
         LowSpaceWatch.Start(); // Low Space Alert (0.9.43)
@@ -113,6 +115,23 @@ public partial class MainWindow : Window
     }
 
     private bool _started;
+
+    private System.Windows.Threading.DispatcherTimer? _hoverTimer;
+
+    /// <summary>Ready Tools: the mouse resting on a sidebar entry gets that tool ready before the click.</summary>
+    private void Nav_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ViewModels.NavPage page } row || page.Key.Length == 0) return;
+        _hoverTimer?.Stop();
+        _hoverTimer = new System.Windows.Threading.DispatcherTimer { Interval = ReadyToolsService.HoverDelay };
+        var timer = _hoverTimer;
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (row.IsMouseOver) ReadyToolsService.Hovered(page.Key);
+        };
+        timer.Start();
+    }
 
     /// <summary>The Beta notice, Getting Started or What's New, then the Ko-fi reminder.</summary>
     private void ShowStartPopups()
