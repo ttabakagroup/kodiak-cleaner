@@ -9,7 +9,16 @@ using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
 
-public sealed record UpdateCheckResult(bool Available, UpdateInfo? Info, string Message);
+public sealed record UpdateCheckResult(bool Available, UpdateInfo? Info, string Message)
+{
+    /// <summary>
+    /// The notice's icon (Ted, 2026-12-10): You have the latest version is good news (green checkmark), a new version or nothing
+    /// published yet is a note, and only a check that failed gets the warning sign.
+    /// </summary>
+    public KodiakCleaner.Core.Util.NoticeKind Kind { get; init; } = Available
+        ? KodiakCleaner.Core.Util.NoticeKind.Info
+        : Info is not null ? KodiakCleaner.Core.Util.NoticeKind.Good : KodiakCleaner.Core.Util.NoticeKind.Warning;
+}
 
 /// <summary>
 /// Checks Kodiak Cleaner's website for a newer version and installs it (since 0.8.40; earlier versions asked GitHub, which
@@ -65,7 +74,7 @@ public static class UpdateService
             if (resp.StatusCode == HttpStatusCode.NotFound)
             {
                 MarkChecked();
-                return new(false, null, $"No {AppInfo.Channel} updates have been published yet.");
+                return new(false, null, $"No {AppInfo.Channel} updates have been published yet.") { Kind = KodiakCleaner.Core.Util.NoticeKind.Info };
             }
             if (!resp.IsSuccessStatusCode || resp.Content.Headers.ContentType?.MediaType != "application/json")
                 return new(false, null, $"{unreachable} The website didn't answer with update information. Please try again later.");

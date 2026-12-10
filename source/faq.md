@@ -36,6 +36,10 @@ Yes. Check My PC, Drive Health, Integrity Check and Registry each have a time, s
 
 No. Kodiak Cleaner sends no usage data, shows no ads and has no tracking. It only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
 
+## How Do I Change How Long Notices Stay?
+
+Go to Settings > General > Pop-Ups and Alerts and click Change beside Notifications. Pick how long a notice stays before it hides by itself (2 minutes unless you change it, or Until I Close Them), and which kinds Kodiak Cleaner shows by itself: good news (a green checkmark, like You have the latest version), updates and progress, and warnings. The time only counts while you can see the notice. Windows decides how long its own notifications by the clock stay.
+
 ## How Do I Check That a Download Isn't Damaged?
 
 Open Hash Checker under Tools and drop the file on the page (or click Add Files). Copy the hash the download page lists into Expected Hashes, or drop the .sha256, .md5 or SHA256SUMS file that came with the download. Each file then shows Verified when it matches, or Doesn't Match when it differs from the one listed, which means it is damaged, changed or a different version. Press Ctrl+F to find a file by its name or any part of a hash. To let someone check a file you send or export, click it and choose Create Hash File: a small .sha256 file is saved beside it, and dropping that file here later shows Verified if the file hasn't changed. Hash Checker only reads your files and never sends them anywhere.

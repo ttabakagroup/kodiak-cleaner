@@ -49,6 +49,30 @@ public static class TrayIconImages
         return ToIcon(target);
     }
 
+    /// <summary>
+    /// A green circle with a white checkmark (Ted, 2026-12-10), the picture for good-news notifications such as You have the latest
+    /// version. Colors come from the scheme's GoodBadge and OnGoodBadge.
+    /// </summary>
+    public static IntPtr GoodCheck(int size)
+    {
+        var fill = (Brush)Application.Current.FindResource("GoodBadge");
+        var mark = (Brush)Application.Current.FindResource("OnGoodBadge");
+        double k = size / 20.0;
+        return Draw(size, dc =>
+        {
+            dc.DrawEllipse(fill, null, new Point(size / 2.0, size / 2.0), size / 2.0, size / 2.0);
+            var pen = new Pen(mark, 2.2 * k) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+            var check = new StreamGeometry();
+            using (var g = check.Open())
+            {
+                g.BeginFigure(new Point(5.6 * k, 10.4 * k), false, false);
+                g.LineTo(new Point(8.7 * k, 13.4 * k), true, true);
+                g.LineTo(new Point(14.4 * k, 7.2 * k), true, true);
+            }
+            dc.DrawGeometry(null, pen, check);
+        });
+    }
+
     /// <summary>A picture as an icon handle with its see-through edges kept.</summary>
     public static IntPtr ToIcon(BitmapSource picture)
     {

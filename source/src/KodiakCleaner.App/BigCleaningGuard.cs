@@ -65,7 +65,7 @@ public static class BigCleaningGuard
         report?.Problems.Add(message);
         ActivityLog.Write("Cleaner", message);
         if (System.Windows.Application.Current is { } app)
-            app.Dispatcher.BeginInvoke(() => (app as App)?.Notify(message, "cleaner"));
+            app.Dispatcher.BeginInvoke(() => (app as App)?.Notify(message, "cleaner", KodiakCleaner.Core.Util.NoticeKind.Warning));
         return false;
     }
 }

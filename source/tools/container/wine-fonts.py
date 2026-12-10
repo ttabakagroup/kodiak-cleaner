@@ -22,6 +22,8 @@ LIBERATION = "/usr/share/fonts/truetype/liberation/"
 GLYPHS = {
     # Resource Watch (0.9.10)
     "E9D2": "data_area", "E7B3": "eye",
+    # Notifications (0.9.64)
+    "EA8F": "alert",
     # Archives and Discs (0.9.10)
     "E792": "save_edit", "E7C3": "document", "E8F4": "folder_add", "F012": "folder_zip",
     "E70D": "chevron_down", "E70E": "chevron_up", "E70F": "edit", "E710": "add", "E711": "dismiss", "E713": "settings",

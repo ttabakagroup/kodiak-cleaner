@@ -373,14 +373,17 @@
                     </DockPanel>
                 </Grid>
             </Border>
-            <Border DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" Padding="20,10"
-                    Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}">
+            <!-- Notices (Ted, 2026-12-10): good news has a green circle with a white checkmark, a note the info sign, a problem the warning
+                 sign. Like the update and support banners it hides by itself after Settings › General › Notifications' time (AutoHideNotice). -->
+            <Border x:Name="NoticeBar" DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" Padding="20,10"
+                    Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}" AutomationProperties.LiveSetting="Polite">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Dismiss" Style="{StaticResource LinkButton}" Margin="0" Click="DismissNotice_Click" />
+                    <Button DockPanel.Dock="Right" Content="Dismiss" Style="{StaticResource LinkButton}" Margin="16,0,0,0" Click="DismissNotice_Click" />
+                    <ContentControl DockPanel.Dock="Left" Style="{StaticResource NoticeBadge}" Tag="{Binding NoticeIcon}" Margin="0,0,12,0" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding Notice}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </DockPanel>
             </Border>
-            <Border DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" Padding="20,10"
+            <Border x:Name="SupportBanner" DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" Padding="20,10"
                     Visibility="{Binding ShowDonationBanner, Converter={StaticResource BoolToVis}}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Dismiss" Style="{StaticResource LinkButton}" Margin="16,0,0,0" Click="DismissDonation_Click" />

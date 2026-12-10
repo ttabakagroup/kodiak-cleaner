@@ -88,6 +88,7 @@ public partial class App : Application
         // waiting for the person, which it says from the system tray. An open copy does the check instead.
         string? scheduledNotice = null;
         string scheduledPage = "updates";
+        var scheduledKind = NoticeKind.Info;
         // Drive Health's scheduled quick or deep scan (Ted, 2026-12-06): no window; the system tray speaks up only when a drive
         // needs attention. An open copy scans instead.
         if (args.Select(KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg).FirstOrDefault(k => k is not null) is { } driveScan)
@@ -96,6 +97,7 @@ public partial class App : Application
             catch (Exception e) { ActivityLog.Write("Drive Health", "Scheduled scan failed: " + e.Message); }
             if (scheduledNotice is null) { Shutdown(); return; }
             scheduledPage = "drivehealth";
+            scheduledKind = NoticeKind.Warning;
             args = ["--tray"];
         }
         else if (args.Any(a => a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase)))
@@ -164,7 +166,8 @@ public partial class App : Application
         _tray = new TrayIcon(window);
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
         if (openMode == OpenMode.Tray) _tray.StartHidden();
-        if (scheduledNotice is not null) _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage(scheduledPage));
+        if (scheduledNotice is not null && Settings.Current.Notices.Shows(scheduledKind))
+            _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage(scheduledPage), scheduledKind);
         else if (openMode == OpenMode.Tray) window.StartInTray(); // nothing on screen until the tray icon is clicked
         else
         {
@@ -207,16 +210,28 @@ public partial class App : Application
         _ => OpenMode.Window,
     };
 
-    /// <summary>A notice from a background job: on the page when the window is open, from the system tray when it isn't.</summary>
-    public void Notify(string text, string page)
+    /// <summary>
+    /// A notice from a background job: on the page when the window is open, from the system tray when it isn't. Its kind picks the icon
+    /// (green checkmark, info or warning sign) and Settings › General › Notifications decides whether it shows; <paramref name="asked"/>
+    /// (an answer to something the person just clicked) always shows.
+    /// </summary>
+    public void Notify(string text, string page, NoticeKind kind = NoticeKind.Info, bool asked = false)
     {
-        if (MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized } w) (w as MainWindow)?.ShowNotice(text);
-        else _tray?.Notify(AppInfo.Name, text, () => ShowPage(page));
+        if (!Settings.Current.Notices.Shows(kind, asked))
+        {
+            ActivityLog.Write("Notifications", $"Not shown ({kind} turned off): {text}");
+            return;
+        }
+        if (MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized } w) (w as MainWindow)?.ShowNotice(text, kind);
+        else _tray?.Notify(AppInfo.Name, text, () => ShowPage(page), kind, asked);
     }
 
     /// <summary>A notification by the clock; clicking it brings the window back and does <paramref name="onClick"/> (Tools That Are Due).</summary>
-    public void NotifyFromTray(string text, Action onClick) =>
-        _tray?.Notify(AppInfo.Name, text, () => { _tray?.Restore(); onClick(); });
+    public void NotifyFromTray(string text, Action onClick, NoticeKind kind = NoticeKind.Info)
+    {
+        if (!Settings.Current.Notices.Shows(kind)) return;
+        _tray?.Notify(AppInfo.Name, text, () => { _tray?.Restore(); onClick(); }, kind);
+    }
 
     /// <summary>Brings the window back (from the tray too) on a page such as "startup".</summary>
     public void ShowPage(string key)

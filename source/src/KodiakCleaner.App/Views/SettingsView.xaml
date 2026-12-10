@@ -167,7 +167,21 @@
                 <StackPanel>
                     <TextBlock Text="Pop-Ups and Alerts" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="What Kodiak Cleaner may tell you about. The alerts check when it starts and every 10 minutes while it's open or in the tray." Style="{StaticResource IntroText}" />
-                    <DockPanel Style="{StaticResource FirstSettingRow}" IsEnabled="{Binding CanTurnOffDonationPrompt}">
+                    <!-- Notifications (Ted, 2026-12-10): a pop-up rather than a switch, for which notices show and how long they stay. -->
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <Button DockPanel.Dock="Right" Command="{Binding NotificationsCommand}" VerticalAlignment="Center" AutomationProperties.Name="Change Notifications">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Change" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Notifications" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="{Binding NoticeSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding CanTurnOffDonationPrompt}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowDonationPrompt}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Remind Me to Support Kodiak Cleaner at Startup" Style="{StaticResource SettingTitle}" />

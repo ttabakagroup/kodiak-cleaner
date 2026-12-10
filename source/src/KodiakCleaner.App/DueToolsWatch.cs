@@ -120,6 +120,6 @@ public static class DueToolsWatch
         finally { _running = false; }
         if (ran.Count == 0) return;
         ActivityLog.Write("Tools That Are Due", (automatic ? "Ran by themselves: " : "Ran from the pop-up: ") + DueTools.Join(ran));
-        (Application.Current as App)?.Notify(DueTools.RanNotice(ran), DueTools.All.First(t => t.Name == ran[0]).Key);
+        (Application.Current as App)?.Notify(DueTools.RanNotice(ran), DueTools.All.First(t => t.Name == ran[0]).Key, KodiakCleaner.Core.Util.NoticeKind.Good);
     }
 }

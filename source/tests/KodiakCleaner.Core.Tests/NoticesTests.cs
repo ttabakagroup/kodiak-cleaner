@@ -1,0 +1,75 @@
+using KodiakCleaner.Core.Util;
+using Xunit;
+
+namespace KodiakCleaner.Core.Tests;
+
+/// <summary>Notifications (Ted, 2026-12-10): green checkmark for good news, notices hide by themselves, a pop-up to choose.</summary>
+public class NoticesTests
+{
+    [Fact]
+    public void Defaults_are_two_minutes_and_every_kind()
+    {
+        var d = NoticeChoices.Default;
+        Assert.Equal(120, d.HideAfterSeconds);
+        Assert.True(d.Good && d.Info && d.Warnings);
+        Assert.Contains(Notices.HideChoices, c => c.Seconds == Notices.DefaultSeconds && c.Label == "2 Minutes");
+    }
+
+    [Theory]
+    [InlineData(0, 0)] [InlineData(-5, 120)] [InlineData(1, 30)] [InlineData(45, 30)] [InlineData(100, 120)]
+    [InlineData(299, 300)] [InlineData(5000, 600)]
+    public void Saved_times_become_one_of_the_choices(int saved, int expected) => Assert.Equal(expected, Notices.Normalize(saved));
+
+    [Fact]
+    public void Turned_off_kinds_hide_unless_the_person_asked()
+    {
+        var c = new NoticeChoices(60, Good: false, Info: true, Warnings: false);
+        Assert.False(c.Shows(NoticeKind.Good));
+        Assert.True(c.Shows(NoticeKind.Good, asked: true));
+        Assert.True(c.Shows(NoticeKind.Info));
+        Assert.False(c.Shows(NoticeKind.Warning));
+    }
+
+    [Fact]
+    public void Countdown_only_counts_while_seen()
+    {
+        var c = new NoticeCountdown();
+        Assert.False(c.Tick(60, paused: false, 120));
+        Assert.False(c.Tick(500, paused: true, 120));
+        Assert.True(c.Tick(60, paused: false, 120));
+        c.Restart();
+        Assert.False(c.Tick(1, paused: false, 120));
+        Assert.False(c.Tick(10_000, paused: false, 0)); // Until I Close Them
+    }
+
+    [Fact]
+    public void Summary_reads_as_a_sentence()
+    {
+        Assert.Equal("Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes.",
+            Notices.Summary(NoticeChoices.Default));
+        Assert.Equal("Only warnings are shown; they stay until you close them.", Notices.Summary(new(0, false, false, true)));
+        Assert.Equal("Good news and warnings are shown; they hide by themselves after 30 seconds.", Notices.Summary(new(30, true, false, true)));
+        Assert.Equal("Only answers to something you asked for are shown; they hide by themselves after 1 minute.", Notices.Summary(new(60, false, false, false)));
+    }
+
+    [Fact]
+    public void Every_theme_has_the_green_badge()
+    {
+        foreach (var f in new[] { "HoneyLight", "HoneyDark", "ClassicLight", "ClassicDark", "GlacierLight", "GlacierDark", "LagoonLight", "LagoonDark" })
+        {
+            var xaml = Repo.Read("src", "KodiakCleaner.App", "Themes", f + ".xaml");
+            Assert.Contains("x:Key=\"GoodBadge\"", xaml);
+            Assert.Contains("<SolidColorBrush x:Key=\"OnGoodBadge\" Color=\"#FFFFFF\" />", xaml);
+        }
+    }
+
+    [Fact]
+    public void Tray_notifications_never_show_the_warning_sign_for_every_notice()
+    {
+        // 0.9.63 and earlier passed warning: true for every notice, so "You have the latest version" had the warning sign.
+        var tray = Repo.Read("src", "KodiakCleaner.App", "TrayIcon.cs");
+        Assert.DoesNotContain("warning: true", tray);
+        var update = Repo.Read("src", "KodiakCleaner.App", "UpdateService.cs");
+        Assert.Contains("NoticeKind.Good", update);
+    }
+}

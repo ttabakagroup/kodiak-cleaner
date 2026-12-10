@@ -83,6 +83,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Privacy = new DocumentViewModel(AppInfo.ReadResource("PRIVACY.md") ?? "");
         Story = new DocumentViewModel(AppInfo.ReadResource("why-it-was-made.md") ?? "", bodySize: 17);
         SupportCommand = new RelayCommand(() => Shell.OpenUrl(AppInfo.KoFiUrl));
+        NotificationsCommand = new RelayCommand(() => { if (NotificationsWindow.Ask()) OnPropertyChanged(nameof(NoticeSummary)); });
         OpenSectionCommand = new RelayCommand<string>(Open);
         LockedPaletteCommand = new RelayCommand(() => Open("supporter"));
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.Registry));
@@ -196,6 +197,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     public DocumentViewModel Story { get; }
 
     public ICommand SupportCommand { get; }
+    /// <summary>Settings › General › Notifications' Change button: the pop-up for what shows and how long (Ted, 2026-12-10).</summary>
+    public ICommand NotificationsCommand { get; }
+    public string NoticeSummary => KodiakCleaner.Core.Util.Notices.Summary(S.Notices);
     public ICommand OpenSectionCommand { get; }
     public ICommand LockedPaletteCommand { get; }
 

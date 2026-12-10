@@ -73,7 +73,7 @@ public static class UnusualUseWatch
             else (Application.Current as App)?.NotifyFromTray(
                 (found.Count == 1 ? $"{found[0].App.Name} is using more than usual" : $"{found.Count} programs are using more than usual") +
                 ". Is this normal? Click to see.",
-                () => UnusualUseWindow.Ask(found));
+                () => UnusualUseWindow.Ask(found), KodiakCleaner.Core.Util.NoticeKind.Warning);
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
         {

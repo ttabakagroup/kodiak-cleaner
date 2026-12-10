@@ -667,8 +667,25 @@ public sealed class MainViewModel : ObservableObject
 
     private string _notice = "";
     /// <summary>One-line message shown under the admin banner (e.g. an update was downloaded).</summary>
-    public string Notice { get => _notice; set { Set(ref _notice, value); OnPropertyChanged(nameof(HasNotice)); } }
+    public string Notice { get => _notice; set => ShowNotice(value, NoticeKind.Info); }
     public bool HasNotice => !string.IsNullOrEmpty(Notice);
+
+    private NoticeKind _noticeKind = NoticeKind.Info;
+    /// <summary>Good news gets the green checkmark, a note the info sign, a problem the warning sign (Ted, 2026-12-10).</summary>
+    public NoticeKind NoticeKind => _noticeKind;
+    /// <summary>The kind's name for the NoticeBadge style's Tag.</summary>
+    public string NoticeIcon => _noticeKind.ToString();
+
+    /// <summary>Shows <paramref name="text"/> in the notice bar with the icon for its kind; "" hides the bar.</summary>
+    public void ShowNotice(string text, NoticeKind kind)
+    {
+        _noticeKind = kind;
+        _notice = text ?? "";
+        OnPropertyChanged(nameof(NoticeKind));
+        OnPropertyChanged(nameof(NoticeIcon));
+        OnPropertyChanged(nameof(Notice));
+        OnPropertyChanged(nameof(HasNotice));
+    }
 
     private bool _showDonationBanner = Donation.ShouldShowBanner;
     /// <summary>The small donation banner on every 10th launch; never for Supporters (Ted, 0.8.55).</summary>

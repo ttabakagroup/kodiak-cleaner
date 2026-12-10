@@ -60,7 +60,7 @@ public sealed class TrayIcon : IDisposable
         if (!_toldAboutTray && _icon is not null)
         {
             _toldAboutTray = true;
-            _icon.ShowBalloon(AppInfo.Name, $"{AppInfo.Name} is still running here. Right-click the icon and choose Exit to quit.", warning: false);
+            _icon.ShowBalloon(AppInfo.Name, $"{AppInfo.Name} is still running here. Right-click the icon and choose Exit to quit.", NoticeKind.Info);
         }
     }
 
@@ -140,24 +140,24 @@ public sealed class TrayIcon : IDisposable
         ActivityLog.Write("Updates", "Tray check: " + result.Message);
         if (!result.Available || result.Info is not { } info)
         {
-            app.Notify(result.Message, "updates");
+            app.Notify(result.Message, "updates", result.Kind, asked: true);
             return;
         }
         if (!UpdateService.CanInstall(info))
         {
             flow.Found(info, result.Message);
-            app.Notify(UpdateBanner.Available(result.Message, false, AppInfo.Name), "updates");
+            app.Notify(UpdateBanner.Available(result.Message, false, AppInfo.Name), "updates", NoticeKind.Info, asked: true);
             return;
         }
         var version = info.Version.ToString(3);
-        app.Notify(TrayUpdate.Downloading(AppInfo.Name, version, AppInfo.ShortName), "updates");
+        app.Notify(TrayUpdate.Downloading(AppInfo.Name, version, AppInfo.ShortName), "updates", NoticeKind.Info, asked: true);
         if (!await flow.DownloadAsync(info))
         {
-            app.Notify(flow.Text, "updates");
+            app.Notify(flow.Text, "updates", NoticeKind.Warning, asked: true);
             return;
         }
         if (MainWindow.ConfirmExit()) UpdateService.InstallPendingNow();
-        else app.Notify(TrayUpdate.Waiting(AppInfo.Name, version, AppInfo.ShortName), "updates");
+        else app.Notify(TrayUpdate.Waiting(AppInfo.Name, version, AppInfo.ShortName), "updates", NoticeKind.Info, asked: true);
     }
 
     /// <summary>Start Kodiak Cleaner When Windows Starts with Start in the System Tray: the window stays hidden until opened.</summary>
@@ -169,21 +169,31 @@ public sealed class TrayIcon : IDisposable
     }
 
     private Action? _onBalloonClick;
+    private System.Windows.Threading.DispatcherTimer? _balloonTimer;
     private bool _iconOnlyForBalloon;
 
     /// <summary>
     /// A Windows notification (Resource Watch alerts). Shown through the tray icon; when the icon isn't there (the window is open) it
     /// appears just for the notification and goes again afterwards. Clicking the notification runs <paramref name="onClick"/>.
     /// </summary>
-    public void Notify(string title, string text, Action? onClick)
+    public void Notify(string title, string text, Action? onClick, NoticeKind kind = NoticeKind.Warning, bool asked = false)
     {
+        if (!Settings.Current.Notices.Shows(kind, asked)) return; // Settings › General › Notifications
         if (_icon is null || !_icon.Visible)
         {
             Show();
             _iconOnlyForBalloon = _window.IsVisible;
         }
         _onBalloonClick = onClick;
-        _icon!.ShowBalloon(title, text, warning: true);
+        _icon!.ShowBalloon(title, text, kind);
+        // Windows decides how long its own notifications stay; a notice still up after the Notifications time is taken down.
+        _balloonTimer?.Stop();
+        if (Settings.Current.Notices.HideAfterSeconds is > 0 and var seconds)
+        {
+            _balloonTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
+            _balloonTimer.Tick += (_, _) => { _balloonTimer?.Stop(); _icon?.HideBalloon(); };
+            _balloonTimer.Start();
+        }
     }
 
     private void OnBalloonClosed()

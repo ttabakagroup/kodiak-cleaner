@@ -1389,4 +1389,40 @@
             </StackPanel>
         </Border>
     </DataTemplate>
+    <!-- Notice icons (Ted, 2026-12-10): good news is a green circle with a white checkmark, never the warning sign; an update or other
+         note gets the info sign; only a real problem gets the warning sign. Tag is the NoticeKind's name: Good, Info or Warning. -->
+    <Style x:Key="NoticeBadge" TargetType="ContentControl">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Grid x:Name="GoodPart" Visibility="Collapsed">
+                            <Ellipse Fill="{DynamicResource GoodBadge}" />
+                            <Path Data="M 5.6,10.4 L 8.7,13.4 L 14.4,7.2" Stroke="{DynamicResource OnGoodBadge}" StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                        </Grid>
+                        <TextBlock x:Name="InfoPart" Text="&#xE946;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource AccentText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                        <TextBlock x:Name="WarnPart" Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource WarnText}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Good">
+                            <Setter TargetName="GoodPart" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="Info">
+                            <Setter TargetName="InfoPart" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="Warning">
+                            <Setter TargetName="WarnPart" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

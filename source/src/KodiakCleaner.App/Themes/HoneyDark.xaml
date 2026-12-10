@@ -20,6 +20,8 @@
     <SolidColorBrush x:Key="AccentText" Color="#E0A94C" />
     <SolidColorBrush x:Key="AccentTint" Color="#29E0A94C" />
     <SolidColorBrush x:Key="Success" Color="#8FA876" />
+    <SolidColorBrush x:Key="GoodBadge" Color="#37A05A" />
+    <SolidColorBrush x:Key="OnGoodBadge" Color="#FFFFFF" />
     <SolidColorBrush x:Key="OnSuccess" Color="#1E1815" />
     <SolidColorBrush x:Key="ToggleOn" Color="#8FA876" />
     <SolidColorBrush x:Key="ControlBorder" Color="#7F6F5F" />

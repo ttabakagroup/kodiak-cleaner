@@ -749,6 +749,13 @@ privacy first, local first, security paramount, convenient, practical and useful
   admin, protected list, .reg backup and confirms stay in one place. Restart = sc stop, wait for STOPPED (`StateFromQuery`, 30 s), sc start.
   Never bind a nested submenu's generated items with `RelativeSource AncestorType=ContextMenu` (the old Set Start Type submenu never ran: the
   submenu's popup isn't under the ContextMenu); use a top-level item or a pop-up.
+- Notices (Ted, 2026-12-10, Core `Util/Notices`): every notice has a `NoticeKind`: Good (green circle with a white checkmark, theme
+  `GoodBadge`/`OnGoodBadge`, the `NoticeBadge` style; tray balloons get `TrayIconImages.GoodCheck` as NIIF_USER), Info (no warning sign) or
+  Warning (only real problems). Never show the warning sign for good news ("You have the latest version" did until 0.9.64). `App.Notify(text,
+  page, kind, asked)` and `TrayIcon.Notify` follow Settings > General > Notifications (`NotificationsWindow`, a pop-up, not a switch:
+  `[General] NoticeSeconds` 120 default, 0 = until closed, and NoticeGood/NoticeInfo/NoticeWarnings); `asked` (an answer to a click) always
+  shows. Dismissible bars (notice bar, update banner while not busy, Ko-fi banner) use `Views/AutoHideNotice`, which counts only while the
+  window is shown and the mouse isn't over the bar. A new dismissible banner needs an AutoHideNotice too.
 - Every window uses `UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"` for crisp text (0.8.27).
 - README screenshots live in `docs/images/` (never shipped in packages); retake them when pages change.
 - Clipboard copies go through `ClipboardHelper` (retries, then a plain message), never `Clipboard.SetText`.

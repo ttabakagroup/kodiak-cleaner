@@ -70,15 +70,48 @@ public sealed class NativeTrayIcon : IDisposable
         }
     }
 
-    /// <summary>A Windows notification from this icon; <paramref name="warning"/> shows the warning sign.</summary>
-    public void ShowBalloon(string title, string text, bool warning)
+    /// <summary>
+    /// A Windows notification from this icon. Its picture follows <paramref name="kind"/> (Ted, 2026-12-10): good news gets a green
+    /// circle with a white checkmark, a note Kodiak Cleaner's own icon, and only a problem the warning sign.
+    /// </summary>
+    public void ShowBalloon(string title, string text, KodiakCleaner.Core.Util.NoticeKind kind)
     {
         if (!_added) return;
         var data = Data(NIF_INFO);
         data.szInfoTitle = Cut(title, 63);
         data.szInfo = Cut(text, 255);
-        data.dwInfoFlags = warning ? NIIF_WARNING : NIIF_NONE;
+        data.dwInfoFlags = kind switch
+        {
+            KodiakCleaner.Core.Util.NoticeKind.Warning => NIIF_WARNING,
+            KodiakCleaner.Core.Util.NoticeKind.Good when GoodIcon() is var good && good != IntPtr.Zero => UseBalloonIcon(ref data, good),
+            _ => NIIF_NONE,
+        };
         Shell_NotifyIcon(NIM_MODIFY, ref data);
+    }
+
+    /// <summary>Takes down this icon's notification if it is still showing.</summary>
+    public void HideBalloon()
+    {
+        if (!_added) return;
+        var data = Data(NIF_INFO);
+        Shell_NotifyIcon(NIM_MODIFY, ref data); // empty text removes it
+    }
+
+    private static int UseBalloonIcon(ref NOTIFYICONDATAW data, IntPtr icon)
+    {
+        data.hBalloonIcon = icon;
+        return NIIF_USER | NIIF_LARGE_ICON;
+    }
+
+    private static IntPtr _goodIcon;
+
+    /// <summary>The green checkmark, drawn once at the large notification size (kept for the life of Kodiak Cleaner).</summary>
+    private static IntPtr GoodIcon()
+    {
+        if (_goodIcon != IntPtr.Zero) return _goodIcon;
+        try { _goodIcon = TrayIconImages.GoodCheck(GetSystemMetrics(SM_CXICON)); }
+        catch (Exception e) when (e is InvalidOperationException or ExternalException or ResourceReferenceKeyNotFoundException) { }
+        return _goodIcon;
     }
 
     /// <summary>Opens <paramref name="menu"/> at the mouse and makes it the foreground window, so a click anywhere else closes it.</summary>
@@ -154,7 +187,8 @@ public sealed class NativeTrayIcon : IDisposable
 
     private const int NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2;
     private const int NIF_MESSAGE = 0x1, NIF_ICON = 0x2, NIF_TIP = 0x4, NIF_INFO = 0x10;
-    private const int NIIF_NONE = 0, NIIF_WARNING = 2;
+    private const int NIIF_NONE = 0, NIIF_WARNING = 2, NIIF_USER = 4, NIIF_LARGE_ICON = 0x20;
+    private const int SM_CXICON = 11;
     private const int WM_LBUTTONUP = 0x0202, WM_LBUTTONDBLCLK = 0x0203, WM_RBUTTONUP = 0x0205;
     private const int NIN_BALLOONHIDE = 0x0403, NIN_BALLOONTIMEOUT = 0x0404, NIN_BALLOONUSERCLICK = 0x0405;
 
@@ -186,6 +220,9 @@ public sealed class NativeTrayIcon : IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
 
     [DllImport("user32.dll")]
     internal static extern bool DestroyIcon(IntPtr handle);

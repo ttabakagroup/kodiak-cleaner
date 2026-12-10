@@ -3,6 +3,15 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.64 Beta] - 2026-12-10
+
+### New
+- Notifications (Settings > General > Pop-Ups and Alerts > Change): one pop-up to pick how long notices stay (30 seconds, 1, 2, 5 or 10 minutes, or until you close them; 2 minutes unless you change it) and what Kodiak Cleaner tells you about by itself: good news, updates and progress, and warnings. An answer to something you just clicked, like Check for Updates in the tray menu, always shows.
+
+### Improved
+- Good news now looks like good news. "You have the latest version" and other notices that something went well show a green circle with a white checkmark, by the clock and at the top of the window, instead of the yellow warning sign that made them look like an error. Updates and other notes show Kodiak Cleaner's own icon or the info sign; only real problems, like a drive almost full, keep the warning sign.
+- Notices at the top of the window, the update banner and the Ko-fi banner hide by themselves after the Notifications time, as if you'd clicked Dismiss. The time only counts while you can see the notice: it waits while Kodiak Cleaner is hidden or minimized, while your mouse is over the notice, and while an update is checking or downloading.
+
 ## [0.9.63 Beta] - 2026-12-10
 
 ### New

@@ -96,6 +96,15 @@ public sealed class Settings
     public bool NotifyNewStartup { get; set; } = true;
     /// <summary>The Time Guide line at the bottom of each tool page (Ted, 2026-12-09).</summary>
     public bool ShowTimeGuide { get; set; } = true;
+    /// <summary>
+    /// Settings › General › Notifications (Ted, 2026-12-10): how long a notice in the window stays (seconds, 0 = until closed) and
+    /// which kinds Kodiak Cleaner shows by itself.
+    /// </summary>
+    public int NoticeSeconds { get; set; } = KodiakCleaner.Core.Util.Notices.DefaultSeconds;
+    public bool NoticeGood { get; set; } = true;
+    public bool NoticeInfo { get; set; } = true;
+    public bool NoticeWarnings { get; set; } = true;
+    public KodiakCleaner.Core.Util.NoticeChoices Notices => new(NoticeSeconds, NoticeGood, NoticeInfo, NoticeWarnings);
     /// <summary>Low Space Alert (0.9.43): warn when a fixed drive has less free space than this many GB; 0 = off.</summary>
     public int LowSpaceAlertGb { get; set; } = KodiakCleaner.Core.Util.LowSpace.DefaultGb;
     /// <summary>The moving icon by the clock while cleaning without a window (Ted, 2026-12-03, the WorkingIcon class). Off is fully silent.</summary>
@@ -478,6 +487,10 @@ public sealed class Settings
         ShowWhatsNewAfterUpdate = ini.GetBool("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         NotifyNewStartup = ini.GetBool("General", "NotifyNewStartup", NotifyNewStartup);
         ShowTimeGuide = ini.GetBool("General", "ShowTimeGuide", ShowTimeGuide);
+        NoticeSeconds = KodiakCleaner.Core.Util.Notices.Normalize(ini.GetInt("General", "NoticeSeconds", NoticeSeconds));
+        NoticeGood = ini.GetBool("General", "NoticeGood", NoticeGood);
+        NoticeInfo = ini.GetBool("General", "NoticeInfo", NoticeInfo);
+        NoticeWarnings = ini.GetBool("General", "NoticeWarnings", NoticeWarnings);
         var lowSpace = ini.GetInt("General", "LowSpaceAlertGb", LowSpaceAlertGb);
         LowSpaceAlertGb = lowSpace <= 0 ? 0 : KodiakCleaner.Core.Util.LowSpace.Normalize(lowSpace);
         WorkingIcon = ini.GetBool("General", "WorkingIcon", WorkingIcon);
@@ -649,6 +662,10 @@ public sealed class Settings
         ini.Set("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         ini.Set("General", "NotifyNewStartup", NotifyNewStartup);
         ini.Set("General", "ShowTimeGuide", ShowTimeGuide);
+        ini.Set("General", "NoticeSeconds", NoticeSeconds);
+        ini.Set("General", "NoticeGood", NoticeGood);
+        ini.Set("General", "NoticeInfo", NoticeInfo);
+        ini.Set("General", "NoticeWarnings", NoticeWarnings);
         ini.Set("General", "LowSpaceAlertGb", LowSpaceAlertGb);
         ini.Set("General", "WorkingIcon", WorkingIcon);
         ini.Set("General", "TerminalBar", TerminalBar);

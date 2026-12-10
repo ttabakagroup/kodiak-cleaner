@@ -48,7 +48,7 @@ public static class LowSpaceWatch
         foreach (var d in LowSpace.ToWarn(drives, Settings.Current.LowSpaceAlertGb, Warned))
         {
             ActivityLog.Write("Low Space Alert", $"{d.Name} has {ByteSize.Format(d.FreeBytes)} free of {ByteSize.Format(d.TotalBytes)}.");
-            (Application.Current as App)?.Notify(LowSpace.Message(d), "cleaner");
+            (Application.Current as App)?.Notify(LowSpace.Message(d), "cleaner", NoticeKind.Warning);
         }
     }
 }

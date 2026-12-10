@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Input;
 using KodiakCleaner.App.ViewModels;
 using KodiakCleaner.Core.About;
+using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
 
@@ -22,7 +23,15 @@ public partial class MainWindow : Window
         {
             if (e.PropertyName is nameof(MainViewModel.SidebarCollapsed) or nameof(MainViewModel.SidebarLocked)) ApplySidebar();
             if (e.PropertyName == nameof(MainViewModel.HasCornerTask) && _vm.HasCornerTask) SlideInTaskCard();
+            if (e.PropertyName == nameof(MainViewModel.Notice)) _noticeHide?.Restart();
         };
+        // Dismissible notices hide by themselves after Settings › General › Notifications' time (Ted, 2026-12-10). The update
+        // banner waits while it checks or downloads, and starts again when what it says changes.
+        _noticeHide = new Views.AutoHideNotice(NoticeBar, () => _vm.Notice = "");
+        _supportHide = new Views.AutoHideNotice(SupportBanner, () => _vm.ShowDonationBanner = false);
+        var flow = UpdateFlow.Current;
+        _updateHide = new Views.AutoHideNotice(UpdateBanner, () => flow.Dismissed = true, () => !flow.IsBusy);
+        flow.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(UpdateFlow.Stage)) Dispatcher.BeginInvoke(_updateHide.Restart); };
         MainWindowSize.ApplyDefault(this);
         SourceInitialized += (_, _) =>
         {
@@ -195,7 +204,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Shows a notice at the top of the page (the bar Check for Updates uses).</summary>
-    public void ShowNotice(string text) => _vm.Notice = text;
+    private readonly Views.AutoHideNotice _noticeHide, _supportHide, _updateHide;
+
+    public void ShowNotice(string text, NoticeKind kind = NoticeKind.Info) => _vm.ShowNotice(text, kind);
 
     /// <summary>Set for the copy that reopens after an update (UpdateService.UpdatedArg).</summary>
     public bool BringToFront { get; init; }
@@ -464,7 +475,7 @@ public partial class MainWindow : Window
             else if (a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase))
                 _ = ScheduledUpdateCheck.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "updates"));
             else if (KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(a) is { } driveScan)
-                _ = DriveHealthScanner.RunInOpenCopyAsync(driveScan, msg => ((App)Application.Current).Notify(msg, "drivehealth"));
+                _ = DriveHealthScanner.RunInOpenCopyAsync(driveScan, msg => ((App)Application.Current).Notify(msg, "drivehealth", NoticeKind.Warning));
             else if (a.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase))
             {
                 var id = a[ScheduledCleaning.Arg.Length..];
