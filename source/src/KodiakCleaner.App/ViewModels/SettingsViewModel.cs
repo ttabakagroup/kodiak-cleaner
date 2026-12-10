@@ -787,7 +787,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private RelayCommand? _checkDueNow;
     public ICommand CheckDueNowCommand => _checkDueNow ??= new RelayCommand(DueToolsWatch.ShowNow);
 
-    /// <summary>The Time Guide line at the top of each tool page (Ted, 2026-12-09).</summary>
+    /// <summary>The Time Guide line at the bottom of each tool page (Ted, 2026-12-09).</summary>
     public bool ShowTimeGuide
     {
         get => S.ShowTimeGuide;

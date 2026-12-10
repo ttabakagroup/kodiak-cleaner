@@ -115,7 +115,7 @@ Click Check for Updates on About, or in Settings, Updates. If a newer version is
 
 ## How Long Does Each Tool Take?
 
-The line at the top of each tool page says how long its jobs usually take and, once you've run them, your own average on this PC. While a tool runs, the lines under its progress bar say what it's doing right now in plain words (for example "Step 4 of 4: Checking the change journal on C:"), what that means and how long that step usually takes for your drive's size and type. Afterwards the top line says how long the run took and whether that was faster or slower than your average. The times are kept only on this PC, in Logs\Step Times.csv; open it from Settings, Tools, Time Guide, where you can also turn the line off.
+The line at the bottom of each tool page says how long its jobs usually take and, once you've run them, your own average on this PC. While a tool runs, the lines under its progress bar say what it's doing right now in plain words (for example "Step 4 of 4: Checking the change journal on C:"), what that means and how long that step usually takes for your drive's size and type. Afterwards that line says how long the run took and whether that was faster or slower than your average. The times are kept only on this PC, in Logs\Step Times.csv; open it from Settings, Tools, Time Guide, where you can also turn the line off.
 
 ## Is Kodiak Cleaner Safe to Use?
 

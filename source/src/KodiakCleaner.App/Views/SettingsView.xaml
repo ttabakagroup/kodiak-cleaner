@@ -1059,7 +1059,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowTimeGuide}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Show How Long Tools Take" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="A line at the top of each tool page with how long its jobs usually take, your average and how the last run compared." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="A line at the bottom of each tool page with how long its jobs usually take, your average and how the last run compared." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />

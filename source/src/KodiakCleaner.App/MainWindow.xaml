@@ -340,20 +340,22 @@
                 </DockPanel>
             </Border>
             <!-- Time Guide (Ted, 2026-12-09): how long this page's jobs usually take, this PC's own average, and how the last run compared.
-                 Settings > Tools > Time Guide turns it off. -->
-            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="32,10,32,10"
-                    Visibility="{Binding HasTimeGuide, Converter={StaticResource BoolToVis}}">
+                 Settings > Tools > Time Guide turns it off. At the bottom of the page with its jobs spread evenly across (Ted, 2026-12-10). -->
+            <Border x:Name="TimeGuideBar" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="32,10,32,10"
+                    Visibility="{Binding HasTimeGuide, Converter={StaticResource BoolToVis}}" SizeChanged="TimeGuideBar_SizeChanged"
+                    IsVisibleChanged="TimeGuideBar_IsVisibleChanged">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Left" Text="&#xE916;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource AccentText}"
                                VerticalAlignment="Top" Margin="0,2,12,0" ToolTip="How Long This Takes" />
                     <StackPanel>
                         <ItemsControl ItemsSource="{Binding TimeGuide}" Focusable="False" AutomationProperties.Name="How Long This Takes">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                <!-- One row, every job the same width, so they sit evenly spaced. -->
+                                <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,24,2" TextWrapping="Wrap" MaxWidth="520" ToolTip="{Binding Tip}">
+                                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,24,2" TextWrapping="Wrap" ToolTip="{Binding Tip}">
                                         <Run Text="{Binding Label, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Text}" />
                                         <Run Text="{Binding Rest, Mode=OneWay}" />
                                     </TextBlock>

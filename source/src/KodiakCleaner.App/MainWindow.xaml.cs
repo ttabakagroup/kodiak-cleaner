@@ -117,6 +117,15 @@ public partial class MainWindow : Window
             new System.Windows.Media.Animation.DoubleAnimation(14, 0, duration) { EasingFunction = ease });
     }
 
+    // The Time Guide sits along the bottom of the page (Ted, 2026-12-10), so the corner task card moves up above it.
+    private void TimeGuideBar_SizeChanged(object sender, SizeChangedEventArgs e) => PlaceTaskCard();
+    private void TimeGuideBar_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e) => PlaceTaskCard();
+    private void PlaceTaskCard()
+    {
+        var bar = TimeGuideBar.IsVisible ? TimeGuideBar.ActualHeight : 0;
+        TaskCard.Margin = new Thickness(0, 0, 20, 20 + bar);
+    }
+
     /// <summary>
     /// Closing while a page is still working (a scan, a wipe, a clean) asks first; Keep Open is the default (Ted, 2026-10-23).
     /// Close to System Tray keeps everything running, so it doesn't ask then.

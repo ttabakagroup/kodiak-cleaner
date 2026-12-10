@@ -45,12 +45,13 @@ struct MainLayout: View {
                 if model.showDonationBanner && !model.plan.isSupporter {
                     DonationBanner().padding(.horizontal, 28).padding(.top, 16)
                 }
-                if model.settings.showTimeGuide && !TaskGuide.forPage(model.page.rawValue).isEmpty {
-                    TimeGuideBar(page: model.page)
-                }
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
                     .enterMotion(page: true)
                     .id(model.page)
+                // Along the bottom of the page (Windows 0.9.59, Ted 2026-12-10).
+                if model.settings.showTimeGuide && !TaskGuide.forPage(model.page.rawValue).isEmpty {
+                    TimeGuideBar(page: model.page)
+                }
                 if let notice = model.notice { NoticeBar(text: notice) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -132,8 +133,9 @@ struct SidebarLabelStyle: LabelStyle {
     }
 }
 
-/// Time Guide (Windows 0.9.57.3, Ted 2026-12-09): a line at the top of each tool page with how long its jobs usually take and
-/// this Mac's average; while one runs, what it's doing now; after a run, how it compared. Settings > Tools > Time Guide.
+/// Time Guide (Windows 0.9.57.3, Ted 2026-12-09): a line along the bottom of each tool page (Ted 2026-12-10, was the top) with
+/// how long its jobs usually take and this Mac's average, one equal-width column per job so they sit evenly spaced; while one
+/// runs, what it's doing now; after a run, how it compared. Settings > Tools > Time Guide.
 struct TimeGuideBar: View {
     let page: Page
     @Environment(\.theme) private var theme
@@ -151,9 +153,14 @@ struct TimeGuideBar: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Caption(TaskGuide.timesText(rule) + " · " + OpenTo.elapsed(context.date.timeIntervalSince(RunningTasks.started(task))))
                     } else {
-                        Text(summary(rules)).font(theme.body(12)).foregroundStyle(theme.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .help(rules.dropFirst(Self.shown).map { "\($0.name): \($0.estimate)" }.joined(separator: "\n"))
+                        HStack(alignment: .top, spacing: 24) {
+                            ForEach(Array(items(rules).enumerated()), id: \.offset) { index, text in
+                                Text(text).font(theme.body(12)).foregroundStyle(theme.muted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .help(index == Self.shown ? rules.dropFirst(Self.shown).map { "\($0.name): \($0.estimate)" }.joined(separator: "\n") : "")
+                            }
+                        }
                         if let last = RunningTasks.lastResults[page] {
                             Caption("Last run (\(last.when.formatted(date: .omitted, time: .shortened))): \(last.title). \(last.compare).")
                         }
@@ -163,11 +170,12 @@ struct TimeGuideBar: View {
             }
             .padding(.horizontal, 28).padding(.vertical, 8)
             .background(theme.surface)
-            .overlay(alignment: .bottom) { Rectangle().fill(theme.line).frame(height: 1) }
+            .overlay(alignment: .top) { Rectangle().fill(theme.line).frame(height: 1) }
         }
     }
 
-    private func summary(_ rules: [TaskGuide.Rule]) -> String {
+    /// One text per job shown, plus "and N more" when there are more than fit.
+    private func items(_ rules: [TaskGuide.Rule]) -> [String] {
         var parts = rules.prefix(Self.shown).map { rule -> String in
             var text = "\(rule.name): \(rule.estimate)"
             if let mine = StepTimes.shared.summary(rule.key) {
@@ -177,6 +185,6 @@ struct TimeGuideBar: View {
             return text
         }
         if rules.count > Self.shown { parts.append("and \(rules.count - Self.shown) more") }
-        return parts.joined(separator: "     ")
+        return parts
     }
 }

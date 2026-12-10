@@ -94,7 +94,7 @@ public sealed class Settings
     public bool ShowWhatsNewAfterUpdate { get; set; } = true;
     /// <summary>Pop up when new startup programs appear, with Keep, Disable or Delete for each (Ted, 0.8.53).</summary>
     public bool NotifyNewStartup { get; set; } = true;
-    /// <summary>The Time Guide line at the top of each tool page (Ted, 2026-12-09).</summary>
+    /// <summary>The Time Guide line at the bottom of each tool page (Ted, 2026-12-09).</summary>
     public bool ShowTimeGuide { get; set; } = true;
     /// <summary>Low Space Alert (0.9.43): warn when a fixed drive has less free space than this many GB; 0 = off.</summary>
     public int LowSpaceAlertGb { get; set; } = KodiakCleaner.Core.Util.LowSpace.DefaultGb;

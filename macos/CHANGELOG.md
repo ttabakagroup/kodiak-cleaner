@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.30 Dev] - 2026-12-10
+
+### Improved
+- **Time Guide** (as the Windows edition 0.9.59): the line that says how long a page's jobs usually take now sits along the bottom of the page instead of the top, with the jobs spaced evenly across it.
+
 ## [0.8.29 Dev] - 2026-12-09
 
 ### Added
