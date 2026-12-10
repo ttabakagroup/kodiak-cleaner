@@ -116,7 +116,8 @@ public sealed class TrayIcon : IDisposable
     /// <summary>
     /// The tray menu's Check for Updates: asks the website, downloads what it finds with the banner showing its progress, checks it,
     /// then closes, installs and opens Kodiak Cleaner again. Something still running is asked about first (Keep Open waits for the
-    /// next close). What happens is told on the page when the window is open, by the clock when it isn't.
+    /// next close). Each answer shows in Kodiak Cleaner's own pop-up by the clock (`TrayNoticeWindow`): "You're Up to Date" with the
+    /// green checkmark (Ted, 2026-12-10), even while Windows' notifications are off.
     /// </summary>
     private static async Task CheckForUpdatesAsync()
     {
@@ -132,7 +133,6 @@ public sealed class TrayIcon : IDisposable
             case TrayUpdateStep.Wait:
                 return;
         }
-        var app = (App)Application.Current;
         flow.Checking();
         UpdateCheckResult result;
         try { result = await UpdateService.CheckAsync(); }
@@ -140,24 +140,24 @@ public sealed class TrayIcon : IDisposable
         ActivityLog.Write("Updates", "Tray check: " + result.Message);
         if (!result.Available || result.Info is not { } info)
         {
-            app.Notify(result.Message, "updates", result.Kind, asked: true);
+            TrayNoticeWindow.Show(result.Kind, result.Message);
             return;
         }
         if (!UpdateService.CanInstall(info))
         {
             flow.Found(info, result.Message);
-            app.Notify(UpdateBanner.Available(result.Message, false, AppInfo.Name), "updates", NoticeKind.Info, asked: true);
+            TrayNoticeWindow.Show(NoticeKind.Info, UpdateBanner.Available(result.Message, false, AppInfo.Name));
             return;
         }
         var version = info.Version.ToString(3);
-        app.Notify(TrayUpdate.Downloading(AppInfo.Name, version, AppInfo.ShortName), "updates", NoticeKind.Info, asked: true);
+        TrayNoticeWindow.Show(NoticeKind.Info, TrayUpdate.Downloading(AppInfo.Name, version, AppInfo.ShortName));
         if (!await flow.DownloadAsync(info))
         {
-            app.Notify(flow.Text, "updates", NoticeKind.Warning, asked: true);
+            TrayNoticeWindow.Show(NoticeKind.Warning, flow.Text);
             return;
         }
         if (MainWindow.ConfirmExit()) UpdateService.InstallPendingNow();
-        else app.Notify(TrayUpdate.Waiting(AppInfo.Name, version, AppInfo.ShortName), "updates", NoticeKind.Info, asked: true);
+        else TrayNoticeWindow.Show(NoticeKind.Info, TrayUpdate.Waiting(AppInfo.Name, version, AppInfo.ShortName));
     }
 
     /// <summary>Start Kodiak Cleaner When Windows Starts with Start in the System Tray: the window stays hidden until opened.</summary>

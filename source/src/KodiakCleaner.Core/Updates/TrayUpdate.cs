@@ -22,6 +22,17 @@ public static class TrayUpdate
     public const string CheckLabel = "Check for Updates";
     public const string InstallLabel = "Restart to Update";
 
+    /// <summary>
+    /// The heading of the pop-up by the clock that answers the tray menu's Check for Updates (Ted, 2026-12-10: "a pop-up appears with
+    /// the green check mark"): good news says so outright, a problem says what failed, anything else is about the update.
+    /// </summary>
+    public static string ResultTitle(KodiakCleaner.Core.Util.NoticeKind kind) => kind switch
+    {
+        KodiakCleaner.Core.Util.NoticeKind.Good => "You're Up to Date",
+        KodiakCleaner.Core.Util.NoticeKind.Warning => "Couldn't Update",
+        _ => "Kodiak Cleaner Update",
+    };
+
     public static TrayUpdateStep Step(UpdateStage stage, bool store) =>
         store ? TrayUpdateStep.OpenStore
         : stage switch

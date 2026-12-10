@@ -72,4 +72,20 @@ public class NoticesTests
         var update = Repo.Read("src", "KodiakCleaner.App", "UpdateService.cs");
         Assert.Contains("NoticeKind.Good", update);
     }
+
+    [Fact]
+    public void Tray_check_for_updates_answers_in_a_pop_up_with_the_green_check()
+    {
+        // Ted, 2026-12-10: "when you check for updates from the tray, a pop-up appears with the green check mark".
+        Assert.Equal("You're Up to Date", KodiakCleaner.Core.Updates.TrayUpdate.ResultTitle(NoticeKind.Good));
+        Assert.Equal("Couldn't Update", KodiakCleaner.Core.Updates.TrayUpdate.ResultTitle(NoticeKind.Warning));
+        var tray = Repo.Read("src", "KodiakCleaner.App", "TrayIcon.cs");
+        var check = tray[tray.IndexOf("private static async Task CheckForUpdatesAsync", StringComparison.Ordinal)..];
+        check = check[..check.IndexOf("public void StartHidden", StringComparison.Ordinal)];
+        Assert.Contains("TrayNoticeWindow.Show(result.Kind, result.Message)", check);
+        Assert.DoesNotContain("app.Notify(", check);
+        var popup = Repo.Read("src", "KodiakCleaner.App", "TrayNoticeWindow.xaml");
+        Assert.Contains("Style=\"{StaticResource NoticeBadge}\"", popup);
+        Assert.Contains("ShowActivated=\"False\"", popup);
+    }
 }

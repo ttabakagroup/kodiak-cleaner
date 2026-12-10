@@ -755,7 +755,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   page, kind, asked)` and `TrayIcon.Notify` follow Settings > General > Notifications (`NotificationsWindow`, a pop-up, not a switch:
   `[General] NoticeSeconds` 120 default, 0 = until closed, and NoticeGood/NoticeInfo/NoticeWarnings); `asked` (an answer to a click) always
   shows. Dismissible bars (notice bar, update banner while not busy, Ko-fi banner) use `Views/AutoHideNotice`, which counts only while the
-  window is shown and the mouse isn't over the bar. A new dismissible banner needs an AutoHideNotice too.
+  window is shown and the mouse isn't over the bar. A new dismissible banner needs an AutoHideNotice too. The tray menu's Check for Updates answers in `TrayNoticeWindow` (Kodiak Cleaner's own pop-up above the clock, NoticeBadge + `TrayUpdate.ResultTitle`, AutoHideNotice; Ted 2026-12-10), never a Windows balloon, so it shows even with notifications off.
 - Every window uses `UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"` for crisp text (0.8.27).
 - README screenshots live in `docs/images/` (never shipped in packages); retake them when pages change.
 - Clipboard copies go through `ClipboardHelper` (retries, then a plain message), never `Clipboard.SetText`.
