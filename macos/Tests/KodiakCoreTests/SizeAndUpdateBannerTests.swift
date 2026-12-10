@@ -22,14 +22,13 @@ final class SizeAndUpdateBannerTests: XCTestCase {
         XCTAssertEqual(AppSize.pagePadding("medium"), 28)
     }
 
-    func testLargeGrowsWithTheWindowInStepsAndNeverShrinks() {
-        let (w, h) = WindowFit.comfortable
-        XCTAssertEqual(AppSize.largeScale(width: w, height: h), 1)
-        XCTAssertEqual(AppSize.largeScale(width: w / 2, height: h / 2), 1)
-        XCTAssertEqual(AppSize.largeScale(width: w * 1.2, height: h * 1.12), 1.1, accuracy: 0.0001)
-        XCTAssertEqual(AppSize.largeScale(width: w * 3, height: h * 3), 1.4, accuracy: 0.0001)
-        XCTAssertEqual(AppSize.largeScale(width: 0, height: 0), 1)
-        XCTAssertEqual(AppSize.largeScale(width: .nan, height: 800), 1)
+    func testLargeIsAlwaysBiggerThanMediumAndGrowsWithTheWindow() {
+        XCTAssertEqual(AppSize.largeScale(width: 1280, height: 800), 1.15, accuracy: 0.0001)
+        XCTAssertEqual(AppSize.largeScale(width: 1000, height: 640), 1.15, accuracy: 0.0001)
+        XCTAssertEqual(AppSize.largeScale(width: 1920, height: 1030), 1.25, accuracy: 0.0001)
+        XCTAssertEqual(AppSize.largeScale(width: 3840, height: 2100), 1.5, accuracy: 0.0001)
+        XCTAssertEqual(AppSize.largeScale(width: 0, height: 0), 1.15, accuracy: 0.0001)
+        XCTAssertEqual(AppSize.largeScale(width: .nan, height: 800), 1.15, accuracy: 0.0001)
     }
 
     func testTheBannerSaysEverythingInFull() {
