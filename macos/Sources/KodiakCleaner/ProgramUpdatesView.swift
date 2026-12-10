@@ -47,7 +47,7 @@ final class ProgramUpdatesState: ObservableObject {
                 await MainActor.run {
                     ProgramUpdatesState.shared.busy = false
                     if !problems.isEmpty { AppModel.shared.tell("Some Didn't Update", problems.prefix(10).joined(separator: "\n")) }
-                    AppModel.shared.showNotice("Updated \(list.count - problems.count) of \(plural(list.count, "program")).")
+                    AppModel.shared.showNotice("Updated \(list.count - problems.count) of \(plural(list.count, "program")).", kind: problems.isEmpty ? .good : .warning)
                     ProgramUpdatesState.shared.check()
                 }
             }

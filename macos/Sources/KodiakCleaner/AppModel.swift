@@ -105,10 +105,11 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
+        case .notifications: return "notifications"
         case .unusualUse: return "unusual-use"
         case .runningTasks: return "running-tasks"
         case .serviceOptions: return "service-options"
@@ -186,6 +187,9 @@ final class AppModel: ObservableObject {
     @Published var summary = ""
     /// A short line at the bottom of the window (a tool hidden, a drive almost full); goes away after 8 seconds.
     @Published var notice: String?
+    @Published var noticeKind: NoticeKind = .info
+    /// Goes up with each notice, so a new one starts its hide time again.
+    @Published var noticeID = 0
     /// The Find a Tool box in the sidebar (Cmd+K focuses it).
     @Published var toolSearch = ""
     @Published var findToolRequest = 0
@@ -305,7 +309,7 @@ final class AppModel: ObservableObject {
                 let found = try await UpdateCheck.check()
                 settings.lastUpdateCheck = Date().timeIntervalSince1970
                 guard let info = found else {
-                    tellFromMenuBar("You have the newest version (\(AppInfo.versionName)).")
+                    tellFromMenuBar("You have the latest version (\(AppInfo.versionName)).", kind: .good)
                     return
                 }
                 let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
@@ -313,16 +317,17 @@ final class AppModel: ObservableObject {
                 installUpdate(info, then: { self.openUpdate() })
             } catch {
                 ActivityLog.log("Updates", "Couldn't check for updates: \(error.localizedDescription)")
-                tellFromMenuBar(error.localizedDescription)
+                tellFromMenuBar(error.localizedDescription, kind: .warning)
             }
         }
     }
 
-    private func tellFromMenuBar(_ text: String) {
+    /// Menu bar Check for Updates answers a click, so its notices always show (Windows 0.9.64).
+    private func tellFromMenuBar(_ text: String, kind: NoticeKind = .info) {
         if NSApp.windows.contains(where: { $0.canBecomeMain && $0.isVisible }) {
-            showNotice(text)
+            showNotice(text, kind: kind)
         } else {
-            postNotification(AppInfo.name, text)
+            postNotification(AppInfo.name, text, kind: kind, asked: true)
         }
     }
 
@@ -342,7 +347,7 @@ final class AppModel: ObservableObject {
                 let found = try await UpdateCheck.check()
                 settings.lastUpdateCheck = Date().timeIntervalSince1970
                 guard let info = found else {
-                    if !quiet { updateStatus = "You have the newest version (\(AppInfo.versionName))." }
+                    if !quiet { updateStatus = "You have the latest version (\(AppInfo.versionName))." }
                     return
                 }
                 let name = AppInfo.versionName(info.version, channel: AppInfo.channel)

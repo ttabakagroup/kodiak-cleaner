@@ -45,9 +45,17 @@ struct MainLayout: View {
                 // Kodiak Cleaner's own update (Windows 0.9.61).
                 if model.showUpdateBanner {
                     UpdateBannerView().padding(.horizontal, theme.pagePadding).padding(.top, 12)
+                        .autoHide(restart: model.updateStage, mayHide: !model.updateDownloading && model.updateStage != .checking) {
+                            model.updateDismissed = true
+                        }
+                }
+                // Notices sit under the update banner and hide by themselves (Windows 0.9.64).
+                if let notice = model.notice {
+                    NoticeBar(text: notice).padding(.horizontal, theme.pagePadding).padding(.top, 12)
                 }
                 if model.showDonationBanner && !model.plan.isSupporter {
                     DonationBanner().padding(.horizontal, 28).padding(.top, 16)
+                        .autoHide(restart: 0) { model.showDonationBanner = false }
                 }
                 content.frame(maxWidth: .infinity, maxHeight: .infinity)
                     .enterMotion(page: true)
@@ -56,7 +64,6 @@ struct MainLayout: View {
                 if model.settings.showTimeGuide && !TaskGuide.forPage(model.page.rawValue).isEmpty {
                     TimeGuideBar(page: model.page)
                 }
-                if let notice = model.notice { NoticeBar(text: notice) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(theme.bg)
@@ -89,6 +96,7 @@ struct MainLayout: View {
                 case .unusualUse: UnusualUseView()
                 case .runningTasks: RunningTasksView()
                 case .serviceOptions: ServiceOptionsView()
+                case .notifications: NotificationsView()
                 }
             }
             .environmentObject(model)

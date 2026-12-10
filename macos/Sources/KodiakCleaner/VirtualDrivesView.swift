@@ -43,7 +43,7 @@ final class VirtualDrivesState: ObservableObject {
                 let state = VirtualDrivesState.shared
                 state.busy = false
                 if !problems.isEmpty { AppModel.shared.tell("The Image Didn't Mount", problems.prefix(5).joined(separator: "\n")) }
-                if problems.count < paths.count { AppModel.shared.showNotice("Mounted \(plural(paths.count - problems.count, "image")).") }
+                if problems.count < paths.count { AppModel.shared.showNotice("Mounted \(plural(paths.count - problems.count, "image")).", kind: .good) }
                 state.load()
             }
         }

@@ -44,6 +44,14 @@ public struct AppSettings: Codable, Equatable {
     public var groupTools = true
     /// Time Guide (Windows 0.9.57.3 [General] ShowTimeGuide, Ted 2026-12-09): the "how long it usually takes" line on tool pages.
     public var showTimeGuide = true
+    /// Settings > General > Notifications (Windows 0.9.64): how long notices stay (0 = until closed) and which kinds show.
+    public var noticeSeconds = Notices.defaultSeconds
+    public var noticeGood = true
+    public var noticeInfo = true
+    public var noticeWarnings = true
+    public var notices: NoticeChoices {
+        NoticeChoices(seconds: noticeSeconds, good: noticeGood, info: noticeInfo, warnings: noticeWarnings)
+    }
     /// Ready Tools (Windows 0.9.63's [Performance], Ted 2026-12-10): Optimized Mode (every tool ready, off), Ready the Tools
     /// You Use Most (on), Read the Lists Again (minutes, 0 = only at start), Unused Tools Give Back Memory (minutes, 0 =
     /// never) and how often each tool was opened (older visits fade).
@@ -155,6 +163,10 @@ public struct AppSettings: Codable, Equatable {
         hiddenTools = get(.hiddenTools, d.hiddenTools)
         groupTools = get(.groupTools, d.groupTools)
         showTimeGuide = get(.showTimeGuide, d.showTimeGuide)
+        noticeSeconds = Notices.normalize(get(.noticeSeconds, d.noticeSeconds))
+        noticeGood = get(.noticeGood, d.noticeGood)
+        noticeInfo = get(.noticeInfo, d.noticeInfo)
+        noticeWarnings = get(.noticeWarnings, d.noticeWarnings)
         optimizedMode = get(.optimizedMode, d.optimizedMode)
         readyAhead = get(.readyAhead, d.readyAhead)
         readyRefreshMinutes = ReadyTools.normalize(get(.readyRefreshMinutes, d.readyRefreshMinutes), ReadyTools.refreshChoices, fallback: ReadyTools.defaultRefresh)

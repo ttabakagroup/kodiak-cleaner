@@ -144,6 +144,13 @@ After each completed, tested change:
    folder's `Application\Mac` holds both.
 Never publish a release unless Ted asks.
 
+## Notices
+Windows 0.9.64 (Ted 2026-12-10): `AppModel.showNotice(text, kind:, asked:)` and `postNotification(..., kind:, asked:)` take a
+NoticeKind (good = green circle + white check, info, warning = warning sign; KodiakCore/Notices.swift, tested). asked (default
+true for in-window notices) always shows; notices that come by themselves follow Settings > General > Notifications
+(noticeSeconds, noticeGood/Info/Warnings, NotificationsView sheet). Dismissible bars take `.autoHide` (NoticeViews.swift).
+Never use the warning sign for good news.
+
 ## Ready Tools
 
 Ready Tools (Ted 2026-12-10, as Windows 0.9.63): rules in KodiakCore/ReadyTools.swift (tested); ReadyToolsRunner.swift reads

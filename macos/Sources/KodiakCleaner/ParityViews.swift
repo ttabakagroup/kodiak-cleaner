@@ -195,28 +195,6 @@ struct Sidebar: View {
     }
 }
 
-/// The short line at the bottom of the window.
-struct NoticeBar: View {
-    var text: String
-    @EnvironmentObject var model: AppModel
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "info.circle.fill").foregroundStyle(theme.accentText).accessibilityHidden(true)
-            Text(text).font(theme.body(13)).foregroundStyle(theme.text)
-            Spacer(minLength: 8)
-            Button { model.notice = nil } label: { Image(systemName: "xmark") }
-                .buttonStyle(.plain).foregroundStyle(theme.muted).accessibilityLabel("Close the Notice")
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surface))
-        .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.line, lineWidth: 1))
-        .padding(.horizontal, 28).padding(.bottom, 12)
-        .onTapGesture { if text.contains("almost full") { model.page = .cleaner; model.notice = nil } }
-    }
-}
-
 // MARK: Check My Mac
 
 struct CheckupView: View {
