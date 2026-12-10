@@ -11,8 +11,8 @@ DUE_SOURCE = os.path.join(ROOT, "Sources", "KodiakCleaner", "DueToolsView.swift"
 TARGET = os.path.join(ROOT, "Sources", "KodiakCleaner", "SettingsIndex.swift")
 PAGES = {"GeneralSettings": "general", "CleaningSettings": "cleaning", "TriggersSettings": "triggers",
          "ToolsSettings": "tools", "AppearanceSettings": "appearance", "SupporterSettings": "supporter",
-         "ApplicationSettings": "application", "DueToolsCard": "tools"}
-PAGE_TITLES = [("general", "General"), ("cleaning", "Cleaning"), ("triggers", "Triggers"), ("tools", "Tools"),
+         "ApplicationSettings": "application", "DueToolsCard": "tools", "UpdatesSettings": "updates"}
+PAGE_TITLES = [("general", "General"), ("cleaning", "Cleaning"), ("triggers", "Triggers"), ("tools", "Tools"), ("updates", "Updates"),
                ("appearance", "Appearance"), ("supporter", "Supporter"), ("application", "Application")]
 STRING = r'"((?:[^"\\]|\\.)*)"'
 

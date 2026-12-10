@@ -112,6 +112,11 @@ struct AboutView: View {
                     }
                     Text(AppInfo.slogan).font(theme.body(14)).foregroundStyle(theme.muted)
                     Caption("Made by \(AppInfo.developer), an independent developer.")
+                    // Check for Updates under the version (as Windows' About).
+                    HStack(spacing: 12) {
+                        Button("Check for Updates") { model.checkForUpdates() }.kcButton(.accent).disabled(model.checkingForUpdates)
+                        Caption(model.updateStatus.isEmpty ? "Checks kodiakcleaner.app for a newer version. Nothing else is sent." : model.updateStatus)
+                    }
                 }
             }
             Card(title: "Your Plan") {
@@ -130,7 +135,7 @@ struct AboutView: View {
                 Button("See All Changes") { model.sheet = .changelog }.kcButton(.secondary)
             }
             Card(title: "Privacy") {
-                Text("Kodiak Cleaner works only on this Mac. It has no telemetry, no ads and no accounts, and it never goes online by itself. Links you click open in your own browser. Settings and history stay in your Library folder.")
+                Text("Kodiak Cleaner works only on this Mac. It has no telemetry, no ads and no accounts, and it only goes online when you ask (Check for Updates, or once a day if you turn on Check for Updates Automatically). Links you click open in your own browser. Settings and history stay in your Library folder.")
                     .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
                 Button("Privacy Policy") { model.showSettings(.privacy) }.kcButton(.secondary)
             }
@@ -154,7 +159,7 @@ struct AboutView: View {
                 }
                 HStack(spacing: 8) {
                     Button("Contact & Feedback") { model.showSettings(.feedback) }.kcButton(.secondary)
-                    Button("Report a Bug") { openLink(Feedback.link(kind: "bug")) }.kcButton(.secondary)
+                    Button("Report a Problem") { model.notice = model.reportProblem() }.kcButton(.secondary)
                     Button("Request a Feature") { openLink(Feedback.link(kind: "idea")) }.kcButton(.secondary)
                     Button("Getting Started") { model.page = .home }.kcButton(.secondary)
                 }

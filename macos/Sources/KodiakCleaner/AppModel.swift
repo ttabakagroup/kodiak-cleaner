@@ -80,7 +80,7 @@ enum Page: String, CaseIterable {
 }
 
 enum SettingsPage: String, CaseIterable {
-    case general, cleaning, triggers, tools, appearance, supporter, feedback, application, undo, changelog, privacy, terms, developer
+    case general, cleaning, triggers, tools, updates, appearance, supporter, feedback, application, undo, changelog, privacy, terms, developer
 }
 
 /// A themed pop-up. Risky choices use the danger style, and Cancel stays the default.
@@ -97,8 +97,10 @@ struct DialogRequest: Identifiable {
     var caution: String? = nil
     var action: (() -> Void)? = nil
     var isDelete: Bool { delete ?? danger }
-    /// A second way to go on (Big Cleaning Safeguard's Clean Without a Backup), shown in the danger style.
+    /// A second way to go on (Big Cleaning Safeguard's Clean Without a Backup), shown in the danger style unless otherPlain
+    /// (See What's New on the update pop-up).
     var other: String? = nil
+    var otherPlain = false
     var otherAction: (() -> Void)? = nil
 }
 
@@ -138,6 +140,7 @@ final class AppModel: ObservableObject {
             if settings.showMenuBarIcon != oldValue.showMenuBarIcon { MenuBarIcon.shared.update(settings.showMenuBarIcon) }
             // As on Windows: turning on Close to the Menu Bar also starts Kodiak Cleaner in the menu bar at login.
             if settings.closeToMenuBar && !oldValue.closeToMenuBar && !settings.startInMenuBar { settings.startInMenuBar = true }
+            if settings.minimizeToMenuBar && !oldValue.minimizeToMenuBar && !settings.startInMenuBar { settings.startInMenuBar = true }
             if settings.startInMenuBar != oldValue.startInMenuBar { LoginItem.set(settings.startInMenuBar) }
             if settings != oldValue { settings.save() }
         }
@@ -229,6 +232,68 @@ final class AppModel: ObservableObject {
     }
 
     func ask(_ request: DialogRequest) { dialog = request }
+
+    /// Check for Updates (2026-12-10, as Windows and Linux): About, Settings > Updates and once a day at start when Check for
+    /// Updates Automatically is on. quiet (the start-up check) says nothing unless a new version is found.
+    @Published var updateStatus = ""
+    @Published var checkingForUpdates = false
+
+    func checkForUpdates(quiet: Bool = false) {
+        guard !checkingForUpdates else { return }
+        checkingForUpdates = true
+        if !quiet { updateStatus = "Checking…" }
+        Task { @MainActor in
+            defer { checkingForUpdates = false }
+            do {
+                let found = try await UpdateCheck.check()
+                settings.lastUpdateCheck = Date().timeIntervalSince1970
+                guard let info = found else {
+                    if !quiet { updateStatus = "You have the newest version (\(AppInfo.versionName))." }
+                    return
+                }
+                updateStatus = "\(AppInfo.versionName(info.version, channel: AppInfo.channel)) is available."
+                offerUpdate(info)
+            } catch {
+                ActivityLog.log("Updates", "Couldn't check for updates: \(error.localizedDescription)")
+                if !quiet { updateStatus = error.localizedDescription }
+            }
+        }
+    }
+
+    func offerUpdate(_ info: UpdateCheck.Info) {
+        let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
+        ask(DialogRequest(title: "\(name) Is Available",
+                          message: "You have \(AppInfo.versionName). Download and Open saves the new version to your Downloads folder, checks it and opens it; drag Kodiak Cleaner to Applications to replace this copy.",
+                          confirm: "Download and Open", cancel: "Not Now",
+                          action: { self.installUpdate(info) },
+                          other: "See What's New", otherPlain: true, otherAction: { NSWorkspace.shared.open(UpdateCheck.changesURL) }))
+    }
+
+    func installUpdate(_ info: UpdateCheck.Info) {
+        updateStatus = "Downloading \(AppInfo.versionName(info.version, channel: AppInfo.channel))…"
+        Task { @MainActor in
+            do {
+                let dmg = try await UpdateCheck.downloadDMG(info)
+                updateStatus = "\(dmg.lastPathComponent) is in your Downloads folder."
+                NSWorkspace.shared.open(dmg)
+            } catch {
+                ActivityLog.log("Updates", "Couldn't download the update: \(error.localizedDescription)")
+                updateStatus = error.localizedDescription
+                ask(DialogRequest(title: "Couldn't Download the Update", message: error.localizedDescription, cancel: nil))
+            }
+        }
+    }
+
+    /// Report a Problem (Windows 0.9.60): copies the problem report and opens the contact form on Bug Report.
+    @discardableResult
+    func reportProblem() -> String {
+        let text = ProblemReport.report()
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        if let link = Feedback.link(kind: "bug") { NSWorkspace.shared.open(link) }
+        ActivityLog.log("Feedback", "Report a Problem: report copied; the contact form opened.")
+        return "Your problem report is copied. In the form that just opened, click the message box, press Command-V, add what happened and press Send Message."
+    }
 
     /// Search Settings (Find a Tool's link when no tool matches, as Windows 0.9.52): opens the page with the first card
     /// or switch that holds every word and scrolls to it. Returns false when nothing matched.
@@ -335,6 +400,9 @@ final class AppModel: ObservableObject {
             UnusualUseWatch.shared.start()
             HiddenActivityWatch.shared.start()
             RunningTasks.startWatching()   // times each job for the Time Guide (Windows 0.9.57.3)
+            if UpdateCheck.isDue(enabled: settings.checkUpdatesAutomatically, lastCheck: settings.lastUpdateCheck) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 30) { self.checkForUpdates(quiet: true) }
+            }
             let quick = settings.driveHealthQuick
             DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
                 DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")

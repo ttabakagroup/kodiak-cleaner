@@ -17,8 +17,14 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   GitHub Mac, then force-pushes the results (ZIP, DMG, screenshots, logs) to the `macos-dev-builds` branch.
 
 ## Privacy and Safety
-- No telemetry, analytics, crash reporting, ads, upsells, accounts or background services. No network code at all
-  (`tests/check_source.py` fails on URLSession and friends). Links open in the person's own browser.
+- No telemetry, analytics, crash reporting, ads, upsells, accounts or background services. No network code at all except
+  `KodiakCore/UpdateCheck.swift` (`tests/check_source.py` fails on URLSession and friends anywhere else). Links open in the
+  person's own browser. Check for Updates (2026-12-10, as Windows/Linux): updates/mac.json on click or once a day at start with
+  `checkUpdatesAutomatically` (off by default); once Resources/keys/update-public.pem exists only a file signed with Ted's update
+  key (Windows' 7 payload lines, channel "mac", DMG then ZIP) is trusted; Download and Open checks the DMG's SHA-256, saves it to
+  ~/Downloads and opens it. `ActivityLog` (Logs/Kodiak Cleaner yyyy-MM.log, 12 kept) notes update checks and errors;
+  Report a Problem (`ProblemReport`, `AppModel.reportProblem`) copies details + up to 15 recent error lines (home, computer and
+  user names replaced) and opens the form on Bug Report. Never send it from the app.
 - The one exception to "no nags" is the support reminder (Ted, 2026-10-10; same as Windows 0.8.55): see Interface.
   Nothing else may ask for money or nag.
 - No remote resources. Fredoka Regular + SemiBold (with the OFL) are bundled and registered for this process only; every color scheme uses Fredoka for all text (Ted, 0.8.16); icons are SF Symbols or the apps' own icons.

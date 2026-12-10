@@ -105,9 +105,12 @@ def check_colors(errors):
 
 
 def check_no_network(errors):
-    """Kodiak Cleaner never goes online by itself: no networking code at all. Links open in the person's browser."""
+    """Kodiak Cleaner never goes online by itself: no networking code anywhere but UpdateCheck.swift (Check for Updates,
+    2026-12-10: only on click or the once-a-day switch, only kodiakcleaner.app). Links open in the person's browser."""
     banned = re.compile(r"\b(URLSession|URLRequest|NWConnection|NWPathMonitor|CFNetwork|WKWebView|Data\(contentsOf: URL\(string)")
     for path in swift_files():
+        if path.name == "UpdateCheck.swift":
+            continue
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if banned.search(line):
                 errors.append(f"Network code: {path.name}:{number}: {line.strip()}")

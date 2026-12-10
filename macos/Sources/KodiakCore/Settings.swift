@@ -10,6 +10,9 @@ public struct AppSettings: Codable, Equatable {
     public var showMenuBarIcon = true
     /// Close to the Menu Bar (the Windows edition's Close to System Tray): closing the window keeps Kodiak Cleaner running.
     public var closeToMenuBar = false
+    /// Minimize to the Menu Bar (the Windows edition's Minimize to System Tray): the yellow minimize button hides the window
+    /// to the menu bar instead of the Dock.
+    public var minimizeToMenuBar = false
     /// Start in the Menu Bar When You Log In (Windows 0.9.51's Start in the System Tray When Windows Starts): a login item
     /// that starts with no window, only the menu bar icon.
     public var startInMenuBar = false
@@ -51,6 +54,9 @@ public struct AppSettings: Codable, Equatable {
     public var dueAutoRun = false
     /// Program Updates asks before its first online check (Homebrew, mas and Software Update look versions up online).
     public var programUpdatesAllowed = false
+    /// Check for Updates (2026-12-10, as the Windows and Linux editions): off until turned on; at most once a day at start.
+    public var checkUpdatesAutomatically = false
+    public var lastUpdateCheck: Double = 0
     public var dueDays: [String: Int] = [:]
     public var dueQuietUntil: Double? = nil
     public var lowSpaceWarned: [String] = []
@@ -119,6 +125,7 @@ public struct AppSettings: Codable, Equatable {
         showWhatsNew = get(.showWhatsNew, d.showWhatsNew)
         showMenuBarIcon = get(.showMenuBarIcon, d.showMenuBarIcon)
         closeToMenuBar = get(.closeToMenuBar, d.closeToMenuBar)
+        minimizeToMenuBar = get(.minimizeToMenuBar, d.minimizeToMenuBar)
         startInMenuBar = get(.startInMenuBar, d.startInMenuBar)
         openTo = get(.openTo, d.openTo)
         lastPage = get(.lastPage, d.lastPage)
@@ -145,6 +152,8 @@ public struct AppSettings: Codable, Equatable {
         dueRemind = get(.dueRemind, d.dueRemind)
         dueAutoRun = get(.dueAutoRun, d.dueAutoRun)
         programUpdatesAllowed = get(.programUpdatesAllowed, d.programUpdatesAllowed)
+        checkUpdatesAutomatically = get(.checkUpdatesAutomatically, d.checkUpdatesAutomatically)
+        lastUpdateCheck = get(.lastUpdateCheck, d.lastUpdateCheck)
         dueDays = get(.dueDays, d.dueDays)
         dueQuietUntil = (try? c.decodeIfPresent(Double.self, forKey: .dueQuietUntil)) ?? nil
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil

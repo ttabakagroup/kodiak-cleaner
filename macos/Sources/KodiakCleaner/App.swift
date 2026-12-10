@@ -172,6 +172,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let arguments = CommandLine.arguments
         MainActor.assumeIsolated {
             MenuBarIcon.shared.update(AppModel.shared.settings.showMenuBarIcon)
+            // Minimize to the Menu Bar: put the window back from the Dock and hide it to the menu bar instead.
+            NotificationCenter.default.addObserver(forName: NSWindow.didMiniaturizeNotification, object: nil, queue: .main) { note in
+                MainActor.assumeIsolated {
+                    guard AppModel.shared.settings.minimizeToMenuBar, !Motion.still,
+                          let window = note.object as? NSWindow else { return }
+                    window.deminiaturize(nil)
+                    MenuBarIcon.shared.hideToMenuBar()
+                }
+            }
             if AppModel.shared.settings.startInMenuBar && LoginItem.launchedAtLogin(notification) && !Motion.still {
                 // Started at login: wait in the menu bar (after SwiftUI has put its window up).
                 DispatchQueue.main.async { MenuBarIcon.shared.hideToMenuBar() }

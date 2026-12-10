@@ -16,6 +16,7 @@ struct SettingsView: View {
             (.cleaning, "Cleaning", "sparkles"),
             (.triggers, "Triggers", "bolt.horizontal.circle"),
             (.tools, "Tools", "sidebar.left"),
+            (.updates, "Updates", "arrow.down.circle"),
             (.appearance, "Appearance", "paintpalette"),
             (.supporter, "Supporter", "heart"),
             (.feedback, "Contact & Feedback", "envelope"),
@@ -182,6 +183,7 @@ struct SettingsView: View {
         case .cleaning: CleaningSettings()
         case .triggers: TriggersSettings()
         case .tools: ToolsSettings()
+        case .updates: UpdatesSettings()
         case .appearance: AppearanceSettings()
         case .supporter: SupporterSettings()
         case .feedback: FeedbackSettings()
@@ -223,6 +225,8 @@ private struct GeneralSettings: View {
                       isOn: $model.settings.showMenuBarIcon)
             SwitchRow(title: "Close to the Menu Bar", help: "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good.",
                       isOn: $model.settings.closeToMenuBar)
+            SwitchRow(title: "Minimize to the Menu Bar", help: "Minimizing hides Kodiak Cleaner in the menu bar instead of the Dock. Click its icon and choose Open Kodiak Cleaner to bring it back.",
+                      isOn: $model.settings.minimizeToMenuBar)
         }
         Card(title: "Opening Kodiak Cleaner", subtitle: "Where Kodiak Cleaner opens, and whether it starts when you log in.") {
             PickerRow(title: "Open To", help: "The page Kodiak Cleaner shows when it starts and each time you open it again from the menu bar. Last Page Used picks up where you left off.") {
@@ -707,8 +711,28 @@ private struct SupporterSettings: View {
     }
 }
 
-private struct FeedbackSettings: View {
+private struct UpdatesSettings: View {
+    @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
+
+    var body: some View {
+        PageHeader(title: "Updates", subtitle: "Get new versions of Kodiak Cleaner from kodiakcleaner.app.")
+        Card(title: "Updates", subtitle: "Kodiak Cleaner only goes online when you click Check for Updates, or once a day at start-up when Check for Updates Automatically is on. It reads one small file from kodiakcleaner.app; downloads are checked against their SHA-256 and Ted's signature before they're used.") {
+            HStack(spacing: 14) {
+                Caption(model.updateStatus.isEmpty ? "You have \(AppInfo.versionName)." : model.updateStatus)
+                Spacer()
+                Button("Check for Updates") { model.checkForUpdates() }.kcButton(.accent).disabled(model.checkingForUpdates)
+            }
+            SwitchRow(title: "Check for Updates Automatically", help: "Looks once a day when Kodiak Cleaner starts and tells you when a new version is out.",
+                      isOn: $model.settings.checkUpdatesAutomatically)
+        }
+    }
+}
+
+private struct FeedbackSettings: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.theme) private var theme
+    @State private var status = ""
 
     var body: some View {
         PageHeader(title: "Contact & Feedback", subtitle: "Questions, bugs and ideas go straight to Ted.")
@@ -721,14 +745,17 @@ private struct FeedbackSettings: View {
             Text("Tell us what's working, what isn't, and what you'd like next. Missing a feature you'd like? Let us know and we'll look into it.")
                 .font(theme.body(13)).foregroundStyle(theme.text)
             HStack(spacing: 8) {
-                ForEach([("feedback", "Send Feedback"), ("bug", "Report a Bug"), ("idea", "Request a Feature"), ("security", "Security")],
-                        id: \.0) { kind, title in
-                    Button(title) { openLink(Feedback.link(kind: kind)) }.kcButton(.accent)
-                }
+                // As Windows: only Send Feedback is filled; Report a Problem (was Report a Bug, 2026-12-10) also copies a short report.
+                Button("Send Feedback") { openLink(Feedback.link(kind: "feedback")) }.kcButton(.accent)
+                Button("Report a Problem") { status = model.reportProblem() }.kcButton(.secondary)
+                    .help("Copies a short problem report (version, macOS and recent errors, never your files or name) and opens the contact form. Paste it in and press Send Message.")
+                Button("Request a Feature") { openLink(Feedback.link(kind: "idea")) }.kcButton(.secondary)
+                Button("Security") { openLink(Feedback.link(kind: "security")) }.kcButton(.secondary)
             }
-            Caption("Each button opens the contact form on the Kodiak Cleaner website in your browser, with the topic and version already filled in. Nothing is sent until you send it there.")
+            Caption("Each button opens the contact form on the Kodiak Cleaner website in your browser, with the topic and version already filled in. Report a Problem also copies a short report to paste in. Nothing is sent until you send it there.")
+            if !status.isEmpty { Text(status).font(theme.body(13)).foregroundStyle(theme.text) }
         }
-        Card(title: "Details for Your Report", subtitle: "Copy these into a bug report if they help. They never include files, folders, user names or what was found.") {
+        Card(title: "Details for Your Report", subtitle: "Report a Problem copies these for you, with the recent errors from the activity log. They never include your files, folders, name or anything that was found.") {
             Text(Feedback.details()).font(.system(size: 12, design: .monospaced)).foregroundStyle(theme.text).textSelection(.enabled)
                 .padding(10).frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surfaceAlt))
@@ -742,7 +769,7 @@ private struct FeedbackSettings: View {
             Text("★★★★★").foregroundStyle(theme.accentText).accessibilityLabel("Five stars")
             Caption("If Kodiak Cleaner has earned it, please star it on GitHub. There's no store listing yet.")
             HStack(spacing: 12) {
-                Button("Star on GitHub") { openLink(AppInfo.projectURL) }.kcButton(.primary)
+                Button("Star on GitHub") { openLink(AppInfo.projectURL) }.kcButton(.secondary)
                 Caption("Before leaving a negative review, please contact us first so we can address any issues and meet your needs.")
             }
         }
