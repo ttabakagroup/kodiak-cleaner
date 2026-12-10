@@ -451,6 +451,7 @@ private struct ToolsSettings: View {
 
     var body: some View {
         PageHeader(title: "Tools", subtitle: "How tools open, when they remind you, and which show in the sidebar.")
+        ReadyToolsSettings()
         DueToolsCard()
         Card(title: "Simple and Advanced Views", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting.") {
             PickerRow(title: "Open Tools In", help: "Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple).") {
@@ -485,6 +486,39 @@ private struct ToolsSettings: View {
         let total = Page.tools.count
         return hidden == 0 ? "All \(total) tools are shown. Right-click a tool in the sidebar to hide it."
                            : "\(total - hidden) of \(total) tools are shown."
+    }
+}
+
+/// Ready Tools (the Windows edition 0.9.63, Ted 2026-12-10): same rows and words as Windows and Linux.
+private struct ReadyToolsSettings: View {
+    @EnvironmentObject var model: AppModel
+    @ObservedObject private var ready = ReadyToolsRunner.shared
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Card(title: "Ready Tools", subtitle: "A tool that's ready opens at once, with its list already read, like Task Manager's list of programs. A few seconds after Kodiak Cleaner starts, it gets the tools you're likely to open next ready in the background, one at a time. Resting the pointer on a tool in the sidebar gets it ready before you click.") {
+            Text(ready.summary).font(theme.body(12, weight: .semibold)).foregroundStyle(theme.text)
+            SwitchRow(title: "Optimized Mode", help: "Gets every tool ready when Kodiak Cleaner starts and keeps it ready, so each one opens instantly. Uses more memory while Kodiak Cleaner is open.",
+                      isOn: $model.settings.optimizedMode)
+            PickerRow(title: "Read the Lists Again", help: "Reads the lists of tools you aren't looking at again on a schedule, so they stay current. Never while a tool is working or the Mac is on battery.") {
+                Picker("Read the Lists Again", selection: Binding(get: { ReadyTools.normalize(model.settings.readyRefreshMinutes, ReadyTools.refreshChoices, fallback: ReadyTools.defaultRefresh) },
+                                                                  set: { model.settings.readyRefreshMinutes = $0 })) {
+                    ForEach(ReadyTools.refreshChoices, id: \.self) { Text($0.label).tag($0.minutes) }
+                }.labelsHidden().frame(width: 170)
+            }
+            .subSetting()
+            .disabled(!model.settings.optimizedMode)
+            SwitchRow(title: "Ready the Tools You Use Most", help: "Up to six: the page Kodiak Cleaner opens to, the tools you open most lately, then your Favorites. Optimized Mode covers every tool.",
+                      isOn: $model.settings.readyAhead)
+                .disabled(model.settings.optimizedMode)
+            PickerRow(title: "Unused Tools Give Back Memory", help: "A tool you haven't opened for this long lets go of its list. Your likely tools stay ready, and anything a tool is still doing or holding for you stays. Optimized Mode keeps every tool.") {
+                Picker("Unused Tools Give Back Memory", selection: Binding(get: { ReadyTools.normalize(model.settings.readyFreeAfterMinutes, ReadyTools.freeAfterChoices, fallback: ReadyTools.defaultFreeAfter) },
+                                                                           set: { model.settings.readyFreeAfterMinutes = $0 })) {
+                    ForEach(ReadyTools.freeAfterChoices, id: \.self) { Text($0.label).tag($0.minutes) }
+                }.labelsHidden().frame(width: 170)
+            }
+            .disabled(model.settings.optimizedMode)
+        }
     }
 }
 

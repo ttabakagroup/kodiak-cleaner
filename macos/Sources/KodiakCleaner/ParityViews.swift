@@ -173,6 +173,7 @@ struct Sidebar: View {
             Label(page.title, systemImage: page.icon).labelStyle(SidebarLabelStyle())
         }
         .kcButton(.nav(selected: model.page == page))
+        .onHover { ReadyToolsRunner.shared.hovered(page, $0) }   // Ready Tools: resting on a tool gets it ready
         .overlay(alignment: .leading) {
             if model.page == page {
                 Capsule().fill(theme.accent).frame(width: 3, height: 18)
