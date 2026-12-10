@@ -5,6 +5,11 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.59 Beta] - 2026-12-10
+
+### Improved
+- Time Guide: the line that says how long a page's jobs usually take (like Analyze, Clean and Fix the Registry on the Cleaner) now sits along the bottom of the page instead of the top, with the jobs spaced evenly across it. The corner card for work running on another page moves up so it never covers it.
+
 ## [0.9.58 Beta] - 2026-12-10
 
 ### New
