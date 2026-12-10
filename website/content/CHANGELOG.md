@@ -5,6 +5,22 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [Unreleased]
 
+## [0.9.58 Beta] - 2026-12-10
+
+### New
+- Every tool now says what it's doing while it runs. Under the progress bar (and in the corner card and Running Tasks) you see the step it's on in plain words, what that step means and how long it usually takes. Integrity Check names each of Windows' own steps, like "Step 4 of 4: Checking the change journal on C:", with estimates for your drive's size and type.
+- Time Guide: a line at the top of each tool page says how long its jobs usually take. Kodiak Cleaner times every step on this PC, shows your own average next to it, and after a run says how long it took and whether that was faster or slower than usual (the first run just says how long it took). The times stay on this PC; open them from Settings > Tools > Time Guide, where you can also turn the line off.
+
+### Fixed
+- Integrity Check's Drive File System check no longer looks stuck at 99%. Windows' check reaches 99% before its last part (checking the drive's change journal), which gives no percentage and can take minutes on a busy drive. That part now has its own step, explanation and moving bar.
+
+### Improved
+- Drive File System checks finish sooner: Windows' online check now runs in its faster mode.
+- Smaller download: Kodiak Cleaner no longer carries .NET's built-in messages in 13 other languages or the parts only a developer's debugger uses. The program is about 6 MB smaller and works the same.
+- Kodiak Cleaner tidies up after itself in your Temp folder. Each version unpacked about 10 MB of its built-in Windows parts to Temp\.net the first time it ran, and those copies were never removed, so every update left one behind. Now only the copy in use is kept.
+- Checking for updates and reading what an update brings use less data: the website's answers come compressed.
+- Smaller download again: the icons by the clock (the tray icon, the CPU and Memory readout and the moving icon) and their menus are now drawn by Kodiak Cleaner itself instead of a whole extra Windows library. The program is about 8 MB smaller. The menus look and work the same.
+
 ## [0.9.57 Beta] - 2026-12-09
 
 ### Improved

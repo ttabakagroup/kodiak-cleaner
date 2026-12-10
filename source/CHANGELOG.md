@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.

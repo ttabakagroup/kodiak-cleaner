@@ -1,5 +1,15 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.37 Dev] - 2026-12-09
+
+### Added
+- **Time Guide** (as the Windows edition 0.9.58): every tool page has a line at the top with how long each of its jobs usually takes and, once you've run it, your own average on this computer. After a run it says how long that run took and whether it was faster or slower than usual; the first run just says how long it took. Turn it off with Settings > Tools > Time Guide > Show How Long Tools Take.
+- **Each job explains itself while it runs**: under the progress bar (and in Running Tasks) you see what it's doing now, what that means and how long it usually takes. Integrity Check, Defrag and TRIM and USB Writer now show up in Running Tasks too.
+- **Step times**: every finished job is timed and kept on this computer in `~/.local/share/kodiak-cleaner/Logs/Step Times.csv` (the newest 5000), to compare over time in a spreadsheet. Settings > Tools > Time Guide > Open Step Times opens it. Stopped or failed runs aren't counted.
+
+### Improved
+- **Integrity Check** says what each check is doing under Check Everything, on its own line, instead of just "Checking…".
+
 ## [0.8.36 Dev] - 2026-12-09
 
 ### Improved
