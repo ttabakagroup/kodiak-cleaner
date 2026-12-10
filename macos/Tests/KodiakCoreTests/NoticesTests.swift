@@ -49,4 +49,10 @@ final class NoticesTests: XCTestCase {
         XCTAssertEqual(s.noticeSeconds, 120)
         XCTAssertTrue(s.noticeWarnings)
     }
+
+    func testMenuBarAnswerTitles() {
+        XCTAssertEqual(TrayUpdate.resultTitle(.good), "You're Up to Date")
+        XCTAssertEqual(TrayUpdate.resultTitle(.warning), "Couldn't Update")
+        XCTAssertEqual(TrayUpdate.resultTitle(.info), "Kodiak Cleaner Update")
+    }
 }

@@ -322,13 +322,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Menu bar Check for Updates answers a click, so its notices always show (Windows 0.9.64).
+    /// Menu bar Check for Updates answers in a pop-up of its own under the menu bar (Windows 0.9.64, Ted 2026-12-10: "a pop-up
+    /// appears with the green check mark"), so it shows even with notifications off. Answers to a click always show.
     private func tellFromMenuBar(_ text: String, kind: NoticeKind = .info) {
-        if NSApp.windows.contains(where: { $0.canBecomeMain && $0.isVisible }) {
-            showNotice(text, kind: kind)
-        } else {
-            postNotification(AppInfo.name, text, kind: kind, asked: true)
-        }
+        MenuBarAnswer.show(kind, text)
     }
 
     func checkForUpdates(quiet: Bool = false) {
