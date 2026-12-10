@@ -311,7 +311,7 @@
     </Style>
 
     <!-- Check for Updates (Views/UpdateButton, Ted 2026-12-06): an accent button that shows its work in its own space. Sweep is the
-         soft fill that crosses it while checking, Edge the line that runs round it while an update downloads. Set its Width where
+         soft fill that crosses it while checking and downloading, Edge the line that runs round it while an update downloads. Set its Width where
          it's used so a longer label never moves anything. It stays at full strength while busy (it's disabled then, but working). -->
     <Style TargetType="views:UpdateButton" BasedOn="{StaticResource AccentButton}">
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -328,6 +328,10 @@
                                             <Setter Property="Visibility" Value="Hidden" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Phase, RelativeSource={RelativeSource AncestorType=views:UpdateButton}}" Value="Checking">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <!-- And while an update downloads, under the edge line (Ted, 2026-12-10). -->
+                                                <DataTrigger Binding="{Binding Phase, RelativeSource={RelativeSource AncestorType=views:UpdateButton}}" Value="Downloading">
                                                     <Setter Property="Visibility" Value="Visible" />
                                                 </DataTrigger>
                                             </Style.Triggers>

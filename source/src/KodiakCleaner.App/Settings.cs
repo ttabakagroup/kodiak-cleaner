@@ -198,6 +198,8 @@ public sealed class Settings
     public string Accent { get; set; } = "";
     /// <summary>Text Size in percent (Ted, 2026-10-24): every window scaled by it, on top of Windows' display scaling. See <see cref="TextScale"/>.</summary>
     public int TextSize { get; set; } = KodiakCleaner.Core.Util.TextSize.Default;
+    /// <summary>Settings › Appearance › Size (Ted, 2026-12-10): Compact, Medium (default) or Large, [Appearance] Size.</summary>
+    public KodiakCleaner.Core.Util.AppSize AppSize { get; set; } = KodiakCleaner.Core.Util.AppSizes.Default;
     /// <summary>How the Archives and Discs toolbar fits a narrow window (Ted, 2026-11-27). See <see cref="Views.GroupToolbar"/>.</summary>
     public KodiakCleaner.Core.Util.ToolbarLayout ArchivesToolbar { get; set; } = KodiakCleaner.Core.Util.ToolbarLayouts.Default;
 
@@ -515,6 +517,7 @@ public sealed class Settings
         if (!Version.TryParse(LastSeenVersion, out var seen) || seen < DangerOnSince) StrongDangerCues = true;
         RainbowProgress = ini.GetBool("Appearance", "RainbowProgress", RainbowProgress);
         TextSize = KodiakCleaner.Core.Util.TextSize.Normalize(ini.GetInt("Appearance", "TextSize", TextSize));
+        AppSize = KodiakCleaner.Core.Util.AppSizes.Parse(ini.Get("Appearance", "Size"));
         ArchivesToolbar = KodiakCleaner.Core.Util.ToolbarLayouts.Parse(ini.Get("Appearance", "ArchivesToolbar"));
 
         RemovedExtensions = (ini.Get("Extensions", "Removed") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
@@ -673,6 +676,7 @@ public sealed class Settings
         ini.Set("Appearance", "StrongDangerWarnings", StrongDangerCues);
         ini.Set("Appearance", "RainbowProgress", RainbowProgress);
         ini.Set("Appearance", "TextSize", TextSize);
+        ini.Set("Appearance", "Size", KodiakCleaner.Core.Util.AppSizes.Name(AppSize));
         ini.Set("Appearance", "ArchivesToolbar", ArchivesToolbar.ToString());
 
         if (CheckedTargets is not null) ini.Set("Cleaner", "CheckedTargets", string.Join(",", CheckedTargets));

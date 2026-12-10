@@ -36,10 +36,15 @@ public sealed class UpdateButton : Button
     private FrameworkElement? _icon, _sweep;
     private Rectangle? _edge;
     private readonly RotateTransform _turn = new();
+    /// <summary>The download arrow dropping while an update downloads (Ted, 2026-12-10).</summary>
+    private readonly TranslateTransform _drop = new();
+    private readonly TransformGroup _moves = new();
     private readonly ScaleTransform _fill = new(0, 1);
 
     public UpdateButton()
     {
+        _moves.Children.Add(_turn);
+        _moves.Children.Add(_drop);
         IsVisibleChanged += (_, _) => Loop();
         Unloaded += (_, _) => Loop();
         Loaded += (_, _) => { Loop(); DrawEdge(); };
@@ -53,7 +58,7 @@ public sealed class UpdateButton : Button
         _icon = GetTemplateChild("Icon") as FrameworkElement;
         _sweep = GetTemplateChild("Sweep") as FrameworkElement;
         _edge = GetTemplateChild("Edge") as Rectangle;
-        if (_icon is not null) { _icon.RenderTransformOrigin = new Point(0.5, 0.5); _icon.RenderTransform = _turn; }
+        if (_icon is not null) { _icon.RenderTransformOrigin = new Point(0.5, 0.5); _icon.RenderTransform = _moves; }
         if (_sweep is not null) { _sweep.RenderTransformOrigin = new Point(0, 0.5); _sweep.RenderTransform = _fill; }
         PhaseChanged(Phase);
     }
@@ -75,19 +80,48 @@ public sealed class UpdateButton : Button
             var pop = new ScaleTransform(0.4, 0.4);
             _icon.RenderTransform = pop;
             var grow = new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(360)) { EasingFunction = MotionFx.Glide };
-            grow.Completed += (_, _) => { if (_icon.RenderTransform == pop) _icon.RenderTransform = _turn; };
+            grow.Completed += (_, _) => { if (_icon.RenderTransform == pop) _icon.RenderTransform = _moves; };
             pop.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
             pop.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
         }
     }
 
-    /// <summary>The only repeating motion: on while checking and on screen with animations on, removed (not paused) otherwise.</summary>
+    /// <summary>
+    /// The only repeating motions: while checking, the arrows turn and a soft fill sweeps across; while an update downloads (from
+    /// this button, the update banner or the automatic check), the download arrow keeps dropping into place and the same soft
+    /// sweep runs under the edge line (Ted, 2026-12-10: "animates, indicating that a new build is being downloaded"). On only
+    /// while on screen with animations on, removed (not paused) otherwise.
+    /// </summary>
     private void Loop()
     {
-        bool run = Phase == UpdatePhase.Checking && IsLoaded && IsVisible && Motion.Instance.Enabled;
-        if (run)
-        {
+        bool on = IsLoaded && IsVisible && Motion.Instance.Enabled;
+        bool checking = on && Phase == UpdatePhase.Checking;
+        bool downloading = on && Phase == UpdatePhase.Downloading;
+        if (checking)
             _turn.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1)) { RepeatBehavior = RepeatBehavior.Forever });
+        else
+        {
+            _turn.BeginAnimation(RotateTransform.AngleProperty, null);
+            _turn.Angle = 0;
+        }
+        if (downloading)
+        {
+            var drop = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever, Duration = TimeSpan.FromMilliseconds(1100) };
+            drop.KeyFrames.Add(new DiscreteDoubleKeyFrame(-5, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+            drop.KeyFrames.Add(new EasingDoubleKeyFrame(1.5, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(650)), MotionFx.Soft));
+            drop.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(900)), MotionFx.Soft));
+            drop.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1100))));
+            _drop.BeginAnimation(TranslateTransform.YProperty, drop);
+            _icon?.BeginAnimation(OpacityProperty, Blink());
+        }
+        else
+        {
+            _drop.BeginAnimation(TranslateTransform.YProperty, null);
+            _drop.Y = 0;
+            _icon?.BeginAnimation(OpacityProperty, null);
+        }
+        if (checking || downloading)
+        {
             var sweep = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever, Duration = TimeSpan.FromMilliseconds(1400) };
             sweep.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
             sweep.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1100)), MotionFx.Soft));
@@ -97,13 +131,21 @@ public sealed class UpdateButton : Button
         }
         else
         {
-            _turn.BeginAnimation(RotateTransform.AngleProperty, null);
             _fill.BeginAnimation(ScaleTransform.ScaleXProperty, null);
             _sweep?.BeginAnimation(OpacityProperty, null);
-            _turn.Angle = 0;
             // With animations off the check still shows: a still, half-filled button.
             _fill.ScaleX = Phase == UpdatePhase.Checking ? 0.5 : 0;
         }
+    }
+
+    /// <summary>The arrow fades in as it drops in, so the motion reads as "coming down".</summary>
+    private static DoubleAnimationUsingKeyFrames Blink()
+    {
+        var a = new DoubleAnimationUsingKeyFrames { RepeatBehavior = RepeatBehavior.Forever, Duration = TimeSpan.FromMilliseconds(1100) };
+        a.KeyFrames.Add(new DiscreteDoubleKeyFrame(0.2, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        a.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(400))));
+        a.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1100))));
+        return a;
     }
 
     private static DoubleAnimationUsingKeyFrames Fade()

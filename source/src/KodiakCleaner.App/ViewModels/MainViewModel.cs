@@ -151,6 +151,13 @@ public sealed class MainViewModel : ObservableObject
         BackgroundTasks.Changed += UpdateCornerTask;
         BackgroundTasks.Changed += UpdateTimeGuide;
         SettingsViewModel.TimeGuideChanged += UpdateTimeGuide;
+        SettingsViewModel.AppSizeChanged += () => { OnPropertyChanged(nameof(PageMargin)); OnPropertyChanged(nameof(GuidePadding)); };
+        HideTimeGuideCommand = new RelayCommand(() =>
+        {
+            SettingsPage.HideTimeGuide();
+            Notice = "The Time Guide is hidden. Turn it back on in Settings › Tools › Time Guide.";
+            return Task.CompletedTask;
+        });
         _cornerDelay.Tick += (_, _) => { _cornerDelay.Stop(); UpdateCornerTask(); };
         OpenCornerTaskCommand = new RelayCommand(() =>
         {
@@ -673,6 +680,20 @@ public sealed class MainViewModel : ObservableObject
         public string Rest => Mine.Length == 0 ? Usual : Usual + " · " + Mine;
         /// <summary>The jobs not shown, for "and N more".</summary>
         public string? Tip { get; init; }
+    }
+
+    /// <summary>The X on the Time Guide line: hides it (Settings › Tools › Time Guide turns it back on).</summary>
+    public ICommand HideTimeGuideCommand { get; }
+
+    /// <summary>The page area's margin and the Time Guide's padding: tighter at Settings › Appearance › Size › Compact.</summary>
+    public System.Windows.Thickness PageMargin
+    {
+        get { var m = AppSizes.PageMargin(Settings.Current.AppSize); return new(m.Left, m.Top, m.Right, m.Bottom); }
+    }
+
+    public System.Windows.Thickness GuidePadding
+    {
+        get { var p = AppSizes.GuidePadding(Settings.Current.AppSize); return new(p.Sides, p.TopBottom, p.Sides, p.TopBottom); }
     }
 
     private const int TimeGuideShown = 4;

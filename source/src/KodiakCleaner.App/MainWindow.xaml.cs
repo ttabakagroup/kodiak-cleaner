@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Input;
 using KodiakCleaner.App.ViewModels;
 using KodiakCleaner.Core.About;
@@ -16,6 +17,7 @@ public partial class MainWindow : Window
         LogoDance.Attach(Logo);
         DataContext = _vm = new MainViewModel();
         ApplySidebar();
+        SettingsViewModel.AppSizeChanged += ApplyLargeSize; // Settings > Appearance > Size (Ted, 2026-12-10)
         _vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(MainViewModel.SidebarCollapsed) or nameof(MainViewModel.SidebarLocked)) ApplySidebar();
@@ -85,11 +87,29 @@ public partial class MainWindow : Window
         LowSpaceWatch.Start(); // Low Space Alert (0.9.43)
         UnusualUseWatch.Start(); // Is This Normal? (Ted, 2026-12-07): half a minute after start, then hourly
         DueToolsWatch.Start(_vm); // Tools That Are Due (Ted, 2026-12-06): a minute after start, then hourly
-        await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: true);
+        await UpdateService.AutoCheckAsync(atStartup: true);
         // Intervals shorter than a session (Every Hour, Every 4 Hours) are checked while Kodiak Cleaner stays open.
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
-        timer.Tick += async (_, _) => await UpdateService.AutoCheckAsync(msg => _vm.Notice = msg, atStartup: false);
+        timer.Tick += async (_, _) => await UpdateService.AutoCheckAsync(atStartup: false);
         timer.Start();
+    }
+
+    private void SizeHost_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyLargeSize();
+
+    /// <summary>
+    /// Settings › Appearance › Size › Large (Ted, 2026-12-10: "a larger mode that adjusts to the window size"): the whole window's
+    /// content grows with the room it has, in 5% steps up to 140%, so a big or maximized window is filled; at the comfortable size
+    /// or smaller it is Medium. Compact and Medium leave it at 1 (Compact's smaller size is in Text Size's scale, TextScale.Factor).
+    /// </summary>
+    private void ApplyLargeSize()
+    {
+        var scale = Settings.Current.AppSize == KodiakCleaner.Core.Util.AppSize.Large
+            ? KodiakCleaner.Core.Util.AppSizes.LargeScale(SizeHost.ActualWidth, SizeHost.ActualHeight) : 1;
+        var now = Root.LayoutTransform is ScaleTransform t ? t.ScaleX : 1;
+        if (Math.Abs(now - scale) < 0.001) return;
+        Root.LayoutTransform = scale == 1 ? Transform.Identity : new ScaleTransform(scale, scale);
+        if (scale != 1) TextOptions.SetTextFormattingMode(Root, TextFormattingMode.Ideal);
+        else Root.ClearValue(TextOptions.TextFormattingModeProperty);
     }
 
     private bool _started;

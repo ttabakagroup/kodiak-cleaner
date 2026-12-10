@@ -64,12 +64,15 @@ public class MotionPolishTests
         // Only opacity and render transforms: never width, height, margin or position in the layout.
         Assert.DoesNotMatch(@"(WidthProperty|HeightProperty|MarginProperty|LayoutTransform)", fx);
 
-        // The update button's turning and sweep are its only repeating motion, started and removed in one place.
+        // The update button's turning, sweep and (while an update downloads, Ted 2026-12-10) dropping arrow are its only repeating
+        // motion, started and removed in one place.
         var button = Repo.Read("src", "KodiakCleaner.App", "Views", "UpdateButton.cs");
         var loop = Regex.Match(button, @"private void Loop\(\)(.|\n)*?\n    }").Value;
-        Assert.Equal(Regex.Matches(button, "RepeatBehavior.Forever").Count, Regex.Matches(loop, "RepeatBehavior.Forever").Count
-            + Regex.Matches(Regex.Match(button, @"private static DoubleAnimationUsingKeyFrames Fade\(\)(.|\n)*?\n    }").Value, "RepeatBehavior.Forever").Count);
-        Assert.Contains("Phase == UpdatePhase.Checking && IsLoaded && IsVisible && Motion.Instance.Enabled", loop);
+        int Helper(string name) => Regex.Matches(Regex.Match(button, $@"private static DoubleAnimationUsingKeyFrames {name}\(\)(.|\n)*?\n    }}").Value, "RepeatBehavior.Forever").Count;
+        Assert.Equal(Regex.Matches(button, "RepeatBehavior.Forever").Count, Regex.Matches(loop, "RepeatBehavior.Forever").Count + Helper("Fade") + Helper("Blink"));
+        Assert.Contains("bool on = IsLoaded && IsVisible && Motion.Instance.Enabled;", loop);
+        Assert.Contains("on && Phase == UpdatePhase.Checking", loop);
+        Assert.Contains("on && Phase == UpdatePhase.Downloading", loop);
     }
 
     [Fact]

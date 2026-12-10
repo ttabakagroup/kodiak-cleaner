@@ -64,6 +64,10 @@ Right-click it in the sidebar and pick Hide from Sidebar, or turn its switch off
 
 Click a list or table (or Tab to it) and start typing, just like in File Explorer. Kodiak Cleaner jumps to the first entry whose name starts with what you typed and highlights it: type "goo" quickly to reach Google Chrome. Wait a second and the next letter starts a new name. Press the same letter again to step through every entry starting with it. Nothing is hidden or filtered, so use the search box above a list to narrow it down instead. It works in the sidebar too: with a page focused, type a tool's name to move to it, then press Space or Enter to open it. Typing in a search box or another text box is never taken over, and Space on its own still ticks the highlighted entries.
 
+## How Do I Make Kodiak Cleaner Take Less Room?
+
+Under Settings, Appearance, pick a Size. Compact draws everything a little smaller with tighter page edges, keeping the spacing between things, so every tool fits a small laptop screen or a smaller window. Medium is the normal size. Large does the opposite: the pages grow with the window, so a big or maximized window is filled. Size works together with Text Size.
+
 ## How Do I Make the Text Bigger?
 
 Under Settings, Appearance, move the Text Size slider. It makes text, icons and buttons bigger or smaller in every Kodiak Cleaner window, from 80% to 200% of the normal size, and the new size is used when you let go (or straight away with the arrow keys). It adds to the display scaling set in Windows, which Kodiak Cleaner already follows. On a small screen, a window grows only as far as it still fits on the screen. Click Default Size to go back to 100%.
@@ -111,11 +115,11 @@ Kodiak Cleaner is free, with every tool included. If you support it on Ko-fi wit
 
 ## How Do Updates Work?
 
-Click Check for Updates on About, or in Settings, Updates. If a newer version is out, Kodiak Cleaner downloads it, checks the file is exactly the one the website lists, and installs it; your settings, backups and Supporter code are kept. The portable version swaps in its new files when you close it. Automatic checks and automatic installs are off until you turn them on, and Scheduled Update Check can check at set times even while Kodiak Cleaner is closed.
+Click Check for Updates on About, or in Settings, Updates. If a newer version is out, Kodiak Cleaner downloads it, checks the file is exactly the one the website lists, and installs it; your settings, backups and Supporter code are kept. The portable version swaps in its new files when you close it. While it works, a banner at the top of the window says what it's doing, with a thin progress bar, and Restart to Update installs the update right away (Dismiss only hides the banner). Automatic checks and automatic installs are off until you turn them on, and Scheduled Update Check can check at set times even while Kodiak Cleaner is closed.
 
 ## How Long Does Each Tool Take?
 
-The line at the bottom of each tool page says how long its jobs usually take and, once you've run them, your own average on this PC. While a tool runs, the lines under its progress bar say what it's doing right now in plain words (for example "Step 4 of 4: Checking the change journal on C:"), what that means and how long that step usually takes for your drive's size and type. Afterwards that line says how long the run took and whether that was faster or slower than your average. The times are kept only on this PC, in Logs\Step Times.csv; open it from Settings, Tools, Time Guide, where you can also turn the line off.
+The line at the bottom of each tool page says how long its jobs usually take and, once you've run them, your own average on this PC. While a tool runs, the lines under its progress bar say what it's doing right now in plain words (for example "Step 4 of 4: Checking the change journal on C:"), what that means and how long that step usually takes for your drive's size and type. Afterwards that line says how long the run took and whether that was faster or slower than your average. The times are kept only on this PC, in Logs\Step Times.csv; open it from Settings, Tools, Time Guide, where you can also turn the line off. The X at the end of the line hides it too; turn it back on there.
 
 ## Is Kodiak Cleaner Safe to Use?
 

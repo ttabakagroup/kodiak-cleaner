@@ -104,6 +104,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         SeeWhatsNewCommand = new RelayCommand(() => ShowUpdateChanges(), () => _availableChanges is not null && !IsCheckingUpdates);
         UpdateButtonCommand = new RelayCommand(() => UpdatePhase == UpdatePhase.Ready ? InstallReadyNow() : _available is not null ? InstallUpdateAsync() : CheckForUpdatesAsync(),
             () => !IsCheckingUpdates);
+        UpdateFlow.Current.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(UpdateFlow.Stage) or nameof(UpdateFlow.Progress)) FollowUpdateFlow(); };
+        FollowUpdateFlow();
         BuildChoices();
 
         // Default order (Ted, 2026-10-23): General first, then the pages people open most, under each heading. Sort By › A to Z
@@ -113,7 +115,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Add("tools", "Tools", "\uEC7A", "", "How tools open, when they remind you, and which show in the sidebar.", this);
         Add("updates", "Updates", "\uE895", "", "Get new versions of Kodiak Cleaner.", this);
         Add("advanced", "Advanced", "\uE9F5", "", "Options for people who know what they need, and Reset to Default.", this);
-        Add("appearance", "Appearance", "\uE790", "Personalize", "Color scheme, accent color, light or dark mode and text size.", this);
+        Add("appearance", "Appearance", "\uE790", "Personalize", "Color scheme, accent color, light or dark mode, size and text size.", this);
         Add("supporter", "Supporter", "\uEB51", "Personalize", "Say thanks and unlock a few extras.", SupporterPage);
         Add("backups", "Registry", "\uE8F1", "Protect", "Registry backups: made before every fix, or whenever you choose.", this);
         Add("application", "Application", "\uE74C", "Protect", "Your settings, backups, logs and reports, and how long they're kept.", this);
@@ -204,6 +206,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string LicenseLine => "Free and open source under the MIT License.";
 
     public ObservableCollection<Choice<AppTheme>> Themes { get; } = new();
+    /// <summary>Settings › Appearance › Size (Ted, 2026-12-10): Compact, Medium or Large.</summary>
+    public ObservableCollection<Choice<KodiakCleaner.Core.Util.AppSize>> AppSizeChoices { get; } = new();
+    /// <summary>Size changed: the main window's margins and Large's scale follow (MainViewModel, MainWindow).</summary>
+    public static event Action? AppSizeChanged;
+    public string AppSizeHelp => S.AppSize switch
+    {
+        KodiakCleaner.Core.Util.AppSize.Compact => "Compact draws everything a little smaller, with tighter page edges and the same spacing between things, so every tool fits a smaller window or screen.",
+        KodiakCleaner.Core.Util.AppSize.Large => "Large grows the pages with the window: make the window bigger or maximize it and everything gets bigger to fill it. At the normal window size it looks like Medium.",
+        _ => "Medium is the size every tool was laid out at. Compact fits more on a small screen; Large grows with the window.",
+    };
     /// <summary>Favorites Order: Default Order (as set by dragging or Move Up and Move Down) or A to Z (Ted, 2026-10-23).</summary>
     public ObservableCollection<Choice<bool>> FavoriteOrders { get; } = new();
     /// <summary>Open Tools In: Last Used, Simple or Advanced (one-click audit, Ted 2026-12-06).</summary>
@@ -796,6 +808,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public static event Action? TimeGuideChanged;
 
+    /// <summary>The X on the Time Guide line (Ted, 2026-12-10): the same as turning the switch off here.</summary>
+    public void HideTimeGuide() => ShowTimeGuide = false;
+
     private RelayCommand? _openStepTimes;
     public ICommand OpenStepTimesCommand => _openStepTimes ??= new RelayCommand(() =>
     {
@@ -983,7 +998,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         UpdatePhase.Checking => "Checking…",
         UpdatePhase.Downloading => $"Downloading {Math.Round(UpdateProgress * 100)}%",
         UpdatePhase.Current => "You're Up to Date",
-        UpdatePhase.Ready => "Install and Restart",
+        UpdatePhase.Ready => "Restart to Update",
         _ when _available is { } offered => UpdateService.CanInstall(offered) ? $"Install {offered.Version.ToString(3)}" : "Get the Update",
         _ => "Check for Updates",
     };
@@ -1211,6 +1226,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _currentFade?.Cancel();
         UpdatePhase = UpdatePhase.Checking;
         UpdateStatus = "Checking…";
+        UpdateFlow.Current.Checking();
         bool upToDate = false;
         try
         {
@@ -1222,9 +1238,12 @@ public sealed partial class SettingsViewModel : ObservableObject
             UpdateStatus = result.Message
                 + (_availableChanges is { } changes ? $" What's New lists the changes in {UpdateChanges.Summary(changes)}." : "")
                 + (result.Available && result.Info is { } found && !UpdateService.CanInstall(found) ? " Download it from the website." : "");
+            // The update banner shows what was found, with Download Update (Ted, 2026-12-10).
+            if (_available is { } shown) UpdateFlow.Current.Found(shown, result.Message);
         }
         finally
         {
+            UpdateFlow.Current.CheckDone();
             IsCheckingUpdates = false;
             UpdatePhase = upToDate ? UpdatePhase.Current : UpdatePhase.Idle;
             OnPropertyChanged(nameof(UpdateButtonText));
@@ -1256,36 +1275,51 @@ public sealed partial class SettingsViewModel : ObservableObject
             Shell.OpenUrl(AppInfo.HomepageUrl + "download/");
             return;
         }
-        IsCheckingUpdates = true;
-        UpdateStatus = $"Downloading Kodiak Cleaner {info.Version.ToString(3)}…";
-        UpdateProgress = 0;
-        UpdatePhase = UpdatePhase.Downloading;
-        bool ready = false;
-        try
+        // The download runs in the update flow, so the banner shows it with its progress bar and both Check for Updates
+        // buttons animate (Ted, 2026-12-10); FollowUpdateFlow mirrors it here.
+        if (!await UpdateFlow.Current.DownloadAsync(info)) return;
+        if (Dialogs.Confirm($"Kodiak Cleaner {info.Version.ToString(3)} is downloaded and verified. Close Kodiak Cleaner and install it now?")
+            && MainWindow.ConfirmExit()) // a scan or clean still running on another page is asked about first
+            UpdateService.InstallPendingNow();
+        else
+            UpdateStatus = "The update will install when you close Kodiak Cleaner, or click Restart to Update.";
+    }
+
+    /// <summary>
+    /// The Check for Updates button follows the update however it was started (Ted, 2026-12-10: "animates, indicating that a new
+    /// build is being downloaded"): the banner's Download Update, the automatic check and the scheduled one included.
+    /// </summary>
+    private void FollowUpdateFlow()
+    {
+        var flow = UpdateFlow.Current;
+        switch (flow.Stage)
         {
-            await UpdateService.DownloadAsync(info, progress: new Progress<double>(p =>
-            {
-                UpdateProgress = p;
+            case UpdateStage.Downloading or UpdateStage.Verifying:
+                IsCheckingUpdates = true;
+                UpdatePhase = UpdatePhase.Downloading;
+                UpdateProgress = flow.Progress;
+                UpdateStatus = flow.Text;
                 OnPropertyChanged(nameof(UpdateButtonText));
-            }));
-            ready = true;
-            UpdateProgress = 1;
-            if (Dialogs.Confirm($"Kodiak Cleaner {info.Version.ToString(3)} is downloaded and verified. Close Kodiak Cleaner and install it now?")
-                && MainWindow.ConfirmExit()) // a scan or clean still running on another page is asked about first
-                UpdateService.InstallPendingNow();
-            else
-                UpdateStatus = "The update will install when you close Kodiak Cleaner.";
+                break;
+            case UpdateStage.Ready:
+                IsCheckingUpdates = false;
+                UpdateProgress = 1;
+                UpdatePhase = UpdatePhase.Ready;
+                UpdateStatus = flow.Text;
+                break;
+            case UpdateStage.Available when flow.Info is { } found && _available is null:
+                _available = found;
+                OnPropertyChanged(nameof(UpdateAvailable));
+                OnPropertyChanged(nameof(UpdateButtonText));
+                break;
+            case UpdateStage.Failed when UpdatePhase == UpdatePhase.Downloading:
+                IsCheckingUpdates = false;
+                UpdateProgress = 0;
+                UpdatePhase = UpdatePhase.Idle;
+                UpdateStatus = "Update failed: " + flow.Text;
+                break;
         }
-        catch (Exception e) when (e is InvalidOperationException or System.Net.Http.HttpRequestException or System.IO.IOException or TaskCanceledException)
-        {
-            UpdateStatus = "Update failed: " + e.Message;
-        }
-        finally
-        {
-            IsCheckingUpdates = false;
-            UpdatePhase = ready ? UpdatePhase.Ready : UpdatePhase.Idle;
-            if (!ready) UpdateProgress = 0;
-        }
+        CommandManager.InvalidateRequerySuggested();
     }
 
     /// <summary>The button after a download: close and install now (asked about running work first, like Install Now).</summary>
@@ -1320,6 +1354,18 @@ public sealed partial class SettingsViewModel : ObservableObject
             {
                 S.OpenToolsIn = v;
                 S.Save();
+            }));
+
+        AppSizeChoices.Clear();
+        foreach (var (size, label) in KodiakCleaner.Core.Util.AppSizes.All)
+            AppSizeChoices.Add(new Choice<KodiakCleaner.Core.Util.AppSize>(label, size, S.AppSize == size, v =>
+            {
+                if (S.AppSize == v) return;
+                S.AppSize = v;
+                S.Save();
+                TextScale.Refresh();
+                AppSizeChanged?.Invoke();
+                OnPropertyChanged(nameof(AppSizeHelp));
             }));
 
         Themes.Clear();
@@ -1397,6 +1443,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Motion.Instance.Refresh();
         DangerCues.Instance.Refresh();
         TextScale.Refresh();
+        AppSizeChanged?.Invoke();
         MainViewModel.NotifySidebarSettingsChanged(); // the sidebar's width, lock and collapse follow the reset
         SortSections();
         BuildChoices();

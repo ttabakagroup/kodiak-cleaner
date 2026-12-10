@@ -181,21 +181,19 @@ public static class ScheduledUpdateCheck
         var result = await UpdateService.CheckAsync();
         ActivityLog.Write("Updates", "Scheduled check: " + result.Message);
         if (!result.Available || result.Info is not { } info) return;
+        // The open window's update banner shows it too, with its buttons (Ted, 2026-12-10); the notice from the system tray is
+        // for when the window is hidden there.
         if (!s.ScheduledUpdateInstall || !UpdateService.CanInstall(info))
         {
+            UpdateFlow.Current.Found(info, result.Message);
             notify(UpdateService.CanInstall(info)
                 ? $"{result.Message} Install it from Settings > Updates or About > Check for Updates."
                 : $"{result.Message} Download it from the Kodiak Cleaner website.");
             return;
         }
-        try
-        {
-            await UpdateService.DownloadAsync(info);
+        if (await UpdateFlow.Current.DownloadAsync(info))
             notify($"{AppInfo.Name} {UpdateService.PendingVersion} has been downloaded and will install when you close {AppInfo.ShortName}, which then opens again.");
-        }
-        catch (Exception e) when (e is InvalidOperationException or HttpRequestException or IOException or TaskCanceledException or UnauthorizedAccessException)
-        {
-            notify($"{AppInfo.Name} {info.Version.ToString(3)} is available, but it could not be downloaded: {e.Message}");
-        }
+        else
+            notify(UpdateFlow.Current.Text);
     }
 }

@@ -811,6 +811,27 @@
                         </DockPanel>
                     </StackPanel>
                 </Border>
+                <!-- Size (Ted, 2026-12-10): Compact for small screens, Medium as laid out, Large grows with the window. -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Size" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="How much room Kodiak Cleaner takes. Medium suits most screens." Style="{StaticResource IntroText}" />
+                        <Border Style="{StaticResource SegmentHost}" Margin="0,12,0,0">
+                            <ItemsControl ItemsSource="{Binding AppSizeChoices}" AutomationProperties.Name="Size">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <RadioButton GroupName="AppSize" Style="{StaticResource Segment}" Content="{Binding Label}"
+                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <TextBlock Text="{Binding AppSizeHelp}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
                 <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                     <StackPanel>
                         <TextBlock Text="Text Size" Style="{StaticResource SectionTitle}" />
@@ -1059,7 +1080,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowTimeGuide}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Show How Long Tools Take" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="A line at the bottom of each tool page with how long its jobs usually take, your average and how the last run compared." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="A line at the bottom of each tool page with how long its jobs usually take, your average and how the last run compared. The X at the end of that line hides it; turn it back on here." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />

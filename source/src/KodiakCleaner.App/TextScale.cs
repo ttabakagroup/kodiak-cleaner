@@ -36,7 +36,8 @@ public static class TextScale
 
     public static void KeepSize(Window w) => w.SetValue(KeepSizeProperty, true);
 
-    public static double Factor => TextSize.Normalize(Settings.Current.TextSize) / 100.0;
+    /// <summary>Text Size times Settings › Appearance › Size's fixed part (Compact draws everything a little smaller, Ted 2026-12-10).</summary>
+    public static double Factor => TextSize.Normalize(Settings.Current.TextSize) / 100.0 * AppSizes.Scale(Settings.Current.AppSize);
 
     public static void Register()
     {

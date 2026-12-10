@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:KodiakCleaner.App.Views"
         xmlns:vm="clr-namespace:KodiakCleaner.App.ViewModels"
+        xmlns:app="clr-namespace:KodiakCleaner.App"
         Title="{Binding WindowTitle}" Width="1600" Height="960" MinWidth="960" MinHeight="640"
         Icon="pack://application:,,,/Assets/app.ico"
         WindowStartupLocation="CenterScreen"
@@ -98,7 +99,10 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Grid>
+    <!-- SizeHost takes Text Size (TextScale scales the window's content); Root takes Settings > Appearance > Size > Large's
+         growth with the window on top (ApplyLargeSize, Ted 2026-12-10). -->
+    <Border x:Name="SizeHost" SizeChanged="SizeHost_SizeChanged">
+    <Grid x:Name="Root">
         <Grid.ColumnDefinitions>
             <!-- Width, limits and the draggable edge are set in MainWindow.xaml.cs (ApplySidebar). -->
             <ColumnDefinition x:Name="SidebarColumn" Width="310" />
@@ -322,6 +326,52 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
+            <!-- Kodiak Cleaner's own update (UpdateFlow, Ted 2026-12-10): what it is doing now in full words, a thin progress bar
+                 along the top while it checks, downloads or checks the download, and Restart to Update beside Dismiss once it's
+                 ready. Dismiss only hides it; a download carries on and the banner comes back with Restart to Update. -->
+            <Border x:Name="UpdateBanner" DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+                    DataContext="{Binding Source={x:Static app:UpdateFlow.Current}}"
+                    Visibility="{Binding ShowBanner, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Kodiak Cleaner Update"
+                    AutomationProperties.LiveSetting="Polite">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <!-- Its space is kept when there's nothing to show, so the words never move when it appears. -->
+                    <ProgressBar Height="3" MinHeight="3" Minimum="0" Maximum="1" BorderThickness="0" Background="Transparent"
+                                 Foreground="{DynamicResource Accent}" Value="{Binding Progress, Mode=OneWay}"
+                                 IsIndeterminate="{Binding BarMoves, Mode=OneWay}" AutomationProperties.Name="Update Progress"
+                                 Visibility="{Binding ShowsBar, Converter={StaticResource BoolToVisHidden}}" />
+                    <DockPanel Grid.Row="1" Margin="20,7,20,10">
+                        <Button DockPanel.Dock="Right" Content="Dismiss" Style="{StaticResource LinkButton}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding DismissCommand}" ToolTip="Hide this. A download carries on, and this comes back when the update is ready." />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding RestartCommand}" Visibility="{Binding CanRestart, Converter={StaticResource BoolToVis}}"
+                                ToolTip="Close Kodiak Cleaner, install the update and open it again." AutomationProperties.Name="Restart to Update">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" Foreground="{DynamicResource OnPrimary}" />
+                                <TextBlock Text="Restart to Update" />
+                            </StackPanel>
+                        </Button>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding DownloadCommand}" Visibility="{Binding CanDownload, Converter={StaticResource BoolToVis}}"
+                                ToolTip="Download the update now. Restart to Update installs it when it's ready." AutomationProperties.Name="Download Update">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" Foreground="{DynamicResource OnPrimary}" />
+                                <TextBlock Text="Download Update" />
+                            </StackPanel>
+                        </Button>
+                        <Button DockPanel.Dock="Right" Content="Try Again" Margin="16,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding RetryCommand}" Visibility="{Binding CanRetry, Converter={StaticResource BoolToVis}}" />
+                        <Button DockPanel.Dock="Right" Content="Open Download Page" Margin="16,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding WebsiteCommand}" Visibility="{Binding CanOpenWebsite, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE895;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource AccentText}"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+                    </DockPanel>
+                </Grid>
+            </Border>
             <Border DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" Padding="20,10"
                     Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}">
                 <DockPanel>
@@ -341,10 +391,16 @@
             </Border>
             <!-- Time Guide (Ted, 2026-12-09): how long this page's jobs usually take, this PC's own average, and how the last run compared.
                  Settings > Tools > Time Guide turns it off. At the bottom of the page with its jobs spread evenly across (Ted, 2026-12-10). -->
-            <Border x:Name="TimeGuideBar" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="32,10,32,10"
+            <Border x:Name="TimeGuideBar" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="{Binding GuidePadding}"
                     Visibility="{Binding HasTimeGuide, Converter={StaticResource BoolToVis}}" SizeChanged="TimeGuideBar_SizeChanged"
                     IsVisibleChanged="TimeGuideBar_IsVisibleChanged">
                 <DockPanel>
+                    <!-- Hide the Time Guide (Ted, 2026-12-10): turns Settings > Tools > Time Guide off, and a notice says where to turn it back on. -->
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SidebarIconButton}" Width="26" Height="26" Margin="16,0,-8,0" VerticalAlignment="Top"
+                            Command="{Binding HideTimeGuideCommand}" ToolTip="Hide the Time Guide (turn it back on in Settings › Tools)"
+                            AutomationProperties.Name="Hide the Time Guide">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="11" />
+                    </Button>
                     <TextBlock DockPanel.Dock="Left" Text="&#xE916;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource AccentText}"
                                VerticalAlignment="Top" Margin="0,2,12,0" ToolTip="How Long This Takes" />
                     <StackPanel>
@@ -367,7 +423,7 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
-            <views:PageHost Page="{Binding CurrentContent}" x:Name="Pages" Margin="32,28,32,24" />
+            <views:PageHost Page="{Binding CurrentContent}" x:Name="Pages" Margin="{Binding PageMargin}" />
         </DockPanel>
 
         <!-- Work still running on another page: a small card in the bottom right corner with what it's doing and how far along
@@ -442,4 +498,5 @@
             </Button>
         </Grid>
     </Grid>
+    </Border>
 </Window>

@@ -122,7 +122,8 @@ public static class UpdateService
     /// Downloads the installer (or, for a portable copy, the Portable ZIP) and checks it against the SHA-256 in the website's
     /// update file. It is then installed when Kodiak Cleaner closes (or right away via <see cref="InstallPendingNow"/>).
     /// </summary>
-    public static async Task<string> DownloadAsync(UpdateInfo info, CancellationToken ct = default, IProgress<double>? progress = null)
+    public static async Task<string> DownloadAsync(UpdateInfo info, CancellationToken ct = default, IProgress<double>? progress = null,
+        IProgress<(long Done, long Total)>? bytes = null, Action? verifying = null)
     {
         if (!CanInstall(info))
             throw new InvalidOperationException(IsPortable
@@ -151,11 +152,18 @@ public static class UpdateService
             {
                 await dst.WriteAsync(buffer.AsMemory(0, read), ct);
                 done += read;
-                if (progress is null || total <= 0) continue;
+                // The update banner's words and bar (Ted, 2026-12-10): how much has come so far, about every 1% (or 512 KB
+                // when the size isn't known).
+                if (total <= 0)
+                {
+                    if (done - (long)last >= 512 * 1024) { last = done; bytes?.Report((done, 0)); }
+                    continue;
+                }
                 double part = Math.Min(1, (double)done / total);
-                if (part - last >= 0.01 || part >= 1) { last = part; progress.Report(part); }
+                if (part - last >= 0.01 || part >= 1) { last = part; progress?.Report(part); bytes?.Report((done, total)); }
             }
         }
+        verifying?.Invoke();
 
         if (!HashMatches(file, sha))
         {
@@ -305,42 +313,30 @@ public static class UpdateService
     /// Settings > Updates' interval says one is due (Ted, 0.8.44). Nothing more is checked once an update is waiting to install.
     /// A found update is only announced unless Download and Install Updates Automatically is also on (Ted, 0.8.51).
     /// </summary>
-    public static async Task AutoCheckAsync(Action<string> notify, bool atStartup)
+    public static async Task AutoCheckAsync(bool atStartup)
     {
         var s = Settings.Current;
         if (!s.AutoUpdate || !InstallKinds.ChecksForUpdates(Integration.Kind) || PendingVersion is not null || _autoChecking) return;
         if (!UpdateSchedule.IsDue(s.UpdateInterval, s.LastUpdateCheckUtc, DateTime.UtcNow, atStartup)) return;
         _autoChecking = true;
-        try { await AutoCheckNowAsync(notify); }
+        try { await AutoCheckNowAsync(); }
         finally { _autoChecking = false; }
     }
 
-    private static async Task AutoCheckNowAsync(Action<string> notify)
+    /// <summary>
+    /// What the automatic check found goes in the update banner at the top of the window (Ted, 2026-12-10): with Download Update,
+    /// or downloading there with its progress and then Restart to Update when Download and Install Updates Automatically is on.
+    /// </summary>
+    private static async Task AutoCheckNowAsync()
     {
         var result = await CheckAsync();
         if (!result.Available || result.Info is null) return;
-        if (!Settings.Current.AutoInstall)
+        if (!Settings.Current.AutoInstall || !CanInstall(result.Info))
         {
-            notify(CanInstall(result.Info)
-                ? $"{result.Message} Install it from Settings > Updates or About > Check for Updates."
-                : $"{result.Message} Download it from the Kodiak Cleaner website.");
+            UpdateFlow.Current.Found(result.Info, result.Message);
             return;
         }
-        if (!CanInstall(result.Info))
-        {
-            notify($"{result.Message} This portable copy can't update itself in its folder, so download it from the Kodiak Cleaner website.");
-            return;
-        }
-        try
-        {
-            await DownloadAsync(result.Info);
-            notify($"{AppInfo.Name} {PendingVersion} has been downloaded and will install when you close {AppInfo.ShortName}, which then opens again." +
-                   (IsPortable ? " Your settings and backups stay." : ""));
-        }
-        catch (Exception e) when (e is InvalidOperationException or HttpRequestException or IOException or TaskCanceledException or UnauthorizedAccessException)
-        {
-            notify($"{AppInfo.Name} {result.Info.Version.ToString(3)} is available, but it could not be downloaded: {e.Message}");
-        }
+        await UpdateFlow.Current.DownloadAsync(result.Info);
     }
 
     private static bool HashMatches(string file, string expectedHex)
