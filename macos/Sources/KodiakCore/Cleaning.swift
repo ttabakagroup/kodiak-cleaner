@@ -546,3 +546,73 @@ extension Cleaner {
         return saved.filter { known.contains($0) }
     }
 }
+
+// MARK: - Reading several items at once (speed review, as Windows 0.9.66)
+
+extension Cleaner {
+    /// How many plain file items Analyze reads at once.
+    public static let readAhead = 4
+
+    /// Plain file items only read folders, so several can be read at once. Cookies stay in their turn (Cookies to Keep opens
+    /// the cookie files), and so do items measured some other way.
+    public static func canReadAhead(_ target: CleanTarget) -> Bool {
+        !target.patterns.isEmpty && !target.id.hasSuffix(".cookies")
+    }
+
+    /// Looks at every target and calls `each` in the list's order, while the next plain file items are already being read
+    /// (up to `width` at once). The page and the log see the same steps as before, only sooner.
+    public static func findInOrder(_ targets: [CleanTarget], keepRecent: Bool = true, running: Set<String>? = nil,
+                                   width: Int = readAhead, each: (Int, CleanTarget, Finding) -> Void) {
+        let box = FindBox(count: targets.count)
+        let queue = DispatchQueue(label: "kodiak.find", attributes: .concurrent)
+        let slots = DispatchSemaphore(value: max(1, width - 1))
+        for (index, target) in targets.enumerated() {
+            let end = min(targets.count, index + max(1, width))
+            for ahead in (index + 1)..<max(index + 1, end) where canReadAhead(targets[ahead]) && box.claim(ahead) {
+                let next = targets[ahead]
+                slots.wait()
+                queue.async {
+                    box.put(ahead, find(next, keepRecent: keepRecent, running: running))
+                    slots.signal()
+                }
+            }
+            let finding = box.claim(index) ? find(target, keepRecent: keepRecent, running: running) : box.take(index)
+            each(index, target, finding)
+        }
+    }
+}
+
+/// Findings read early, by position; `take` waits until that one is ready.
+private final class FindBox: @unchecked Sendable {
+    private let lock = NSCondition()
+    private var started: [Bool]
+    private var found: [Finding?]
+
+    init(count: Int) {
+        started = Array(repeating: false, count: count)
+        found = Array(repeating: nil, count: count)
+    }
+
+    /// True the first time a position is asked for (the caller then reads it).
+    func claim(_ index: Int) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        if started[index] { return false }
+        started[index] = true
+        return true
+    }
+
+    func put(_ index: Int, _ finding: Finding) {
+        lock.lock()
+        found[index] = finding
+        lock.broadcast()
+        lock.unlock()
+    }
+
+    func take(_ index: Int) -> Finding {
+        lock.lock(); defer { lock.unlock() }
+        while found[index] == nil { lock.wait() }
+        let finding = found[index]!
+        found[index] = nil
+        return finding
+    }
+}

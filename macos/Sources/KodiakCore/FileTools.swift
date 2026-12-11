@@ -166,13 +166,18 @@ public enum FileTools {
                      inode: UInt64(st.st_ino), links: UInt64(st.st_nlink), size: Int64(st.st_size), modified: modified)
     }
 
-    /// Counts folders and files, reports progress at most ten times a second, and checks for Stop.
-    final class Ticker {
+    /// Counts folders and files, reports progress at most ten times a second, and checks for Stop. Safe to tick from several
+    /// threads at once (the searches read several files or folders at once).
+    final class Ticker: @unchecked Sendable {
         let cancel: ScanCancel?
         let progress: ((Int, Int) -> Void)?
-        var folders = 0, files = 0
-        var last = Date.distantPast
-        var stopped = false
+        private let lock = NSLock()
+        private var _folders = 0, _files = 0
+        private var last = Date.distantPast
+        private var _stopped = false
+        var folders: Int { lock.lock(); defer { lock.unlock() }; return _folders }
+        var files: Int { lock.lock(); defer { lock.unlock() }; return _files }
+        var stopped: Bool { lock.lock(); defer { lock.unlock() }; return _stopped }
         init(_ cancel: ScanCancel?, _ progress: ((Int, Int) -> Void)?) {
             self.cancel = cancel
             self.progress = progress
@@ -180,16 +185,83 @@ public enum FileTools {
         /// False once Stop was pressed.
         @discardableResult
         func tick(folders: Int = 0, files: Int = 0) -> Bool {
-            self.folders += folders
-            self.files += files
-            if cancel?.isSet == true { stopped = true }
+            let isCancelled = cancel?.isSet == true
+            lock.lock()
+            _folders += folders
+            _files += files
+            if isCancelled { _stopped = true }
             let now = Date()
-            if let progress, now.timeIntervalSince(last) >= 0.1 {
+            var report: (Int, Int)?
+            if progress != nil, now.timeIntervalSince(last) >= 0.1 {
                 last = now
-                progress(self.folders, self.files)
+                report = (_folders, _files)
             }
-            return !stopped
+            let going = !_stopped
+            lock.unlock()
+            if let report { progress?(report.0, report.1) }
+            return going
         }
+    }
+
+    /// How many files or folders the searches read at once (speed review, as Windows 0.9.66).
+    static let readAtOnce = 4
+
+    /// How many files Duplicate Finder reads at once: 4 on the Mac's own drive (always flash), 1 on any other drive. A Mac
+    /// can't easily tell an external SSD from a spinning hard drive, and reading several files at once slows a hard drive
+    /// down, so other drives are read one file at a time, as Windows does for hard drives.
+    static func readWidth(for roots: [String]) -> Int {
+        guard let system = stat("/"), let homeDrive = stat(home) else { return 1 }
+        for root in roots {
+            guard let entry = stat(root) else { continue }
+            if entry.device != system.device && entry.device != homeDrive.device { return 1 }
+        }
+        return readAtOnce
+    }
+
+    /// Runs `work` for every index from 0 to count - 1, `width` at a time, and returns the results in index order.
+    static func inParallel<T>(_ count: Int, width: Int, _ work: (Int) -> T) -> [T?] {
+        var results = [T?](repeating: nil, count: count)
+        if width <= 1 || count < 2 {
+            for index in 0..<count { results[index] = work(index) }
+            return results
+        }
+        let lock = NSLock()
+        var next = 0
+        results.withUnsafeMutableBufferPointer { buffer in
+            let slots = buffer
+            DispatchQueue.concurrentPerform(iterations: min(width, count)) { _ in
+                while true {
+                    lock.lock()
+                    let index = next
+                    next += 1
+                    lock.unlock()
+                    if index >= count { return }
+                    slots[index] = work(index)   // each index is written by one thread only
+                }
+            }
+        }
+        return results
+    }
+
+    /// The names in one folder, each with whether it is a folder (nil when the listing doesn't say), without looking up
+    /// each entry. Nil if the folder can't be read.
+    static func listKinds(_ folder: String) -> [(name: String, isFolder: Bool?)]? {
+        guard let dir = opendir(folder) else { return nil }
+        defer { closedir(dir) }
+        var found: [(name: String, isFolder: Bool?)] = []
+        while let item = readdir(dir) {
+            let raw = item.pointee
+            let name = withUnsafeBytes(of: raw.d_name) { bytes in
+                String(cString: bytes.baseAddress!.assumingMemoryBound(to: CChar.self))
+            }
+            if name == "." || name == ".." { continue }
+            switch raw.d_type {
+            case 4: found.append((name, true))       // DT_DIR
+            case 0: found.append((name, nil))        // DT_UNKNOWN: look it up
+            default: found.append((name, false))     // files, links and the rest
+            }
+        }
+        return found
     }
 
     /// The entries of one folder (nil if unreadable), counted for progress.
@@ -308,6 +380,15 @@ public enum FileTools {
         return hasher.finish()
     }
 
+    /// The hash of each path (nil if unreadable), `width` files at once, in path order.
+    static func hashAll(_ paths: [String], limit: Int?, ticker: Ticker, width: Int) -> [String: String?] {
+        let ordered = Array(Set(paths)).sorted()
+        let hashes = inParallel(ordered.count, width: width) { contentHash(ordered[$0], limit: limit, ticker: ticker) }
+        var map: [String: String?] = [:]
+        for (index, path) in ordered.enumerated() { map[path] = hashes[index] ?? nil }
+        return map
+    }
+
     /// Groups of files under root with identical contents, biggest saving first; each group's files newest first. Files are
     /// grouped by size, then by a hash of the first 64 KB, then by a full hash.
     public static func findDuplicates(_ root: String, minSize: Int64 = mb, skipHidden: Bool = true, cancel: ScanCancel? = nil,
@@ -328,26 +409,31 @@ public enum FileTools {
                 }
             }
         }
-        var groups: [DuplicateGroup] = []
-        for (size, sameSize) in bySize where sameSize.count > 1 {
-            if ticker.stopped { break }
+        // The first 64 KB of every candidate, then the whole of files that still match: readWidth(for:) files at once, in
+        // path order (speed review, as Windows 0.9.66).
+        let width = readWidth(for: roots)
+        let candidates = bySize.values.filter { $0.count > 1 }
+        let quick = hashAll(candidates.flatMap { $0.map(\.path) }, limit: quickHashBytes, ticker: ticker, width: width)
+        var sets: [(size: Int64, quick: String, files: [FoundFile])] = []
+        for sameSize in candidates {
             var byQuick: [String: [FoundFile]] = [:]
-            for file in sameSize {
-                if let quick = contentHash(file.path, limit: quickHashBytes, ticker: ticker) { byQuick[quick, default: []].append(file) }
+            for file in sameSize { if let digest = quick[file.path] ?? nil { byQuick[digest, default: []].append(file) } }
+            for (digest, files) in byQuick where files.count > 1 { sets.append((sameSize[0].size, digest, files)) }
+        }
+        let full = hashAll(sets.filter { $0.size > Int64(quickHashBytes) }.flatMap { $0.files.map(\.path) }, limit: nil,
+                           ticker: ticker, width: width)
+        var groups: [DuplicateGroup] = []
+        for set in sets {
+            if ticker.stopped { break }
+            var byFull: [String: [FoundFile]] = [:]
+            if set.size <= Int64(quickHashBytes) {
+                byFull[set.quick] = set.files   // Up to 64 KB the first part was the whole file.
+            } else {
+                for file in set.files { if let digest = full[file.path] ?? nil { byFull[digest, default: []].append(file) } }
             }
-            for (quick, candidates) in byQuick where candidates.count > 1 {
-                var byFull: [String: [FoundFile]] = [:]
-                if size <= Int64(quickHashBytes) {
-                    byFull[quick] = candidates
-                } else {
-                    for file in candidates {
-                        if let full = contentHash(file.path, ticker: ticker) { byFull[full, default: []].append(file) }
-                    }
-                }
-                for (digest, files) in byFull where files.count > 1 {
-                    let sorted = files.sorted { $0.modified != $1.modified ? $0.modified > $1.modified : $0.path < $1.path }
-                    groups.append(DuplicateGroup(size: size, digest: digest, files: sorted))
-                }
+            for (digest, files) in byFull where files.count > 1 {
+                let sorted = files.sorted { $0.modified != $1.modified ? $0.modified > $1.modified : $0.path < $1.path }
+                groups.append(DuplicateGroup(size: set.size, digest: digest, files: sorted))
             }
         }
         return groups.sorted { $0.wasted != $1.wasted ? $0.wasted > $1.wasted : ($0.files[0].path < $1.files[0].path) }
@@ -393,28 +479,25 @@ public enum FileTools {
         var children: [String: [String]] = [:]
         var hasContent: [String: Bool] = [:]
         var order: [String] = []
-        var stack = [root]
-        while let folder = stack.popLast() {
+        let system = systemCheck(root)
+        let library = home + "/Library"
+        // A level at a time, each level's folders listed four at once; only folders are looked up, files are known from
+        // the listing alone (speed review, as Windows 0.9.66).
+        var level = [root]
+        while !level.isEmpty {
             if ticker.stopped { return [] }
-            order.append(folder)
-            children[folder] = []
-            guard let entries = list(folder, ticker) else {
-                hasContent[folder] = true   // Unreadable: treat as not empty.
-                continue
+            let listed = inParallel(level.count, width: readAtOnce) {
+                folderContents(level[$0], device: top.device, ticker: ticker, system: system, library: library)
             }
-            var content = false
-            for entry in entries {
-                if entry.name == ".DS_Store" || entry.name == ".localized" { continue }   // Finder's own notes don't count.
-                if !entry.isDirectory { content = true; continue }
-                if isHidden(entry.name) || isPackage(entry.name) || entry.device != top.device || skipRoots.contains(entry.path)
-                    || isSystemPath(entry.path) || entry.path == home + "/Library" {
-                    content = true   // Left alone, so its parent isn't empty either.
-                    continue
-                }
-                children[folder]!.append(entry.path)
-                stack.append(entry.path)
+            var following: [String] = []
+            for (index, folder) in level.enumerated() {
+                let (content, kids) = listed[index] ?? (true, [])
+                order.append(folder)
+                children[folder] = kids
+                hasContent[folder] = content
+                following += kids
             }
-            hasContent[folder] = content
+            level = following
         }
         var empty: [String: Bool] = [:]
         var nested: [String: Int] = [:]
@@ -431,6 +514,43 @@ public enum FileTools {
             found.append(EmptyFolder(path: folder, nested: nested[folder] ?? 0))
         }
         return found.sorted { $0.path.lowercased() < $1.path.lowercased() }
+    }
+
+    /// (holds content, subfolders to search) for one folder of an Empty Folders search.
+    static func folderContents(_ folder: String, device: UInt64, ticker: Ticker, system: (String) -> Bool,
+                               library: String) -> (Bool, [String]) {
+        ticker.tick(folders: 1)
+        guard let names = listKinds(folder) else { return (true, []) }   // Unreadable: treat as not empty.
+        let base = folder == "/" ? "" : folder
+        var content = false
+        var kids: [String] = []
+        for (name, isFolder) in names {
+            if name == ".DS_Store" || name == ".localized" { continue }   // Finder's own notes don't count.
+            if isFolder == false { content = true; continue }
+            let path = base + "/" + name
+            if isHidden(name) || isPackage(name) || skipRoots.contains(path) || system(path) || path == library {
+                content = true   // Left alone, so its parent isn't empty either.
+                continue
+            }
+            guard let entry = stat(path), entry.isDirectory, entry.device == device else { content = true; continue }
+            kids.append(path)
+        }
+        return (content, kids)
+    }
+
+    /// isSystemPath for folders reached from root without following links, with no look-ups: their real path is root's real
+    /// path plus the same names, so only root is resolved.
+    static func systemCheck(_ root: String) -> (String) -> Bool {
+        let realRoot = Paths.real(root)
+        let realHome = Paths.real(home)
+        return { path in
+            let real = within(path, root) ? realRoot + path.dropFirst(root.count) : Paths.real(path)
+            for candidate in Set([path, real]) {
+                if within(candidate, home) || within(candidate, realHome) || within(candidate, "/Volumes") { continue }
+                if systemDirs.contains(where: { within(candidate, $0) }) { return true }
+            }
+            return false
+        }
     }
 
     /// True if path is a real folder (not a link) with no files anywhere inside it (Finder's .DS_Store aside).

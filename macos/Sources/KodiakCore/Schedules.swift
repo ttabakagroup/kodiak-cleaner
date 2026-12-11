@@ -239,17 +239,21 @@ public enum Schedules {
         var result = RunResult()
         let available = Dictionary(uniqueKeysWithValues: Cleaner.available().map { ($0.id, $0) })
         var findings: [Finding] = []
+        var usable: [CleanTarget] = []
         for id in ids {
             guard let target = available[id], schedulable(target) else {
                 result.skipped.append(id)
                 say("Skipped \(id): not on this Mac, or Advanced Cleaning")
                 continue
             }
-            let finding = Cleaner.find(target, keepRecent: settings.keepRecentTempFiles, running: running)
+            usable.append(target)
+        }
+        // Plain file items are read up to four at a time, in the list's order (speed review, as Windows 0.9.66).
+        Cleaner.findInOrder(usable, keepRecent: settings.keepRecentTempFiles, running: running) { _, target, finding in
             if !finding.skipped.isEmpty {
                 result.skipped.append("\(target.group): \(target.name)")
                 say("Skipped \(target.group): \(target.name): \(finding.skipped)")
-                continue
+                return
             }
             findings.append(finding)
         }
