@@ -8,6 +8,9 @@
 - Duplicate Finder compares up to four files at once on your Mac's own drive. Other drives are still read one file at a time, since a Mac can't easily tell an external SSD from a hard drive, which reading several files at once would slow down.
 - Hash Checker works out all five hashes at once.
 
+### Fixed
+- The file tools no longer stop with an error on a drive whose device number macOS reports as negative (such as /dev).
+
 ## [0.8.36 Dev] - 2026-12-11
 
 ### Improved
