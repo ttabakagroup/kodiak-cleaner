@@ -86,21 +86,30 @@ public enum HashChecker {
         defer { try? handle.close() }
         let size = Int64(FS.info(path)?.size ?? 0)
         #if canImport(CryptoKit)
-        var md5 = Insecure.MD5(), sha1 = Insecure.SHA1(), sha256 = SHA256(), sha384 = SHA384(), sha512 = SHA512()
+        // Each kind works on its own thread (speed review, as Windows 0.9.66), so all five take about as long as the slowest.
+        final class Kinds: @unchecked Sendable {
+            var md5 = Insecure.MD5(), sha1 = Insecure.SHA1(), sha256 = SHA256(), sha384 = SHA384(), sha512 = SHA512()
+        }
+        let kinds = Kinds()
         var done: Int64 = 0
         while true {
             if cancel?.isSet == true { return nil }
             let block: Data
             do { block = try handle.read(upToCount: chunk) ?? Data() } catch { return nil }   // nil is the end of the file
             if block.isEmpty { break }
-            md5.update(data: block)
-            sha1.update(data: block)
-            sha256.update(data: block)
-            sha384.update(data: block)
-            sha512.update(data: block)
+            DispatchQueue.concurrentPerform(iterations: 5) { kind in
+                switch kind {
+                case 0: kinds.md5.update(data: block)
+                case 1: kinds.sha1.update(data: block)
+                case 2: kinds.sha256.update(data: block)
+                case 3: kinds.sha384.update(data: block)
+                default: kinds.sha512.update(data: block)
+                }
+            }
             done += Int64(block.count)
             progress?(done)
         }
+        let md5 = kinds.md5, sha1 = kinds.sha1, sha256 = kinds.sha256, sha384 = kinds.sha384, sha512 = kinds.sha512
         func hex<D: Sequence>(_ digest: D) -> String where D.Element == UInt8 { digest.map { String(format: "%02x", $0) }.joined() }
         return FileHashes(path: path, size: size, hashes: ["md5": hex(md5.finalize()), "sha1": hex(sha1.finalize()),
                                                            "sha256": hex(sha256.finalize()), "sha384": hex(sha384.finalize()),
