@@ -159,4 +159,94 @@ public sealed class SpeedReviewTests : IDisposable
         Assert.Equal(big, file.Path);
         Assert.Equal(when.ToLocalTime(), file.Modified);
     }
+    private string WriteBytes(string relative, byte[] data)
+    {
+        var path = Path.Combine(_root, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, data);
+        return path;
+    }
+
+    [Fact]
+    public void Empty_folders_found_side_by_side_are_the_outermost_ones_and_counted()
+    {
+        // Many top folders and two levels looked through at once, with empty and non-empty branches mixed.
+        var expected = new List<string>();
+        for (int a = 0; a < 6; a++)
+            for (int b = 0; b < 5; b++)
+            {
+                var folder = Path.Combine(_root, $"a{a}", $"b{b}");
+                if ((a + b) % 3 == 0)
+                {
+                    Directory.CreateDirectory(Path.Combine(folder, "x", "y"));
+                    expected.Add(folder);
+                }
+                else
+                {
+                    Write($"a{a}/b{b}/file.txt", 1);
+                    Directory.CreateDirectory(Path.Combine(folder, "empty", "inner"));
+                    expected.Add(Path.Combine(folder, "empty"));
+                }
+            }
+        Directory.CreateDirectory(Path.Combine(_root, "allEmpty", "one", "two"));
+        expected.Add(Path.Combine(_root, "allEmpty"));
+        expected.Sort(StringComparer.OrdinalIgnoreCase);
+
+        int last = 0;
+        var found = EmptyFolderFinder.Find(_root, Array.Empty<string>(), Array.Empty<string>(), default, new Sync(n => last = n));
+        Assert.Equal(expected, found);
+        Assert.True(last > 60, $"only {last} folders counted");
+    }
+
+    [Fact]
+    public void Duplicates_read_four_at_once_match_one_at_a_time_in_the_same_order()
+    {
+        var rnd = new Random(3);
+        var blobs = Enumerable.Range(0, 6).Select(i => { var b = new byte[i % 2 == 0 ? 200 : 90_000]; rnd.NextBytes(b); return b; }).ToList();
+        for (int i = 0; i < 40; i++) WriteBytes($"d{i % 7}/sub{i % 3}/f{i}.bin", blobs[i % blobs.Count]);
+        // Same size and same first 64 KB, different end: never a duplicate.
+        var tail = (byte[])blobs[1].Clone();
+        tail[^1] ^= 0xFF;
+        WriteBytes("odd/tail.bin", tail);
+
+        DuplicateResults Run(int width) => DuplicateFinder.Search(new DuplicateSearchOptions { Folders = new[] { _root }, ReadWidth = width });
+        var one = Run(1);
+        var four = Run(4);
+        Assert.Equal(6, one.Identical.Count);
+        Assert.Equal(one.Identical.Select(g => g.Hash + string.Join("|", g.Files.Select(f => f.Path))),
+            four.Identical.Select(g => g.Hash + string.Join("|", g.Files.Select(f => f.Path))));
+        Assert.DoesNotContain(four.Identical.SelectMany(g => g.Files), f => f.Path.EndsWith("tail.bin"));
+        Assert.Equal(41, four.FilesScanned);
+        foreach (var g in four.Identical) Assert.Equal(DuplicateFinder.FullHash(g.Files[0].Path), g.Hash);
+    }
+
+    [Fact]
+    public void Hard_drives_and_unknown_drives_are_read_one_file_at_a_time()
+    {
+        var here = new[] { _root };
+        Assert.Equal(4, ReadWidth.For(here, _ => MediaKind.NvmeSsd));
+        Assert.Equal(4, ReadWidth.For(here, _ => MediaKind.FlashDrive));
+        Assert.Equal(1, ReadWidth.For(here, _ => MediaKind.HardDrive));
+        Assert.Equal(1, ReadWidth.For(here, _ => null));
+        if (OperatingSystem.IsWindows())
+            Assert.Equal(1, ReadWidth.For(new[] { @"C:\Users", @"D:\Photos" }, r => r.StartsWith('D') ? MediaKind.HardDrive : MediaKind.Ssd));
+    }
+
+    [Fact]
+    public void Hash_checker_reading_ahead_gives_the_same_hashes_for_a_file_of_several_parts()
+    {
+        var data = new byte[9 * 1024 * 1024 + 123];
+        new Random(5).NextBytes(data);
+        var path = WriteBytes("big.bin", data);
+        var result = HashChecker.ComputeFile(path);
+        Assert.Equal(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data)).ToLowerInvariant(), result.Hashes[HashKind.Sha256]);
+        Assert.Equal(Convert.ToHexString(System.Security.Cryptography.SHA512.HashData(data)).ToLowerInvariant(), result.Hashes[HashKind.Sha512]);
+        Assert.Equal(data.Length, result.Size);
+    }
+
+    /// <summary>Reports straight away, on the reporting thread.</summary>
+    private sealed class Sync(Action<int> report) : IProgress<int>
+    {
+        public void Report(int value) => report(value);
+    }
 }

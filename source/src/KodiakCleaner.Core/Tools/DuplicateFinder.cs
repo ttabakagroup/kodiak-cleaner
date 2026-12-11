@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using System.Security.Cryptography;
 
 namespace KodiakCleaner.Core.Tools;
@@ -44,6 +45,8 @@ public sealed class DuplicateSearchOptions
     /// when it can't be read. Supplied by the app, which has the Windows picture decoders; without it pictures are compared by bytes only.
     /// </summary>
     public Func<string, ulong?>? PictureHash { get; init; }
+    /// <summary>How many files are read at once while comparing; null asks <see cref="Tools.ReadWidth"/> (1 on a hard drive, 4 on flash).</summary>
+    public int? ReadWidth { get; init; }
 }
 
 public sealed record DuplicateProgress(string Stage, int FilesScanned, int Done, int Total)
@@ -111,7 +114,7 @@ public static class DuplicateFinder
             // The same folders are left out as in the walk below: links, hidden and system folders as asked, protected and Windows' own.
             progress?.Report(new DuplicateProgress("FileTable", found.Count, 0, 0) { Folder = root });
             var listed = options.FileTable(root, (path, attributes) =>
-                (attributes & skip) == 0 && !IsGuarded(path, guarded) && !AlwaysSkipped(new DirectoryInfo(path)), ct);
+                (attributes & skip) == 0 && !IsGuarded(path, guarded) && !AlwaysSkipped(path), ct);
             if (listed is not null)
             {
                 fastDrives++;
@@ -126,42 +129,80 @@ public static class DuplicateFinder
             }
             if (IsDriveRoot(root)) slowDrives++;
 
-            var pending = new Stack<DirectoryInfo>();
-            pending.Push(new DirectoryInfo(root));
-            while (pending.Count > 0)
-            {
-                ct.ThrowIfCancellationRequested();
-                var dir = pending.Pop();
-                IEnumerable<FileSystemInfo> entries;
-                try { entries = dir.EnumerateFileSystemInfos("*", enumeration); }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { continue; }
-                foreach (var entry in Safe(entries))
-                {
-                    if (entry is DirectoryInfo sub)
-                    {
-                        if (!IsGuarded(sub.FullName, guarded) && !AlwaysSkipped(sub)) pending.Push(sub);
-                        continue;
-                    }
-                    if (entry is not FileInfo info) continue;
-                    long length;
-                    try { length = info.Length; }
-                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
-                    if (length < options.MinSize || length > options.MaxSize) continue;
-                    if (!seen.Add(info.FullName)) continue;
-                    found.Add(new DuplicateFile(info.FullName, length, info.LastWriteTimeUtc));
-                    if (found.Count % 500 == 0) progress?.Report(new DuplicateProgress("Scanning", found.Count, 0, 0));
-                }
-            }
+            foreach (var f in Walk(root, enumeration, guarded, options, found.Count, progress, ct))
+                if (seen.Add(f.Path)) found.Add(f);
         }
         progress?.Report(new DuplicateProgress("Scanning", found.Count, 0, 0));
+        // The walk below reads folders side by side, so the order is made the same every time here.
+        found.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Path, b.Path));
         return found;
     }
 
-    /// <summary>Folders Windows keeps for itself or for programs, skipped wherever they turn up (any drive, any user).</summary>
-    internal static bool AlwaysSkipped(DirectoryInfo dir)
+    /// <summary>
+    /// Every file under one folder, read from each folder's own listing (no per-file look-ups) by up to four folders at once
+    /// (speed review, Ted 2026-12-11). Protected folders and Windows' own are never entered.
+    /// </summary>
+    private static List<DuplicateFile> Walk(string root, EnumerationOptions enumeration, List<string> guarded, DuplicateSearchOptions options,
+        int foundBefore, IProgress<DuplicateProgress>? progress, CancellationToken ct)
     {
-        var name = dir.Name;
-        if (dir.Parent is { } parent && parent.Parent is null &&
+        var files = new System.Collections.Concurrent.ConcurrentBag<List<DuplicateFile>>();
+        var pending = new System.Collections.Concurrent.ConcurrentStack<string>();
+        pending.Push(root);
+        int busy = 0, count = 0;
+        void Work()
+        {
+            var mine = new List<DuplicateFile>();
+            files.Add(mine);
+            var wait = new SpinWait();
+            while (true)
+            {
+                ct.ThrowIfCancellationRequested();
+                // Counted as busy before taking a folder, so a worker that finds nothing waiting knows whether more can still come.
+                Interlocked.Increment(ref busy);
+                if (!pending.TryPop(out var dir))
+                {
+                    if (Interlocked.Decrement(ref busy) == 0 && pending.IsEmpty) return;
+                    wait.SpinOnce();
+                    continue;
+                }
+                wait.Reset();
+                try
+                {
+                    var listing = new FileSystemEnumerable<(string Path, bool IsDir, long Size, DateTime Write)>(dir,
+                        (ref FileSystemEntry e) => (e.ToFullPath(), e.IsDirectory, e.IsDirectory ? 0 : e.Length, e.IsDirectory ? default : e.LastWriteTimeUtc.UtcDateTime),
+                        enumeration);
+                    foreach (var entry in Safe(listing))
+                    {
+                        if (entry.IsDir)
+                        {
+                            if (!IsGuarded(entry.Path, guarded) && !AlwaysSkipped(entry.Path)) pending.Push(entry.Path);
+                            continue;
+                        }
+                        if (entry.Size < options.MinSize || entry.Size > options.MaxSize) continue;
+                        mine.Add(new DuplicateFile(entry.Path, entry.Size, entry.Write));
+                        if (Interlocked.Increment(ref count) % 500 == 0) progress?.Report(new DuplicateProgress("Scanning", foundBefore + count, 0, 0));
+                    }
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+                finally { Interlocked.Decrement(ref busy); }
+            }
+        }
+        Parallel.Invoke(new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = WalkWidth }, Enumerable.Repeat((Action)Work, WalkWidth).ToArray());
+        return files.SelectMany(f => f).ToList();
+    }
+
+    /// <summary>Folders listed at once by the walk.</summary>
+    private const int WalkWidth = 4;
+
+    /// <summary>Folders Windows keeps for itself or for programs, skipped wherever they turn up (any drive, any user).</summary>
+    internal static bool AlwaysSkipped(DirectoryInfo dir) => AlwaysSkipped(dir.FullName);
+
+    internal static bool AlwaysSkipped(string folder)
+    {
+        var full = Path.TrimEndingDirectorySeparator(folder);
+        var name = Path.GetFileName(full);
+        var parent = Path.GetDirectoryName(full);
+        if (parent is not null && Path.GetDirectoryName(parent) is null &&
             (name.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase) ||
              name.Equals("System Volume Information", StringComparison.OrdinalIgnoreCase) ||
              name.Equals("Recovery", StringComparison.OrdinalIgnoreCase) ||
@@ -170,8 +211,8 @@ public static class DuplicateFinder
              name.Equals("$WinREAgent", StringComparison.OrdinalIgnoreCase)))
             return true;
         // Programs keep their own copies of files in AppData; removing one can break the program.
-        return name.Equals("AppData", StringComparison.OrdinalIgnoreCase) &&
-               dir.Parent?.Parent?.Name.Equals("Users", StringComparison.OrdinalIgnoreCase) == true;
+        return name.Equals("AppData", StringComparison.OrdinalIgnoreCase) && parent is not null &&
+               Path.GetFileName(Path.GetDirectoryName(parent))?.Equals("Users", StringComparison.OrdinalIgnoreCase) == true;
     }
 
     /// <summary>
@@ -212,25 +253,65 @@ public static class DuplicateFinder
             .GroupBy(f => (f.Size, options.MatchName ? Path.GetFileName(f.Path).ToLowerInvariant() : ""))
             .Select(g => g.ToList()).Where(l => l.Count > 1).ToList();
         int total = candidates.Sum(l => l.Count), done = 0;
-        var groups = new List<DuplicateGroup>();
+        var width = options.ReadWidth ?? ReadWidth.For(options.Folders);
 
-        // 2. Narrow by partial hash, 3. confirm by full hash.
-        foreach (var sameSize in candidates)
+        // 2. The first 64 KB of every candidate, read up to <width> files at once (speed review, Ted 2026-12-11).
+        var partials = HashAll(candidates.SelectMany(l => l).ToList(), PartialBytes, width, n =>
         {
-            ct.ThrowIfCancellationRequested();
-            foreach (var (partialHash, partial) in GroupByHash(sameSize, PartialBytes, ct).Where(g => g.Files.Count > 1))
-            {
-                // Files up to 64 KB were read whole, so the partial hash is already the full one; big files are read once more, not twice.
-                var needFull = partial[0].Size > PartialBytes;
-                var finals = needFull ? GroupByHash(partial, long.MaxValue, ct) : new List<(string Hash, List<DuplicateFile> Files)> { (partialHash, partial) };
-                foreach (var (hash, g) in finals.Where(g => g.Files.Count > 1))
-                    groups.Add(new DuplicateGroup(hash, g[0].Size, g.OrderBy(f => f.LastWriteUtc).ToList()));
-            }
-            done += sameSize.Count;
+            // Each file counts half when read in part and half when read whole (or found to need no second read).
+            done = n / 2;
             progress?.Report(new DuplicateProgress("Comparing", files.Count, done, total));
-        }
+        }, ct);
 
-        return groups.OrderByDescending(g => g.WastedBytes).ToList();
+        // 3. Files that still match are read whole, again side by side. Up to 64 KB the first part was already the whole file.
+        var sets = new List<List<DuplicateFile>>();
+        foreach (var sameSize in candidates)
+            foreach (var byPart in sameSize.Where(f => partials[f.Path] is not null).GroupBy(f => partials[f.Path]!))
+                if (byPart.Count() > 1) sets.Add(byPart.ToList());
+        var needFull = sets.Where(g => g[0].Size > PartialBytes).SelectMany(g => g).ToList();
+        int halfDone = total / 2 + (total - needFull.Count) / 2;
+        var fulls = HashAll(needFull, long.MaxValue, width, n =>
+        {
+            done = halfDone + n / 2;
+            progress?.Report(new DuplicateProgress("Comparing", files.Count, done, total));
+        }, ct);
+
+        var groups = new List<DuplicateGroup>();
+        foreach (var set in sets)
+        {
+            if (set[0].Size <= PartialBytes)
+            {
+                groups.Add(new DuplicateGroup(partials[set[0].Path]!, set[0].Size, Ordered(set)));
+                continue;
+            }
+            foreach (var g in set.Where(f => fulls[f.Path] is not null).GroupBy(f => fulls[f.Path]!))
+                if (g.Count() > 1) groups.Add(new DuplicateGroup(g.Key, set[0].Size, Ordered(g)));
+        }
+        progress?.Report(new DuplicateProgress("Comparing", files.Count, total, total));
+        return groups.OrderByDescending(g => g.WastedBytes).ThenBy(g => g.Files[0].Path, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private static List<DuplicateFile> Ordered(IEnumerable<DuplicateFile> files) =>
+        files.OrderBy(f => f.LastWriteUtc).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>
+    /// The hash of each file (null when it can't be read), read <paramref name="width"/> files at once. Files are taken in path
+    /// order, so a hard drive read one at a time moves along the disk instead of jumping about.
+    /// </summary>
+    private static Dictionary<string, string?> HashAll(List<DuplicateFile> files, long bytes, int width, Action<int> doneSoFar, CancellationToken ct)
+    {
+        var order = files.Select(f => f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+        var hashes = new string?[order.Length];
+        int done = 0;
+        Parallel.For(0, order.Length, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Max(1, width) }, i =>
+        {
+            hashes[i] = HashOf(order[i], bytes);
+            var n = Interlocked.Increment(ref done);
+            if (n % 64 == 0) doneSoFar(n);
+        });
+        var map = new Dictionary<string, string?>(order.Length, StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < order.Length; i++) map[order[i]] = hashes[i];
+        return map;
     }
 
     /// <summary>
@@ -299,20 +380,6 @@ public static class DuplicateFinder
         return checkedSets;
     }
 
-    private static List<(string Hash, List<DuplicateFile> Files)> GroupByHash(List<DuplicateFile> files, long bytes, CancellationToken ct)
-    {
-        var map = new Dictionary<string, List<DuplicateFile>>();
-        foreach (var f in files)
-        {
-            ct.ThrowIfCancellationRequested();
-            var h = HashOf(f.Path, bytes);
-            if (h is null) continue; // unreadable (locked, permission)
-            if (!map.TryGetValue(h, out var list)) map[h] = list = new List<DuplicateFile>();
-            list.Add(f);
-        }
-        return map.Select(kv => (kv.Key, kv.Value)).ToList();
-    }
-
     /// <summary>The folder with every link or junction on its path followed, so the same folder always has the same path.</summary>
     internal static string RealFolder(string folder)
     {
@@ -340,20 +407,27 @@ public static class DuplicateFinder
 
     internal static string? HashOf(string path, long maxBytes)
     {
+        // One pooled 1 MB buffer per read and no extra FileStream buffer: big files go straight from the disk into the hash.
+        var buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(1 << 20);
         try
         {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, FileOptions.SequentialScan);
-            using var sha = SHA256.Create();
-            if (maxBytes == long.MaxValue) return Convert.ToHexString(sha.ComputeHash(stream));
-            var buffer = new byte[(int)Math.Min(maxBytes, stream.Length)];
-            int read = 0, n;
-            while (read < buffer.Length && (n = stream.Read(buffer, read, buffer.Length - read)) > 0) read += n;
-            return Convert.ToHexString(sha.ComputeHash(buffer, 0, read));
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.SequentialScan);
+            using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            long left = maxBytes;
+            while (left > 0)
+            {
+                var n = stream.Read(buffer, 0, (int)Math.Min(buffer.Length, left));
+                if (n <= 0) break;
+                sha.AppendData(buffer, 0, n);
+                left -= n;
+            }
+            return Convert.ToHexString(sha.GetHashAndReset());
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             return null;
         }
+        finally { System.Buffers.ArrayPool<byte>.Shared.Return(buffer); }
     }
 
     private static IEnumerable<T> Safe<T>(IEnumerable<T> source)

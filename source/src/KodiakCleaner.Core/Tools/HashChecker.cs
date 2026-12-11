@@ -115,18 +115,36 @@ public static class HashChecker
         }
         try
         {
-            var buffer = new byte[4 * 1024 * 1024];
+            // Two buffers (speed review, Ted 2026-12-11): the next part of the file is read while the last one is hashed,
+            // so the time is about the longer of reading and hashing, not both added up.
+            var buffers = new[] { new byte[4 * 1024 * 1024], new byte[4 * 1024 * 1024] };
             long done = 0;
-            int read;
-            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+            int current = 0;
+            ct.ThrowIfCancellationRequested();
+            var pending = Task.Run(() => stream.Read(buffers[0], 0, buffers[0].Length));
+            while (true)
             {
+                var read = pending.GetAwaiter().GetResult();
+                if (read <= 0) break;
                 ct.ThrowIfCancellationRequested();
-                var span = new ReadOnlyMemory<byte>(buffer, 0, read);
+                var span = new ReadOnlyMemory<byte>(buffers[current], 0, read);
+                var next = 1 - current;
+                pending = Task.Run(() => stream.Read(buffers[next], 0, buffers[next].Length));
                 // Each kind runs on its own core, so all five take about as long as the slowest one.
-                if (read >= 256 * 1024) Parallel.ForEach(hashers, h => h.Hash.AppendData(span.Span));
-                else foreach (var h in hashers) h.Hash.AppendData(span.Span);
+                try
+                {
+                    if (read >= 256 * 1024) Parallel.ForEach(hashers, h => h.Hash.AppendData(span.Span));
+                    else foreach (var h in hashers) h.Hash.AppendData(span.Span);
+                }
+                catch
+                {
+                    // The read already started must finish before the stream is closed under it.
+                    try { pending.Wait(); } catch (Exception) { }
+                    throw;
+                }
                 done += read;
                 progress?.Invoke(done);
+                current = next;
             }
             return hashers.ToDictionary(h => h.Kind, h => Convert.ToHexString(h.Hash.GetHashAndReset()).ToLowerInvariant());
         }

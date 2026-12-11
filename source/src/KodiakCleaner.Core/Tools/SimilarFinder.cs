@@ -138,6 +138,7 @@ public static class SimilarFinder
         }
 
         var rules = options.Names;
+        var width = Math.Max(1, options.ReadWidth ?? ReadWidth.For(options.Folders));
         var keys = pool.Select(f => NameKey(Path.GetFileName(f.Path), rules)).ToArray();
         var kinds = pool.Select(f => Kind(Path.GetExtension(f.Path))).ToArray();
         // Which files' names may be compared: the same kind of file, or any two files when the person asked for that.
@@ -198,12 +199,17 @@ public static class SimilarFinder
         {
             var pictures = Enumerable.Range(0, pool.Count)
                 .Where(i => PictureTypes.Contains(Path.GetExtension(pool[i].Path)) && pool[i].Size <= 100L * 1024 * 1024).ToList();
-            for (int n = 0; n < pictures.Count; n++)
+            // Pictures are opened several at once (speed review, Ted 2026-12-11), in the order they were listed.
+            var found = new ulong?[pictures.Count];
+            int seen = 0;
+            Parallel.For(0, pictures.Count, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = width }, n =>
             {
-                ct.ThrowIfCancellationRequested();
-                if (hashPicture(pool[pictures[n]].Path) is { } h && IsUsefulPictureHash(h)) pictureHashes[pictures[n]] = h;
-                if (n % 25 == 0) progress?.Report(new DuplicateProgress("Pictures", files.Count, n, pictures.Count));
-            }
+                found[n] = hashPicture(pool[pictures[n]].Path);
+                var count = Interlocked.Increment(ref seen);
+                if (count % 25 == 0) progress?.Report(new DuplicateProgress("Pictures", files.Count, count, pictures.Count));
+            });
+            for (int n = 0; n < pictures.Count; n++)
+                if (found[n] is { } h && IsUsefulPictureHash(h)) pictureHashes[pictures[n]] = h;
             var hashed = pictureHashes.ToList();
             for (int a = 0; a < hashed.Count; a++)
             {
@@ -213,20 +219,19 @@ public static class SimilarFinder
             }
         }
 
-        // Compare every likely pair. Fingerprints are kept per file and chunk size, so each file is read at most once or twice.
-        var prints = new Dictionary<(int, int), HashSet<ulong>?>();
-        HashSet<ulong>? Print(int i, int bits)
-        {
-            if (!prints.TryGetValue((i, bits), out var p)) prints[(i, bits)] = p = Fingerprint(pool[i].Path, bits, ct);
-            return p;
-        }
+        // Compare every likely pair, several pairs at once (speed review, Ted 2026-12-11). Fingerprints are kept per file and
+        // chunk size, and each is worked out once however many pairs need it, so each file is read at most once or twice.
+        var prints = new System.Collections.Concurrent.ConcurrentDictionary<(int, int), Lazy<HashSet<ulong>?>>();
+        HashSet<ulong>? Print(int i, int bits) =>
+            prints.GetOrAdd((i, bits), key => new Lazy<HashSet<ulong>?>(() => Fingerprint(pool[key.Item1].Path, key.Item2, ct))).Value;
 
-        var accepted = new List<(int A, int B, Likeness L)>();
+        var ordered = pairs.OrderBy(p => p.Item1).ThenBy(p => p.Item2).ToArray();
+        var results = new (Likeness L, bool Keep)[ordered.Length];
         int done = 0;
-        foreach (var (a, b) in pairs.OrderBy(p => p.Item1).ThenBy(p => p.Item2))
+        Parallel.For(0, ordered.Length, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = width }, n =>
         {
-            ct.ThrowIfCancellationRequested();
-            if (++done % 50 == 0) progress?.Report(new DuplicateProgress("Similar", files.Count, done, pairs.Count));
+            var (a, b) = ordered[n];
+            if (Interlocked.Increment(ref done) % 50 == 0) progress?.Report(new DuplicateProgress("Similar", files.Count, done, ordered.Length));
             var fa = pool[a];
             var fb = pool[b];
             var name = NameLikeness(keys[a], keys[b]);
@@ -243,10 +248,13 @@ public static class SimilarFinder
             // A pair needs some real overlap (shared contents or a look-alike picture); a shared name alone isn't enough,
             // unless the person asked to match similar names.
             if (likeness.Score >= options.MinSimilarity && (content >= 0.15 || picture >= PictureAlike))
-                accepted.Add((a, b, likeness));
+                results[n] = (likeness, true);
             else if (options.MatchNames && name >= options.MinNameSimilarity && (rules.AnyFileType || kinds[a] == kinds[b]))
-                accepted.Add((a, b, likeness with { ByName = true }));
-        }
+                results[n] = (likeness with { ByName = true }, true);
+        });
+        var accepted = new List<(int A, int B, Likeness L)>();
+        for (int n = 0; n < ordered.Length; n++)
+            if (results[n].Keep) accepted.Add((ordered[n].Item1, ordered[n].Item2, results[n].L));
         progress?.Report(new DuplicateProgress("Similar", files.Count, pairs.Count, pairs.Count));
 
         return ByPattern(files, rules, ct).Concat(Group(pool, accepted)).ToList();

@@ -42,7 +42,9 @@ public sealed class EmptyFoldersViewModel : ObservableObject
 
     public ICommand FindAndRemoveCommand { get; }
 
-    public ObservableCollection<EmptyFolderItem> Found { get; } = new();
+    private ObservableCollection<EmptyFolderItem> _found = new();
+    /// <summary>Replaced as a whole after a search or removal, so thousands of rows arrive in one go, not one at a time.</summary>
+    public ObservableCollection<EmptyFolderItem> Found { get => _found; private set => Set(ref _found, value); }
     public ICommand BrowseCommand { get; }
     public ICommand SearchCommand { get; }
     public ICommand CancelCommand { get; }
@@ -116,9 +118,12 @@ public sealed class EmptyFoldersViewModel : ObservableObject
         }
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Searching for Empty Folders");
-        Found.Clear();
+        Found = new();
         _cts = new CancellationTokenSource();
-        Summary = roots.Count == 1 ? $"Searching {roots[0]}…" : $"Searching {roots.Count} places…";
+        var searching = roots.Count == 1 ? $"Searching {roots[0]}" : $"Searching {roots.Count} places";
+        Summary = searching + "…";
+        int before = 0;
+        var counted = new Progress<int>(n => { if (IsBusy) Summary = $"{searching}… {before + n:N0} folders looked in"; });
         try
         {
             var guarded = ProtectedFolders().ToList();
@@ -131,16 +136,25 @@ public sealed class EmptyFoldersViewModel : ObservableObject
                 foreach (var root in roots.Where(Directory.Exists))
                 {
                     if (roots.Any(r => r != root && Core.Util.PathSafety.IsInside(root, r))) continue;
-                    foreach (var p in EmptyFolderFinder.Find(root, guarded, kept, token)) all.Add(p);
+                    var count = new FolderCount(counted);
+                    foreach (var p in EmptyFolderFinder.Find(root, guarded, kept, token, count)) all.Add(p);
+                    Interlocked.Add(ref before, count.Last);
                 }
                 return all.ToList();
             });
-            foreach (var p in list) Found.Add(new EmptyFolderItem(p));
+            Found = new ObservableCollection<EmptyFolderItem>(list.Select(p => new EmptyFolderItem(p)));
             var where = roots.Count == 1 ? "" : $" in {roots.Count} places";
             Summary = list.Count == 0 ? $"No empty folders found{where}." : $"Found {list.Count:N0} empty folder(s){where}. Untick any you want to keep.";
         }
         catch (OperationCanceledException) { task.Stopped(); Summary = "Search cancelled."; }
         finally { IsBusy = false; }
+    }
+
+    /// <summary>Keeps the last folder count of one place, so the next place's count is added on top of it.</summary>
+    private sealed class FolderCount(IProgress<int> shown) : IProgress<int>
+    {
+        public int Last { get; private set; }
+        public void Report(int value) { Last = value; shown.Report(value); }
     }
 
     private async Task RemoveAsync()
@@ -170,7 +184,8 @@ public sealed class EmptyFoldersViewModel : ObservableObject
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException or OperationCanceledException) { skipped++; }
                 }
             });
-            foreach (var f in chosen.Where(f => !Directory.Exists(f.Path))) Found.Remove(f);
+            var gone = chosen.Where(f => !Directory.Exists(f.Path)).ToHashSet();
+            if (gone.Count > 0) Found = new ObservableCollection<EmptyFolderItem>(Found.Where(f => !gone.Contains(f)));
             Summary = $"Moved {moved} folder(s) to the Recycle Bin." + (skipped > 0 ? $" {skipped} were skipped (no longer empty, or in use)." : "");
         }
         finally { IsBusy = false; }

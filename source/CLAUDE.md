@@ -476,6 +476,12 @@ privacy first, local first, security paramount, convenient, practical and useful
   file items (`TargetRun.CanReadAhead`: Files kind, no Edit) up to four at once through Core `ReadAhead<T>`, taking results in the list's
   order so steps, reports and the Time Guide stay the same; Windows tasks, the Recycle Bin and browser edits run only in their turn.
   Long tick-box lists that can hold thousands of rows (Empty Folders) use a virtualizing ItemsControl, never a plain one inside a ScrollViewer.
+- Scan speed (Ted 2026-12-11, same review): searches read folder listings (`FileSystemEnumerable`), never a FileInfo/DirectoryInfo per entry.
+  Empty Folders looks through the top two levels four folders at once (`EmptyFolderFinder.Walk`, results sorted, so the same list) and reports
+  a folder count. Duplicate Finder walks four folders at once (results sorted by path) and hashes candidates `ReadWidth.For(folders)` files at
+  once: 4 on SSD/NVMe/flash, 1 when any chosen place is on a hard drive or an unknown/network drive (seeking makes parallel reads slower);
+  files are read in path order. In-Depth picture hashes and likely pairs use the same width (fingerprints computed once each, `Lazy`).
+  Hash Checker reads the next 4 MB while hashing the last. Result lists that can be long are replaced whole, not filled one Add at a time.
 - Startup speed (Ted, 0.8.33): only the Cleaner page loads at startup. Other pages read their lists on first visit through
   `ILoadOnFirstVisit.EnsureLoaded` (MainViewModel.OnNavigated); never call Refresh in a page view model's constructor. Grouped tables
   keep `VirtualizingPanel.IsVirtualizingWhenGrouping="True"`. Releases are UNCOMPRESSED single files (speed review, Ted 2026-12-11 chose "Yes, unpack them": under Wine ~17% faster start and ~18% less memory; exe ~140 MB, MSI and Portable ZIP still ~64 MB because the Windows build machine's WiX compresses the cabinet). Wine can't start an uncompressed single file (0x8007046C) and a Wine-built MSI's cabinet isn't compressed, so container screenshots and smoke tests publish with -p:EnableCompressionInSingleFile=true (or a folder publish); review MSIs built here are bigger than the release one. ReadyToRun was measured: +12 MB, no faster start; don't use it. While hidden in the tray for 30 s, `IdleMemory` compacts .NET memory and hands the working set back (EmptyWorkingSet), skipped while a background task runs; it logs before/after, and a "Memory 30 s after start" line is logged at every start.

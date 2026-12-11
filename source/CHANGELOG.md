@@ -8,7 +8,9 @@ the changes since your previous version, and About > See All Changes shows the f
 ### Faster
 - Analyze in the Cleaner reads up to four items at once instead of one after another, and takes each file's size and date from the folder listing instead of asking the drive about every file a second time. Analyzing many items, and items with big caches, finishes sooner. The same goes for scheduled cleanings, cleaning when Windows starts and the command line. Items that run Windows' own tools still run one at a time.
 - Large Files reads a whole drive from its file table when Kodiak Cleaner runs as administrator, as the Disk Analyzer and Duplicate Finder already do, and otherwise reads several folders at once.
-- Empty Folders stays smooth with thousands of results: only the rows you can see are drawn.
+- Empty Folders searches about three times faster: it looks through several folders at once and only asks each folder what it holds, not about every file in it. It now shows how many folders it has looked in while it searches, and thousands of results appear at once and scroll smoothly (only the rows you can see are drawn).
+- Duplicate Finder finds the same copies two to three times faster: it lists several folders at once and compares up to four files at once on SSDs and flash drives. On a hard drive it still reads one file at a time, in folder order, because reading several at once makes a hard drive slower. In-Depth searches compare pictures and likely pairs several at once too.
+- Hash Checker reads the next part of a file while it works out the hashes of the last part.
 - Kodiak Cleaner starts sooner and uses less memory: its parts are stored unpacked, so Windows reads them straight from KodiakCleaner.exe instead of unpacking them into memory at every start. The download stays the same size; the installed program takes about 140 MB instead of 69 MB.
 
 ## [0.9.65 Beta] - 2026-12-11
