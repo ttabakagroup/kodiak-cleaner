@@ -50,6 +50,7 @@ public static class DueToolsWatch
     {
         var s = Settings.Current;
         s.DueTools.Record(key, DateTime.UtcNow);
+        s.Usage.CountTool(key, DateTime.UtcNow); // Tools Run, for a Usage Report the person chooses to send (Ted, 2026-12-11)
         s.Save();
         Changed?.Invoke();
     }

@@ -67,7 +67,7 @@ It is private first, local first, and built with security as a top priority. Rea
 - **Free and open source.** Every cleaning tool is free, under the [MIT License](LICENSE).
 - **Installed or portable.** Use the MSI installer or run the portable version from any folder, even a USB drive.
 - **Local first.** Settings live in a plain `KodiakCleaner.ini` file next to the program; backups, the activity log and exported reports go in `Documents\Kodiak Cleaner`. Nothing goes in AppData.
-- **No ads, no tracking.** No telemetry, analytics, crash reports or upsells. The only time it goes online is to check for updates, and only when you ask.
+- **No ads, no tracking.** No telemetry, analytics, crash reports or upsells. It only goes online when you ask: to check for updates, or to send a report you've read first.
 - **Your look.** Four color schemes (Honey free, Classic, Glacier and Lagoon for supporters), seven accent colors or your Windows accent (free for everyone, adjusted so text stays readable), light or dark mode.
 
 ## Download
@@ -496,7 +496,7 @@ Every setting is a switch and is saved straight away. Pages are A to Z under eac
 | **Appearance** | Honey, Classic, Glacier or Lagoon color scheme, an optional accent color, Match Device, Light or Dark, an Animations switch, and a Text Size slider (80% to 200%, on top of Windows' display scaling). |
 | **Cleaning** | Clean when Windows starts, ask before cleaning, and keep recent temp and Recycle Bin files from the last 24 hours. |
 | **Command Line** | Every command-line switch, exit code and `--page=` key, with a Copy button for each example (see [Command Line](#command-line)). |
-| **Contact & Feedback** | Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. |
+| **Contact & Feedback** | Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. Send Usage Report and Send Log Report show a whole report (which tools you use and how often, or recent errors and, under Advanced, whole logs) and send it to Ted only when you press Send. |
 | **FAQ** | Plain answers about going online, moving to a new PC, undoing a change, Supporter codes, updates, safety, Reset to Default and where backups are. Works offline. |
 | **General** | What's New after updates, the Beta notice, minimize or close to the system tray, the page it opens to (Open To) and the Running Tasks window when you come back from the tray, the sidebar width and paperclip lock, the Recycle Bin menu and Jump List tasks. |
 | **Protect** | Back Up Now saves the registry areas Kodiak Cleaner can change into one `.reg` file (the very large ones are backed up with each fix instead), with an optional prompt before each registry fix. Back up, open or reset the settings file. |
@@ -550,7 +550,7 @@ Everything stays on your PC.
 
 - **Feedback** opens the Contact Us form on the website in your browser. Nothing is sent until you press Send Message there.
 - **No remote resources.** The Fredoka font (SIL Open Font License) is built in, and icons come from Windows' own icon font.
-- **No telemetry**, analytics, crash reports, accounts or ads. Nothing is sent automatically, ever.
+- **No telemetry**, analytics, crash reports, accounts or ads. Nothing is sent automatically, ever; a usage or log report goes only when you read it and press Send.
 - **Settings, backups and logs** are plain files: `KodiakCleaner.ini` next to `KodiakCleaner.exe`, and the `Backups`, `Logs` and `Reports` folders in `Documents\Kodiak Cleaner` (beside the exe for the portable version). The activity log stays on your PC and can be turned off.
 - **Updates are the only network use.** Kodiak Cleaner reads one small update file from its website, www.kodiakcleaner.app, only when you click **Check for Updates** on the About page or **Check Now** in Settings, or on the schedule you pick if you turn on Check for Updates Automatically (off by default; on startup, every hour up to monthly). The installer comes from the same website and is checked against the SHA-256 checksum in that file before it's installed.
 

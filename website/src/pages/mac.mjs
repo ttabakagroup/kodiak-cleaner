@@ -162,7 +162,7 @@ ${pageHead("Kodiak Cleaner for Mac", `The Mac edition of Kodiak Cleaner: clean c
   <div class="wrap">
     <div class="grid cols-3">
       <div class="card reveal"><span class="icon">${icons.shield}</span><h3>Safety</h3><p>Files are only removed inside your home folder and your own temporary folder, and links are removed, never followed. Cleaning never needs your administrator password; only launch daemon changes ask for it, through macOS's own prompt.</p></div>
-      <div class="card reveal"><span class="icon">${icons.lock}</span><h3>Privacy</h3><p>Nothing leaves your Mac. Kodiak Cleaner for Mac has no network code at all. Settings and Triggers History live in ~/Library/Application Support/Kodiak Cleaner.</p></div>
+      <div class="card reveal"><span class="icon">${icons.lock}</span><h3>Privacy</h3><p>Nothing leaves your Mac by itself. Kodiak Cleaner for Mac only goes online to send a usage or log report you've read and chosen to send. Settings and Triggers History live in ~/Library/Application Support/Kodiak Cleaner.</p></div>
       <div class="card reveal"><span class="icon">${icons.check}</span><h3>Full Disk Access</h3><p>Safari, Mail and the Trash need Full Disk Access. Turn on Kodiak Cleaner in System Settings &gt; Privacy &amp; Security &gt; Full Disk Access (you can turn it off again any time), then quit and reopen it. Everything else works without it, and Kodiak Cleaner marks the items that need it.</p></div>
     </div>
   </div>

@@ -241,6 +241,9 @@ public sealed class Settings
     /// <summary>Tools That Are Due (Ted, 2026-12-06): which tools are watched, the pop-up, Run Them Automatically, and when each
     /// last ran ([Due Tools] and [Tool Runs]).</summary>
     public KodiakCleaner.Core.Tools.DueToolSettings DueTools { get; set; } = new();
+    /// <summary>Usage counts (Ted, 2026-12-11, [Usage]): pages opened, tools run, days used. Never sent on their own, only inside a
+    /// Usage Report the person reads and sends; Clear Usage Counts in that window resets them.</summary>
+    public KodiakCleaner.Core.About.UsageCounts Usage { get; set; } = new();
     /// <summary>Scheduled cleanings ([Schedule id] sections), started by Windows Task Scheduler.</summary>
     public List<CleaningSchedule> Schedules { get; set; } = new();
 
@@ -474,6 +477,8 @@ public sealed class Settings
             DriveScanLast = Current.DriveScanLast,
             // Kept: when each tool last ran is a record, not a preference; the choices go back to their defaults.
             DueTools = Current.DueTools.KeepRecords(),
+            // Kept: usage counts are a record; Clear Usage Counts in Send Usage Report resets them.
+            Usage = Current.Usage,
         };
         Current.Save();
     }
@@ -563,6 +568,7 @@ public sealed class Settings
         CleanerSort = Enum.TryParse<CleanSort>(ini.Get("Cleaner", "SortBy"), ignoreCase: true, out var sort) ? sort : CleanerSort;
         History = CleanerHistory.Read(ini);
         DueTools = KodiakCleaner.Core.Tools.DueToolSettings.Read(ini);
+        Usage = KodiakCleaner.Core.About.UsageCounts.Read(ini);
         Schedules = CleaningSchedule.ReadAll(ini).ToList();
 
         AutoUpdate = ini.GetBool("Updates", "AutoUpdate", AutoUpdate);
@@ -807,6 +813,7 @@ public sealed class Settings
 
         History.Write(ini);
         DueTools.Write(ini);
+        Usage.Write(ini);
         foreach (var schedule in Schedules) schedule.Write(ini);
         return ini;
     }

@@ -91,9 +91,13 @@ public static class Dialogs
         if (!KodiakCleaner.Core.Util.ActivityLog.IsUnexpected(e)) { Error(e.Message); return; }
         // A mistake in Kodiak Cleaner itself: Report a Problem right here (2026-12-10), one click to copy the report and open the form.
         var message = $"Something went wrong inside {AppInfo.Name}, so that step stopped. Nothing else was changed.\n\n" +
-                      "The details were saved to the activity log. Report a Problem copies a short report (never your files or name) and opens the Contact Us form, so it can be fixed.";
+                      "The details were saved to the activity log. Send Log Report shows you a short report (never your files or name) and sends it to Ted when you press Send, so it can be fixed. Report a Problem copies it and opens the Contact Us form instead.";
         if (!AppInfo.Feedback.IsConfigured) { Error(message); return; }
-        if (Show(MessageKind.Problem, "Something Needs Attention", message, null, new[] { "Report a Problem", "OK" }, 1, 1) == 0)
-            Info(ViewModels.FeedbackViewModel.ReportProblem(), "Report a Problem");
+        // Send Log Report (Ted, 2026-12-11) beside Report a Problem: the same report, sent from here after the preview.
+        switch (Show(MessageKind.Problem, "Something Needs Attention", message, null, new[] { "Report a Problem", "Send Log Report", "OK" }, 2, 2))
+        {
+            case 0: Info(ViewModels.FeedbackViewModel.ReportProblem(), "Report a Problem"); break;
+            case 1: SendReports.OpenLog(); break;
+        }
     }
 }

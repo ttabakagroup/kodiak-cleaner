@@ -3,6 +3,15 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.67 Beta] - 2026-12-11
+
+### New
+- Send a Report Directly (Settings > Contact & Feedback): if you'd like to help, Send Usage Report sends Ted which pages and tools you use and how often, how many days you've used Kodiak Cleaner, your version, Windows and a few settings. Send Log Report sends the errors Kodiak Cleaner logged in the last 14 days, and under Advanced you can add this month's whole activity log or the newest run log. Each button first shows the whole report, word for word, with your user folder, user name and PC name replaced; you can add a note and an email address if you'd like a reply. Nothing is sent until you press Send, and nothing is ever sent on its own. Clear Usage Counts (under Advanced) starts the counts again from zero.
+- When something goes wrong inside Kodiak Cleaner, the pop-up now offers Send Log Report beside Report a Problem.
+
+### Privacy
+- The Privacy Policy explains what a Usage Report and a Log Report hold, where they go (the Kodiak Cleaner website emails them to Ted and keeps nothing) and how to have one deleted.
+
 ## [0.9.66 Beta] - 2026-12-11
 
 ### Faster

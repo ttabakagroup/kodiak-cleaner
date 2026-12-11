@@ -148,7 +148,7 @@ ${pageHead("Kodiak Cleaner for Linux", `The Linux edition of Kodiak Cleaner: cle
   <div class="wrap">
     <div class="grid cols-3">
       <div class="card reveal"><span class="icon">${icons.shield}</span><h3>Safety</h3><p>Files are only removed inside your home folder, plus your own files in /tmp and /var/tmp. Links are removed, never followed. Anything outside your home folder goes through a small administrator helper that runs a fixed list of jobs and asks for your password once per clean.</p></div>
-      <div class="card reveal"><span class="icon">${icons.lock}</span><h3>Privacy</h3><p>Kodiak Cleaner for Linux never goes online by itself. No telemetry, analytics, crash reports, ads or accounts. Settings live in ~/.config/kodiak-cleaner and Triggers History in ~/.local/share/kodiak-cleaner.</p></div>
+      <div class="card reveal"><span class="icon">${icons.lock}</span><h3>Privacy</h3><p>Kodiak Cleaner for Linux never goes online by itself; it only sends a usage or log report when you read it and press Send. No telemetry, analytics, crash reports, ads or accounts. Settings live in ~/.config/kodiak-cleaner and Triggers History in ~/.local/share/kodiak-cleaner.</p></div>
       <div class="card reveal"><span class="icon">${icons.laptop}</span><h3>What It Needs</h3><p>64-bit Linux with Python 3.10 or newer, GTK 4 and libadwaita (GNOME desktops already have them). Elsewhere, install <code>python3-gi gir1.2-gtk-4.0 gir1.2-adw-1</code> (Debian, Ubuntu, Mint), <code>python3-gobject gtk4 libadwaita</code> (Fedora) or <code>python-gobject gtk4 libadwaita</code> (Arch).</p></div>
     </div>
     <div class="grid cols-2 mt-xl">

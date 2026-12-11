@@ -901,7 +901,11 @@ public sealed class MainViewModel : ObservableObject
         if (ToolPages.Contains(page)) ToolsExpanded = true; // opened from a jump list or link: show where it lives
         // Lists are read when their page is first shown, not at startup (unless Ready Tools read them ahead).
         (page.Content as ILoadOnFirstVisit)?.EnsureLoaded();
-        if (page.Key.Length > 0) ReadyToolsService.Visited(page.Key);
+        if (page.Key.Length > 0)
+        {
+            Settings.Current.Usage.CountPage(page.Key, DateTime.UtcNow); // Pages Opened for a Usage Report (Ted, 2026-12-11); Visited saves soon after
+            ReadyToolsService.Visited(page.Key);
+        }
     }
 
     // ---------- Ready Tools (Ted, 2026-12-10) ----------

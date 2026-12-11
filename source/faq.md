@@ -34,7 +34,7 @@ Yes. Check My PC, Drive Health, Integrity Check and Registry each have a time, s
 
 ## Does Kodiak Cleaner Send Anything Online?
 
-No. Kodiak Cleaner sends no usage data, shows no ads and has no tracking. It only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
+Not unless you ask. Kodiak Cleaner sends nothing on its own, shows no ads and has no tracking. If you'd like to help, Send Usage Report and Send Log Report under Settings, Contact & Feedback show you every word of a report and send it to Ted only when you press Send. Otherwise it only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
 
 ## How Do I Change How Long Notices Stay?
 

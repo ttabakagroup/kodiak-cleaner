@@ -5,10 +5,21 @@ Kodiak Cleaner is Ted Tabaka's Windows cleaner: C# .NET 10 (LTS) WPF app (`src/K
 privacy first, local first, security paramount, convenient, practical and useful to everyone.
 
 ## Privacy and Safety
-- No telemetry, analytics, crash reporting, ads, upsells or background services. Nothing is sent automatically.
+- No telemetry, analytics, crash reporting, ads, upsells or background services. Nothing is sent automatically (a usage or log report goes
+  only when the person reads it and presses Send).
 - The only network uses are Flash from a Link and Download Linux (Archives and Discs, downloads the person starts; `LinuxImages` reads only the project's own listing and checksum list, https, and deletes a download whose SHA-256 doesn't match) and the update check on the website (`UpdateManifest`, https://www.kodiakcleaner.app/updates/<channel>.json, beta.json for the Beta, since 0.8.40
   because the GitHub repo went private; Ted), off by default and only on request. Any new online feature
   must be off until turned on, explained where it's turned on, and added to PRIVACY.md and store-assets/privacy-policy.html.
+- Usage and log reports (Ted, 2026-12-11: "send usage reports directly to me, if they wish ... opt-in, with the user explicitly requesting it"):
+  the only thing Kodiak Cleaner sends about the PC. Settings > Contact & Feedback > Send a Report Directly has Send Usage Report and Send Log
+  Report; the error pop-up (`Dialogs.Problem`) offers Send Log Report too. Each opens `ReportWindow`, which shows every word (user folder, user
+  name and PC name replaced), takes an optional note and reply address, and posts only on Send (`SendReports.SendAsync` -> Core
+  `ReportSender`, https://www.kodiakcleaner.app/api/report, website/functions/api/report.js, which emails Ted through Resend and stores
+  nothing). Never send one on a timer, at start, from the command line or without the window (`UsageReportTests` checks the callers).
+  Usage counts are Core `UsageCounts` in `[Usage]` (pages opened from OnNavigated, tools from `DueToolsWatch.Ran`, days used from
+  `Donation.CountLaunch`); cleanings come from Cleaning Reports' records. A Usage Report holds `AppInfo.Details`, counts and choice-only
+  settings (`SendReports.SettingsList`), never paths, names or codes. Log Report = recent errors; Advanced adds this month's activity log and
+  the newest run log (newest lines kept, 190,000 characters at most). Linux and Mac have the same window and endpoint.
 - No remote resources (CDNs, web fonts). Fredoka Regular + SemiBold and its OFL are bundled (`Assets/Fonts`); icons are Segoe Fluent Icons from Windows.
 - Settings go in `KodiakCleaner.ini` next to the exe, always read and written through Core `SettingsFile` (Ted, 0.9.35: written locked, read with retries, so a copy starting mid-save never takes defaults; when it can't be read, `Settings.LoadProblem` blocks `Save` and `Integration.SyncAll`, so defaults never turn off Windows registrations). Backups and logs go in `Settings.Data` (`DataFolders`, Ted 0.8.36):
   `Documents\Kodiak Cleaner` for an installed copy (AppData\Local\Kodiak Cleaner only if Documents can't be written), beside
@@ -782,7 +793,8 @@ privacy first, local first, security paramount, convenient, practical and useful
   filled (AccentButton); the other three and Star on GitHub are plain (one primary per page, 0.9.9 Beta, Ted left it to us 2026-11-19).
   Report a Problem (2026-12-10, was Report a Bug; Core `ProblemReport`, `FeedbackViewModel.ReportProblem`) copies ReportDetails + up to 15
   error lines of the last 14 days' activity log, PC name, user folder and user name replaced, then opens the form on Bug Report. The error
-  pop-up for a mistake inside Kodiak Cleaner (`Dialogs.Problem`) offers the same button. Never send it from the app.
+  pop-up for a mistake inside Kodiak Cleaner (`Dialogs.Problem`) offers the same button. Report a Problem itself never sends; sending
+  is only Send Log Report, after the preview (see Usage and log reports above).
 - Website: https://www.kodiakcleaner.app/ (Ted, 0.8.28; `AppInfo.HomepageUrl`): About > Learn More Website, HOMEPAGE.url and the MSI support/help/update links. Updates come from the website since 0.8.40; release files also go on GitHub releases; source and Star on GitHub stay on the repo.
 - The repository (ttabakagroup/kodiak-cleaner) was private 2026-10-06 to 0.9.0 Beta; Ted chose to make it public at 0.9.0 (2026-10-25), so "repositoryPublic" is true. version.json's
   `"repositoryPublic"` (false, and false when missing; `DocsFolder.RepositoryIsPublic(json)`, `AppInfo.RepositoryIsPublic` from the build's

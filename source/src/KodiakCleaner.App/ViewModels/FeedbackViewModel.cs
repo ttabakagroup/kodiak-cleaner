@@ -6,7 +6,8 @@ namespace KodiakCleaner.App.ViewModels;
 
 /// <summary>
 /// Settings › Contact &amp; Feedback. Each button opens the website's Contact Us form in the person's browser with the
-/// topic picked (Ted, 0.8.56: no email address anywhere). Kodiak Cleaner never sends anything itself.
+/// topic picked (Ted, 0.8.56: no email address anywhere). The only thing Kodiak Cleaner sends itself is a Usage or Log Report the person
+/// reads in full and sends with Send (Ted, 2026-12-11, <see cref="SendReports"/>).
 /// </summary>
 public sealed class FeedbackViewModel : ObservableObject
 {
@@ -21,7 +22,14 @@ public sealed class FeedbackViewModel : ObservableObject
             if (ClipboardHelper.CopyOrExplain(Details)) Status = "Details copied. Paste them into your message.";
         });
         StarCommand = new RelayCommand(() => Shell.OpenUrl(AppInfo.ProjectUrl));
+        SendUsageCommand = new RelayCommand(() => SendReports.OpenUsage());
+        SendLogCommand = new RelayCommand(() => SendReports.OpenLog());
     }
+
+    /// <summary>Send a Report Directly (Ted, 2026-12-11): opt-in reports straight to Ted, each one read in full first.</summary>
+    public string ReportIntro => $"Want to help shape {AppInfo.Name}? Send Ted a usage report (which tools you use and how often) or a log report (the errors it logged) straight from here. You see every word before it goes, and it never includes your files, folders, name or anything you cleaned.";
+    public ICommand SendUsageCommand { get; }
+    public ICommand SendLogCommand { get; }
 
     public bool IsConfigured => AppInfo.Feedback.IsConfigured;
     public bool IsNotConfigured => !IsConfigured;

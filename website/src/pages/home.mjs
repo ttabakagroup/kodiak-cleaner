@@ -13,7 +13,7 @@ export default function home(ctx) {
     ["gift", "Free and Open Source", "Every feature is free, and the code is open source under the MIT License. Read it, build it yourself, or help improve it."],
     ["drive", "Installed or Portable", "Use the MSI installer, or run the portable version from any folder, even a USB drive. Both can keep themselves up to date."],
     ["lock", "Local First", "Settings and backups are plain files on your own PC. Nothing is kept in the cloud."],
-    ["shield", "No Ads, No Tracking", "No telemetry, analytics, crash reports or upsells. It only goes online to check for updates, and only when you ask."],
+    ["shield", "No Ads, No Tracking", "No telemetry, analytics, crash reports or upsells. It only goes online when you ask: to check for updates, or to send a report you've read first."],
     ["terminal", "Now on Mac and Linux", "Kodiak Cleaner for Mac and Kodiak Cleaner for Linux clean junk, caches and browser data, and show everything that starts by itself."],
     ["palette", "Your Look", "Honey, Classic, Glacier and Lagoon color schemes, accent colors for everyone, and light or dark mode."],
   ];
@@ -214,7 +214,7 @@ export default function home(ctx) {
         <p>A native Mac app for macOS 26 or newer. It cleans macOS junk, browser data and developer tool caches, and its Triggers page lists launch agents, launch daemons, cron jobs and shell startup files.</p>
         <ul>
           <li>A disk image or a ZIP, for Apple silicon and Intel Macs.</li>
-          <li>No network code at all. Nothing leaves your Mac.</li>
+          <li>Nothing leaves your Mac unless you send a report yourself.</li>
           <li>The same color schemes, and the same supporter code.</li>
         </ul>
         <a href="/mac/">More about the Mac edition →</a>

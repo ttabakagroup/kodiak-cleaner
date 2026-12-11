@@ -50,6 +50,32 @@
             </StackPanel>
         </Border>
 
+        <!-- Send a Report Directly (Ted, 2026-12-11): opt-in, one report at a time, every word shown before Send. -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Send a Report Directly" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{Binding ReportIntro}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock Text="Each button opens the whole report first. Nothing is sent until you press Send, and nothing is ever sent on its own."
+                           Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                <WrapPanel Margin="0,14,0,0">
+                    <Button Command="{Binding SendUsageCommand}" Margin="0,0,8,8"
+                            ToolTip="Shows a report of which pages and tools you use and how often, with your version and Windows, and sends it to Ted when you press Send.">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D2;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Send Usage Report" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding SendLogCommand}" Margin="0,0,8,8"
+                            ToolTip="Shows the recent errors from the activity log (and, under Advanced, whole logs) and sends them to Ted when you press Send.">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9F9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Send Log Report" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
             <StackPanel>
                 <DockPanel>

@@ -19,6 +19,7 @@ public static class Donation
         var s = Settings.Current;
         if (countStart) s.LaunchCount = LaunchCounter.Next(s.LaunchCount);
         CountedThisStart = countStart;
+        s.Usage.CountDay(DateTime.Now, DateTime.UtcNow); // Days Used for a Usage Report (Ted, 2026-12-11); saved just below
         SupporterTurnsPromptOff();
         s.Save();
     }
