@@ -288,6 +288,26 @@ private struct GeneralSettings: View {
             SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
                       isOn: $model.settings.groupTools)
         }
+        // Window (Windows 0.9.69, Ted 2026-12-11): macOS moves the window itself during a drag, so it settles when you let go.
+        Card(title: "Window", subtitle: "How Kodiak Cleaner's window behaves when you drag it or its edges.") {
+            SwitchRow(title: "Snap the Window to Screen Edges", help: "When you drag the window or one of its edges close to the edge of the screen, it snaps right onto it when you let go, so it doesn't end up under the menu bar or Dock or on another screen by accident. Hold Shift while letting go to leave it where it is.",
+                      isOn: $model.settings.snapToEdges)
+            Group {
+                PickerRow(title: "Snap Distance", help: "How close an edge must come before it snaps. Medium is a short nudge; Small only snaps when you are almost there.") {
+                    Picker("Snap Distance", selection: $model.settings.snapDistance) {
+                        ForEach(WindowSnap.distances, id: \.points) { Text($0.label).tag($0.points) }
+                    }.labelsHidden().frame(width: 200)
+                }
+                .subSetting()
+                PickerRow(title: "Moving to Another Screen", help: "With more than one screen, the window is pulled back onto its screen unless you pushed it past the edge. Push Well Past the Edge is the usual choice. Only While Holding Shift keeps the window on its screen unless you hold Shift.") {
+                    Picker("Moving to Another Screen", selection: $model.settings.snapHold) {
+                        ForEach(SnapHold.allCases) { Text($0.label).tag($0) }
+                    }.labelsHidden().frame(width: 200)
+                }
+                .subSetting()
+            }
+            .disabled(!model.settings.snapToEdges)
+        }
     }
 }
 

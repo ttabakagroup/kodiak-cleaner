@@ -191,6 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let arguments = CommandLine.arguments
         MainActor.assumeIsolated {
             MenuBarIcon.shared.update(AppModel.shared.settings.showMenuBarIcon)
+            WindowSnapper.shared.start()
             // Minimize to the Menu Bar: put the window back from the Dock and hide it to the menu bar instead.
             NotificationCenter.default.addObserver(forName: NSWindow.didMiniaturizeNotification, object: nil, queue: .main) { note in
                 MainActor.assumeIsolated {

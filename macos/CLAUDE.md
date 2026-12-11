@@ -175,3 +175,8 @@ Core `HiddenActivity.swift` (pure: miners, AI list, unseen use, ShortRuns, runs 
 Dev builds are ad-hoc signed (Apple silicon needs a signature to run), not notarized, so Gatekeeper asks the person to use
 Open Anyway in Privacy & Security the first time. A Developer ID certificate and notarization (Ted's Apple Developer account,
 US$99 a year) remove that; only Ted can set that up.
+
+## Window Snapping
+Snap the Window to Screen Edges (Windows 0.9.69, Ted 2026-12-11): rules in KodiakCore/WindowSnap.swift (tested, same numbers and
+labels as Windows), `WindowSnapper` watches NSWindow move/live-resize notices and settles the window once the mouse is up (macOS
+moves windows itself mid-drag, so it can't hold one there). Settings snapToEdges, snapDistance, snapHold; Shift on release skips it.
