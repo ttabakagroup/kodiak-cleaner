@@ -79,6 +79,7 @@ public enum DueTools {
         runs.lastRuns[key] = when.timeIntervalSince1970
         if runs.trackingSince == nil { runs.trackingSince = when.timeIntervalSince1970 }
         save(runs, path)
+        if path == runsFile { UsageReport.count("tools", key, at: when) }   // Tools Run, for a Usage Report the person sends
     }
 
     public static func startTracking(at when: Date = Date(), path: String = runsFile) {

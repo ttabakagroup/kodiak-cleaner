@@ -817,6 +817,18 @@ private struct FeedbackSettings: View {
                 Caption("Before leaving a negative review, please contact us first so we can address any issues and meet your needs.")
             }
         }
+        // Send a Report Directly (Ted, 2026-12-11, as Windows 0.9.67 and Linux 0.8.46): opt-in, every word shown before Send.
+        Card(title: "Send a Report Directly") {
+            Text("Want to help shape Kodiak Cleaner? Send Ted a usage report (which tools you use and how often) or a log report (the errors it logged) straight from here. You see every word before it goes, and it never includes your files, folders, name or anything that was found.")
+                .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            Caption("Each button opens the whole report first. Nothing is sent until you press Send, and nothing is ever sent on its own.")
+            HStack(spacing: 8) {
+                Button("Send Usage Report") { model.sheet = .report(UsageReport.usage) }.kcButton(.secondary)
+                    .help("Shows a report of which pages and tools you use and how often, with your version and macOS, and sends it to Ted when you press Send.")
+                Button("Send Log Report") { model.sheet = .report(UsageReport.log) }.kcButton(.secondary)
+                    .help("Shows the recent errors from the activity log (and, under Advanced, this month's whole log) and sends them to Ted when you press Send.")
+            }
+        }
     }
 }
 

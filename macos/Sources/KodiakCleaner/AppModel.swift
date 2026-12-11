@@ -105,7 +105,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -123,6 +123,7 @@ enum SheetKind: Identifiable, Equatable {
         case .changelog: return "changelog"
         case .triggersHistory: return "history"
         case .typedCheck(let check): return "check-\(check.id)"
+        case .report(let kind): return "report-\(kind)"
         }
     }
 }
@@ -153,6 +154,7 @@ final class AppModel: ObservableObject {
         // Last Page Used (Open To): remembers the page while that's the choice.
         didSet {
             if settings.openTo == OpenTo.lastPage && Page.tools.contains(page) && settings.lastPage != page.rawValue { settings.lastPage = page.rawValue }
+            if page != oldValue && !AppModel.isAutomatedRun { UsageReport.count("pages", page.rawValue) }   // Usage Report counts (only sent by the person)
             ReadyToolsRunner.shared.visited(page)   // Ready Tools counts the visit (Windows 0.9.63)
         }
     }
@@ -576,6 +578,7 @@ final class AppModel: ObservableObject {
         let isSupporter = plan.isSupporter
         if counted {
             settings.countLaunch()
+            UsageReport.countDay()
             settings.applyDonationRules(isSupporter: isSupporter)
             showDonationBanner = Donation.shouldShowBanner(launchCount: settings.launchCount, isSupporter: isSupporter)
         }
