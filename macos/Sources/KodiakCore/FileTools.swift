@@ -162,7 +162,7 @@ public enum FileTools {
         #else
         let modified = Double(st.st_mtim.tv_sec)
         #endif
-        return Entry(name: (path as NSString).lastPathComponent, path: path, mode: st.st_mode, device: UInt64(st.st_dev),
+        return Entry(name: (path as NSString).lastPathComponent, path: path, mode: st.st_mode, device: UInt64(bitPattern: Int64(st.st_dev)),
                      inode: UInt64(st.st_ino), links: UInt64(st.st_nlink), size: Int64(st.st_size), modified: modified)
     }
 
