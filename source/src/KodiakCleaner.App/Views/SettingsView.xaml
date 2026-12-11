@@ -371,6 +371,38 @@
                     </DockPanel>
                 </StackPanel>
             </Border>
+            <!-- Window (Ted, 2026-12-11): Snap the Window to Screen Edges, with how close and how hard to push to another screen under it. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Window" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="How Kodiak Cleaner's window behaves when you drag it or its edges." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SnapToEdges}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Snap the Window to Screen Edges" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When you drag the window or one of its edges close to the edge of the screen, it snaps right onto it and stays there, so it doesn't slide over the taskbar or onto another screen by accident. Hold Shift while dragging to move it freely." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding SnapToEdges}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding SnapDistances}" DisplayMemberPath="Label" SelectedValuePath="Pixels"
+                                  SelectedValue="{Binding SnapDistance}" AutomationProperties.Name="Snap Distance" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Snap Distance" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="How close an edge must come before it snaps. Medium is a short nudge; Small only snaps when you are almost there." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding SnapToEdges}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding SnapHolds}" DisplayMemberPath="Label" SelectedValuePath="Hold"
+                                  SelectedValue="{Binding SnapHold}" AutomationProperties.Name="Moving to Another Screen" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Moving to Another Screen" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="With more than one screen, the window is held at the edge until you push past it. Push Well Past the Edge is the usual choice. Only While Holding Shift keeps the window on its screen unless you hold Shift." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Windows Integration" Style="{StaticResource SectionTitle}" />

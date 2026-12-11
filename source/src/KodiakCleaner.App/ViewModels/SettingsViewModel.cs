@@ -410,6 +410,43 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Apply(value, v => S.ShowRunningTasksFirst = v);
     }
 
+    /// <summary>Snap the Window to Screen Edges (Ted, 2026-12-11): read at the start of every drag, so a change works at once.</summary>
+    public bool SnapToEdges
+    {
+        get => S.SnapToEdges;
+        set => Apply(value, v => S.SnapToEdges = v);
+    }
+
+    public IReadOnlyList<SnapDistanceOption> SnapDistances { get; } =
+        KodiakCleaner.Core.Util.WindowSnap.Distances.Select(d => new SnapDistanceOption(d.Pixels, d.Label)).ToList();
+
+    public int SnapDistance
+    {
+        get => S.SnapDistance;
+        set
+        {
+            if (S.SnapDistance == value) return;
+            S.SnapDistance = KodiakCleaner.Core.Util.WindowSnap.NormalizeDistance(value);
+            S.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<SnapHoldOption> SnapHolds { get; } =
+        KodiakCleaner.Core.Util.WindowSnap.Holds.Select(h => new SnapHoldOption(h.Hold, h.Label)).ToList();
+
+    public KodiakCleaner.Core.Util.SnapHold SnapHold
+    {
+        get => S.SnapHold;
+        set
+        {
+            if (S.SnapHold == value) return;
+            S.SnapHold = value;
+            S.Save();
+            OnPropertyChanged();
+        }
+    }
+
     private void RefreshToolChoices()
     {
         foreach (var t in ToolChoices) t.Refresh(!S.HiddenTools.Contains(t.Key, StringComparer.OrdinalIgnoreCase));

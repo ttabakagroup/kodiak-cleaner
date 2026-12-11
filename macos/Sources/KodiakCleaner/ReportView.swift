@@ -19,6 +19,7 @@ enum Reports {
             ("Open To", s.openTo == OpenTo.lastPage ? "Last Page Used" : titleOf(s.openTo)),
             ("Optimized Mode", on(s.optimizedMode)),
             ("Ready Tools", on(s.readyAhead)),
+            ("Snap the Window to Screen Edges", on(s.snapToEdges)),
         ]
     }
 

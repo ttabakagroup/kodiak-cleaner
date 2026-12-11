@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.39 Dev] - 2026-12-11
+
+### New
+- Snap the Window to Screen Edges (Settings > General > Window, on by default, as the Windows edition 0.9.69): when you let go of the window, or one of its edges, close to the edge of the screen, it snaps right onto it, clear of the menu bar and Dock. A window pushed only a little past onto another screen goes back to the screen it came from; push well past to move it, or hold Shift as you let go to leave it where it is. Snap Distance and Moving to Another Screen are under it.
+
 ## [0.8.38 Dev] - 2026-12-11
 
 ### New

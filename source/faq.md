@@ -104,6 +104,10 @@ Open Settings, General and, under Opening Kodiak Cleaner, set Open Kodiak Cleane
 
 Add them to Settings, Cleaning, Cookies to Keep, such as google.com (which keeps mail.google.com too). When the Cleaner clears a browser's cookies, those sites' cookies stay and every other site's are removed, so you stay signed in where you want. With no sites on the list, the browser's Cookies item removes them all.
 
+## How Do I Stop the Window Sliding Onto My Other Screen?
+
+Snap the Window to Screen Edges (Settings > General > Window) is on unless you turned it off. Drag the window, or one of its edges, close to the edge of the screen and it snaps onto it and stays there; push well past the edge to move it to another screen, or hold Shift while dragging to move it freely. To keep it on its screen unless you hold Shift, set Moving to Another Screen to Only While Holding Shift.
+
 ## How Do I Undo a Change?
 
 Open Settings > Undo Center (under Protect): it lists every way to undo in one place, with a button for each.

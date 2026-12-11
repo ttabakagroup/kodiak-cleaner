@@ -55,6 +55,7 @@ public static class SendReports
             ("Optimized Mode", OnOff(s.OptimizedMode)),
             ("Ready Tools", OnOff(s.ReadyAhead)),
             ("Show the Time Guide", OnOff(s.ShowTimeGuide)),
+            ("Snap the Window to Screen Edges", OnOff(s.SnapToEdges)),
             ("Start When Windows Starts", OnOff(s.StartWithWindows)),
             ("Text Size", $"{s.TextSize}%"),
         ];

@@ -139,6 +139,13 @@ public sealed class Settings
     /// <see cref="KodiakCleaner.Core.Util.WindowSize.Placement"/>). Empty until the first close: the window then opens at the
     /// comfortable size, or maximized on a screen too small for it (Ted, 2026-11-28).</summary>
     public string WindowPlacement { get; set; } = "";
+    /// <summary>Settings › General › Window › Snap to Screen Edges (Ted, 2026-12-11; <c>[Layout] SnapToEdges</c>, default on): the window's
+    /// edges snap to its screen's edges while it is dragged or resized and are held there (<see cref="KodiakCleaner.Core.Util.WindowSnap"/>).</summary>
+    public bool SnapToEdges { get; set; } = true;
+    /// <summary>How close an edge must come before it snaps, in pixels at 100% (<c>[Layout] SnapDistance</c>, 6, 12 or 24).</summary>
+    public int SnapDistance { get; set; } = KodiakCleaner.Core.Util.WindowSnap.DefaultDistance;
+    /// <summary>How hard it is to push the window onto another screen (<c>[Layout] SnapHold</c>: Easy, Firm, Locked).</summary>
+    public KodiakCleaner.Core.Util.SnapHold SnapHold { get; set; } = KodiakCleaner.Core.Util.SnapHold.Firm;
     /// <summary>Off: the sidebar always keeps the default width and the paperclip is hidden (Settings › General, 0.8.12).</summary>
     public bool SidebarAdjustable { get; set; } = true;
     /// <summary>Tools sit under five headings (Discs and Images, Drives, ...) instead of one A to Z list (clarity review, 2026-12-06).</summary>
@@ -511,6 +518,9 @@ public sealed class Settings
         SidebarWidth = Math.Clamp(ini.GetInt("General", "SidebarWidth", SidebarWidth), MinSidebarWidth, MaxSidebarWidth);
         PaneSizes = ini.Get("Layout", "Panes") ?? "";
         WindowPlacement = ini.Get("Layout", "Window") ?? "";
+        SnapToEdges = ini.GetBool("Layout", "SnapToEdges", SnapToEdges);
+        SnapDistance = KodiakCleaner.Core.Util.WindowSnap.NormalizeDistance(ini.GetInt("Layout", "SnapDistance", SnapDistance));
+        SnapHold = KodiakCleaner.Core.Util.WindowSnap.ParseHold(ini.Get("Layout", "SnapHold"));
         OpenToolsIn = KodiakCleaner.Core.Util.ToolViews.ParseOpenIn(ini.Get("Layout", "OpenToolsIn"));
         OpenTo = (ini.Get("Layout", "OpenTo") ?? OpenTo).Trim().ToLowerInvariant();
         LastPage = (ini.Get("Layout", "LastPage") ?? "").Trim().ToLowerInvariant();
@@ -684,6 +694,9 @@ public sealed class Settings
         ini.Set("General", "SidebarWidth", SidebarWidth);
         ini.Set("Layout", "Panes", PaneSizes);
         ini.Set("Layout", "Window", WindowPlacement);
+        ini.Set("Layout", "SnapToEdges", SnapToEdges);
+        ini.Set("Layout", "SnapDistance", SnapDistance);
+        ini.Set("Layout", "SnapHold", SnapHold.ToString());
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
         ini.Set("Layout", "OpenToolsIn", OpenToolsIn.ToString());
         ini.Set("Layout", "OpenTo", OpenTo);
@@ -901,6 +914,15 @@ public sealed record RemovedApp(string Title, string FamilyName, DateTime When)
 
 /// <summary>A Warn Me When a Drive Is Almost Full choice (0 = Off).</summary>
 public sealed record LowSpaceOption(int Gb, string Label)
+{
+    public override string ToString() => Label;
+}
+public sealed record SnapDistanceOption(int Pixels, string Label)
+{
+    // A disabled drop-down shows ToString, not DisplayMemberPath.
+    public override string ToString() => Label;
+}
+public sealed record SnapHoldOption(KodiakCleaner.Core.Util.SnapHold Hold, string Label)
 {
     public override string ToString() => Label;
 }

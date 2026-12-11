@@ -42,6 +42,11 @@ public struct AppSettings: Codable, Equatable {
     public var toolsOrder: [String]? = nil
     public var hiddenTools: [String] = []
     public var groupTools = true
+    /// Snap the Window to Screen Edges (Windows 0.9.69 [Layout] SnapToEdges, Ted 2026-12-11): on at first, with Snap Distance
+    /// (points) and Moving to Another Screen under it (WindowSnap).
+    public var snapToEdges = true
+    public var snapDistance = WindowSnap.defaultDistance
+    public var snapHold = SnapHold.firm
     /// Time Guide (Windows 0.9.57.3 [General] ShowTimeGuide, Ted 2026-12-09): the "how long it usually takes" line on tool pages.
     public var showTimeGuide = true
     /// Settings > General > Notifications (Windows 0.9.64): how long notices stay (0 = until closed) and which kinds show.
@@ -162,6 +167,9 @@ public struct AppSettings: Codable, Equatable {
         toolsOrder = (try? c.decodeIfPresent([String].self, forKey: .toolsOrder)) ?? nil
         hiddenTools = get(.hiddenTools, d.hiddenTools)
         groupTools = get(.groupTools, d.groupTools)
+        snapToEdges = get(.snapToEdges, d.snapToEdges)
+        snapDistance = WindowSnap.normalizeDistance(get(.snapDistance, d.snapDistance))
+        snapHold = get(.snapHold, d.snapHold)
         showTimeGuide = get(.showTimeGuide, d.showTimeGuide)
         noticeSeconds = Notices.normalize(get(.noticeSeconds, d.noticeSeconds))
         noticeGood = get(.noticeGood, d.noticeGood)

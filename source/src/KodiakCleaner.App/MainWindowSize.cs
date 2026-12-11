@@ -14,6 +14,9 @@ namespace KodiakCleaner.App;
 /// size is 960 x 640 or, on a screen too small for that, a quarter of the screen, and its title bar can't be dragged off the
 /// screens. All of it is worked out again when it moves to another screen, the display or its scaling changes, the taskbar
 /// moves or Text Size changes.
+/// Snap to Screen Edges (Ted, 2026-12-11, Settings › General › Window, on by default): while the window is dragged or resized, an
+/// edge that comes within a few pixels of its screen's edge snaps to it and is held there, so the window doesn't slide over the
+/// edge onto the next screen by accident; pushing well past lets it go, and Shift turns it off for one drag (<see cref="WindowSnap"/>).
 /// </summary>
 internal static class MainWindowSize
 {
@@ -112,6 +115,11 @@ internal static class MainWindowSize
         /// <summary>What was last written to MinWidth/MinHeight here, to tell it apart from a new designed size.</summary>
         public double WrittenWidth = double.NaN, WrittenHeight = double.NaN;
         public bool Pending;
+        /// <summary>Snap to Screen Edges: the work area of the screen the drag or resize started on, and how far the invisible
+        /// resize edges reach past what shows (left, top, right, bottom), both read once at WM_ENTERSIZEMOVE.</summary>
+        public RECT Home;
+        public bool HasHome;
+        public int InLeft, InTop, InRight, InBottom;
     }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, Limits> Guarded = new();
@@ -134,15 +142,30 @@ internal static class MainWindowSize
         {
             switch (msg)
             {
+                case WM_ENTERSIZEMOVE:
+                    try { StartSnap(hwnd, limits); }
+                    catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { limits.HasHome = false; }
+                    break;
                 case WM_MOVING:
-                    try { if (KeepTitleBar(hwnd, lParam)) handled = true; }
+                    try
+                    {
+                        if (SnapMove(hwnd, limits, lParam)) handled = true;
+                        if (KeepTitleBar(hwnd, lParam)) handled = true;
+                    }
                     catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
                     return handled ? (IntPtr)1 : IntPtr.Zero;
                 case WM_SIZING:
-                    try { if (HoldToScreen(hwnd, (int)wParam, lParam)) handled = true; }
+                    try
+                    {
+                        if (SnapResize(hwnd, limits, (int)wParam, lParam)) handled = true;
+                        if (HoldToScreen(hwnd, (int)wParam, lParam)) handled = true;
+                    }
                     catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
                     return handled ? (IntPtr)1 : IntPtr.Zero;
                 case WM_EXITSIZEMOVE:
+                    limits.HasHome = false;
+                    Later(w, limits);
+                    break;
                 case WM_DPICHANGED:
                 case WM_DISPLAYCHANGE:
                 case WM_SETTINGCHANGE when wParam == (IntPtr)SPI_SETWORKAREA || wParam == IntPtr.Zero:
@@ -206,6 +229,78 @@ internal static class MainWindowSize
             }
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+    }
+
+    /// <summary>Snap to Screen Edges (Ted, 2026-12-11, Core <see cref="WindowSnap"/>): when a drag or resize starts, the screen it
+    /// starts on becomes "home" and the invisible resize edges are measured, so what snaps is the edge you see.</summary>
+    private static void StartSnap(IntPtr hwnd, Limits limits)
+    {
+        limits.HasHome = false;
+        if (!Settings.Current.SnapToEdges || !WorkAreaOf(hwnd, out var work) || !GetWindowRect(hwnd, out var outer)) return;
+        limits.Home = work;
+        limits.InLeft = limits.InTop = limits.InRight = limits.InBottom = 0;
+        if (DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out var shown, Marshal.SizeOf<RECT>()) == 0)
+        {
+            var l = shown.Left - outer.Left; var t = shown.Top - outer.Top; var r = outer.Right - shown.Right; var b = outer.Bottom - shown.Bottom;
+            if (l is >= 0 and <= 40 && t is >= 0 and <= 40 && r is >= 0 and <= 40 && b is >= 0 and <= 40)
+            { limits.InLeft = l; limits.InTop = t; limits.InRight = r; limits.InBottom = b; }
+        }
+        limits.HasHome = true;
+    }
+
+    /// <summary>Holding Shift while dragging moves the window freely for that drag.</summary>
+    private static bool SnapAllowed(Limits limits) => limits.HasHome && Settings.Current.SnapToEdges && (GetKeyState(VK_SHIFT) & 0x8000) == 0;
+
+    private static (int Distance, int Hold) SnapPixels(IntPtr hwnd)
+    {
+        var scale = GetDpiForWindowSafe(hwnd) / 96.0;
+        return (WindowSnap.Scaled(WindowSnap.NormalizeDistance(Settings.Current.SnapDistance), scale),
+                WindowSnap.Scaled(WindowSnap.HoldPixels(Settings.Current.SnapHold), scale));
+    }
+
+    private static WindowSnap.Box Shown(Limits limits, RECT r) =>
+        new(r.Left + limits.InLeft, r.Top + limits.InTop, r.Right - limits.InRight, r.Bottom - limits.InBottom);
+
+    private static WindowSnap.Box BoxOf(RECT r) => new(r.Left, r.Top, r.Right, r.Bottom);
+
+    /// <summary>While the window is dragged: its edges snap to its home screen's edges and are held there until pushed well past;
+    /// once let go, it snaps (without holding) to the screen under the pointer.</summary>
+    private static bool SnapMove(IntPtr hwnd, Limits limits, IntPtr rectPtr)
+    {
+        if (!SnapAllowed(limits)) return false;
+        var r = Marshal.PtrToStructure<RECT>(rectPtr);
+        var shown = Shown(limits, r);
+        var (distance, hold) = SnapPixels(hwnd);
+        var (dx, dy, freeX, freeY) = WindowSnap.Move(shown, BoxOf(limits.Home), distance, hold);
+        if ((freeX || freeY) && GetCursorPos(out var cursor))
+        {
+            var monitor = MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST);
+            var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info) && !info.rcWork.Equals(limits.Home))
+            {
+                var (ox, oy) = WindowSnap.SnapOnto(shown, BoxOf(info.rcWork), distance, freeX, freeY);
+                if (freeX) dx = ox;
+                if (freeY) dy = oy;
+            }
+        }
+        if (dx == 0 && dy == 0) return false;
+        r.Left += dx; r.Right += dx; r.Top += dy; r.Bottom += dy;
+        Marshal.StructureToPtr(r, rectPtr, false);
+        return true;
+    }
+
+    /// <summary>While an edge is dragged to resize: the moving edges snap and hold to the home screen's edges.</summary>
+    private static bool SnapResize(IntPtr hwnd, Limits limits, int edge, IntPtr rectPtr)
+    {
+        if (!SnapAllowed(limits)) return false;
+        var r = Marshal.PtrToStructure<RECT>(rectPtr);
+        var shown = Shown(limits, r);
+        var (distance, hold) = SnapPixels(hwnd);
+        var to = WindowSnap.Resize(shown, edge, BoxOf(limits.Home), distance, hold);
+        if (to == shown) return false;
+        r.Left = to.Left - limits.InLeft; r.Top = to.Top - limits.InTop; r.Right = to.Right + limits.InRight; r.Bottom = to.Bottom + limits.InBottom;
+        Marshal.StructureToPtr(r, rectPtr, false);
+        return true;
     }
 
     /// <summary>While the window is dragged: the rectangle Windows is about to use, moved so the title bar stays grabbable.</summary>
@@ -325,10 +420,11 @@ internal static class MainWindowSize
 
     private const int SW_HIDE = 0, SW_SHOWMINIMIZED = 2, SW_SHOWMAXIMIZED = 3, WPF_RESTORETOMAXIMIZED = 2;
     private const int MONITOR_DEFAULTTOPRIMARY = 1, MONITOR_DEFAULTTONEAREST = 2;
-    private const int WM_SETTINGCHANGE = 0x001A, WM_DISPLAYCHANGE = 0x007E, WM_MOVING = 0x0216, WM_EXITSIZEMOVE = 0x0232, WM_DPICHANGED = 0x02E0;
+    private const int WM_SETTINGCHANGE = 0x001A, WM_DISPLAYCHANGE = 0x007E, WM_MOVING = 0x0216, WM_ENTERSIZEMOVE = 0x0231, WM_EXITSIZEMOVE = 0x0232, WM_DPICHANGED = 0x02E0;
     private const int WM_SIZING = 0x0214, WMSZ_LEFT = 1, WMSZ_TOP = 3, WMSZ_TOPLEFT = 4, WMSZ_TOPRIGHT = 5, WMSZ_BOTTOMLEFT = 7;
     private const int SM_CXSIZEFRAME = 32, SM_CYSIZEFRAME = 33, SM_CXPADDEDBORDER = 92;
     private const int SPI_SETWORKAREA = 0x002F, DWMWA_EXTENDED_FRAME_BOUNDS = 9;
+    private const int VK_SHIFT = 0x10;
     private const uint SWP_NOSIZE = 0x0001, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010;
 
     [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }
@@ -360,5 +456,7 @@ internal static class MainWindowSize
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern int GetSystemMetricsForDpi(int index, uint dpi);
+    [DllImport("user32.dll")] private static extern short GetKeyState(int key);
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT point);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out RECT value, int size);
 }

@@ -1,4 +1,4 @@
-# Kodiak Cleaner: Project Rules
+﻿# Kodiak Cleaner: Project Rules
 
 Kodiak Cleaner is Ted Tabaka's Windows cleaner: C# .NET 10 (LTS) WPF app (`src/KodiakCleaner.App`), logic in
 `src/KodiakCleaner.Core`, xunit tests in `tests/`, WiX v5 MSI in `installer/`. It follows Ted's app standard:
@@ -561,6 +561,12 @@ privacy first, local first, security paramount, convenient, practical and useful
   (plus the maximize overhang; WM_SIZING holds a dragged edge to the work area); the minimum is 960x640 (Text Size in) or, per side,
   half the work area when that doesn't fit (`WindowSize.SmallestOn`); WM_MOVING keeps the middle of the title bar inside a work area
   (`WindowSize.KeepGrabbable`). Re-fitted on WM_EXITSIZEMOVE, WM_DPICHANGED, WM_DISPLAYCHANGE, work-area changes and `TextScale.LimitsChanged`.
+  Snap the Window to Screen Edges (Ted, 2026-12-11, Core `WindowSnap`, Settings > General > Window, `[Layout] SnapToEdges` default on,
+  `SnapDistance` 6/12/24 px, `SnapHold` Easy 60 / Firm 160 (default) / Locked, all at 100% and scaled by DPI): WM_ENTERSIZEMOVE takes the
+  screen the drag starts on as home and measures the invisible resize edges (DWM frame bounds), so the visible edge snaps. WM_MOVING
+  (`SnapMove`, before KeepTitleBar) and WM_SIZING (`SnapResize`, before HoldToScreen) put an edge within the distance of the work area's
+  edge on it and hold it there until pushed past by more than the hold; once let go it snaps (no hold) to the screen under the pointer.
+  Shift (GetKeyState) turns it off for that drag. Mac settles on mouse-up (`WindowSnapper`); Linux can't: GTK 4 can't move windows.
 - Small windows (Ted, 2026-11-27): MainWindow MinWidth 960, MinHeight 640 (TextScale scales them). `Views/PageHost` puts every page in a
   vertical ScrollViewer and sizes it to the viewport but never below the page view's own MinHeight (else `PageHost.DefaultFloor`, 480), so
   a short window scrolls the page instead of squeezing lists into each other; set MinHeight on a page whose lists need it (Archives 700,

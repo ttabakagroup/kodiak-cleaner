@@ -3,6 +3,11 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.69 Beta] - 2026-12-11
+
+### New
+- Snap the Window to Screen Edges (Settings > General > Window, on by default): when you drag Kodiak Cleaner's window, or one of its edges, within a few pixels of the edge of the screen, it snaps right onto it and stays there, so it doesn't slide over the taskbar or onto another screen by accident. Push well past the edge to move it to another screen, or hold Shift while dragging to move it freely. Under it, Snap Distance (Small, Medium or Large) sets how close is close enough, and Moving to Another Screen sets how far you push past the edge before it lets go, or keeps it on its screen unless you hold Shift.
+
 ## [0.9.68 Beta] - 2026-12-11
 
 ### Fixed
