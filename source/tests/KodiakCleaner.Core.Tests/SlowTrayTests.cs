@@ -45,7 +45,7 @@ public class SlowTrayTests
         var tray = App("TrayIcon.cs");
         Assert.Contains("NoteIfSlow(\"The tray menu\"", tray);
         Assert.Contains("NoteIfSlow(\"The window\"", tray);
-        Assert.Contains("GetMessageTime()", App("NativeTrayIcon.cs"));
+        Assert.Contains("GetLastInputInfo", App("NativeTrayIcon.cs"));
     }
 
     [Theory]

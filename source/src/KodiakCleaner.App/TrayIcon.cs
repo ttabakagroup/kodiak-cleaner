@@ -112,7 +112,8 @@ public sealed class TrayIcon : IDisposable
         _icon.RightClick += () =>
         {
             var steps = new SlowSteps(icon.LastClickTick);
-            steps.Mark("waiting");
+            steps.MarkAt("waiting", icon.LastPressArrived); // press to Kodiak Cleaner hearing of it
+            steps.Mark("button held");
             NativeTrayIcon.ShowMenu(menu);
             steps.Mark("opening");
             NoteIfSlow("The tray menu", steps);
@@ -239,11 +240,12 @@ public sealed class TrayIcon : IDisposable
         public int Start { get; } = start;
         public List<(string Part, long Ms)> Parts { get; } = new();
 
-        public void Mark(string part)
+        public void Mark(string part) => MarkAt(part, Environment.TickCount);
+
+        public void MarkAt(string part, int tick)
         {
-            int now = Environment.TickCount;
-            Parts.Add((part, SlowOpen.Elapsed(_last, now)));
-            _last = now;
+            Parts.Add((part, SlowOpen.Elapsed(_last, tick)));
+            _last = tick;
         }
     }
 

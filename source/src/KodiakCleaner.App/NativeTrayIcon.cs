@@ -37,9 +37,15 @@ public sealed class NativeTrayIcon : IDisposable
     /// <summary>Left click (button released).</summary>
     public event Action? Click;
     public event Action? DoubleClick;
-    /// <summary>When Windows sent the click being handled now (a tick count, like <see cref="Environment.TickCount"/>), so the time
-    /// it waited before Kodiak Cleaner saw it counts too.</summary>
+    /// <summary>
+    /// When the button of the click being handled now was pressed (a tick count, like <see cref="Environment.TickCount"/>), so the
+    /// time before Kodiak Cleaner heard of it counts too. Taken from Windows' last-input time when the press arrives (the mouse
+    /// rarely moves while a button is down); GetMessageTime isn't used because Explorer's icon messages don't set it.
+    /// </summary>
     public int LastClickTick { get; private set; } = Environment.TickCount;
+
+    /// <summary>When the press reached Kodiak Cleaner.</summary>
+    public int LastPressArrived { get; private set; } = Environment.TickCount;
 
     /// <summary>Right click: show the menu here (<see cref="ShowMenu"/>).</summary>
     public event Action? RightClick;
@@ -165,7 +171,13 @@ public sealed class NativeTrayIcon : IDisposable
     {
         if (msg == TaskbarCreated && _visible) { _added = false; Add(); } // Explorer restarted: the icon has to be added again
         if (msg != CallbackMessage) return IntPtr.Zero;
-        LastClickTick = GetMessageTime();
+        switch ((int)lParam & 0xFFFF)
+        {
+            case WM_LBUTTONDOWN or WM_RBUTTONDOWN:
+                LastPressArrived = Environment.TickCount;
+                LastClickTick = LastInputTick() is int input && KodiakCleaner.Core.Util.SlowOpen.Elapsed(input, LastPressArrived) < 60_000 ? input : LastPressArrived;
+                break;
+        }
         switch ((int)lParam & 0xFFFF)
         {
             case WM_LBUTTONUP: Click?.Invoke(); break;
@@ -194,6 +206,7 @@ public sealed class NativeTrayIcon : IDisposable
     private const int NIF_MESSAGE = 0x1, NIF_ICON = 0x2, NIF_TIP = 0x4, NIF_INFO = 0x10;
     private const int NIIF_NONE = 0, NIIF_WARNING = 2, NIIF_USER = 4, NIIF_LARGE_ICON = 0x20;
     private const int SM_CXICON = 11;
+    private const int WM_LBUTTONDOWN = 0x0201, WM_RBUTTONDOWN = 0x0204;
     private const int WM_LBUTTONUP = 0x0202, WM_LBUTTONDBLCLK = 0x0203, WM_RBUTTONUP = 0x0205;
     private const int NIN_BALLOONHIDE = 0x0403, NIN_BALLOONTIMEOUT = 0x0404, NIN_BALLOONUSERCLICK = 0x0405;
 
@@ -229,8 +242,17 @@ public sealed class NativeTrayIcon : IDisposable
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int index);
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LASTINPUTINFO { public int cbSize; public int dwTime; }
+
     [DllImport("user32.dll")]
-    private static extern int GetMessageTime();
+    private static extern bool GetLastInputInfo(ref LASTINPUTINFO info);
+
+    private static int? LastInputTick()
+    {
+        var info = new LASTINPUTINFO { cbSize = Marshal.SizeOf<LASTINPUTINFO>() };
+        return GetLastInputInfo(ref info) ? info.dwTime : null;
+    }
 
     [DllImport("user32.dll")]
     internal static extern bool DestroyIcon(IntPtr handle);
