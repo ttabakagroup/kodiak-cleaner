@@ -13,7 +13,11 @@ struct UpdateBannerView: View {
         VStack(spacing: 0) {
             bar.frame(height: 3).clipped()
             HStack(spacing: 12) {
-                Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(theme.accentText).accessibilityHidden(true)
+                if model.updateStage == .checked {
+                    NoticeBadge(kind: model.updateResultKind)   // the check's answer (Windows 0.9.65)
+                } else {
+                    Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(theme.accentText).accessibilityHidden(true)
+                }
                 Text(model.updateText).font(theme.body(13)).foregroundStyle(theme.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)

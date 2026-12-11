@@ -258,6 +258,8 @@ final class AppModel: ObservableObject {
     @Published var updateProgress = 0.0
     @Published var updateTotal: Int64 = 0
     @Published var updateDismissed = false
+    /// How the last check's answer went (the badge in the banner while the stage is .checked).
+    @Published var updateResultKind: NoticeKind = .good
     var updateInfo: UpdateCheck.Info?
     var readyDMG: URL?
 
@@ -270,9 +272,16 @@ final class AppModel: ObservableObject {
     var updateDownloading: Bool { updateStage == .downloading || updateStage == .verifying }
 
     func setUpdateStage(_ stage: UpdateBanner.Stage, _ text: String) {
-        if stage != updateStage && [.ready, .failed, .available, .checking].contains(stage) { updateDismissed = false }
+        if stage != updateStage && [.ready, .failed, .available, .checking, .checked].contains(stage) { updateDismissed = false }
         updateStage = stage
         updateText = text
+    }
+
+    /// A check that found nothing keeps its answer in the banner (Windows 0.9.65, Ted 2026-12-11).
+    func updateChecked(_ text: String, _ kind: NoticeKind) {
+        guard updateStage == .checking else { return }
+        updateResultKind = kind
+        setUpdateStage(.checked, text)
     }
 
     var updateButtonText: String {
@@ -309,6 +318,7 @@ final class AppModel: ObservableObject {
                 let found = try await UpdateCheck.check()
                 settings.lastUpdateCheck = Date().timeIntervalSince1970
                 guard let info = found else {
+                    updateChecked("You have the latest version (\(AppInfo.versionName)).", .good)
                     tellFromMenuBar("You have the latest version (\(AppInfo.versionName)).", kind: .good)
                     return
                 }
@@ -317,6 +327,7 @@ final class AppModel: ObservableObject {
                 installUpdate(info, then: { self.openUpdate() })
             } catch {
                 ActivityLog.log("Updates", "Couldn't check for updates: \(error.localizedDescription)")
+                updateChecked(error.localizedDescription, .warning)
                 tellFromMenuBar(error.localizedDescription, kind: .warning)
             }
         }
@@ -344,7 +355,10 @@ final class AppModel: ObservableObject {
                 let found = try await UpdateCheck.check()
                 settings.lastUpdateCheck = Date().timeIntervalSince1970
                 guard let info = found else {
-                    if !quiet { updateStatus = "You have the latest version (\(AppInfo.versionName))." }
+                    if !quiet {
+                        updateStatus = "You have the latest version (\(AppInfo.versionName))."
+                        updateChecked(updateStatus, .good)
+                    }
                     return
                 }
                 let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
@@ -354,7 +368,10 @@ final class AppModel: ObservableObject {
                 if !quiet { offerUpdate(info) }
             } catch {
                 ActivityLog.log("Updates", "Couldn't check for updates: \(error.localizedDescription)")
-                if !quiet { updateStatus = error.localizedDescription }
+                if !quiet {
+                    updateStatus = error.localizedDescription
+                    updateChecked(updateStatus, .warning)
+                }
             }
         }
     }

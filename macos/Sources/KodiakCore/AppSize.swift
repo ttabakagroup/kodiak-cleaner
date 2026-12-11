@@ -46,7 +46,9 @@ public enum AppSize {
 /// The update banner's words (the Windows edition's 0.9.61 UpdateBanner, Ted 2026-12-10: "display the current action, such as
 /// downloading, with a small progress bar at the top and the full text").
 public enum UpdateBanner {
-    public enum Stage: String { case none, checking, available, downloading, verifying, ready, failed }
+    /// checked (Windows 0.9.65, Ted 2026-12-11: the banner "briefly appears and then disappears"): a check that found nothing keeps
+    /// its answer, "You have the latest version" with the green checkmark, until Dismiss or the Notifications time.
+    public enum Stage: String { case none, checking, available, downloading, verifying, ready, failed, checked }
 
     public static func sizeText(_ bytes: Int64) -> String {
         var n = Double(max(0, bytes))
