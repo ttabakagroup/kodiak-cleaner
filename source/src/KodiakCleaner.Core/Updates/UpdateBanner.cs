@@ -17,6 +17,12 @@ public enum UpdateStage
     /// <summary>Downloaded and checked: Restart to Update installs it now, or it installs when Kodiak Cleaner closes.</summary>
     Ready,
     Failed,
+    /// <summary>
+    /// A check the person started is over and found nothing to install (Ted, 2026-12-11: the banner "briefly appears and then
+    /// disappears"): the banner keeps the answer, "You have the latest version" with the green checkmark (or what went wrong),
+    /// until Dismiss or the Notifications time.
+    /// </summary>
+    Checked,
 }
 
 /// <summary>

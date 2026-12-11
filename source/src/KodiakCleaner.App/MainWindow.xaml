@@ -368,7 +368,10 @@
                         <Button DockPanel.Dock="Right" Content="Open Download Page" Margin="16,0,0,0" VerticalAlignment="Center"
                                 Command="{Binding WebsiteCommand}" Visibility="{Binding CanOpenWebsite, Converter={StaticResource BoolToVis}}" />
                         <TextBlock DockPanel.Dock="Left" Text="&#xE895;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource AccentText}"
-                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                                   VerticalAlignment="Center" Margin="0,0,12,0" Visibility="{Binding ShowsResult, Converter={StaticResource NotVis}}" />
+                        <!-- A check that found nothing keeps its answer here (Ted, 2026-12-11): the green checkmark for the latest version. -->
+                        <ContentControl DockPanel.Dock="Left" Style="{StaticResource NoticeBadge}" Tag="{Binding ResultBadge}" VerticalAlignment="Center"
+                                        Margin="0,0,12,0" Visibility="{Binding ShowsResult, Converter={StaticResource BoolToVis}}" />
                         <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
                     </DockPanel>
                 </Grid>

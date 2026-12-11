@@ -88,4 +88,18 @@ public class NoticesTests
         Assert.Contains("Style=\"{StaticResource NoticeBadge}\"", popup);
         Assert.Contains("ShowActivated=\"False\"", popup);
     }
+
+    [Fact]
+    public void A_check_that_finds_nothing_keeps_its_answer_in_the_banner()
+    {
+        // Ted, 2026-12-11: the banner "briefly appears and then disappears". It now keeps "You have the latest version" with the
+        // green check until Dismiss or the Notifications time, and has no progress bar then.
+        Assert.True(KodiakCleaner.Core.Updates.UpdateBanner.Shows(KodiakCleaner.Core.Updates.UpdateStage.Checked, false, false));
+        Assert.False(KodiakCleaner.Core.Updates.UpdateBanner.ShowsBar(KodiakCleaner.Core.Updates.UpdateStage.Checked));
+        var flow = Repo.Read("src", "KodiakCleaner.App", "UpdateFlow.cs");
+        Assert.Contains("Stage = UpdateStage.Checked;", flow);
+        Assert.Contains("CheckDone(result)", Repo.Read("src", "KodiakCleaner.App", "TrayIcon.cs"));
+        Assert.Contains("CheckDone(result)", Repo.Read("src", "KodiakCleaner.App", "ViewModels", "SettingsViewModel.cs"));
+        Assert.Contains("Tag=\"{Binding ResultBadge}\"", Repo.Read("src", "KodiakCleaner.App", "MainWindow.xaml"));
+    }
 }

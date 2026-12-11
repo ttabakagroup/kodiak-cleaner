@@ -41,10 +41,10 @@ public sealed class UpdateFlow : ObservableObject
             if (_stage == value) return;
             _stage = value;
             // A new stage comes back even when an earlier one was dismissed: Restart to Update after a download, or a failure.
-            if (value is UpdateStage.Ready or UpdateStage.Failed or UpdateStage.Available) _dismissed = false;
+            if (value is UpdateStage.Ready or UpdateStage.Failed or UpdateStage.Available or UpdateStage.Checked) _dismissed = false;
             OnPropertyChanged();
             foreach (var n in new[] { nameof(ShowBanner), nameof(ShowsBar), nameof(BarMoves), nameof(CanDownload), nameof(CanOpenWebsite),
-                         nameof(CanRestart), nameof(CanRetry), nameof(IsBusy) })
+                         nameof(CanRestart), nameof(CanRetry), nameof(IsBusy), nameof(ShowsResult), nameof(ResultBadge) })
                 OnPropertyChanged(n);
             CommandManager.InvalidateRequerySuggested();
         }
@@ -109,11 +109,28 @@ public sealed class UpdateFlow : ObservableObject
         Stage = UpdateStage.Checking;
     }
 
-    /// <summary>The check is over: the banner goes unless it found something (<see cref="Found"/>).</summary>
-    public void CheckDone()
+    /// <summary>
+    /// The check is over. Something found carries on (<see cref="Found"/>); otherwise the banner keeps the answer (Ted, 2026-12-11):
+    /// "You have the latest version" with the green checkmark, or why the check failed with the warning sign, until Dismiss or the
+    /// Notifications time (MainWindow's AutoHideNotice). With no answer (the check was cancelled) it just goes.
+    /// </summary>
+    public void CheckDone(UpdateCheckResult? result = null)
     {
-        if (Stage == UpdateStage.Checking) Stage = UpdateStage.None;
+        if (Stage != UpdateStage.Checking) return;
+        if (result is null || result.Available) { Stage = UpdateStage.None; return; }
+        ResultKind = result.Kind;
+        Text = result.Message;
+        Stage = UpdateStage.Checked;
     }
+
+    /// <summary>How the last check's answer went: Good (latest version), Info (nothing published yet) or Warning (couldn't check).</summary>
+    public NoticeKind ResultKind { get; private set; } = NoticeKind.Good;
+
+    /// <summary>The banner shows the check's answer with its badge instead of the update icon.</summary>
+    public bool ShowsResult => Stage == UpdateStage.Checked;
+
+    /// <summary>The NoticeBadge's Tag for the answer.</summary>
+    public string ResultBadge => ResultKind.ToString();
 
     /// <summary>A new version was found: the banner says so, with Download Update (or the website when this copy can't install it).</summary>
     public void Found(UpdateInfo info, string message)

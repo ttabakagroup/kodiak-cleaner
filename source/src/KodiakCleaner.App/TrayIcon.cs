@@ -134,9 +134,9 @@ public sealed class TrayIcon : IDisposable
                 return;
         }
         flow.Checking();
-        UpdateCheckResult result;
+        UpdateCheckResult? result = null;
         try { result = await UpdateService.CheckAsync(); }
-        finally { flow.CheckDone(); }
+        finally { flow.CheckDone(result); }
         ActivityLog.Write("Updates", "Tray check: " + result.Message);
         if (!result.Available || result.Info is not { } info)
         {

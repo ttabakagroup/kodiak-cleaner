@@ -1282,9 +1282,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         UpdateStatus = "Checking…";
         UpdateFlow.Current.Checking();
         bool upToDate = false;
+        UpdateCheckResult? result = null;
         try
         {
-            var result = await UpdateService.CheckAsync();
+            result = await UpdateService.CheckAsync();
             upToDate = !result.Available && result.Info is not null;
             _available = result.Available ? result.Info : null;
             // Every version between this one and the new one (Ted, 2026-12-03), so skipped versions' changes show too.
@@ -1297,7 +1298,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
         finally
         {
-            UpdateFlow.Current.CheckDone();
+            UpdateFlow.Current.CheckDone(result);
             IsCheckingUpdates = false;
             UpdatePhase = upToDate ? UpdatePhase.Current : UpdatePhase.Idle;
             OnPropertyChanged(nameof(UpdateButtonText));
