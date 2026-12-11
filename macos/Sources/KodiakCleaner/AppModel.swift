@@ -252,7 +252,7 @@ final class AppModel: ObservableObject {
     /// Updates Automatically is on. quiet (the start-up check) says nothing unless a new version is found.
     /// The line under Check for Updates on About and Settings > Updates. Like every notice (Ted, 2026-12-11: "any Check for updates
     /// notification dismisses after two minutes") it goes back to its usual words after the Notifications time once nothing is
-    /// running, counted while the window is shown; Clear Notices When the Window Closes or Minimizes clears it too.
+    /// running, counted from when it appears, also in the menu bar; Clear Notices When the Window Closes or Minimizes clears it too.
     @Published var updateStatus = "" { didSet { if updateStatus != oldValue { followStatus() } } }
     @Published var checkingForUpdates = false
     var updateStatusKind: NoticeKind = .info
@@ -266,9 +266,8 @@ final class AppModel: ObservableObject {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
                 guard let self, !Task.isCancelled else { return }
-                let away = !NSApp.windows.contains { $0.canBecomeMain && $0.isVisible && !$0.isMiniaturized }
                 let busy = self.checkingForUpdates || self.updateDownloading
-                if countdown.tick(1, paused: away || busy, hideAfter: self.settings.notices.secondsFor(self.updateStatusKind)) {
+                if countdown.tick(1, paused: busy, hideAfter: self.settings.notices.secondsFor(self.updateStatusKind)) {
                     self.updateStatusKind = .info
                     self.updateStatus = ""
                     return

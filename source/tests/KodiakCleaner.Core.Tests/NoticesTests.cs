@@ -31,7 +31,7 @@ public class NoticesTests
         Assert.Equal("1 hour", Notices.HideText(3600));
         Assert.Equal("10 seconds", Notices.HideText(10));
         Assert.Equal("15 minutes", Notices.HideText(900));
-        Assert.False(NoticeChoices.Default.ClearWhenAway);
+        Assert.True(NoticeChoices.Default.ClearWhenAway); // Ted, 2026-12-11: "disappears when minimized to the tray"
         Assert.False(NoticeChoices.Default.KeepWarnings);
     }
 
@@ -63,6 +63,9 @@ public class NoticesTests
         Assert.Contains("kind: () => _vm.NoticeKind", main);
         var auto = Repo.Read("src", "KodiakCleaner.App", "Views", "AutoHideNotice.cs");
         Assert.Contains("Notices.SecondsFor(_kind())", auto);
+        // Ted, 2026-12-11: it must go after 2 minutes even in the tray, so the time never waits for the window or keyboard focus.
+        Assert.DoesNotContain("WindowState", auto);
+        Assert.DoesNotContain("IsKeyboardFocusWithin", auto);
     }
 
     [Fact]
@@ -76,7 +79,7 @@ public class NoticesTests
     }
 
     [Fact]
-    public void Countdown_only_counts_while_seen()
+    public void Countdown_waits_only_while_paused()
     {
         var c = new NoticeCountdown();
         Assert.False(c.Tick(60, paused: false, 120));
@@ -90,14 +93,14 @@ public class NoticesTests
     [Fact]
     public void Summary_reads_as_a_sentence()
     {
-        Assert.Equal("Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes.",
+        Assert.Equal("Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes. They're cleared when the window closes or minimizes.",
             Notices.Summary(NoticeChoices.Default));
-        Assert.Equal("Only warnings are shown; they stay until you close them, even after a restart.", Notices.Summary(new(0, false, false, true)));
-        Assert.Equal("Only warnings are shown; they stay until you close them or Kodiak Cleaner restarts.", Notices.Summary(new(-1, false, false, true)));
+        Assert.Equal("Only warnings are shown; they stay until you close them, even after a restart.", Notices.Summary(new(0, false, false, true, ClearWhenAway: false)));
+        Assert.Equal("Only warnings are shown; they stay until you close them or Kodiak Cleaner restarts.", Notices.Summary(new(-1, false, false, true, ClearWhenAway: false)));
         Assert.Equal("Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes. Warnings stay until you close them.",
-            Notices.Summary(NoticeChoices.Default with { KeepWarnings = true }));
-        Assert.Equal("Good news and warnings are shown; they hide by themselves after 30 seconds.", Notices.Summary(new(30, true, false, true)));
-        Assert.Equal("Only answers to something you asked for are shown; they hide by themselves after 1 minute.", Notices.Summary(new(60, false, false, false)));
+            Notices.Summary(NoticeChoices.Default with { KeepWarnings = true, ClearWhenAway = false }));
+        Assert.Equal("Good news and warnings are shown; they hide by themselves after 30 seconds.", Notices.Summary(new(30, true, false, true, ClearWhenAway: false)));
+        Assert.Equal("Only answers to something you asked for are shown; they hide by themselves after 1 minute.", Notices.Summary(new(60, false, false, false, ClearWhenAway: false)));
         Assert.Equal("Only warnings are shown; they hide by themselves after 1 hour. They're cleared when the window closes or minimizes.",
             Notices.Summary(new(3600, false, false, true, ClearWhenAway: true)));
     }

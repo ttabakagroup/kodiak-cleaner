@@ -14,12 +14,12 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.70 Beta] - 2026-12-11
 
 ### Improved
-- Every notice now hides by itself after the time you choose (2 minutes unless you change it), not just some of them: the line under Check for Updates on About and Settings > Updates, the update banner, the notice bar, the pop-up by the clock and Windows' own notifications, including "Kodiak Cleaner is still running here".
+- Every notice now hides by itself after the time you choose (2 minutes unless you change it), counted from when it appears, even while Kodiak Cleaner is in the system tray (it only waits while you're pointing at it), and not just some of them: the line under Check for Updates on About and Settings > Updates, the update banner, the notice bar, the pop-up by the clock and Windows' own notifications, including "Kodiak Cleaner is still running here".
 - Settings > General > Notifications > Change: Hide Notices After is now a drop-down from 10 seconds to 1 hour (10 and 30 seconds, 1, 2, 5, 10, 15 and 30 minutes, 1 hour), plus Until I Restart Kodiak Cleaner and Never Hide Them, which keeps a notice until you close it, even after Kodiak Cleaner restarts.
 
 ### New
 - Keep Warnings Until I Close Them (Settings > General > Notifications, off by default): warnings, like a drive that's almost full, stay until you close them while good news and updates still hide by themselves.
-- Clear Notices When the Window Closes or Minimizes (same place, off by default): notices still showing are dismissed when you close Kodiak Cleaner to the system tray or minimize it, so it comes back clean.
+- Clear Notices When the Window Closes or Minimizes (same place, on by default): notices still showing are dismissed when you close Kodiak Cleaner to the system tray or minimize it, so it comes back clean.
 
 ## [0.9.69 Beta] - 2026-12-11
 

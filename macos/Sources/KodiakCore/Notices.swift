@@ -12,13 +12,13 @@ public struct NoticeChoices: Equatable, Sendable {
     public var good: Bool
     public var info: Bool
     public var warnings: Bool
-    /// Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11), off by default.
+    /// Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11), on by default ("disappears when minimized to the tray").
     public var clearWhenAway: Bool
     /// Keep Warnings Until I Close Them (Ted, 2026-12-11), off by default.
     public var keepWarnings: Bool
 
     public init(seconds: Int = Notices.defaultSeconds, good: Bool = true, info: Bool = true, warnings: Bool = true,
-                clearWhenAway: Bool = false, keepWarnings: Bool = false) {
+                clearWhenAway: Bool = true, keepWarnings: Bool = false) {
         self.seconds = Notices.normalize(seconds)
         self.good = good
         self.info = info

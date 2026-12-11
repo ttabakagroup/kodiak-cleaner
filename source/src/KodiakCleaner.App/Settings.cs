@@ -104,8 +104,8 @@ public sealed class Settings
     public bool NoticeGood { get; set; } = true;
     public bool NoticeInfo { get; set; } = true;
     public bool NoticeWarnings { get; set; } = true;
-    /// <summary>Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11), off by default.</summary>
-    public bool NoticeClearWhenAway { get; set; }
+    /// <summary>Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11), on by default ("disappears when minimized to the tray").</summary>
+    public bool NoticeClearWhenAway { get; set; } = true;
     /// <summary>Keep Warnings Until I Close Them (Ted, 2026-12-11), off by default.</summary>
     public bool NoticeKeepWarnings { get; set; }
     /// <summary>The notice bar's notice while Never Hide Them is chosen, so it shows again after a restart ("" = none).</summary>

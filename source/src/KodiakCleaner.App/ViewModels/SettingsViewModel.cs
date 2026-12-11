@@ -1071,8 +1071,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _updateStatus = "";
     /// <summary>
     /// The line under Check for Updates on About and Settings › Updates. Like every notice (Ted, 2026-12-11: "any Check for updates
-    /// notification dismisses after two minutes") it clears itself after the Notifications time once nothing is running, counted
-    /// while the window is shown; Clear Notices When the Window Closes or Minimizes clears it too.
+    /// notification dismisses after two minutes") it clears itself after the Notifications time once nothing is running, in the tray
+    /// too; Clear Notices When the Window Closes or Minimizes clears it at once.
     /// </summary>
     public string UpdateStatus
     {
@@ -1093,9 +1093,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             _statusTimer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
             _statusTimer.Tick += (_, _) =>
             {
-                var w = System.Windows.Application.Current?.MainWindow;
-                bool away = w is not { IsVisible: true, WindowState: not System.Windows.WindowState.Minimized };
-                if (!_statusCountdown.Tick(1, away || IsCheckingUpdates, S.Notices.SecondsFor(_statusKind))) return;
+                // The time runs in the tray too (Ted, 2026-12-11).
+                if (!_statusCountdown.Tick(1, IsCheckingUpdates, S.Notices.SecondsFor(_statusKind))) return;
                 ClearUpdateStatus();
             };
             Views.AutoHideNotice.Away += ClearUpdateStatus;

@@ -24,10 +24,11 @@ public enum NoticeKind
 /// </param>
 /// <param name="ClearWhenAway">
 /// Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11): notices still showing are dismissed as Kodiak Cleaner goes
-/// to the tray or is minimized, so the window comes back clean. Off by default: notices then wait for you.
+/// to the tray or is minimized, so the window comes back clean. On by default (Ted, 2026-12-11: "it should also ensure that it
+/// disappears when minimized to the tray").
 /// </param>
 /// <param name="KeepWarnings">Keep Warnings Until I Close Them: real problems never hide by themselves. Off by default.</param>
-public sealed record NoticeChoices(int HideAfterSeconds, bool Good, bool Info, bool Warnings, bool ClearWhenAway = false, bool KeepWarnings = false)
+public sealed record NoticeChoices(int HideAfterSeconds, bool Good, bool Info, bool Warnings, bool ClearWhenAway = true, bool KeepWarnings = false)
 {
     public static NoticeChoices Default { get; } = new(Notices.DefaultSeconds, true, true, true);
 
@@ -125,8 +126,8 @@ public static class Notices
 }
 
 /// <summary>
-/// The countdown for a notice that hides by itself. It only counts while the notice can be seen and nobody is pointing at it, so a
-/// notice that appears while Kodiak Cleaner is in the tray is still there when the window comes back.
+/// The countdown for a notice that hides by itself. It counts from when the notice appears, in the tray too (Ted, 2026-12-11), and
+/// waits only while someone is reading it or it must stay.
 /// </summary>
 public sealed class NoticeCountdown
 {

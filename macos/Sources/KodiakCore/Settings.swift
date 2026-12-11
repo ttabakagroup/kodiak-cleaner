@@ -56,7 +56,7 @@ public struct AppSettings: Codable, Equatable {
     public var noticeWarnings = true
     /// Ted 2026-12-11: Clear Notices When the Window Closes or Minimizes, Keep Warnings Until I Close Them, and the notice bar's
     /// notice kept across restarts while Never Hide Them (0) is chosen (-1 = Until I Restart Kodiak Cleaner).
-    public var noticeClearWhenAway = false
+    public var noticeClearWhenAway = true
     public var noticeKeepWarnings = false
     public var noticeKept = ""
     public var noticeKeptKind = "info"

@@ -28,7 +28,7 @@ public partial class TrayNoticeWindow : Window
     {
         var w = _open ?? new TrayNoticeWindow();
         _open = w;
-        w.Closed += (_, _) => { if (_open == w) _open = null; };
+        w.Closed += (_, _) => { w._autoHide.Stop(); if (_open == w) _open = null; };
         w._kind = kind;
         w.Badge.Tag = kind.ToString();
         w.Heading.Text = TrayUpdate.ResultTitle(kind);

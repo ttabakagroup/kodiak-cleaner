@@ -37,7 +37,7 @@
                               SelectedValuePath="Seconds" AutomationProperties.Name="Hide Notices After" />
                     <StackPanel Margin="0,0,24,0">
                         <TextBlock Text="Hide Notices After" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="A notice hides by itself after this long on screen, as if you'd clicked Dismiss: 10 seconds to 1 hour, 2 minutes recommended. The time waits while Kodiak Cleaner is hidden or minimized and while your mouse is over the notice. Never Hide Them keeps a notice until you close it, even after a restart."
+                        <TextBlock Text="A notice hides by itself after this long on screen, as if you'd clicked Dismiss: 10 seconds to 1 hour, 2 minutes recommended. The time keeps running while Kodiak Cleaner is in the tray; it only waits while you're pointing at the notice. Never Hide Them keeps a notice until you close it, even after a restart."
                                    Style="{StaticResource Caption}" TextWrapping="Wrap" />
                     </StackPanel>
                 </DockPanel>
@@ -54,7 +54,7 @@
                     <CheckBox x:Name="ClearAwaySwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Clear Notices When the Window Closes or Minimizes" />
                     <StackPanel Margin="0,0,24,0">
                         <TextBlock Text="Clear Notices When the Window Closes or Minimizes" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="Notices still showing are dismissed when you close Kodiak Cleaner to the tray or minimize it, so it comes back clean. Off: they wait for you." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        <TextBlock Text="Notices still showing are dismissed when you close Kodiak Cleaner to the tray or minimize it, so it comes back clean. Recommended. Off: they keep counting down and may still be there when you come back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                     </StackPanel>
                 </DockPanel>
             </StackPanel>
@@ -96,7 +96,7 @@
 
         <DockPanel Margin="0,16,0,0">
             <Button DockPanel.Dock="Left" Content="Use Recommended" Click="Recommended_Click" Margin="0"
-                    ToolTip="2 minutes, good news, updates and warnings all on, warnings hide too, and notices wait while the window is away." />
+                    ToolTip="2 minutes, good news, updates and warnings all on, warnings hide too, and notices cleared when the window closes or minimizes." />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Cancel" IsCancel="True" Click="Cancel_Click" />
                 <Button Style="{StaticResource AccentButton}" Margin="0" Click="Save_Click" IsDefault="True" AutomationProperties.Name="Save">

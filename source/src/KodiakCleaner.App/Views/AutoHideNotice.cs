@@ -8,10 +8,10 @@ namespace KodiakCleaner.App.Views;
 /// <summary>
 /// Makes a notice hide by itself (Ted, 2026-12-10; every notice, 2026-12-11) after Settings › General › Notifications' time (2 minutes
 /// unless changed, 10 seconds to 1 hour; Until I Restart Kodiak Cleaner and Never Hide Them turn it off, and Keep Warnings Until I Close
-/// Them does for warnings). The time only counts while the notice can be seen: not while Kodiak Cleaner is hidden or minimized, and not
-/// while the mouse is over the notice or the keyboard is in it. A new or changed notice starts again. With Clear Notices When the
-/// Window Closes or Minimizes on, every notice goes as the window does (<see cref="WindowWentAway"/>). Its one-second timer runs only
-/// while the notice is on screen.
+/// Them does for warnings). The time runs from when the notice appears, also while Kodiak Cleaner is in the tray or minimized (Ted,
+/// 2026-12-11); it only waits while someone is reading it (the pointer moved onto it in the last 15 s) or it must stay. A new or
+/// changed notice starts again. With Clear Notices When the Window Closes or Minimizes on (the default), every notice goes as the
+/// window does (<see cref="WindowWentAway"/>). Its one-second timer runs only while a notice is up.
 /// </summary>
 public sealed class AutoHideNotice
 {
@@ -28,14 +28,11 @@ public sealed class AutoHideNotice
     private readonly DispatcherTimer _timer;
     private bool _hiding;
 
-    /// <param name="notice">The notice itself; its visibility tells when it shows.</param>
+    /// <param name="notice">The notice itself; its own Visibility tells when it's up.</param>
     /// <param name="hide">What Dismiss does.</param>
     /// <param name="mayHide">False while the notice must stay (an update downloading); the time waits.</param>
     /// <param name="kind">What the notice is (Keep Warnings Until I Close Them); Info when not given.</param>
-    /// <param name="restartWhenShown">
-    /// False for a line on a page (the update status on About): coming back to the page doesn't start its time again, only a change does.
-    /// </param>
-    public AutoHideNotice(FrameworkElement notice, Action hide, Func<bool>? mayHide = null, Func<NoticeKind>? kind = null, bool restartWhenShown = true)
+    public AutoHideNotice(FrameworkElement notice, Action hide, Func<bool>? mayHide = null, Func<NoticeKind>? kind = null)
     {
         _notice = notice;
         _hide = hide;
@@ -43,20 +40,35 @@ public sealed class AutoHideNotice
         _kind = kind ?? (() => NoticeKind.Info);
         _timer = new DispatcherTimer(DispatcherPriority.Background, notice.Dispatcher) { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) => Tick();
-        notice.IsVisibleChanged += (_, _) =>
-        {
-            if (notice.IsVisible) { if (restartWhenShown) Restart(); _timer.Start(); }
-            else _timer.Stop();
-        };
+        // The time runs from when the notice appears, whether or not the window is on screen (Ted, 2026-12-11: the banner "should
+        // disappear after the default two-minute interval" and "when minimized to the tray"), so it follows the notice's own
+        // Visibility, not IsVisible (which is false while the window is in the tray or minimized).
+        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(UIElement.VisibilityProperty, notice.GetType())
+            .AddValueChanged(notice, (_, _) => { if (IsUp) Restart(); else _timer.Stop(); });
+        notice.MouseMove += (_, _) => _pointerMoved = DateTime.UtcNow;
+        notice.MouseEnter += (_, _) => _pointerMoved = DateTime.UtcNow;
+        if (IsUp) _timer.Start();
         lock (All) { All.RemoveAll(w => !w.TryGetTarget(out _)); All.Add(new(this)); }
     }
+
+    private bool IsUp => _notice.Visibility == Visibility.Visible;
+    private DateTime _pointerMoved = DateTime.MinValue;
+
+    /// <summary>The pointer is on the notice and was moved there lately: someone is reading it. A pointer left resting there doesn't hold it.</summary>
+    private bool BeingRead => _notice.IsMouseOver && DateTime.UtcNow - _pointerMoved < PointerRest;
+
+    /// <summary>How long a pointer resting on a notice keeps it up.</summary>
+    public static readonly TimeSpan PointerRest = TimeSpan.FromSeconds(15);
+
+    /// <summary>The notice is gone for good (its pop-up closed): stop counting.</summary>
+    public void Stop() => _timer.Stop();
 
     /// <summary>The notice changed: count from the start again.</summary>
     public void Restart()
     {
         _countdown.Restart();
         if (_hiding) { _notice.BeginAnimation(UIElement.OpacityProperty, null); _hiding = false; }
-        if (_notice.IsVisible) _timer.Start();
+        if (IsUp) _timer.Start();
     }
 
     /// <summary>
@@ -84,13 +96,12 @@ public sealed class AutoHideNotice
     private void Tick()
     {
         if (_hiding) return;
-        var window = Window.GetWindow(_notice);
-        bool paused = !_notice.IsVisible || _notice.IsMouseOver || _notice.IsKeyboardFocusWithin || !_mayHide()
-            || window is not { IsVisible: true, WindowState: not WindowState.Minimized };
+        if (!IsUp) { _timer.Stop(); return; }
+        bool paused = BeingRead || !_mayHide();
         if (!_countdown.Tick(_timer.Interval.TotalSeconds, paused, Settings.Current.Notices.SecondsFor(_kind()))) return;
         _timer.Stop();
         _countdown.Restart();
-        if (!Motion.Instance.Enabled) { _hide(); return; }
+        if (!Motion.Instance.Enabled || !_notice.IsVisible) { _hide(); return; }
         // A short fade, then the notice goes exactly as Dismiss would take it.
         _hiding = true;
         var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(250)) { FillBehavior = FillBehavior.Stop };
