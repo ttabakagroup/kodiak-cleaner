@@ -18,7 +18,11 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
 
 ## Privacy and Safety
 - No telemetry, analytics, crash reporting, ads, upsells, accounts or background services. No network code at all except
-  `KodiakCore/UpdateCheck.swift` (`tests/check_source.py` fails on URLSession and friends anywhere else). Links open in the
+  `KodiakCore/UpdateCheck.swift` and `KodiakCore/UsageReport.swift` (`tests/check_source.py` fails on URLSession and friends anywhere else).
+- Usage and log reports (Ted, 2026-12-11, as Windows 0.9.67 / Linux 0.8.46): Contact & Feedback > Send a Report Directly opens
+  `ReportView` (SheetKind.report) with every word that will be sent; only its Send button calls `UsageReport.send` (POST JSON to
+  www.kodiakcleaner.app/api/report, platform "Mac", which emails Ted and keeps nothing). Counts (pages, tools via DueTools.record,
+  days) live in Usage.json and are never sent on their own. Keep the wording and report layout the same as Windows and Linux. Links open in the
   person's own browser. Check for Updates (2026-12-10, as Windows/Linux): updates/mac.json on click or once a day at start with
   `checkUpdatesAutomatically` (off by default); once Resources/keys/update-public.pem exists only a file signed with Ted's update
   key (Windows' 7 payload lines, channel "mac", DMG then ZIP) is trusted; Download and Open checks the DMG's SHA-256, saves it to

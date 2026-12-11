@@ -88,6 +88,7 @@ struct MainLayout: View {
                 case .triggersHistory: TriggersHistoryView()
                 case .donation: DonationView()
                 case .typedCheck(let check): TypedCheckView(check: check)
+                case .report(let kind): ReportView(kind: kind)
                 case .cleanEverything: CleanEverythingView()
                 case .dueTools: DueToolsView()
                 case .keepList: KeepListView()

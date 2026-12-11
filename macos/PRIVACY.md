@@ -1,8 +1,8 @@
 # Kodiak Cleaner for Mac Privacy Policy
 
-**Effective date:** October 10, 2026
+**Effective date:** December 11, 2026
 
-Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This policy explains exactly what it does with your information. The short version: nothing leaves your Mac.
+Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This policy explains exactly what it does with your information. The short version: nothing leaves your Mac unless you choose to send a report, after reading every word of it.
 
 ## What Stays on Your Mac
 
@@ -15,15 +15,20 @@ Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This pol
 - Resource Watch, when you turn it on, saves how much processor time and memory each program used, one row per program per hour, in `~/Library/Application Support/Kodiak Cleaner/Resource Watch`, kept for the days you choose (7 to 90). Clear History deletes it.
 - The Cleaner's history (when each item was last cleaned and how much it freed) is saved with your settings.
 - How many times Kodiak Cleaner has started is saved with your settings, for the support reminder. It is never sent anywhere.
+- Usage counts: how many times you've opened each page and run each tool, and on how many days you've used Kodiak Cleaner, in `Usage.json`. They never leave your Mac on their own; they're only sent in a usage report you read and send yourself.
 - What the Cleaner and Triggers pages find is shown to you and never saved anywhere else.
 
 ## What Is Never Collected
 
-Kodiak Cleaner for Mac has no telemetry, analytics, crash reporting, ads or accounts. It never sends anything about you, your Mac or what it finds.
+Kodiak Cleaner for Mac has no telemetry, analytics, crash reporting, ads or accounts. It never sends anything about you, your Mac or what it finds on its own.
+
+## Usage Reports and Log Reports
+
+Settings > Contact & Feedback > Send a Report Directly lets you send Ted a usage report or a log report, only if you want to. Each button first shows the whole report, every word that would be sent. A usage report holds your Kodiak Cleaner version, macOS version, a few settings (on or off, never paths or names) and the usage counts above. A log report holds your version, macOS and the errors from the activity log in the last 14 days, and under Advanced this month's whole activity log. Your home folder, user name and computer name are replaced first; your files, folders and anything that was found are never included. You can add a note and, if you'd like a reply, your email address. Nothing is sent until you press Send. The report then goes over HTTPS to the Kodiak Cleaner website, which emails it to Ted and keeps nothing itself. To have a report you sent deleted, ask through the contact form.
 
 ## Going Online
 
-Kodiak Cleaner for Mac only goes online when you ask. Check for Updates (About, and Settings > Updates) reads one small file, https://www.kodiakcleaner.app/updates/mac.json, with the newest version and its download links; with Check for Updates Automatically turned on (off at first) it reads that file once a day when Kodiak Cleaner starts. Download and Open downloads the new version from kodiakcleaner.app and checks it against its SHA-256. Nothing about you or your Mac is sent, beyond what any web request carries (your IP address and "Kodiak Cleaner for Mac" as the program name). A small activity log in ~/Library/Application Support/Kodiak Cleaner/Logs notes update checks and errors; it stays on this Mac. Report a Problem copies your version, macOS and up to 15 error lines from the last 14 days of it (your home folder, user name and computer name replaced) for you to paste into the contact form. When you click a link (such as Website, Source Code, Ko-fi or Star on GitHub), it opens in your own browser. Contact & Feedback opens the contact form on the Kodiak Cleaner website in your own browser, with the topic and the Kodiak Cleaner version filled in; nothing is sent until you send it there.
+Kodiak Cleaner for Mac only goes online when you ask. Check for Updates (About, and Settings > Updates) reads one small file, https://www.kodiakcleaner.app/updates/mac.json, with the newest version and its download links; with Check for Updates Automatically turned on (off at first) it reads that file once a day when Kodiak Cleaner starts. Download and Open downloads the new version from kodiakcleaner.app and checks it against its SHA-256. Nothing about you or your Mac is sent, beyond what any web request carries (your IP address and "Kodiak Cleaner for Mac" as the program name). A small activity log in ~/Library/Application Support/Kodiak Cleaner/Logs notes update checks and errors; it stays on this Mac unless you add it to a log report and press Send. Report a Problem copies your version, macOS and up to 15 error lines from the last 14 days of it (your home folder, user name and computer name replaced) for you to paste into the contact form. When you click a link (such as Website, Source Code, Ko-fi or Star on GitHub), it opens in your own browser. Contact & Feedback opens the contact form on the Kodiak Cleaner website in your own browser, with the topic and the Kodiak Cleaner version filled in; nothing is sent until you send it there.
 
 Program Updates is off until you turn it on. When it's on and you check, Homebrew, the App Store (through mas) and Software Update look up the newest versions online, exactly as when you update them yourself; Kodiak Cleaner itself sends nothing.
 

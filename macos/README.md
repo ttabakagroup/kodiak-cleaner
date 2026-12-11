@@ -89,7 +89,7 @@ The Dev build isn't signed with an Apple Developer ID or notarized yet, so the f
 
 ## Privacy and Safety
 
-- Nothing leaves the Mac. Kodiak Cleaner has no network code; links open in your own browser.
+- Nothing leaves the Mac by itself. The only network code is Check for Updates and Send Usage Report / Send Log Report, which send only what you read and press Send on; links open in your own browser.
 - Contact & Feedback opens the contact form on the website, https://www.kodiakcleaner.app/contact/, with the topic and version filled in.
 - Files are only removed inside your home folder and your own temporary folder, and links are removed, never followed.
 - Cleaning never needs your administrator password. Launch daemon changes ask for it through macOS's own prompt, once per batch, and so does Drive Wiper if diskutil needs it for a drive.
@@ -125,7 +125,7 @@ Needs a Mac with Xcode 26 or newer. The GitHub workflow (`.github/workflows/maco
 | `Sources/KodiakCore/` | Cleaner catalog and cleaning, Triggers, Drive Wiper (WipeMethods, WipeDisks, DiskEraser, FreeSpaceWiper), themes and accents, settings, supporter codes, changelog, feedback |
 | `Sources/KodiakCleaner/` | The SwiftUI app: pages, components, theme, dialogs, self-test and screenshots |
 | `Tests/KodiakCoreTests/` | Unit tests (cleaning, Triggers, Drive Wiper with a fake diskutil, contrast, settings, supporter codes) |
-| `tests/check_source.py` | Title Case, colors only in the theme files, no network code, docs present |
+| `tests/check_source.py` | Title Case, colors only in the theme files, no network code outside UpdateCheck.swift and UsageReport.swift, docs present |
 | `Resources/` | Bundled into the app: logo, Fredoka font (Regular, SemiBold, OFL), supporter keys |
 | `packaging/` | Info.plist, app icon and the ReadMe for the Docs folder |
 | `tools/make_docs.py` | Writes the seven plain-text Docs files |
