@@ -54,8 +54,15 @@ public struct AppSettings: Codable, Equatable {
     public var noticeGood = true
     public var noticeInfo = true
     public var noticeWarnings = true
+    /// Ted 2026-12-11: Clear Notices When the Window Closes or Minimizes, Keep Warnings Until I Close Them, and the notice bar's
+    /// notice kept across restarts while Never Hide Them (0) is chosen (-1 = Until I Restart Kodiak Cleaner).
+    public var noticeClearWhenAway = true
+    public var noticeKeepWarnings = false
+    public var noticeKept = ""
+    public var noticeKeptKind = "info"
     public var notices: NoticeChoices {
-        NoticeChoices(seconds: noticeSeconds, good: noticeGood, info: noticeInfo, warnings: noticeWarnings)
+        NoticeChoices(seconds: noticeSeconds, good: noticeGood, info: noticeInfo, warnings: noticeWarnings,
+                      clearWhenAway: noticeClearWhenAway, keepWarnings: noticeKeepWarnings)
     }
     /// Ready Tools (Windows 0.9.63's [Performance], Ted 2026-12-10): Optimized Mode (every tool ready, off), Ready the Tools
     /// You Use Most (on), Read the Lists Again (minutes, 0 = only at start), Unused Tools Give Back Memory (minutes, 0 =
@@ -175,6 +182,10 @@ public struct AppSettings: Codable, Equatable {
         noticeGood = get(.noticeGood, d.noticeGood)
         noticeInfo = get(.noticeInfo, d.noticeInfo)
         noticeWarnings = get(.noticeWarnings, d.noticeWarnings)
+        noticeClearWhenAway = get(.noticeClearWhenAway, d.noticeClearWhenAway)
+        noticeKeepWarnings = get(.noticeKeepWarnings, d.noticeKeepWarnings)
+        noticeKept = get(.noticeKept, d.noticeKept)
+        noticeKeptKind = get(.noticeKeptKind, d.noticeKeptKind)
         optimizedMode = get(.optimizedMode, d.optimizedMode)
         readyAhead = get(.readyAhead, d.readyAhead)
         readyRefreshMinutes = ReadyTools.normalize(get(.readyRefreshMinutes, d.readyRefreshMinutes), ReadyTools.refreshChoices, fallback: ReadyTools.defaultRefresh)

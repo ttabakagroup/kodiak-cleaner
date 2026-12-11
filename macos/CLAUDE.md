@@ -152,7 +152,7 @@ Never publish a release unless Ted asks.
 Windows 0.9.64 (Ted 2026-12-10): `AppModel.showNotice(text, kind:, asked:)` and `postNotification(..., kind:, asked:)` take a
 NoticeKind (good = green circle + white check, info, warning = warning sign; KodiakCore/Notices.swift, tested). asked (default
 true for in-window notices) always shows; notices that come by themselves follow Settings > General > Notifications
-(noticeSeconds, noticeGood/Info/Warnings, NotificationsView sheet). Dismissible bars take `.autoHide` (NoticeViews.swift).
+(noticeSeconds 10..3600, -1 Until I Restart, 0 Never Hide Them = noticeKept across restarts; noticeGood/Info/Warnings, noticeKeepWarnings, noticeClearWhenAway; NotificationsView sheet). Every notice follows the time (Ted 2026-12-11): bars and MenuBarAnswer take `.autoHide(kind:)`, the update status line clears itself (AppModel.followStatus), macOS notifications go through `SystemNotices.takeDownLater`; `AppModel.windowWentAway()` on minimize/hide to the menu bar. The time runs from when a notice appears, also while minimized or in the menu bar; it waits only for a pointer moved onto it in the last 15 s or mayHide false. noticeClearWhenAway defaults to true (Ted 2026-12-11).
 Never use the warning sign for good news.
 
 ## Ready Tools

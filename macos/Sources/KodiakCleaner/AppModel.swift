@@ -188,7 +188,7 @@ final class AppModel: ObservableObject {
     @Published var findRequest = 0
     @Published var summary = ""
     /// A short line at the bottom of the window (a tool hidden, a drive almost full); goes away after 8 seconds.
-    @Published var notice: String?
+    @Published var notice: String? { didSet { keepNotice() } }
     @Published var noticeKind: NoticeKind = .info
     /// Goes up with each notice, so a new one starts its hide time again.
     @Published var noticeID = 0
@@ -250,8 +250,71 @@ final class AppModel: ObservableObject {
 
     /// Check for Updates (2026-12-10, as Windows and Linux): About, Settings > Updates and once a day at start when Check for
     /// Updates Automatically is on. quiet (the start-up check) says nothing unless a new version is found.
-    @Published var updateStatus = ""
+    /// The line under Check for Updates on About and Settings > Updates. Like every notice (Ted, 2026-12-11: "any Check for updates
+    /// notification dismisses after two minutes") it goes back to its usual words after the Notifications time once nothing is
+    /// running, counted from when it appears, also in the menu bar; Clear Notices When the Window Closes or Minimizes clears it too.
+    @Published var updateStatus = "" { didSet { if updateStatus != oldValue { followStatus() } } }
     @Published var checkingForUpdates = false
+    var updateStatusKind: NoticeKind = .info
+    private var statusTask: Task<Void, Never>?
+
+    private func followStatus() {
+        statusTask?.cancel()
+        guard !updateStatus.isEmpty else { return }
+        statusTask = Task { @MainActor [weak self] in
+            var countdown = NoticeCountdown()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else { return }
+                let busy = self.checkingForUpdates || self.updateDownloading
+                if countdown.tick(1, paused: busy, hideAfter: self.settings.notices.secondsFor(self.updateStatusKind)) {
+                    self.updateStatusKind = .info
+                    self.updateStatus = ""
+                    return
+                }
+            }
+        }
+    }
+
+    /// Goes up when the window is minimized or hidden to the menu bar with Clear Notices When the Window Closes or Minimizes on
+    /// (Ted, 2026-12-11); every notice that may go then goes, as if Dismiss had been clicked.
+    @Published var noticesAway = 0
+
+    func windowWentAway() {
+        guard settings.notices.clearWhenAway else { return }
+        noticesAway += 1
+        if !checkingForUpdates && !updateDownloading { updateStatusKind = .info; updateStatus = "" }
+    }
+
+    /// What the update banner is, for Keep Warnings Until I Close Them: a failure or a check that couldn't be done is a warning.
+    var updateNoticeKind: NoticeKind {
+        switch updateStage {
+        case .checked: return updateResultKind
+        case .failed: return .warning
+        default: return .info
+        }
+    }
+
+    /// Never Hide Them (Ted, 2026-12-11: notices kept across restarts): the notice bar's notice is saved, so it shows again the next
+    /// time Kodiak Cleaner opens until it's dismissed. With any other choice nothing is kept.
+    private func keepNotice() {
+        let text = settings.notices.keepsAcrossRestarts ? (notice ?? "") : ""
+        let kind = text.isEmpty ? "info" : noticeKind.rawValue
+        if settings.noticeKept == text && settings.noticeKeptKind == kind { return }
+        settings.noticeKept = text
+        settings.noticeKeptKind = kind
+    }
+
+    /// At start: the notice that was showing when Kodiak Cleaner quit, when Never Hide Them is chosen.
+    func restoreKeptNotice() {
+        if settings.notices.keepsAcrossRestarts, !settings.noticeKept.isEmpty {
+            noticeKind = NoticeKind(rawValue: settings.noticeKeptKind) ?? .info
+            notice = settings.noticeKept
+            noticeID += 1
+        } else {
+            keepNotice()
+        }
+    }
 
     // The update banner (Windows 0.9.61, Ted 2026-12-10): what the update is doing in full words, a thin progress bar along
     // its top, then Open the Update beside Dismiss. Every Check for Updates button follows it and animates while it downloads.
@@ -358,6 +421,7 @@ final class AppModel: ObservableObject {
                 settings.lastUpdateCheck = Date().timeIntervalSince1970
                 guard let info = found else {
                     if !quiet {
+                        updateStatusKind = .good
                         updateStatus = "You have the latest version (\(AppInfo.versionName))."
                         updateChecked(updateStatus, .good)
                     }
@@ -371,6 +435,7 @@ final class AppModel: ObservableObject {
             } catch {
                 ActivityLog.log("Updates", "Couldn't check for updates: \(error.localizedDescription)")
                 if !quiet {
+                    updateStatusKind = .warning
                     updateStatus = error.localizedDescription
                     updateChecked(updateStatus, .warning)
                 }
@@ -422,6 +487,7 @@ final class AppModel: ObservableObject {
                 ActivityLog.log("Updates", "Couldn't download the update: \(error.localizedDescription)")
                 updateProgress = 0
                 setUpdateStage(.failed, UpdateBanner.failed(AppInfo.name, name, why: error.localizedDescription))
+                updateStatusKind = .warning
                 updateStatus = error.localizedDescription
             }
         }

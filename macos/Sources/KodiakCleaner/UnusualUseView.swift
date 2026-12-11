@@ -74,7 +74,9 @@ final class UnusualUseWatch: ObservableObject {
             let content = UNMutableNotificationContent()
             content.title = "Is This Normal?"
             content.body = text + ". Is this normal? Click to see."
-            center.add(UNNotificationRequest(identifier: "unusual-use-\(UUID().uuidString)", content: content, trigger: nil))
+            let id = "unusual-use-\(UUID().uuidString)"
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            Task { @MainActor in SystemNotices.takeDownLater(id, kind: .warning) }
         }
     }
 

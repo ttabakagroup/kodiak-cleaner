@@ -45,7 +45,8 @@ struct MainLayout: View {
                 // Kodiak Cleaner's own update (Windows 0.9.61).
                 if model.showUpdateBanner {
                     UpdateBannerView().padding(.horizontal, theme.pagePadding).padding(.top, 12)
-                        .autoHide(restart: model.updateStage, mayHide: !model.updateDownloading && model.updateStage != .checking) {
+                        .autoHide(restart: model.updateStage, mayHide: !model.updateDownloading && model.updateStage != .checking,
+                                  kind: model.updateNoticeKind) {
                             model.updateDismissed = true
                         }
                 }
