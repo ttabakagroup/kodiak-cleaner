@@ -55,4 +55,11 @@ final class NoticesTests: XCTestCase {
         XCTAssertEqual(TrayUpdate.resultTitle(.warning), "Couldn't Update")
         XCTAssertEqual(TrayUpdate.resultTitle(.info), "Kodiak Cleaner Update")
     }
+
+    func testCheckedStageKeepsTheBanner() {
+        // Ted 2026-12-11: the banner "briefly appears and then disappears" (Windows 0.9.65).
+        XCTAssertTrue(UpdateBanner.shows(.checked, dismissed: false, onUpdatePage: false))
+        XCTAssertFalse(UpdateBanner.showsBar(.checked))
+        XCTAssertEqual(TrayUpdate.step(.checked), .checkAndInstall)
+    }
 }

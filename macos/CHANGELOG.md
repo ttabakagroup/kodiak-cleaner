@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.36 Dev] - 2026-12-11
+
+### Improved
+- A check for updates that finds nothing new no longer flashes the update banner and takes it away. The banner keeps the answer, "You have the latest version" with the green checkmark (or why the check couldn't finish), until you click Dismiss or the Notifications time passes (as the Windows edition 0.9.65).
+
 ## [0.8.35 Dev] - 2026-12-10
 
 ### Added
