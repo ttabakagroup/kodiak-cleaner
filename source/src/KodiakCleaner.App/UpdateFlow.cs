@@ -126,6 +126,14 @@ public sealed class UpdateFlow : ObservableObject
     /// <summary>How the last check's answer went: Good (latest version), Info (nothing published yet) or Warning (couldn't check).</summary>
     public NoticeKind ResultKind { get; private set; } = NoticeKind.Good;
 
+    /// <summary>What the banner is, for Keep Warnings Until I Close Them: a failure or a check that couldn't be done is a warning.</summary>
+    public NoticeKind NoticeKind => Stage switch
+    {
+        UpdateStage.Checked => ResultKind,
+        UpdateStage.Failed => NoticeKind.Warning,
+        _ => NoticeKind.Info,
+    };
+
     /// <summary>The banner shows the check's answer with its badge instead of the update icon.</summary>
     public bool ShowsResult => Stage == UpdateStage.Checked;
 

@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
@@ -10,17 +9,13 @@ namespace KodiakCleaner.App;
 /// </summary>
 public partial class NotificationsWindow : Window
 {
-    private readonly Dictionary<int, RadioButton> _times = new();
+    private sealed record TimeItem(int Seconds, string Label);
 
     private NotificationsWindow()
     {
         InitializeComponent();
-        foreach (var (seconds, label) in Notices.HideChoices)
-        {
-            var choice = new RadioButton { GroupName = "NoticeTime", Style = (Style)FindResource("Segment"), Content = label };
-            _times[seconds] = choice;
-            Times.Children.Add(choice);
-        }
+        // A drop-down: 10 seconds to 1 hour plus the two that never hide by themselves are too many for segments (Ted, 2026-12-11).
+        TimeChoice.ItemsSource = Notices.HideChoices.Select(c => new TimeItem(c.Seconds, c.Label)).ToList();
         Show(Settings.Current.Notices);
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
     }
@@ -34,7 +29,9 @@ public partial class NotificationsWindow : Window
 
     private void Show(NoticeChoices c)
     {
-        (_times.TryGetValue(Notices.Normalize(c.HideAfterSeconds), out var t) ? t : _times[Notices.DefaultSeconds]).IsChecked = true;
+        TimeChoice.SelectedValue = Notices.Normalize(c.HideAfterSeconds);
+        KeepWarningsSwitch.IsChecked = c.KeepWarnings;
+        ClearAwaySwitch.IsChecked = c.ClearWhenAway;
         GoodSwitch.IsChecked = c.Good;
         InfoSwitch.IsChecked = c.Info;
         WarningSwitch.IsChecked = c.Warnings;
@@ -47,7 +44,9 @@ public partial class NotificationsWindow : Window
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         var s = Settings.Current;
-        s.NoticeSeconds = _times.First(t => t.Value.IsChecked == true).Key;
+        s.NoticeSeconds = TimeChoice.SelectedValue is int seconds ? seconds : Notices.DefaultSeconds;
+        s.NoticeKeepWarnings = KeepWarningsSwitch.IsChecked == true;
+        s.NoticeClearWhenAway = ClearAwaySwitch.IsChecked == true;
         s.NoticeGood = GoodSwitch.IsChecked == true;
         s.NoticeInfo = InfoSwitch.IsChecked == true;
         s.NoticeWarnings = WarningSwitch.IsChecked == true;

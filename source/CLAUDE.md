@@ -781,9 +781,13 @@ privacy first, local first, security paramount, convenient, practical and useful
   `GoodBadge`/`OnGoodBadge`, the `NoticeBadge` style; tray balloons get `TrayIconImages.GoodCheck` as NIIF_USER), Info (no warning sign) or
   Warning (only real problems). Never show the warning sign for good news ("You have the latest version" did until 0.9.64). `App.Notify(text,
   page, kind, asked)` and `TrayIcon.Notify` follow Settings > General > Notifications (`NotificationsWindow`, a pop-up, not a switch:
-  `[General] NoticeSeconds` 120 default, 0 = until closed, and NoticeGood/NoticeInfo/NoticeWarnings); `asked` (an answer to a click) always
-  shows. Dismissible bars (notice bar, update banner while not busy, Ko-fi banner) use `Views/AutoHideNotice`, which counts only while the
-  window is shown and the mouse isn't over the bar. A new dismissible banner needs an AutoHideNotice too. The tray menu's Check for Updates answers in `TrayNoticeWindow` (Kodiak Cleaner's own pop-up above the clock, NoticeBadge + `TrayUpdate.ResultTitle`, AutoHideNotice; Ted 2026-12-10), never a Windows balloon, so it shows even with notifications off.
+  `[General] NoticeSeconds` 120 default, 10 to 3600, -1 = Until I Restart Kodiak Cleaner, 0 = Never Hide Them (the notice bar's notice is saved in
+  NoticeKept/NoticeKeptKind and shown again at the next start), NoticeGood/NoticeInfo/NoticeWarnings, NoticeKeepWarnings, NoticeClearWhenAway;
+  Ted 2026-12-11); `asked` (an answer to a click) always shows. EVERY notice follows the time (Ted, 2026-12-11: "all notifications in
+  general"): dismissible bars (notice bar, update banner while not busy, Ko-fi banner) and TrayNoticeWindow use `Views/AutoHideNotice` (pass
+  the notice's kind for Keep Warnings), which counts only while the window is shown and the mouse isn't over the bar; the update status line
+  on About/Settings › Updates clears itself (SettingsViewModel `_statusCountdown`); tray balloons are taken down (`TrayIcon.TakeDownLater`).
+  Clear When Away: MainWindow calls `AutoHideNotice.WindowWentAway()` on minimize/hide. A new notice of any kind needs the same. The tray menu's Check for Updates answers in `TrayNoticeWindow` (Kodiak Cleaner's own pop-up above the clock, NoticeBadge + `TrayUpdate.ResultTitle`, AutoHideNotice; Ted 2026-12-10), never a Windows balloon, so it shows even with notifications off.
 - Every window uses `UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"` for crisp text (0.8.27).
 - README screenshots live in `docs/images/` (never shipped in packages); retake them when pages change.
 - Clipboard copies go through `ClipboardHelper` (retries, then a plain message), never `Clipboard.SetText`.

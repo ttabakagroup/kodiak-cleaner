@@ -27,10 +27,14 @@ public partial class MainWindow : Window
         };
         // Dismissible notices hide by themselves after Settings › General › Notifications' time (Ted, 2026-12-10). The update
         // banner waits while it checks or downloads, and starts again when what it says changes.
-        _noticeHide = new Views.AutoHideNotice(NoticeBar, () => _vm.Notice = "");
+        _noticeHide = new Views.AutoHideNotice(NoticeBar, () => _vm.Notice = "", kind: () => _vm.NoticeKind);
         _supportHide = new Views.AutoHideNotice(SupportBanner, () => _vm.ShowDonationBanner = false);
         var flow = UpdateFlow.Current;
-        _updateHide = new Views.AutoHideNotice(UpdateBanner, () => flow.Dismissed = true, () => !flow.IsBusy);
+        _updateHide = new Views.AutoHideNotice(UpdateBanner, () => flow.Dismissed = true, () => !flow.IsBusy, () => flow.NoticeKind);
+        _vm.RestoreKeptNotice(); // Never Hide Them keeps the notice bar's notice across restarts (Ted, 2026-12-11)
+        // Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11).
+        StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) Views.AutoHideNotice.WindowWentAway(); };
+        IsVisibleChanged += (_, _) => { if (!IsVisible) Views.AutoHideNotice.WindowWentAway(); };
         flow.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(UpdateFlow.Stage)) Dispatcher.BeginInvoke(_updateHide.Restart); };
         MainWindowSize.ApplyDefault(this);
         SourceInitialized += (_, _) =>

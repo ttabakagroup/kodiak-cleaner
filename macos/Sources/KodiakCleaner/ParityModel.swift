@@ -94,7 +94,9 @@ extension AppModel {
             let content = UNMutableNotificationContent()
             content.title = title
             content.body = body
-            center.add(UNNotificationRequest(identifier: "low-space-\(UUID().uuidString)", content: content, trigger: nil))
+            let id = "low-space-\(UUID().uuidString)"
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            Task { @MainActor in SystemNotices.takeDownLater(id, kind: kind) }
         }
     }
 

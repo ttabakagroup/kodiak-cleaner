@@ -6,7 +6,7 @@
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Settings > General > Notifications > Change (Ted, 2026-12-10: a prompt rather than a toggle): how long a notice stays and which
-         kinds Kodiak Cleaner shows by itself. One click on Save; Use Recommended puts back 2 minutes and every kind. -->
+         kinds Kodiak Cleaner shows by itself. One click on Save; Use Recommended puts back 2 minutes and every kind. 10 seconds to 1 hour, Until I Restart Kodiak Cleaner, Never Hide Them (kept across restarts), Keep Warnings and Clear When Away added 2026-12-11 (Ted). -->
     <Window.Resources>
         <!-- The same rows as the Settings page. -->
         <Style x:Key="SettingRow" TargetType="DockPanel">
@@ -29,12 +29,34 @@
 
         <Border Style="{StaticResource Card}">
             <StackPanel>
-                <TextBlock Text="Hide Notices After" Style="{StaticResource SettingTitle}" />
-                <TextBlock Text="A notice hides by itself after this long on screen, as if you'd clicked Dismiss. The time waits while Kodiak Cleaner is hidden or minimized and while your mouse is over the notice. Windows decides how long its own notifications by the clock stay, but one still showing then is taken down too."
-                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,10" />
-                <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
-                    <StackPanel x:Name="Times" Orientation="Horizontal" />
-                </Border>
+                <TextBlock Text="How Long Notices Stay" Style="{StaticResource SettingTitle}" />
+                <TextBlock Text="Every notice counts: the bar along the top, the update banner, the line under Check for Updates and the pop-ups by the clock."
+                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                <DockPanel Style="{StaticResource SettingRow}">
+                    <ComboBox x:Name="TimeChoice" DockPanel.Dock="Right" MinWidth="280" VerticalAlignment="Center"
+                              DisplayMemberPath="Label" SelectedValuePath="Seconds" AutomationProperties.Name="Hide Notices After" />
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Hide Notices After" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="A notice hides by itself after this long on screen, as if you'd clicked Dismiss: 10 seconds to 1 hour, 2 minutes recommended. The time waits while Kodiak Cleaner is hidden or minimized and while your mouse is over the notice. Never Hide Them keeps a notice until you close it, even after a restart."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowDivider}" />
+                <DockPanel Style="{StaticResource SettingRow}">
+                    <CheckBox x:Name="KeepWarningsSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Keep Warnings Until I Close Them" />
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Keep Warnings Until I Close Them" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="Warnings, like a drive that's almost full, stay until you close them; good news and updates still hide by themselves." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource RowDivider}" />
+                <DockPanel Style="{StaticResource SettingRow}">
+                    <CheckBox x:Name="ClearAwaySwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Clear Notices When the Window Closes or Minimizes" />
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Clear Notices When the Window Closes or Minimizes" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="Notices still showing are dismissed when you close Kodiak Cleaner to the tray or minimize it, so it comes back clean. Off: they wait for you." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
             </StackPanel>
         </Border>
 
@@ -74,7 +96,7 @@
 
         <DockPanel Margin="0,16,0,0">
             <Button DockPanel.Dock="Left" Content="Use Recommended" Click="Recommended_Click" Margin="0"
-                    ToolTip="2 minutes, and good news, updates and warnings all on." />
+                    ToolTip="2 minutes, good news, updates and warnings all on, warnings hide too, and notices wait while the window is away." />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Cancel" IsCancel="True" Click="Cancel_Click" />
                 <Button Style="{StaticResource AccentButton}" Margin="0" Click="Save_Click" IsDefault="True" AutomationProperties.Name="Save">

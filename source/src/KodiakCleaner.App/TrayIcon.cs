@@ -61,6 +61,7 @@ public sealed class TrayIcon : IDisposable
         {
             _toldAboutTray = true;
             _icon.ShowBalloon(AppInfo.Name, $"{AppInfo.Name} is still running here. Right-click the icon and choose Exit to quit.", NoticeKind.Info);
+            TakeDownLater(NoticeKind.Info);
         }
     }
 
@@ -195,9 +196,17 @@ public sealed class TrayIcon : IDisposable
         }
         _onBalloonClick = onClick;
         _icon!.ShowBalloon(title, text, kind);
-        // Windows decides how long its own notifications stay; a notice still up after the Notifications time is taken down.
+        TakeDownLater(kind);
+    }
+
+    /// <summary>
+    /// Windows decides how long its own notifications stay; one still up after the Notifications time is taken down (every notice,
+    /// Ted 2026-12-11, the "still running here" one too).
+    /// </summary>
+    private void TakeDownLater(NoticeKind kind)
+    {
         _balloonTimer?.Stop();
-        if (Settings.Current.Notices.HideAfterSeconds is > 0 and var seconds)
+        if (Settings.Current.Notices.SecondsFor(kind) is > 0 and var seconds)
         {
             _balloonTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
             _balloonTimer.Tick += (_, _) => { _balloonTimer?.Stop(); _icon?.HideBalloon(); };

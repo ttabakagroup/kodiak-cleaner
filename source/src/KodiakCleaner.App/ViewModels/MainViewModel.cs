@@ -688,6 +688,31 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(NoticeIcon));
         OnPropertyChanged(nameof(Notice));
         OnPropertyChanged(nameof(HasNotice));
+        KeepNotice();
+    }
+
+    /// <summary>
+    /// Never Hide Them (Ted, 2026-12-11: notices kept across restarts): the notice bar's notice is saved, so it shows again the next time
+    /// Kodiak Cleaner opens until it's dismissed. With any other choice nothing is kept.
+    /// </summary>
+    private void KeepNotice()
+    {
+        var s = Settings.Current;
+        string text = s.Notices.KeepsAcrossRestarts ? _notice : "";
+        string kind = text.Length > 0 ? _noticeKind.ToString() : "Info";
+        if (s.NoticeKept == text && s.NoticeKeptKind == kind) return;
+        s.NoticeKept = text;
+        s.NoticeKeptKind = kind;
+        s.Save();
+    }
+
+    /// <summary>At start: the notice that was showing when Kodiak Cleaner closed, when Never Hide Them is chosen.</summary>
+    public void RestoreKeptNotice()
+    {
+        var s = Settings.Current;
+        if (s.Notices.KeepsAcrossRestarts && s.NoticeKept.Length > 0)
+            ShowNotice(s.NoticeKept, Enum.TryParse<NoticeKind>(s.NoticeKeptKind, out var k) ? k : NoticeKind.Info);
+        else KeepNotice(); // another choice: forget anything kept
     }
 
     private bool _showDonationBanner = Donation.ShouldShowBanner;

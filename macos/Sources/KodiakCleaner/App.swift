@@ -138,6 +138,7 @@ final class MenuBarIcon: NSObject, NSMenuDelegate {
 
     /// Waits in the menu bar with no window and no Dock icon (Start in the Menu Bar, Close to the Menu Bar).
     func hideToMenuBar() {
+        AppModel.shared.windowWentAway()   // Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11)
         update(true)
         NSApp.windows.filter { $0.canBecomeMain }.forEach { $0.orderOut(nil) }
         NSApp.setActivationPolicy(.accessory)
@@ -191,10 +192,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let arguments = CommandLine.arguments
         MainActor.assumeIsolated {
             MenuBarIcon.shared.update(AppModel.shared.settings.showMenuBarIcon)
+            AppModel.shared.restoreKeptNotice()   // Never Hide Them keeps the notice across restarts (Ted, 2026-12-11)
             WindowSnapper.shared.start()
             // Minimize to the Menu Bar: put the window back from the Dock and hide it to the menu bar instead.
             NotificationCenter.default.addObserver(forName: NSWindow.didMiniaturizeNotification, object: nil, queue: .main) { note in
                 MainActor.assumeIsolated {
+                    AppModel.shared.windowWentAway()   // Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11)
                     guard AppModel.shared.settings.minimizeToMenuBar, !Motion.still,
                           let window = note.object as? NSWindow else { return }
                     window.deminiaturize(nil)

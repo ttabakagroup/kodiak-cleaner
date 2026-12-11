@@ -69,7 +69,9 @@ final class HiddenActivityWatch: ObservableObject {
             let content = UNMutableNotificationContent()
             content.title = "Hidden Activity Found"
             content.body = "Resource Watch found " + lines.joined(separator: ", ") + ". Open Resource Watch to see Hidden Activity."
-            center.add(UNNotificationRequest(identifier: "hidden-activity-\(UUID().uuidString)", content: content, trigger: nil))
+            let id = "hidden-activity-\(UUID().uuidString)"
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            Task { @MainActor in SystemNotices.takeDownLater(id, kind: .warning) }
         }
     }
 

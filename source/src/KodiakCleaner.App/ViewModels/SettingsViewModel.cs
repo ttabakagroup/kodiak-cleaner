@@ -1066,10 +1066,50 @@ public sealed partial class SettingsViewModel : ObservableObject
         ? UpdateTaskSchedule.NextText(start, S.ScheduledUpdateEvery, DateTime.Now) : "";
 
     private bool _isCheckingUpdates;
-    public bool IsCheckingUpdates { get => _isCheckingUpdates; private set => Set(ref _isCheckingUpdates, value); }
+    public bool IsCheckingUpdates { get => _isCheckingUpdates; private set { if (Set(ref _isCheckingUpdates, value)) FollowStatusTimer(); } }
 
     private string _updateStatus = "";
-    public string UpdateStatus { get => _updateStatus; private set => Set(ref _updateStatus, value); }
+    /// <summary>
+    /// The line under Check for Updates on About and Settings › Updates. Like every notice (Ted, 2026-12-11: "any Check for updates
+    /// notification dismisses after two minutes") it clears itself after the Notifications time once nothing is running, counted
+    /// while the window is shown; Clear Notices When the Window Closes or Minimizes clears it too.
+    /// </summary>
+    public string UpdateStatus
+    {
+        get => _updateStatus;
+        private set { if (Set(ref _updateStatus, value)) { _statusCountdown.Restart(); FollowStatusTimer(); } }
+    }
+
+    private NoticeKind _statusKind = NoticeKind.Info;
+    private readonly NoticeCountdown _statusCountdown = new();
+    private System.Windows.Threading.DispatcherTimer? _statusTimer;
+
+    private void FollowStatusTimer()
+    {
+        bool counting = _updateStatus.Length > 0 && !IsCheckingUpdates;
+        if (!counting) { _statusTimer?.Stop(); return; }
+        if (_statusTimer is null)
+        {
+            _statusTimer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+            _statusTimer.Tick += (_, _) =>
+            {
+                var w = System.Windows.Application.Current?.MainWindow;
+                bool away = w is not { IsVisible: true, WindowState: not System.Windows.WindowState.Minimized };
+                if (!_statusCountdown.Tick(1, away || IsCheckingUpdates, S.Notices.SecondsFor(_statusKind))) return;
+                ClearUpdateStatus();
+            };
+            Views.AutoHideNotice.Away += ClearUpdateStatus;
+        }
+        _statusTimer.Start();
+    }
+
+    private void ClearUpdateStatus()
+    {
+        if (IsCheckingUpdates) return;
+        _statusTimer?.Stop();
+        _statusKind = NoticeKind.Info;
+        UpdateStatus = "";
+    }
 
     public bool UpdateAvailable => _available is not null;
     public bool HasUpdateChanges => _availableChanges is not null;
@@ -1327,6 +1367,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             _available = result.Available ? result.Info : null;
             // Every version between this one and the new one (Ted, 2026-12-03), so skipped versions' changes show too.
             _availableChanges = _available is { } offered ? await UpdateService.ChangesAsync(offered) : null;
+            _statusKind = result.Kind;
             UpdateStatus = result.Message
                 + (_availableChanges is { } changes ? $" What's New lists the changes in {UpdateChanges.Summary(changes)}." : "")
                 + (result.Available && result.Info is { } found && !UpdateService.CanInstall(found) ? " Download it from the website." : "");
@@ -1408,6 +1449,7 @@ public sealed partial class SettingsViewModel : ObservableObject
                 IsCheckingUpdates = false;
                 UpdateProgress = 0;
                 UpdatePhase = UpdatePhase.Idle;
+                _statusKind = NoticeKind.Warning;
                 UpdateStatus = "Update failed: " + flow.Text;
                 break;
         }

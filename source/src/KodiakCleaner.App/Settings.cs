@@ -104,7 +104,14 @@ public sealed class Settings
     public bool NoticeGood { get; set; } = true;
     public bool NoticeInfo { get; set; } = true;
     public bool NoticeWarnings { get; set; } = true;
-    public KodiakCleaner.Core.Util.NoticeChoices Notices => new(NoticeSeconds, NoticeGood, NoticeInfo, NoticeWarnings);
+    /// <summary>Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11), off by default.</summary>
+    public bool NoticeClearWhenAway { get; set; }
+    /// <summary>Keep Warnings Until I Close Them (Ted, 2026-12-11), off by default.</summary>
+    public bool NoticeKeepWarnings { get; set; }
+    /// <summary>The notice bar's notice while Never Hide Them is chosen, so it shows again after a restart ("" = none).</summary>
+    public string NoticeKept { get; set; } = "";
+    public string NoticeKeptKind { get; set; } = "Info";
+    public KodiakCleaner.Core.Util.NoticeChoices Notices => new(NoticeSeconds, NoticeGood, NoticeInfo, NoticeWarnings, NoticeClearWhenAway, NoticeKeepWarnings);
     /// <summary>Low Space Alert (0.9.43): warn when a fixed drive has less free space than this many GB; 0 = off.</summary>
     public int LowSpaceAlertGb { get; set; } = KodiakCleaner.Core.Util.LowSpace.DefaultGb;
     /// <summary>The moving icon by the clock while cleaning without a window (Ted, 2026-12-03, the WorkingIcon class). Off is fully silent.</summary>
@@ -503,6 +510,10 @@ public sealed class Settings
         NoticeGood = ini.GetBool("General", "NoticeGood", NoticeGood);
         NoticeInfo = ini.GetBool("General", "NoticeInfo", NoticeInfo);
         NoticeWarnings = ini.GetBool("General", "NoticeWarnings", NoticeWarnings);
+        NoticeClearWhenAway = ini.GetBool("General", "NoticeClearWhenAway", NoticeClearWhenAway);
+        NoticeKeepWarnings = ini.GetBool("General", "NoticeKeepWarnings", NoticeKeepWarnings);
+        NoticeKept = ini.GetString("General", "NoticeKept", NoticeKept);
+        NoticeKeptKind = ini.GetString("General", "NoticeKeptKind", NoticeKeptKind);
         var lowSpace = ini.GetInt("General", "LowSpaceAlertGb", LowSpaceAlertGb);
         LowSpaceAlertGb = lowSpace <= 0 ? 0 : KodiakCleaner.Core.Util.LowSpace.Normalize(lowSpace);
         WorkingIcon = ini.GetBool("General", "WorkingIcon", WorkingIcon);
@@ -682,6 +693,10 @@ public sealed class Settings
         ini.Set("General", "NoticeGood", NoticeGood);
         ini.Set("General", "NoticeInfo", NoticeInfo);
         ini.Set("General", "NoticeWarnings", NoticeWarnings);
+        ini.Set("General", "NoticeClearWhenAway", NoticeClearWhenAway);
+        ini.Set("General", "NoticeKeepWarnings", NoticeKeepWarnings);
+        ini.Set("General", "NoticeKept", NoticeKept);
+        ini.Set("General", "NoticeKeptKind", NoticeKeptKind);
         ini.Set("General", "LowSpaceAlertGb", LowSpaceAlertGb);
         ini.Set("General", "WorkingIcon", WorkingIcon);
         ini.Set("General", "TerminalBar", TerminalBar);

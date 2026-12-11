@@ -13,11 +13,12 @@ public partial class TrayNoticeWindow : Window
 {
     private static TrayNoticeWindow? _open;
     private readonly AutoHideNotice _autoHide;
+    private NoticeKind _kind = NoticeKind.Info;
 
     private TrayNoticeWindow()
     {
         InitializeComponent();
-        _autoHide = new AutoHideNotice(Root, Close);
+        _autoHide = new AutoHideNotice(Root, Close, kind: () => _kind);
         Loaded += (_, _) => PlaceByTheClock();
         SizeChanged += (_, _) => PlaceByTheClock();
     }
@@ -28,6 +29,7 @@ public partial class TrayNoticeWindow : Window
         var w = _open ?? new TrayNoticeWindow();
         _open = w;
         w.Closed += (_, _) => { if (_open == w) _open = null; };
+        w._kind = kind;
         w.Badge.Tag = kind.ToString();
         w.Heading.Text = TrayUpdate.ResultTitle(kind);
         w.Body.Text = text;

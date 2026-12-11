@@ -12,10 +12,34 @@ final class NoticesTests: XCTestCase {
 
     func testNormalize() {
         XCTAssertEqual(Notices.normalize(0), 0)
+        XCTAssertEqual(Notices.normalize(-1), -1)
         XCTAssertEqual(Notices.normalize(-5), 120)
+        XCTAssertEqual(Notices.normalize(1), 10)
         XCTAssertEqual(Notices.normalize(29), 30)
         XCTAssertEqual(Notices.normalize(100), 120)
-        XCTAssertEqual(Notices.normalize(5000), 600)
+        XCTAssertEqual(Notices.normalize(1000), 900)
+        XCTAssertEqual(Notices.normalize(5000), 3600)
+    }
+
+    func testTimesRunFromTenSecondsToAnHour() {
+        // Ted, 2026-12-11: "it can range from 10 seconds to an hour", default 2 minutes; same choices as Windows.
+        let timed = Notices.hideChoices.map(\.seconds).filter { $0 > 0 }
+        XCTAssertEqual(timed.min(), 10)
+        XCTAssertEqual(timed.max(), 3600)
+        XCTAssertEqual(timed, timed.sorted())
+        XCTAssertEqual(Notices.hideText(3600), "1 hour")
+        XCTAssertEqual(Notices.hideChoices.last?.label, "Never Hide Them")
+        XCTAssertFalse(NoticeChoices().clearWhenAway || NoticeChoices().keepWarnings)
+    }
+
+    func testKeptWarningsAndNeverHide() {
+        let keep = NoticeChoices(keepWarnings: true)
+        XCTAssertEqual(keep.secondsFor(.warning), 0)
+        XCTAssertEqual(keep.secondsFor(.good), 120)
+        XCTAssertEqual(NoticeChoices().secondsFor(.warning), 120)
+        XCTAssertEqual(NoticeChoices(seconds: Notices.untilRestart).secondsFor(.info), 0)
+        XCTAssertTrue(NoticeChoices(seconds: Notices.neverHide).keepsAcrossRestarts)
+        XCTAssertFalse(NoticeChoices(seconds: Notices.untilRestart).keepsAcrossRestarts)
     }
 
     func testAnswersAlwaysShow() {
@@ -39,7 +63,11 @@ final class NoticesTests: XCTestCase {
         XCTAssertEqual(Notices.summary(NoticeChoices()),
                        "Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes.")
         XCTAssertEqual(Notices.summary(NoticeChoices(seconds: 0, good: false, info: false)),
-                       "Only warnings are shown; they stay until you close them.")
+                       "Only warnings are shown; they stay until you close them, even after a restart.")
+        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: -1, good: false, info: false)),
+                       "Only warnings are shown; they stay until you close them or Kodiak Cleaner restarts.")
+        XCTAssertEqual(Notices.summary(NoticeChoices(keepWarnings: true)),
+                       "Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes. Warnings stay until you close them.")
         XCTAssertEqual(Notices.summary(NoticeChoices(seconds: 30, warnings: false)),
                        "Good news and updates and progress are shown; they hide by themselves after 30 seconds.")
     }
