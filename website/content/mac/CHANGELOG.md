@@ -1,5 +1,13 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.38 Dev] - 2026-12-11
+
+### New
+- Settings > Contact & Feedback > Send a Report Directly: Send Usage Report and Send Log Report (as the Windows edition 0.9.67 and the Linux edition 0.8.46). Each opens the whole report first, with an optional note and email for a reply, and sends nothing until you press Send. A usage report holds your version, macOS, a few settings and how many times you've opened each page and run each tool; a log report holds the errors from the last 14 days, and under Advanced this month's whole activity log. Never your files, folders, name or anything that was found.
+
+### Privacy
+- Usage counts (pages opened, tools run, days used) are kept in Usage.json on this Mac and only leave it in a report you read and send yourself. Advanced > Clear Usage Counts starts them again from zero.
+
 ## [0.8.37 Dev] - 2026-12-11
 
 ### Improved

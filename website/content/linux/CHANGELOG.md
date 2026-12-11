@@ -1,5 +1,13 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.46 Dev] - 2026-12-11
+
+### New
+- Send a Report Directly (Settings > Contact & Feedback), as the Windows edition 0.9.67: if you'd like to help, Send Usage Report sends Ted which pages and tools you use and how often, how many days you've used Kodiak Cleaner, your version, system and a few settings. Send Log Report sends the errors Kodiak Cleaner logged in the last 14 days, and under Advanced you can add this month's whole activity log or the newest run log. Each button first shows the whole report, word for word, with your home folder, user name and computer name replaced; you can add a note and an email address if you'd like a reply. Nothing is sent until you press Send, and nothing is ever sent on its own. Clear Usage Counts (under Advanced) starts the counts again from zero.
+
+### Privacy
+- The Privacy Policy explains what a Usage Report and a Log Report hold, where they go and how to have one deleted.
+
 ## [0.8.45 Dev] - 2026-12-11
 
 ### Changed
