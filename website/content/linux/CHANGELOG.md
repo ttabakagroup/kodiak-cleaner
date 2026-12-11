@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.44 Dev] - 2026-12-11
+
+### Changed
+- A check for updates that finds nothing new no longer flashes the update banner and takes it away. The banner keeps the answer, "You have the latest version" with the green checkmark (or why the check couldn't finish), until you click Dismiss or the Notifications time passes (as the Windows edition 0.9.65).
+
 ## [0.8.43 Dev] - 2026-12-10
 
 ### Added

@@ -3,6 +3,11 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.65 Beta] - 2026-12-11
+
+### Improved
+- A check for updates that finds nothing new no longer flashes the update banner and takes it away. The banner keeps the answer, "You have the latest version" with the green checkmark (or why the check couldn't finish), until you click Dismiss or the Notifications time passes (2 minutes unless you change it in Settings > General > Notifications).
+
 ## [0.9.64 Beta] - 2026-12-10
 
 ### New
