@@ -1,0 +1,1016 @@
+0%: Compute target dependency graph
+Building targets in dependency order
+Target dependency graph (3 targets)
+0%: Gather provisioning inputs
+0%: Create build description
+0%: Discovering version info for swiftc
+0%: Discovering version info for clang
+0%: Discovering version info for ld
+Build description signature: 39cb8c73182969f7bb95c4741258db4e
+
+Build description path: /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/.build/apple/Intermediates.noindex/XCBuildData/39cb8c73182969f7bb95c4741258db4e.xcbuilddata
+
+0%: Build stat cache for /Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk
+0%: Create build directory $(TARGET_BUILD_DIR)
+0%: Create build directory $(OBJROOT)
+0%: Create build directory $(TARGET_BUILD_DIR)/Release
+0%: Create build directory $(OBJROOT)/SwiftExplicitPrecompiledModules
+0%: Create build directory $(OBJROOT)/ExplicitPrecompiledModules
+0%: Create build directory $(TARGET_BUILD_DIR)/Release/PackageFrameworks
+0%: Create build directory $(OBJROOT)/EagerLinkingTBDs/Release
+0%: Write KodiakCore_Module_const_extract_protocols.json (x86_64)
+0%: Write KodiakCore_Module.SwiftFileList (x86_64)
+0%: Write KodiakCore_Module.SwiftConstValuesFileList
+15%: Write KodiakCore_Module.LinkFileList (x86_64)
+15%: Write KodiakCore_Module-OutputFileMap.json (x86_64)
+15%: Write KodiakCore_Module_const_extract_protocols.json (arm64)
+15%: Write KodiakCore_Module.SwiftFileList (arm64)
+15%: Write KodiakCore_Module.SwiftConstValuesFileList
+15%: Write KodiakCore_Module.LinkFileList (arm64)
+15%: Write KodiakCore_Module-OutputFileMap.json (arm64)
+15%: Write KodiakCore_Module.DependencyStaticMetadataFileList
+15%: Write KodiakCore_Module.DependencyMetadataFileList
+15%: Write KodiakCore.modulemap
+15%: Write KodiakCleaner_const_extract_protocols.json (x86_64)
+15%: Write KodiakCleaner.SwiftFileList (x86_64)
+15%: Copy KodiakCore.modulemap
+15%: Write KodiakCleaner.LinkFileList (x86_64)
+15%: Write KodiakCleaner-OutputFileMap.json (x86_64)
+15%: Write KodiakCleaner_const_extract_protocols.json (arm64)
+15%: Write KodiakCleaner.SwiftFileList (arm64)
+15%: Write KodiakCleaner.LinkFileList (arm64)
+15%: Write KodiakCleaner-OutputFileMap.json (arm64)
+15%: Write KodiakCleaner.DependencyStaticMetadataFileList
+15%: Write KodiakCleaner.DependencyMetadataFileList
+47%: Planning Swift module KodiakCore (x86_64)
+47%: Planning Swift module KodiakCore (arm64)
+48%: Compile KodiakCore_Module (arm64)
+48%: Compiling Clang module _Builtin_stdbool
+48%: Compiling Clang module _AvailabilityInternal
+48%: Compiling Clang module _Builtin_stddef
+33%: Compiling Clang module SwiftShims
+33%: Compiling Clang module _Builtin_stddef
+33%: Compiling Clang module _AvailabilityInternal
+33%: Compiling Clang module _Builtin_stdbool
+28%: Compiling Clang module ptrcheck
+28%: Compiling Clang module SwiftShims
+28%: Compiling Clang module _SwiftConcurrencyShims
+30%: Compiling Clang module ptrcheck
+30%: Compiling Clang module _Builtin_float
+30%: Compiling Clang module ptrauth
+30%: Compiling Clang module _SwiftConcurrencyShims
+33%: Compiling Clang module _DarwinFoundation1
+33%: Compiling Clang module _DarwinFoundation1
+33%: Compiling Clang module ptrauth
+35%: Compiling Clang module _Builtin_stdarg
+35%: Compiling Clang module _Builtin_limits
+35%: Compiling Clang module _Builtin_float
+35%: Compiling Clang module _Builtin_limits
+37%: Compiling Clang module _Builtin_stdarg
+37%: Compiling Clang module SQLite3
+37%: Compiling Clang module _DarwinFoundation2
+39%: Compile KodiakCore_Module (x86_64)
+39%: Compiling Clang module SQLite3
+39%: Compiling Clang module _DarwinFoundation2
+42%: Compiling Clang module sys_types
+42%: Compiling Clang module _Builtin_stdint
+43%: Compiling Clang module libDER
+43%: Compiling Clang module _DarwinFoundation3
+43%: Compiling Clang module _Builtin_stdint
+43%: Compiling Clang module sys_types
+46%: Compiling Clang module _DarwinFoundation3
+46%: Compiling Clang module libDER
+47%: Compiling Clang module _Builtin_inttypes
+47%: Compiling Clang module _Builtin_intrinsics
+48%: Compiling Clang module Darwin
+48%: Compiling Clang module _Builtin_inttypes
+50%: Compiling Clang module Darwin
+51%: Compiling Clang module MachO
+51%: Compiling Clang module libkern
+51%: Compiling Clang module launch
+52%: Compiling Clang module ObjectiveC
+53%: Compiling Clang module os_object
+53%: Compiling Clang module launch
+53%: Compiling Clang module MachO
+53%: Compiling Clang module libkern
+56%: Compiling Clang module os_workgroup
+56%: Compiling Clang module ObjectiveC
+56%: Compiling Clang module Dispatch
+58%: Compiling Clang module os_object
+58%: Compiling Clang module CoreFoundation
+58%: Compiling Clang module XPC
+58%: Compiling Clang module os_workgroup
+61%: Compiling Clang module Dispatch
+61%: Compiling Clang module Security
+61%: Compiling Clang module CFNetwork
+61%: Compiling Clang module IOKit
+63%: Compiling Clang module XPC
+63%: Compiling Clang module CoreFoundation
+65%: Compiling Clang module CFNetwork
+65%: Compiling Clang module Security
+65%: Compiling Clang module IOKit
+65%: Compiling Clang module DiskArbitration
+67%: Compiling Clang module CoreGraphics
+67%: Compiling Clang module CoreServices
+69%: Compiling Clang module ImageIO
+70%: Compiling Clang module CoreGraphics
+70%: Compiling Clang module DiskArbitration
+71%: Compiling Clang module CoreServices
+72%: Compiling Clang module ImageIO
+73%: Compiling Clang module Foundation
+73%: Compiling Clang module Foundation
+74%: Compiling Clang module LocalAuthentication
+74%: Compiling ActivityLog.swift, AppInfo.swift, AppSize.swift, ArchiveEditor.swift, Archives.swift, Battery.swift, BigCleaning.swift, Changelog.swift, Checkup.swift, Cleaning.swift, CookieKeep.swift, DetailText.swift, DiskEraser.swift, Donation.swift, DriveHealth.swift, DriveHealthCommand.swift, DueTools.swift, Extensions.swift, FileSystem.swift, FileTools.swift, Fonts.swift, FreeSpaceWiper.swift, HashChecker.swift, HiddenActivity.swift, HostsFile.swift, IntegrityCheck.swift, KeepList.swift, LowSpace.swift, MassRename.swift, Notices.swift, OpenTo.swift, PrivacySwitches.swift, Processes.swift, ProgramUpdates.swift, Programs.swift, ReadyTools.swift, ResourceTrends.swift, ResourceWatch.swift, RightClickMenu.swift, Schedules.swift, Settings.swift, SettingsFilter.swift, SettingsSearch.swift, Supporter.swift, SystemInfo.swift, TaskGuide.swift, Themes.swift, ToolGroups.swift, ToolViews.swift, TrayUpdate.swift, Triggers.swift, UndoPlaces.swift, UpdateCheck.swift, UpdateHistory.swift, UsageReport.swift, UsbWriter.swift, UsbWriterPlans.swift, VirtualDrives.swift, WindowSnap.swift, WipeDisks.swift, WipeMethods.swift
+75%: Compile 61 Swift source files (x86_64)
+75%: Compiling Clang module LocalAuthentication
+76%: Compiling ActivityLog.swift, AppInfo.swift, AppSize.swift, ArchiveEditor.swift, Archives.swift, Battery.swift, BigCleaning.swift, Changelog.swift, Checkup.swift, Cleaning.swift, CookieKeep.swift, DetailText.swift, DiskEraser.swift, Donation.swift, DriveHealth.swift, DriveHealthCommand.swift, DueTools.swift, Extensions.swift, FileSystem.swift, FileTools.swift, Fonts.swift, FreeSpaceWiper.swift, HashChecker.swift, HiddenActivity.swift, HostsFile.swift, IntegrityCheck.swift, KeepList.swift, LowSpace.swift, MassRename.swift, Notices.swift, OpenTo.swift, PrivacySwitches.swift, Processes.swift, ProgramUpdates.swift, Programs.swift, ReadyTools.swift, ResourceTrends.swift, ResourceWatch.swift, RightClickMenu.swift, Schedules.swift, Settings.swift, SettingsFilter.swift, SettingsSearch.swift, Supporter.swift, SystemInfo.swift, TaskGuide.swift, Themes.swift, ToolGroups.swift, ToolViews.swift, TrayUpdate.swift, Triggers.swift, UndoPlaces.swift, UpdateCheck.swift, UpdateHistory.swift, UsageReport.swift, UsbWriter.swift, UsbWriterPlans.swift, VirtualDrives.swift, WindowSnap.swift, WipeDisks.swift, WipeMethods.swift
+76%: Compile 61 Swift source files (arm64)
+77%: Discovering Swift tasks after 'Compiling ActivityLog.swift, AppInfo.swift, AppSize.swift, ArchiveEditor.swift, Archives.swift, Battery.swift, BigCleaning.swift, Changelog.swift, Checkup.swift, Cleaning.swift, CookieKeep.swift, DetailText.swift, DiskEraser.swift, Donation.swift, DriveHealth.swift, DriveHealthCommand.swift, DueTools.swift, Extensions.swift, FileSystem.swift, FileTools.swift, Fonts.swift, FreeSpaceWiper.swift, HashChecker.swift, HiddenActivity.swift, HostsFile.swift, IntegrityCheck.swift, KeepList.swift, LowSpace.swift, MassRename.swift, Notices.swift, OpenTo.swift, PrivacySwitches.swift, Processes.swift, ProgramUpdates.swift, Programs.swift, ReadyTools.swift, ResourceTrends.swift, ResourceWatch.swift, RightClickMenu.swift, Schedules.swift, Settings.swift, SettingsFilter.swift, SettingsSearch.swift, Supporter.swift, SystemInfo.swift, TaskGuide.swift, Themes.swift, ToolGroups.swift, ToolViews.swift, TrayUpdate.swift, Triggers.swift, UndoPlaces.swift, UpdateCheck.swift, UpdateHistory.swift, UsageReport.swift, UsbWriter.swift, UsbWriterPlans.swift, VirtualDrives.swift, WindowSnap.swift, WipeDisks.swift, WipeMethods.swift'
+77%: Unblock downstream dependents of KodiakCore_Module (x86_64)
+77%: Copy KodiakCore.swiftdoc (x86_64)
+78%: Copy KodiakCore.swiftmodule (x86_64)
+78%: Copy KodiakCore.abi.json (x86_64)
+78%: Copy KodiakCore.swiftsourceinfo (x86_64)
+80%: Discovering Swift tasks after 'Compiling ActivityLog.swift, AppInfo.swift, AppSize.swift, ArchiveEditor.swift, Archives.swift, Battery.swift, BigCleaning.swift, Changelog.swift, Checkup.swift, Cleaning.swift, CookieKeep.swift, DetailText.swift, DiskEraser.swift, Donation.swift, DriveHealth.swift, DriveHealthCommand.swift, DueTools.swift, Extensions.swift, FileSystem.swift, FileTools.swift, Fonts.swift, FreeSpaceWiper.swift, HashChecker.swift, HiddenActivity.swift, HostsFile.swift, IntegrityCheck.swift, KeepList.swift, LowSpace.swift, MassRename.swift, Notices.swift, OpenTo.swift, PrivacySwitches.swift, Processes.swift, ProgramUpdates.swift, Programs.swift, ReadyTools.swift, ResourceTrends.swift, ResourceWatch.swift, RightClickMenu.swift, Schedules.swift, Settings.swift, SettingsFilter.swift, SettingsSearch.swift, Supporter.swift, SystemInfo.swift, TaskGuide.swift, Themes.swift, ToolGroups.swift, ToolViews.swift, TrayUpdate.swift, Triggers.swift, UndoPlaces.swift, UpdateCheck.swift, UpdateHistory.swift, UsageReport.swift, UsbWriter.swift, UsbWriterPlans.swift, VirtualDrives.swift, WindowSnap.swift, WipeDisks.swift, WipeMethods.swift'
+80%: Unblock downstream dependents of KodiakCore_Module (arm64)
+80%: Merge Objective-C generated interface headers
+80%: Copy KodiakCore.swiftmodule (arm64)
+80%: Copy KodiakCore.swiftdoc (arm64)
+80%: Copy KodiakCore.abi.json (arm64)
+80%: Copy KodiakCore.swiftsourceinfo (arm64)
+80%: Link KodiakCore_Module.o (x86_64)
+80%: Link KodiakCore_Module.o (arm64)
+80%: Planning Swift module KodiakCleaner (arm64)
+80%: Planning Swift module KodiakCleaner (x86_64)
+85%: Create universal binary KodiakCore_Module.o
+85%: Extract app intents metadata
+2026-12-11 23:26:21.326 appintentsmetadataprocessor[8054:25817] Starting appintentsmetadataprocessor export
+2026-12-11 23:26:21.453 appintentsmetadataprocessor[8054:25817] Extracted no relevant App Intents symbols, skipping writing output
+
+87%: Register execution policy exception for KodiakCore_Module.o
+88%: Compile KodiakCleaner (arm64)
+88%: Compiling Clang module ColorSync
+88%: Compiling Clang module UniformTypeIdentifiers
+88%: Compiling Clang module Symbols
+88%: Compiling Clang module CoreText
+65%: Compiling Clang module DeveloperToolsSupport
+65%: Compiling Clang module _Builtin_stdatomic
+65%: Compiling Clang module ColorSync
+65%: Compiling Clang module CoreData
+67%: Compiling Clang module os
+67%: Compiling Clang module DeveloperToolsSupport
+68%: Compiling Clang module OpenGL
+68%: Compiling Clang module CUPS
+69%: Compiling Clang module OSLog
+69%: Compiling Clang module ServiceManagement
+70%: Compiling Clang module DataDetection
+70%: Compiling Clang module ApplicationServices
+70%: Compiling Clang module _Builtin_stdatomic
+71%: Compiling Clang module CoreTransferable
+71%: Compiling Clang module _Builtin_tgmath
+72%: Compiling Clang module os
+72%: Compiling Clang module ServiceManagement
+72%: Compiling Clang module IOSurface
+74%: Compiling Clang module CoreTransferable
+74%: Compiling Clang module OSLog
+74%: Compiling Clang module DataDetection
+74%: Compiling Clang module UserNotifications
+74%: Compiling Clang module UserNotifications
+76%: Compiling Clang module CUPS
+76%: Compiling Clang module CoreText
+76%: Compiling Clang module CoreData
+77%: Compiling Clang module _Builtin_tgmath
+78%: Compiling Clang module OpenGL
+78%: Compiling Clang module ApplicationServices
+78%: Compiling Clang module _Builtin_intrinsics
+79%: Compiling Clang module UniformTypeIdentifiers
+80%: Compiling Clang module Metal
+80%: Compiling Clang module simd
+81%: Compiling Clang module IOSurface
+81%: Compiling Clang module simd
+82%: Compiling Clang module Metal
+82%: Compiling Clang module CoreVideo
+83%: Compiling Clang module CoreVideo
+83%: Compiling Clang module Spatial
+84%: Compiling Clang module CoreImage
+84%: Compiling Clang module Spatial
+84%: Compiling Clang module QuartzCore
+85%: Compiling Clang module QuartzCore
+85%: Compiling Clang module Accessibility
+86%: Compiling Clang module Symbols
+86%: Compiling Clang module SwiftUICore
+86%: Compiling Clang module SwiftUICore
+88%: Compiling Clang module CoreImage
+88%: Compiling Clang module AppKit
+88%: Compiling Clang module Accessibility
+89%: Compile KodiakCleaner (x86_64)
+89%: Compiling Clang module AppKit
+90%: Compiling Clang module SwiftUI
+91%: Compiling App.swift, AppModel.swift, ArchivesView.swift, CleanerView.swift, Components.swift, Dialogs.swift, DriveHealthView.swift, DueToolsView.swift, ExtensionsView.swift, FileToolsViews.swift, FontsView.swift, HashCheckerView.swift, HiddenActivityView.swift, HomeAbout.swift, HostsFileView.swift, IntegrityCheckView.swift, KCTable.swift, KeepListView.swift, MassRenameView.swift, Motion.swift, NoticeViews.swift, ParityModel.swift, ParityViews.swift, PrivacySwitchesView.swift, ProgramUpdatesView.swift, ProgramsView.swift, ReadyToolsRunner.swift, ReportView.swift, ResourceWatchView.swift, RightClickMenuView.swift, RootView.swift, RunningTasksView.swift, SchedulesView.swift, Screenshots.swift, ServiceOptionsView.swift, SettingsIndex.swift, SettingsView.swift, TaskManagerView.swift, Theme.swift, ToolCommand.swift, TriggersView.swift, UnusualUseView.swift, UpdateHistoryView.swift, UpdateViews.swift, UsbWriterView.swift, VirtualDrivesView.swift, WindowSnapper.swift, WiperModel.swift, WiperView.swift
+91%: Compiling Clang module SwiftUI
+91%: Compile 49 Swift source files (x86_64)
+92%: Compiling App.swift, AppModel.swift, ArchivesView.swift, CleanerView.swift, Components.swift, Dialogs.swift, DriveHealthView.swift, DueToolsView.swift, ExtensionsView.swift, FileToolsViews.swift, FontsView.swift, HashCheckerView.swift, HiddenActivityView.swift, HomeAbout.swift, HostsFileView.swift, IntegrityCheckView.swift, KCTable.swift, KeepListView.swift, MassRenameView.swift, Motion.swift, NoticeViews.swift, ParityModel.swift, ParityViews.swift, PrivacySwitchesView.swift, ProgramUpdatesView.swift, ProgramsView.swift, ReadyToolsRunner.swift, ReportView.swift, ResourceWatchView.swift, RightClickMenuView.swift, RootView.swift, RunningTasksView.swift, SchedulesView.swift, Screenshots.swift, ServiceOptionsView.swift, SettingsIndex.swift, SettingsView.swift, TaskManagerView.swift, Theme.swift, ToolCommand.swift, TriggersView.swift, UnusualUseView.swift, UpdateHistoryView.swift, UpdateViews.swift, UsbWriterView.swift, VirtualDrivesView.swift, WindowSnapper.swift, WiperModel.swift, WiperView.swift
+92%: Compile 49 Swift source files (arm64)
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+capture of 'next' with non-Sendable type 'CleanTarget' in a '@Sendable' closure
+add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'KodiakCore'
+reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+reference to captured var 'target' in concurrently-executing code; this is an error in the Swift 6 language mode
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+main actor-isolated static property 'space' can not be referenced from a Sendable closure
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+reference to captured var 'finished' in concurrently-executing code; this is an error in the Swift 6 language mode
+reference to captured var 'path' in concurrently-executing code; this is an error in the Swift 6 language mode
+capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+reference to captured var 'keep' in concurrently-executing code; this is an error in the Swift 6 language mode
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+passing non-Sendable parameter 'next' to function expecting a '@Sendable' closure
+capture of 'manager' with non-Sendable type 'FileManager' in a '@Sendable' closure
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+passing non-Sendable parameter 'next' to function expecting a '@Sendable' closure
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:731:131: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+            ask(DialogRequest(title: "\(target.name)?", message: target.warning, confirm: "Tick It", danger: true, delete: false) {
+                                                                                                                                ~ ^
+                                                                                                                                , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:776:45: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: "Reset") {
+                                          ~ ^
+                                          , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:791:78: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: "Show Them", danger: true, delete: false) {
+                                                                           ~ ^
+                                                                           , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:832:87: warning: capture of 'next' with non-Sendable type 'CleanTarget' in a '@Sendable' closure
+                    DispatchQueue.main.async { AppModel.shared.working = "Analyzing \(next.group): \(next.name)…" }
+KodiakCore.CleanTarget:1:15: note: struct 'CleanTarget' does not conform to the 'Sendable' protocol
+public struct CleanTarget : Identifiable, Hashable {
+              ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'KodiakCore'
+import KodiakCore
+^
+@preconcurrency 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:837:34: warning: reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+                model.findings = found
+                                 ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:839:29: warning: reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+                let total = found.values.reduce(Int64(0)) { $0 + $1.size }
+                            ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:840:29: warning: reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+                let files = found.values.reduce(0) { $0 + $1.count }
+                            ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:858:72: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                       confirm: "Clean", danger: true) { self.cleanTargets(chosen) })
+                                                                     ~ ^
+                                                                     , otherAction:                 )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:979:70: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: verb, danger: action == .removed) {
+                                                                   ~ ^
+                                                                   , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ArchivesView.swift:125:92: warning: reference to captured var 'target' in concurrently-executing code; this is an error in the Swift 6 language mode
+        work("Saving \((target as NSString).lastPathComponent)…", { try session.save(to: target, as: format) }, failTitle: "It Wasn't Saved") { count in
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ArchivesView.swift:174:76: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Delete", danger: true) {
+                                                                         ~ ^
+                                                                         , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ArchivesView.swift:187:71: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                              confirm: "Put It Back") {
+                                                                    ~ ^
+                                                                    , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/Components.swift:605:80: warning: main actor-isolated static property 'space' can not be referenced from a Sendable closure
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(TickDrag.space)) } action: { drag.frames[id] = $0 }
+                                                                               ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/Components.swift:571:16: note: static property declared here
+    static let space = "tick-rows"
+               ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/DriveHealthView.swift:77:41: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+            confirm: "Start Deep Scan") { DriveHealthState.shared.startDeep(s) })
+                                      ~ ^
+                                      , otherAction:                            )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/FileToolsViews.swift:216:79: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                      confirm: "Move to Trash", danger: true) {
+                                                                            ~ ^
+                                                                            , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HiddenActivityView.swift:43:67: warning: reference to captured var 'finished' in concurrently-executing code; this is an error in the Swift 6 language mode
+            await MainActor.run { HiddenActivityWatch.shared.done(finished, path, automatic: automatic) }
+                                                                  ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HiddenActivityView.swift:43:77: warning: reference to captured var 'path' in concurrently-executing code; this is an error in the Swift 6 language mode
+            await MainActor.run { HiddenActivityWatch.shared.done(finished, path, automatic: automatic) }
+                                                                            ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HiddenActivityView.swift:73:13: warning: capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            ^
+/Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UserNotifications.framework/Headers/UNUserNotificationCenter.h:39:12: note: class 'UNUserNotificationCenter' does not conform to the 'Sendable' protocol
+@interface UNUserNotificationCenter : NSObject
+           ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HiddenActivityView.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+import UserNotifications
+^
+@preconcurrency 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HostsFileView.swift:79:76: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Remove", danger: true) {
+                                                                         ~ ^
+                                                                         , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HostsFileView.swift:92:78: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Restore", danger: false) {
+                                                                           ~ ^
+                                                                           , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/KeepListView.swift:58:30: warning: reference to captured var 'keep' in concurrently-executing code; this is an error in the Swift 6 language mode
+                state.keep = keep
+                             ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/KeepListView.swift:74:64: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Turn Off") {
+                                                             ~ ^
+                                                             , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/KeepListView.swift:244:56: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: "Run Full Tune-Up") {
+                                                     ~ ^
+                                                     , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/MassRenameView.swift:122:77: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Rename", danger: false) {
+                                                                          ~ ^
+                                                                          , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/MassRenameView.swift:136:75: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Undo", danger: false) {
+                                                                        ~ ^
+                                                                        , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityModel.swift:98:13: warning: capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            ^
+/Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UserNotifications.framework/Headers/UNUserNotificationCenter.h:39:12: note: class 'UNUserNotificationCenter' does not conform to the 'Sendable' protocol
+@interface UNUserNotificationCenter : NSObject
+           ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityModel.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+import UserNotifications
+^
+@preconcurrency 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityModel.swift:117:79: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                   confirm: "Clean Everything", danger: true) { self.cleanTargets(chosen) })
+                                                                            ~ ^
+                                                                            , otherAction:                 )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityModel.swift:129:70: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: "Fix What It Can", danger: false) {
+                                                                   ~ ^
+                                                                   , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityViews.swift:458:137: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+            model.ask(DialogRequest(title: "\(target.name)?", message: target.warning, confirm: "Tick It", danger: true, delete: false) {
+                                                                                                                                      ~ ^
+                                                                                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/PrivacySwitchesView.swift:50:73: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Put Defaults Back") {
+                                                                      ~ ^
+                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ProgramUpdatesView.swift:41:178: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+        AppModel.shared.ask(DialogRequest(title: "Update \(plural(list.count, "Program"))?", message: names + "\n\nHomebrew apps may ask for your password.", confirm: "Update") {
+                                                                                                                                                                               ~ ^
+                                                                                                                                                                               , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ProgramsView.swift:58:69: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                confirm: "Uninstall", danger: true) {
+                                                                  ~ ^
+                                                                  , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ResourceWatchView.swift:293:66: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                confirm: "Forget What's Normal") {
+                                                               ~ ^
+                                                               , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ResourceWatchView.swift:300:73: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                confirm: "Clear History", danger: true) {
+                                                                      ~ ^
+                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/RightClickMenuView.swift:52:64: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Turn Off") { go() })
+                                                             ~ ^
+                                                             , otherAction:  )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/SchedulesView.swift:162:78: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                            confirm: "Delete", danger: true) { state.delete(schedule) })
+                                                                           ~ ^
+                                                                           , otherAction:              )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ServiceOptionsView.swift:43:71: warning: reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+            await MainActor.run { ServiceOptionsState.shared.states = found }
+                                                                      ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ServiceOptionsView.swift:65:83: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                    confirm: "Stop", danger: true, delete: false) { go() })
+                                                                                ~ ^
+                                                                                , otherAction:  )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ServiceOptionsView.swift:93:94: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                    confirm: "Set to Disabled", danger: true, delete: false) { go() })
+                                                                                           ~ ^
+                                                                                           , otherAction:  )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/SettingsView.swift:334:84: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                                confirm: "Restore", danger: false) {
+                                                                                 ~ ^
+                                                                                 , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/SettingsView.swift:359:73: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                        confirm: "Reset", danger: true) {
+                                                                      ~ ^
+                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/SettingsView.swift:764:82: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                                confirm: "Remove", danger: true) {
+                                                                               ~ ^
+                                                                               , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/TaskManagerView.swift:111:105: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                confirm: force ? "Force End" : "End Task", danger: true, delete: false) {
+                                                                                                      ~ ^
+                                                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UnusualUseView.swift:78:13: warning: capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            ^
+/Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UserNotifications.framework/Headers/UNUserNotificationCenter.h:39:12: note: class 'UNUserNotificationCenter' does not conform to the 'Sendable' protocol
+@interface UNUserNotificationCenter : NSObject
+           ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UnusualUseView.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+import UserNotifications
+^
+@preconcurrency 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:218:148: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+        AppModel.shared.ask(DialogRequest(title: "Check 1 of 3: \(what)", message: question + "\n\n" + caution, confirm: "Continue", danger: true) {
+                                                                                                                                                 ~ ^
+                                                                                                                                                 , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:233:73: warning: passing non-Sendable parameter 'next' to function expecting a '@Sendable' closure
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: next)
+                                                                        ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:232:26: note: parameter 'next' is implicitly non-Sendable
+    private func after(_ next: @escaping () -> Void) {
+                         ^
+                               @Sendable 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:273:25: warning: capture of 'manager' with non-Sendable type 'FileManager' in a '@Sendable' closure
+                        manager.createFile(atPath: stopFile, contents: Data())
+                        ^
+/Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSFileManager.h:96:12: note: class 'FileManager' does not conform to the 'Sendable' protocol
+@interface NSFileManager : NSObject
+           ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:628:168: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                    model.ask(DialogRequest(title: "Clear All History?", message: "Every job in USB Writer's history is removed.", confirm: "Clear All", danger: true) {
+                                                                                                                                                                     ~ ^
+                                                                                                                                                                     , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/WiperModel.swift:259:105: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+        AppModel.shared.ask(DialogRequest(title: "Wipe Free Space?", message: message, confirm: "Wipe") {
+                                                                                                      ~ ^
+                                                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/WiperModel.swift:314:139: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+        AppModel.shared.ask(DialogRequest(title: "Check 1 of 3: Erase Entire Drive", message: message, confirm: "Continue", danger: true) {
+                                                                                                                                        ~ ^
+                                                                                                                                        , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/WiperModel.swift:340:73: warning: passing non-Sendable parameter 'next' to function expecting a '@Sendable' closure
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: next)
+                                                                        ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/WiperModel.swift:339:26: note: parameter 'next' is implicitly non-Sendable
+    private func after(_ next: @escaping () -> Void) {
+                         ^
+                               @Sendable 
+
+92%: Discovering Swift tasks after 'Compiling App.swift, AppModel.swift, ArchivesView.swift, CleanerView.swift, Components.swift, Dialogs.swift, DriveHealthView.swift, DueToolsView.swift, ExtensionsView.swift, FileToolsViews.swift, FontsView.swift, HashCheckerView.swift, HiddenActivityView.swift, HomeAbout.swift, HostsFileView.swift, IntegrityCheckView.swift, KCTable.swift, KeepListView.swift, MassRenameView.swift, Motion.swift, NoticeViews.swift, ParityModel.swift, ParityViews.swift, PrivacySwitchesView.swift, ProgramUpdatesView.swift, ProgramsView.swift, ReadyToolsRunner.swift, ReportView.swift, ResourceWatchView.swift, RightClickMenuView.swift, RootView.swift, RunningTasksView.swift, SchedulesView.swift, Screenshots.swift, ServiceOptionsView.swift, SettingsIndex.swift, SettingsView.swift, TaskManagerView.swift, Theme.swift, ToolCommand.swift, TriggersView.swift, UnusualUseView.swift, UpdateHistoryView.swift, UpdateViews.swift, UsbWriterView.swift, VirtualDrivesView.swift, WindowSnapper.swift, WiperModel.swift, WiperView.swift'
+92%: Unblock downstream dependents of KodiakCleaner (x86_64)
+92%: Link KodiakCleaner (x86_64)
+92%: Copy KodiakCleaner.swiftmodule (x86_64)
+92%: Copy KodiakCleaner.swiftdoc (x86_64)
+92%: Copy KodiakCleaner.abi.json (x86_64)
+92%: Copy KodiakCleaner.swiftsourceinfo (x86_64)
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+capture of 'next' with non-Sendable type 'CleanTarget' in a '@Sendable' closure
+add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'KodiakCore'
+reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+reference to captured var 'target' in concurrently-executing code; this is an error in the Swift 6 language mode
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+main actor-isolated static property 'space' can not be referenced from a Sendable closure
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+reference to captured var 'finished' in concurrently-executing code; this is an error in the Swift 6 language mode
+reference to captured var 'path' in concurrently-executing code; this is an error in the Swift 6 language mode
+capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+reference to captured var 'keep' in concurrently-executing code; this is an error in the Swift 6 language mode
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+passing non-Sendable parameter 'next' to function expecting a '@Sendable' closure
+capture of 'manager' with non-Sendable type 'FileManager' in a '@Sendable' closure
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+passing non-Sendable parameter 'next' to function expecting a '@Sendable' closure
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:731:131: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+            ask(DialogRequest(title: "\(target.name)?", message: target.warning, confirm: "Tick It", danger: true, delete: false) {
+                                                                                                                                ~ ^
+                                                                                                                                , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:776:45: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: "Reset") {
+                                          ~ ^
+                                          , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:791:78: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: "Show Them", danger: true, delete: false) {
+                                                                           ~ ^
+                                                                           , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:832:87: warning: capture of 'next' with non-Sendable type 'CleanTarget' in a '@Sendable' closure
+                    DispatchQueue.main.async { AppModel.shared.working = "Analyzing \(next.group): \(next.name)…" }
+KodiakCore.CleanTarget:1:15: note: struct 'CleanTarget' does not conform to the 'Sendable' protocol
+public struct CleanTarget : Identifiable, Hashable {
+              ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'KodiakCore'
+import KodiakCore
+^
+@preconcurrency 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:837:34: warning: reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+                model.findings = found
+                                 ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:839:29: warning: reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+                let total = found.values.reduce(Int64(0)) { $0 + $1.size }
+                            ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:840:29: warning: reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+                let files = found.values.reduce(0) { $0 + $1.count }
+                            ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:858:72: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                       confirm: "Clean", danger: true) { self.cleanTargets(chosen) })
+                                                                     ~ ^
+                                                                     , otherAction:                 )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:979:70: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: verb, danger: action == .removed) {
+                                                                   ~ ^
+                                                                   , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ArchivesView.swift:125:92: warning: reference to captured var 'target' in concurrently-executing code; this is an error in the Swift 6 language mode
+        work("Saving \((target as NSString).lastPathComponent)…", { try session.save(to: target, as: format) }, failTitle: "It Wasn't Saved") { count in
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ArchivesView.swift:174:76: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Delete", danger: true) {
+                                                                         ~ ^
+                                                                         , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ArchivesView.swift:187:71: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                              confirm: "Put It Back") {
+                                                                    ~ ^
+                                                                    , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/Components.swift:605:80: warning: main actor-isolated static property 'space' can not be referenced from a Sendable closure
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(TickDrag.space)) } action: { drag.frames[id] = $0 }
+                                                                               ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/Components.swift:571:16: note: static property declared here
+    static let space = "tick-rows"
+               ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/DriveHealthView.swift:77:41: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+            confirm: "Start Deep Scan") { DriveHealthState.shared.startDeep(s) })
+                                      ~ ^
+                                      , otherAction:                            )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/FileToolsViews.swift:216:79: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                      confirm: "Move to Trash", danger: true) {
+                                                                            ~ ^
+                                                                            , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HiddenActivityView.swift:43:67: warning: reference to captured var 'finished' in concurrently-executing code; this is an error in the Swift 6 language mode
+            await MainActor.run { HiddenActivityWatch.shared.done(finished, path, automatic: automatic) }
+                                                                  ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HiddenActivityView.swift:43:77: warning: reference to captured var 'path' in concurrently-executing code; this is an error in the Swift 6 language mode
+            await MainActor.run { HiddenActivityWatch.shared.done(finished, path, automatic: automatic) }
+                                                                            ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HiddenActivityView.swift:73:13: warning: capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            ^
+/Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UserNotifications.framework/Headers/UNUserNotificationCenter.h:39:12: note: class 'UNUserNotificationCenter' does not conform to the 'Sendable' protocol
+@interface UNUserNotificationCenter : NSObject
+           ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HiddenActivityView.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+import UserNotifications
+^
+@preconcurrency 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HostsFileView.swift:79:76: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Remove", danger: true) {
+                                                                         ~ ^
+                                                                         , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/HostsFileView.swift:92:78: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Restore", danger: false) {
+                                                                           ~ ^
+                                                                           , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/KeepListView.swift:58:30: warning: reference to captured var 'keep' in concurrently-executing code; this is an error in the Swift 6 language mode
+                state.keep = keep
+                             ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/KeepListView.swift:74:64: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Turn Off") {
+                                                             ~ ^
+                                                             , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/KeepListView.swift:244:56: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: "Run Full Tune-Up") {
+                                                     ~ ^
+                                                     , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/MassRenameView.swift:122:77: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Rename", danger: false) {
+                                                                          ~ ^
+                                                                          , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/MassRenameView.swift:136:75: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Undo", danger: false) {
+                                                                        ~ ^
+                                                                        , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityModel.swift:98:13: warning: capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            ^
+/Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UserNotifications.framework/Headers/UNUserNotificationCenter.h:39:12: note: class 'UNUserNotificationCenter' does not conform to the 'Sendable' protocol
+@interface UNUserNotificationCenter : NSObject
+           ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityModel.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+import UserNotifications
+^
+@preconcurrency 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityModel.swift:117:79: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                   confirm: "Clean Everything", danger: true) { self.cleanTargets(chosen) })
+                                                                            ~ ^
+                                                                            , otherAction:                 )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityModel.swift:129:70: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                          confirm: "Fix What It Can", danger: false) {
+                                                                   ~ ^
+                                                                   , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ParityViews.swift:458:137: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+            model.ask(DialogRequest(title: "\(target.name)?", message: target.warning, confirm: "Tick It", danger: true, delete: false) {
+                                                                                                                                      ~ ^
+                                                                                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/PrivacySwitchesView.swift:50:73: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Put Defaults Back") {
+                                                                      ~ ^
+                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ProgramUpdatesView.swift:41:178: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+        AppModel.shared.ask(DialogRequest(title: "Update \(plural(list.count, "Program"))?", message: names + "\n\nHomebrew apps may ask for your password.", confirm: "Update") {
+                                                                                                                                                                               ~ ^
+                                                                                                                                                                               , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ProgramsView.swift:58:69: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                confirm: "Uninstall", danger: true) {
+                                                                  ~ ^
+                                                                  , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ResourceWatchView.swift:293:66: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                confirm: "Forget What's Normal") {
+                                                               ~ ^
+                                                               , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ResourceWatchView.swift:300:73: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                confirm: "Clear History", danger: true) {
+                                                                      ~ ^
+                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/RightClickMenuView.swift:52:64: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                          confirm: "Turn Off") { go() })
+                                                             ~ ^
+                                                             , otherAction:  )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/SchedulesView.swift:162:78: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                            confirm: "Delete", danger: true) { state.delete(schedule) })
+                                                                           ~ ^
+                                                                           , otherAction:              )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ServiceOptionsView.swift:43:71: warning: reference to captured var 'found' in concurrently-executing code; this is an error in the Swift 6 language mode
+            await MainActor.run { ServiceOptionsState.shared.states = found }
+                                                                      ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ServiceOptionsView.swift:65:83: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                    confirm: "Stop", danger: true, delete: false) { go() })
+                                                                                ~ ^
+                                                                                , otherAction:  )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/ServiceOptionsView.swift:93:94: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                    confirm: "Set to Disabled", danger: true, delete: false) { go() })
+                                                                                           ~ ^
+                                                                                           , otherAction:  )
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/SettingsView.swift:334:84: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                                confirm: "Restore", danger: false) {
+                                                                                 ~ ^
+                                                                                 , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/SettingsView.swift:359:73: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                        confirm: "Reset", danger: true) {
+                                                                      ~ ^
+                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/SettingsView.swift:764:82: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                                confirm: "Remove", danger: true) {
+                                                                               ~ ^
+                                                                               , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/TaskManagerView.swift:111:105: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                                confirm: force ? "Force End" : "End Task", danger: true, delete: false) {
+                                                                                                      ~ ^
+                                                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UnusualUseView.swift:78:13: warning: capture of 'center' with non-Sendable type 'UNUserNotificationCenter' in a '@Sendable' closure
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            ^
+/Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UserNotifications.framework/Headers/UNUserNotificationCenter.h:39:12: note: class 'UNUserNotificationCenter' does not conform to the 'Sendable' protocol
+@interface UNUserNotificationCenter : NSObject
+           ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UnusualUseView.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications'
+import UserNotifications
+^
+@preconcurrency 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:218:148: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+        AppModel.shared.ask(DialogRequest(title: "Check 1 of 3: \(what)", message: question + "\n\n" + caution, confirm: "Continue", danger: true) {
+                                                                                                                                                 ~ ^
+                                                                                                                                                 , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:233:73: warning: passing non-Sendable parameter 'next' to function expecting a '@Sendable' closure
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: next)
+                                                                        ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:232:26: note: parameter 'next' is implicitly non-Sendable
+    private func after(_ next: @escaping () -> Void) {
+                         ^
+                               @Sendable 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:273:25: warning: capture of 'manager' with non-Sendable type 'FileManager' in a '@Sendable' closure
+                        manager.createFile(atPath: stopFile, contents: Data())
+                        ^
+/Applications/Xcode_26.6.0.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSFileManager.h:96:12: note: class 'FileManager' does not conform to the 'Sendable' protocol
+@interface NSFileManager : NSObject
+           ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/UsbWriterView.swift:628:168: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+                    model.ask(DialogRequest(title: "Clear All History?", message: "Every job in USB Writer's history is removed.", confirm: "Clear All", danger: true) {
+                                                                                                                                                                     ~ ^
+                                                                                                                                                                     , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/WiperModel.swift:259:105: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+        AppModel.shared.ask(DialogRequest(title: "Wipe Free Space?", message: message, confirm: "Wipe") {
+                                                                                                      ~ ^
+                                                                                                      , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/WiperModel.swift:314:139: warning: backward matching of the unlabeled trailing closure is deprecated; label the argument with 'otherAction' to suppress this warning
+        AppModel.shared.ask(DialogRequest(title: "Check 1 of 3: Erase Entire Drive", message: message, confirm: "Continue", danger: true) {
+                                                                                                                                        ~ ^
+                                                                                                                                        , otherAction: 
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/AppModel.swift:87:8: note: 'init(title:message:confirm:cancel:danger:delete:caution:action:other:otherPlain:otherAction:)' declared here
+struct DialogRequest: Identifiable {
+       ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/WiperModel.swift:340:73: warning: passing non-Sendable parameter 'next' to function expecting a '@Sendable' closure
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: next)
+                                                                        ^
+/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/Sources/KodiakCleaner/WiperModel.swift:339:26: note: parameter 'next' is implicitly non-Sendable
+    private func after(_ next: @escaping () -> Void) {
+                         ^
+                               @Sendable 
+
+95%: Discovering Swift tasks after 'Compiling App.swift, AppModel.swift, ArchivesView.swift, CleanerView.swift, Components.swift, Dialogs.swift, DriveHealthView.swift, DueToolsView.swift, ExtensionsView.swift, FileToolsViews.swift, FontsView.swift, HashCheckerView.swift, HiddenActivityView.swift, HomeAbout.swift, HostsFileView.swift, IntegrityCheckView.swift, KCTable.swift, KeepListView.swift, MassRenameView.swift, Motion.swift, NoticeViews.swift, ParityModel.swift, ParityViews.swift, PrivacySwitchesView.swift, ProgramUpdatesView.swift, ProgramsView.swift, ReadyToolsRunner.swift, ReportView.swift, ResourceWatchView.swift, RightClickMenuView.swift, RootView.swift, RunningTasksView.swift, SchedulesView.swift, Screenshots.swift, ServiceOptionsView.swift, SettingsIndex.swift, SettingsView.swift, TaskManagerView.swift, Theme.swift, ToolCommand.swift, TriggersView.swift, UnusualUseView.swift, UpdateHistoryView.swift, UpdateViews.swift, UsbWriterView.swift, VirtualDrivesView.swift, WindowSnapper.swift, WiperModel.swift, WiperView.swift'
+95%: Unblock downstream dependents of KodiakCleaner (arm64)
+95%: Link KodiakCleaner (arm64)
+95%: Copy KodiakCleaner.swiftmodule (arm64)
+95%: Copy KodiakCleaner.swiftdoc (arm64)
+95%: Copy KodiakCleaner.abi.json (arm64)
+95%: Copy KodiakCleaner.swiftsourceinfo (arm64)
+98%: Create universal binary KodiakCleaner
+98%: Generate KodiakCleaner.dSYM for KodiakCleaner
+99%: Register execution policy exception for KodiakCleaner
+100%: Build succeeded
+Build complete!
+dist/Kodiak Cleaner.app/Contents/Info.plist: OK
+dist/Kodiak Cleaner.app: replacing existing signature
+Built dist/Kodiak Cleaner.app (0.8.40 Dev)
+Wrote 7 Docs files to dist/Docs
+created: /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/KodiakCleaner-Dev-Mac.dmg
+Packaged dist/KodiakCleaner-Dev-Mac.zip and dist/KodiakCleaner-Dev-Mac.dmg

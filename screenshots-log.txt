@@ -1,0 +1,323 @@
+2026-12-11 23:31:15.131 KodiakCleaner[13550:40315] CoreText note: Client requested name ".CJKSymbolsFallbackHK-Thin", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+2026-12-11 23:31:15.131 KodiakCleaner[13550:40315] CoreText note: Set a breakpoint on CTFontLogSystemFontNameRequest to debug.
+2026-12-11 23:31:15.145 KodiakCleaner[13550:40315] CoreText note: Client requested name ".SFNumeric-UltraCompressedUltralight", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+2026-12-11 23:31:15.300 KodiakCleaner[13550:40315] CoreText note: Client requested name ".CJKSymbolsFallbackHK-Thin", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+2026-12-11 23:31:15.304 KodiakCleaner[13550:40315] CoreText note: Client requested name ".SFNumeric-UltraCompressedUltralight", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+2026-12-11 23:31:15.346 KodiakCleaner[13550:40315] CoreText note: Client requested name ".CJKSymbolsFallbackHK-Thin", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/service-options.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-general-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-cleaning-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-tools-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-application-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/home-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/checkup-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-undo-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/sysinfo-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/disk-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/drivehealth-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/duplicates-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/empty-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/fonts-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/hash-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/hosts-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/integrity-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/privacyswitches-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/rightclick-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/programupdates-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/virtualdrives-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/usbwriter-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/archives-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/programs-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/large-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/cleaner-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/schedule-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/extensions-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/rename-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/taskmanager-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/resources-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/updatehistory-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/triggers-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/wiper-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/about-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-supporter-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-feedback-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-changelog-honey-light.png
+S2026-12-11 23:31:52.910 KodiakCleaner[13550:40315] CoreText note: Client requested name ".CJKSymbolsFallbackHK-Thin", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+2026-12-11 23:31:52.914 KodiakCleaner[13550:40315] CoreText note: Client requested name ".SFNumeric-UltraCompressedUltralight", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+2026-12-11 23:31:52.983 KodiakCleaner[13550:40315] CoreText note: Client requested name ".CJKSymbolsFallbackHK-Thin", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+2026-12-11 23:31:52.986 KodiakCleaner[13550:40315] CoreText note: Client requested name ".SFNumeric-UltraCompressedUltralight", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+2026-12-11 23:31:53.024 KodiakCleaner[13550:40315] CoreText note: Client requested name ".CJKSymbolsFallbackHK-Thin", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[NSFont systemFontOfSize:].
+aved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-developer-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/beta-notice-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/dialog-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-general-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-cleaning-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-tools-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-application-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/home-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/checkup-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-undo-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/sysinfo-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/disk-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/drivehealth-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/duplicates-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/empty-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/fonts-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/hash-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/hosts-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/integrity-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/privacyswitches-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/rightclick-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/programupdates-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/virtualdrives-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/usbwriter-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/archives-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/programs-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/large-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/cleaner-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/schedule-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/extensions-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/rename-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/taskmanager-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/resources-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/updatehistory-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/triggers-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/wiper-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/about-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-supporter-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-feedback-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-changelog-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-developer-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/beta-notice-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/dialog-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/cleaner-classic-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/triggers-classic-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-classic-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/beta-notice-classic-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-classic-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/dialog-classic-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/cleaner-classic-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/triggers-classic-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-classic-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/beta-notice-classic-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-classic-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/dialog-classic-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/cleaner-glacier-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/triggers-glacier-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-glacier-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/beta-notice-glacier-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-glacier-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/dialog-glacier-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/cleaner-glacier-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/triggers-glacier-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-glacier-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/beta-notice-glacier-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-glacier-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/dialog-glacier-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/cleaner-lagoon-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/triggers-lagoon-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-lagoon-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/beta-notice-lagoon-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-lagoon-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/dialog-lagoon-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/cleaner-lagoon-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/triggers-lagoon-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-lagoon-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/beta-notice-lagoon-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-lagoon-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/dialog-lagoon-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/wiper-entire-simple.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/wiper-entire-honey-light.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/wiper-entire-honey-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/wiper-entire-changed.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/wiper-entire-uninitialized.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/wiper-check.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/taskmanager-processor.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/taskmanager-memory.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/is-this-normal.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/archives-empty.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/archives-editor.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/archives-folder-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/integrity-cards.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/tools-due.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/keep-list.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/keep-review.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/duplicates-advanced.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/rename-simple-tidy.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/rename-advanced.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/drivehealth-advanced.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/find-a-tool.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/strong-danger-cleaner.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/strong-danger-setting.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/hidden-tool.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/low-space-ungrouped.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/text-size-150.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-general-150.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/clean-everything.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/clean-everything-dark.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/accent-teal.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/accent-purple.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/accent-macos.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/settings-appearance-free.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-banner.png
+Saved /Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/screenshots/donation-free.png
+about-honey-dark.png
+about-honey-light.png
+accent-macos.png
+accent-purple.png
+accent-teal.png
+archives-editor.png
+archives-empty.png
+archives-folder-dark.png
+archives-honey-dark.png
+archives-honey-light.png
+beta-notice-classic-dark.png
+beta-notice-classic-light.png
+beta-notice-glacier-dark.png
+beta-notice-glacier-light.png
+beta-notice-honey-dark.png
+beta-notice-honey-light.png
+beta-notice-lagoon-dark.png
+beta-notice-lagoon-light.png
+checkup-honey-dark.png
+checkup-honey-light.png
+clean-everything-dark.png
+clean-everything.png
+cleaner-classic-dark.png
+cleaner-classic-light.png
+cleaner-glacier-dark.png
+cleaner-glacier-light.png
+cleaner-honey-dark.png
+cleaner-honey-light.png
+cleaner-lagoon-dark.png
+cleaner-lagoon-light.png
+dialog-classic-dark.png
+dialog-classic-light.png
+dialog-glacier-dark.png
+dialog-glacier-light.png
+dialog-honey-dark.png
+dialog-honey-light.png
+dialog-lagoon-dark.png
+dialog-lagoon-light.png
+disk-honey-dark.png
+disk-honey-light.png
+donation-banner.png
+donation-classic-dark.png
+donation-classic-light.png
+donation-free.png
+donation-glacier-dark.png
+donation-glacier-light.png
+donation-honey-dark.png
+donation-honey-light.png
+donation-lagoon-dark.png
+donation-lagoon-light.png
+drivehealth-advanced.png
+drivehealth-honey-dark.png
+drivehealth-honey-light.png
+duplicates-advanced.png
+duplicates-honey-dark.png
+duplicates-honey-light.png
+empty-honey-dark.png
+empty-honey-light.png
+extensions-honey-dark.png
+extensions-honey-light.png
+find-a-tool.png
+fonts-honey-dark.png
+fonts-honey-light.png
+hash-honey-dark.png
+hash-honey-light.png
+hidden-tool.png
+home-honey-dark.png
+home-honey-light.png
+hosts-honey-dark.png
+hosts-honey-light.png
+integrity-cards.png
+integrity-honey-dark.png
+integrity-honey-light.png
+is-this-normal.png
+keep-list.png
+keep-review.png
+large-honey-dark.png
+large-honey-light.png
+low-space-ungrouped.png
+privacyswitches-honey-dark.png
+privacyswitches-honey-light.png
+programs-honey-dark.png
+programs-honey-light.png
+programupdates-honey-dark.png
+programupdates-honey-light.png
+rename-advanced.png
+rename-honey-dark.png
+rename-honey-light.png
+rename-simple-tidy.png
+resources-honey-dark.png
+resources-honey-light.png
+rightclick-honey-dark.png
+rightclick-honey-light.png
+schedule-honey-dark.png
+schedule-honey-light.png
+service-options.png
+settings-appearance-classic-dark.png
+settings-appearance-classic-light.png
+settings-appearance-free.png
+settings-appearance-glacier-dark.png
+settings-appearance-glacier-light.png
+settings-appearance-honey-dark.png
+settings-appearance-honey-light.png
+settings-appearance-lagoon-dark.png
+settings-appearance-lagoon-light.png
+settings-application-honey-dark.png
+settings-application-honey-light.png
+settings-changelog-honey-dark.png
+settings-changelog-honey-light.png
+settings-cleaning-honey-dark.png
+settings-cleaning-honey-light.png
+settings-developer-honey-dark.png
+settings-developer-honey-light.png
+settings-feedback-honey-dark.png
+settings-feedback-honey-light.png
+settings-general-150.png
+settings-general-honey-dark.png
+settings-general-honey-light.png
+settings-supporter-honey-dark.png
+settings-supporter-honey-light.png
+settings-tools-honey-dark.png
+settings-tools-honey-light.png
+settings-undo-honey-dark.png
+settings-undo-honey-light.png
+strong-danger-cleaner.png
+strong-danger-setting.png
+sysinfo-honey-dark.png
+sysinfo-honey-light.png
+taskmanager-honey-dark.png
+taskmanager-honey-light.png
+taskmanager-memory.png
+taskmanager-processor.png
+text-size-150.png
+tools-due.png
+triggers-classic-dark.png
+triggers-classic-light.png
+triggers-glacier-dark.png
+triggers-glacier-light.png
+triggers-honey-dark.png
+triggers-honey-light.png
+triggers-lagoon-dark.png
+triggers-lagoon-light.png
+updatehistory-honey-dark.png
+updatehistory-honey-light.png
+usbwriter-honey-dark.png
+usbwriter-honey-light.png
+virtualdrives-honey-dark.png
+virtualdrives-honey-light.png
+wiper-check.png
+wiper-entire-changed.png
+wiper-entire-honey-dark.png
+wiper-entire-honey-light.png
+wiper-entire-simple.png
+wiper-entire-uninitialized.png
+wiper-honey-dark.png
+wiper-honey-light.png
