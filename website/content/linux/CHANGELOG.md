@@ -1,5 +1,14 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.47 Dev] - 2026-12-11
+
+### Improved
+- Every notice now hides by itself after the time you choose (2 minutes unless you change it), counted from when it appears, even while Kodiak Cleaner is in the tray, as the Windows edition 0.9.70: the line under Check for Updates on About and Settings > Updates, the update banner, the notice bar, the tray answer and desktop notifications.
+- Settings > General > Notifications > Change: Hide Notices After is now a drop-down from 10 seconds to 1 hour, plus Until I Restart Kodiak Cleaner and Never Hide Them, which keeps a notice until you close it, even after Kodiak Cleaner restarts.
+
+### New
+- Keep Warnings Until I Close Them (off by default) and Clear Notices When the Window Closes or Minimizes (on by default), in the same pop-up.
+
 ## [0.8.46 Dev] - 2026-12-11
 
 ### New
