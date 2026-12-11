@@ -106,9 +106,14 @@ public sealed class TrayIcon : IDisposable
             _exiting = true;
             Application.Current.Shutdown();
         });
-        _icon.Click += Reopen;
-        _icon.DoubleClick += Reopen;
-        _icon.RightClick += () => NativeTrayIcon.ShowMenu(menu);
+        var icon = _icon;
+        _icon.Click += () => Reopen(icon.LastClickTick);
+        _icon.DoubleClick += () => Reopen(icon.LastClickTick);
+        _icon.RightClick += () =>
+        {
+            NativeTrayIcon.ShowMenu(menu);
+            NoteIfSlow("The tray menu", icon.LastClickTick);
+        };
         _icon.BalloonClicked += () => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
         _icon.BalloonClosed += OnBalloonClosed;
     }
@@ -207,11 +212,29 @@ public sealed class TrayIcon : IDisposable
     /// The person opens Kodiak Cleaner again (tray icon, Open in its menu, or starting it while it's in the tray): when the window was
     /// hidden or minimized it goes to Open To's page, with Running Tasks over it while something runs (Ted, 2026-12-09).
     /// </summary>
-    public void Reopen()
+    public void Reopen() => Reopen(Environment.TickCount);
+
+    private void Reopen(int clickTick)
     {
         bool wasAway = !_window.IsVisible || _window.WindowState == WindowState.Minimized;
         Restore();
-        if (wasAway) (_window as MainWindow)?.Returned();
+        if (wasAway)
+        {
+            (_window as MainWindow)?.Returned();
+            NoteIfSlow("The window", clickTick);
+        }
+    }
+
+    /// <summary>
+    /// Once what was clicked has been laid out and drawn, writes how long it took to the activity log if it was slow (over 1 s), so
+    /// a slow tray menu or window shows in the log with its time (Ted, 2026-12-11).
+    /// </summary>
+    private void NoteIfSlow(string what, int clickTick)
+    {
+        _window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (SlowOpen.Line(what, SlowOpen.Elapsed(clickTick, Environment.TickCount)) is { } line) ActivityLog.Write("Speed", line);
+        });
     }
 
     /// <summary>The tray menu's Show Running Tasks: the window, with the pop-up over it.</summary>

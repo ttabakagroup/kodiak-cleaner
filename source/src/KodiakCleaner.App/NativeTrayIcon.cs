@@ -37,6 +37,10 @@ public sealed class NativeTrayIcon : IDisposable
     /// <summary>Left click (button released).</summary>
     public event Action? Click;
     public event Action? DoubleClick;
+    /// <summary>When Windows sent the click being handled now (a tick count, like <see cref="Environment.TickCount"/>), so the time
+    /// it waited before Kodiak Cleaner saw it counts too.</summary>
+    public int LastClickTick { get; private set; } = Environment.TickCount;
+
     /// <summary>Right click: show the menu here (<see cref="ShowMenu"/>).</summary>
     public event Action? RightClick;
     public event Action? BalloonClicked;
@@ -161,6 +165,7 @@ public sealed class NativeTrayIcon : IDisposable
     {
         if (msg == TaskbarCreated && _visible) { _added = false; Add(); } // Explorer restarted: the icon has to be added again
         if (msg != CallbackMessage) return IntPtr.Zero;
+        LastClickTick = GetMessageTime();
         switch ((int)lParam & 0xFFFF)
         {
             case WM_LBUTTONUP: Click?.Invoke(); break;
@@ -223,6 +228,9 @@ public sealed class NativeTrayIcon : IDisposable
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int index);
+
+    [DllImport("user32.dll")]
+    private static extern int GetMessageTime();
 
     [DllImport("user32.dll")]
     internal static extern bool DestroyIcon(IntPtr handle);

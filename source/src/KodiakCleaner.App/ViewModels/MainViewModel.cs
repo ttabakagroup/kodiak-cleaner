@@ -367,6 +367,9 @@ public sealed class MainViewModel : ObservableObject
     public string OpenToTitle => OpenToKey == OpenToPage.LastPage ? "the page you were on"
         : Pinnable.FirstOrDefault(p => p.Key == OpenToKey)?.Title is { } t ? (t == "Cleaner" ? "the Cleaner" : t) : "the Cleaner";
 
+    /// <summary>The key of the page the window comes back to from the tray (Open To's); it stays ready while the window is hidden.</summary>
+    public string? ReturnPageKey => OpenToPage.Decide(OpenToKey, Settings.Current.LastPage, 0, showRunningFirst: false).Page;
+
     /// <summary>The page Kodiak Cleaner starts on: Open To's page (Last Page Used: the one open last time), else Home.</summary>
     private void OpenStartPage()
     {

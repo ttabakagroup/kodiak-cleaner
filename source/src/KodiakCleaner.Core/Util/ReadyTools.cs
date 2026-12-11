@@ -156,6 +156,14 @@ public static class ReadyTools
     public static bool ShouldFree(DateTime lastUsed, DateTime now, int freeAfterMinutes, bool optimized, bool isLikely, bool isOpen, bool isBusy) =>
         !optimized && freeAfterMinutes > 0 && !isLikely && !isOpen && !isBusy && now - lastUsed >= TimeSpan.FromMinutes(freeAfterMinutes);
 
+    /// <summary>
+    /// Whether a tool is let go once the window has been in the system tray a little while (Ted, 2026-12-11: "keep only the primary
+    /// page in memory"): every tool but the page the window comes back to, the open one and one that's working. Optimized Mode and
+    /// Unused Tools Give Back Memory set to Never keep them, as they asked.
+    /// </summary>
+    public static bool FreeWhileHidden(bool optimized, int freeAfterMinutes, bool isReturnPage, bool isOpen, bool isBusy) =>
+        !optimized && freeAfterMinutes > 0 && !isReturnPage && !isOpen && !isBusy;
+
     /// <summary>Whether Optimized Mode reads a tool's lists again now (never for the open tool or one that's working).</summary>
     public static bool RefreshDue(DateTime lastRead, DateTime now, int refreshMinutes, bool optimized, bool isOpen, bool isBusy) =>
         optimized && refreshMinutes > 0 && !isOpen && !isBusy && now - lastRead >= TimeSpan.FromMinutes(refreshMinutes);

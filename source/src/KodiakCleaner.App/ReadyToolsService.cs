@@ -17,6 +17,8 @@ namespace KodiakCleaner.App;
 ///   (<see cref="PageHost.Drop"/>, <see cref="IUnloadWhenIdle.Unload"/>) and the memory handed back; in Optimized Mode, lists are
 ///   read again on its schedule (not on battery).
 /// Started in the tray, lists are read but pages are built only once the window is shown.
+/// - Hidden in the tray for <see cref="IdleMemory.Delay"/>: every tool but Open To's page is let go (<see cref="LetGoWhileHidden"/>)
+///   and nothing is got ready until the window is shown again, so the memory stays low without being forced out (Ted, 2026-12-11).
 /// </summary>
 public static class ReadyToolsService
 {
@@ -28,7 +30,7 @@ public static class ReadyToolsService
 
     private static MainViewModel? _vm;
     private static PageHost? _host;
-    private static bool _started, _pumping;
+    private static bool _started, _pumping, _resting;
     private static readonly Dictionary<string, DateTime> LastUsed = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, DateTime> LastRead = new(StringComparer.OrdinalIgnoreCase);
     private static readonly LinkedList<string> Queue = new();
@@ -53,7 +55,7 @@ public static class ReadyToolsService
         _tick.Tick += (_, _) => Tick();
         _tick.Start();
         // Started in the tray: the lists were read, the pages are built the first time the window is shown.
-        host.IsVisibleChanged += (_, e) => { if (e.NewValue is true) PlanNow(); };
+        host.IsVisibleChanged += (_, e) => { if (e.NewValue is true) { _resting = false; PlanNow(); } };
     }
 
     /// <summary>Ready Tools' settings changed: get ready what the new settings ask for now; letting go waits for the next minute.</summary>
@@ -84,7 +86,7 @@ public static class ReadyToolsService
     /// <summary>Queues the tools the settings ask for (Optimized Mode: all; otherwise the likely ones) and starts on them.</summary>
     public static void PlanNow()
     {
-        if (_vm is null) return;
+        if (_vm is null || _resting) return; // hidden in the tray after letting go: wait for the window
         if (_firstPlan == default) _firstPlan = DateTime.UtcNow;
         foreach (var key in ReadyTools.Plan(S.OptimizedMode, S.ReadyAhead, Likely(), _vm.ShownTools.Select(t => t.Key)))
             Enqueue(key, front: false);
@@ -207,6 +209,44 @@ public static class ReadyToolsService
             Changed?.Invoke();
         }
         PlanNow(); // a likely tool that was let go (or a new likely one) is got ready again
+    }
+
+    /// <summary>
+    /// The window has been hidden in the tray for a while: lets go of every tool but the page it comes back to (and the open one or
+    /// one that's working), and stops getting tools ready until the window is shown. Returns the titles let go.
+    /// </summary>
+    public static IReadOnlyList<string> LetGoWhileHidden()
+    {
+        if (_vm is null || _host is null || _host.IsVisible) return Array.Empty<string>();
+        _resting = true;
+        Queue.Clear();
+        var keep = _vm.ReturnPageKey;
+        var freed = new List<string>();
+        // Built pages, and tools whose lists were read quietly while the window was hidden (started in the tray).
+        var pages = _host.BuiltPages.Concat(LastRead.Keys.Select(k => _vm.PageFor(k)).OfType<object>()).Distinct().ToList();
+        foreach (var page in pages)
+        {
+            if (_vm.ToolKeyOf(page) is not { Length: > 0 } key) continue; // Settings, System Information and About stay
+            bool open = ReferenceEquals(_host.CurrentPage, page), busy = BackgroundTasks.IsBusy(page);
+            if (!ReadyTools.FreeWhileHidden(S.OptimizedMode, S.ReadyFreeAfterMinutes, string.Equals(key, keep, StringComparison.OrdinalIgnoreCase), open, busy))
+                continue;
+            bool unloaded = page is IUnloadWhenIdle { CanUnload: true } u && Unload(u);
+            if (_host.Drop(page) || unloaded) freed.Add(_vm.TitleOf(key));
+            LastRead.Remove(key);
+            LastUsed.Remove(key);
+        }
+        if (freed.Count > 0)
+        {
+            ActivityLog.Write("Ready Tools", $"In the system tray: let go of {string.Join(", ", freed)} (kept {_vm.TitleOf(keep ?? "")}).");
+            Changed?.Invoke();
+        }
+        return freed;
+    }
+
+    private static bool Unload(IUnloadWhenIdle page)
+    {
+        page.Unload();
+        return true;
     }
 
     // ---------- power ----------
