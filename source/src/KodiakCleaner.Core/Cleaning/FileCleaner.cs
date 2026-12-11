@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.Core.Cleaning;
@@ -37,25 +38,18 @@ public static class FileCleaner
                 ReturnSpecialDirectories = false,
             };
 
-            IEnumerable<string> files;
-            try { files = Directory.EnumerateFiles(rule.Directory, rule.Pattern, options); }
+            // Size and dates come with the folder listing itself (speed review, Ted 2026-12-11): asking Windows about each file again
+            // was a second trip to the drive per file, which made Analyze slow on big caches.
+            IEnumerable<ListedFile> files;
+            try { files = ListFiles(rule.Directory, rule.Pattern, options); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
 
-            foreach (var path in SafeEnumerate(files))
+            foreach (var file in SafeEnumerate(files))
             {
                 ct.ThrowIfCancellationRequested();
-                if (rule.Filter is { } filter && !Picked(filter, path)) continue;
-                try
-                {
-                    var info = new FileInfo(path);
-                    if (rule.MinAge is { } minAge)
-                    {
-                        var newest = info.LastWriteTimeUtc > info.CreationTimeUtc ? info.LastWriteTimeUtc : info.CreationTimeUtc;
-                        if (now - newest < minAge) continue;
-                    }
-                    if (seen.Add(path)) result.Files.Add(new FoundFile(path, info.Length));
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                if (rule.Filter is { } filter && !Picked(filter, file.Path)) continue;
+                if (rule.MinAge is { } minAge && now - file.Newest < minAge) continue;
+                if (seen.Add(file.Path)) result.Files.Add(new FoundFile(file.Path, file.Size));
             }
 
             if (rule.Recursive && rule.RemoveEmptySubdirectories)
@@ -121,6 +115,27 @@ public static class FileCleaner
         return new CleanResult(deleted, freed, failed, dirsRemoved);
     }
 
+    /// <summary>A file as the folder listing gave it: no second look at the drive is needed for its size or dates.</summary>
+    private readonly record struct ListedFile(string Path, long Size, DateTime Newest);
+
+    /// <summary>Names match the way Directory.EnumerateFiles matches them (simple * and ? patterns, the system's own letter case).</summary>
+    private static readonly bool IgnoreCase = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+
+    private static IEnumerable<ListedFile> ListFiles(string directory, string pattern, EnumerationOptions options)
+    {
+        var any = pattern is "*" or "";
+        return new FileSystemEnumerable<ListedFile>(directory, (ref FileSystemEntry e) =>
+            {
+                var written = e.LastWriteTimeUtc.UtcDateTime;
+                var created = e.CreationTimeUtc.UtcDateTime;
+                return new ListedFile(e.ToFullPath(), e.Length, written > created ? written : created);
+            }, options)
+        {
+            ShouldIncludePredicate = (ref FileSystemEntry e) =>
+                !e.IsDirectory && (any || FileSystemName.MatchesSimpleExpression(pattern, e.FileName, IgnoreCase)),
+        };
+    }
+
     /// <summary>A filter that fails (an unreadable shortcut, say) leaves the file alone.</summary>
     private static bool Picked(Func<string, bool> filter, string path)
     {
@@ -136,12 +151,12 @@ public static class FileCleaner
     }
 
     // Directory enumeration can still throw mid-iteration (e.g. a folder vanishes); stop that rule quietly.
-    private static IEnumerable<string> SafeEnumerate(IEnumerable<string> source)
+    private static IEnumerable<T> SafeEnumerate<T>(IEnumerable<T> source)
     {
         using var e = source.GetEnumerator();
         while (true)
         {
-            string current;
+            T current;
             try
             {
                 if (!e.MoveNext()) yield break;

@@ -464,15 +464,18 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
             var chosen = targets.Where(t => t.IsChecked).ToList();
             var report = CleanReports.New("Cleaner Analysis", scanOnly: true);
             int done = 0;
+            // Plain file items are read up to four at a time, ahead of the one shown (speed review, Ted 2026-12-11).
+            using var ahead = new ReadAhead<CleanTargetItem>(chosen, i => TargetRun.CanReadAhead(i.Target), i => i.Run.Analyze(ct), ct);
             foreach (var item in chosen)
             {
+                var early = ahead.Take(done);
                 task.Step(done++, chosen.Count);
                 // Each item is a step of its own, timed on this PC (Ted, 2026-12-09).
                 task.SetStep(new TaskStep("cleaner.analyze." + item.Target.Id, $"Item {done} of {chosen.Count}: {item.Group}: {item.Name}",
                     item.Target.Description.Length > 0 ? item.Target.Description : TaskGuide.For("Analyzing Files").Explain));
                 item.Status = "Analyzing…";
                 Summary = $"Analyzing {item.Group}: {item.Name}…";
-                await Task.Run(() => item.Run.Analyze(ct), ct);
+                await (early ?? Task.Run(() => item.Run.Analyze(ct), ct));
                 if (item.Run.SkippedBecause is { } why)
                 {
                     item.Status = why;

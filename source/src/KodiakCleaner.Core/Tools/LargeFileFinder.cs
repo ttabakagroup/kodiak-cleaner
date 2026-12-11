@@ -18,7 +18,16 @@ public static class LargeFileFinder
                       full.StartsWith(g + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
     }
 
-    public static IReadOnlyList<LargeFile> Find(string root, long minBytes, int limit, IEnumerable<string> protectedFolders, CancellationToken ct = default)
+    public static IReadOnlyList<LargeFile> Find(string root, long minBytes, int limit, IEnumerable<string> protectedFolders, CancellationToken ct = default) =>
+        Find(root, minBytes, limit, protectedFolders, NtfsFileTable.TryListDrive, ct);
+
+    /// <summary>Files Large Files never lists or opens folders with: hidden, system, links and junctions.</summary>
+    private const FileAttributes Skip = FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System;
+
+    /// <param name="fileTable">A whole NTFS drive's file list (speed review, Ted 2026-12-11: the Disk Analyzer's and Duplicate Finder's
+    /// fast scan as administrator), or null when it can't be read; tests pass their own.</param>
+    internal static IReadOnlyList<LargeFile> Find(string root, long minBytes, int limit, IEnumerable<string> protectedFolders,
+        Func<string, Func<string, FileAttributes, bool>, CancellationToken, List<NtfsFileTable.TableFile>?> fileTable, CancellationToken ct)
     {
         var guarded = protectedFolders.Where(p => !string.IsNullOrEmpty(p))
             .Select(p => Path.TrimEndingDirectorySeparator(Path.GetFullPath(p))).ToList();
@@ -26,36 +35,64 @@ public static class LargeFileFinder
             string.Equals(path, g, StringComparison.OrdinalIgnoreCase) ||
             path.StartsWith(g + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
 
-        var found = new List<LargeFile>();
         // Starting inside Windows or Program Files would list (and offer to remove) exactly what is skipped below it.
-        if (IsGuarded(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)))) return found;
+        var full = Path.GetFullPath(root);
+        if (IsGuarded(Path.TrimEndingDirectorySeparator(full))) return Array.Empty<LargeFile>();
+
+        // A whole drive comes from its file table when it can: one long read instead of opening every folder. The same folders are
+        // left out as in the walk below, and the same files.
+        if (fileTable(full, (path, attributes) => (attributes & Skip) == 0 && !IsGuarded(path), ct) is { } listed)
+        {
+            return Largest(listed.Where(f => (f.Attributes & Skip) == 0 && f.Size >= minBytes)
+                .Select(f => new LargeFile(f.Path, f.Size, f.LastWriteUtc == DateTime.MinValue ? DateTime.MinValue : f.LastWriteUtc.ToLocalTime())), limit);
+        }
+
         var options = new EnumerationOptions
         {
             IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System,
+            AttributesToSkip = Skip,
         };
-        var pending = new Stack<DirectoryInfo>();
-        pending.Push(new DirectoryInfo(Path.GetFullPath(root)));
-        while (pending.Count > 0)
+        var found = new System.Collections.Concurrent.ConcurrentBag<LargeFile>();
+        var top = new List<DirectoryInfo>();
+        try
         {
-            ct.ThrowIfCancellationRequested();
-            var dir = pending.Pop();
-            try
+            foreach (var entry in new DirectoryInfo(full).EnumerateFileSystemInfos("*", options))
             {
-                foreach (var entry in dir.EnumerateFileSystemInfos("*", options))
+                if (entry is DirectoryInfo sub) { if (!IsGuarded(sub.FullName)) top.Add(sub); }
+                else if (entry is FileInfo file && file.Length >= minBytes) found.Add(new LargeFile(file.FullName, file.Length, file.LastWriteTime));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+
+        // The folders at the top are read side by side (four at a time, as the Disk Analyzer does), each walked on its own.
+        Parallel.ForEach(top, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = 4 }, start =>
+        {
+            var pending = new Stack<DirectoryInfo>();
+            pending.Push(start);
+            while (pending.Count > 0)
+            {
+                ct.ThrowIfCancellationRequested();
+                var dir = pending.Pop();
+                try
                 {
-                    if (entry is DirectoryInfo sub)
+                    foreach (var entry in dir.EnumerateFileSystemInfos("*", options))
                     {
-                        if (!IsGuarded(sub.FullName)) pending.Push(sub);
-                    }
-                    else if (entry is FileInfo file && file.Length >= minBytes)
-                    {
-                        found.Add(new LargeFile(file.FullName, file.Length, file.LastWriteTime));
+                        if (entry is DirectoryInfo sub)
+                        {
+                            if (!IsGuarded(sub.FullName)) pending.Push(sub);
+                        }
+                        else if (entry is FileInfo file && file.Length >= minBytes)
+                        {
+                            found.Add(new LargeFile(file.FullName, file.Length, file.LastWriteTime));
+                        }
                     }
                 }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
-        }
-        return found.OrderByDescending(f => f.Size).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase).Take(limit).ToList();
+        });
+        return Largest(found, limit);
     }
+
+    private static List<LargeFile> Largest(IEnumerable<LargeFile> files, int limit) =>
+        files.OrderByDescending(f => f.Size).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase).Take(limit).ToList();
 }

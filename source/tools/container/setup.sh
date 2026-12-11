@@ -9,6 +9,7 @@
 #   dotnet build KodiakCleaner.sln -c Release -p:EnableWindowsTargeting=true
 #   dotnet test tests/KodiakCleaner.Core.Tests -c Release -p:EnableWindowsTargeting=true
 #   dotnet publish src/KodiakCleaner.App -c Release -r win-x64 --self-contained -p:EnableWindowsTargeting=true -p:PublishSingleFile=true -o <dir>
+#     (add -p:EnableCompressionInSingleFile=true to run it under Wine: releases are uncompressed and Wine can't start those)
 # and with --wine: WINEPREFIX=<prefix> DISPLAY=:97 wine <dir>/KodiakCleaner.exe --page=<page key>  (Xvfb :97 is started for you).
 set -euo pipefail
 WINE=0; [ "${1:-}" = "--wine" ] && WINE=1

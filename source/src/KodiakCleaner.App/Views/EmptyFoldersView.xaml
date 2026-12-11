@@ -69,21 +69,31 @@
                             <Button Content="Clear" Command="{Binding ClearCommand}" Margin="0,0,8,6" />
                         </WrapPanel>
                     </DockPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl tc:Placeholder.Title="No Empty Folders Yet" tc:Placeholder.Action="Search" tc:Placeholder.Command="{Binding SearchCommand}" tc:Placeholder.Text="Empty folders show here after you click Search." ItemsSource="{Binding Found}" Padding="8,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="0,5">
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Open"
-                                                Command="{Binding DataContext.ShowCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
-                                        <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" ToolTip="{Binding Path}">
-                                            <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
-                                        </CheckBox>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                    <!-- Only the rows on screen are drawn (speed review, Ted 2026-12-11): a drive can hold thousands of empty folders. -->
+                    <ItemsControl VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                                  ScrollViewer.CanContentScroll="True" tc:Placeholder.Title="No Empty Folders Yet" tc:Placeholder.Action="Search" tc:Placeholder.Command="{Binding SearchCommand}" tc:Placeholder.Text="Empty folders show here after you click Search." ItemsSource="{Binding Found}" Padding="8,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,5">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Open"
+                                            Command="{Binding DataContext.ShowCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" ToolTip="{Binding Path}">
+                                        <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                                    </CheckBox>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True" Focusable="False">
+                                    <ItemsPresenter Margin="{TemplateBinding Padding}" />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                    </ItemsControl>
                 </DockPanel>
             </Border>
         </Grid>

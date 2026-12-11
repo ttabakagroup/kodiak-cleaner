@@ -38,6 +38,12 @@ public sealed class TargetRun
         return null;
     }
 
+    /// <summary>
+    /// Plain file items only read folders, so several can be read at once (speed review, Ted 2026-12-11). Windows tasks, the Recycle
+    /// Bin and browser edits (and Cookies while Cookies to Keep has sites) still run one at a time, in their turn.
+    /// </summary>
+    public static bool CanReadAhead(CleanTarget t) => t.Kind == CleanTargetKind.Files && t.Edit is null;
+
     public void Analyze(CancellationToken ct)
     {
         Files = null;
@@ -182,10 +188,17 @@ public static class AutoClean
         if (analyzed)
         {
             log?.Write($"Looking at {TargetRun.Plural(list.Count, "item")} first.");
-            foreach (var r in runs)
+            // Plain file items are read up to four at a time (speed review, Ted 2026-12-11); results are taken in the list's order.
+            using var ahead = new ReadAhead<TargetRun>(runs, r => TargetRun.CanReadAhead(r.Target), r => r.Analyze(CancellationToken.None));
+            for (int i = 0; i < runs.Count; i++)
             {
+                var r = runs[i];
                 if (log?.Token.IsCancellationRequested == true) break;
-                try { r.Analyze(CancellationToken.None); }
+                try
+                {
+                    if (ahead.Take(i) is { } early) early.GetAwaiter().GetResult();
+                    else r.Analyze(CancellationToken.None);
+                }
                 catch (Exception e) when (Cli.ItemFailed(e)) { log?.Write($"{r.Target.Group}: {r.Target.Name}: {e.Message}"); }
             }
             if (!BigCleaningGuard.AllowUnattended(runs, line => log?.Write(line), report)) return (0, 0);

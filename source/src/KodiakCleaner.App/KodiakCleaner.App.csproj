@@ -17,10 +17,12 @@
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <!-- Stays compressed (review, 2026-12-06): uncompressed would map the assemblies instead of unpacking them, but the MSI built
-         under Wine doesn't compress its cabinet, so the installer grew from 84 MB to 192 MB. Wine also can't start an uncompressed
-         single file (0x8007046C). -->
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Not compressed (speed review, Ted 2026-12-11: "Yes, unpack them"): Windows maps the app's parts straight from the exe instead of
+         unpacking them into memory at every start. Under Wine it started about 17% sooner and used about 18% less memory; the exe
+         grows from about 69 MB to about 140 MB, while the MSI (compressed by WiX on the Windows build machine) and the Portable ZIP
+         stay about 64 MB. Wine can't start an uncompressed single file (0x8007046C), so container test builds pass
+         -p:EnableCompressionInSingleFile=true, or publish with -p:PublishSingleFile=false. -->
+    <EnableCompressionInSingleFile Condition="'$(EnableCompressionInSingleFile)' == ''">false</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
   </PropertyGroup>
 
