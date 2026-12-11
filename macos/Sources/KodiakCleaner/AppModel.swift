@@ -752,9 +752,16 @@ final class AppModel: ObservableObject {
         let running = settings.skipOpenPrograms ? AppModel.runningPrograms() : nil
         Task.detached(priority: .userInitiated) {
             var found: [String: Finding] = [:]
-            for target in chosen {
-                await MainActor.run { AppModel.shared.working = "Analyzing \(target.group): \(target.name)…" }
-                found[target.id] = Cleaner.find(target, keepRecent: keepRecent, running: running)
+            if let first = chosen.first {
+                await MainActor.run { AppModel.shared.working = "Analyzing \(first.group): \(first.name)…" }
+            }
+            // Plain file items are read up to four at a time, in the list's order (speed review, as Windows 0.9.66).
+            Cleaner.findInOrder(chosen, keepRecent: keepRecent, running: running) { index, target, finding in
+                found[target.id] = finding
+                let next = index + 1 < chosen.count ? chosen[index + 1] : nil
+                if let next {
+                    DispatchQueue.main.async { AppModel.shared.working = "Analyzing \(next.group): \(next.name)…" }
+                }
             }
             await MainActor.run {
                 let model = AppModel.shared

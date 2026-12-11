@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.37 Dev] - 2026-12-11
+
+### Improved
+- Analyze reads up to four items at once instead of one after another, so analyzing many items finishes sooner (as the Windows edition 0.9.66). Scheduled cleanings do the same.
+
 ## [0.8.36 Dev] - 2026-12-11
 
 ### Improved
