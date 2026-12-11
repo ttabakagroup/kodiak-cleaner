@@ -3,7 +3,7 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [Unreleased]
+## [0.9.68 Beta] - 2026-12-11
 
 ### Fixed
 - After Kodiak Cleaner had been in the system tray a while, the tray menu could take about 10 seconds to open, and the window could take up to a minute to come back or seem frozen. To keep its memory low in the tray, Kodiak Cleaner pushed everything it had in memory out to Windows, including what it needs to draw the menu and the window, and Windows then had to read it all back from the drive. Now it only gives back memory it really isn't using, so the menu and the window come back at once.

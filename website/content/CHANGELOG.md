@@ -3,6 +3,15 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.68 Beta] - 2026-12-11
+
+### Fixed
+- After Kodiak Cleaner had been in the system tray a while, the tray menu could take about 10 seconds to open, and the window could take up to a minute to come back or seem frozen. To keep its memory low in the tray, Kodiak Cleaner pushed everything it had in memory out to Windows, including what it needs to draw the menu and the window, and Windows then had to read it all back from the drive. Now it only gives back memory it really isn't using, so the menu and the window come back at once.
+
+### Improved
+- Lower memory in the system tray without the wait: once the window has been in the tray for 30 seconds, every tool except the page it opens to (Settings > General > Open To) and your two most used tools is let go and its memory freed. After you open the window, the others get ready again quietly, the ones you use most first. Tools that are busy (a scan, a wipe, a burn) are never let go. Optimized Mode, or Unused Tools Give Back Memory set to Never, keeps every tool ready as before.
+- If the tray menu or the window ever takes more than a second to appear, the activity log notes how long it took.
+
 ## [0.9.67 Beta] - 2026-12-11
 
 ### New
