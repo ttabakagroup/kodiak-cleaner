@@ -1,5 +1,13 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.45 Dev] - 2026-12-11
+
+### Changed
+- Analyze reads up to four items at once instead of one after another, so analyzing many items finishes sooner (as the Windows edition 0.9.66). Scheduled cleanings do the same.
+- Empty Folders searches faster: it only looks up folders, not every file in them.
+- Duplicate Finder reads up to four big files at once on SSDs and flash drives (one at a time on a hard drive, which reading several at once would slow down), and reads files in folder order.
+- Hash Checker works out all five hashes at once and reads the next part of the file meanwhile, about twice as fast.
+
 ## [0.8.44 Dev] - 2026-12-11
 
 ### Changed
