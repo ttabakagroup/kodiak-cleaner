@@ -50,13 +50,24 @@ public class SlowTrayTests
 
     [Theory]
     [InlineData(false, 30, false, false, false, true)]   // any other tool is let go
-    [InlineData(false, 30, true, false, false, false)]   // Open To's page stays
+    [InlineData(false, 30, true, false, false, false)]   // Open To's page and the most used stay
     [InlineData(false, 30, false, true, false, false)]   // the page that was open stays
     [InlineData(false, 30, false, false, true, false)]   // a tool that's working stays
     [InlineData(true, 30, false, false, false, false)]   // Optimized Mode keeps every tool
     [InlineData(false, 0, false, false, false, false)]   // Unused Tools Give Back Memory: Never
-    public void In_the_tray_only_the_return_page_stays(bool optimized, int freeAfter, bool isReturn, bool isOpen, bool isBusy, bool freed) =>
-        Assert.Equal(freed, ReadyTools.FreeWhileHidden(optimized, freeAfter, isReturn, isOpen, isBusy));
+    public void In_the_tray_only_the_kept_tools_stay(bool optimized, int freeAfter, bool isKept, bool isOpen, bool isBusy, bool freed) =>
+        Assert.Equal(freed, ReadyTools.FreeWhileHidden(optimized, freeAfter, isKept, isOpen, isBusy));
+
+    [Fact]
+    public void Tray_keeps_the_return_page_then_the_most_used()
+    {
+        var uses = new Dictionary<string, double> { ["startup"] = 9, ["programs"] = 5, ["fonts"] = 1 };
+        var likely = ReadyTools.Predict("cleaner", null, uses, new[] { "registry" }, new[] { "cleaner", "startup", "programs", "fonts", "registry" });
+        Assert.Equal(new[] { "cleaner", "startup", "programs" }, ReadyTools.KeepWhileHidden("cleaner", likely));
+        // Open To = Last Page Used: the page it comes back to leads, never twice.
+        Assert.Equal(new[] { "fonts", "cleaner", "startup" }, ReadyTools.KeepWhileHidden("Fonts", likely));
+        Assert.Equal(new[] { "startup", "programs" }, ReadyTools.KeepWhileHidden(null, new[] { "startup", "programs" }));
+    }
 
     [Fact]
     public void Idle_trim_lets_go_of_tools_first_and_waits_for_the_window()

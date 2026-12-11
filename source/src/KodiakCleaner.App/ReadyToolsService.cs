@@ -17,8 +17,9 @@ namespace KodiakCleaner.App;
 ///   (<see cref="PageHost.Drop"/>, <see cref="IUnloadWhenIdle.Unload"/>) and the memory handed back; in Optimized Mode, lists are
 ///   read again on its schedule (not on battery).
 /// Started in the tray, lists are read but pages are built only once the window is shown.
-/// - Hidden in the tray for <see cref="IdleMemory.Delay"/>: every tool but Open To's page is let go (<see cref="LetGoWhileHidden"/>)
-///   and nothing is got ready until the window is shown again, so the memory stays low without being forced out (Ted, 2026-12-11).
+/// - Hidden in the tray for <see cref="IdleMemory.Delay"/>: every tool but Open To's page and the two most used is let go
+///   (<see cref="LetGoWhileHidden"/>) and nothing is got ready until the window is shown again; then the likely tools are got
+///   ready most used first. The memory stays low without being forced out (Ted, 2026-12-11).
 /// </summary>
 public static class ReadyToolsService
 {
@@ -220,7 +221,7 @@ public static class ReadyToolsService
         if (_vm is null || _host is null || _host.IsVisible) return Array.Empty<string>();
         _resting = true;
         Queue.Clear();
-        var keep = _vm.ReturnPageKey;
+        var keep = ReadyTools.KeepWhileHidden(_vm.ReturnPageKey, Likely());
         var freed = new List<string>();
         // Built pages, and tools whose lists were read quietly while the window was hidden (started in the tray).
         var pages = _host.BuiltPages.Concat(LastRead.Keys.Select(k => _vm.PageFor(k)).OfType<object>()).Distinct().ToList();
@@ -228,7 +229,7 @@ public static class ReadyToolsService
         {
             if (_vm.ToolKeyOf(page) is not { Length: > 0 } key) continue; // Settings, System Information and About stay
             bool open = ReferenceEquals(_host.CurrentPage, page), busy = BackgroundTasks.IsBusy(page);
-            if (!ReadyTools.FreeWhileHidden(S.OptimizedMode, S.ReadyFreeAfterMinutes, string.Equals(key, keep, StringComparison.OrdinalIgnoreCase), open, busy))
+            if (!ReadyTools.FreeWhileHidden(S.OptimizedMode, S.ReadyFreeAfterMinutes, keep.Contains(key.ToLowerInvariant()), open, busy))
                 continue;
             bool unloaded = page is IUnloadWhenIdle { CanUnload: true } u && Unload(u);
             if (_host.Drop(page) || unloaded) freed.Add(_vm.TitleOf(key));
@@ -237,7 +238,7 @@ public static class ReadyToolsService
         }
         if (freed.Count > 0)
         {
-            ActivityLog.Write("Ready Tools", $"In the system tray: let go of {string.Join(", ", freed)} (kept {_vm.TitleOf(keep ?? "")}).");
+            ActivityLog.Write("Ready Tools", $"In the system tray: let go of {string.Join(", ", freed)} (kept {string.Join(", ", keep.Select(_vm.TitleOf))}).");
             Changed?.Invoke();
         }
         return freed;
