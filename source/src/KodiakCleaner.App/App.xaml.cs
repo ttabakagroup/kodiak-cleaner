@@ -166,6 +166,7 @@ public partial class App : Application
         _tray = new TrayIcon(window);
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
         if (openMode == OpenMode.Tray) _tray.StartHidden();
+        if (openMode == OpenMode.Tray) window.PrepareWhileHidden(); // the first opening from the tray took ~10 s on Ted's PC (2026-12-11)
         if (scheduledNotice is not null && Settings.Current.Notices.Shows(scheduledKind))
             _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage(scheduledPage), scheduledKind);
         else if (openMode == OpenMode.Tray) window.StartInTray(); // nothing on screen until the tray icon is clicked
@@ -186,6 +187,7 @@ public partial class App : Application
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Integration.SyncAll);
         // One line with the memory in use once start-up has settled, so a PC's own numbers can be read from its log (review, 2026-12-06).
         _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => IdleMemory.LogNow("Memory 30 s after start"));
+        BusyWatch.Start(Dispatcher); // notes in the log when the window's thread was held for 2 s or more (Ted, 2026-12-11)
         SingleInstance.Listen(a =>
         {
             // A scheduled cleaning or Update History's daily check runs quietly; anything else brings the window back.

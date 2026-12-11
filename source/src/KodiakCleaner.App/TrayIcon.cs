@@ -111,8 +111,11 @@ public sealed class TrayIcon : IDisposable
         _icon.DoubleClick += () => Reopen(icon.LastClickTick);
         _icon.RightClick += () =>
         {
+            var steps = new SlowSteps(icon.LastClickTick);
+            steps.Mark("waiting");
             NativeTrayIcon.ShowMenu(menu);
-            NoteIfSlow("The tray menu", icon.LastClickTick);
+            steps.Mark("opening");
+            NoteIfSlow("The tray menu", steps);
         };
         _icon.BalloonClicked += () => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
         _icon.BalloonClosed += OnBalloonClosed;
@@ -217,11 +220,30 @@ public sealed class TrayIcon : IDisposable
     private void Reopen(int clickTick)
     {
         bool wasAway = !_window.IsVisible || _window.WindowState == WindowState.Minimized;
+        var steps = new SlowSteps(clickTick);
+        steps.Mark("waiting");
         Restore();
+        steps.Mark("showing");
         if (wasAway)
         {
             (_window as MainWindow)?.Returned();
-            NoteIfSlow("The window", clickTick);
+            steps.Mark("page");
+            NoteIfSlow("The window", steps);
+        }
+    }
+
+    /// <summary>Times each part of opening something, from the click (Ted, 2026-12-11), so a slow one shows in the log where the time went.</summary>
+    private sealed class SlowSteps(int start)
+    {
+        private int _last = start;
+        public int Start { get; } = start;
+        public List<(string Part, long Ms)> Parts { get; } = new();
+
+        public void Mark(string part)
+        {
+            int now = Environment.TickCount;
+            Parts.Add((part, SlowOpen.Elapsed(_last, now)));
+            _last = now;
         }
     }
 
@@ -229,11 +251,20 @@ public sealed class TrayIcon : IDisposable
     /// Once what was clicked has been laid out and drawn, writes how long it took to the activity log if it was slow (over 1 s), so
     /// a slow tray menu or window shows in the log with its time (Ted, 2026-12-11).
     /// </summary>
-    private void NoteIfSlow(string what, int clickTick)
+    private void NoteIfSlow(string what, SlowSteps steps)
     {
         _window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
         {
-            if (SlowOpen.Line(what, SlowOpen.Elapsed(clickTick, Environment.TickCount)) is { } line) ActivityLog.Write("Speed", line);
+            steps.Mark("laying out");
+            // Then the first frame drawn after it (one frame only: the handler takes itself off at once).
+            void Drawn(object? s, EventArgs e)
+            {
+                System.Windows.Media.CompositionTarget.Rendering -= Drawn;
+                steps.Mark("drawing");
+                var total = SlowOpen.Elapsed(steps.Start, Environment.TickCount);
+                if (SlowOpen.Line(what, total, steps.Parts) is { } line) ActivityLog.Write("Speed", line);
+            }
+            System.Windows.Media.CompositionTarget.Rendering += Drawn;
         });
     }
 

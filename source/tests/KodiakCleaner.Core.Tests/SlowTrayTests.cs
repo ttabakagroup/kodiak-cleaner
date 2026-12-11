@@ -78,4 +78,20 @@ public class SlowTrayTests
         Assert.Contains("if (_vm is null || _resting) return;", ready);
         Assert.Contains("_resting = false; PlanNow();", ready);
     }
+
+    [Fact]
+    public void Slow_lines_say_where_the_time_went()
+    {
+        var parts = new[] { ("waiting", 30L), ("showing", 300L), ("laying out", 8400L), ("drawing", 500L) };
+        Assert.Equal("The window took 9.2 s to appear (showing 0.3 s, laying out 8.4 s, drawing 0.5 s)", SlowOpen.Line("The window", 9230, parts));
+        Assert.Null(SlowOpen.Line("The window", 900, parts));
+    }
+
+    [Fact]
+    public void Busy_watch_and_tray_start_preparation_are_on()
+    {
+        Assert.Contains("BusyWatch.Start(Dispatcher)", App("App.xaml.cs"));
+        Assert.Contains("window.PrepareWhileHidden()", App("App.xaml.cs"));
+        Assert.Contains("DispatcherPriority.Send", App("BusyWatch.cs"));
+    }
 }

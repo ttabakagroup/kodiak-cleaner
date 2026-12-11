@@ -62,6 +62,37 @@ public partial class MainWindow : Window
     /// </summary>
     public void StartInTray() => AfterStart(inTray: true);
 
+    /// <summary>
+    /// Started in the system tray: a few seconds later, while nothing else is happening, the window's content is laid out once
+    /// without showing it, so styles, templates and text are ready and the first click on the tray icon only has to draw it (Ted,
+    /// 2026-12-11: the first opening took about 10 s). Nothing appears on screen; the time it took goes in the activity log.
+    /// </summary>
+    public void PrepareWhileHidden()
+    {
+        var wait = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromSeconds(5) };
+        wait.Tick += (_, _) =>
+        {
+            wait.Stop();
+            if (IsVisible || Content is not FrameworkElement root) return;
+            double width = double.IsNaN(Width) || Width <= 0 ? 1600 : Width, height = double.IsNaN(Height) || Height <= 0 ? 960 : Height;
+            // The window's inside: its size less Windows' frame and title bar (close enough; the real size is fitted on showing).
+            var size = new Size(Math.Max(1, Math.Max(MinWidth, width) - 16), Math.Max(1, Math.Max(MinHeight, height) - 39));
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                root.Measure(size);
+                root.Arrange(new Rect(size));
+            }
+            catch (Exception e) when (e is InvalidOperationException or ArgumentException)
+            {
+                ActivityLog.Write("Speed", "Couldn't get the window ready in the system tray: " + e.Message);
+                return;
+            }
+            ActivityLog.Write("Speed", $"Got the window ready in the system tray in {clock.Elapsed.TotalSeconds:0.0} s");
+        };
+        wait.Start();
+    }
+
     private async void AfterStart(bool inTray)
     {
         if (_started) return;

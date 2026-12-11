@@ -3,6 +3,14 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [Unreleased]
+
+### Faster
+- Started in the system tray, Kodiak Cleaner now gets its window ready a few seconds after starting, without showing it, so the first click on the tray icon only has to draw it.
+
+### Improved
+- When the tray menu or the window is slow to appear, the activity log now says where the time went (waiting, showing, laying out, drawing), and it notes any time Kodiak Cleaner's window was busy for 2 seconds or more. This helps find what still slows a PC down.
+
 ## [0.9.69 Beta] - 2026-12-11
 
 ### New
