@@ -9,7 +9,11 @@ namespace KodiakCleaner.App;
 /// </summary>
 public partial class NotificationsWindow : Window
 {
-    private sealed record TimeItem(int Seconds, string Label);
+    /// <summary>One choice; ToString is what the drop-down shows (WPF ignores DisplayMemberPath for records).</summary>
+    private sealed record TimeItem(int Seconds, string Label)
+    {
+        public override string ToString() => Label;
+    }
 
     private NotificationsWindow()
     {

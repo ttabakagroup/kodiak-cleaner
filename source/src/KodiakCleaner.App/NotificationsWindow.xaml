@@ -33,8 +33,8 @@
                 <TextBlock Text="Every notice counts: the bar along the top, the update banner, the line under Check for Updates and the pop-ups by the clock."
                            Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4" />
                 <DockPanel Style="{StaticResource SettingRow}">
-                    <ComboBox x:Name="TimeChoice" DockPanel.Dock="Right" MinWidth="280" VerticalAlignment="Center"
-                              DisplayMemberPath="Label" SelectedValuePath="Seconds" AutomationProperties.Name="Hide Notices After" />
+                    <ComboBox x:Name="TimeChoice" DockPanel.Dock="Right" MinWidth="250" VerticalAlignment="Center"
+                              SelectedValuePath="Seconds" AutomationProperties.Name="Hide Notices After" />
                     <StackPanel Margin="0,0,24,0">
                         <TextBlock Text="Hide Notices After" Style="{StaticResource SettingTitle}" />
                         <TextBlock Text="A notice hides by itself after this long on screen, as if you'd clicked Dismiss: 10 seconds to 1 hour, 2 minutes recommended. The time waits while Kodiak Cleaner is hidden or minimized and while your mouse is over the notice. Never Hide Them keeps a notice until you close it, even after a restart."
