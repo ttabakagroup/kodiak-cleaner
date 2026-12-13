@@ -119,8 +119,32 @@ public sealed class TrayIcon : IDisposable
             steps.Mark("opening");
             NoteIfSlow("The tray menu", steps);
         };
+        PrepareMenuLater(menu);
         _icon.BalloonClicked += () => { var a = _onBalloonClick; OnBalloonClosed(); a?.Invoke(); };
         _icon.BalloonClosed += OnBalloonClosed;
+    }
+
+    /// <summary>
+    /// Gets the tray menu ready a few seconds after start, once Kodiak Cleaner is idle, so the first right-click doesn't wait for it to be
+    /// built (Ted, 2026-12-13: 3.4 s the first time after an update restart).
+    /// </summary>
+    private static void PrepareMenuLater(System.Windows.Controls.ContextMenu menu)
+    {
+        var wait = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromSeconds(3) };
+        wait.Tick += (_, _) =>
+        {
+            wait.Stop();
+            if (menu.IsOpen) return;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            try { TrayMenu.Prepare(menu); }
+            catch (Exception e) when (e is InvalidOperationException or ArgumentException)
+            {
+                ActivityLog.Write("Speed", "Couldn't get the tray menu ready: " + e.Message);
+                return;
+            }
+            ActivityLog.Write("Speed", $"Got the tray menu ready in {clock.Elapsed.TotalSeconds:0.0} s");
+        };
+        wait.Start();
     }
 
     /// <summary>

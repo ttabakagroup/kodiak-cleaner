@@ -46,6 +46,20 @@ public static class TrayMenu
 
     public static void Line(ContextMenu menu) => menu.Items.Add(new Separator());
 
+    /// <summary>
+    /// Builds the menu's look once, unseen, so the first right-click only has to show it (Ted, 2026-12-13: the first tray menu after a
+    /// start took 3.4 s, all of it "laying out": its templates, fonts and menu code were all being loaded for the first time). Lays the
+    /// menu out on its own, off screen; nothing opens, takes focus or shows.
+    /// </summary>
+    public static void Prepare(ContextMenu menu)
+    {
+        menu.ApplyTemplate();
+        foreach (var item in menu.Items.OfType<Control>()) item.ApplyTemplate();
+        var any = new Size(double.PositiveInfinity, double.PositiveInfinity);
+        menu.Measure(any);
+        menu.Arrange(new Rect(menu.DesiredSize));
+    }
+
     private static void Apply(ContextMenu menu, TrayMenuTheme t)
     {
         var r = menu.Resources;
