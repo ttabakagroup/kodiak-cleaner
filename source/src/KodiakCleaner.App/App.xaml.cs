@@ -110,8 +110,9 @@ public partial class App : Application
 
         // "Skip UAC": hand over to the elevated scheduled task.
         // (A start with only --tray, --minimized or --window still goes through it; the elevated copy then follows Open As.)
+        // Never while a copy is open: that copy takes this start over (a third copy through Task Scheduler only cost seconds, Ted 2026-12-13).
         if (scheduledNotice is null && !Elevation.IsAdministrator && Settings.Current.SkipUac && Integration.CanSkipUac && OpenSwitches.Take(args).Others.Length == 0 &&
-            Integration.TryLaunchViaTask())
+            !SingleInstance.IsRunning && Integration.TryLaunchViaTask())
         {
             Shutdown();
             return;
@@ -190,6 +191,8 @@ public partial class App : Application
         BusyWatch.Start(Dispatcher); // notes in the log when the window's thread was held for 2 s or more (Ted, 2026-12-11)
         SingleInstance.Listen(a =>
         {
+            a = StartHandOff.TakeLaunched(a, out var launched); // when that start began, so a slow opening is timed from the click
+
             // A scheduled cleaning or Update History's daily check runs quietly; anything else brings the window back.
             if (!a.All(x => x.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase) ||
                             x.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase) ||
@@ -197,7 +200,7 @@ public partial class App : Application
                             KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(x) is not null))
             {
                 // Started again with nothing to open (Start menu, desktop shortcut): like a click on the tray icon, Open To applies.
-                if (a.All(x => x == "--activate")) _tray.Reopen();
+                if (a.All(x => x == "--activate")) _tray.Reopen(launched ?? Environment.TickCount);
                 else _tray.Restore();
             }
             window.HandleArgs(a);

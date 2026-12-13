@@ -510,6 +510,10 @@ privacy first, local first, security paramount, convenient, practical and useful
   each given 5 s (`DriveWait`) before it's listed as not answering (a sleeping disk or lost network drive used to freeze the page);
   Advanced reports progress per part (`SystemDetails.Collect(progress, ct)`) and logs parts taking 5 s or more. The list area shows a
   progress panel with Cancel while reading and a plain "Reading Stopped" panel after Cancel; the page can be left and returned to.
+- Early hand-off (Ted, 2026-12-13: "several seconds to load up" from the Start menu while in the tray): `Program.Main` calls
+  `EarlyHandOff.TryHandOff` before settings, WPF and Skip UAC/Always Admin; a plain start (Core `StartHandOff.IsPlainStart`: no args, open
+  switches, --startup, --activate, --page=) goes straight to the open copy with `--launched=<tick>` so SlowOpen times it from the start.
+  Skip UAC never runs the task while a copy is open. Anything else still starts App. `StartHandOffTests`.
 - Single instance (0.8.48): the hand-off pipe allows this person's account (`WindowsIdentity.User`), never `PipeOptions.CurrentUserOnly`, which only lets in the token owner (Administrators for an elevated copy) and so dropped every normal launch's hand-off.
 - Disk Analyzer (Ted, 2026-10-12): `DiskAnalyzerPickWindow` picks All Drives (local only), Individual Drives (ticked, network too) or Folder from a
   dropdown (Ted, 2026-10-22; fixed 760x660 window, the drive cards scroll, Select All/Clear); drives are read in the background with 5 s each. `DiskAnalyzer.Scan` keeps folders only (paths worked out from the parent, per-kind byte totals), reads

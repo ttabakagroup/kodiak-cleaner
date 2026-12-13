@@ -68,7 +68,7 @@ public static class Integration
     private static string StartValueFor(KodiakCleaner.Core.About.ReleaseChannel channel) =>
         KodiakCleaner.Core.About.ReleaseChannels.AppName(AppInfo.ShortName, channel);
     /// <summary>Given by the sign-in entry: open as Settings.StartAs says (tray, minimized or window), and not counted as a start.</summary>
-    public const string StartupArg = "--startup";
+    public const string StartupArg = KodiakCleaner.Core.Util.StartHandOff.StartupArg;
 
     public static void SetStartWithWindows(bool on)
     {
@@ -323,7 +323,7 @@ public static class Integration
     }
 
     // ---- Jump list ------------------------------------------------------------------------------
-    public const string PageArgPrefix = "--page=";
+    public const string PageArgPrefix = KodiakCleaner.Core.Util.StartHandOff.PageArgPrefix;
 
     public static void ApplyJumpList(bool on)
     {

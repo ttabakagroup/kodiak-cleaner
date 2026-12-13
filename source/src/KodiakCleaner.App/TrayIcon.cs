@@ -227,7 +227,8 @@ public sealed class TrayIcon : IDisposable
     /// </summary>
     public void Reopen() => Reopen(Environment.TickCount);
 
-    private void Reopen(int clickTick)
+    /// <param name="clickTick">When the click happened (or a second start began), so a slow opening is timed from there.</param>
+    public void Reopen(int clickTick)
     {
         bool wasAway = !_window.IsVisible || _window.WindowState == WindowState.Minimized;
         var steps = new SlowSteps(clickTick);

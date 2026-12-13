@@ -3,6 +3,12 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [Unreleased]
+
+### Faster
+- Opening Kodiak Cleaner from the Start menu, the desktop or the taskbar while it's already running in the system tray now brings the window straight back. Before, the new start loaded its settings first and, with Skip UAC on, started yet another copy through Task Scheduler before handing over, which took several seconds.
+- When the window is slow to come back that way, the activity log now times it from the moment you started it, not from when the running copy heard about it.
+
 ## [0.9.70 Beta] - 2026-12-11
 
 ### Faster

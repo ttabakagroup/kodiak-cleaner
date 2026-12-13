@@ -46,7 +46,8 @@ public static class SingleInstance
         }
     }
 
-    public static void SendToFirst(string[] args)
+    /// <returns>false when the open copy couldn't be reached (it may be closing).</returns>
+    public static bool SendToFirst(string[] args)
     {
         try
         {
@@ -54,8 +55,9 @@ public static class SingleInstance
             client.Connect(2000);
             var bytes = Encoding.UTF8.GetBytes(string.Join("\n", args));
             client.Write(bytes, 0, bytes.Length);
+            return true;
         }
-        catch (Exception e) when (e is IOException or TimeoutException or UnauthorizedAccessException) { }
+        catch (Exception e) when (e is IOException or TimeoutException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>
