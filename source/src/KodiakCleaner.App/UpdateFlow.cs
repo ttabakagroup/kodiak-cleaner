@@ -217,9 +217,9 @@ public sealed class UpdateFlow : ObservableObject
     }
 
     /// <summary>Restart to Update: closes Kodiak Cleaner (asking first about work still running), installs, and opens it again.</summary>
-    public static void RestartToUpdate()
+    public static void RestartToUpdate(string reopenAs = "--window")
     {
         if (UpdateService.PendingVersion is null) return;
-        if (MainWindow.ConfirmExit()) UpdateService.InstallPendingNow();
+        if (MainWindow.ConfirmExit()) UpdateService.InstallPendingNow(reopenAs);
     }
 }

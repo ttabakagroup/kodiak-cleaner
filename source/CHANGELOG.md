@@ -8,8 +8,8 @@ the changes since your previous version, and About > See All Changes shows the f
 ### New
 - Notifications can be turned off in one touch: the switch beside Notifications in Settings > General > Pop-Ups and Alerts stops every notification Kodiak Cleaner shows by itself. Answers to something you click, like Check for Updates, still show.
 - Choose which notifications you get: Choose (was Change) lists each kind with its own switch: Cleaning Stopped for Safety, Drive Almost Full, Drive Health Problems, Resource Watch Alerts, Startup Items to Review, Still Running in the Tray, Tools That Are Due and Updates. With Updates off, a new version found by the automatic or scheduled check no longer shows the banner at the top; Settings > Updates and About still have it. These replace the Good News, Updates and Progress, and Warnings switches; anything you had turned off stays off.
-
 - Settings > Updates has a new switch under Download and Install Updates Automatically: Install Right Away When Running as Administrator (off by default). When Kodiak Cleaner runs as administrator, Windows doesn't need to ask for permission, so a downloaded update installs on its own instead of waiting for you to close Kodiak Cleaner. It waits until nothing is running and the window is in the tray, minimized or hasn't been used for 10 minutes, installs with no installer window, then opens Kodiak Cleaner again the way it was and says "Kodiak Cleaner updated itself to" the new version. When Kodiak Cleaner isn't running as administrator, nothing changes: the update installs when you close it.
+
 ### Improved
 - Kodiak Cleaner no longer flashes a white window while it opens. As soon as you start it, its place on the screen fills with your accent color and says "Loading", with the Kodiak Cleaner icon, until the window has drawn itself, and then the window appears in one step. The same happens the first time you open it from the icon by the clock if that takes more than a moment.
 - Settings search: Recent now shows only the 2 settings you opened last, instead of up to 5, so the top of Settings stays short.
@@ -19,6 +19,9 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ### Fixed
 - Settings > Undo Center scrolls again. The mouse wheel did nothing while the pointer was over its cards, so the ones further down could only be reached by dragging the scroll bar. Now the wheel scrolls the page from anywhere on it, like every other Settings page.
+
+### Improved
+- Updates now install silently: no installer window at any point. When you close Kodiak Cleaner with an update waiting, it installs in the background and Kodiak Cleaner starts again by itself in the system tray, with a small notice by the clock saying it was updated. Restart to Update and Install Now still bring the window back, and an update from the tray menu leaves it the way it was. If Kodiak Cleaner isn't running as administrator, Windows' permission prompt is the only thing you see; if you say no, Kodiak Cleaner starts again on the version you had.
 
 ## [0.9.74 Beta] - 2026-12-14
 

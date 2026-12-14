@@ -436,7 +436,8 @@ public class DocumentTests
         var wix = Regex.Match(Repo.Read("installer", "KodiakCleaner.Installer.wixproj"), "<UpgradeCode>([^<]+)</UpgradeCode>").Groups[1].Value;
         Assert.Contains($"UpgradeCode = \"{{{wix}}}\"", Repo.Read("src", "KodiakCleaner.App", "UninstallCleanup.cs"));
         var update = Repo.Read("src", "KodiakCleaner.App", "UpdateService.cs");
-        Assert.Contains("UpdateCommand.InstallThenReopen(run, ReopenAfterInstall ? exe : null, ReopenArgs,", update);
+        Assert.Contains("UpdateCommand.InstallThenReopen(run, reopen, ReopenArgs,", update);
+        Assert.Contains("var reopen = ReopenAfterInstall ? exe : null;", update);
         Assert.Contains("UpdateService.UpdatedArg", Repo.Read("src", "KodiakCleaner.App", "App.xaml.cs"));
     }
 

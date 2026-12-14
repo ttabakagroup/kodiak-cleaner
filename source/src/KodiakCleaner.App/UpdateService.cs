@@ -58,12 +58,13 @@ public static class UpdateService
     public static bool ReopenAfterInstall { get; set; } = true;
 
     /// <summary>
-    /// Set by <see cref="QuietUpdateWatch"/> just before it closes Kodiak Cleaner to install (Ted, 2026-12-14): the open switch the
-    /// new copy gets so it opens the way this one was (--tray, --minimized or --window), and no Windows Installer window.
+    /// How the new version opens after an update (Ted, 2026-12-14: "only show the GUI when needed or asked"): the open switch it gets
+    /// (--tray, --minimized or --window). Restart to Update and Install Now from the window ask for --window; the tray menu and
+    /// <see cref="QuietUpdateWatch"/> reopen it the way it was; an install on close reopens it in the tray (null).
     /// </summary>
-    public static string? QuietReopenSwitch { get; set; }
+    public static string? ReopenSwitch { get; set; }
 
-    private static string ReopenArgs => QuietReopenSwitch is { } open ? $"{UpdatedArg} {open}" : UpdatedArg;
+    private static string ReopenArgs => $"{UpdatedArg} {ReopenSwitch ?? "--tray"}";
 
     private static HttpClient CreateClient()
     {
@@ -196,31 +197,52 @@ public static class UpdateService
     }
 
     /// <summary>
-    /// Called when Kodiak Cleaner exits: starts a downloaded, verified update and returns without waiting,
-    /// so this process can exit and Windows Installer can replace its files. When the install succeeds, Kodiak Cleaner
-    /// opens again on its own (Ted, 0.8.43): a hidden cmd.exe waits for msiexec and, only on exit code 0, starts the exe.
-    /// It runs as the user, so the reopened copy isn't elevated by the installer's prompt.
+    /// Called when Kodiak Cleaner exits: starts a downloaded, verified update and returns without waiting, so this process can exit
+    /// and Windows Installer can replace its files. Fully silent (Ted, 2026-12-14): no Windows Installer window (/qn) either way.
+    /// Run as administrator, a hidden cmd.exe runs msiexec (it inherits the rights, so nothing asks) and reopens Kodiak Cleaner after
+    /// exit code 0 or 3010. As a standard user msiexec /qn can't ask for permission itself, so a hidden PowerShell asks once (Windows'
+    /// own prompt, the only thing shown), runs it and reopens Kodiak Cleaner as the user, the old copy if the prompt was declined.
+    /// It reopens the way <see cref="ReopenSwitch"/> says (in the tray unless asked), so Kodiak Cleaner always starts up again.
     /// </summary>
     public static void InstallPendingOnExit()
     {
         if (_pendingMsi is null || _pendingSha is null || !File.Exists(_pendingMsi)) return;
         var msi = _pendingMsi;
         _pendingMsi = null;
-        if (_pendingIsPortable) { ApplyPortable(msi, _pendingSha); return; }
+        if (_pendingIsPortable) { NoteReopen(); ApplyPortable(msi, _pendingSha); return; }
         // Copy to a fresh, unpredictable name and verify that copy, so nothing can swap the file after the check.
         var run = Path.Combine(Path.GetDirectoryName(msi)!, Path.GetRandomFileName() + ".msi");
         try
         {
             File.Copy(msi, run, overwrite: false);
             if (!HashMatches(run, _pendingSha)) { File.Delete(run); return; }
-            KodiakCleaner.Core.Util.ActivityLog.Write("Updates", $"Installing the update {Path.GetFileName(msi)}");
+            KodiakCleaner.Core.Util.ActivityLog.Write("Updates", $"Installing the update {Path.GetFileName(msi)} silently" +
+                (Elevation.IsAdministrator ? " (as administrator, no prompt)" : " (Windows asks for permission once)"));
+            NoteReopen();
             var exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "KodiakCleaner.exe");
-            var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
-            Process.Start(new ProcessStartInfo(cmd, UpdateCommand.InstallThenReopen(run, ReopenAfterInstall ? exe : null, ReopenArgs,
-                $"\"{exe}\" {RecycleBinMenuCheck.Arg} {RecycleBinMenuCheck.AfterUpdateArg}", quiet: QuietReopenSwitch is not null))
-            { UseShellExecute = false, CreateNoWindow = true });
+            var reopen = ReopenAfterInstall ? exe : null;
+            var later = $"{RecycleBinMenuCheck.Arg} {RecycleBinMenuCheck.AfterUpdateArg}";
+            ProcessStartInfo start;
+            if (Elevation.IsAdministrator)
+                start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+                    UpdateCommand.InstallThenReopen(run, reopen, ReopenArgs, $"\"{exe}\" {later}", quiet: true));
+            else
+                start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
+                    UpdateCommand.PowerShellArgs(UpdateCommand.ElevatedInstallScript(run, reopen, ReopenArgs, ReopenSwitch ?? "--tray", exe, later)));
+            start.UseShellExecute = false;
+            start.CreateNoWindow = true;
+            Process.Start(start);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { }
+    }
+
+    /// <summary>When the new copy will open hidden, it says in a tray notice that it updated (only if it really is that version).</summary>
+    private static void NoteReopen()
+    {
+        if (!ReopenAfterInstall || ReopenSwitch == "--window" || PendingVersion is null) return;
+        var s = Settings.Current;
+        s.QuietUpdateTo = PendingVersion;
+        try { s.Save(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { }
     }
 
     /// <summary>
@@ -321,7 +343,12 @@ public static class UpdateService
         });
     }
 
-    public static void InstallPendingNow() => System.Windows.Application.Current.Shutdown();
+    /// <param name="reopenAs">How the new version opens: --window when asked from the window (the default), or the way it was.</param>
+    public static void InstallPendingNow(string reopenAs = "--window")
+    {
+        ReopenSwitch = reopenAs;
+        System.Windows.Application.Current.Shutdown();
+    }
 
     private static bool _autoChecking;
 

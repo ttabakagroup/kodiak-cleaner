@@ -23,4 +23,36 @@ public static class UpdateCommand
         var later = laterRun is null ? "" : $" & ping -n {LaterSeconds + 1} 127.0.0.1 >nul & start \"\" {laterRun}";
         return $"/d /s /c \"start \"\" /wait msiexec.exe /i \"{msi}\" {(quiet ? "/qn" : "/passive")} /norestart{reopen}{later}\"";
     }
+
+    /// <summary>
+    /// A standard user's silent install (Ted, 2026-12-14: "fully silent, only show the GUI when needed or asked"). msiexec /qn can't
+    /// show Windows' permission prompt itself, so a hidden Windows PowerShell started as the user asks for it (Start-Process
+    /// -Verb RunAs: the prompt is the one thing that must show), runs the installer elevated with no window and waits. Then, still as
+    /// the user, it opens Kodiak Cleaner again: the new version after exit code 0 or 3010, the old one with <paramref name="declinedArgs"/>
+    /// when the prompt was declined or the install failed, so Kodiak Cleaner always comes back. Paths are single-quoted (doubled ').
+    /// </summary>
+    public static string ElevatedInstallScript(string msi, string? reopenExe, string reopenArgs, string declinedArgs,
+        string? laterExe = null, string? laterArgs = null)
+    {
+        static string Q(string s) => "'" + s.Replace("'", "''") + "'";
+        var msiexec = "(Join-Path $env:SystemRoot 'System32\\msiexec.exe')";
+        var lines = new List<string>
+        {
+            "$code = -1",
+            $"try {{ $p = Start-Process -FilePath {msiexec} -ArgumentList {Q($"/i \"{msi}\" /qn /norestart")} -Verb RunAs -Wait -PassThru; $code = $p.ExitCode }} catch {{ }}",
+        };
+        if (reopenExe is not null)
+        {
+            lines.Add($"if ($code -eq 0 -or $code -eq 3010) {{ Start-Process -FilePath {Q(reopenExe)} -ArgumentList {Q(reopenArgs)} }}");
+            lines.Add($"else {{ Start-Process -FilePath {Q(reopenExe)} -ArgumentList {Q(declinedArgs)} }}");
+        }
+        if (laterExe is not null)
+            lines.Add($"if ($code -eq 0 -or $code -eq 3010) {{ Start-Sleep -Seconds {LaterSeconds}; Start-Process -FilePath {Q(laterExe)} -ArgumentList {Q(laterArgs ?? "")} }}");
+        return string.Join("\n", lines);
+    }
+
+    /// <summary>powershell.exe arguments that run <paramref name="script"/> hidden, with no profile, sent encoded so no quoting can break it.</summary>
+    public static string PowerShellArgs(string script) =>
+        "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand " +
+        Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script));
 }

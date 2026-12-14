@@ -162,7 +162,7 @@ public sealed class TrayIcon : IDisposable
                 try { Shell.OpenUrl("ms-windows-store://downloadsandupdates"); } catch (System.ComponentModel.Win32Exception) { }
                 return;
             case TrayUpdateStep.InstallNow:
-                UpdateFlow.RestartToUpdate();
+                UpdateFlow.RestartToUpdate(ReopenAsNow());
                 return;
             case TrayUpdateStep.Wait:
                 return;
@@ -190,7 +190,7 @@ public sealed class TrayIcon : IDisposable
             TrayNoticeWindow.Show(NoticeKind.Warning, flow.Text);
             return;
         }
-        if (MainWindow.ConfirmExit()) UpdateService.InstallPendingNow();
+        if (MainWindow.ConfirmExit()) UpdateService.InstallPendingNow(ReopenAsNow());
         else TrayNoticeWindow.Show(NoticeKind.Info, TrayUpdate.Waiting(AppInfo.Name, version, AppInfo.ShortName));
     }
 
@@ -205,6 +205,10 @@ public sealed class TrayIcon : IDisposable
     private Action? _onBalloonClick;
     private System.Windows.Threading.DispatcherTimer? _balloonTimer;
     private bool _iconOnlyForBalloon;
+
+    /// <summary>An update installed from the tray menu reopens Kodiak Cleaner the way it is now (in the tray stays in the tray).</summary>
+    private static string ReopenAsNow() => Application.Current?.MainWindow is not { IsVisible: true } w ? "--tray"
+        : w.WindowState == WindowState.Minimized ? "--minimized" : "--window";
 
     /// <summary>
     /// A Windows notification (Resource Watch alerts). Shown through the tray icon; when the icon isn't there (the window is open) it

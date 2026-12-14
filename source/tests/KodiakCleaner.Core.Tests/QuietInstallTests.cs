@@ -73,3 +73,50 @@ public class QuietInstallTests
         Assert.Contains("ini.GetBool(\"Updates\", \"InstallWhenAdmin\", InstallWhenAdmin)", app);
     }
 }
+
+/// <summary>Every in-app update installs with no installer window (Ted, 2026-12-14: "fully silent, only show the GUI when needed or asked").</summary>
+public class SilentUpdateTests
+{
+    private static string Decode(string args) =>
+        System.Text.Encoding.Unicode.GetString(Convert.FromBase64String(args[(args.LastIndexOf(' ') + 1)..]));
+
+    [Fact]
+    public void A_standard_user_gets_only_the_permission_prompt()
+    {
+        var script = UpdateCommand.ElevatedInstallScript(@"C:\Temp\x.msi", @"C:\Program Files\Kodiak Cleaner\KodiakCleaner.exe",
+            "--updated --tray", "--tray", @"C:\Program Files\Kodiak Cleaner\KodiakCleaner.exe", "/kcmenu /afterupdate");
+        Assert.Contains("-Verb RunAs -Wait -PassThru", script);
+        Assert.Contains("'/i \"C:\\Temp\\x.msi\" /qn /norestart'", script);
+        Assert.DoesNotContain("/passive", script);
+        // Back after a good install (0 or 3010); the old copy comes back when the prompt is declined, so it always starts up again.
+        Assert.Contains("if ($code -eq 0 -or $code -eq 3010) { Start-Process -FilePath 'C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe' -ArgumentList '--updated --tray' }", script);
+        Assert.Contains("else { Start-Process -FilePath 'C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe' -ArgumentList '--tray' }", script);
+        Assert.Contains($"Start-Sleep -Seconds {UpdateCommand.LaterSeconds}", script);
+    }
+
+    [Fact]
+    public void Quotes_in_paths_cant_break_out()
+    {
+        var script = UpdateCommand.ElevatedInstallScript(@"C:\Te'mp\x.msi", @"C:\O'Neil\K.exe", "--updated --tray", "--tray");
+        Assert.Contains(@"'C:\O''Neil\K.exe'", script);
+        Assert.Contains(@"C:\Te''mp\x.msi", script);
+    }
+
+    [Fact]
+    public void PowerShell_runs_hidden_and_encoded()
+    {
+        var args = UpdateCommand.PowerShellArgs("Write-Output 1");
+        Assert.StartsWith("-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand ", args);
+        Assert.Equal("Write-Output 1", Decode(args));
+    }
+
+    [Fact]
+    public void The_app_never_uses_the_installer_window()
+    {
+        var update = Repo.Read("src", "KodiakCleaner.App", "UpdateService.cs");
+        Assert.Contains("quiet: true", update);
+        Assert.Contains("UpdateCommand.ElevatedInstallScript(", update);
+        Assert.DoesNotContain("/passive", update);
+        Assert.Contains("ReopenSwitch ?? \"--tray\"", update); // an install on close comes back in the tray
+    }
+}

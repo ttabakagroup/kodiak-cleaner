@@ -600,7 +600,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoInstall}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Download and Install Updates Automatically" Style="{StaticResource SubSettingTitle}" />
-                            <TextBlock Text="When a check finds a new version, download it in the background and install it when you close Kodiak Cleaner, which then opens again. The portable version replaces its own files in its folder and keeps your settings and backups." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="When a check finds a new version, download it in the background and install it silently when you close Kodiak Cleaner (no installer window), which then starts again in the system tray. The portable version replaces its own files in its folder and keeps your settings and backups." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <!-- Install Right Away When Running as Administrator (Ted, 2026-12-14): off by default; installs on its own only as administrator (no prompt). -->

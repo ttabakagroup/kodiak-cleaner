@@ -57,12 +57,8 @@ public static class QuietUpdateWatch
         if (!QuietInstall.InstallNow(true, busy, window, IdleTime())) return;
         _timer?.Stop();
         ActivityLog.Write("Updates", $"Installing update {UpdateService.PendingVersion} on its own (running as administrator, {window.ToString().ToLowerInvariant()})");
-        var s = Settings.Current;
-        s.QuietUpdateTo = UpdateService.PendingVersion;
-        try { s.Save(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        UpdateService.QuietReopenSwitch = QuietInstall.ReopenSwitch(window);
         MainWindow.SkipExitQuestion(); // nothing is running (checked above), so no question to ask
-        UpdateService.InstallPendingNow();
+        UpdateService.InstallPendingNow(QuietInstall.ReopenSwitch(window));
     }
 
     /// <summary>
@@ -75,8 +71,8 @@ public static class QuietUpdateWatch
         if (s.QuietUpdateTo is not { } to) return;
         s.QuietUpdateTo = null;
         try { s.Save(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        if (to != AppInfo.Version.ToString(3)) return;
-        tray.Notify(AppInfo.Name, QuietInstall.UpdatedNotice(AppInfo.Name, AppInfo.VersionName), null, NoticeKind.Good);
+        if (to != AppInfo.Version.ToString(3)) return; // the install didn't happen (declined or failed): say nothing
+        tray.Notify(AppInfo.Name, QuietInstall.UpdatedNotice(AppInfo.Name, AppInfo.VersionName), null, NoticeTopic.Updates, NoticeKind.Good);
     }
 
     private static OpenMode WindowNow()

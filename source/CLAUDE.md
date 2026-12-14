@@ -776,7 +776,12 @@ privacy first, local first, security paramount, convenient, practical and useful
   After a download reaches Ready a 1-minute timer (only while an update waits) installs when nothing runs (`BackgroundTasks.Any`/`Pending()`)
   and the window is in the tray, minimized or the PC idle 10 min (GetLastInputInfo): msiexec /qn, reopened with --updated plus --tray/
   --minimized/--window (`UpdateService.QuietReopenSwitch`), and `[Updates] QuietUpdateTo` makes the next start show a Good tray notice
-  only if it really is that version. A standard-user copy keeps install-on-close. Linux/Mac never run the GUI as root/admin: no equivalent.
+  only if it really is that version. A standard-user copy keeps install-on-close.
+  Silent installs everywhere (Ted, 2026-12-14: "fully silent, only show the GUI when needed or asked"): every in-app MSI install is /qn.
+  As administrator via hidden cmd.exe (`UpdateCommand.InstallThenReopen(quiet: true)`); as a standard user /qn can't raise UAC, so a hidden
+  powershell.exe (`UpdateCommand.ElevatedInstallScript` + `PowerShellArgs`, -EncodedCommand) does Start-Process msiexec -Verb RunAs -Wait and
+  reopens as the user (the old copy with only the open switch if UAC is declined or it fails). `UpdateService.ReopenSwitch`: install on close
+  (X, tray Exit) = --tray; Restart to Update / Install Now = --window; tray menu = as it was. Never go back to /passive in the app. Linux/Mac never run the GUI as root/admin: no equivalent.
   Portable self-update (Ted, 2026-11-28, 0.9.15 Beta): the update file may also carry `portable: {url, sha256}` (KodiakCleanerPortable.zip;
   the publish workflow writes and checks it). The same two switches apply; `UpdateService.CanInstall` needs that entry and a writable folder,
   else the person is pointed to the website. On exit `PortableUpdate.Apply` (Core) takes only top-level files and Docs\ from the ZIP, never
