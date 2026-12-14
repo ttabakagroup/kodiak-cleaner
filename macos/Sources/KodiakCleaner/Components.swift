@@ -280,6 +280,8 @@ struct PickerRow<Control: View>: View {
 struct Card<Content: View>: View {
     var title: String? = nil
     var subtitle: String? = nil
+    /// A button at the right of the title, e.g. Backups, Logs and Reports' Open Folder (as Windows, Ted 2026-12-14).
+    var titleButton: (label: String, action: () -> Void)? = nil
     @ViewBuilder var content: Content
     @Environment(\.theme) private var theme
     @Environment(\.settingsShown) private var shown
@@ -291,7 +293,15 @@ struct Card<Content: View>: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let title { Text(title).font(theme.display(17)).foregroundStyle(theme.text) }
+            if let title {
+                HStack(alignment: .center, spacing: 10) {
+                    Text(title).font(theme.display(17)).foregroundStyle(theme.text)
+                    if let titleButton {
+                        Spacer()
+                        Button(titleButton.label, action: titleButton.action).kcButton(.secondary)
+                    }
+                }
+            }
             if let subtitle { Caption(subtitle) }
             content.environment(\.settingsCardTitle, title)
         }

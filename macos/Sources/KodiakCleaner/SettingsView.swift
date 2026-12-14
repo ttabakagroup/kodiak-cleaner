@@ -327,8 +327,10 @@ private struct ApplicationSettings: View {
 
     var body: some View {
         PageHeader(title: "Application", subtitle: "Your settings, backups and history, and where they're kept.")
-        Card(title: "Backups, Logs and Reports", subtitle: "Settings, backups and history stay in your own Library folder.") {
-            fileRow("Where Backups Are Kept", Paths.backups)
+        // Open Folder beside the title, where they're kept underneath (as Windows, Ted 2026-12-14).
+        Card(title: "Backups, Logs and Reports", subtitle: "Settings, backups and history stay in your own Library folder.",
+             titleButton: ("Open Folder", { model.openFolder(Paths.backups) })) {
+            fileRow("Where Backups Are Kept", Paths.backups, button: false)
         }
         Card(title: "Your Settings", subtitle: "All settings are saved in one file in your own Library folder.") {
             PickerRow(title: "Back Up Settings", help: "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first.") {
@@ -374,14 +376,14 @@ private struct ApplicationSettings: View {
         }
     }
 
-    private func fileRow(_ title: String, _ path: String) -> some View {
+    private func fileRow(_ title: String, _ path: String, button: Bool = true) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                 Caption(Paths.display(path))
             }
             Spacer()
-            Button("Show in Finder") { model.openFolder(path) }.kcButton(.secondary)
+            if button { Button("Show in Finder") { model.openFolder(path) }.kcButton(.secondary) }
         }
     }
 }
