@@ -1000,8 +1000,16 @@
             <StackPanel DataContext="{Binding Context}">
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="Backups, Logs and Reports" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="{Binding DataFolderNote}" Style="{StaticResource IntroText}" />
+                    <!-- Open Folder beside the title (Ted 2026-12-14): one touch to the folder in use (Documents or beside the portable exe);
+                         it used to sit at the bottom of the card on the Where They're Kept row. -->
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenDataFolderCommand}" Margin="16,0,0,0" VerticalAlignment="Top"
+                                ToolTip="{Binding DataFolder}" AutomationProperties.Name="Open the Backups, Logs and Reports Folder" />
+                        <StackPanel>
+                            <TextBlock Text="Backups, Logs and Reports" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding DataFolderNote}" Style="{StaticResource IntroText}" />
+                        </StackPanel>
+                    </DockPanel>
                     <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding KeepActivityLog}" />
                         <StackPanel Margin="0,0,24,0">
@@ -1021,7 +1029,6 @@
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
-                        <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenDataFolderCommand}" Margin="0" VerticalAlignment="Center" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Where They're Kept" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Caption}" FontFamily="Consolas" TextWrapping="Wrap" />
