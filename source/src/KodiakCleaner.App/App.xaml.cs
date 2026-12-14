@@ -94,6 +94,7 @@ public partial class App : Application
         string? scheduledNotice = null;
         string scheduledPage = "updates";
         var scheduledKind = NoticeKind.Info;
+        var scheduledTopic = NoticeTopic.Updates;
         // Drive Health's scheduled quick or deep scan (Ted, 2026-12-06): no window; the system tray speaks up only when a drive
         // needs attention. An open copy scans instead.
         if (args.Select(KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg).FirstOrDefault(k => k is not null) is { } driveScan)
@@ -103,6 +104,7 @@ public partial class App : Application
             if (scheduledNotice is null) { Shutdown(); return; }
             scheduledPage = "drivehealth";
             scheduledKind = NoticeKind.Warning;
+            scheduledTopic = NoticeTopic.DriveHealth;
             args = ["--tray"];
         }
         else if (args.Any(a => a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase)))
@@ -179,8 +181,8 @@ public partial class App : Application
         SessionEnding += (_, _) => KodiakCleaner.App.MainWindow.SkipExitQuestion();
         if (openMode == OpenMode.Tray) _tray.StartHidden();
         if (openMode == OpenMode.Tray) window.PrepareWhileHidden(); // the first opening from the tray took ~10 s on Ted's PC (2026-12-11)
-        if (scheduledNotice is not null && Settings.Current.Notices.Shows(scheduledKind))
-            _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage(scheduledPage), scheduledKind);
+        if (scheduledNotice is not null && Settings.Current.Notices.Shows(scheduledTopic))
+            _tray.Notify(AppInfo.Name, scheduledNotice, () => ShowPage(scheduledPage), scheduledTopic, scheduledKind);
         else if (openMode == OpenMode.Tray) window.StartInTray(); // nothing on screen until the tray icon is clicked
         else
         {
@@ -228,25 +230,25 @@ public partial class App : Application
 
     /// <summary>
     /// A notice from a background job: on the page when the window is open, from the system tray when it isn't. Its kind picks the icon
-    /// (green checkmark, info or warning sign) and Settings › General › Notifications decides whether it shows; <paramref name="asked"/>
-    /// (an answer to something the person just clicked) always shows.
+    /// (green checkmark, info or warning sign) and Settings › General › Notifications decides whether its <paramref name="topic"/>
+    /// shows; <paramref name="asked"/> (an answer to something the person just clicked) always shows.
     /// </summary>
-    public void Notify(string text, string page, NoticeKind kind = NoticeKind.Info, bool asked = false)
+    public void Notify(string text, string page, NoticeTopic topic, NoticeKind kind = NoticeKind.Info, bool asked = false)
     {
-        if (!Settings.Current.Notices.Shows(kind, asked))
+        if (!Settings.Current.Notices.Shows(topic, asked))
         {
-            ActivityLog.Write("Notifications", $"Not shown ({kind} turned off): {text}");
+            ActivityLog.Write("Notifications", $"Not shown ({Notices.Info(topic).Label} turned off): {text}");
             return;
         }
         if (MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized } w) (w as MainWindow)?.ShowNotice(text, kind);
-        else _tray?.Notify(AppInfo.Name, text, () => ShowPage(page), kind, asked);
+        else _tray?.Notify(AppInfo.Name, text, () => ShowPage(page), topic, kind, asked);
     }
 
     /// <summary>A notification by the clock; clicking it brings the window back and does <paramref name="onClick"/> (Tools That Are Due).</summary>
-    public void NotifyFromTray(string text, Action onClick, NoticeKind kind = NoticeKind.Info)
+    public void NotifyFromTray(string text, Action onClick, NoticeTopic topic, NoticeKind kind = NoticeKind.Info)
     {
-        if (!Settings.Current.Notices.Shows(kind)) return;
-        _tray?.Notify(AppInfo.Name, text, () => { _tray?.Restore(); onClick(); }, kind);
+        if (!Settings.Current.Notices.Shows(topic)) return;
+        _tray?.Notify(AppInfo.Name, text, () => { _tray?.Restore(); onClick(); }, topic, kind);
     }
 
     /// <summary>Brings the window back (from the tray too) on a page such as "startup".</summary>

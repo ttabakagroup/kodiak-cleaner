@@ -806,9 +806,15 @@ privacy first, local first, security paramount, convenient, practical and useful
 - Notices (Ted, 2026-12-10, Core `Util/Notices`): every notice has a `NoticeKind`: Good (green circle with a white checkmark, theme
   `GoodBadge`/`OnGoodBadge`, the `NoticeBadge` style; tray balloons get `TrayIconImages.GoodCheck` as NIIF_USER), Info (no warning sign) or
   Warning (only real problems). Never show the warning sign for good news ("You have the latest version" did until 0.9.64). `App.Notify(text,
-  page, kind, asked)` and `TrayIcon.Notify` follow Settings > General > Notifications (`NotificationsWindow`, a pop-up, not a switch:
+  page, topic, kind, asked)`, `NotifyFromTray` and `TrayIcon.Notify` take a `NoticeTopic` (Ted, 2026-12-14: Core `Notices.Topics`, A to Z:
+  Cleaning Stopped for Safety, Drive Almost Full, Drive Health Problems, Resource Watch Alerts, Startup Items to Review, Still Running in the
+  Tray, Tools That Are Due, Updates; `[General] NoticesOn` = Show Notifications, the one-touch switch on the Settings row and atop the pop-up,
+  and `NoticesOff` = turned-off topic keys; the old NoticeGood/NoticeInfo/NoticeWarnings are only read once to migrate). A new background notice
+  needs a topic (a new one goes in Notices.Topics; NoticesTests checks the callers). Updates off: `UpdateFlow` keeps the banner hidden for what
+  the automatic/scheduled check found (`Found`/`DownloadAsync(asked: false)`), until the person clicks something. The pop-up keeps How Long
+  Notices Stay under Advanced (`[General] NoticesAdvanced`). They follow Settings > General > Notifications (`NotificationsWindow`, a pop-up:
   `[General] NoticeSeconds` 120 default, 10 to 3600, -1 = Until I Restart Kodiak Cleaner, 0 = Never Hide Them (the notice bar's notice is saved in
-  NoticeKept/NoticeKeptKind and shown again at the next start), NoticeGood/NoticeInfo/NoticeWarnings, NoticeKeepWarnings, NoticeClearWhenAway;
+  NoticeKept/NoticeKeptKind and shown again at the next start), NoticeKeepWarnings, NoticeClearWhenAway;
   Ted 2026-12-11); `asked` (an answer to a click) always shows. EVERY notice follows the time (Ted, 2026-12-11: "all notifications in
   general"): dismissible bars (notice bar, update banner while not busy, Ko-fi banner) and TrayNoticeWindow use `Views/AutoHideNotice` (pass
   the notice's kind for Keep Warnings), which counts from when the notice's own Visibility turns Visible, in the tray too, pausing only while the pointer moved onto it in the

@@ -101,9 +101,12 @@ public sealed class Settings
     /// which kinds Kodiak Cleaner shows by itself.
     /// </summary>
     public int NoticeSeconds { get; set; } = KodiakCleaner.Core.Util.Notices.DefaultSeconds;
-    public bool NoticeGood { get; set; } = true;
-    public bool NoticeInfo { get; set; } = true;
-    public bool NoticeWarnings { get; set; } = true;
+    /// <summary>Show Notifications (Ted, 2026-12-14): off, Kodiak Cleaner shows nothing by itself.</summary>
+    public bool NoticesOn { get; set; } = true;
+    /// <summary>The kinds of notification turned off one by one (Ted, 2026-12-14), e.g. Updates.</summary>
+    public IReadOnlySet<KodiakCleaner.Core.Util.NoticeTopic> NoticesOff { get; set; } = new HashSet<KodiakCleaner.Core.Util.NoticeTopic>();
+    /// <summary>The Notifications pop-up's Advanced section (How Long Notices Stay) was left open.</summary>
+    public bool NoticesAdvanced { get; set; }
     /// <summary>Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11), on by default ("disappears when minimized to the tray").</summary>
     public bool NoticeClearWhenAway { get; set; } = true;
     /// <summary>Keep Warnings Until I Close Them (Ted, 2026-12-11), off by default.</summary>
@@ -111,7 +114,7 @@ public sealed class Settings
     /// <summary>The notice bar's notice while Never Hide Them is chosen, so it shows again after a restart ("" = none).</summary>
     public string NoticeKept { get; set; } = "";
     public string NoticeKeptKind { get; set; } = "Info";
-    public KodiakCleaner.Core.Util.NoticeChoices Notices => new(NoticeSeconds, NoticeGood, NoticeInfo, NoticeWarnings, NoticeClearWhenAway, NoticeKeepWarnings);
+    public KodiakCleaner.Core.Util.NoticeChoices Notices => new(NoticeSeconds, NoticesOn, NoticesOff, NoticeClearWhenAway, NoticeKeepWarnings);
     /// <summary>Low Space Alert (0.9.43): warn when a fixed drive has less free space than this many GB; 0 = off.</summary>
     public int LowSpaceAlertGb { get; set; } = KodiakCleaner.Core.Util.LowSpace.DefaultGb;
     /// <summary>The moving icon by the clock while cleaning without a window (Ted, 2026-12-03, the WorkingIcon class). Off is fully silent.</summary>
@@ -510,9 +513,13 @@ public sealed class Settings
         NotifyNewStartup = ini.GetBool("General", "NotifyNewStartup", NotifyNewStartup);
         ShowTimeGuide = ini.GetBool("General", "ShowTimeGuide", ShowTimeGuide);
         NoticeSeconds = KodiakCleaner.Core.Util.Notices.Normalize(ini.GetInt("General", "NoticeSeconds", NoticeSeconds));
-        NoticeGood = ini.GetBool("General", "NoticeGood", NoticeGood);
-        NoticeInfo = ini.GetBool("General", "NoticeInfo", NoticeInfo);
-        NoticeWarnings = ini.GetBool("General", "NoticeWarnings", NoticeWarnings);
+        NoticesOn = ini.GetBool("General", "NoticesOn", NoticesOn);
+        NoticesAdvanced = ini.GetBool("General", "NoticesAdvanced", NoticesAdvanced);
+        // 0.9.75: one switch per kind instead of Good News / Updates and Progress / Warnings; kinds turned off before stay off.
+        NoticesOff = ini.Get("General", "NoticesOff") is { } off
+            ? KodiakCleaner.Core.Util.Notices.ReadOff(off)
+            : KodiakCleaner.Core.Util.Notices.FromOldSwitches(ini.GetBool("General", "NoticeGood", true), ini.GetBool("General", "NoticeInfo", true),
+                ini.GetBool("General", "NoticeWarnings", true));
         NoticeClearWhenAway = ini.GetBool("General", "NoticeClearWhenAway", NoticeClearWhenAway);
         NoticeKeepWarnings = ini.GetBool("General", "NoticeKeepWarnings", NoticeKeepWarnings);
         NoticeKept = ini.GetString("General", "NoticeKept", NoticeKept);
@@ -697,9 +704,9 @@ public sealed class Settings
         ini.Set("General", "NotifyNewStartup", NotifyNewStartup);
         ini.Set("General", "ShowTimeGuide", ShowTimeGuide);
         ini.Set("General", "NoticeSeconds", NoticeSeconds);
-        ini.Set("General", "NoticeGood", NoticeGood);
-        ini.Set("General", "NoticeInfo", NoticeInfo);
-        ini.Set("General", "NoticeWarnings", NoticeWarnings);
+        ini.Set("General", "NoticesOn", NoticesOn);
+        ini.Set("General", "NoticesAdvanced", NoticesAdvanced);
+        ini.Set("General", "NoticesOff", KodiakCleaner.Core.Util.Notices.SaveOff(NoticesOff));
         ini.Set("General", "NoticeClearWhenAway", NoticeClearWhenAway);
         ini.Set("General", "NoticeKeepWarnings", NoticeKeepWarnings);
         ini.Set("General", "NoticeKept", NoticeKept);

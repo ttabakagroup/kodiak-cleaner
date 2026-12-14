@@ -83,7 +83,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         Privacy = new DocumentViewModel(AppInfo.ReadResource("PRIVACY.md") ?? "");
         Story = new DocumentViewModel(AppInfo.ReadResource("why-it-was-made.md") ?? "", bodySize: 17);
         SupportCommand = new RelayCommand(() => Shell.OpenUrl(AppInfo.KoFiUrl));
-        NotificationsCommand = new RelayCommand(() => { if (NotificationsWindow.Ask()) OnPropertyChanged(nameof(NoticeSummary)); });
+        NotificationsCommand = new RelayCommand(() =>
+        {
+            if (!NotificationsWindow.Ask()) return;
+            OnPropertyChanged(nameof(NoticeSummary));
+            OnPropertyChanged(nameof(NotificationsOn));
+        });
         OpenSectionCommand = new RelayCommand<string>(Open);
         LockedPaletteCommand = new RelayCommand(() => Open("supporter"));
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.Registry));
@@ -200,6 +205,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Settings › General › Notifications' Change button: the pop-up for what shows and how long (Ted, 2026-12-10).</summary>
     public ICommand NotificationsCommand { get; }
     public string NoticeSummary => KodiakCleaner.Core.Util.Notices.Summary(S.Notices);
+
+    /// <summary>Show Notifications (Ted, 2026-12-14: "an option to disable notifications"): one touch on the Settings row.</summary>
+    public bool NotificationsOn
+    {
+        get => S.NoticesOn;
+        set
+        {
+            Apply(value, v => S.NoticesOn = v);
+            ActivityLog.Write("Settings", "Notifications: " + KodiakCleaner.Core.Util.Notices.Summary(S.Notices));
+            OnPropertyChanged(nameof(NoticeSummary));
+        }
+    }
     public ICommand OpenSectionCommand { get; }
     public ICommand LockedPaletteCommand { get; }
 

@@ -342,10 +342,10 @@ public static class UpdateService
         if (!result.Available || result.Info is null) return;
         if (!Settings.Current.AutoInstall || !CanInstall(result.Info))
         {
-            UpdateFlow.Current.Found(result.Info, result.Message);
+            UpdateFlow.Current.Found(result.Info, result.Message, asked: false);
             return;
         }
-        await UpdateFlow.Current.DownloadAsync(result.Info);
+        await UpdateFlow.Current.DownloadAsync(result.Info, asked: false);
     }
 
     private static bool HashMatches(string file, string expectedHex)

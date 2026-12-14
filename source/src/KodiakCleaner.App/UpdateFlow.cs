@@ -70,7 +70,21 @@ public sealed class UpdateFlow : ObservableObject
         set { if (Set(ref _dismissed, value)) OnPropertyChanged(nameof(ShowBanner)); }
     }
 
-    public bool ShowBanner => UpdateBanner.Shows(Stage, Dismissed, _onUpdatePage);
+    public bool ShowBanner => UpdateBanner.Shows(Stage, Dismissed, _onUpdatePage) && !_quiet;
+
+    private bool _quiet;
+    /// <summary>
+    /// The automatic or scheduled check found or downloaded this update while Updates is turned off in Settings › General ›
+    /// Notifications (Ted, 2026-12-14): the banner stays hidden, and Settings › Updates and About still show it. Anything the person
+    /// starts (Check for Updates, Download Update) shows the banner again.
+    /// </summary>
+    private void Announce(bool asked)
+    {
+        bool quiet = !asked && !Settings.Current.Notices.Shows(NoticeTopic.Updates);
+        if (quiet == _quiet) return;
+        _quiet = quiet;
+        OnPropertyChanged(nameof(ShowBanner));
+    }
 
     private bool _onUpdatePage;
     /// <summary>
@@ -104,6 +118,7 @@ public sealed class UpdateFlow : ObservableObject
     public void Checking()
     {
         if (IsBusy || Stage == UpdateStage.Ready) return;
+        Announce(asked: true);
         Text = UpdateBanner.Checking(AppInfo.Name);
         _dismissed = false;
         Stage = UpdateStage.Checking;
@@ -141,10 +156,12 @@ public sealed class UpdateFlow : ObservableObject
     public string ResultBadge => ResultKind.ToString();
 
     /// <summary>A new version was found: the banner says so, with Download Update (or the website when this copy can't install it).</summary>
-    public void Found(UpdateInfo info, string message)
+    /// <paramref name="asked"/> is false for the automatic and scheduled checks, which follow the Updates notification switch.
+    public void Found(UpdateInfo info, string message, bool asked = true)
     {
         if (IsBusy && Stage != UpdateStage.Checking) return;
         if (Stage == UpdateStage.Ready && UpdateService.PendingVersion == Version(info)) return;
+        Announce(asked);
         Info = info;
         Text = UpdateBanner.Available(message, UpdateService.CanInstall(info), AppInfo.ShortName);
         Stage = UpdateStage.Available;
@@ -154,10 +171,11 @@ public sealed class UpdateFlow : ObservableObject
     /// Downloads <paramref name="info"/> and checks it, showing each step in the banner. True once it is ready to install
     /// (Restart to Update, or when Kodiak Cleaner closes). A second call while one is running waits for nothing and returns false.
     /// </summary>
-    public async Task<bool> DownloadAsync(UpdateInfo info)
+    public async Task<bool> DownloadAsync(UpdateInfo info, bool asked = true)
     {
         if (Stage is UpdateStage.Downloading or UpdateStage.Verifying) return false;
         if (Stage == UpdateStage.Ready && UpdateService.PendingVersion == Version(info)) return true;
+        Announce(asked);
         Info = info;
         var v = Version(info);
         _total = 0;

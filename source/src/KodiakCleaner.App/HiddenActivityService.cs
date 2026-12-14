@@ -240,7 +240,7 @@ public static class HiddenActivityService
         if (fresh.Count == 0) return;
         var text = "Resource Watch found " + string.Join(", ", fresh.Distinct()) + ". Click to see Hidden Activity.";
         Application.Current?.Dispatcher.BeginInvoke(() =>
-            ResourceWatchService.Notifier?.Notify("Hidden Activity Found", text, () => (Application.Current as App)?.ShowPage("resources", HiddenActivityPageArg)));
+            ResourceWatchService.Notifier?.Notify("Hidden Activity Found", text, () => (Application.Current as App)?.ShowPage("resources", HiddenActivityPageArg), KodiakCleaner.Core.Util.NoticeTopic.ResourceWatch));
     }
 
     /// <summary>What ShowPage gets to open Resource Watch on Hidden Activity.</summary>

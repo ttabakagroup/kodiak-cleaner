@@ -112,7 +112,7 @@ public static class ResourceWatchService
         var first = flagged[0].App.Id;
         Application.Current?.Dispatcher.BeginInvoke(() =>
         {
-            Notifier?.Notify(title, text, () => (Application.Current as App)?.ShowPage("resources", first));
+            Notifier?.Notify(title, text, () => (Application.Current as App)?.ShowPage("resources", first), KodiakCleaner.Core.Util.NoticeTopic.ResourceWatch);
             FlagsChanged?.Invoke();
         });
     }

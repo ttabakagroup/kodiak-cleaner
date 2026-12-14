@@ -57,7 +57,7 @@ public sealed class TrayIcon : IDisposable
         Show();
         _window.Hide();
         IdleMemory.WindowHidden();
-        if (!_toldAboutTray && _icon is not null)
+        if (!_toldAboutTray && _icon is not null && Settings.Current.Notices.Shows(NoticeTopic.StillRunning))
         {
             _toldAboutTray = true;
             _icon.ShowBalloon(AppInfo.Name, $"{AppInfo.Name} is still running here. Right-click the icon and choose Exit to quit.", NoticeKind.Info);
@@ -210,9 +210,9 @@ public sealed class TrayIcon : IDisposable
     /// A Windows notification (Resource Watch alerts). Shown through the tray icon; when the icon isn't there (the window is open) it
     /// appears just for the notification and goes again afterwards. Clicking the notification runs <paramref name="onClick"/>.
     /// </summary>
-    public void Notify(string title, string text, Action? onClick, NoticeKind kind = NoticeKind.Warning, bool asked = false)
+    public void Notify(string title, string text, Action? onClick, NoticeTopic topic, NoticeKind kind = NoticeKind.Warning, bool asked = false)
     {
-        if (!Settings.Current.Notices.Shows(kind, asked)) return; // Settings › General › Notifications
+        if (!Settings.Current.Notices.Shows(topic, asked)) return; // Settings › General › Notifications
         if (_icon is null || !_icon.Visible)
         {
             Show();

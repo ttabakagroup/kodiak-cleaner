@@ -36,7 +36,7 @@ public static class KeepListWatch
                 KeepReviewWindow.Show(null, due);
             else (Application.Current as App)?.NotifyFromTray(
                 (due.Count == 1 ? "One startup item was" : $"{due.Count} startup items were") + " turned off a while ago. Click to review.",
-                () => KeepReviewWindow.Show(null, KeepListTools.Current.ToReview(DateTime.Now)));
+                () => KeepReviewWindow.Show(null, KeepListTools.Current.ToReview(DateTime.Now)), KodiakCleaner.Core.Util.NoticeTopic.StartupReview);
         }
         catch (Exception e) when (e is not OutOfMemoryException) { ActivityLog.Error("Keep List", e); }
         finally { _busy = false; }

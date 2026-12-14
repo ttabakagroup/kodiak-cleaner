@@ -78,7 +78,7 @@ public static class DueToolsWatch
         if (WindowShown) DueToolsWindow.Ask(due);
         else (Application.Current as App)?.NotifyFromTray(
             (due.Count == 1 ? $"{due[0].Tool.Name} hasn't run" : $"{due.Count} tools haven't run") + " for a while. Click to see them.",
-            () => DueToolsWindow.Ask(DueTools.Find(Settings.Current.DueTools, DateTime.UtcNow)));
+            () => DueToolsWindow.Ask(DueTools.Find(Settings.Current.DueTools, DateTime.UtcNow)), KodiakCleaner.Core.Util.NoticeTopic.DueTools);
     }
 
     /// <summary>Settings' Check Now: the tools that are due now, including any that haven't run yet.</summary>
@@ -121,6 +121,6 @@ public static class DueToolsWatch
         finally { _running = false; }
         if (ran.Count == 0) return;
         ActivityLog.Write("Tools That Are Due", (automatic ? "Ran by themselves: " : "Ran from the pop-up: ") + DueTools.Join(ran));
-        (Application.Current as App)?.Notify(DueTools.RanNotice(ran), DueTools.All.First(t => t.Name == ran[0]).Key, KodiakCleaner.Core.Util.NoticeKind.Good);
+        (Application.Current as App)?.Notify(DueTools.RanNotice(ran), DueTools.All.First(t => t.Name == ran[0]).Key, KodiakCleaner.Core.Util.NoticeTopic.DueTools, KodiakCleaner.Core.Util.NoticeKind.Good);
     }
 }

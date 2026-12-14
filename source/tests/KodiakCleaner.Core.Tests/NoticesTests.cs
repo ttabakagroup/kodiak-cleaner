@@ -11,7 +11,9 @@ public class NoticesTests
     {
         var d = NoticeChoices.Default;
         Assert.Equal(120, d.HideAfterSeconds);
-        Assert.True(d.Good && d.Info && d.Warnings);
+        Assert.True(d.On);
+        Assert.Empty(d.TurnedOff);
+        Assert.All(Notices.Topics, t => Assert.True(d.Shows(t.Topic)));
         Assert.Contains(Notices.HideChoices, c => c.Seconds == Notices.DefaultSeconds && c.Label == "2 Minutes");
     }
 
@@ -71,11 +73,87 @@ public class NoticesTests
     [Fact]
     public void Turned_off_kinds_hide_unless_the_person_asked()
     {
-        var c = new NoticeChoices(60, Good: false, Info: true, Warnings: false);
-        Assert.False(c.Shows(NoticeKind.Good));
-        Assert.True(c.Shows(NoticeKind.Good, asked: true));
-        Assert.True(c.Shows(NoticeKind.Info));
-        Assert.False(c.Shows(NoticeKind.Warning));
+        // Ted, 2026-12-14: "show specific custom notifications ... such as showing Updates notifications or not".
+        var c = NoticeChoices.Default with { Off = new HashSet<NoticeTopic> { NoticeTopic.Updates } };
+        Assert.False(c.Shows(NoticeTopic.Updates));
+        Assert.True(c.Shows(NoticeTopic.Updates, asked: true));
+        Assert.True(c.Shows(NoticeTopic.DriveSpace));
+    }
+
+    [Fact]
+    public void One_switch_turns_every_notification_off()
+    {
+        // Ted, 2026-12-14: "Can we have an option to disable notifications?"
+        var off = NoticeChoices.Default with { On = false };
+        Assert.All(Notices.Topics, t => Assert.False(off.Shows(t.Topic)));
+        Assert.True(off.Shows(NoticeTopic.Updates, asked: true)); // a click still gets its answer
+        Assert.False(off.ShowsAny);
+        Assert.True(NoticeChoices.Default.ShowsAny);
+    }
+
+    [Fact]
+    public void Kinds_are_listed_a_to_z_and_each_has_its_own_key()
+    {
+        var labels = Notices.Topics.Select(t => t.Label).ToList();
+        Assert.Equal(labels.OrderBy(l => l, StringComparer.OrdinalIgnoreCase), labels);
+        Assert.Equal(Enum.GetValues<NoticeTopic>().Length, Notices.Topics.Count);
+        Assert.Equal(Notices.Topics.Count, Notices.Topics.Select(t => t.Key).Distinct().Count());
+        Assert.Contains(Notices.Topics, t => t.Topic == NoticeTopic.Updates && t.Label == "Updates");
+        Assert.All(Notices.Topics, t => Assert.EndsWith(".", t.Caption));
+    }
+
+    [Fact]
+    public void Turned_off_kinds_are_saved_and_read_back()
+    {
+        var off = new HashSet<NoticeTopic> { NoticeTopic.Updates, NoticeTopic.DueTools };
+        string saved = Notices.SaveOff(off);
+        Assert.Equal("due-tools,updates", saved);
+        Assert.Equal(off, Notices.ReadOff(saved));
+        Assert.Equal(new HashSet<NoticeTopic> { NoticeTopic.Updates }, Notices.ReadOff(" UPDATES , gone-kind,,"));
+        Assert.Empty(Notices.ReadOff(""));
+        Assert.Empty(Notices.ReadOff(null));
+    }
+
+    [Fact]
+    public void Kinds_turned_off_with_the_old_switches_stay_off()
+    {
+        Assert.Empty(Notices.FromOldSwitches(true, true, true));
+        var noInfo = Notices.FromOldSwitches(true, false, true);
+        Assert.Contains(NoticeTopic.Updates, noInfo);
+        Assert.DoesNotContain(NoticeTopic.DriveSpace, noInfo);
+        Assert.Equal(new HashSet<NoticeTopic> { NoticeTopic.DueTools }, Notices.FromOldSwitches(false, true, true));
+        Assert.Contains(NoticeTopic.DriveHealth, Notices.FromOldSwitches(true, true, false));
+    }
+
+    [Fact]
+    public void Every_background_notice_names_its_kind()
+    {
+        // Each notify call says which switch it follows, so a new notice can't slip past Settings › General › Notifications.
+        var app = Repo.Read("src", "KodiakCleaner.App", "App.xaml.cs");
+        Assert.Contains("public void Notify(string text, string page, NoticeTopic topic", app);
+        Assert.Contains("public void NotifyFromTray(string text, Action onClick, NoticeTopic topic", app);
+        var tray = Repo.Read("src", "KodiakCleaner.App", "TrayIcon.cs");
+        Assert.Contains("Action? onClick, NoticeTopic topic", tray);
+        Assert.Contains("Shows(NoticeTopic.StillRunning)", tray);
+        foreach (var (file, topic) in new[]
+                 {
+                     ("LowSpaceWatch.cs", "DriveSpace"), ("BigCleaningGuard.cs", "CleaningSafety"), ("DueToolsWatch.cs", "DueTools"),
+                     ("UnusualUseWatch.cs", "ResourceWatch"), ("ResourceWatchService.cs", "ResourceWatch"), ("HiddenActivityService.cs", "ResourceWatch"),
+                     ("KeepListWatch.cs", "StartupReview"), ("MainWindow.xaml.cs", "Updates"), ("MainWindow.xaml.cs", "DriveHealth"),
+                 })
+            Assert.Contains("NoticeTopic." + topic, Repo.Read("src", "KodiakCleaner.App", file));
+    }
+
+    [Fact]
+    public void Automatic_update_checks_follow_the_updates_switch()
+    {
+        // The banner stays hidden for an update the automatic or scheduled check found while Updates is off; a click shows it again.
+        var flow = Repo.Read("src", "KodiakCleaner.App", "UpdateFlow.cs");
+        Assert.Contains("&& !_quiet", flow);
+        Assert.Contains("Shows(NoticeTopic.Updates)", flow);
+        Assert.Contains("asked: false", Repo.Read("src", "KodiakCleaner.App", "UpdateService.cs"));
+        Assert.Contains("Found(info, result.Message, asked: false)", Repo.Read("src", "KodiakCleaner.App", "ScheduledUpdateCheck.cs"));
+        Assert.Contains("DownloadAsync(info, asked: false)", Repo.Read("src", "KodiakCleaner.App", "ScheduledUpdateCheck.cs"));
     }
 
     [Fact]
@@ -93,16 +171,21 @@ public class NoticesTests
     [Fact]
     public void Summary_reads_as_a_sentence()
     {
-        Assert.Equal("Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes. They're cleared when the window closes or minimizes.",
+        Assert.Equal("Every notification is on; they hide by themselves after 2 minutes. They're cleared when the window closes or minimizes.",
             Notices.Summary(NoticeChoices.Default));
-        Assert.Equal("Only warnings are shown; they stay until you close them, even after a restart.", Notices.Summary(new(0, false, false, true, ClearWhenAway: false)));
-        Assert.Equal("Only warnings are shown; they stay until you close them or Kodiak Cleaner restarts.", Notices.Summary(new(-1, false, false, true, ClearWhenAway: false)));
-        Assert.Equal("Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes. Warnings stay until you close them.",
+        Assert.Equal("Off: Kodiak Cleaner doesn't show notifications by itself. Answers to something you click still show.",
+            Notices.Summary(NoticeChoices.Default with { On = false }));
+        Assert.Equal("On, except Updates; they stay until you close them, even after a restart.",
+            Notices.Summary(new(0, Off: new HashSet<NoticeTopic> { NoticeTopic.Updates }, ClearWhenAway: false)));
+        Assert.Equal("On, except Drive Almost Full and Updates; they stay until you close them or Kodiak Cleaner restarts.",
+            Notices.Summary(new(-1, Off: new HashSet<NoticeTopic> { NoticeTopic.Updates, NoticeTopic.DriveSpace }, ClearWhenAway: false)));
+        Assert.Equal("Every notification is on; they hide by themselves after 2 minutes. Warnings stay until you close them.",
             Notices.Summary(NoticeChoices.Default with { KeepWarnings = true, ClearWhenAway = false }));
-        Assert.Equal("Good news and warnings are shown; they hide by themselves after 30 seconds.", Notices.Summary(new(30, true, false, true, ClearWhenAway: false)));
-        Assert.Equal("Only answers to something you asked for are shown; they hide by themselves after 1 minute.", Notices.Summary(new(60, false, false, false, ClearWhenAway: false)));
-        Assert.Equal("Only warnings are shown; they hide by themselves after 1 hour. They're cleared when the window closes or minimizes.",
-            Notices.Summary(new(3600, false, false, true, ClearWhenAway: true)));
+        var allButTwo = Notices.Topics.Select(t => t.Topic).Where(t => t is not (NoticeTopic.Updates or NoticeTopic.DriveHealth)).ToHashSet();
+        Assert.Equal("Only Drive Health Problems and Updates are on; they hide by themselves after 30 seconds.",
+            Notices.Summary(new(30, Off: allButTwo, ClearWhenAway: false)));
+        Assert.Equal("Only answers to something you click are shown; they hide by themselves after 1 minute.",
+            Notices.Summary(new(60, Off: Notices.Topics.Select(t => t.Topic).ToHashSet(), ClearWhenAway: false)));
     }
 
     [Fact]

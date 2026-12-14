@@ -185,13 +185,13 @@ public static class ScheduledUpdateCheck
         // for when the window is hidden there.
         if (!s.ScheduledUpdateInstall || !UpdateService.CanInstall(info))
         {
-            UpdateFlow.Current.Found(info, result.Message);
+            UpdateFlow.Current.Found(info, result.Message, asked: false);
             notify(UpdateService.CanInstall(info)
                 ? $"{result.Message} Install it from Settings > Updates or About > Check for Updates."
                 : $"{result.Message} Download it from the Kodiak Cleaner website.");
             return;
         }
-        if (await UpdateFlow.Current.DownloadAsync(info))
+        if (await UpdateFlow.Current.DownloadAsync(info, asked: false))
             notify($"{AppInfo.Name} {UpdateService.PendingVersion} has been downloaded and will install when you close {AppInfo.ShortName}, which then opens again.");
         else
             notify(UpdateFlow.Current.Text);

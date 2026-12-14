@@ -6,8 +6,13 @@
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Settings > General > Notifications > Change (Ted, 2026-12-10: a prompt rather than a toggle): how long a notice stays and which
-         kinds Kodiak Cleaner shows by itself. One click on Save; Use Recommended puts back 2 minutes and every kind. 10 seconds to 1 hour, Until I Restart Kodiak Cleaner, Never Hide Them (kept across restarts), Keep Warnings and Clear When Away added 2026-12-11 (Ted). -->
+         kinds Kodiak Cleaner shows by itself. 2026-12-14 (Ted): Show Notifications on top (one touch), a switch per kind of notification
+         (Which Notifications), and the timing moved under Advanced. One click on Save; Use Recommended puts back 2 minutes and every kind. 10 seconds to 1 hour, Until I Restart Kodiak Cleaner, Never Hide Them (kept across restarts), Keep Warnings and Clear When Away added 2026-12-11 (Ted). -->
     <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Views/DiscTabStyles.xaml" />
+        </ResourceDictionary.MergedDictionaries>
         <!-- The same rows as the Settings page. -->
         <Style x:Key="SettingRow" TargetType="DockPanel">
             <Setter Property="Margin" Value="0,14,0,0" />
@@ -18,85 +23,21 @@
             <Setter Property="BorderThickness" Value="0,1,0,0" />
             <Setter Property="Margin" Value="0,14,0,0" />
         </Style>
+        </ResourceDictionary>
     </Window.Resources>
-    <StackPanel Margin="28,24">
-        <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xEA8F;" Style="{StaticResource Icon}" FontSize="22" Foreground="{DynamicResource AccentText}" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Text="Notifications" Style="{StaticResource PageTitle}" FontSize="22" />
+    <DockPanel Margin="28,24">
+        <StackPanel DockPanel.Dock="Top">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xEA8F;" Style="{StaticResource Icon}" FontSize="22" Foreground="{DynamicResource AccentText}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock Text="Notifications" Style="{StaticResource PageTitle}" FontSize="22" />
+            </StackPanel>
+            <TextBlock Text="Notices show along the top of the window, or by the clock when Kodiak Cleaner is in the tray. Turn them all off with one switch, or pick which ones you want."
+                       Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" Margin="0,4,0,16" />
         </StackPanel>
-        <TextBlock Text="Notices show along the top of the window, or by the clock when Kodiak Cleaner is in the tray. Pick how long they stay and what they tell you about."
-                   Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" Margin="0,4,0,16" />
 
-        <Border Style="{StaticResource Card}">
-            <StackPanel>
-                <TextBlock Text="How Long Notices Stay" Style="{StaticResource SettingTitle}" />
-                <TextBlock Text="Every notice counts: the bar along the top, the update banner, the line under Check for Updates and the pop-ups by the clock."
-                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4" />
-                <DockPanel Style="{StaticResource SettingRow}">
-                    <ComboBox x:Name="TimeChoice" DockPanel.Dock="Right" MinWidth="250" VerticalAlignment="Center"
-                              SelectedValuePath="Seconds" AutomationProperties.Name="Hide Notices After" />
-                    <StackPanel Margin="0,0,24,0">
-                        <TextBlock Text="Hide Notices After" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="A notice hides by itself after this long on screen, as if you'd clicked Dismiss: 10 seconds to 1 hour, 2 minutes recommended. The time keeps running while Kodiak Cleaner is in the tray; it only waits while you're pointing at the notice. Never Hide Them keeps a notice until you close it, even after a restart."
-                                   Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </DockPanel>
-                <Border Style="{StaticResource RowDivider}" />
-                <DockPanel Style="{StaticResource SettingRow}">
-                    <CheckBox x:Name="KeepWarningsSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Keep Warnings Until I Close Them" />
-                    <StackPanel Margin="0,0,24,0">
-                        <TextBlock Text="Keep Warnings Until I Close Them" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="Warnings, like a drive that's almost full, stay until you close them; good news and updates still hide by themselves." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </DockPanel>
-                <Border Style="{StaticResource RowDivider}" />
-                <DockPanel Style="{StaticResource SettingRow}">
-                    <CheckBox x:Name="ClearAwaySwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Clear Notices When the Window Closes or Minimizes" />
-                    <StackPanel Margin="0,0,24,0">
-                        <TextBlock Text="Clear Notices When the Window Closes or Minimizes" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="Notices still showing are dismissed when you close Kodiak Cleaner to the tray or minimize it, so it comes back clean. Recommended. Off: they keep counting down and may still be there when you come back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </DockPanel>
-            </StackPanel>
-        </Border>
-
-        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
-            <StackPanel>
-                <TextBlock Text="What to Tell You About" Style="{StaticResource SettingTitle}" />
-                <TextBlock Text="Answers to something you just clicked, like Check for Updates in the tray menu, always show."
-                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4" />
-                <DockPanel Style="{StaticResource SettingRow}">
-                    <CheckBox x:Name="GoodSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Good News" />
-                    <ContentControl DockPanel.Dock="Left" Style="{StaticResource NoticeBadge}" Tag="Good" Margin="0,2,12,0" VerticalAlignment="Top" />
-                    <StackPanel Margin="0,0,24,0">
-                        <TextBlock Text="Good News" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="Things that went well, with a green checkmark: you have the latest version, tools that were due have run." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </DockPanel>
-                <Border Style="{StaticResource RowDivider}" />
-                <DockPanel Style="{StaticResource SettingRow}">
-                    <CheckBox x:Name="InfoSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Updates and Progress" />
-                    <ContentControl DockPanel.Dock="Left" Style="{StaticResource NoticeBadge}" Tag="Info" Margin="0,2,12,0" VerticalAlignment="Top" />
-                    <StackPanel Margin="0,0,24,0">
-                        <TextBlock Text="Updates and Progress" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="A new version is out, downloading or ready to install, a scheduled check found something, a tool is hidden from the sidebar." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </DockPanel>
-                <Border Style="{StaticResource RowDivider}" />
-                <DockPanel Style="{StaticResource SettingRow}">
-                    <CheckBox x:Name="WarningSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Warnings" />
-                    <ContentControl DockPanel.Dock="Left" Style="{StaticResource NoticeBadge}" Tag="Warning" Margin="0,2,12,0" VerticalAlignment="Top" />
-                    <StackPanel Margin="0,0,24,0">
-                        <TextBlock Text="Warnings" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="Something needs a look: a drive is almost full, a program is using more than usual, a drive check found problems, a cleaning stopped for safety. Best left on." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </DockPanel>
-            </StackPanel>
-        </Border>
-
-        <DockPanel Margin="0,16,0,0">
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <Button DockPanel.Dock="Left" Content="Use Recommended" Click="Recommended_Click" Margin="0"
-                    ToolTip="2 minutes, good news, updates and warnings all on, warnings hide too, and notices cleared when the window closes or minimizes." />
+                    ToolTip="Every notification on, hidden after 2 minutes, warnings hide too, and notices cleared when the window closes or minimizes." />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Cancel" IsCancel="True" Click="Cancel_Click" />
                 <Button Style="{StaticResource AccentButton}" Margin="0" Click="Save_Click" IsDefault="True" AutomationProperties.Name="Save">
@@ -107,5 +48,69 @@
                 </Button>
             </StackPanel>
         </DockPanel>
-    </StackPanel>
+
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel>
+                <!-- One touch (Ted, 2026-12-14: "an option to disable notifications"). -->
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <CheckBox x:Name="OnSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                                  AutomationProperties.Name="Show Notifications" Checked="OnSwitch_Changed" Unchecked="OnSwitch_Changed" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show Notifications" Style="{StaticResource SettingTitle}" />
+                            <TextBlock x:Name="OnCaption" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- One switch per kind (Ted, 2026-12-14: "such as showing Updates notifications or not"), A to Z. Rows are made in code from Notices.Topics. -->
+                <Border x:Name="TopicsCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Which Notifications" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="Turn off the ones you don't want. Answers to something you just clicked, like Check for Updates, always show."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                        <StackPanel x:Name="TopicRows" />
+                    </StackPanel>
+                </Border>
+
+                <ToggleButton x:Name="AdvancedToggle" Style="{StaticResource AdvancedToggle}" Margin="0,16,0,0" AutomationProperties.Name="Advanced Settings"
+                              Checked="Advanced_Changed" Unchecked="Advanced_Changed">
+                    <TextBlock Text="Advanced: How Long Notices Stay" />
+                </ToggleButton>
+
+                <Border x:Name="AdvancedCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="How Long Notices Stay" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="Every notice counts: the bar along the top, the update banner, the line under Check for Updates and the pop-ups by the clock."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <ComboBox x:Name="TimeChoice" DockPanel.Dock="Right" MinWidth="250" VerticalAlignment="Center"
+                                      SelectedValuePath="Seconds" AutomationProperties.Name="Hide Notices After" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Hide Notices After" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="A notice hides by itself after this long on screen, as if you'd clicked Dismiss: 10 seconds to 1 hour, 2 minutes recommended. The time keeps running while Kodiak Cleaner is in the tray; it only waits while you're pointing at the notice. Never Hide Them keeps a notice until you close it, even after a restart."
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Style="{StaticResource RowDivider}" />
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox x:Name="KeepWarningsSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Keep Warnings Until I Close Them" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Keep Warnings Until I Close Them" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Warnings, like a drive that's almost full, stay until you close them; good news and updates still hide by themselves." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Style="{StaticResource RowDivider}" />
+                        <DockPanel Style="{StaticResource SettingRow}">
+                            <CheckBox x:Name="ClearAwaySwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Clear Notices When the Window Closes or Minimizes" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Clear Notices When the Window Closes or Minimizes" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Notices still showing are dismissed when you close Kodiak Cleaner to the tray or minimize it, so it comes back clean. Recommended. Off: they keep counting down and may still be there when you come back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>

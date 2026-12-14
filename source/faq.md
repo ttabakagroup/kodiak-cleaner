@@ -1,4 +1,4 @@
-﻿# Frequently Asked Questions
+﻿﻿# Frequently Asked Questions
 
 ## Can I Burn a CD, DVD or Blu-ray?
 
@@ -38,7 +38,7 @@ Not unless you ask. Kodiak Cleaner sends nothing on its own, shows no ads and ha
 
 ## How Do I Change How Long Notices Stay?
 
-Go to Settings > General > Pop-Ups and Alerts and click Change beside Notifications. Pick how long a notice stays before it hides by itself (10 seconds to 1 hour, 2 minutes unless you change it), or choose Until I Restart Kodiak Cleaner or Never Hide Them (kept even after a restart), and which kinds Kodiak Cleaner shows by itself: good news (a green checkmark, like You have the latest version), updates and progress, and warnings. Every notice follows it, including the line under Check for Updates. Keep Warnings Until I Close Them keeps only warnings, and Clear Notices When the Window Closes or Minimizes (on unless you turn it off) dismisses notices as the window goes to the tray or is minimized. The time keeps running while Kodiak Cleaner is in the tray; it only waits while you're pointing at a notice. Windows decides how long its own notifications by the clock stay, but one still showing after your time is taken down.
+Go to Settings > General > Pop-Ups and Alerts. The switch beside Notifications turns every notification off (or on) in one touch; answers to something you click, like Check for Updates, still show. Click Choose to pick them one by one: Cleaning Stopped for Safety, Drive Almost Full, Drive Health Problems, Resource Watch Alerts, Startup Items to Review, Still Running in the Tray, Tools That Are Due and Updates (with Updates off, a new version found by the automatic or scheduled check doesn't show the banner; Settings > Updates and About still have it). Under Advanced, pick how long a notice stays before it hides by itself (10 seconds to 1 hour, 2 minutes unless you change it), or choose Until I Restart Kodiak Cleaner or Never Hide Them (kept even after a restart). Every notice follows it, including the line under Check for Updates. Keep Warnings Until I Close Them keeps only warnings, and Clear Notices When the Window Closes or Minimizes (on unless you turn it off) dismisses notices as the window goes to the tray or is minimized. The time keeps running while Kodiak Cleaner is in the tray; it only waits while you're pointing at a notice. Windows decides how long its own notifications by the clock stay, but one still showing after your time is taken down.
 
 ## How Do I Check That a Download Isn't Damaged?
 
