@@ -3,7 +3,7 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [Unreleased]
+## [0.9.72 Beta] - 2026-12-14
 
 ### Faster
 - The menu of the icon by the clock is now built a few seconds after Kodiak Cleaner starts, while nothing else is going on, so the first right-click only has to show it. After an update it took over 3 seconds to appear.
