@@ -49,6 +49,7 @@ public static class SendReports
             ("Favorites", s.Favorites is null ? "Default" : string.Join(", ", s.Favorites.Select(TitleOf))),
             ("Group the Tools", OnOff(s.GroupTools)),
             ("Hidden Tools", s.HiddenTools.Count == 0 ? "None" : string.Join(", ", s.HiddenTools.Select(TitleOf))),
+            ("Install Right Away When Running as Administrator", OnOff(s.AutoUpdate && s.AutoInstall && s.InstallWhenAdmin)),
             ("Keep an Activity Log", OnOff(s.KeepActivityLog)),
             ("Open To", s.OpenTo == OpenToPage.LastPage ? "Last Page Used" : TitleOf(s.OpenTo)),
             ("Open Tools In", s.OpenToolsIn.ToString()),

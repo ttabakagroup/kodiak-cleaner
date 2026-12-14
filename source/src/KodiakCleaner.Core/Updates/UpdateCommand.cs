@@ -14,11 +14,13 @@ public static class UpdateCommand
     /// </summary>
     /// <param name="laterRun">When given ("exe" and its arguments), run once more <see cref="LaterSeconds"/> after the install,
     /// whatever its result: the quiet Recycle Bin menu check (Ted, 2026-12-06). ping waits, as timeout needs a console.</param>
-    public static string InstallThenReopen(string msi, string? reopenExe, string reopenArg, string? laterRun = null)
+    /// <param name="quiet">No Windows Installer window at all (/qn): Install Right Away When Running as Administrator, where
+    /// nobody may be watching (Ted, 2026-12-14). Otherwise the small progress window (/passive).</param>
+    public static string InstallThenReopen(string msi, string? reopenExe, string reopenArg, string? laterRun = null, bool quiet = false)
     {
         var start = reopenExe is null ? "" : $"start \"\" \"{reopenExe}\" {reopenArg}";
         var reopen = reopenExe is null ? "" : $" & (if not errorlevel 1 ({start}) else if errorlevel 3010 if not errorlevel 3011 {start})";
         var later = laterRun is null ? "" : $" & ping -n {LaterSeconds + 1} 127.0.0.1 >nul & start \"\" {laterRun}";
-        return $"/d /s /c \"start \"\" /wait msiexec.exe /i \"{msi}\" /passive /norestart{reopen}{later}\"";
+        return $"/d /s /c \"start \"\" /wait msiexec.exe /i \"{msi}\" {(quiet ? "/qn" : "/passive")} /norestart{reopen}{later}\"";
     }
 }

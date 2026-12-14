@@ -57,6 +57,14 @@ public static class UpdateService
     /// <summary>Kodiak Cleaner opens again once its update is installed; not after Scheduled Update Check's, which ran with no window.</summary>
     public static bool ReopenAfterInstall { get; set; } = true;
 
+    /// <summary>
+    /// Set by <see cref="QuietUpdateWatch"/> just before it closes Kodiak Cleaner to install (Ted, 2026-12-14): the open switch the
+    /// new copy gets so it opens the way this one was (--tray, --minimized or --window), and no Windows Installer window.
+    /// </summary>
+    public static string? QuietReopenSwitch { get; set; }
+
+    private static string ReopenArgs => QuietReopenSwitch is { } open ? $"{UpdatedArg} {open}" : UpdatedArg;
+
     private static HttpClient CreateClient()
     {
         var c = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(30) };
@@ -208,8 +216,8 @@ public static class UpdateService
             KodiakCleaner.Core.Util.ActivityLog.Write("Updates", $"Installing the update {Path.GetFileName(msi)}");
             var exe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "KodiakCleaner.exe");
             var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
-            Process.Start(new ProcessStartInfo(cmd, UpdateCommand.InstallThenReopen(run, ReopenAfterInstall ? exe : null, UpdatedArg,
-                $"\"{exe}\" {RecycleBinMenuCheck.Arg} {RecycleBinMenuCheck.AfterUpdateArg}"))
+            Process.Start(new ProcessStartInfo(cmd, UpdateCommand.InstallThenReopen(run, ReopenAfterInstall ? exe : null, ReopenArgs,
+                $"\"{exe}\" {RecycleBinMenuCheck.Arg} {RecycleBinMenuCheck.AfterUpdateArg}", quiet: QuietReopenSwitch is not null))
             { UseShellExecute = false, CreateNoWindow = true });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { }
@@ -233,7 +241,7 @@ public static class UpdateService
             var written = PortableUpdate.Apply(run, folder);
             ActivityLog.Write("Updates", $"Updated the portable copy to {PendingVersion} ({written.Count} files replaced in {folder})");
             var exe = Path.Combine(folder, PortableUpdate.ExeName);
-            if (ReopenAfterInstall) Process.Start(new ProcessStartInfo(exe, UpdatedArg) { UseShellExecute = false, WorkingDirectory = folder });
+            if (ReopenAfterInstall) Process.Start(new ProcessStartInfo(exe, ReopenArgs) { UseShellExecute = false, WorkingDirectory = folder });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception)
         {

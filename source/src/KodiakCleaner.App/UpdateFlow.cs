@@ -203,6 +203,7 @@ public sealed class UpdateFlow : ObservableObject
             Progress = 1;
             Text = UpdateBanner.Ready(AppInfo.Name, AppInfo.ShortName, v, Integration.Kind == InstallKind.Portable);
             Stage = UpdateStage.Ready;
+            QuietUpdateWatch.UpdateReady(); // Install Right Away When Running as Administrator (Ted, 2026-12-14)
             return true;
         }
         catch (Exception e) when (e is InvalidOperationException or HttpRequestException or IOException or TaskCanceledException or UnauthorizedAccessException)

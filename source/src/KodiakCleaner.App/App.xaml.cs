@@ -189,6 +189,7 @@ public partial class App : Application
             if (openMode == OpenMode.Minimized) window.WindowState = WindowState.Minimized;
             window.Show();
         }
+        QuietUpdateWatch.NoticeAfterStart(_tray); // "updated itself to 0.9.x" after Install Right Away When Running as Administrator
         ResourceWatchService.Notifier = _tray;
         WindowStatus.Start(); // /status can see the window and what its tools are doing (Ted, 2026-12-03)
         // Resource Watch records only while Kodiak Cleaner runs (Ted, 2026-11-27); started once the window is drawn.

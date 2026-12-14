@@ -1035,15 +1035,39 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool AutoUpdate
     {
         get => S.AutoUpdate;
-        set => Apply(value, v => S.AutoUpdate = v);
+        set { Apply(value, v => S.AutoUpdate = v); OnPropertyChanged(nameof(CanInstallWhenAdmin)); }
     }
 
     /// <summary>Download and install found updates by themselves (Ted, 0.8.51); greyed out while checking is off.</summary>
     public bool AutoInstall
     {
         get => S.AutoInstall;
-        set => Apply(value, v => S.AutoInstall = v);
+        set { Apply(value, v => S.AutoInstall = v); OnPropertyChanged(nameof(CanInstallWhenAdmin)); }
     }
+
+    /// <summary>
+    /// Install Right Away When Running as Administrator (Ted, 2026-12-14; off by default), under Download and Install Updates
+    /// Automatically and greyed out until both switches above are on. It can be turned on as a standard user too; it only acts
+    /// while Kodiak Cleaner runs as administrator, which <see cref="InstallWhenAdminNote"/> says.
+    /// </summary>
+    public bool InstallWhenAdmin
+    {
+        get => S.InstallWhenAdmin;
+        set => Apply(value, v =>
+        {
+            S.InstallWhenAdmin = v;
+            KodiakCleaner.Core.Util.ActivityLog.Write("Updates", v ? "Install right away when running as administrator turned on" : "Install right away when running as administrator turned off");
+            QuietUpdateWatch.SettingChanged();
+        });
+    }
+
+    public bool CanInstallWhenAdmin => S.AutoUpdate && S.AutoInstall;
+
+    /// <summary>Shown under the switch when this copy isn't running as administrator, so it's clear why nothing installs on its own.</summary>
+    public bool ShowInstallWhenAdminNote => !Elevation.IsAdministrator;
+
+    public string InstallWhenAdminNote => Elevation.IsAdministrator ? "" :
+        $"{AppInfo.Name} isn't running as administrator right now, so updates still install when you close it.";
 
     /// <summary>Check for Updates interval choices (Ted, 0.8.44; a dropdown since 0.8.45, so more can be added).</summary>
     public IReadOnlyList<UpdateIntervalOption> UpdateIntervals { get; } =

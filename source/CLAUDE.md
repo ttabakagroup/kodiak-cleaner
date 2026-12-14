@@ -769,6 +769,14 @@ privacy first, local first, security paramount, convenient, practical and useful
   https://www.kodiakcleaner.app/updates/changelog.json (`UpdateChanges`; website build.mjs writes it from CHANGELOG.md) and opens
   `WhatsNewWindow.ShowComing` with every version after the installed one up to the offered one (Install Update / Not Now; See What's
   New reopens it). If that file can't be read the update still works. What's New's list keeps its wide, always-shown scroll bar. Changelog text (the shared ReleaseTemplate) is selectable via the `SelectableText` TextBox style (Decorator content host so the wheel still scrolls); What's New has Copy All (`Changelog.ToText`).
+  Install Right Away When Running as Administrator (Ted, 2026-12-14: "install updates automatically, turned off by default, and without
+  needing admin ... only if it starts and runs as admin"; `[Updates] InstallWhenAdmin`, sub-setting under AutoInstall, greyed out until both
+  switches above are on, can be turned on as a standard user with a note that it only acts as administrator): Core `QuietInstall` decides,
+  App `QuietUpdateWatch` acts. Only while running elevated (the msiexec it starts inherits the rights, so no UAC prompt), MSI or portable.
+  After a download reaches Ready a 1-minute timer (only while an update waits) installs when nothing runs (`BackgroundTasks.Any`/`Pending()`)
+  and the window is in the tray, minimized or the PC idle 10 min (GetLastInputInfo): msiexec /qn, reopened with --updated plus --tray/
+  --minimized/--window (`UpdateService.QuietReopenSwitch`), and `[Updates] QuietUpdateTo` makes the next start show a Good tray notice
+  only if it really is that version. A standard-user copy keeps install-on-close. Linux/Mac never run the GUI as root/admin: no equivalent.
   Portable self-update (Ted, 2026-11-28, 0.9.15 Beta): the update file may also carry `portable: {url, sha256}` (KodiakCleanerPortable.zip;
   the publish workflow writes and checks it). The same two switches apply; `UpdateService.CanInstall` needs that entry and a writable folder,
   else the person is pointed to the website. On exit `PortableUpdate.Apply` (Core) takes only top-level files and Docs\ from the ZIP, never

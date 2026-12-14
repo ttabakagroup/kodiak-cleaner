@@ -269,6 +269,13 @@ public sealed class Settings
     public bool AutoUpdate { get; set; }
     /// <summary>Also download a found update and install it when Kodiak Cleaner closes (Ted, 0.8.51). Only used while AutoUpdate is on.</summary>
     public bool AutoInstall { get; set; }
+    /// <summary>
+    /// Install Right Away When Running as Administrator (Ted, 2026-12-14; off by default): a copy running as administrator installs a
+    /// downloaded update without waiting for it to close (Core QuietInstall decides when). Only used while AutoInstall is on.
+    /// </summary>
+    public bool InstallWhenAdmin { get; set; }
+    /// <summary>The version an on-its-own install went to; the next start shows a tray notice when that's this version, then clears it.</summary>
+    public string? QuietUpdateTo { get; set; }
     /// <summary>How often automatic updates check (Ted, 0.8.44); On Startup was the only behavior in 0.8.43.</summary>
     public KodiakCleaner.Core.Updates.UpdateInterval UpdateInterval { get; set; } = KodiakCleaner.Core.Updates.UpdateInterval.OnStartup;
     public DateTime? LastUpdateCheckUtc { get; set; }
@@ -605,6 +612,8 @@ public sealed class Settings
         AutoUpdate = ini.GetBool("Updates", "AutoUpdate", AutoUpdate);
         // Before 0.8.51 automatic updates always downloaded and installed, so anyone who had them on keeps that.
         AutoInstall = ini.GetBool("Updates", "AutoInstall", AutoUpdate);
+        InstallWhenAdmin = ini.GetBool("Updates", "InstallWhenAdmin", InstallWhenAdmin);
+        QuietUpdateTo = ini.Get("Updates", "QuietUpdateTo") is { Length: > 0 } quietTo ? quietTo : null;
         UpdateInterval = Enum.TryParse<KodiakCleaner.Core.Updates.UpdateInterval>(ini.Get("Updates", "Interval"), ignoreCase: true, out var every) ? every : UpdateInterval;
         LastUpdateCheckUtc = DateTime.TryParse(ini.Get("Updates", "LastCheckUtc"), System.Globalization.CultureInfo.InvariantCulture,
             System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var d) ? d : null;
@@ -777,6 +786,8 @@ public sealed class Settings
 
         ini.Set("Updates", "AutoUpdate", AutoUpdate);
         ini.Set("Updates", "AutoInstall", AutoInstall);
+        ini.Set("Updates", "InstallWhenAdmin", InstallWhenAdmin);
+        ini.Set("Updates", "QuietUpdateTo", QuietUpdateTo ?? "");
         ini.Set("Updates", "Interval", UpdateInterval.ToString());
         ini.Set("Updates", "LastCheckUtc", LastUpdateCheckUtc?.ToString("o") ?? "");
         ini.Set("Updates", "ScheduledCheck", ScheduledUpdateCheck);
