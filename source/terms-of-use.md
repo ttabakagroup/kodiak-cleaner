@@ -1,6 +1,6 @@
 # Terms of Use
 
-**Effective date:** October 26, 2026
+**Effective date:** December 14, 2026
 
 These terms cover your use of Kodiak Cleaner, a free Windows cleaner made by Ted Tabaka, an independent developer. By using Kodiak Cleaner you agree to them. If you don't agree, please don't use Kodiak Cleaner.
 
@@ -14,12 +14,21 @@ Kodiak Cleaner is still beta software. You use it at your own risk. More testing
 
 ## What Kodiak Cleaner Does
 
-Kodiak Cleaner deletes temporary files, browser data and other items you choose, fixes registry entries you select, turns startup programs and scheduled tasks off or on, deletes the scheduled tasks you pick, uninstalls, repairs or renames programs and removes the leftovers you pick after an uninstall, removes the drivers you pick, renames many files at once, removes duplicate files, large files and empty folders you pick, manages System Restore points, and can overwrite free space or erase a whole drive. Some of these actions can't be undone.
+Kodiak Cleaner deletes files and other items you choose, changes the Windows settings, startup entries, services, scheduled tasks, drivers, programs and built-in apps you pick, installs the program updates you ask for, and can erase whole drives and discs. Some of these actions can't be undone.
 
 - Review what Kodiak Cleaner shows you before you clean, fix, remove or wipe anything.
 - Registry fixes are backed up to a .reg file first unless you choose otherwise. Scheduled tasks and drivers are backed up before they are removed. Duplicate files, large files, empty folders and startup shortcuts you remove go to the Recycle Bin.
 - Files the Cleaner deletes, wiped free space and erased drives can't be brought back.
+- Drive Wiper, USB Writer and Disc Burner erase everything on the drive or disc you pick. Check the drive's name and size before you start.
 - Keep your own backups of anything important.
+
+## Other People's Software
+
+Some tools download files and programs made by others: images from a link you paste or from a Linux project's own server, and program updates from their publishers through Windows Package Manager. Kodiak Cleaner checks checksums where the publisher gives one, but the developer doesn't make or support that software, and its own license applies to you.
+
+## Things That Run on Their Own
+
+Features you turn on, such as scheduled cleanings, Clean When Windows Starts, Run Them Automatically, automatic updates and Skip the User Account Control Prompt, make changes without asking you each time. You can turn each one off again.
 
 ## Your Responsibility
 
@@ -31,7 +40,7 @@ Kodiak Cleaner is provided "as is", without warranty of any kind. To the fullest
 
 ## Privacy
 
-Kodiak Cleaner works on your computer. It collects no personal data, sends no usage data and shows no ads. It only goes online to check for updates: when you click Check for Updates or Check Now, or on the schedule you pick under Settings, Updates if you turn on automatic updates. The Kodiak Cleaner Privacy Policy explains this in full.
+Kodiak Cleaner works on your computer. It has no accounts, analytics, telemetry or ads, and never sends information about you on its own. It goes online only when you ask it to or turn on a feature that does: checking for updates, downloading an image or program update you picked, or sending a Usage Report or Log Report after you've read every word of it. The Kodiak Cleaner Privacy Policy explains each one.
 
 ## Supporting Kodiak Cleaner
 

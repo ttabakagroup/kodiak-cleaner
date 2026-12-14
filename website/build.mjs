@@ -33,7 +33,7 @@ const read = (...p) => readFileSync(at(...p), "utf8");
 const DOCS = ["CHANGELOG.md", "PRIVACY.md", "terms-of-use.md", "why-it-was-made.md", "LICENSE", "version.json"];
 // The Dev changelog from before the Beta, kept in the app as docs/history/dev-changelog.md (shown at /changelog/history/).
 const HISTORY = [join("docs", "history", "dev-changelog.md"), "changelog-history.md"];
-const LINUX_DOCS = ["CHANGELOG.md", "version.json"]; // also what's copied from the Mac app
+const LINUX_DOCS = ["CHANGELOG.md", "version.json", "PRIVACY.md", "terms-of-use.md"]; // also what's copied from the Mac app
 if (process.argv.includes("--sync")) {
   // The Windows app folder: KC_WINDOWS_APP (relative to this folder, or absolute), otherwise ../source.
   const app = process.env.KC_WINDOWS_APP ? resolve(here, process.env.KC_WINDOWS_APP) : at("..", "source");
@@ -53,8 +53,9 @@ if (process.argv.includes("--sync")) {
   mkdirSync(at("content", "linux"), { recursive: true });
   for (const f of LINUX_DOCS) cpSync(join(lin, f), at("content", "linux", f));
   console.log(`Synced ${LINUX_DOCS.length} documents from ${lin}`);
-  const macApp = at("..", "kodiak-mac");
-  if (!existsSync(macApp)) throw new Error("--sync needs the Mac app folder at ../kodiak-mac");
+  // The repo keeps the Mac app in ../macos; the project folder keeps it in ../kodiak-mac.
+  const macApp = existsSync(at("..", "macos", "version.json")) ? at("..", "macos") : at("..", "kodiak-mac");
+  if (!existsSync(macApp)) throw new Error("--sync needs the Mac app folder at ../macos or ../kodiak-mac");
   mkdirSync(at("content", "mac"), { recursive: true });
   for (const f of LINUX_DOCS) cpSync(join(macApp, f), at("content", "mac", f));
   console.log(`Synced ${LINUX_DOCS.length} documents from ${macApp}`);
@@ -127,6 +128,10 @@ const ctx = {
     story: read("content", "why-it-was-made.md"),
     privacy: read("content", "PRIVACY.md"),
     terms: read("content", "terms-of-use.md"),
+    linuxPrivacy: read("content", "linux", "PRIVACY.md"),
+    linuxTerms: read("content", "linux", "terms-of-use.md"),
+    macPrivacy: read("content", "mac", "PRIVACY.md"),
+    macTerms: read("content", "mac", "terms-of-use.md"),
     license: read("content", "LICENSE"),
   },
   longDate: (iso) => { if (!iso) return ""; const [y, m, d] = parts(iso); return `${MONTHS[m - 1]} ${d}, ${y}`; },

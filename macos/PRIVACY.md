@@ -1,6 +1,6 @@
 # Kodiak Cleaner for Mac Privacy Policy
 
-**Effective date:** December 11, 2026
+**Effective date:** December 14, 2026
 
 Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This policy explains exactly what it does with your information. The short version: nothing leaves your Mac unless you choose to send a report, after reading every word of it.
 
@@ -43,6 +43,14 @@ macOS keeps Safari, Mail and the Trash private. If you want Kodiak Cleaner to cl
 ## Supporter Codes
 
 Supporter codes are checked on your Mac against a key built into Kodiak Cleaner. The code is saved in your settings file and never sent anywhere.
+
+## Your Rights
+
+Your information is never sold or shared. The only things kept are the reports and messages you choose to send, in Ted's email, for as long as they're needed. To get a copy of a report or message you sent, or to have it deleted, use the contact form and say what you'd like. Ted answers within 30 days, or within 90 days if a request takes longer to handle, and lets you know if it will. Reports and messages pass through services in the USA (Cloudflare, which hosts the website, and Resend, which delivers the email).
+
+## Children
+
+Kodiak Cleaner and its website aren't meant for children under 13 and don't knowingly collect their information. If a child sent a report or message, ask through the contact form and it will be deleted.
 
 ## Changes to This Policy
 

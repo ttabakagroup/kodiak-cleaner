@@ -1,8 +1,15 @@
 # Kodiak Cleaner Privacy Policy
 
-**Effective date:** December 11, 2026
+**Effective date:** December 14, 2026
 
-Kodiak Cleaner is a free Windows cleaner made by Ted Tabaka, an independent developer. This policy explains exactly what Kodiak Cleaner does with information. In short: everything stays on your computer.
+Kodiak Cleaner is a free Windows cleaner made by Ted Tabaka, an independent developer. This policy explains exactly what Kodiak Cleaner does with information. In short: everything stays on your computer unless you choose to send a report.
+
+## At a Glance
+
+- No accounts, analytics, telemetry, ads or automatic crash reports.
+- Settings, backups, logs and reports stay on your PC, in the places listed below.
+- Kodiak Cleaner goes online only when you ask it to or turn on a feature that does, such as checking for updates.
+- The only thing it ever sends about your PC is a Usage Report or Log Report that you read in full and send yourself.
 
 ## What Kodiak Cleaner Collects
 
@@ -16,7 +23,7 @@ Nothing, unless you choose to send a report. Kodiak Cleaner has no accounts, no 
 - **Usage counts**, in KodiakCleaner.ini under [Usage], count how many times you open each page, run each tool, clean and start Kodiak Cleaner, and since when. They're only ever sent inside a Usage Report you choose to send, and Clear Usage Counts in that window resets them.
 - **Step times**, in Logs\Step Times.csv, keep how long each step of each tool took on this PC (the step's name, the drive it worked on such as "C: SSD 500 GB", the date and the seconds), so tools can show your own average and compare each run with it. The newest 5000 are kept. It is never sent anywhere. You can open it under Settings, Tools, Time Guide.
 - **Your supporter code**, if you enter one, is saved in KodiakCleaner.ini and checked on your computer only.
-- **Tools** such as Disk Analyzer, Large Files, Empty Folders, Browser Extensions, Scheduled Tasks and System Information read your computer to show you what they find. Results are shown on screen only; they aren't saved or sent anywhere. System Information's Copy to Clipboard copies its list, which includes your computer's name, only when you click it, and only to your own clipboard. Its Export Report saves a report (which includes serial numbers and network addresses) only when you click it, as a file in the Reports folder on your PC; it is never sent anywhere. Integrity Check saves Windows' own messages from each check and repair as a text file in the Reports folder too, and nowhere else. Boot Timer saves the times from your last timed restart, and how much processor and disk time each startup program used, in the Reports folder, and nowhere else. Every cleaning leaves a short record (when it ran, where it started, each item's name, size and file count, never file names) in the Reports folder's Cleaning Reports folder for the Cleaner's Cleaning Reports; records, detailed reports and run logs are deleted after the days chosen in Keep Reports and Logs For (90 at most) and are never sent anywhere. Resource Watch, only when you turn it on, notes every 5 seconds which programs are running and how much processor, memory, disk and GPU each uses, while Kodiak Cleaner is open or in the system tray. It keeps that history (program names and paths, numbers and times, never what the programs do or contain) in the Resource Watch folder beside Backups, for 30 days unless you choose otherwise, and Clear History deletes it. It checks programs' signatures with Windows' own offline check. It is never sent anywhere. Update History notes the name, publisher and version of each installed program and Store app, reads Windows' own records of installs, updates and removals (Windows Installer's entries in the Application log and Windows Update's history), and keeps what it finds, with dates and times, in the Update History folder beside Backups until you clear it. It checks when Kodiak Cleaner starts and every hour while it's open (you can turn this off), and once a day only if you turn on Check Once a Day. It is never sent anywhere. Drive Health keeps each check of each drive (model, serial number, firmware, health values, error counts and the sector numbers of any bad blocks, never your files) in a protected log in Kodiak Cleaner's folder in ProgramData (the portable version keeps it beside KodiakCleaner.exe), so a drive's history survives reinstalls; uninstalling asks whether to keep or delete it. Its scheduled scans, only if you turn them on, run at the times you choose and do the same, without a window. Its reports go in the Reports folder. It is never sent anywhere. Task Manager shows running processes, their network connections and which programs have a file open, on screen only. It saves only the priority and processor cores you choose to remember for a program (its path, in KodiakCleaner.ini). Network addresses are never looked up online, and Search Online opens a web search for a process's name in your browser only when you click it.
+- **Tools** such as Disk Analyzer, Large Files, Empty Folders, Browser Extensions, Scheduled Tasks and System Information read your computer to show you what they find. Results are shown on screen only; they aren't saved or sent anywhere, except for the few tools listed under What Tools Keep below.
 
 Kodiak Cleaner stores nothing in AppData, unless Windows Security blocks the Documents folder, in which case backups, logs and reports go to AppData\Local\Kodiak Cleaner instead. A few optional features you turn on add small entries to Windows, and turning them off again removes them:
 
@@ -31,9 +38,20 @@ Kodiak Cleaner stores nothing in AppData, unless Windows Security blocks the Doc
 
 Uninstalling Kodiak Cleaner removes the program, its settings file and everything the optional features above added to Windows, and asks whether to delete your backups, logs and reports too (keep them if you might still want to undo a registry fix). The portable version leaves no trace outside its own folder apart from the optional features above; turn those off, then delete the folder.
 
+## What Tools Keep
+
+- **System Information**: Copy to Clipboard copies its list, which includes your computer's name, only when you click it, and only to your own clipboard. Export Report saves a report (which includes serial numbers and network addresses) only when you click it, as a file in the Reports folder on your PC. It is never sent anywhere.
+- **Integrity Check** saves Windows' own messages from each check and repair as a text file in the Reports folder, and nowhere else.
+- **Boot Timer** saves the times from your last timed restart, and how much processor and disk time each startup program used, in the Reports folder, and nowhere else.
+- **Cleaning Reports**: every cleaning leaves a short record (when it ran, where it started, each item's name, size and file count, never file names) in the Reports folder's Cleaning Reports folder. Records, detailed reports and run logs are deleted after the days chosen in Keep Reports and Logs For (90 at most) and are never sent anywhere.
+- **Resource Watch**, only when you turn it on, notes every 5 seconds which programs are running and how much processor, memory, disk and GPU each uses, while Kodiak Cleaner is open or in the system tray. It keeps that history (program names and paths, numbers and times, never what the programs do or contain) in the Resource Watch folder beside Backups, for 30 days unless you choose otherwise, and Clear History deletes it. It checks programs' signatures with Windows' own offline check. It is never sent anywhere.
+- **Update History** notes the name, publisher and version of each installed program and Store app, reads Windows' own records of installs, updates and removals (Windows Installer's entries in the Application log and Windows Update's history), and keeps what it finds, with dates and times, in the Update History folder beside Backups until you clear it. It checks when Kodiak Cleaner starts and every hour while it's open (you can turn this off), and once a day only if you turn on Check Once a Day. It is never sent anywhere.
+- **Drive Health** keeps each check of each drive (model, serial number, firmware, health values, error counts and the sector numbers of any bad blocks, never your files) in a protected log in Kodiak Cleaner's folder in ProgramData (the portable version keeps it beside KodiakCleaner.exe), so a drive's history survives reinstalls; uninstalling asks whether to keep or delete it. Its scheduled scans, only if you turn them on, run at the times you choose and do the same, without a window. Its reports go in the Reports folder. It is never sent anywhere.
+- **Task Manager** shows running processes, their network connections and which programs have a file open, on screen only. It saves only the priority and processor cores you choose to remember for a program (its path, in KodiakCleaner.ini). Network addresses are never looked up online, and Search Online opens a web search for a process's name in your browser only when you click it.
+
 ## When Kodiak Cleaner Goes Online
 
-To check for updates, and when you download an image yourself (below). Checking for updates happens only:
+Only when you ask it to, or when you turn on a feature that does, for the things below. Checking for updates happens only:
 
 - When you click Check for Updates on the About page or Check Now under Settings, Updates, or
 - On the schedule you pick under Settings, Updates (each time Kodiak Cleaner starts, or every hour up to once a month), if you turn on Keep Kodiak Cleaner Updated Automatically (off by default). With it on, a new version is downloaded in the background and installed when you close Kodiak Cleaner, which then opens again.
@@ -65,9 +83,13 @@ These are the only things Kodiak Cleaner itself ever sends, and only when you as
 
 A report goes over HTTPS to www.kodiakcleaner.app, which emails it to Ted Tabaka (through Resend, the email service the Contact Us form uses) and keeps nothing itself. Ted keeps reports only as long as he needs them to improve Kodiak Cleaner and never shares or sells them. To have a report deleted, ask through the Contact Us form.
 
+## Your Rights
+
+Your information is never sold or shared. The only things kept are the reports and messages you choose to send, in Ted's email, for as long as they're needed. To get a copy of a report or message you sent, or to have it deleted, use the Contact Us form and say what you'd like. Ted answers within 30 days, or within 90 days if a request takes longer to handle, and lets you know if it will. Reports and messages pass through services in the USA (Cloudflare, which hosts the website, and Resend, which delivers the email).
+
 ## Children
 
-Kodiak Cleaner doesn't collect personal information from anyone, including children.
+Kodiak Cleaner and its website aren't meant for children under 13 and don't knowingly collect their information. If a child sent a report or message, ask through the Contact Us form and it will be deleted.
 
 ## Changes
 
