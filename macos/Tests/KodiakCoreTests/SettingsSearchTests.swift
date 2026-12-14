@@ -52,6 +52,13 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertTrue(SettingsSearch.find("", entries: all, recent: recent, changed: changed, showRecent: false, showMostChanged: false).isEmpty)
     }
 
+    func testRecentShowsOnlyTheTwoNewest() {
+        XCTAssertEqual(SettingsSearch.recentMax, 2)
+        let recent = [dark.key, menu.key, size.key].reduce([String]()) { SettingsSearch.addRecent($0, $1) }
+        XCTAssertEqual(recent, [size.key, menu.key])
+        XCTAssertEqual(SettingsSearch.find("", entries: all, recent: [size.key, menu.key, dark.key]).recent, [size, menu])
+    }
+
     func testUsage() {
         XCTAssertEqual(SettingsSearch.addRecent(["a|b", "c|d"], "c|d"), ["c|d", "a|b"])
         XCTAssertEqual(SettingsSearch.noteChanged(["a|b": 1], "a|b"), ["a|b": 2])

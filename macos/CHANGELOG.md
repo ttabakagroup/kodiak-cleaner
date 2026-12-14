@@ -8,6 +8,7 @@
 
 ### Improved
 - How long notices stay is now under Advanced in the Notifications pop-up, which remembers whether you left it open, and the pop-up scrolls when it's taller than the screen.
+- Settings search: Recent now shows only the 2 settings you opened last, instead of up to 5, as the Windows edition.
 
 ## [0.8.41 Dev] - 2026-12-14
 

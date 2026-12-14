@@ -63,7 +63,8 @@ public enum SettingsSearch {
     public static let similarMax = 15
     /// A setting counts as often changed from this many changes.
     public static let oftenChanged = 2
-    public static let recentMax = 10
+    /// Settings kept and shown under Recent (Ted, 2026-12-14: two).
+    public static let recentMax = 2
     /// Related words count only in lines this short (names, choices), not in long help sentences.
     public static let shortLine = 60
 
@@ -180,7 +181,7 @@ public enum SettingsSearch {
             return taken
         }
         var r = Results()
-        if showRecent { r.recent = take(recent.compactMap { byKey[$0] }, sectionMax) }
+        if showRecent { r.recent = take(recent.compactMap { byKey[$0] }, recentMax) }
         if showMostChanged {
             let often = changed.filter { $0.value >= oftenChanged && byKey[$0.key] != nil }
                 .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
@@ -199,7 +200,7 @@ public enum SettingsSearch {
         return r
     }
 
-    /// Puts `key` first in the recent list (newest first, at most 10).
+    /// Puts `key` first in the recent list (newest first, at most `recentMax`).
     public static func addRecent(_ recent: [String], _ key: String) -> [String] {
         Array(([key] + recent.filter { $0 != key }).prefix(recentMax))
     }
