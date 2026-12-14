@@ -17,17 +17,16 @@ public class LoadingScreenTests
         Assert.Equal("...", LoadingScreen.Dots(2, false));
     }
 
-    [Theory]
-    [InlineData("#D9A441")] // Honey's light accent: dark text reads better
-    [InlineData("#2563EB")] // a strong blue: light text
-    [InlineData("#E0A94C")]
-    [InlineData("#6C93A6")]
-    public void The_words_always_read_on_the_accent(string accent)
+    [Fact]
+    public void The_words_always_read_on_the_accent()
     {
-        string light = "#FBF7F0", dark = "#2B211B";
-        var text = LoadingScreen.TextOn(accent, light, dark);
-        Assert.True(AccentShades.Contrast(accent, text) >= AccentShades.Contrast(accent, text == light ? dark : light));
-        Assert.True(AccentShades.Contrast(accent, text) >= 3);
+        // Every swatch over both a light and a dark scheme's colors (Honey and Glacier's page background and text).
+        var grounds = new[] { ("#F5EFE6", "#3D2B1F"), ("#1E1815", "#EDE6DC"), ("#F1F3F3", "#4C5A63"), ("#1E2528", "#EAEEEE") };
+        foreach (var (_, hex) in AccentShades.Swatches.Append(("Glacier", "#6C93A6")).Append(("Honey", "#D9A441")))
+            foreach (var (a, b) in grounds)
+                Assert.True(AccentShades.Contrast(hex, LoadingScreen.TextOn(hex, a, b)) >= 4.5, $"{hex} on {a}/{b}");
+        // A pair that already reads well is kept exactly: Honey's gold gets Honey's own dark brown.
+        Assert.Equal("#3D2B1F", LoadingScreen.TextOn("#D9A441", "#F5EFE6", "#3D2B1F"));
     }
 
     [Fact]

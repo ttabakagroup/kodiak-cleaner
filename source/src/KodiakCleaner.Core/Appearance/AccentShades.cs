@@ -60,6 +60,10 @@ public static class AccentShades
         return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
     }
 
+    /// <summary><paramref name="hex"/> made darker (or lighter) only as far as it takes to reach <paramref name="need"/> against
+    /// <paramref name="ground"/>; a color that already does is returned as it is.</summary>
+    public static string FitAgainst(string hex, string ground, double need, bool darker) => Fit(hex, new[] { ground }, need, darker);
+
     private static string Fit(string hex, string[] against, double need, bool darker)
     {
         hex = hex.ToUpperInvariant();

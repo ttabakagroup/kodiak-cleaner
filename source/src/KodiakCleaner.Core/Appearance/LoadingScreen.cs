@@ -26,9 +26,17 @@ public static class LoadingScreen
     public static string Dots(int tick, bool motion) => motion ? new string('.', ((tick % 4) + 4) % 4) : "...";
 
     /// <summary>
-    /// The text color on the accent: whichever of the scheme's two text-ready colors (its page background and its text, one light
-    /// and one dark in every scheme) stands out more against it, so the words are readable on any accent, light or dark.
+    /// The text color on the accent: the scheme's own dark or light text-ready color (its page background and its text, one light
+    /// and one dark in every scheme), whichever side the accent suits, darkened or lightened only as far as it takes to read 4.5:1
+    /// on it, so the words are readable on every scheme, mode and accent color.
     /// </summary>
-    public static string TextOn(string accentHex, string firstHex, string secondHex) =>
-        AccentShades.Contrast(accentHex, firstHex) >= AccentShades.Contrast(accentHex, secondHex) ? firstHex : secondHex;
+    public static string TextOn(string accentHex, string firstHex, string secondHex)
+    {
+        bool firstDarker = AccentShades.Contrast(firstHex, Black) < AccentShades.Contrast(secondHex, Black);
+        string dark = firstDarker ? firstHex : secondHex, light = firstDarker ? secondHex : firstHex;
+        bool useDark = AccentShades.Contrast(accentHex, Black) >= AccentShades.Contrast(accentHex, White);
+        return AccentShades.FitAgainst(useDark ? dark : light, accentHex, 4.5, darker: useDark);
+    }
+
+    private const string Black = "#000000", White = "#FFFFFF";
 }

@@ -39,7 +39,7 @@ internal static partial class LoadingSplash
         if (place.Width < 50 || place.Height < 50) return;
         Look look;
         try { look = ReadLook(); }
-        catch (Exception e) when (e is InvalidOperationException or IOException or NotSupportedException or ResourceReferenceKeyNotFoundException)
+        catch (Exception e) when (e is InvalidOperationException or IOException or NotSupportedException or FormatException or ResourceReferenceKeyNotFoundException)
         {
             return; // no theme yet: the window cloaking alone still keeps the white away
         }
@@ -92,10 +92,11 @@ internal static partial class LoadingSplash
     private static Look ReadLook()
     {
         var res = Application.Current.Resources;
-        var accent = ((System.Windows.Media.SolidColorBrush)res["Accent"]).Color;
-        var bg = ((System.Windows.Media.SolidColorBrush)res["Bg"]).Color;
-        var text = ((System.Windows.Media.SolidColorBrush)res["Text"]).Color;
-        var fore = LoadingScreen.TextOn(Hex(accent), Hex(bg), Hex(text)) == Hex(bg) ? bg : text;
+        if (res["Accent"] is not System.Windows.Media.SolidColorBrush { Color: var accent } ||
+            res["Bg"] is not System.Windows.Media.SolidColorBrush { Color: var bg } ||
+            res["Text"] is not System.Windows.Media.SolidColorBrush { Color: var text })
+            throw new InvalidOperationException("The scheme's colors aren't loaded yet.");
+        var fore = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(LoadingScreen.TextOn(Hex(accent), Hex(bg), Hex(text)));
         var fonts = new List<byte[]>();
         foreach (var name in new[] { "Fredoka-Regular.ttf", "Fredoka-SemiBold.ttf" })
         {
