@@ -1,5 +1,11 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.41 Dev] - 2026-12-14
+
+### Improved
+- Settings tidy-up, as the Windows edition 0.9.74: Show Running Tasks First now sits under Open To, with the small arrow that shows they belong together.
+- The Color Scheme, Danger Warnings, Light or Dark, Motion and What to Show cards now start with a short line saying what they're for, like every other card.
+
 ## [0.8.40 Dev] - 2026-12-11
 
 ### Improved
