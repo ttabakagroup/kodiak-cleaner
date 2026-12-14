@@ -118,17 +118,18 @@ enum SystemNotices {
     }
 }
 
-/// Settings > General > Notifications > Change (Ted 2026-12-10: a pop-up rather than a switch): how long notices stay and
-/// which kinds show by themselves. Answers to something you asked for always show.
+/// Settings > General > Notifications > Choose (Ted 2026-12-10: a pop-up rather than a switch; 2026-12-14, Windows 0.9.75: Show
+/// Notifications on top in one touch, a switch per kind of notification, and How Long Notices Stay under Advanced). Answers to
+/// something you asked for always show. Nothing changes until Save.
 struct NotificationsView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @State private var seconds = Notices.defaultSeconds
-    @State private var good = true
-    @State private var info = true
-    @State private var warnings = true
+    @State private var on = true
+    @State private var off: Set<NoticeTopic> = []
     @State private var keepWarnings = false
     @State private var clearWhenAway = true
+    @State private var advanced = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -136,8 +137,55 @@ struct NotificationsView: View {
                 Image(systemName: "bell.badge").font(.system(size: 26)).foregroundStyle(theme.accentText).accessibilityHidden(true)
                 Text("Notifications").font(theme.display(22)).foregroundStyle(theme.text)
             }
-            Text("Notices show along the top of the window, or by the menu bar when Kodiak Cleaner is hidden there. Pick how long they stay and what they tell you about.")
+            Text("Notices show along the top of the window, or by the menu bar when Kodiak Cleaner is hidden there. Turn them all off with one switch, or pick which ones you want.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    SwitchRow(title: "Show Notifications",
+                              help: on ? "Kodiak Cleaner tells you about the kinds switched on below. Turn this off to stop every notification in one go."
+                                       : "Off: Kodiak Cleaner shows no notifications by itself. Answers to something you click, like Check for Updates, still show.",
+                              isOn: $on)
+                    Text("Which Notifications").font(theme.display(16)).foregroundStyle(theme.text).padding(.top, 4)
+                    Caption("Turn off the ones you don't want. Answers to something you just clicked, like Check for Updates, always show.")
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Notices.topics, id: \.topic) { t in
+                            HStack(alignment: .top, spacing: 12) {
+                                NoticeBadge(kind: t.badge, size: 20).padding(.top, 2)
+                                SwitchRow(title: t.label, help: t.caption,
+                                          isOn: Binding(get: { !off.contains(t.topic) },
+                                                        set: { if $0 { off.remove(t.topic) } else { off.insert(t.topic) } }))
+                            }
+                        }
+                    }
+                    .disabled(!on).opacity(on ? 1 : 0.55)
+                    Button { advanced.toggle() } label: {
+                        Label("Advanced: How Long Notices Stay", systemImage: advanced ? "chevron.up" : "chevron.down")
+                    }
+                    .kcButton(.secondary).padding(.top, 4).accessibilityLabel("Advanced Settings")
+                    if advanced { timing }
+                }
+                .padding(.trailing, 12)
+            }
+            .frame(maxHeight: 560)
+            HStack(spacing: 10) {
+                Button("Use Recommended") { show(NoticeChoices()) }.kcButton(.secondary)
+                Spacer()
+                Button("Cancel") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
+                Button("Save") { save() }.kcButton(.primary).keyboardShortcut(.defaultAction)
+            }
+            .padding(.top, 6)
+        }
+        .padding(24)
+        .frame(width: 680)
+        .background(theme.bg)
+        .onAppear {
+            show(model.settings.notices)
+            advanced = model.settings.noticesAdvanced
+        }
+    }
+
+    private var timing: some View {
+        VStack(alignment: .leading, spacing: 14) {
             Text("How Long Notices Stay").font(theme.display(16)).foregroundStyle(theme.text)
             Caption("Every notice counts: the bar along the top, the update banner, the line under Check for Updates and the pop-ups by the menu bar.")
             // A drop-down: 10 seconds to 1 hour plus the two that never hide by themselves are too many for segments (Ted, 2026-12-11).
@@ -158,47 +206,21 @@ struct NotificationsView: View {
             SwitchRow(title: "Clear Notices When the Window Closes or Minimizes",
                       help: "Notices still showing are dismissed when you close Kodiak Cleaner to the menu bar or minimize it, so it comes back clean. Recommended. Off: they keep counting down and may still be there when you come back.",
                       isOn: $clearWhenAway)
-            Text("What to Tell You About").font(theme.display(16)).foregroundStyle(theme.text).padding(.top, 4)
-            Caption("Answers to something you asked for, like Check for Updates, always show.")
-            row(.good, "Good News", "Finished jobs and \u{201C}You have the latest version\u{201D}, with a green checkmark.", $good)
-            row(.info, "Updates and Progress", "An update to download, a download that's ready, and what ran in the background.", $info)
-            row(.warning, "Warnings", "A drive that's almost full, unusual use and drive problems.", $warnings)
-            HStack(spacing: 10) {
-                Button("Use Recommended") {
-                    let d = NoticeChoices()
-                    seconds = d.seconds; good = d.good; info = d.info; warnings = d.warnings
-                    keepWarnings = d.keepWarnings; clearWhenAway = d.clearWhenAway
-                }.kcButton(.secondary)
-                Spacer()
-                Button("Cancel") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
-                Button("Save") { save() }.kcButton(.primary).keyboardShortcut(.defaultAction)
-            }
-            .padding(.top, 6)
-        }
-        .padding(24)
-        .frame(width: 680)
-        .background(theme.bg)
-        .onAppear {
-            let c = model.settings.notices
-            seconds = c.seconds; good = c.good; info = c.info; warnings = c.warnings
-            keepWarnings = c.keepWarnings; clearWhenAway = c.clearWhenAway
         }
     }
 
-    private func row(_ kind: NoticeKind, _ title: String, _ help: String, _ on: Binding<Bool>) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            NoticeBadge(kind: kind, size: 20).padding(.top, 2)
-            SwitchRow(title: title, help: help, isOn: on)
-        }
+    private func show(_ c: NoticeChoices) {
+        seconds = c.seconds; on = c.on; off = c.off
+        keepWarnings = c.keepWarnings; clearWhenAway = c.clearWhenAway
     }
 
     private func save() {
         model.settings.noticeSeconds = Notices.normalize(seconds)
-        model.settings.noticeGood = good
-        model.settings.noticeInfo = info
-        model.settings.noticeWarnings = warnings
+        model.settings.noticesOn = on
+        model.settings.noticesOff = Notices.saveOff(off)
         model.settings.noticeKeepWarnings = keepWarnings
         model.settings.noticeClearWhenAway = clearWhenAway
+        model.settings.noticesAdvanced = advanced
         ActivityLog.log("Settings", "Notifications: " + Notices.summary(model.settings.notices))
         model.sheet = nil
     }

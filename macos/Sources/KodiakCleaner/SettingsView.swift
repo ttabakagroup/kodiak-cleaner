@@ -242,9 +242,17 @@ private struct GeneralSettings: View {
                       isOn: $model.settings.startInMenuBar)
         }
         Card(title: "Pop-Ups and Alerts", subtitle: "What Kodiak Cleaner may tell you about. The low space alert checks every 10 minutes while Kodiak Cleaner is open.") {
-            // A pop-up rather than a switch (Ted 2026-12-10, Windows 0.9.64): how long notices stay and which kinds show.
+            // A pop-up for which notices show and how long they stay (Ted 2026-12-10, Windows 0.9.64); the switch turns every
+            // notification off in one touch (Ted 2026-12-14, Windows 0.9.75), Choose picks them one by one.
             PickerRow(title: "Notifications", help: Notices.summary(model.settings.notices)) {
-                Button { model.sheet = .notifications } label: { Label("Change", systemImage: "pencil") }.kcButton(.secondary)
+                HStack(spacing: 16) {
+                    Button { model.sheet = .notifications } label: { Label("Choose", systemImage: "pencil") }.kcButton(.secondary)
+                    Toggle("Show Notifications", isOn: Binding(get: { model.settings.noticesOn }, set: { on in
+                        model.settings.noticesOn = on
+                        ActivityLog.log("Settings", "Notifications: " + Notices.summary(model.settings.notices))
+                    }))
+                    .toggleStyle(KCSwitchStyle()).labelsHidden()
+                }
             }
             // Greyed out until Kodiak Cleaner has started 10 times; Supporters have it off for good.
             SwitchRow(title: "Remind Me to Support Kodiak Cleaner at Startup",

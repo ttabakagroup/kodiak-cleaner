@@ -45,11 +45,25 @@ final class NoticesTests: XCTestCase {
     }
 
     func testAnswersAlwaysShow() {
-        let none = NoticeChoices(good: false, info: false, warnings: false)
-        XCTAssertFalse(none.shows(.good))
-        XCTAssertFalse(none.shows(.warning))
-        XCTAssertTrue(none.shows(.good, asked: true))
-        XCTAssertTrue(NoticeChoices(good: false).shows(.warning))
+        // Ted 2026-12-14: "an option to disable notifications ... such as showing Updates notifications or not".
+        let none = NoticeChoices(on: false)
+        XCTAssertFalse(none.shows(.updates))
+        XCTAssertFalse(none.showsAny)
+        XCTAssertTrue(none.shows(.updates, asked: true))
+        let noUpdates = NoticeChoices(off: [.updates])
+        XCTAssertFalse(noUpdates.shows(.updates))
+        XCTAssertTrue(noUpdates.shows(.driveSpace))
+        XCTAssertTrue(NoticeChoices().showsAny)
+    }
+
+    func testKindsAreAToZAndSaved() {
+        let labels = Notices.topics.map(\.label)
+        XCTAssertEqual(labels, labels.sorted { $0.lowercased() < $1.lowercased() })
+        XCTAssertEqual(Notices.topics.count, NoticeTopic.allCases.count)
+        XCTAssertEqual(Notices.saveOff([.updates, .dueTools]), ["due-tools", "updates"])
+        XCTAssertEqual(Notices.readOff([" UPDATES", "gone-kind"]), [.updates])
+        XCTAssertEqual(Notices.fromOldSwitches(good: false, info: true, warnings: true), [.dueTools])
+        XCTAssertTrue(Notices.fromOldSwitches(good: true, info: true, warnings: false).contains(.driveHealth))
     }
 
     func testCountdownPausesAndNeverHidesWhenUntilClosed() {
@@ -62,24 +76,29 @@ final class NoticesTests: XCTestCase {
     }
 
     func testSummaryMatchesWindows() {
-        XCTAssertEqual(Notices.summary(NoticeChoices(clearWhenAway: false)),
-                       "Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes.")
-        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: 0, good: false, info: false, clearWhenAway: false)),
-                       "Only warnings are shown; they stay until you close them, even after a restart.")
-        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: -1, good: false, info: false, clearWhenAway: false)),
-                       "Only warnings are shown; they stay until you close them or Kodiak Cleaner restarts.")
-        XCTAssertEqual(Notices.summary(NoticeChoices(clearWhenAway: false, keepWarnings: true)),
-                       "Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes. Warnings stay until you close them.")
-        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: 30, warnings: false, clearWhenAway: false)),
-                       "Good news and updates and progress are shown; they hide by themselves after 30 seconds.")
         XCTAssertEqual(Notices.summary(NoticeChoices()),
-                       "Good news, updates and progress, and warnings are shown; they hide by themselves after 2 minutes. They're cleared when the window closes or minimizes.")
+                       "Every notification is on; they hide by themselves after 2 minutes. They're cleared when the window closes or minimizes.")
+        XCTAssertEqual(Notices.summary(NoticeChoices(on: false)),
+                       "Off: Kodiak Cleaner doesn't show notifications by itself. Answers to something you click still show.")
+        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: 0, off: [.updates], clearWhenAway: false)),
+                       "On, except Updates; they stay until you close them, even after a restart.")
+        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: -1, off: [.updates, .driveSpace], clearWhenAway: false)),
+                       "On, except Drive Almost Full and Updates; they stay until you close them or Kodiak Cleaner restarts.")
+        XCTAssertEqual(Notices.summary(NoticeChoices(clearWhenAway: false, keepWarnings: true)),
+                       "Every notification is on; they hide by themselves after 2 minutes. Warnings stay until you close them.")
+        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: 30, off: [.cleaningSafety, .driveSpace, .resourceWatch, .dueTools], clearWhenAway: false)),
+                       "Only Drive Health Problems and Updates are on; they hide by themselves after 30 seconds.")
     }
 
     func testOldSettingsFileKeepsDefaults() throws {
         let s = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         XCTAssertEqual(s.noticeSeconds, 120)
         XCTAssertTrue(s.noticeWarnings)
+        XCTAssertTrue(s.noticesOn)
+        XCTAssertEqual(s.noticesOff, [])
+        // A kind turned off with the old switches stays off.
+        let old = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"noticeInfo": false}"#.utf8))
+        XCTAssertEqual(old.noticesOff, ["updates"])
     }
 
     func testMenuBarAnswerTitles() {

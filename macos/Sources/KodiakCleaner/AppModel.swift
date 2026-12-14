@@ -430,7 +430,11 @@ final class AppModel: ObservableObject {
                 let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
                 updateStatus = "\(name) is available."
                 updateInfo = info
-                setUpdateStage(.available, UpdateBanner.available("\(name) is available. You have \(AppInfo.versionName).", app: AppInfo.name))
+                // The automatic check (quiet) follows the Updates notification switch (Ted 2026-12-14); Settings > Updates and About
+                // still show the update.
+                if !quiet || settings.notices.shows(.updates) {
+                    setUpdateStage(.available, UpdateBanner.available("\(name) is available. You have \(AppInfo.versionName).", app: AppInfo.name))
+                }
                 if !quiet { offerUpdate(info) }
             } catch {
                 ActivityLog.log("Updates", "Couldn't check for updates: \(error.localizedDescription)")

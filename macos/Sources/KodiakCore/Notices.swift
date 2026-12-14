@@ -6,36 +6,51 @@ public enum NoticeKind: String, Codable, Sendable {
     case good, info, warning
 }
 
-/// Settings > General > Notifications (a pop-up, not a switch): which kinds show by themselves and how long a notice stays.
+/// What a notification is about (Ted 2026-12-14, Windows 0.9.75: "show specific notifications ... such as showing Updates
+/// notifications or not"). Each has its own switch in Settings > General > Notifications; `Notices.topics` lists them A to Z.
+public enum NoticeTopic: String, CaseIterable, Sendable {
+    case cleaningSafety = "cleaning-safety", driveSpace = "drive-space", driveHealth = "drive-health", resourceWatch = "resource-watch",
+         dueTools = "due-tools", updates
+}
+
+/// One kind of notification as the Notifications pop-up lists it.
+public struct NoticeTopicInfo: Sendable {
+    public let topic: NoticeTopic
+    public let label: String
+    public let caption: String
+    public let badge: NoticeKind
+}
+
+/// Settings > General > Notifications: Show Notifications (one touch, Ted 2026-12-14), which kinds show by themselves, and how
+/// long a notice stays.
 public struct NoticeChoices: Equatable, Sendable {
     public var seconds: Int
-    public var good: Bool
-    public var info: Bool
-    public var warnings: Bool
+    /// Show Notifications: off, Kodiak Cleaner shows nothing by itself; answers to a click still show.
+    public var on: Bool
+    /// The kinds turned off one by one.
+    public var off: Set<NoticeTopic>
     /// Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11), on by default ("disappears when minimized to the tray").
     public var clearWhenAway: Bool
     /// Keep Warnings Until I Close Them (Ted, 2026-12-11), off by default.
     public var keepWarnings: Bool
 
-    public init(seconds: Int = Notices.defaultSeconds, good: Bool = true, info: Bool = true, warnings: Bool = true,
+    public init(seconds: Int = Notices.defaultSeconds, on: Bool = true, off: Set<NoticeTopic> = [],
                 clearWhenAway: Bool = true, keepWarnings: Bool = false) {
         self.seconds = Notices.normalize(seconds)
-        self.good = good
-        self.info = info
-        self.warnings = warnings
+        self.on = on
+        self.off = off
         self.clearWhenAway = clearWhenAway
         self.keepWarnings = keepWarnings
     }
 
-    /// An answer to something the person just asked for (like Check for Updates in the menu bar menu) always shows.
-    public func shows(_ kind: NoticeKind, asked: Bool = false) -> Bool {
-        if asked { return true }
-        switch kind {
-        case .good: return good
-        case .info: return info
-        case .warning: return warnings
-        }
+    /// Whether a notification about this topic shows. An answer to something the person just asked for (like Check for Updates
+    /// in the menu bar menu) always shows.
+    public func shows(_ topic: NoticeTopic, asked: Bool = false) -> Bool {
+        asked || (on && !off.contains(topic))
     }
+
+    /// Whether a notification of any kind can show by itself.
+    public var showsAny: Bool { on && Notices.topics.contains { !off.contains($0.topic) } }
 
     public var hidesByItself: Bool { seconds > 0 }
 
@@ -49,6 +64,40 @@ public struct NoticeChoices: Equatable, Sendable {
 }
 
 public enum Notices {
+    /// Every kind of notification Kodiak Cleaner for Mac shows, A to Z by name (the Windows list without Startup Items to Review
+    /// and Still Running in the Tray, which macOS has no notification for: the Keep List review is a pop-up in the window).
+    public static let topics: [NoticeTopicInfo] = [
+        NoticeTopicInfo(topic: .cleaningSafety, label: "Cleaning Stopped for Safety",
+                        caption: "A scheduled cleaning stopped because it was much bigger than usual. Best left on.", badge: .warning),
+        NoticeTopicInfo(topic: .driveSpace, label: "Drive Almost Full",
+                        caption: "A drive dropped below the free space picked in Warn Me When a Drive Is Almost Full.", badge: .warning),
+        NoticeTopicInfo(topic: .driveHealth, label: "Drive Health Problems",
+                        caption: "A scheduled Drive Health scan found a drive that needs a look. Best left on.", badge: .warning),
+        NoticeTopicInfo(topic: .resourceWatch, label: "Resource Watch Alerts",
+                        caption: "A program is using more than usual, or Hidden Activity found a crypto miner or a hidden process.", badge: .warning),
+        NoticeTopicInfo(topic: .dueTools, label: "Tools That Are Due",
+                        caption: "Tools that haven't run for a while, and tools that ran by themselves.", badge: .good),
+        NoticeTopicInfo(topic: .updates, label: "Updates",
+                        caption: "A new version found by the automatic check, and its download. Check for Updates still answers when you click it.", badge: .info),
+    ]
+
+    public static func info(_ topic: NoticeTopic) -> NoticeTopicInfo { topics.first { $0.topic == topic }! }
+
+    /// The kinds turned off, as saved (their keys, A to Z by name).
+    public static func saveOff(_ off: Set<NoticeTopic>) -> [String] { topics.filter { off.contains($0.topic) }.map(\.topic.rawValue) }
+
+    /// The saved keys read back; unknown keys are skipped.
+    public static func readOff(_ saved: [String]) -> Set<NoticeTopic> {
+        Set(saved.compactMap { NoticeTopic(rawValue: $0.trimmingCharacters(in: .whitespaces).lowercased()) })
+    }
+
+    /// Kinds turned off with the old Good News / Updates and Progress / Warnings switches stay off.
+    public static func fromOldSwitches(good: Bool, info: Bool, warnings: Bool) -> Set<NoticeTopic> {
+        Set(topics.filter {
+            switch $0.badge { case .good: return !good; case .info: return !info; case .warning: return !warnings }
+        }.map(\.topic))
+    }
+
     /// Two minutes, Ted's example.
     public static let defaultSeconds = 120
 
@@ -84,20 +133,25 @@ public enum Notices {
         return s == 60 ? "1 minute" : "\(s / 60) minutes"
     }
 
-    /// The line under Notifications in Settings: what shows and how long it stays.
+    /// The line under Notifications in Settings: what shows and how long it stays (same words as Windows).
     public static func summary(_ c: NoticeChoices) -> String {
-        let kinds = [("good news", c.good), ("updates and progress", c.info), ("warnings", c.warnings)].filter(\.1).map(\.0)
+        if !c.on { return "Off: Kodiak Cleaner doesn't show notifications by itself. Answers to something you click still show." }
+        let off = topics.filter { c.off.contains($0.topic) }.map(\.label)
+        let on = topics.filter { !c.off.contains($0.topic) }.map(\.label)
         let what: String
-        switch kinds.count {
-        case 0: what = "Only answers to something you asked for are shown"
-        case 3: what = "Good news, updates and progress, and warnings are shown"
-        case 1: what = "Only \(kinds[0]) \(kinds[0] == "warnings" ? "are" : "is") shown"
-        default: what = kinds[0].prefix(1).uppercased() + kinds[0].dropFirst() + " and \(kinds[1]) are shown"
-        }
+        if off.isEmpty { what = "Every notification is on" }
+        else if on.isEmpty { what = "Only answers to something you click are shown" }
+        else if off.count <= 3 { what = "On, except \(join(off))" }
+        else { what = "Only \(join(on)) \(on.count == 1 ? "is" : "are") on" }
         let stay = c.hidesByItself ? "they hide by themselves after \(hideText(c.seconds))" : "they stay \(hideText(c.seconds))"
-        let kept = c.keepWarnings && c.hidesByItself && c.warnings ? " Warnings stay until you close them." : ""
+        let kept = c.keepWarnings && c.hidesByItself ? " Warnings stay until you close them." : ""
         let away = c.clearWhenAway ? " They're cleared when the window closes or minimizes." : ""
         return "\(what); \(stay).\(kept)\(away)"
+    }
+
+    /// "A", "A and B", "A, B and C".
+    static func join(_ items: [String]) -> String {
+        items.count == 1 ? items[0] : items.dropLast().joined(separator: ", ") + " and " + items[items.count - 1]
     }
 }
 

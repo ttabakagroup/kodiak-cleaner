@@ -1,5 +1,14 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [Unreleased]
+
+### New
+- Notifications can be turned off in one touch, as the Windows edition 0.9.75: the switch beside Notifications in Settings > General > Pop-Ups and Alerts stops every notification Kodiak Cleaner shows by itself. Answers to something you click, like Check for Updates, still show.
+- Choose (was Change) lists each kind of notification with its own switch: Cleaning Stopped for Safety, Drive Almost Full, Drive Health Problems, Resource Watch Alerts, Tools That Are Due and Updates. With Updates off, a new version found by the automatic check no longer shows the banner; Settings > Updates and About still have it. These replace the Good News, Updates and Progress, and Warnings switches; anything you had turned off stays off.
+
+### Improved
+- How long notices stay is now under Advanced in the Notifications pop-up, which remembers whether you left it open, and the pop-up scrolls when it's taller than the screen.
+
 ## [0.8.41 Dev] - 2026-12-14
 
 ### Improved

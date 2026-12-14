@@ -51,6 +51,13 @@ public struct AppSettings: Codable, Equatable {
     public var showTimeGuide = true
     /// Settings > General > Notifications (Windows 0.9.64): how long notices stay (0 = until closed) and which kinds show.
     public var noticeSeconds = Notices.defaultSeconds
+    /// Show Notifications (Ted 2026-12-14, Windows 0.9.75): off, Kodiak Cleaner shows nothing by itself.
+    public var noticesOn = true
+    /// The kinds of notification turned off one by one (`NoticeTopic` keys), e.g. "updates".
+    public var noticesOff: [String] = []
+    /// The Notifications pop-up's Advanced section (How Long Notices Stay) was left open.
+    public var noticesAdvanced = false
+    /// The Good News / Updates and Progress / Warnings switches before 0.8.42: only read once, to keep a kind turned off.
     public var noticeGood = true
     public var noticeInfo = true
     public var noticeWarnings = true
@@ -61,7 +68,7 @@ public struct AppSettings: Codable, Equatable {
     public var noticeKept = ""
     public var noticeKeptKind = "info"
     public var notices: NoticeChoices {
-        NoticeChoices(seconds: noticeSeconds, good: noticeGood, info: noticeInfo, warnings: noticeWarnings,
+        NoticeChoices(seconds: noticeSeconds, on: noticesOn, off: Notices.readOff(noticesOff),
                       clearWhenAway: noticeClearWhenAway, keepWarnings: noticeKeepWarnings)
     }
     /// Ready Tools (Windows 0.9.63's [Performance], Ted 2026-12-10): Optimized Mode (every tool ready, off), Ready the Tools
@@ -182,6 +189,10 @@ public struct AppSettings: Codable, Equatable {
         noticeGood = get(.noticeGood, d.noticeGood)
         noticeInfo = get(.noticeInfo, d.noticeInfo)
         noticeWarnings = get(.noticeWarnings, d.noticeWarnings)
+        noticesOn = get(.noticesOn, d.noticesOn)
+        noticesAdvanced = get(.noticesAdvanced, d.noticesAdvanced)
+        noticesOff = c.contains(.noticesOff) ? get(.noticesOff, d.noticesOff)
+            : Notices.saveOff(Notices.fromOldSwitches(good: noticeGood, info: noticeInfo, warnings: noticeWarnings))
         noticeClearWhenAway = get(.noticeClearWhenAway, d.noticeClearWhenAway)
         noticeKeepWarnings = get(.noticeKeepWarnings, d.noticeKeepWarnings)
         noticeKept = get(.noticeKept, d.noticeKept)

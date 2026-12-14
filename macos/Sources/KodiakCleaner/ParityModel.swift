@@ -49,9 +49,10 @@ extension AppModel {
     /// The notice bar at the top of the page (Windows 0.9.64): good news with a green checkmark, warnings with the warning sign.
     /// It hides by itself after Settings > General > Notifications' time. asked is true for answers to a click, which always
     /// show; notices that come by themselves follow the kinds chosen there.
-    func showNotice(_ text: String, kind: NoticeKind = .info, asked: Bool = true) {
-        guard settings.notices.shows(kind, asked: asked) else {
-            ActivityLog.log("Notifications", "Not shown (\(kind.rawValue) turned off): \(text)")
+    /// topic is the kind of notification a notice that came by itself belongs to (Ted 2026-12-14); answers to a click have none.
+    func showNotice(_ text: String, kind: NoticeKind = .info, asked: Bool = true, topic: NoticeTopic? = nil) {
+        if !asked, let topic, !settings.notices.shows(topic) {
+            ActivityLog.log("Notifications", "Not shown (\(Notices.info(topic).label) turned off): \(text)")
             return
         }
         notice = text
@@ -81,13 +82,13 @@ extension AppModel {
         if warned.sorted() != settings.lowSpaceWarned { settings.lowSpaceWarned = warned.sorted() }
         for volume in warn {
             let text = LowSpace.message(name: volume.name, free: volume.free, total: volume.total)
-            showNotice(text, kind: .warning, asked: false)
-            postNotification("Drive Almost Full", text, kind: .warning)
+            showNotice(text, kind: .warning, asked: false, topic: .driveSpace)
+            postNotification("Drive Almost Full", text, kind: .warning, topic: .driveSpace)
         }
     }
 
-    func postNotification(_ title: String, _ body: String, kind: NoticeKind = .info, asked: Bool = false) {
-        guard Bundle.main.bundleIdentifier != nil, settings.notices.shows(kind, asked: asked) else { return }
+    func postNotification(_ title: String, _ body: String, kind: NoticeKind = .info, topic: NoticeTopic, asked: Bool = false) {
+        guard Bundle.main.bundleIdentifier != nil, settings.notices.shows(topic, asked: asked) else { return }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
