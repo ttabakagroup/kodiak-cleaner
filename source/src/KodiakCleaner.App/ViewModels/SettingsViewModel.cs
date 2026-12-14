@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using KodiakCleaner.Core.About;
@@ -657,7 +657,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         get => S.StartWithWindows;
         set
         {
-            Apply(value, v => { Integration.SetStartWithWindows(v); S.StartWithWindows = v; });
+            Apply(value, v =>
+            {
+                Integration.SetStartWithWindows(v);
+                S.StartWithWindows = v;
+                // The no-prompt task goes with it when only Start as Administrator Without Asking used it (needs administrator rights;
+                // a standard user's change leaves the task, and the sign-in entry it serves is gone anyway).
+                if (S.StartAsAdminAtSignIn && Elevation.IsAdministrator && Integration.CanSkipUac) Integration.SyncNoPromptTask();
+            });
             OnPropertyChanged(nameof(StartInTray));
         }
     }
@@ -677,6 +684,42 @@ public sealed partial class SettingsViewModel : ObservableObject
             StartWithWindows = value;
         }
     }
+
+    /// <summary>
+    /// Start as Administrator Without Asking (Ted, 2026-12-14: "keep the current startup method, then add this as a secondary option"):
+    /// the sign-in start still comes from the same Run entry, then hands over to the no-prompt task, so Kodiak Cleaner opens with
+    /// administrator rights and Windows doesn't ask. Installed (MSI) copy only, like Skip UAC; turning it on or off needs the rights.
+    /// </summary>
+    public bool StartAsAdminAtSignIn
+    {
+        get => S.StartAsAdminAtSignIn && Integration.CanSkipUac;
+        set => Apply(value, v =>
+        {
+            if (!Elevation.IsAdministrator)
+            {
+                Elevation.OfferRestart("Turning this on or off needs administrator rights.");
+                return;
+            }
+            S.StartAsAdminAtSignIn = v;
+            try { Integration.SyncNoPromptTask(); }
+            catch (InvalidOperationException) { S.StartAsAdminAtSignIn = !v; throw; }
+            KodiakCleaner.Core.Util.ActivityLog.Write("Settings", v
+                ? "Start as Administrator Without Asking turned on: the start when you sign in gets administrator rights without the Windows prompt."
+                : "Start as Administrator Without Asking turned off.");
+        });
+    }
+
+    public string StartAsAdminNote => Integration.CanSkipUac
+        ? "When you sign in, Kodiak Cleaner opens with administrator rights and Windows doesn't ask for permission. Turning this on or off needs administrator rights."
+        : Integration.IsStore
+            ? "Not available in the Microsoft Store version. Windows starts Store apps from a folder other programs can change, so a no-prompt start could be misused."
+            : "Only available when Kodiak Cleaner is installed with the MSI (a portable copy could be swapped out by other programs).";
+
+    public bool CanStartAsAdminAtSignIn => Integration.CanSkipUac;
+
+    /// <summary>The short warning under the switch (Ted asked for one), shown wherever the switch can be used.</summary>
+    public const string StartAsAdminWarning = "Kodiak Cleaner will start as administrator automatically every time you sign in. Only turn this on if you trust everyone who uses this Windows account.";
+    public string StartAsAdminWarningText => StartAsAdminWarning;
 
     public IReadOnlyList<StartModeOption> StartModes => StartModeOption.All;
 
@@ -1294,8 +1337,9 @@ public sealed partial class SettingsViewModel : ObservableObject
                 Elevation.OfferRestart("Turning this on or off needs administrator rights.");
                 return;
             }
-            Integration.SetSkipUac(v);
             S.SkipUac = v;
+            try { Integration.SyncNoPromptTask(); } // kept while Start as Administrator Without Asking still uses it
+            catch (InvalidOperationException) { S.SkipUac = !v; throw; }
         });
     }
 
@@ -1557,7 +1601,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void Reset()
     {
         if (!Dialogs.Confirm("Restore all settings to their defaults? Your cleaner selections are reset too.")) return;
-        var wasSkipUac = S.SkipUac;
+        bool hadSkipUac = S.SkipUac, hadAdminAtSignIn = S.StartAsAdminAtSignIn;
+        var wasSkipUac = hadSkipUac || hadAdminAtSignIn;
         Settings.Reset();
         TaskManagerTools.UpdateListening(); // the CPU readout by the clock is off again and remembered programs are forgotten
         if (wasSkipUac && Elevation.IsAdministrator)
@@ -1566,7 +1611,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
         else if (wasSkipUac)
         {
-            S.SkipUac = true; // can't remove the task without admin rights; keep the setting truthful
+            // can't remove the task without admin rights; keep the settings truthful
+            S.SkipUac = hadSkipUac;
+            S.StartAsAdminAtSignIn = hadAdminAtSignIn;
             S.Save();
         }
         Integration.SyncAll();

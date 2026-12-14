@@ -514,6 +514,14 @@ privacy first, local first, security paramount, convenient, practical and useful
   `EarlyHandOff.TryHandOff` before settings, WPF and Skip UAC/Always Admin; a plain start (Core `StartHandOff.IsPlainStart`: no args, open
   switches, --startup, --activate, --page=) goes straight to the open copy with `--launched=<tick>` so SlowOpen times it from the start.
   Skip UAC never runs the task while a copy is open. Anything else still starts App. `StartHandOffTests`.
+- No-prompt task (Ted, 2026-12-14: "it asks for admin permissions when it starts up"): one task `<Id>\SkipUAC` (HighestAvailable, runs the
+  exe with /elevated) serves Skip the User Account Control Prompt (every start) and Start as Administrator Without Asking (`[General]
+  StartAsAdminAtSignIn`, sub-setting under Start Kodiak Cleaner When Windows Starts, with a WarnText warning; only the --startup start).
+  `Integration.SyncNoPromptTask` keeps it while either uses it; installed (MSI) copy only; changing either needs administrator rights.
+  The Run entry stays the start method. Task Scheduler can't pass arguments, so `TryLaunchViaTask(args)` writes them to
+  %TEMP%\<Id>-start.txt and the elevated copy takes them (`TakeTaskStartArgs`); Core `ElevatedStartArgs` allows only window-opening ones
+  (open switches, --startup, --activate, --updated, --restarted, --page=<key>), 60 s old at most; anything else asks Windows as before
+  (another program must never get Kodiak Cleaner's jobs run as administrator through the task). `ElevatedStartArgsTests`.
 - Single instance (0.8.48): the hand-off pipe allows this person's account (`WindowsIdentity.User`), never `PipeOptions.CurrentUserOnly`, which only lets in the token owner (Administrators for an elevated copy) and so dropped every normal launch's hand-off.
 - Disk Analyzer (Ted, 2026-10-12): `DiskAnalyzerPickWindow` picks All Drives (local only), Individual Drives (ticked, network too) or Folder from a
   dropdown (Ted, 2026-10-22; fixed 760x660 window, the drive cards scroll, Select All/Clear); drives are read in the background with 5 s each. `DiskAnalyzer.Scan` keeps folders only (paths worked out from the parent, per-kind byte totals), reads

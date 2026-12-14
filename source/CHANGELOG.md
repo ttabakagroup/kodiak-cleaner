@@ -3,6 +3,14 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.74 Beta] - 2026-12-14
+
+### New
+- Settings > General has a new switch under Start Kodiak Cleaner When Windows Starts: Start as Administrator Without Asking. When you sign in, Kodiak Cleaner opens with administrator rights and Windows doesn't ask for permission. It starts the same way as before, then hands over to a task that only Kodiak Cleaner's installed copy can use. A short warning under the switch says that Kodiak Cleaner will start as administrator automatically. Turning it on or off needs administrator rights, and it's only in the installed (MSI) copy.
+
+### Fixed
+- With Skip the User Account Control Prompt on, Windows still asked for permission when Kodiak Cleaner started at sign-in, and when it was opened on a page from the jump list. Those starts now go through the no-prompt task too.
+
 ## [0.9.73 Beta] - 2026-12-14
 
 ### Faster

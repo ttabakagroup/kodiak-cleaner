@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using KodiakCleaner.Core.Cleaning;
 using KodiakCleaner.Core.Util;
 
@@ -343,6 +343,9 @@ public sealed class Settings
 
     /// <summary>Start Kodiak Cleaner When Windows Starts (Ted, 2026-11-27, for Resource Watch): one HKCU Run entry, off by default.</summary>
     public bool StartWithWindows { get; set; }
+    /// <summary>Start as Administrator Without Asking (Ted, 2026-12-14): the sign-in start goes through the no-prompt task
+    /// (<see cref="Integration.SyncNoPromptTask"/>), so Windows doesn't ask. Installed (MSI) copy only; off by default.</summary>
+    public bool StartAsAdminAtSignIn { get; set; }
     /// <summary>How a start from that entry opens (Ted, 2026-11-28): hidden in the system tray, minimized on the taskbar or as a
     /// normal window. [General] StartAs; older settings had StartInTray (on = tray, off = minimized), read when StartAs is missing.</summary>
     public StartMode StartAs { get; set; } = StartMode.Tray;
@@ -640,6 +643,7 @@ public sealed class Settings
         JumpList = ini.GetBool("Advanced", "JumpList", JumpList);
         KeepActivityLog = ini.GetBool("Advanced", "KeepActivityLog", KeepActivityLog);
         StartWithWindows = ini.GetBool("General", "StartWithWindows", StartWithWindows);
+        StartAsAdminAtSignIn = ini.GetBool("General", "StartAsAdminAtSignIn", StartAsAdminAtSignIn);
         StartAs = Enum.TryParse<StartMode>(ini.Get("General", "StartAs"), true, out var startAs) && Enum.IsDefined(startAs) ? startAs
             : ini.GetBool("General", "StartInTray", true) ? StartMode.Tray : StartMode.Minimized;
         OpenAs = Enum.TryParse<StartMode>(ini.Get("General", "OpenAs"), true, out var openAs) && Enum.IsDefined(openAs) ? openAs : StartMode.Window;
@@ -806,6 +810,7 @@ public sealed class Settings
         ini.Set("Advanced", "JumpList", JumpList);
         ini.Set("Advanced", "KeepActivityLog", KeepActivityLog);
         ini.Set("General", "StartWithWindows", StartWithWindows);
+        ini.Set("General", "StartAsAdminAtSignIn", StartAsAdminAtSignIn);
         ini.Set("General", "StartAs", StartAs.ToString());
         ini.Set("General", "OpenAs", OpenAs.ToString());
         ini.Set("Resource Watch", "Enabled", ResourceWatch);

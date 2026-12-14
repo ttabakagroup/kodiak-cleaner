@@ -58,7 +58,7 @@ public class StartHandOffTests
         var main = App("Program.cs");
         Assert.True(main.IndexOf("EarlyHandOff.TryHandOff", StringComparison.Ordinal) < main.IndexOf("new App()", StringComparison.Ordinal));
         var start = App("App.xaml.cs");
-        Assert.Contains("!SingleInstance.IsRunning && Integration.TryLaunchViaTask()", start);
+        Assert.Contains("!SingleInstance.IsRunning && Integration.TryLaunchViaTask(args)", start);
         Assert.Contains("StartHandOff.TakeLaunched", start);
         Assert.Contains("StartHandOff.StartupArg", App("Integration.cs"));
     }

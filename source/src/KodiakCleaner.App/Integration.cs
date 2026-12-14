@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Security;
 using System.Security.Principal;
@@ -302,9 +302,33 @@ public static class Integration
     /// Starts the elevated copy through the task. Returns false if the task is missing. A Dev install updated to Beta still
     /// has the Dev build's task (it runs the same exe) until the elevated copy moves it over, so that one is tried too.
     /// </summary>
-    public static bool TryLaunchViaTask() =>
-        new[] { AppInfo.Id }.Concat(AppInfo.OtherChannels.Select(AppInfo.IdFor))
+    public static bool TryLaunchViaTask(IReadOnlyCollection<string>? args = null)
+    {
+        // The elevated copy reads these (Task Scheduler can't pass arguments); a plain start clears any left over.
+        try { KodiakCleaner.Core.Util.ElevatedStartArgs.Write(TaskStartArgsFile, args ?? [], DateTime.UtcNow); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { if (args is { Count: > 0 }) return false; }
+        bool ran = new[] { AppInfo.Id }.Concat(AppInfo.OtherChannels.Select(AppInfo.IdFor))
             .Any(id => RunSchtasks($"/Run /TN \"{SkipUacTaskFor(id)}\"", ignoreErrors: true) == 0);
+        if (!ran) KodiakCleaner.Core.Util.ElevatedStartArgs.Delete(TaskStartArgsFile);
+        return ran;
+    }
+
+    /// <summary>Per user (the elevated copy runs as the same person, so it sees the same Temp folder).</summary>
+    private static string TaskStartArgsFile => Path.Combine(Path.GetTempPath(), AppInfo.Id + "-start.txt");
+
+    /// <summary>The arguments the start that ran the no-prompt task left for this copy (read once, then deleted).</summary>
+    public static string[] TakeTaskStartArgs() =>
+        KodiakCleaner.Core.Util.ElevatedStartArgs.Take(TaskStartArgsFile, DateTime.UtcNow);
+
+    /// <summary>
+    /// The no-prompt task is kept while either setting uses it: Skip the User Account Control Prompt (every start) or Start as
+    /// Administrator Without Asking (Ted, 2026-12-14: only the start when you sign in). Needs administrator rights.
+    /// </summary>
+    public static void SyncNoPromptTask()
+    {
+        var s = Settings.Current;
+        SetSkipUac(CanSkipUac && (s.SkipUac || (s.StartWithWindows && s.StartAsAdminAtSignIn)));
+    }
 
     internal static int RunSchtasks(string args, bool ignoreErrors)
     {
@@ -371,6 +395,9 @@ public static class Integration
         TryQuietly(MoveFromOtherChannels);
         TryQuietly(() => SetCleanOnStartup(s.CleanOnStartup));
         TryQuietly(() => SetStartWithWindows(s.StartWithWindows));
+        // Start as Administrator Without Asking: puts the no-prompt task back if something removed it (checked only when it's on).
+        if (s.StartWithWindows && s.StartAsAdminAtSignIn && !s.SkipUac && Elevation.IsAdministrator && CanSkipUac)
+            TryQuietly(() => { if (!TaskExists(TaskName)) SetSkipUac(true); });
         TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu, "the setting is " + (s.RecycleBinMenu ? "on" : "off") + " at start"));
         TryQuietly(() => RecycleBinMenuCheck.SyncTask(s.RecycleBinMenu));
         // Only when on or still listed, so a PC that never used it never gets its PATH touched (a moved portable copy is followed).
@@ -401,7 +428,7 @@ public static class Integration
         var s = Settings.Current;
         foreach (var id in AppInfo.OtherChannels.Select(AppInfo.IdFor).Where(TaskFolderExists))
         {
-            if (s.SkipUac && Elevation.IsAdministrator && CanSkipUac && TaskExists(SkipUacTaskFor(id)))
+            if ((s.SkipUac || s.StartAsAdminAtSignIn) && Elevation.IsAdministrator && CanSkipUac && TaskExists(SkipUacTaskFor(id)))
                 SetSkipUac(true); // makes this channel's task, then deletes the old one
             foreach (var schedule in s.Schedules)
             {

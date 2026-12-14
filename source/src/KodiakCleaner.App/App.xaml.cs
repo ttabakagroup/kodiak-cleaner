@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Threading;
 using KodiakCleaner.Core.RegistryTools;
 using KodiakCleaner.Core.Util;
@@ -45,6 +45,10 @@ public partial class App : Application
         // Reports, cleaning records and run logs older than Keep Reports and Logs For go (Ted, 2026-12-05), off the start-up path.
         _ = Task.Run(CleanReports.PruneNow);
         var args = startArgs;
+        // Started by the no-prompt task (Skip UAC or Start as Administrator Without Asking): Task Scheduler can't pass arguments,
+        // so the start that ran it left them in a file (Ted, 2026-12-14). Only window-opening ones are ever taken.
+        if (Elevation.IsAdministrator && args.Contains(Integration.ElevatedArg, StringComparer.OrdinalIgnoreCase))
+            args = [.. args, .. Integration.TakeTaskStartArgs()];
 
         // Startup / jump-list clean: no window at all.
         if (args.Any(a => a.Equals(Integration.AutoCleanArg, StringComparison.OrdinalIgnoreCase)))
@@ -108,11 +112,14 @@ public partial class App : Application
             args = ["--tray"];
         }
 
-        // "Skip UAC": hand over to the elevated scheduled task.
-        // (A start with only --tray, --minimized or --window still goes through it; the elevated copy then follows Open As.)
+        // "Skip UAC": hand over to the elevated scheduled task. Start as Administrator Without Asking (Ted, 2026-12-14) does the
+        // same for the sign-in start only. Window-opening arguments (--startup, --page=, --updated...) go through a file, since Task
+        // Scheduler can't pass them; until 0.9.74 any of them skipped the task, so the sign-in start showed Windows' prompt.
         // Never while a copy is open: that copy takes this start over (a third copy through Task Scheduler only cost seconds, Ted 2026-12-13).
-        if (scheduledNotice is null && !Elevation.IsAdministrator && Settings.Current.SkipUac && Integration.CanSkipUac && OpenSwitches.Take(args).Others.Length == 0 &&
-            !SingleInstance.IsRunning && Integration.TryLaunchViaTask())
+        bool signInStart = args.Contains(Integration.StartupArg, StringComparer.OrdinalIgnoreCase);
+        if (scheduledNotice is null && !Elevation.IsAdministrator && Integration.CanSkipUac &&
+            (Settings.Current.SkipUac || (signInStart && Settings.Current.StartAsAdminAtSignIn)) &&
+            KodiakCleaner.Core.Util.ElevatedStartArgs.AllSafe(args) && !SingleInstance.IsRunning && Integration.TryLaunchViaTask(args))
         {
             Shutdown();
             return;

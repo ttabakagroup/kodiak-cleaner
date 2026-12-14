@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 <img src="../website/github/images/kodiak-cleaner-logo-512.png" alt="Kodiak Cleaner logo" width="128">
 
@@ -138,7 +138,7 @@ The first time Kodiak Cleaner starts, **Getting Started** walks you through the 
 Tips:
 - Use the search box to find any item, and **Sort By** to order the list (Default, A to Z, Last Cleaned, Most Space Freed or Largest Found).
 - Browsers are skipped while they're open, so close them first.
-- Some items need administrator rights. Pages that need them, or run faster with them, say what for at the top with a **Restart as Administrator** button, and a step that can't run offers the restart right away (Kodiak Cleaner opens again on the same page). Or turn on **Always Start as Administrator** under **Settings > Advanced**.
+- Some items need administrator rights. Pages that need them, or run faster with them, say what for at the top with a **Restart as Administrator** button, and a step that can't run offers the restart right away (Kodiak Cleaner opens again on the same page). Or turn on **Always Start as Administrator** under **Settings > Advanced**, or **Start as Administrator Without Asking** under **Start Kodiak Cleaner When Windows Starts** in **Settings > General** (installed copy only: the start when you sign in gets administrator rights without the Windows prompt).
 
 ### Fix Registry Problems
 
@@ -498,7 +498,7 @@ Every setting is a switch and is saved straight away. Pages are A to Z under eac
 | **Command Line** | Every command-line switch, exit code and `--page=` key, with a Copy button for each example (see [Command Line](#command-line)). |
 | **Contact & Feedback** | Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. Send Usage Report and Send Log Report show a whole report (which tools you use and how often, or recent errors and, under Advanced, whole logs) and send it to Ted only when you press Send. |
 | **FAQ** | Plain answers about going online, moving to a new PC, undoing a change, Supporter codes, updates, safety, Reset to Default and where backups are. Works offline. |
-| **General** | What's New after updates, the Beta notice, minimize or close to the system tray, the page it opens to (Open To) and the Running Tasks window when you come back from the tray, the sidebar width and paperclip lock, the Recycle Bin menu and Jump List tasks. |
+| **General** | What's New after updates, the Beta notice, minimize or close to the system tray, the page it opens to (Open To) and the Running Tasks window when you come back from the tray, starting with Windows (and Start as Administrator Without Asking), the sidebar width and paperclip lock, the Recycle Bin menu and Jump List tasks. |
 | **Protect** | Back Up Now saves the registry areas Kodiak Cleaner can change into one `.reg` file (the very large ones are backed up with each fix instead), with an optional prompt before each registry fix. Back up, open or reset the settings file. |
 | **Tools** | Every tool A to Z with a switch. Turn one off to hide it from Favorites and Tools in the sidebar; turn it back on and it returns to the same place. **Show Every Tool** brings them all back, and so does Reset to Default. A hidden tool leaves the jump list too, but still opens with `--page=`. |
 | **Updates** | Check Now (also on the About page as Check for Updates). Check for Updates Automatically (off by default) looks for a new version as often as you pick (On Startup, Every Hour, Every 4 Hours, Daily, Every 3 Days, Weekly, Twice a Month or Monthly) and tells you when one is out. Download and Install Updates Automatically (off by default) also downloads it and installs it when you close Kodiak Cleaner. |

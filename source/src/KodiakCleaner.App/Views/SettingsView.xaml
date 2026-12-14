@@ -1,4 +1,4 @@
-<UserControl x:Class="KodiakCleaner.App.Views.SettingsView"
+﻿<UserControl x:Class="KodiakCleaner.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:KodiakCleaner.App"
@@ -158,6 +158,17 @@
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Open As When Windows Starts" Style="{StaticResource SubSettingTitle}" />
                             <TextBlock Text="In the system tray, with nothing on screen, is the usual choice." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <!-- Start as Administrator Without Asking (Ted, 2026-12-14): under the existing start option, with a short warning. -->
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding StartWithWindows}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartAsAdminAtSignIn}" IsEnabled="{Binding CanStartAsAdminAtSignIn}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Start as Administrator Without Asking" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="{Binding StartAsAdminNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding StartAsAdminWarningText}" Style="{StaticResource Caption}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding CanStartAsAdminAtSignIn, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
