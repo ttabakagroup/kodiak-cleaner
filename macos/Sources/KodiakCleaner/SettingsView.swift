@@ -242,9 +242,17 @@ private struct GeneralSettings: View {
                       isOn: $model.settings.startInMenuBar)
         }
         Card(title: "Pop-Ups and Alerts", subtitle: "What Kodiak Cleaner may tell you about. The low space alert checks every 10 minutes while Kodiak Cleaner is open.") {
-            // A pop-up rather than a switch (Ted 2026-12-10, Windows 0.9.64): how long notices stay and which kinds show.
+            // A pop-up for which notices show and how long they stay (Ted 2026-12-10, Windows 0.9.64); the switch turns every
+            // notification off in one touch (Ted 2026-12-14, Windows 0.9.75), Choose picks them one by one.
             PickerRow(title: "Notifications", help: Notices.summary(model.settings.notices)) {
-                Button { model.sheet = .notifications } label: { Label("Change", systemImage: "pencil") }.kcButton(.secondary)
+                HStack(spacing: 16) {
+                    Button { model.sheet = .notifications } label: { Label("Choose", systemImage: "pencil") }.kcButton(.secondary)
+                    Toggle("Show Notifications", isOn: Binding(get: { model.settings.noticesOn }, set: { on in
+                        model.settings.noticesOn = on
+                        ActivityLog.log("Settings", "Notifications: " + Notices.summary(model.settings.notices))
+                    }))
+                    .toggleStyle(KCSwitchStyle()).labelsHidden()
+                }
             }
             // Greyed out until Kodiak Cleaner has started 10 times; Supporters have it off for good.
             SwitchRow(title: "Remind Me to Support Kodiak Cleaner at Startup",
@@ -319,8 +327,10 @@ private struct ApplicationSettings: View {
 
     var body: some View {
         PageHeader(title: "Application", subtitle: "Your settings, backups and history, and where they're kept.")
-        Card(title: "Backups, Logs and Reports", subtitle: "Settings, backups and history stay in your own Library folder.") {
-            fileRow("Where Backups Are Kept", Paths.backups)
+        // Open Folder beside the title, where they're kept underneath (as Windows, Ted 2026-12-14).
+        Card(title: "Backups, Logs and Reports", subtitle: "Settings, backups and history stay in your own Library folder.",
+             titleButton: ("Open Folder", { model.openFolder(Paths.backups) })) {
+            fileRow("Where Backups Are Kept", Paths.backups, button: false)
         }
         Card(title: "Your Settings", subtitle: "All settings are saved in one file in your own Library folder.") {
             PickerRow(title: "Back Up Settings", help: "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first.") {
@@ -366,14 +376,14 @@ private struct ApplicationSettings: View {
         }
     }
 
-    private func fileRow(_ title: String, _ path: String) -> some View {
+    private func fileRow(_ title: String, _ path: String, button: Bool = true) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                 Caption(Paths.display(path))
             }
             Spacer()
-            Button("Show in Finder") { model.openFolder(path) }.kcButton(.secondary)
+            if button { Button("Show in Finder") { model.openFolder(path) }.kcButton(.secondary) }
         }
     }
 }

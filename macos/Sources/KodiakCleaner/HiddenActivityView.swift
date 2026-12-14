@@ -52,7 +52,7 @@ final class HiddenActivityWatch: ObservableObject {
     }
 
     private func notify(_ r: HiddenActivity.Result) {
-        guard AppModel.shared.settings.resourceUnusual, AppModel.shared.settings.notices.shows(.warning),
+        guard AppModel.shared.settings.resourceUnusual, AppModel.shared.settings.notices.shows(.resourceWatch),
               Bundle.main.bundleIdentifier != nil else { return }
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
         let today = f.string(from: Date())

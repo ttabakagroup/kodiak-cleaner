@@ -3,7 +3,7 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [Unreleased]
+## [0.9.75 Beta] - 2026-12-14
 
 ### New
 - Notifications can be turned off in one touch: the switch beside Notifications in Settings > General > Pop-Ups and Alerts stops every notification Kodiak Cleaner shows by itself. Answers to something you click, like Check for Updates, still show.

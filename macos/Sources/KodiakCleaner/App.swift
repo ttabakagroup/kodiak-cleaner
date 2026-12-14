@@ -188,6 +188,14 @@ enum LoginItem {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// The loading screen in the accent color (Windows 0.9.75), up before the main window is made; RootView takes it down.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        MainActor.assumeIsolated {
+            if AppModel.shared.settings.startInMenuBar && LoginItem.launchedAtLogin(notification) { return }
+            LoadingSplash.shared.show()
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let arguments = CommandLine.arguments
         MainActor.assumeIsolated {

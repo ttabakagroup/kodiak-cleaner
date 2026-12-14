@@ -28,6 +28,8 @@ struct RootView: View {
             .onAppear {
                 model.openMainWindow = { openWindow(id: "main") }
                 model.startup()
+                // The window is about to be on screen: the loading screen goes just after (Windows 0.9.75).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { LoadingSplash.shared.done() }
             }
             .onChange(of: model.settings.mode) { model.applyAppearance() }
     }

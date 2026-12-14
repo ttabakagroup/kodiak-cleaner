@@ -229,6 +229,15 @@ public enum Themes {
         return darker ? "#000000" : "#FFFFFF"
     }
 
+    /// Text on an accent fill (the loading screen, Windows 0.9.75): the scheme's own dark or light text-ready color (its page
+    /// background and its text), whichever side the accent suits, darkened or lightened only as far as it takes to read 4.5:1.
+    public static func textOnAccent(_ accent: String, _ first: String, _ second: String) -> String {
+        let firstDarker = contrast(first, "#000000") < contrast(second, "#000000")
+        let dark = firstDarker ? first : second, light = firstDarker ? second : first
+        let useDark = contrast(accent, "#000000") >= contrast(accent, "#FFFFFF")
+        return fit(useDark ? dark : light, against: [accent], need: 4.5, darker: useDark)
+    }
+
     /// The accent's shades for one scheme and mode: keep hue and saturation, move only the lightness until every use
     /// meets WCAG 2.2 AA (fills, switches and the focus ring 3:1; links and accent text 4.5:1, also on the tint; white
     /// button labels 4.5:1 on the primary fill). A color that already passes is kept exactly.
