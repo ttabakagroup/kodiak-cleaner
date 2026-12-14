@@ -1,4 +1,4 @@
-<UserControl x:Class="KodiakCleaner.App.Views.UndoCenterView"
+﻿<UserControl x:Class="KodiakCleaner.App.Views.UndoCenterView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Undo Center (clarity review feature, 0.9.43): every way to put back what Kodiak Cleaner changed, A to Z. -->
@@ -12,8 +12,9 @@
             </Button>
             <TextBlock Text="Every way to put back what Kodiak Cleaner changed, in one place. Files the Cleaner deleted, wiped free space and erased drives can't be brought back." TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
         </DockPanel>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding Places}" xmlns:views="clr-namespace:KodiakCleaner.App.Views" views:Placeholder.Title="Reading Backups…" views:Placeholder.Text="The ways to undo show here in a moment.">
+        <!-- No ScrollViewer of its own (Ted, 2026-12-14): Settings' page area scrolls this page. An inner one got endless height
+             there, so it never scrolled, yet it still swallowed the mouse wheel over the cards and the page didn't move. -->
+        <ItemsControl ItemsSource="{Binding Places}" xmlns:views="clr-namespace:KodiakCleaner.App.Views" views:Placeholder.Title="Reading Backups…" views:Placeholder.Text="The ways to undo show here in a moment.">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="16,12">
@@ -30,7 +31,6 @@
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+        </ItemsControl>
     </DockPanel>
 </UserControl>

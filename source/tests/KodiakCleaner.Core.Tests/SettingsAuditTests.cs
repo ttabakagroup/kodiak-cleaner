@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace KodiakCleaner.Core.Tests;
 
@@ -54,5 +54,19 @@ public class SettingsAuditTests
         Assert.Contains("Settings.Current.SkipUac && Settings.Current.AlwaysAdmin", app);
         var settings = File.ReadAllText(Repo.File(["src", "KodiakCleaner.App", "Settings.cs"]));
         Assert.Contains("if (SkipUac && !AlwaysAdmin) AlwaysAdmin = true;", settings);
+    }
+
+    /// <summary>
+    /// Settings pages scroll in Settings' own page area (Ted, 2026-12-14: Undo Center didn't scroll). A page view with its own ScrollViewer
+    /// gets endless height there, never scrolls, and still takes the mouse wheel, so the page doesn't move under the pointer.
+    /// </summary>
+    [Fact]
+    public void Settings_page_views_have_no_scroll_area_of_their_own()
+    {
+        var views = Regex.Matches(View, "<DataTemplate x:Key=\"\\w+Page\"><views:(\\w+) DataContext=").Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.Contains("UndoCenterView", views);
+        var nested = views.Where(v => File.ReadAllText(Repo.File(["src", "KodiakCleaner.App", "Views", v + ".xaml"])).Contains("<ScrollViewer")).ToList();
+        Assert.True(nested.Count == 0, "Settings page views with their own ScrollViewer: " + string.Join(", ", nested));
+        Assert.DoesNotContain("<ScrollViewer", SettingsPages);
     }
 }

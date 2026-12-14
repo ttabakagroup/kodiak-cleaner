@@ -16,6 +16,9 @@ the changes since your previous version, and About > See All Changes shows the f
 - How long notices stay is now under Advanced in the Notifications pop-up, which remembers whether you left it open, and the pop-up scrolls on small screens.
 - You can now highlight and copy text in Settings > FAQ: drag over a question or answer, then press Ctrl+C or right-click and choose Copy. Right-click > Select All picks the whole paragraph. The same works in the Terms of Use, the Privacy Policy and Why It Was Made.
 
+### Fixed
+- Settings > Undo Center scrolls again. The mouse wheel did nothing while the pointer was over its cards, so the ones further down could only be reached by dragging the scroll bar. Now the wheel scrolls the page from anywhere on it, like every other Settings page.
+
 ## [0.9.74 Beta] - 2026-12-14
 
 ### New
