@@ -1,0 +1,58 @@
+using System.Text.RegularExpressions;
+
+namespace KodiakCleaner.Core.Tests;
+
+/// <summary>
+/// Settings audit (Ted, 2026-12-14: "see if anything belongs in a subgroup for another setting ... make sure the styling matches"):
+/// every card opens with a help line in the IntroText style, and settings that belong to another sit under it.
+/// </summary>
+public class SettingsAuditTests
+{
+    private static string View => File.ReadAllText(Repo.File(["src", "KodiakCleaner.App", "Views", "SettingsView.xaml"]));
+
+    /// <summary>The settings pages (the Command Line help page and the rest after it are reference pages, not settings).</summary>
+    private static string SettingsPages
+    {
+        get
+        {
+            var v = View;
+            int from = v.IndexOf("x:Key=\"generalPage\"", StringComparison.Ordinal);
+            int to = v.IndexOf("x:Key=\"commandlinePage\"", StringComparison.Ordinal);
+            Assert.True(from > 0 && to > from);
+            return v[from..to];
+        }
+    }
+
+    [Fact]
+    public void Every_card_opens_with_an_intro_line()
+    {
+        var titles = Regex.Matches(SettingsPages, "<TextBlock Text=\"([^\"{]+)\" Style=\"\\{StaticResource SectionTitle\\}\" />\\s*(<[^>]*>)");
+        Assert.NotEmpty(titles);
+        var missing = titles.Where(m => !m.Groups[2].Value.Contains("IntroText") && !m.Groups[2].Value.StartsWith("<TextBlock Style=\"{StaticResource IntroText}\""))
+            .Select(m => m.Groups[1].Value).ToList();
+        Assert.True(missing.Count == 0, "Cards without an IntroText line: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void Card_help_never_uses_a_hand_made_caption()
+    {
+        Assert.DoesNotMatch("SectionTitle\\}\" />\\s*<TextBlock Text=\"[^\"{]+\"\\s*Style=\"\\{StaticResource Caption\\}\"", SettingsPages);
+    }
+
+    [Theory]
+    [InlineData("Show Running Tasks First")]
+    [InlineData("Restore Favorites")]
+    [InlineData("Skip the User Account Control Prompt")]
+    [InlineData("Start as Administrator Without Asking")]
+    public void Settings_that_belong_to_another_sit_under_it(string title) =>
+        Assert.Contains($"Text=\"{title}\" Style=\"{{StaticResource SubSettingTitle}}\"", View);
+
+    [Fact]
+    public void Skip_uac_only_acts_with_always_start_as_administrator()
+    {
+        var app = File.ReadAllText(Repo.File(["src", "KodiakCleaner.App", "App.xaml.cs"]));
+        Assert.Contains("Settings.Current.SkipUac && Settings.Current.AlwaysAdmin", app);
+        var settings = File.ReadAllText(Repo.File(["src", "KodiakCleaner.App", "Settings.cs"]));
+        Assert.Contains("if (SkipUac && !AlwaysAdmin) AlwaysAdmin = true;", settings);
+    }
+}

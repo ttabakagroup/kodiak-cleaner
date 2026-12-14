@@ -237,6 +237,7 @@ private struct GeneralSettings: View {
             }
             SwitchRow(title: "Show Running Tasks First", help: "When you open Kodiak Cleaner from the menu bar while something is still running, like a scan, a clean or a wipe, a Running Tasks window lists each one with its progress and a button to its page. When nothing is running, it opens to the page above.",
                       isOn: $model.settings.showRunningTasksFirst)
+                .subSetting() // settings audit (Windows 0.9.74): it changes what Open To does while something runs
             SwitchRow(title: "Start Kodiak Cleaner When You Log In", help: "Kodiak Cleaner starts by itself when you log in and waits in the menu bar, with nothing on screen. Click its icon to open it. Turned on for you when you turn on Close to the Menu Bar; turn it off here if you'd rather start it yourself.",
                       isOn: $model.settings.startInMenuBar)
         }
@@ -460,7 +461,7 @@ private struct TriggersSettings: View {
         Card(title: "Changes and Backups", subtitle: "Every change is recorded in Triggers History with a copy of the file first, and History can put it back. Launch agents for all users are turned off just for you. Launch daemons ask for your administrator password through macOS's own prompt, and Kodiak Cleaner never sees it.") {
             Caption("History is kept in \(Paths.display(Paths.triggersHistory))")
         }
-        Card(title: "What to Show") {
+        Card(title: "What to Show", subtitle: "Which entries the Triggers page lists.") {
             SwitchRow(title: "Hide Protected Items", help: "Hides Apple's own launch agents and daemons, which are part of macOS.",
                       isOn: $model.settings.hideProtected)
             SwitchRow(title: "Show System Triggers", help: "Includes launch agents and daemons that run for all users, and the system's shell files.",
@@ -564,7 +565,7 @@ private struct AppearanceSettings: View {
                 }
             }
         }
-        Card(title: "Color Scheme") {
+        Card(title: "Color Scheme", subtitle: "The colors of every page and window. Honey is free; Classic, Glacier and Lagoon come with a Supporter code.") {
             // Two tiles to a line (Ted, 0.8.15).
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 2),
                       alignment: .leading, spacing: 10) {
@@ -580,15 +581,15 @@ private struct AppearanceSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        Card(title: "Danger Warnings") {
+        Card(title: "Danger Warnings", subtitle: "How loudly Kodiak Cleaner marks steps that delete or erase things.") {
             SwitchRow(title: "Strong Danger Warnings",
                       help: "Makes risky steps stand out (on at first): Clean Everything turns red, Advanced Cleaning gets a red frame, and danger warnings and questions before deleting get black-and-yellow stripes. Drive Wiper's Entire Drive always shows them, because it erases whole drives.",
                       isOn: $model.settings.strongDangerWarnings)
         }
-        Card(title: "Light or Dark") {
+        Card(title: "Light or Dark", subtitle: "Match Device follows the appearance set in macOS.") {
             Segmented(options: [("system", "Match Device"), ("light", "Light"), ("dark", "Dark")], selection: $model.settings.mode)
         }
-        Card(title: "Motion") {
+        Card(title: "Motion", subtitle: "Movement on screen: pages sliding in, switches gliding and progress that moves.") {
             SwitchRow(title: "Animations", help: "Fades and slides between pages. Turn off for a calmer, faster feel.",
                       isOn: $model.settings.animations)
         }

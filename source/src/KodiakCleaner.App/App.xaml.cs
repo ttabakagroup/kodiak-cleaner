@@ -118,7 +118,7 @@ public partial class App : Application
         // Never while a copy is open: that copy takes this start over (a third copy through Task Scheduler only cost seconds, Ted 2026-12-13).
         bool signInStart = args.Contains(Integration.StartupArg, StringComparer.OrdinalIgnoreCase);
         if (scheduledNotice is null && !Elevation.IsAdministrator && Integration.CanSkipUac &&
-            (Settings.Current.SkipUac || (signInStart && Settings.Current.StartAsAdminAtSignIn)) &&
+            ((Settings.Current.SkipUac && Settings.Current.AlwaysAdmin) || (signInStart && Settings.Current.StartAsAdminAtSignIn)) &&
             KodiakCleaner.Core.Util.ElevatedStartArgs.AllSafe(args) && !SingleInstance.IsRunning && Integration.TryLaunchViaTask(args))
         {
             Shutdown();

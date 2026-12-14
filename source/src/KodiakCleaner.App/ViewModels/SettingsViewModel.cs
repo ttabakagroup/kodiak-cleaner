@@ -640,7 +640,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool IsInstalled => Integration.IsInstalled;
     public bool CanSkipUac => Integration.CanSkipUac;
     public string SkipUacNote => Integration.CanSkipUac
-        ? "Starts Kodiak Cleaner as administrator without the Windows permission prompt, using a scheduled task. Turning this on or off needs administrator rights."
+        ? "Kodiak Cleaner gets administrator rights through a scheduled task, so Windows doesn't show its permission prompt. Turning this on or off needs administrator rights."
         : Integration.IsStore
             ? "Not available in the Microsoft Store version. Windows starts Store apps from a folder other programs can change, so a no-prompt start could be misused."
             : "Only available when Kodiak Cleaner is installed with the MSI (a portable copy could be swapped out by other programs).";

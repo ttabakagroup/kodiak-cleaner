@@ -8,6 +8,10 @@ the changes since your previous version, and About > See All Changes shows the f
 ### New
 - Settings > General has a new switch under Start Kodiak Cleaner When Windows Starts: Start as Administrator Without Asking. When you sign in, Kodiak Cleaner opens with administrator rights and Windows doesn't ask for permission. It starts the same way as before, then hands over to a task that only Kodiak Cleaner's installed copy can use. A short warning under the switch says that Kodiak Cleaner will start as administrator automatically. Turning it on or off needs administrator rights, and it's only in the installed (MSI) copy.
 
+### Improved
+- Settings tidy-up: settings that belong to another now sit right under it with the small arrow. Show Running Tasks First is under Open To, Restore Favorites is under Favorites Order, and Skip the User Account Control Prompt is under Always Start as Administrator (it only matters when every start asks for the rights; if you had it on by itself, Always Start as Administrator is turned on for you, so nothing changes).
+- Every Settings card now starts with a short line saying what it's for (Color Scheme, Danger Warnings, Motion, Toolbars and Before You Uninstall had none), all in the same style, and a few descriptions were reworded to match the rest.
+
 ### Fixed
 - With Skip the User Account Control Prompt on, Windows still asked for permission when Kodiak Cleaner started at sign-in, and when it was opened on a page from the jump list. Those starts now go through the no-prompt task too.
 

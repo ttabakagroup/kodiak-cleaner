@@ -522,6 +522,9 @@ privacy first, local first, security paramount, convenient, practical and useful
   %TEMP%\<Id>-start.txt and the elevated copy takes them (`TakeTaskStartArgs`); Core `ElevatedStartArgs` allows only window-opening ones
   (open switches, --startup, --activate, --updated, --restarted, --page=<key>), 60 s old at most; anything else asks Windows as before
   (another program must never get Kodiak Cleaner's jobs run as administrator through the task). `ElevatedStartArgsTests`.
+- Settings audit (Ted, 2026-12-14): Skip the User Account Control Prompt is a sub-setting of Always Start as Administrator and only acts
+  with it on (`Settings.Load` turns AlwaysAdmin on for an old SkipUac-only ini); Show Running Tasks First sits under Open To, Restore
+  Favorites under Favorites Order. Every settings card opens with an `IntroText` line, never a hand-made Caption (`SettingsAuditTests`).
 - Single instance (0.8.48): the hand-off pipe allows this person's account (`WindowsIdentity.User`), never `PipeOptions.CurrentUserOnly`, which only lets in the token owner (Administrators for an elevated copy) and so dropped every normal launch's hand-off.
 - Disk Analyzer (Ted, 2026-10-12): `DiskAnalyzerPickWindow` picks All Drives (local only), Individual Drives (ticked, network too) or Folder from a
   dropdown (Ted, 2026-10-22; fixed 760x660 window, the drive cards scroll, Select All/Clear); drives are read in the background with 5 s each. `DiskAnalyzer.Scan` keeps folders only (paths worked out from the parent, per-kind byte totals), reads

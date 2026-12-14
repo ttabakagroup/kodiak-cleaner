@@ -640,6 +640,9 @@ public sealed class Settings
         AlwaysShowTrayIcon = ini.GetBool("Advanced", "AlwaysShowTrayIcon", AlwaysShowTrayIcon);
         SkipUac = ini.GetBool("Advanced", "SkipUac", SkipUac);
         AlwaysAdmin = ini.GetBool("Advanced", "AlwaysAdmin", AlwaysAdmin);
+        // Skip the User Account Control Prompt now sits under Always Start as Administrator and only acts with it on (settings
+        // audit, Ted 2026-12-14). Before, it made every start elevated on its own, so that keeps working the same way.
+        if (SkipUac && !AlwaysAdmin) AlwaysAdmin = true;
         JumpList = ini.GetBool("Advanced", "JumpList", JumpList);
         KeepActivityLog = ini.GetBool("Advanced", "KeepActivityLog", KeepActivityLog);
         StartWithWindows = ini.GetBool("General", "StartWithWindows", StartWithWindows);
