@@ -22,6 +22,7 @@ public partial class App : Application
         }
         catch (Exception ex) when (MainWindow is null)
         {
+            LoadingSplash.Done();
             // Nothing is on screen yet, so report it and exit rather than leave a hidden process behind.
             // Never during an uninstall: an error box there would hold up Windows Installer.
             if (!UninstallCleanup.IsCleanupArg(e.Args)) Dialogs.Error($"{AppInfo.Name} couldn't start:\n\n" + ex.Message);
@@ -160,6 +161,9 @@ public partial class App : Application
             $" ({(Elevation.IsAdministrator ? "as administrator" : "as a standard user")}, {KodiakCleaner.Core.Util.InstallKinds.Describe(Integration.Kind)})");
         UpdateHistoryService.NoteStart(); // Kodiak Cleaner's own updates for Update History (Ted, 2026-12-01)
         ThemeManager.Apply();
+        // The loading screen in the accent color (Ted, 2026-12-14: "immediately say loading with the accent color instead of white"),
+        // up before the window is built, which is most of a start's wait. The window takes it down once it has drawn itself.
+        if (scheduledNotice is null && openMode == OpenMode.Window && MainWindowSize.Opening() is { } opening) LoadingSplash.Show(opening);
         // Screen readers get a name for every control that has none of its own (WCAG 2.1, 2026-10-24 audit).
         Views.AccessibleNames.Register();
         TextScale.Register();

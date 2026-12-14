@@ -42,6 +42,7 @@ public partial class MainWindow : Window
             MainWindowSize.Restore(this);
             MainWindowSize.Guard(this);
             ThemeManager.ApplyTitleBar(this);
+            HideUntilDrawn();
             // Run as administrator, files dropped from Explorer only arrive this way (Hash Checker).
             ElevatedFileDrop.Attach(this, () => _vm.CurrentContent as IFileDropTarget);
             AutoPlayGuard.Attach(this);
@@ -57,7 +58,43 @@ public partial class MainWindow : Window
         };
         // Everything that can wait (pop-ups, the update check) waits until the window has been drawn once (0.8.47), so a
         // first start, which is slower while Windows checks the new program, never shows a blank or frozen window.
+        ContentRendered += (_, _) => FirstFrameDrawn();
         ContentRendered += (_, _) => AfterStart(inTray: false);
+        // The loading screen follows the window's real place once Windows has put it there.
+        Loaded += (_, _) => { if (_cloaked && MainWindowSize.Shown(this) is { } place) LoadingSplash.MoveTo(place); };
+    }
+
+    private bool _cloaked;
+
+    /// <summary>
+    /// No white flash (Ted, 2026-12-14: "It seems to flash white when it loads"): Windows shows a new window before WPF has drawn
+    /// anything in it, as an empty white box. The window is cloaked (drawn but kept off the screen) until its first frame is ready,
+    /// and the accent loading screen stands in its place meanwhile: already up for a start (App.Start shows it before the window
+    /// is built), or shown here for the first opening from the tray if that takes longer than a moment. Started minimized: nothing
+    /// is cloaked, so its taskbar button is there at once.
+    /// </summary>
+    private void HideUntilDrawn()
+    {
+        if (WindowState == WindowState.Minimized) return;
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        LoadingSplash.Cloak(hwnd, true);
+        _cloaked = true;
+        if (!LoadingSplash.IsUp && (MainWindowSize.Shown(this) ?? MainWindowSize.Opening()) is { } place)
+            LoadingSplash.Show(place, KodiakCleaner.Core.Appearance.LoadingScreen.ReopenDelayMs);
+        // Never left hidden: if the first frame is somehow never reported, the window shows anyway after a few seconds.
+        var failsafe = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        failsafe.Tick += (_, _) => { failsafe.Stop(); FirstFrameDrawn(); };
+        failsafe.Start();
+    }
+
+    private void FirstFrameDrawn()
+    {
+        if (_cloaked)
+        {
+            _cloaked = false;
+            LoadingSplash.Cloak(new System.Windows.Interop.WindowInteropHelper(this).Handle, false);
+        }
+        LoadingSplash.Done();
     }
 
     /// <summary>

@@ -3,6 +3,11 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [Unreleased]
+
+### Improved
+- Kodiak Cleaner no longer flashes a white window while it opens. As soon as you start it, its place on the screen fills with your accent color and says "Loading", with the Kodiak Cleaner icon, until the window has drawn itself, and then the window appears in one step. The same happens the first time you open it from the icon by the clock if that takes more than a moment.
+
 ## [0.9.74 Beta] - 2026-12-14
 
 ### New

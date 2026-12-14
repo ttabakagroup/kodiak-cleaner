@@ -86,6 +86,72 @@ internal static class MainWindowSize
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
     }
 
+    /// <summary>
+    /// Where the window is about to open, in screen pixels and as it will be seen (the invisible resize edges left out), worked out
+    /// before the window exists: for the loading screen (Ted, 2026-12-14). The saved place put on screen as <see cref="Restore"/>
+    /// does, or the first start's size centered on the main screen; maximized = that screen's work area. Null if it can't be told.
+    /// </summary>
+    public static (int Left, int Top, int Width, int Height)? Opening()
+    {
+        try
+        {
+            RECT r;
+            IntPtr monitor;
+            var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (WindowSize.Placement.Parse(Settings.Current.WindowPlacement) is { } saved)
+            {
+                var place = OnScreen(saved);
+                var (dx, dy) = WorkspaceOffset();
+                r = new RECT { Left = place.Left + dx, Top = place.Top + dy, Right = place.Left + dx + place.Width, Bottom = place.Top + dy + place.Height };
+                monitor = MonitorFromRect(ref r, MONITOR_DEFAULTTONEAREST);
+                if (place.Maximized) return monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info) ? Box(info.rcWork) : Box(r);
+            }
+            else
+            {
+                monitor = MonitorFromPoint(new POINT(), MONITOR_DEFAULTTOPRIMARY);
+                if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return null;
+                var work = info.rcWork;
+                double s = DpiOf(monitor) / 96.0, scale = TextScale.Factor;
+                int areaW = work.Right - work.Left, areaH = work.Bottom - work.Top;
+                var (width, height, maximized) = WindowSize.Default(areaW / s, areaH / s, scale);
+                if (maximized) return Box(work);
+                int w = Math.Min(areaW, (int)Math.Round(width * scale * s)), h = Math.Min(areaH, (int)Math.Round(height * scale * s));
+                r = new RECT { Left = work.Left + (areaW - w) / 2, Top = work.Top + (areaH - h) / 2 };
+                r.Right = r.Left + w; r.Bottom = r.Top + h;
+            }
+            var dpi = DpiOf(monitor);
+            var pad = GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+            int fx = GetSystemMetricsForDpi(SM_CXSIZEFRAME, dpi) + pad, fy = GetSystemMetricsForDpi(SM_CYSIZEFRAME, dpi) + pad;
+            return (r.Left + fx, r.Top, r.Right - r.Left - 2 * fx, r.Bottom - r.Top - fy);
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { return null; }
+    }
+
+    /// <summary>Where the window is on screen now, as it is seen (maximized: its screen's work area), in pixels.</summary>
+    public static (int Left, int Top, int Width, int Height)? Shown(Window w)
+    {
+        var hwnd = new WindowInteropHelper(w).Handle;
+        if (hwnd == IntPtr.Zero) return null;
+        try
+        {
+            if (w.WindowState == WindowState.Maximized) return WorkAreaOf(hwnd, out var work) ? Box(work) : null;
+            if (!GetWindowRect(hwnd, out var r)) return null;
+            var (fx, fy) = Frame(hwnd);
+            return (r.Left + fx, r.Top, r.Right - r.Left - 2 * fx, r.Bottom - r.Top - fy);
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { return null; }
+    }
+
+    private static (int Left, int Top, int Width, int Height) Box(RECT r) => (r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+
+    private static uint DpiOf(IntPtr monitor)
+    {
+        try { return monitor != IntPtr.Zero && GetDpiForMonitor(monitor, 0, out var x, out _) == 0 && x > 0 ? x : 96; }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { return 96; }
+    }
+
+    [DllImport("shcore.dll")] private static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
+
     /// <summary>When the window closes (or hides to the tray): its place, its restored size and whether it is maximized.</summary>
     public static void Save(Window w)
     {

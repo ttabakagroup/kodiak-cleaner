@@ -514,6 +514,13 @@ privacy first, local first, security paramount, convenient, practical and useful
   `EarlyHandOff.TryHandOff` before settings, WPF and Skip UAC/Always Admin; a plain start (Core `StartHandOff.IsPlainStart`: no args, open
   switches, --startup, --activate, --page=) goes straight to the open copy with `--launched=<tick>` so SlowOpen times it from the start.
   Skip UAC never runs the task while a copy is open. Anything else still starts App. `StartHandOffTests`.
+- Loading screen (Ted, 2026-12-14: "It seems to flash white when it loads ... immediately say loading with the accent color instead of
+  white"): `LoadingSplash` is a plain Win32 window drawn with GDI on its own thread (Accent fill, `LoadingScreen.TextOn` picks Bg or Text,
+  exe icon, Fredoka via AddFontMemResourceEx, moving dots with Motion). App.Start shows it right after `ThemeManager.Apply` for a
+  Window start, at `MainWindowSize.Opening()` (the saved place or first-start size, invisible edges left out), before `new MainWindow`.
+  MainWindow cloaks itself in SourceInitialized (DWMWA_CLOAK, never when minimized), moves the splash onto `MainWindowSize.Shown` and above
+  itself at Loaded, and on the first ContentRendered uncloaks and calls `LoadingSplash.Done` (5 s failsafe; the splash itself gives up after
+  60 s). A first opening from the tray shows it only after `LoadingScreen.ReopenDelayMs`. `LoadingScreenTests`. Linux has the same.
 - No-prompt task (Ted, 2026-12-14: "it asks for admin permissions when it starts up"): one task `<Id>\SkipUAC` (HighestAvailable, runs the
   exe with /elevated) serves Skip the User Account Control Prompt (every start) and Start as Administrator Without Asking (`[General]
   StartAsAdminAtSignIn`, sub-setting under Start Kodiak Cleaner When Windows Starts, with a WarnText warning; only the --startup start).
