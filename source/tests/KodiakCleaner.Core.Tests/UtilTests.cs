@@ -289,6 +289,16 @@ public class SettingsFinderTests
     }
 
     [Fact]
+    public void Recent_shows_only_the_two_newest_settings()
+    {
+        var recent = new[] { Dark.Key, Tray.Key, Size.Key }.Aggregate(new List<string>(), SettingsUsage.AddRecent);
+        Assert.Equal(2, SettingsUsage.RecentMax);
+        Assert.Equal([Size.Key, Tray.Key], recent);
+        Assert.Equal([Size, Tray], SettingsFinder.Find("", All, [Size.Key, Tray.Key, Dark.Key], new Dictionary<string, int>(), new()).Recent);
+        Assert.Equal(2, SettingsUsage.ParseRecent("a|1;b|2;c|3").Count); // older files with more keep the newest two
+    }
+
+    [Fact]
     public void Usage_round_trips_through_the_settings_file()
     {
         var recent = SettingsUsage.AddRecent(SettingsUsage.AddRecent([], "a|One"), "b|Two");

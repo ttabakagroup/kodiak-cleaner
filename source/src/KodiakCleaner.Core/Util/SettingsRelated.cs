@@ -140,7 +140,7 @@ public static class SettingsFinder
             return taken;
         }
 
-        var recentList = options.ShowRecent ? Take(recent.Where(byKey.ContainsKey).Select(k => byKey[k]), SectionMax) : [];
+        var recentList = options.ShowRecent ? Take(recent.Where(byKey.ContainsKey).Select(k => byKey[k]), SettingsUsage.RecentMax) : [];
         var mostChanged = options.ShowMostChanged
             ? Take(changed.Where(c => c.Value >= OftenChanged && byKey.ContainsKey(c.Key))
                           .OrderByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.Ordinal).Select(c => byKey[c.Key]), SectionMax)
@@ -160,9 +160,10 @@ public static class SettingsFinder
 /// <summary>Recent and Most Changed, kept in the settings file as text (<c>[Settings Search]</c>).</summary>
 public static class SettingsUsage
 {
-    public const int RecentMax = 10;
+    /// <summary>Settings kept and shown under Recent (Ted, 2026-12-14: two).</summary>
+    public const int RecentMax = 2;
 
-    /// <summary>Puts <paramref name="key"/> first in the recent list (newest first, at most 10).</summary>
+    /// <summary>Puts <paramref name="key"/> first in the recent list (newest first, at most <see cref="RecentMax"/>).</summary>
     public static List<string> AddRecent(IEnumerable<string> recent, string key) =>
         new[] { key }.Concat(recent.Where(k => k != key)).Take(RecentMax).ToList();
 
