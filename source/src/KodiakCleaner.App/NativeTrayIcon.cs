@@ -124,14 +124,11 @@ public sealed class NativeTrayIcon : IDisposable
         return _goodIcon;
     }
 
-    /// <summary>Opens <paramref name="menu"/> at the mouse and makes it the foreground window, so a click anywhere else closes it.</summary>
-    public static void ShowMenu(System.Windows.Controls.ContextMenu menu)
-    {
-        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
-        menu.IsOpen = true;
-        if (PresentationSource.FromVisual(menu) is HwndSource popup) SetForegroundWindow(popup.Handle);
-        menu.Focus();
-    }
+    /// <summary>
+    /// Opens <paramref name="menu"/> at the mouse in front of everything, so a click anywhere else closes it. It shows in Kodiak Cleaner's
+    /// own menu window, made once and kept (<see cref="TrayMenuWindow"/>), not a pop-up made from nothing each time (Ted, 2026-12-14).
+    /// </summary>
+    public static void ShowMenu(System.Windows.Controls.ContextMenu menu) => TrayMenuWindow.Open(menu);
 
     private void Add()
     {
@@ -235,9 +232,6 @@ public sealed class NativeTrayIcon : IDisposable
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int RegisterWindowMessage(string name);
-
-    [DllImport("user32.dll")]
-    private static extern bool SetForegroundWindow(IntPtr hwnd);
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int index);

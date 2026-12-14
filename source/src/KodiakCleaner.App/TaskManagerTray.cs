@@ -75,7 +75,7 @@ public sealed class TaskManagerTray : IDisposable
 
     public void Dispose()
     {
-        _menu.IsOpen = false;
+        TrayMenuWindow.Close(_menu);
         _icon.Dispose();
     }
 }

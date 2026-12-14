@@ -47,18 +47,11 @@ public static class TrayMenu
     public static void Line(ContextMenu menu) => menu.Items.Add(new Separator());
 
     /// <summary>
-    /// Builds the menu's look once, unseen, so the first right-click only has to show it (Ted, 2026-12-13: the first tray menu after a
-    /// start took 3.4 s, all of it "laying out": its templates, fonts and menu code were all being loaded for the first time). Lays the
-    /// menu out on its own, off screen; nothing opens, takes focus or shows.
+    /// Gets the menu ready unseen soon after start, so the first right-click only has to show it (Ted, 2026-12-13: the first tray menu
+    /// after a start took 3.4 s, all of it "laying out"). Since 2026-12-14 the menu shows in <see cref="TrayMenuWindow"/>, so this makes
+    /// that window, lays it out and draws it once far off screen; nothing opens on screen or takes the focus.
     /// </summary>
-    public static void Prepare(ContextMenu menu)
-    {
-        menu.ApplyTemplate();
-        foreach (var item in menu.Items.OfType<Control>()) item.ApplyTemplate();
-        var any = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        menu.Measure(any);
-        menu.Arrange(new Rect(menu.DesiredSize));
-    }
+    public static void Prepare(ContextMenu menu) => TrayMenuWindow.Prepare(menu);
 
     private static void Apply(ContextMenu menu, TrayMenuTheme t)
     {
@@ -123,6 +116,32 @@ public static class TrayMenu
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsHighlighted" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TrayHover}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- A row of the menu window (TrayMenuWindow): the same look as a MenuItem above, as a button. -->
+            <Style x:Key="TrayRow" TargetType="Button">
+                <Setter Property="Foreground" Value="{DynamicResource TrayText}" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource TrayRadius}" Padding="10,7,16,7">
+                                <ContentPresenter RecognizesAccessKey="False" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TrayHover}" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
                                     <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TrayHover}" />
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">

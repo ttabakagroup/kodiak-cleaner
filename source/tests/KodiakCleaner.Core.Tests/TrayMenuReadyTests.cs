@@ -28,4 +28,22 @@ public class TrayMenuReadyTests
         Assert.Contains("Doing(before)", busy);
         Assert.Contains("IAsyncStateMachine", busy);
     }
+
+    [Fact]
+    public void Tray_menu_shows_in_a_window_made_once()
+    {
+        // Ted, 2026-12-14: 2.9 s "laying out" with nothing else busy. A ContextMenu opens in a see-through pop-up made and thrown away
+        // on every open; the tray menus show in TrayMenuWindow instead, one plain window per menu, kept and only shown and hidden.
+        Assert.Contains("TrayMenuWindow.Open(menu)", App("NativeTrayIcon.cs"));
+        Assert.DoesNotContain("IsOpen = true", App("NativeTrayIcon.cs"));
+        var w = App("TrayMenuWindow.cs");
+        Assert.Contains("ConditionalWeakTable<ContextMenu, TrayMenuWindow>", w);
+        Assert.Contains("AllowsTransparency = false", w);
+        Assert.Contains("Deactivated += (_, _) => Hide();", w);
+        Assert.Contains("MenuItem.ClickEvent", w);      // a row is its item's Click
+        Assert.Contains("ContextMenu.OpenedEvent", w);  // the menu's Opened still runs (Check for Updates' label)
+        Assert.DoesNotContain("Close();", w);           // never thrown away
+        Assert.Contains("TrayMenuWindow.Prepare(menu)", App("TrayMenu.cs"));
+        foreach (var f in new[] { "TrayIcon.cs", "TaskManagerTray.cs" }) Assert.DoesNotContain("IsOpen = false", App(f));
+    }
 }

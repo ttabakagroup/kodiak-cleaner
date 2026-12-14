@@ -769,6 +769,10 @@ privacy first, local first, security paramount, convenient, practical and useful
   replacing No as the default); Esc or closing means No. On a warning, Yes is a `DangerButton`.
 - Every menu follows the scheme (Ted, 2026-12-06): tray icons' menus come from `TrayMenu.Create` (a WPF ContextMenu
   carrying its own copy of Controls.xaml's menu look, colors read from the scheme on each open, so the moving icon's own thread can use it).
+  The ContextMenu is only the item list: `NativeTrayIcon.ShowMenu` shows it in `TrayMenuWindow` (Ted, 2026-12-14: the see-through pop-up a
+  ContextMenu opens in, made and destroyed on every open, still took ~3 s on his PC), one plain (not layered) Topmost window per menu,
+  made once and only shown/hidden, rows bound to each MenuItem's Header/IsEnabled/Visibility, a row click raises MenuItem.ClickEvent,
+  the menu's Opened is raised before each show. Never open tray menus with IsOpen again.
   No Windows Forms (size review, Ted 2026-12-09: it was ~9 MB of the download): icons by the clock are `NativeTrayIcon` (Shell_NotifyIcon,
   hidden HwndSource for clicks, re-added on TaskbarCreated), pictures from `TrayIconImages` (exe icon via PrivateExtractIcons, WPF drawings
   to HICON); never add UseWindowsForms back (SizeReviewTests). Every TextBox style sets `ContextMenu` to `TextMenu` (Windows'

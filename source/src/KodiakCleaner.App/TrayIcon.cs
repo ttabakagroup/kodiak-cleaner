@@ -134,7 +134,7 @@ public sealed class TrayIcon : IDisposable
         wait.Tick += (_, _) =>
         {
             wait.Stop();
-            if (menu.IsOpen) return;
+            if (TrayMenuWindow.IsShowing(menu)) return;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             try { TrayMenu.Prepare(menu); }
             catch (Exception e) when (e is InvalidOperationException or ArgumentException)
@@ -325,7 +325,7 @@ public sealed class TrayIcon : IDisposable
         if (Current == this) Current = null;
         _window.StateChanged -= OnStateChanged;
         _window.Closing -= OnClosing;
-        if (_menu is not null) _menu.IsOpen = false;
+        if (_menu is not null) TrayMenuWindow.Close(_menu);
         if (_icon is null) return;
         _icon.Dispose();
     }

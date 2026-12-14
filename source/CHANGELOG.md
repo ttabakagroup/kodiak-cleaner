@@ -3,6 +3,11 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [Unreleased]
+
+### Faster
+- The menu of the icon by the clock now opens in a window of Kodiak Cleaner's own that is made once and kept ready, instead of a see-through pop-up that Windows had to make and draw from nothing on every right-click. That pop-up could still take about 3 seconds to appear on some PCs. The menu looks and works the same, with rounded corners on Windows 11.
+
 ## [0.9.72 Beta] - 2026-12-14
 
 ### Faster
