@@ -1,0 +1,32 @@
+# Programs, Startup and Services
+
+Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: Uninstall, Programs and its History, Startup entries, new startup programs, Services.
+
+- Uninstall (Ted, 0.8.14, `UninstallFlow`): scan, back up the uninstall entry and found keys (`Before_Uninstall`), run the uninstaller, and only
+  when the entry is gone rescan and show `LeftoversWindow` (all ticked; folders/shortcuts to the Recycle Bin, keys and startup entries backed up).
+  `LeftoverNames`/`LeftoverFinder` match exact names only, never generic names, protected folders, roots or other programs' folders.
+- Programs (0.8.15): program icons (`ProgramIcons`: DisplayIcon, Installer ProductIcon, main exe), tick boxes + Select All; batch uninstall
+  runs the full flow per program strictly one at a time, waiting for helper uninstallers (Temp, Un/Au_/_iu/unins) to close.
+- Startup lists startup entries only; scheduled tasks that run at startup are in Scheduled Tasks (Only Tasks That Run at Startup; Startup's Startup Tasks button opens it so, Ted 0.9.37). Startup History still records them (`StartupHistoryStore.RecordTasksNow` after each read).
+- Startup (Ted, 0.8.17): Add makes a .lnk in the Startup folder (`ShellLink`; a picked shortcut is moved unless Move the Shortcut is off).
+  `StartupHistory` (Backups\Startup History\history.json + shortcut copies) is updated whenever the list is read, never in the background;
+  every removal (Startup page or Uninstall leftovers) is backed up and marked; History restores removed entries. Back Up Settings copies it too.
+- Programs History (Ted, 0.8.22): `ProgramHistoryStore` (Backups\Programs History\history.json) records every Delete Entry, Rename, uninstall
+  and removed leftover. Restore uses the .reg backup (reg.exe import), the Recycle Bin, or the Startup history; uninstalls are record only.
+  Every new removal on the Programs page must be recorded there. Back Up Settings copies it.
+- Programs: Product Code column (`ProgramItem.ProductCode`, the uninstall key's GUID) with right-click Copy Product Code and Copy Uninstall
+  Command (`msiexec /x {GUID} /qn`, Windows Installer programs only) (Ted, 0.8.53).
+- New startup programs (Ted, 0.8.53, `NewStartupWatch`): at start (after `Integration.SyncAll`) and every 10 minutes while running, entries not in
+  the Startup History (`StartupHistory.NotYetSeen`) pop up in `NewStartupWindow` with Keep/Disable/Delete each; Kodiak Cleaner's own entries are
+  skipped and the first look only records. `[General] NotifyNewStartup` (default on) turns it off.
+- Programs actions (Uninstall, Repair, Rename, Delete Entry) are buttons and a right-click menu. Rename and Delete Entry
+  back up the uninstall entry first; Delete Entry never touches program files. Tools are listed alphabetically.
+- Services (Ted, 2026-12-07, 0.9.54): right-click > Set Start Type, double-click or the Service Options button opens `ServiceOptionsWindow`
+  (four start types as ChoiceCards with `WindowsServices.StartHelp`, Start/Stop/Restart); it calls `ServicesViewModel.RunAsync`/`ChangeStartAsync`, so
+  admin, protected list, .reg backup and confirms stay in one place. Restart = sc stop, wait for STOPPED (`StateFromQuery`, 30 s), sc start.
+  Never bind a nested submenu's generated items with `RelativeSource AncestorType=ContextMenu` (the old Set Start Type submenu never ran: the
+  submenu's popup isn't under the ContextMenu); use a top-level item or a pop-up.
+- Move to a New PC (Ted, 2026-12-15, 0.9.76): Core `Tools/MoveKit` makes one ZIP (Kit.xml, Wi-Fi\*.xml WLANProfiles from netsh,
+  Programs.csv/.html, Add Wi-Fi Networks.cmd, Read Me.txt); the product key comes from the firmware or DigitalProductId and is
+  never logged. Include Wi-Fi Passwords (plain text) is under Advanced. Linux and Mac read and make the same format (Mac: names
+  only, the keychain keeps passwords).
