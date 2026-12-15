@@ -236,3 +236,53 @@ final class DecemberToolsTests: XCTestCase {
         XCTAssertEqual(BootTimer.trend(Array(slow.dropFirst())), "The last start took about as long as usual.")
     }
 }
+
+/// Network Test (Ted, 2026-12-15, as Windows NetworkTestTests and Linux test_network_test): fake probes, no network.
+final class NetworkTestTests: XCTestCase {
+    let wifi = NetworkRepair.Adapter(service: "Wi-Fi", port: "en0", kind: "Wi-Fi", status: "Connected", addresses: ["192.168.1.20"], router: "192.168.1.1", dns: ["192.168.1.1"])
+    let off = NetworkRepair.Adapter(service: "Ethernet", port: "en1", kind: "Ethernet", status: "Not Connected", addresses: [], router: "", dns: [])
+
+    func state(_ list: [NetworkTest.Check], _ key: String) -> NetworkTest.State? { list.first { $0.key == key }?.state }
+
+    func testWorkingNetworkPassesEveryCheckInOrder() {
+        let list = NetworkTest.run([wifi, off], ping: { _ in 5 }, lookup: { _ in ["17.253.1.1"] }, proxy: "")
+        XCTAssertEqual(list.map(\.key), NetworkTest.checks.map(\.key))
+        XCTAssertTrue(list.allSatisfy { $0.state == .passed })
+        XCTAssertEqual(NetworkTest.verdict(list), "The network works: every check passed.")
+    }
+
+    func testNoAdapterFailsFirstAndSkipsTheRest() {
+        let list = NetworkTest.run([off], ping: { _ in 5 }, lookup: { _ in ["1.2.3.4"] }, proxy: "")
+        XCTAssertEqual(list[0].state, .failed)
+        XCTAssertTrue(list.dropFirst().allSatisfy { $0.state == .skipped })
+    }
+
+    func testSelfAssignedAddressFails() {
+        var bad = wifi; bad.addresses = ["169.254.3.4"]; bad.router = ""
+        let list = NetworkTest.run([bad], ping: { _ in 5 }, lookup: { _ in ["1.2.3.4"] }, proxy: "")
+        XCTAssertEqual(state(list, "address"), .failed)
+        XCTAssertEqual(state(list, "router"), .failed)
+    }
+
+    func testBlockedPingsWithNamesWorkingIsWorthALook() {
+        let list = NetworkTest.run([wifi], ping: { $0 == "192.168.1.1" ? 3 : nil }, lookup: { _ in ["1.2.3.4"] }, proxy: "")
+        XCTAssertEqual(state(list, "internet"), .warning)
+        XCTAssertTrue(NetworkTest.allPassed(list))
+        XCTAssertEqual(list.first { $0.key == "internet" }?.stateText, "Worth a Look")
+    }
+
+    func testCompareAndAfterRepair() {
+        let before = NetworkTest.run([wifi], ping: { _ in nil }, lookup: { _ in [] }, proxy: "")
+        let after = NetworkTest.run([wifi], ping: { _ in 5 }, lookup: { _ in ["1.2.3.4"] }, proxy: "")
+        XCTAssertEqual(NetworkTest.compare(before, after), "Fixed: Router Answers, Website Names Work, Internet Reachable.")
+        XCTAssertTrue(NetworkTest.afterRepair(before, after).hasSuffix("The test passes now."))
+        XCTAssertTrue(NetworkTest.verdict(before).hasPrefix("The router isn't giving"))
+    }
+
+    func testParsers() {
+        XCTAssertEqual(NetworkTest.parsePingTime("64 bytes from 1.1.1.1: icmp_seq=0 ttl=57 time=12.4 ms"), 12)
+        XCTAssertEqual(NetworkTest.parseProxy("<dictionary> {\n  HTTPEnable : 1\n  HTTPPort : 8080\n  HTTPProxy : proxy.example\n}"), "proxy.example:8080")
+        XCTAssertEqual(NetworkTest.parseProxy("<dictionary> {\n  HTTPEnable : 0\n}"), "")
+        XCTAssertEqual(NetworkTest.checks.map(\.title), ["Connected to a Network", "Address from the Router", "Router Answers", "DNS Server Answers", "Website Names Work", "Internet Reachable", "No Proxy in the Way"])
+    }
+}

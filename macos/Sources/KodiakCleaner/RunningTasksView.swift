@@ -31,6 +31,7 @@ enum RunningTasks {
         if CrashWakeState.shared.reading { tasks.append(RunningTask(page: .crashwake, title: "Reading Crash and Wake History", fraction: nil)) }
         if MovePcState.shared.making { tasks.append(RunningTask(page: .movepc, title: "Making the Move Kit", fraction: nil)) }
         if MovePcState.shared.adding { tasks.append(RunningTask(page: .movepc, title: "Adding Wi-Fi Networks", fraction: nil)) }
+        if NetworkRepairState.shared.testing { tasks.append(RunningTask(page: .network, title: "Testing the Network", fraction: nil)) }
         if NetworkRepairState.shared.repairing { tasks.append(RunningTask(page: .network, title: "Repairing the Network", fraction: nil)) }
         if ShredderState.shared.working { tasks.append(RunningTask(page: .shredder, title: "Shredding Files", fraction: ShredderState.shared.fraction)) }
         if HashState.shared.working { tasks.append(RunningTask(page: .hash, title: "Working Out Hashes", fraction: nil)) }
