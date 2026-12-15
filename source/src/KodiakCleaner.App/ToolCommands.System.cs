@@ -238,9 +238,9 @@ public static partial class Cli
         var action = t.Action("list", "list", "on", "off");
         var all = RightClickMenu.Read(t.Has("windows") || action != "list");
         if (action == "list")
-            return Table(t, new[] { "Entry", "State", "Kind", "Where", "Program" },
+            return Table(t, new[] { "Name", "Entry Name", "State", "Kind", "Where", "Program" },
                 all.Where(e => t.Has("windows") || !e.IsWindows).OrderBy(e => e.Title, StringComparer.CurrentCultureIgnoreCase)
-                    .Select(e => Row(e.Title, OnOff(!e.IsOff), e.KindText, e.Place, e.File)),
+                    .Select(e => Row(e.Title, e.EntryName, OnOff(!e.IsOff), e.KindText, e.Place, e.File)),
                 "No right-click entries found.", t.Has("windows") ? null : "Windows' own entries are left out; add /windows to list them too.");
         var target = string.Join(" ", t.Targets(action));
         if (target.Length == 0) return Fail(BadArgs, $"Name the entry: /rightclick {action} \"Entry Name\".");

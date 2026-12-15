@@ -16,6 +16,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - Each new tool has its own command too: /network, /crashwake, /shredder, /driverbackup, /movepc and /recovery (see Settings > Help > Command Line).
 
 ### Improved
+- Right-Click Menu Cleanup shows each entry's real name, the one the menu shows, with its entry name beside it. Names Windows keeps as "@file.dll,-123" are now read the way File Explorer reads them, and add-ons show the name their program registered instead of a short key name. Search finds either name, and /rightclick lists both.
 - Install Update now does it all in one click: after the new version downloads and passes its check, Kodiak Cleaner closes by itself, installs it silently with no installer window and opens again. It no longer asks "Close Kodiak Cleaner and install it now?" first. It only asks if a scan or clean is still running. If Kodiak Cleaner isn't running as administrator, Windows' permission prompt is the only thing you see.
 
 ### Fixed

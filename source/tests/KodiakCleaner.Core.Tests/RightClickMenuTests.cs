@@ -14,6 +14,30 @@ public class RightClickMenuTests
     [InlineData("Copy && Paste", "x", "Copy & Paste")]
     public void Tidy_makes_readable_names(string? shown, string key, string expected) => Assert.Equal(expected, RightClickMenu.Tidy(shown, key));
 
+    [Fact]
+    public void Tidy_uses_windows_text_for_indirect_names()
+    {
+        Assert.Equal("Open in Terminal", RightClickMenu.Tidy("@wt.exe,-100", "OpenTerminal", s => s == "@wt.exe,-100" ? "Open in &Terminal" : null));
+        Assert.Equal("OpenTerminal", RightClickMenu.Tidy("@wt.exe,-100", "OpenTerminal", _ => null));
+        Assert.Equal("OpenTerminal", RightClickMenu.Tidy("@wt.exe,-100", "OpenTerminal", _ => throw new InvalidOperationException()));
+    }
+
+    [Theory]
+    [InlineData("7-Zip Shell Extension", "7-Zip", "7-Zip", "7-Zip Shell Extension")]
+    [InlineData(null, "WinRAR shell extension", "WinRAR", "WinRAR shell extension")]
+    [InlineData("", null, "ANotepad++64", "ANotepad++64")]
+    [InlineData(null, null, "{B41DB860-64E4-11D2-9906-E49FADC173CA}", "{B41DB860-64E4-11D2-9906-E49FADC173CA}")]
+    [InlineData("{B41DB860-64E4-11D2-9906-E49FADC173CA}", "", "{B41DB860-64E4-11D2-9906-E49FADC173CA}", "{B41DB860-64E4-11D2-9906-E49FADC173CA}")]
+    public void AddOnName_prefers_the_registered_name(string? classTitle, string? description, string key, string expected) =>
+        Assert.Equal(expected, RightClickMenu.AddOnName(classTitle, description, key, "{B41DB860-64E4-11D2-9906-E49FADC173CA}"));
+
+    [Fact]
+    public void Entry_name_is_the_registry_key()
+    {
+        var e = new MenuEntry("Every File", MenuEntryKind.AddOn, "7-Zip Shell Extension", "7-Zip", "*", RegistryHive.CurrentUser, "{X}", "", false, false);
+        Assert.Equal("7-Zip", e.EntryName);
+    }
+
     [Theory]
     [InlineData("\"C:\\Program Files\\VS Code\\Code.exe\" \"%1\"", "C:\\Program Files\\VS Code\\Code.exe")]
     [InlineData("C:\\Tools\\app.exe --open %1", "C:\\Tools\\app.exe")]

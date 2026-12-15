@@ -75,7 +75,8 @@ struct RightClickMenuView: View {
             }
             HStack(spacing: 0) {
                 Text("").frame(width: 30)
-                Text("Entry").frame(maxWidth: .infinity, alignment: .leading)
+                Text("Name").frame(maxWidth: .infinity, alignment: .leading)
+                Text("Entry Name").frame(maxWidth: .infinity, alignment: .leading)
                 Text("Kind").frame(width: 140, alignment: .leading)
                 Text("From").frame(width: 140, alignment: .leading)
                 Text("On").frame(width: 50, alignment: .leading)
@@ -93,6 +94,8 @@ struct RightClickMenuView: View {
                                                      set: { on in if on { state.ticked.insert(e.id) } else { state.ticked.remove(e.id) } }))
                             .toggleStyle(KCCheckboxStyle()).labelsHidden().disabled(!e.canChange).frame(width: 30, alignment: .leading)
                         Text(e.name).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(e.entryName).font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1).truncationMode(.middle)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Text(e.kind.rawValue).font(theme.body(12)).foregroundStyle(theme.text).frame(width: 140, alignment: .leading)
                         Text(e.from).font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1).frame(width: 140, alignment: .leading)
                         Text(e.on ? "Yes" : "No").font(theme.body(12)).foregroundStyle(e.on ? theme.text : theme.muted).frame(width: 50, alignment: .leading)
@@ -107,7 +110,11 @@ struct RightClickMenuView: View {
                         }
                         Button("Copy Name") {
                             NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(e.key, forType: .string)
+                            NSPasteboard.general.setString(e.name, forType: .string)
+                        }
+                        Button("Copy Entry Name") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(e.entryName, forType: .string)
                         }
                     }
                 }

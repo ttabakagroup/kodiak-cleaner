@@ -19,6 +19,7 @@ public sealed class MenuRow : ObservableObject
 
     public MenuEntry Entry { get; }
     public string Title => Entry.Title;
+    public string EntryName => Entry.EntryName;
     public string Place => Entry.Place;
     public string KindText => Entry.KindText;
     public string File => Entry.File;
@@ -54,6 +55,7 @@ public sealed class RightClickMenuViewModel : ObservableObject, ILoadOnFirstVisi
         View = CollectionViewSource.GetDefaultView(Rows);
         View.Filter = o => o is MenuRow r && (string.IsNullOrWhiteSpace(Filter)
             || r.Title.Contains(Filter, StringComparison.CurrentCultureIgnoreCase)
+            || r.EntryName.Contains(Filter, StringComparison.CurrentCultureIgnoreCase)
             || r.Place.Contains(Filter, StringComparison.CurrentCultureIgnoreCase)
             || r.File.Contains(Filter, StringComparison.CurrentCultureIgnoreCase));
     }

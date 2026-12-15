@@ -22,6 +22,9 @@ public sealed record MenuEntry(string Place, MenuEntryKind Kind, string Title, s
 
     /// <summary>A Command in the machine-wide classes needs administrator rights to change; Add-Ons are blocked per account.</summary>
     public bool NeedsAdmin => Kind == MenuEntryKind.Command && Hive == RegistryHive.LocalMachine;
+
+    /// <summary>The entry's own name in the registry (Ted, 2026-12-15: show it beside the name the menu shows).</summary>
+    public string EntryName => KeyName;
 }
 
 /// <summary>Right-Click Menu Cleanup (clarity review feature, 0.9.43): reads and switches Explorer's right-click entries.</summary>
@@ -48,11 +51,18 @@ public static class RightClickMenu
     };
 
     /// <summary>
-    /// A readable name: "&amp;Open with Code" -> "Open with Code"; an indirect "@shell32.dll,-8506" string falls back to the key name.
+    /// The name the menu shows, made readable: "&amp;Open with Code" -> "Open with Code". An indirect "@shell32.dll,-8506" string is
+    /// looked up with <paramref name="resolve"/> (Windows' own text for it); when that finds nothing it falls back to the key name.
     /// </summary>
-    public static string Tidy(string? shown, string keyName)
+    public static string Tidy(string? shown, string keyName, Func<string, string?>? resolve = null)
     {
-        var text = string.IsNullOrWhiteSpace(shown) || shown.TrimStart().StartsWith('@') ? keyName : shown;
+        if (!string.IsNullOrWhiteSpace(shown) && shown.TrimStart().StartsWith('@'))
+        {
+            string? found = null;
+            try { found = resolve?.Invoke(shown.Trim()); } catch (Exception) { found = null; }
+            shown = string.IsNullOrWhiteSpace(found) || found.TrimStart().StartsWith('@') ? null : found;
+        }
+        var text = string.IsNullOrWhiteSpace(shown) ? keyName : shown;
         text = text.Replace("&&", "\u0001").Replace("&", "").Replace("\u0001", "&");
         return Regex.Replace(text, @"\s+", " ").Trim();
     }
@@ -120,7 +130,7 @@ public static class RightClickMenu
                 var file = ProgramOf(cmd?.GetValue("") as string);
                 var isWindows = WindowsVerbs.Contains(name) || IsWindowsFile(file, windows) || (file.Length == 0 && cmd is null && verb.GetValue("ExplorerCommandHandler") is not null && hive == RegistryHive.LocalMachine);
                 var off = verb.GetValue(DisableValue) is not null || verb.GetValue("ProgrammaticAccessOnly") is not null;
-                list.Add(new MenuEntry(place, MenuEntryKind.Command, Tidy(shown, name), name, classKey, hive, "", file, isWindows, off));
+                list.Add(new MenuEntry(place, MenuEntryKind.Command, Tidy(shown, name, Indirect), name, classKey, hive, "", file, isWindows, off));
             }
         }
         catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { }
@@ -144,12 +154,44 @@ public static class RightClickMenu
                 clsid = clsid.Trim().ToUpperInvariant();
                 if (!seen.Add($"{place}|addon|{clsid}")) continue;
                 var (title, file) = ClassInfo(clsid);
-                var shown = IsClsid(name) ? title : name;
-                list.Add(new MenuEntry(place, MenuEntryKind.AddOn, Tidy(shown ?? title, clsid), name, classKey, hive, clsid, file,
+                list.Add(new MenuEntry(place, MenuEntryKind.AddOn, AddOnName(title, FileDescription(file), name, clsid, Indirect), name, classKey, hive, clsid, file,
                     IsWindowsFile(file, windows), blocked.Contains(clsid)));
             }
         }
         catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { }
+    }
+
+    /// <summary>
+    /// An Add-On's real name: the name its program registered for its class, else the program file's description, else the
+    /// handler key's name (unless that is only a class ID), else the class ID.
+    /// </summary>
+    public static string AddOnName(string? classTitle, string? fileDescription, string keyName, string clsid, Func<string, string?>? resolve = null)
+    {
+        foreach (var candidate in new[] { classTitle, fileDescription, IsClsid(keyName) ? null : keyName })
+        {
+            if (string.IsNullOrWhiteSpace(candidate)) continue;
+            var name = Tidy(candidate, "", resolve);
+            if (name.Length > 0 && !IsClsid(name)) return name;
+        }
+        return clsid;
+    }
+
+    /// <summary>Windows' text for an indirect string such as "@shell32.dll,-8506" (what Explorer shows), or null.</summary>
+    [SupportedOSPlatform("windows")]
+    public static string? Indirect(string source)
+    {
+        var buffer = new System.Text.StringBuilder(512);
+        return SHLoadIndirectString(source, buffer, buffer.Capacity, IntPtr.Zero) == 0 ? buffer.ToString() : null;
+    }
+
+    [System.Runtime.InteropServices.DllImport("shlwapi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int SHLoadIndirectString(string pszSource, System.Text.StringBuilder pszOutBuf, int cchOutBuf, IntPtr ppvReserved);
+
+    /// <summary>The program file's own description (its version info), or null.</summary>
+    private static string? FileDescription(string file)
+    {
+        try { return File.Exists(file) ? System.Diagnostics.FileVersionInfo.GetVersionInfo(file).FileDescription : null; }
+        catch (Exception) { return null; }
     }
 
     [SupportedOSPlatform("windows")]
