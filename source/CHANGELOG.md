@@ -21,6 +21,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - A copy of Kodiak Cleaner running as administrator no longer runs a cleaning, schedule or update check handed to it by a start that wasn't. That start now does the work itself with its own rights.
 - Opening Kodiak Cleaner again from the system tray puts the window back exactly where it was, at the same size. A window snapped to the screen's edges stays on them, even if the taskbar moved in the meantime. It used to come back a few pixels in from the edge, or at its size from before you arranged it with Windows Snap.
 - The window also opens exactly at the edge next time you start Kodiak Cleaner, instead of a few pixels in.
+- Apps and Updates > Built-In Apps no longer lists pieces of Windows that other apps run on (Windows App Runtime, Visual C++ and XAML libraries), which showed up with names like "0-x6" and "8". Removing one would break the apps that use it. Any app whose package name ends in a version number now shows its name with the version, never the number alone.
 
 ## [0.9.75 Beta] - 2026-12-14
 

@@ -40,7 +40,7 @@ public static class BuiltInApps
         {
             string S(string n) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
             var name = S("Name");
-            if (name.Length == 0 || S("PackageFullName").Length == 0) continue;
+            if (name.Length == 0 || S("PackageFullName").Length == 0 || IsSupportPackage(name)) continue;
             var publisher = S("Publisher");
             var cn = publisher.Split(',').Select(p => p.Trim()).FirstOrDefault(p => p.StartsWith("CN=", StringComparison.OrdinalIgnoreCase));
             list.Add(new StoreApp(name, S("PackageFullName"), S("PackageFamilyName"), S("Version"), cn?[3..] ?? publisher));
@@ -48,8 +48,31 @@ public static class BuiltInApps
         return list.OrderBy(a => a.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    /// <summary>"Clipchamp.Clipchamp" -> "Clipchamp"; "5319275A.WhatsAppDesktop" -> "WhatsAppDesktop" (the publisher prefix dropped).</summary>
-    public static string Tidy(string name) => name.Contains('.') ? name[(name.LastIndexOf('.') + 1)..] : name;
+    /// <summary>"Clipchamp.Clipchamp" -> "Clipchamp"; "5319275A.WhatsAppDesktop" -> "WhatsAppDesktop" (the publisher prefix dropped).
+    /// Version parts at the end stay with the name ("Contoso.Viewer.2.8" -> "Viewer 2.8"), never shown on their own: names
+    /// like "0-x6" and "8" in review 0.9.75.3 were the last part of runtime package names (Ted, 2026-12-15).</summary>
+    public static string Tidy(string name)
+    {
+        var parts = name.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2) return name;
+        var end = parts.Length;
+        while (end > 1 && char.IsDigit(parts[end - 1][0])) end--;
+        if (end <= 1) return name;
+        var version = string.Join('.', parts[end..]);
+        return version.Length == 0 ? parts[end - 1] : parts[end - 1] + " " + version;
+    }
+
+    /// <summary>Pieces other apps run on (Windows App Runtime and its DDLM helpers, VCLibs, UI.Xaml, .NET Native, Store engagement
+    /// and ads libraries, DirectX runtime). Windows doesn't always mark them as frameworks, but removing one breaks the apps that
+    /// use it, so they're never listed (Ted, 2026-12-15: "What are these apps? 0-x6 and numbers?").</summary>
+    public static bool IsSupportPackage(string name) =>
+        SupportMarks.Any(m => name.Contains(m, StringComparison.OrdinalIgnoreCase));
+
+    private static readonly string[] SupportMarks =
+    {
+        "WinAppRuntime", "WindowsAppRuntime", "WindowsAppSDK", ".VCLibs", ".UI.Xaml", ".NET.Native", "Services.Store.Engagement",
+        "Advertising.Xaml", "DirectXRuntime",
+    };
 
     public sealed record KnownApp(string Title, string Advice, bool Keep = false);
 

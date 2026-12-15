@@ -20,6 +20,28 @@ public class BuiltInAppsTests
         Assert.Empty(BuiltInApps.Parse(""));
     }
 
+    [Theory]
+    [InlineData("Clipchamp.Clipchamp", "Clipchamp")]
+    [InlineData("5319275A.WhatsAppDesktop", "WhatsAppDesktop")]
+    [InlineData("Contoso.Viewer.2.8", "Viewer 2.8")]
+    [InlineData("Plain", "Plain")]
+    [InlineData("1.2", "1.2")]
+    public void Tidy_never_leaves_only_a_number(string name, string expected) => Assert.Equal(expected, BuiltInApps.Tidy(name));
+
+    [Theory]
+    [InlineData("Microsoft.WinAppRuntime.DDLM.8000.616.304.0-x6")]
+    [InlineData("MicrosoftCorporationII.WinAppRuntime.Main.1.8")]
+    [InlineData("Microsoft.WindowsAppRuntime.1.6")]
+    [InlineData("Microsoft.VCLibs.140.00.UWPDesktop")]
+    [InlineData("Microsoft.UI.Xaml.2.8")]
+    [InlineData("Microsoft.NET.Native.Runtime.2.2")]
+    public void Runtime_pieces_are_never_listed(string name)
+    {
+        Assert.True(BuiltInApps.IsSupportPackage(name));
+        Assert.Empty(BuiltInApps.Parse($"{{\"Name\":\"{name}\",\"PackageFullName\":\"x\",\"PackageFamilyName\":\"y\",\"Version\":\"1\",\"Publisher\":\"CN=Microsoft Corporation\"}}"));
+        Assert.False(BuiltInApps.IsSupportPackage("Microsoft.WindowsCalculator"));
+    }
+
     [Fact]
     public void ScriptsQuoteNames()
     {
