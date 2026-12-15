@@ -118,10 +118,10 @@ enum Screenshots {
         options.items = []
         options.wanted = nil
         let pages: [(String, Page, SettingsPage?)] = [
-            // Settings tidy (0.8.28): its pages first, before the 240 s screenshot limit.
+            // Settings tidy (0.8.28): its pages first, before the screenshot time limit.
             ("settings-general", .settings, .general), ("settings-cleaning", .settings, .cleaning),
             ("settings-tools", .settings, .tools), ("settings-application", .settings, .application),
-            ("home", .home, nil), ("checkup", .checkup, nil), ("settings-undo", .settings, .undo), ("sysinfo", .sysinfo, nil),
+            ("home", .home, nil), ("checkup", .checkup, nil), ("boottimer", .boottimer, nil), ("crashwake", .crashwake, nil), ("shredder", .shredder, nil), ("movepc", .movepc, nil), ("network", .network, nil), ("settings-undo", .settings, .undo), ("sysinfo", .sysinfo, nil),
             ("disk", .disk, nil), ("drivehealth", .drivehealth, nil), ("duplicates", .duplicates, nil), ("empty", .empty, nil), ("fonts", .fonts, nil), ("hash", .hash, nil), ("hosts", .hosts, nil), ("integrity", .integrity, nil), ("privacyswitches", .privacyswitches, nil), ("rightclick", .rightclick, nil), ("programupdates", .programupdates, nil), ("virtualdrives", .virtualdrives, nil), ("usbwriter", .usbwriter, nil), ("archives", .archives, nil), ("programs", .programs, nil), ("large", .large, nil), ("cleaner", .cleaner, nil), ("schedule", .schedule, nil), ("extensions", .extensions, nil), ("rename", .rename, nil), ("taskmanager", .taskmanager, nil), ("resources", .resources, nil), ("updatehistory", .updatehistory, nil), ("triggers", .triggers, nil), ("wiper", .wiper, nil), ("about", .about, nil),
             ("settings-appearance", .settings, .appearance),
             ("settings-supporter", .settings, .supporter), ("settings-feedback", .settings, .feedback),

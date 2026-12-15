@@ -45,6 +45,13 @@ final class ReadyToolsRunner: ObservableObject {
         "updatehistory": Entry(loaded: { UpdateHistoryState.shared.loaded }, load: { UpdateHistoryState.shared.load() },
                                idle: { true },
                                free: { let s = UpdateHistoryState.shared; s.entries = []; s.loaded = false }),
+        "boottimer": Entry(loaded: { BootTimerState.shared.loaded }, load: { BootTimerState.shared.load() }, idle: { true },
+                           free: { let s = BootTimerState.shared; s.started = []; s.loaded = false }),
+        "crashwake": Entry(loaded: { CrashWakeState.shared.loaded }, load: { CrashWakeState.shared.load() }, idle: { !CrashWakeState.shared.reading },
+                           free: { let s = CrashWakeState.shared; s.events = []; s.awake = []; s.loaded = false }),
+        "network": Entry(loaded: { NetworkRepairState.shared.loaded }, load: { NetworkRepairState.shared.load() },
+                         idle: { let s = NetworkRepairState.shared; return !s.reading && !s.repairing },
+                         free: { let s = NetworkRepairState.shared; s.found = []; s.loaded = false }),
         // These hold edits, a chosen drive or a job, so they're got ready but never let go.
         "hosts": Entry(loaded: { HostsFileState.shared.loaded }, load: { HostsFileState.shared.load() }, idle: { !HostsFileState.shared.busy }, free: nil),
         "usbwriter": Entry(loaded: { UsbWriterState.shared.loaded }, load: { UsbWriterState.shared.load() }, idle: { !UsbWriterState.shared.busy }, free: nil),

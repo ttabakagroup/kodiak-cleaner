@@ -3,15 +3,20 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, archives, extensions, checkup, drivehealth, fonts, hosts, integrity, privacyswitches, programupdates, rightclick, usbwriter, virtualdrives, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, archives, boottimer, crashwake, shredder, movepc, network, extensions, checkup, drivehealth, fonts, hosts, integrity, privacyswitches, programupdates, rightclick, usbwriter, virtualdrives, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.archives, .extensions, .checkup, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .fonts, .hash, .hosts, .integrity, .large, .privacyswitches, .programupdates, .rightclick, .usbwriter, .virtualdrives, .triggers, .wiper]
+    static let tools: [Page] = [.archives, .boottimer, .extensions, .checkup, .crashwake, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .shredder, .fonts, .hash, .hosts, .integrity, .large, .movepc, .network, .privacyswitches, .programupdates, .rightclick, .usbwriter, .virtualdrives, .triggers, .wiper]
 
     var title: String {
         switch self {
         case .home: return "Getting Started"
         case .checkup: return "Check My Mac"
+        case .boottimer: return "Boot Timer"
+        case .crashwake: return "Crash and Wake History"
+        case .shredder: return "File Shredder"
+        case .movepc: return "Move to a New PC"
+        case .network: return "Network Repair"
         case .drivehealth: return "Drive Health"
         case .fonts: return "Fonts"
         case .hosts: return "Hosts File"
@@ -47,6 +52,11 @@ enum Page: String, CaseIterable {
         switch self {
         case .home: return "house"
         case .checkup: return "checkmark.seal"
+        case .boottimer: return "stopwatch"
+        case .crashwake: return "exclamationmark.triangle"
+        case .shredder: return "scissors"
+        case .movepc: return "shippingbox"
+        case .network: return "wifi.exclamationmark"
         case .drivehealth: return "stethoscope"
         case .fonts: return "textformat"
         case .hosts: return "network"
@@ -105,7 +115,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -114,6 +124,7 @@ enum SheetKind: Identifiable, Equatable {
         case .runningTasks: return "running-tasks"
         case .serviceOptions: return "service-options"
         case .keepList: return "keep-list"
+        case .cleaningReports: return "cleaning-reports"
         case .keepReview: return "keep-review"
         case .usbHistory: return "usb-history"
         case .beta: return "beta"
@@ -923,11 +934,10 @@ final class AppModel: ObservableObject {
                 }
                 let freed = results.values.reduce(Int64(0)) { $0 + $1.freed }
                 model.summary = "Freed \(formatBytes(freed))."
-                if freed > 0 {
-                    let usual = BigCleaning.usual(BigCleaning.load())
-                    BigCleaning.add(findings.map { BigCleaning.Item(group: $0.target.group, name: $0.target.name, bytes: results[$0.target.id]?.freed ?? 0) })
-                    model.summary = BigCleaning.sentence(freed, usual)
-                }
+                let usual = freed > 0 ? BigCleaning.usual(BigCleaning.load()) : nil
+                BigCleaning.add(findings.map { BigCleaning.Item(group: $0.target.group, name: $0.target.name, bytes: results[$0.target.id]?.freed ?? 0,
+                                                                result: results[$0.target.id]?.message ?? "Not cleaned") }, source: "Cleaner Page")
+                if freed > 0 { model.summary = BigCleaning.sentence(freed, usual) }
                 if !note.isEmpty { model.summary += " " + note }
                 model.findings = [:]
             }

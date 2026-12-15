@@ -180,3 +180,13 @@ US$99 a year) remove that; only Ted can set that up.
 Snap the Window to Screen Edges (Windows 0.9.69, Ted 2026-12-11): rules in KodiakCore/WindowSnap.swift (tested, same numbers and
 labels as Windows), `WindowSnapper` watches NSWindow move/live-resize notices and settles the window once the mouse is up (macOS
 moves windows itself mid-drag, so it can't hold one there). Settings snapToEdges, snapDistance, snapHold; Shift on release skips it.
+
+## December Tools (Windows 0.9.76, Ted 2026-12-15)
+Boot Timer (BootTimer.swift: kern.boottime + ps lstart of loginwindow/Dock, history Boot Timer.json), Crash and Wake History
+(CrashHistory.swift: DiagnosticReports, `log show` shutdown causes, pmset log/assertions/sched; macOS can't stop one device waking
+it), File Shredder (FileShredder.swift: refusal list, passes 1/3/7, Finder Quick Action ~/Library/Services/Shred with Kodiak
+Cleaner.workflow runs the app with --shred=; the paths go to the Shred Queue file and a copy already open takes them through the
+app.kodiakcleaner.shred distributed notice; never shred without the page's question), Move to a New PC (MoveKit.swift: the
+Windows kit format; Wi-Fi names only on Mac, passwords stay in the keychain), Network Repair (NetworkRepair.swift: dns + renew in
+one admin prompt, back up first) and Cleaning Reports (CleaningReports.swift; every cleaning is recorded through BigCleaning.add
+with its source and item results). One-touch button first, details under `AdvancedSection`. Change all three editions together.

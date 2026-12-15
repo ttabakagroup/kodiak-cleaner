@@ -39,7 +39,8 @@ enum Headless {
             return 0
         }
         if arguments.contains("--sign-in") { sleep(60) }   // let the Mac finish starting up first
-        let result = Schedules.runClean(Schedules.savedSelection(settings), settings: &settings, running: running) { print("  " + $0) }
+        let result = Schedules.runClean(Schedules.savedSelection(settings), settings: &settings, running: running,
+                                        source: arguments.contains("--sign-in") ? "Clean When You Sign In" : "Command Line") { print("  " + $0) }
         settings.save()
         print(result.sentence)
         return 0

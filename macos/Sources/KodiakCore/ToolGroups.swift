@@ -19,8 +19,8 @@ public enum ToolGroups {
         "checkup": cleaning, "cleaner": cleaning, "hosts": cleaning, "privacyswitches": cleaning, "schedule": cleaning,
         "archives": discs, "burner": discs, "usbwriter": discs, "virtualdrives": discs,
         "drivehealth": drives, "wiper": drives, "integrity": drives, "sectors": drives,
-        "disk": files, "duplicates": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
-        "programs": repair, "programupdates": repair, "updatehistory": repair,
+        "disk": files, "duplicates": files, "shredder": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
+        "crashwake": repair, "movepc": repair, "network": repair, "programs": repair, "programupdates": repair, "updatehistory": repair,
         "boottimer": speed, "extensions": speed, "rightclick": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
     ]
 
@@ -35,6 +35,7 @@ public enum ToolGroups {
         "boottimer": "boot slow start startup time how long",
         "extensions": "browser extensions add-ons addons plugins chrome edge firefox brave safari",
         "burner": "burn cd dvd blu-ray disc audio",
+        "crashwake": "crash crashed froze freeze kernel panic shutdown restarted sleep wake woke awake insomnia logs why",
         "disk": "space full drive usage what takes treemap size",
         "drivehealth": "drive health smart failing dying replace ssd hard disk nvme wear life self-test bad blocks sectors forecast",
         "wiper": "wipe erase shred secure delete sell give away free space",
@@ -47,6 +48,9 @@ public enum ToolGroups {
         "hash": "hash checksum sha md5 verify download",
         "integrity": "smart repair check health errors first aid verify",
         "large": "large big biggest files space",
+        "movepc": "move new computer pc mac migrate transfer wi-fi wifi programs apps list kit",
+        "network": "internet network wi-fi wifi dns no connection not working fix repair reset proxy ip address",
+        "shredder": "shred shredder secure delete permanently erase file wipe gone forever unrecoverable",
         "rename": "rename bulk batch files names",
         "resources": "cpu processor memory ram disk usage history watch",
         "sectors": "sector hex raw disk bytes",

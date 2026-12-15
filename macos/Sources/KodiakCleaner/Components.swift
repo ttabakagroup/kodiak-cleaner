@@ -744,3 +744,28 @@ struct SimpleHeader: View {
         }
     }
 }
+
+/// The Advanced part of a one-touch tool (Ted's rule, 2026-12-06; Windows' AdvancedExpander, Linux's advanced_section):
+/// closed at first, the details inside.
+struct AdvancedSection<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var open = false
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { open.toggle() } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 11, weight: .semibold))
+                    Text("Advanced").font(theme.body(14, weight: .semibold))
+                }
+                .foregroundStyle(theme.text)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Advanced")
+            .accessibilityValue(open ? "Open" : "Closed")
+            if open { VStack(alignment: .leading, spacing: 12) { content }.padding(.leading, 18) }
+        }
+    }
+}

@@ -1,5 +1,16 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.43 Dev] - 2026-12-15
+
+### New
+- Boot Timer, now on the Mac too: how long the last start took to reach the login window and your desktop, the last 8 starts with whether this one was slower than usual, and the programs that started with the Mac. Open Triggers turns off the ones you don't need.
+- Crash and Wake History, as the Windows edition 0.9.76: Check What Happened lists kernel panics, sudden shutdowns and app crashes, each with what to try, when the Mac slept and what woke it, and what keeps it awake right now. Advanced has how far back to look, Show Program Crashes and the wake timers.
+- File Shredder, as the Windows edition 0.9.76: add or drop files and folders, then Shred Files writes over them and deletes them so they can't be brought back. Nothing is shredded without its question. Advanced has the passes (1 recommended, 3 or 7) and Add Shred to the Right-Click Menu, which adds Quick Actions > Shred with Kodiak Cleaner to Finder.
+- Move to a New PC, as the Windows edition 0.9.76: Make a Move Kit saves your Wi-Fi network names and your app list in one ZIP; Open a Kit on the new computer lists the apps to reinstall and adds the Wi-Fi networks. Kits from the Windows and Linux editions open here too, passwords included.
+- Network Repair, as the Windows edition 0.9.76: Repair the Network clears the DNS cache, gets a new address and restarts Wi-Fi in one click, after backing up the settings. Advanced lets you pick the steps, including Clear the Proxy.
+- Cleaning Reports on the Cleaner page, as the Windows edition: every cleaning from the Cleaner page, Scheduled Cleaning, Clean When You Sign In and the command line, what it freed compared with usual, item by item, anything that couldn't be removed, and Compare for what changed between two cleanings.
+- Command line: --boottimer, --crashwake, --movepc make|open, --network and --shredder preview (KodiakCleaner --help-tools).
+
 ## [0.8.42 Dev] - 2026-12-14
 
 ### New

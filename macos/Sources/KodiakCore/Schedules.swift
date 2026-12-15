@@ -234,7 +234,7 @@ public enum Schedules {
     public static func schedulable(_ target: CleanTarget) -> Bool { !target.advanced }
 
     /// Finds and cleans the chosen items with the person's Cleaning settings, saving Last Cleaned like the Cleaner does.
-    public static func runClean(_ ids: [String], settings: inout AppSettings, running: Set<String>?,
+    public static func runClean(_ ids: [String], settings: inout AppSettings, running: Set<String>?, source: String = "Scheduled Cleaning",
                                 say: (String) -> Void = { _ in }) -> RunResult {
         var result = RunResult()
         let available = Dictionary(uniqueKeysWithValues: Cleaner.available().map { ($0.id, $0) })
@@ -277,8 +277,10 @@ public enum Schedules {
                 say("\(name): \(r.message)")
             }
         }
-        if result.freed > 0 {
-            BigCleaning.add(findings.map { BigCleaning.Item(group: $0.target.group, name: $0.target.name, bytes: results[$0.target.id]?.freed ?? 0) })
+        // Every cleaning is recorded for Cleaning Reports (Windows 0.9.76); only those that freed something count toward usual.
+        if !findings.isEmpty {
+            BigCleaning.add(findings.map { BigCleaning.Item(group: $0.target.group, name: $0.target.name, bytes: results[$0.target.id]?.freed ?? 0,
+                                                            result: results[$0.target.id]?.message ?? "Not cleaned") }, source: source)
         }
         return result
     }
