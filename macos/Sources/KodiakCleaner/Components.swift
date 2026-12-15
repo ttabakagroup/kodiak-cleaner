@@ -2,6 +2,22 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
+/// Open Reports for a tool's own folder in Reports (Ted, 2026-12-15, as Windows ToolReports.Open and Linux
+/// widgets.open_reports_button).
+struct OpenReportsButton: View {
+    let tool: String
+    var help = "Every run saves a report here"
+    var body: some View {
+        Button("Open Reports") {
+            let path = ToolReport.folder(tool)
+            try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
+            NSWorkspace.shared.open(URL(fileURLWithPath: path))
+        }
+        .kcButton(.secondary)
+        .help(help)
+    }
+}
+
 // Shared building blocks. Every color comes from the theme; every setting is a switch, and checkmarks are only for
 // batch choices (Cleaner items, Triggers rows).
 

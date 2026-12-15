@@ -210,11 +210,12 @@ struct CheckupView: View {
             HStack(spacing: 10) {
                 Button { model.fullTuneUp(results) } label: { Label("Full Tune-Up", systemImage: "star.fill") }
                     .kcButton(.primary).disabled(checking)
-                Button(checking ? "Checking…" : "Check Again") { run() }.kcButton(.secondary).disabled(checking)
+                Button(checking ? "Checking…" : "Check Again") { model.runCheckup(report: true) }.kcButton(.secondary).disabled(checking)
                 let fixes = ToolViews.fixes(results)
                 if !fixes.isEmpty && !checking {
                     Button { model.fixWhatItCan(fixes) } label: { Label("Fix What It Can", systemImage: "checkmark") }.kcButton(.secondary)
                 }
+                OpenReportsButton(tool: "Check My Mac", help: "Every check, fix and tune-up you start saves a report here")
                 if let checkedAt, !checking {
                     Caption("Checked at \(checkedAt.formatted(date: .omitted, time: .shortened)). Nothing was changed.")
                 }

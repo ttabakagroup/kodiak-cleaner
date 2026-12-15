@@ -242,6 +242,7 @@ extension AppModel {
         ask(DialogRequest(title: "Run a Full Tune-Up?",
                           message: "Kodiak Cleaner will:\n" + ToolViews.tuneUpText(trashSuggested: trash, keepListSetUp: setUp),
                           confirm: "Run Full Tune-Up") {
+            ToolReport.save("Check My Mac", "Full Tune-Up", Checkup.reportLines(results, done: [ToolViews.tuneUpText(trashSuggested: trash, keepListSetUp: setUp).replacingOccurrences(of: "\n", with: "; ")]))
             let clean = {
                 var chosen = self.chosenTargets()
                 if trash, let t = self.targets.first(where: { $0.id == "macos.trash" }), !chosen.contains(where: { $0.id == t.id }) { chosen.append(t) }

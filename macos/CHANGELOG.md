@@ -12,6 +12,7 @@
 - Move to a New PC, as the Windows edition 0.9.76: Make a Move Kit saves your Wi-Fi network names and your app list in one ZIP; Open a Kit on the new computer lists the apps to reinstall and adds the Wi-Fi networks. Kits from the Windows and Linux editions open here too, passwords included.
 - Network Repair, as the Windows edition 0.9.76: Repair the Network clears the DNS cache, gets a new address and restarts Wi-Fi in one click, after backing up the settings. Advanced lets you pick the steps, including Clear the Proxy. Repair the Network tests the connection first (adapter, address, router, DNS, website names, the internet and proxy), says what it found, and tests again afterwards to show what was fixed; Test the Network runs the test alone.
 - Cleaning Reports on the Cleaner page, as the Windows edition: every cleaning from the Cleaner page, Scheduled Cleaning, Clean When You Sign In and the command line, what it freed compared with usual, item by item, anything that couldn't be removed, and Compare for what changed between two cleanings.
+- Tool reports, as the Windows edition 0.9.76: Network Repair, Crash and Wake History, Check My Mac, Program Updates and Move to a New PC save a report of each check, repair or change you start, and each page has Open Reports. Move to a New PC never writes a password into its report. Reports are kept 90 days.
 - Command line: --boottimer, --crashwake, --movepc make|open, --network and --shredder preview (KodiakCleaner --help-tools).
 
 ## [0.8.42 Dev] - 2026-12-14

@@ -16,7 +16,8 @@ final class CrashWakeState: ObservableObject {
     @Published var view = "crashes"
     @Published var selection = Set<String>()
 
-    func load() {
+    /// report: save a report (Check What Happened, a new look-back), not for the read when the page opens.
+    func load(report: Bool = false) {
         guard !reading else { return }
         reading = true
         status = "Reading the logs…"
@@ -31,6 +32,10 @@ final class CrashWakeState: ObservableObject {
                 s.awake = awake
                 s.timers = timers
                 s.status = CrashHistory.summary(events)
+                if report {
+                    ToolReport.save("Crash and Wake History", "Check What Happened",
+                                    CrashHistory.reportLines("\(s.status) (last \(days) days)", events: s.events, awake: awake, timers: timers))
+                }
                 s.loaded = true
                 s.reading = false
             }
@@ -57,7 +62,8 @@ struct CrashWakeView: View {
         PageScroll {
             PageHeader(title: "Crash and Wake History", subtitle: "Kernel panics, sudden shutdowns and program crashes, when the Mac slept and what woke it, and what keeps it awake now. Each crash says what to try.")
             HStack(spacing: 12) {
-                Button("Check What Happened") { state.load() }.kcButton(.primary).disabled(state.reading)
+                Button("Check What Happened") { state.load(report: true) }.kcButton(.primary).disabled(state.reading)
+                OpenReportsButton(tool: "Crash and Wake History", help: "Every check saves a report here")
                 if state.reading { ProgressView().controlSize(.small) }
                 Caption(state.status)
                 Spacer(minLength: 0)
@@ -92,7 +98,7 @@ struct CrashWakeView: View {
             AdvancedSection {
                 PickerRow(title: "Look Back", help: "How many days of macOS's logs to read. macOS keeps its power log for only a few days.") {
                     Segmented(options: CrashHistory.days.map { ("\($0)", "\($0) Days") },
-                              selection: Binding(get: { "\(model.settings.crashDays)" }, set: { model.settings.crashDays = Int($0) ?? 30; state.load() }))
+                              selection: Binding(get: { "\(model.settings.crashDays)" }, set: { model.settings.crashDays = Int($0) ?? 30; state.load(report: true) }))
                 }
                 SwitchRow(title: "Show Program Crashes", help: "Apps that crashed, beside macOS's own crashes.", isOn: $model.settings.crashShowPrograms)
                 Text("Wake Timers").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)

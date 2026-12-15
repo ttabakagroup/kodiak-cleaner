@@ -22,7 +22,7 @@ final class NetworkRepairState: ObservableObject {
     private var before: [NetworkTest.Check]?
 
     /// Runs the Network Test and shows each check; then(checks) runs after.
-    func test(then: (([NetworkTest.Check]) -> Void)? = nil) {
+    func test(report: Bool = false, then: (([NetworkTest.Check]) -> Void)? = nil) {
         guard !testing, !repairing else { return }
         testing = true
         status = "Testing the network…"
@@ -35,6 +35,7 @@ final class NetworkRepairState: ObservableObject {
                 s.checks = checks
                 s.verdict = NetworkTest.verdict(checks)
                 ActivityLog.log("Network Repair", "Network Test: " + checks.map { "\($0.title) \($0.stateText)" }.joined(separator: ", "))
+                if report { ToolReport.save("Network Repair", "Network Test", NetworkTest.reportLines("Network Test", checks) + NetworkTest.adapterLines(s.found)) }
                 then?(checks)
             }
         }
@@ -93,7 +94,17 @@ final class NetworkRepairState: ObservableObject {
                 if let before = s.before {
                     s.before = nil
                     let done = s.status
-                    s.test { after in s.status = done + " " + NetworkTest.afterRepair(before, after) }
+                    s.test { after in
+                        s.status = done + " " + NetworkTest.afterRepair(before, after)
+                        var lines: [String] = ["Result: " + s.status, ""]
+                        lines += NetworkTest.reportLines("Test Before the Repair", before)
+                        lines.append("Steps")
+                        lines += results.map { (key: String, _: Bool, message: String) -> String in "  \(NetworkRepair.title(key)): \(message)" }
+                        lines.append("")
+                        lines += NetworkTest.reportLines("Test After the Repair", after)
+                        lines += NetworkTest.adapterLines(s.found)
+                        ToolReport.save("Network Repair", "Repair the Network", lines)
+                    }
                 }
             }
         }
@@ -112,9 +123,10 @@ struct NetworkRepairView: View {
                 Button("Repair the Network") { state.repair(NetworkRepair.recommended) }.kcButton(.primary)
                     .disabled(state.repairing || state.testing)
                     .help("Tests the network, clears the DNS cache, gets a new address, restarts Wi-Fi, then tests again")
-                Button("Test the Network") { state.test() }.kcButton(.secondary)
+                Button("Test the Network") { state.test(report: true) }.kcButton(.secondary)
                     .disabled(state.repairing || state.testing)
                     .help("Checks the adapter, address, router, DNS, website names and the internet without changing anything")
+                OpenReportsButton(tool: "Network Repair", help: "Every test and repair saves a report here")
                 if state.repairing || state.testing { ProgressView().controlSize(.small) }
                 Caption(state.status)
                 Spacer(minLength: 0)
