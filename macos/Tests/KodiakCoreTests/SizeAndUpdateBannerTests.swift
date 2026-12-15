@@ -38,6 +38,8 @@ final class SizeAndUpdateBannerTests: XCTestCase {
         XCTAssertEqual(UpdateBanner.percent(999, 1000), 99)
         XCTAssertEqual(UpdateBanner.percent(1000, 1000), 100)
         XCTAssertTrue(UpdateBanner.ready("Kodiak Cleaner", "0.8.32").contains("Open the Update"))
+        XCTAssertTrue(UpdateBanner.ready("Kodiak Cleaner", "0.8.32", selfInstall: true).contains("Restart to Update"))
+        XCTAssertFalse(UpdateBanner.ready("Kodiak Cleaner", "0.8.32", selfInstall: true).contains("Downloads"))
         XCTAssertTrue(UpdateBanner.available("Found.", app: "Kodiak Cleaner").contains("Download Update"))
         XCTAssertTrue(UpdateBanner.failed("Kodiak Cleaner", "0.8.32", why: "Gone.").contains("Try Again"))
         XCTAssertFalse(UpdateBanner.failed("Kodiak Cleaner", "0.8.32", why: "Gone.").contains(".."))
@@ -45,5 +47,22 @@ final class SizeAndUpdateBannerTests: XCTestCase {
         XCTAssertFalse(UpdateBanner.showsBar(.ready))
         XCTAssertTrue(UpdateBanner.barMoves(.downloading, total: 0))
         XCTAssertFalse(UpdateBanner.barMoves(.downloading, total: 10))
+    }
+
+    /// Install Update replaces the app in place only where it safely can (Windows 0.9.76, Ted 2026-12-15).
+    func testSelfUpdateOnlyWhereItCanReplaceTheApp() {
+        XCTAssertTrue(SelfUpdate.canReplace(bundlePath: "/Applications/Kodiak Cleaner.app", folderWritable: true, bundleWritable: true))
+        XCTAssertFalse(SelfUpdate.canReplace(bundlePath: "/Applications/Kodiak Cleaner.app", folderWritable: false, bundleWritable: true))
+        XCTAssertFalse(SelfUpdate.canReplace(bundlePath: "/Applications/Kodiak Cleaner.app", folderWritable: true, bundleWritable: false))
+        XCTAssertFalse(SelfUpdate.canReplace(bundlePath: "/Volumes/Kodiak Cleaner/Kodiak Cleaner.app", folderWritable: true, bundleWritable: true))
+        XCTAssertFalse(SelfUpdate.canReplace(bundlePath: "/private/var/folders/x/AppTranslocation/ABC/d/Kodiak Cleaner.app",
+                                             folderWritable: true, bundleWritable: true))
+        XCTAssertFalse(SelfUpdate.canReplace(bundlePath: "/usr/local/bin/KodiakCleaner", folderWritable: true, bundleWritable: true))
+        XCTAssertEqual(TrayUpdate.label(.ready, progress: 1, selfInstall: true), "Restart to Update")
+        // The script waits for the app to quit, mounts read-only out of sight, keeps the old copy until the swap works, then opens.
+        for part in ["kill -0 \"$pid\"", "hdiutil attach -nobrowse -readonly", "ditto \"$app\" \"$staged\"", "mv \"$target.kodiak-old\" \"$target\"",
+                     "hdiutil detach", "open \"$target\""] {
+            XCTAssertTrue(SelfUpdate.script.contains(part), part)
+        }
     }
 }

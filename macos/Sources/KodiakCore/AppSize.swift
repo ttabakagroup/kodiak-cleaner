@@ -81,9 +81,12 @@ public enum UpdateBanner {
         "Checking the \(app) \(version) download against its published checksum…"
     }
 
-    /// A Mac app can't replace itself while it runs: the DMG is in Downloads and Open the Update opens it.
-    public static func ready(_ app: String, _ version: String) -> String {
-        "\(app) \(version) is downloaded and checked, and saved in your Downloads folder. Click Open the Update, drag Kodiak Cleaner to Applications to replace this copy, then open it again."
+    /// With `selfInstall` (SelfUpdate.canReplace) Restart to Update closes Kodiak Cleaner, swaps in the new copy and opens it
+    /// (Windows 0.9.76); otherwise the DMG is in Downloads and Open the Update opens it.
+    public static func ready(_ app: String, _ version: String, selfInstall: Bool = false) -> String {
+        selfInstall
+            ? "\(app) \(version) is downloaded and checked. Click Restart to Update: \(app) closes, updates itself and opens again."
+            : "\(app) \(version) is downloaded and checked, and saved in your Downloads folder. Click Open the Update, drag Kodiak Cleaner to Applications to replace this copy, then open it again."
     }
 
     public static func failed(_ app: String, _ version: String, why: String) -> String {

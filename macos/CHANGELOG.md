@@ -2,6 +2,9 @@
 
 ## [0.8.43 Dev] - 2026-12-15
 
+### Improved
+- Install Update now does everything in one click, as in the Windows edition 0.9.76: it downloads the new version, checks it, closes Kodiak Cleaner, puts the new copy in place of the old one and opens it again. Nothing to drag to Applications. The banner, the Check for Updates buttons and the menu bar's Check for Updates say Restart to Update once it's downloaded. A copy running from the disk image or from a folder it can't change still opens the update to drag in, as before.
+
 ### New
 - Boot Timer, now on the Mac too: how long the last start took to reach the login window and your desktop, the last 8 starts with whether this one was slower than usual, and the programs that started with the Mac. Open Triggers turns off the ones you don't need.
 - Crash and Wake History, as the Windows edition 0.9.76: Check What Happened lists kernel panics, sudden shutdowns and app crashes, each with what to try, when the Mac slept and what woke it, and what keeps it awake right now. Advanced has how far back to look, Show Program Crashes and the wake timers.

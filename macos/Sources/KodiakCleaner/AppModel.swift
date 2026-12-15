@@ -364,7 +364,7 @@ final class AppModel: ObservableObject {
         switch updateStage {
         case .checking: return "Checking…"
         case .downloading, .verifying: return updateTotal > 0 ? "Downloading \(Int((updateProgress * 100).rounded()))%" : "Downloading…"
-        case .ready: return "Open the Update"
+        case .ready: return canSelfUpdate ? "Restart to Update" : "Open the Update"
         default: return "Check for Updates"
         }
     }
@@ -460,10 +460,16 @@ final class AppModel: ObservableObject {
 
     func offerUpdate(_ info: UpdateCheck.Info) {
         let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
+        // Install Update does it all: downloads, checks, closes, replaces this copy and opens the new one (Windows 0.9.76, Ted
+        // 2026-12-15: "close out the application automatically and update it silently"). A copy that can't replace itself
+        // (on a disk image, translocated or in a folder it can't write) keeps Download and Open.
+        let quiet = canSelfUpdate
         ask(DialogRequest(title: "\(name) Is Available",
-                          message: "You have \(AppInfo.versionName). Download and Open saves the new version to your Downloads folder, checks it and opens it; drag Kodiak Cleaner to Applications to replace this copy.",
-                          confirm: "Download and Open", cancel: "Not Now",
-                          action: { self.installUpdate(info) },
+                          message: quiet
+                            ? "You have \(AppInfo.versionName). Install Update downloads the new version, checks it, then closes Kodiak Cleaner, updates it and opens it again."
+                            : "You have \(AppInfo.versionName). Download and Open saves the new version to your Downloads folder, checks it and opens it; drag Kodiak Cleaner to Applications to replace this copy.",
+                          confirm: quiet ? "Install Update" : "Download and Open", cancel: "Not Now",
+                          action: { if quiet { self.installUpdate(info, then: { self.openUpdate() }) } else { self.installUpdate(info) } },
                           other: "See What's New", otherPlain: true, otherAction: { NSWorkspace.shared.open(UpdateCheck.changesURL) }))
     }
 
@@ -495,7 +501,7 @@ final class AppModel: ObservableObject {
                 })
                 readyDMG = dmg
                 updateProgress = 1
-                setUpdateStage(.ready, UpdateBanner.ready(AppInfo.name, name))
+                setUpdateStage(.ready, UpdateBanner.ready(AppInfo.name, name, selfInstall: canSelfUpdate))
                 updateStatus = "\(dmg.lastPathComponent) is in your Downloads folder."
                 then?()
             } catch {
@@ -508,9 +514,35 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Open the Update (banner and buttons): opens the downloaded DMG so the new copy can be dragged to Applications.
+    /// Whether this copy can replace itself (SelfUpdate.canReplace): Restart to Update instead of Open the Update.
+    var canSelfUpdate: Bool {
+        let bundle = Bundle.main.bundlePath
+        let fm = FileManager.default
+        return SelfUpdate.canReplace(bundlePath: bundle,
+                                     folderWritable: fm.isWritableFile(atPath: (bundle as NSString).deletingLastPathComponent),
+                                     bundleWritable: fm.isWritableFile(atPath: bundle))
+    }
+
+    /// Restart to Update / Open the Update (banner, buttons, menu bar): when this copy can replace itself, a script waits for it
+    /// to quit, swaps in the new Kodiak Cleaner from the checked DMG and opens it, with no window to drag in (Windows 0.9.76).
+    /// Otherwise the downloaded DMG opens so the new copy can be dragged to Applications.
     func openUpdate() {
-        if let dmg = readyDMG { NSWorkspace.shared.open(dmg) }
+        guard let dmg = readyDMG else { return }
+        guard canSelfUpdate else { NSWorkspace.shared.open(dmg); return }
+        let script = FileManager.default.temporaryDirectory.appendingPathComponent("kodiak-update-\(UUID().uuidString).sh")
+        do {
+            try SelfUpdate.script.write(to: script, atomically: true, encoding: .utf8)
+            let run = Process()
+            run.executableURL = URL(fileURLWithPath: "/bin/sh")
+            run.arguments = [script.path, String(ProcessInfo.processInfo.processIdentifier), dmg.path, Bundle.main.bundlePath]
+            try run.run()
+        } catch {
+            ActivityLog.log("Updates", "Couldn't start the update: \(error.localizedDescription)")
+            NSWorkspace.shared.open(dmg)
+            return
+        }
+        ActivityLog.log("Updates", "Closing to install \(dmg.lastPathComponent).")
+        NSApp.terminate(nil)
     }
 
     /// The X on the Time Guide line (Windows 0.9.61): turns Settings > Tools > Time Guide off and says where it went.

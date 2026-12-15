@@ -1495,8 +1495,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         // The download runs in the update flow, so the banner shows it with its progress bar and both Check for Updates
         // buttons animate (Ted, 2026-12-10); FollowUpdateFlow mirrors it here.
         if (!await UpdateFlow.Current.DownloadAsync(info)) return;
-        if (Dialogs.Confirm($"Kodiak Cleaner {info.Version.ToString(3)} is downloaded and verified. Close Kodiak Cleaner and install it now?")
-            && MainWindow.ConfirmExit()) // a scan or clean still running on another page is asked about first
+        // Install Update closes Kodiak Cleaner by itself and installs silently, then opens the new version (Ted, 2026-12-15:
+        // "close out the application automatically and update it silently"). No "Close and install now?" question; only a
+        // scan or clean still running on another page is asked about first.
+        if (MainWindow.ConfirmExit())
             UpdateService.InstallPendingNow();
         else
             UpdateStatus = "The update will install when you close Kodiak Cleaner, or click Restart to Update.";

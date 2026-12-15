@@ -14,6 +14,9 @@ the changes since your previous version, and About > See All Changes shows the f
 - Deleted File Recovery: pick an NTFS drive and click Find Deleted Files to see files that were deleted, even after the Recycle Bin was emptied, each with its chance of coming back. Tick them and Recover Ticked Files copies them to a folder on another drive, so nothing on the searched drive is overwritten.
 - Each new tool has its own command too: /network, /crashwake, /shredder, /driverbackup, /movepc and /recovery (see Settings > Help > Command Line).
 
+### Improved
+- Install Update now does it all in one click: after the new version downloads and passes its check, Kodiak Cleaner closes by itself, installs it silently with no installer window and opens again. It no longer asks "Close Kodiak Cleaner and install it now?" first. It only asks if a scan or clean is still running. If Kodiak Cleaner isn't running as administrator, Windows' permission prompt is the only thing you see.
+
 ### Fixed
 - A copy of Kodiak Cleaner running as administrator no longer runs a cleaning, schedule or update check handed to it by a start that wasn't. That start now does the work itself with its own rights.
 - Opening Kodiak Cleaner again from the system tray puts the window back exactly where it was, at the same size. A window snapped to the screen's edges stays on them, even if the taskbar moved in the meantime. It used to come back a few pixels in from the edge, or at its size from before you arranged it with Windows Snap.

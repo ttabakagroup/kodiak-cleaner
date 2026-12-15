@@ -15,14 +15,14 @@ public enum TrayUpdate {
     }
 
     /// The item's words, following the update banner.
-    public static func label(_ stage: UpdateBanner.Stage, progress: Double) -> String {
+    public static func label(_ stage: UpdateBanner.Stage, progress: Double, selfInstall: Bool = false) -> String {
         switch stage {
         case .checking: return "Checking for Updates…"
         case .downloading:
             guard progress > 0, progress < 1 else { return "Downloading Update…" }
             return "Downloading Update (\(max(0, min(99, Int(progress * 100))))%)…"
         case .verifying: return "Checking the Download…"
-        case .ready: return "Open the Update"
+        case .ready: return selfInstall ? "Restart to Update" : "Open the Update"
         default: return "Check for Updates"
         }
     }
