@@ -3,6 +3,7 @@
 ## [0.8.43 Dev] - 2026-12-15
 
 ### Improved
+- Right-Click Menu Cleanup shows each entry's real name, the one Finder shows (the name the extension or Quick Action gives itself), with its entry name, the bundle ID or file name, beside it. The right-click menu has Copy Name and Copy Entry Name. As the Windows edition 0.9.76.
 - Install Update now does everything in one click, as in the Windows edition 0.9.76: it downloads the new version, checks it, closes Kodiak Cleaner, puts the new copy in place of the old one and opens it again. Nothing to drag to Applications. The banner, the Check for Updates buttons and the menu bar's Check for Updates say Restart to Update once it's downloaded. A copy running from the disk image or from a folder it can't change still opens the update to drag in, as before.
 
 ### New

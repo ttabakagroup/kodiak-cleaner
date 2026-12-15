@@ -21,6 +21,21 @@ final class RightClickMenuTests: XCTestCase {
         XCTAssertFalse(found[3].canChange)
     }
 
+    func testRealNamesAndEntryNames() {
+        let text = "+    com.dropbox.sync(1.0)\tA-B\t2026-01-01\t/Applications/Dropbox.app/Contents/PlugIns/Garcon.appex"
+        let found = RightClickMenu.parseExtensions(text, named: { $0.hasSuffix("Garcon.appex") ? "Dropbox Finder Integration" : nil })
+        XCTAssertEqual(found[0].name, "Dropbox: Dropbox Finder Integration")
+        XCTAssertEqual(found[0].entryName, "com.dropbox.sync")
+        let same = RightClickMenu.parseExtensions(text, named: { _ in "Dropbox" })
+        XCTAssertEqual(same[0].name, "Dropbox")
+        let svc = RightClickMenu.Entry(id: "svc:/u/Library/Services/Resize.workflow", name: "Resize Images", kind: .service,
+                                       key: "/u/Library/Services/Resize.workflow", from: "You", on: true, canChange: true)
+        XCTAssertEqual(svc.entryName, "Resize.workflow")
+        XCTAssertEqual(RightClickMenu.shownName(["NSServices": [["NSMenuItem": ["default": "Resize Images"]]], "CFBundleName": "x"]), "Resize Images")
+        XCTAssertEqual(RightClickMenu.shownName(["CFBundleDisplayName": " Sync ", "CFBundleName": "x"]), "Sync")
+        XCTAssertNil(RightClickMenu.shownName(["CFBundleName": "  "]))
+    }
+
     func testExtensionOnOffUsesPluginkit() {
         final class Box: @unchecked Sendable { var args: [String] = [] }
         let box = Box()
