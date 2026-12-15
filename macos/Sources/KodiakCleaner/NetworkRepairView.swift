@@ -3,7 +3,8 @@ import KodiakCore
 import SwiftUI
 
 /// Network Repair (as Windows 0.9.76 and Linux 0.8.50, Ted 2026-12-15): one click runs macOS's own network fixes;
-/// Advanced picks the steps. Logic in KodiakCore/NetworkRepair.swift.
+/// Advanced picks the steps. Logic in KodiakCore/NetworkRepair.swift. Repair the Network tests the connection first
+/// (KodiakCore/NetworkTest.swift, Ted 2026-12-15), says what it found in the question, repairs, then tests again.
 @MainActor
 final class NetworkRepairState: ObservableObject {
     static let shared = NetworkRepairState()
@@ -15,6 +16,49 @@ final class NetworkRepairState: ObservableObject {
     @Published var ticked = Set(NetworkRepair.recommended)
     @Published var selection = Set<String>()
     @Published var results: [String: (Bool, String)] = [:]
+    @Published var testing = false
+    @Published var checks: [NetworkTest.Check] = []
+    @Published var verdict = ""
+    private var before: [NetworkTest.Check]?
+
+    /// Runs the Network Test and shows each check; then(checks) runs after.
+    func test(then: (([NetworkTest.Check]) -> Void)? = nil) {
+        guard !testing, !repairing else { return }
+        testing = true
+        status = "Testing the network…"
+        Task.detached(priority: .userInitiated) {
+            let checks = NetworkTest.runHere()
+            await MainActor.run {
+                let s = NetworkRepairState.shared
+                s.testing = false
+                s.status = ""
+                s.checks = checks
+                s.verdict = NetworkTest.verdict(checks)
+                ActivityLog.log("Network Repair", "Network Test: " + checks.map { "\($0.title) \($0.stateText)" }.joined(separator: ", "))
+                then?(checks)
+            }
+        }
+    }
+
+    /// Repair the Network and Run Ticked Steps: test, ask with what the test found, repair, test again.
+    func repair(_ keys: [String]) {
+        guard !repairing, !testing, !keys.isEmpty else { return }
+        test { checks in
+            if checks.first?.state == .failed {
+                self.status = "Not connected to any network, so there's nothing to repair yet. Plug in the cable or join a Wi-Fi network, then try again."
+                return
+            }
+            let found = NetworkTest.allPassed(checks)
+                ? "The test found nothing wrong: every check passed. Repair anyway with these steps?"
+                : "The test found: \(NetworkTest.verdict(checks))\n\nRepair the network with these steps?"
+            AppModel.shared.ask(DialogRequest(title: "Repair the Network",
+                                              message: found + "\n\n" + keys.map { "•  " + NetworkRepair.title($0) }.joined(separator: "\n"),
+                                              confirm: "Repair", cancel: "No") {
+                self.before = checks
+                self.run(keys)
+            })
+        }
+    }
 
     func load() {
         reading = true
@@ -46,6 +90,11 @@ final class NetworkRepairState: ObservableObject {
                 ActivityLog.log("Network Repair", "Ran " + results.map { NetworkRepair.title($0.0) + ($0.1 ? "" : " (didn't work)") }.joined(separator: ", "))
                 AppModel.shared.showNotice(s.status, kind: results.allSatisfy(\.1) ? .good : .warning)
                 s.load()
+                if let before = s.before {
+                    s.before = nil
+                    let done = s.status
+                    s.test { after in s.status = done + " " + NetworkTest.afterRepair(before, after) }
+                }
             }
         }
     }
@@ -54,15 +103,19 @@ final class NetworkRepairState: ObservableObject {
 struct NetworkRepairView: View {
     @ObservedObject var state = NetworkRepairState.shared
     @Environment(\.theme) private var theme
+    @State private var testSelection = Set<String>()
 
     var body: some View {
         PageScroll {
-            PageHeader(title: "Network Repair", subtitle: "Connected but no internet, or sites that won't open? One click runs macOS's own network fixes. The settings they change are backed up first.")
+            PageHeader(title: "Network Repair", subtitle: "Connected but no internet, or sites that won't open? One click tests the connection, runs macOS's own network fixes and tests again. The settings they change are backed up first.")
             HStack(spacing: 12) {
-                Button("Repair the Network") { state.run(NetworkRepair.recommended) }.kcButton(.primary)
-                    .disabled(state.repairing)
-                    .help("Clears the DNS cache, gets a new address and restarts Wi-Fi")
-                if state.repairing { ProgressView().controlSize(.small) }
+                Button("Repair the Network") { state.repair(NetworkRepair.recommended) }.kcButton(.primary)
+                    .disabled(state.repairing || state.testing)
+                    .help("Tests the network, clears the DNS cache, gets a new address, restarts Wi-Fi, then tests again")
+                Button("Test the Network") { state.test() }.kcButton(.secondary)
+                    .disabled(state.repairing || state.testing)
+                    .help("Checks the adapter, address, router, DNS, website names and the internet without changing anything")
+                if state.repairing || state.testing { ProgressView().controlSize(.small) }
                 Caption(state.status)
                 Spacer(minLength: 0)
             }
@@ -70,6 +123,19 @@ struct NetworkRepairView: View {
                 Text(state.loaded ? NetworkRepair.summary(state.found) : "Reading your network adapters…")
                     .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             }
+            Text("Network Test").font(theme.display(17)).foregroundStyle(theme.text)
+            if !state.verdict.isEmpty {
+                Text(state.verdict).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            }
+            KCTable(columns: [("Check", 190), ("Result", 110), ("Details", 0)],
+                    rows: state.checks.map { c in (c.key, [c.title, c.stateText, c.detail]) },
+                    empty: state.testing ? "Testing the network…" : "Each check of the connection shows here: adapter, address, router, DNS, website names, the internet and proxy. Click Test the Network.",
+                    selection: $testSelection,
+                    menu: { keys in
+                        let chosen = state.checks.filter { keys.contains($0.key) }
+                        return [("Copy Results", true, { copy(chosen.map { "\($0.title): \($0.stateText). \($0.detail)" }.joined(separator: "\n")) })]
+                    })
+                .frame(minHeight: 160, maxHeight: 300)
             HStack {
                 Text("Network Adapters").font(theme.display(17)).foregroundStyle(theme.text)
                 Spacer()
@@ -105,8 +171,8 @@ struct NetworkRepairView: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    Button("Run Ticked Steps") { state.run(NetworkRepair.plan(state.ticked)) }.kcButton(.secondary)
-                        .disabled(state.repairing || state.ticked.isEmpty)
+                    Button("Run Ticked Steps") { state.repair(NetworkRepair.plan(state.ticked)) }.kcButton(.secondary)
+                        .disabled(state.repairing || state.testing || state.ticked.isEmpty)
                     Button("Use Recommended") { state.ticked = Set(NetworkRepair.recommended) }.kcButton(.secondary)
                 }
             }

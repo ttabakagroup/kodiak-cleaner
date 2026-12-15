@@ -171,6 +171,8 @@ public enum TaskGuide {
              explain: "Lists your saved Wi-Fi networks and apps and puts them in one ZIP file. Nothing is uploaded.", estimate: r(2 * s, 30 * s)),
         Rule(prefix: "Adding Wi-Fi Networks", key: "movepc.wifi", page: "movepc", name: "Add the Wi-Fi Networks",
              explain: "Adds each network from the kit to this Mac's Wi-Fi list, after macOS asks for your password once.", estimate: r(3 * s, 30 * s)),
+        Rule(prefix: "Testing the Network", key: "network.test", page: "network", name: "Test the Network",
+             explain: "Checks the adapter, address, router, DNS server, website names and the internet, pinging each for up to 2 seconds.", estimate: r(2 * s, 15 * s)),
         Rule(prefix: "Repairing the Network", key: "network.repair", page: "network", name: "Repair the Network",
              explain: "Clears the DNS cache, asks the router for a new address and turns Wi-Fi off and on. The connection drops for a few seconds.", estimate: r(5 * s, 40 * s)),
         Rule(prefix: "Shredding Files", key: "shredder.shred", page: "shredder", name: "Shred Files",
