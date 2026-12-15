@@ -55,6 +55,7 @@ public sealed class TrayIcon : IDisposable
             return;
         }
         Show();
+        MainWindowSize.Hiding(_window);
         _window.Hide();
         IdleMemory.WindowHidden();
         if (!_toldAboutTray && _icon is not null && Settings.Current.Notices.Shows(NoticeTopic.StillRunning))
@@ -72,6 +73,7 @@ public sealed class TrayIcon : IDisposable
         if (_window.WindowState != WindowState.Minimized) _restoreState = _window.WindowState; // comes back maximized if it was
         if (_window.WindowState != WindowState.Minimized || !Settings.Current.MinimizeToTray) return;
         Show();
+        MainWindowSize.Hiding(_window);
         _window.Hide();
         IdleMemory.WindowHidden();
     }
@@ -320,6 +322,7 @@ public sealed class TrayIcon : IDisposable
         IdleMemory.WindowShown();
         _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = _restoreState;
+        MainWindowSize.Returned(_window); // the same place, size and snapped edges as when it went to the tray (Ted, 2026-12-15)
         _window.Activate();
         if (_icon is not null && !Settings.Current.AlwaysShowTrayIcon) _icon.Visible = false;
     }

@@ -3,6 +3,12 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.76 Beta] - 2026-12-15
+
+### Fixed
+- Opening Kodiak Cleaner again from the system tray puts the window back exactly where it was, at the same size. A window snapped to the screen's edges stays on them, even if the taskbar moved in the meantime. It used to come back a few pixels in from the edge, or at its size from before you arranged it with Windows Snap.
+- The window also opens exactly at the edge next time you start Kodiak Cleaner, instead of a few pixels in.
+
 ## [0.9.75 Beta] - 2026-12-14
 
 ### New

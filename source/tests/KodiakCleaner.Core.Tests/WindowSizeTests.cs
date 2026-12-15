@@ -98,6 +98,21 @@ public class WindowSizeTests
     }
 
     [Fact]
+    public void A_window_snapped_to_the_edges_comes_back_exactly_there()
+    {
+        // Snapped to the right and bottom edges: what shows touches them and the 7 px invisible border reaches past (Ted, 2026-12-15).
+        var p = new WindowSize.Placement(1920 - 1440 + 7, 1032 - 900 + 7, 1440, 900, false);
+        Assert.Equal(p, p.KeptOn(0, 0, 1920, 1032, hangSide: 7, hangBottom: 7));
+        // Snapped left, and as wide as the screen: the border hangs past both sides.
+        var wide = new WindowSize.Placement(-7, 0, 1934, 800, false);
+        Assert.Equal(wide, wide.KeptOn(0, 0, 1920, 1032, 7, 7));
+        // Without the hang (the old rule) it was pulled 7 px in from the edge.
+        Assert.Equal(1920 - 1440, p.KeptOn(0, 0, 1920, 1032).Left);
+        // Never past the hang: further off is still pulled back.
+        Assert.Equal(-7, new WindowSize.Placement(-200, 0, 1440, 900, false).KeptOn(0, 0, 1920, 1032, 7, 7).Left);
+    }
+
+    [Fact]
     public void A_second_screen_on_the_left_keeps_negative_places()
     {
         var p = new WindowSize.Placement(-1800, 50, 1440, 900, false);

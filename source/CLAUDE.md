@@ -589,6 +589,10 @@ privacy first, local first, security paramount, convenient, practical and useful
   (`SnapMove`, before KeepTitleBar) and WM_SIZING (`SnapResize`, before HoldToScreen) put an edge within the distance of the work area's
   edge on it and hold it there until pushed past by more than the hold; once let go it snaps (no hold) to the screen under the pointer.
   Shift (GetKeyState) turns it off for that drag. Mac settles on mouse-up (`WindowSnapper`); Linux can't: GTK 4 can't move windows.
+  Tray round trip (Ted, 2026-12-15): WM_WINDOWPOSCHANGED notes the real normal-window rect and which visible edges touch the work area
+  (`Limits.LastNormal`/`Flush`, not while `Away`); `TrayIcon` calls `MainWindowSize.Hiding` before Hide and `Returned` after Show, which puts that
+  rect back and re-puts flush edges on the current work area. Save writes LastNormal (Windows Snap leaves the old size in normalPosition).
+  `Placement.KeptOn(..., hangSide, hangBottom)` lets the ~7 px invisible border hang past the work area, so a snapped window reopens on the edge.
 - Small windows (Ted, 2026-11-27): MainWindow MinWidth 960, MinHeight 640 (TextScale scales them). `Views/PageHost` puts every page in a
   vertical ScrollViewer and sizes it to the viewport but never below the page view's own MinHeight (else `PageHost.DefaultFloor`, 480), so
   a short window scrolls the page instead of squeezing lists into each other; set MinHeight on a page whose lists need it (Archives 700,

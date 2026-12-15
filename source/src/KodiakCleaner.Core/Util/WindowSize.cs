@@ -90,13 +90,19 @@ public static class WindowSize
 
         /// <summary>The saved place moved and shrunk onto a screen whose work area is given (in pixels), so the whole window,
         /// title bar included, can be seen and grabbed. A window that still fits keeps its exact place.</summary>
-        public Placement KeptOn(int areaLeft, int areaTop, int areaWidth, int areaHeight)
+        /// <param name="hangSide">How far the window's invisible resize edge may reach past the left and right of the work area
+        /// (each side), and <paramref name="hangBottom"/> past its bottom (Ted, 2026-12-15): a window snapped to the screen's edges
+        /// has what shows on the edge and that invisible border just past it, so it comes back exactly where it was instead of a
+        /// few pixels in from the edge.</param>
+        public Placement KeptOn(int areaLeft, int areaTop, int areaWidth, int areaHeight, int hangSide = 0, int hangBottom = 0)
         {
             if (areaWidth <= 0 || areaHeight <= 0) return this;
-            var width = Math.Min(Width, areaWidth);
-            var height = Math.Min(Height, areaHeight);
-            var left = Math.Clamp(Left, areaLeft, areaLeft + areaWidth - width);
-            var top = Math.Clamp(Top, areaTop, areaTop + areaHeight - height);
+            hangSide = Math.Max(0, hangSide);
+            hangBottom = Math.Max(0, hangBottom);
+            var width = Math.Min(Width, areaWidth + 2 * hangSide);
+            var height = Math.Min(Height, areaHeight + hangBottom);
+            var left = Math.Clamp(Left, areaLeft - hangSide, areaLeft + areaWidth + hangSide - width);
+            var top = Math.Clamp(Top, areaTop, areaTop + areaHeight + hangBottom - height);
             return this with { Left = left, Top = top, Width = width, Height = height };
         }
     }

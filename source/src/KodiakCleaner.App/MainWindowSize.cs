@@ -164,6 +164,13 @@ internal static class MainWindowSize
             var r = wp.normalPosition;
             // Minimized to the taskbar: whether it goes back maximized decides (WPF keeps that in its own state).
             var maximized = wp.showCmd == SW_SHOWMAXIMIZED || (wp.showCmd == SW_SHOWMINIMIZED && (wp.flags & WPF_RESTORETOMAXIMIZED) != 0);
+            // Its real place as a normal window (Windows Snap keeps the size from before in normalPosition), in workspace coordinates.
+            if (!maximized && Guarded.TryGetValue(w, out var limits) && limits.HasLastNormal)
+            {
+                var (ox, oy) = WorkspaceOffset();
+                r = limits.LastNormal;
+                r.Left -= ox; r.Right -= ox; r.Top -= oy; r.Bottom -= oy;
+            }
             var place = new WindowSize.Placement(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, maximized);
             if (place.Width < WindowSize.Placement.Smallest || place.Height < WindowSize.Placement.Smallest) return;
             var text = place.ToString();
@@ -186,7 +193,18 @@ internal static class MainWindowSize
         public RECT Home;
         public bool HasHome;
         public int InLeft, InTop, InRight, InBottom;
+        /// <summary>Where the window really was the last time it showed as a normal window (screen pixels), and which of what
+        /// shows touched its screen's work-area edges then (Ted, 2026-12-15). Windows' own "normal place" isn't enough: a window
+        /// arranged by Windows Snap keeps its size from before, and comes back at that size after the tray.</summary>
+        public RECT LastNormal;
+        public bool HasLastNormal;
+        public SnapEdges Flush;
+        /// <summary>Set while the window is hidden in the tray, so showing it again doesn't record the place it is put back from.</summary>
+        public bool Away;
     }
+
+    [Flags]
+    private enum SnapEdges { None = 0, Left = 1, Top = 2, Right = 4, Bottom = 8 }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, Limits> Guarded = new();
 
@@ -228,6 +246,10 @@ internal static class MainWindowSize
                     }
                     catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
                     return handled ? (IntPtr)1 : IntPtr.Zero;
+                case WM_WINDOWPOSCHANGED:
+                    try { Note(hwnd, limits); }
+                    catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+                    break;
                 case WM_EXITSIZEMOVE:
                     limits.HasHome = false;
                     Later(w, limits);
@@ -293,6 +315,66 @@ internal static class MainWindowSize
                 if (!r.Equals(rect))
                     SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_NOZORDER | SWP_NOACTIVATE);
             }
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+    }
+
+    /// <summary>After every move or resize while the window shows as a normal window: where it is, and which edges are on the work area's.</summary>
+    private static void Note(IntPtr hwnd, Limits limits)
+    {
+        if (limits.Away || !IsWindowVisible(hwnd) || IsIconic(hwnd) || IsZoomed(hwnd) || !GetWindowRect(hwnd, out var r)) return;
+        limits.LastNormal = r;
+        limits.HasLastNormal = true;
+        limits.Flush = SnapEdges.None;
+        if (!WorkAreaOf(hwnd, out var work)) return;
+        var shown = r;
+        if (DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out var dwm, Marshal.SizeOf<RECT>()) == 0 && dwm.Right > dwm.Left) shown = dwm;
+        if (Math.Abs(shown.Left - work.Left) <= 1) limits.Flush |= SnapEdges.Left;
+        if (Math.Abs(shown.Top - work.Top) <= 1) limits.Flush |= SnapEdges.Top;
+        if (Math.Abs(shown.Right - work.Right) <= 1) limits.Flush |= SnapEdges.Right;
+        if (Math.Abs(shown.Bottom - work.Bottom) <= 1) limits.Flush |= SnapEdges.Bottom;
+    }
+
+    /// <summary>Just before the window hides in the tray (Close or Minimize to System Tray): its place is kept as it is now.</summary>
+    public static void Hiding(Window w)
+    {
+        if (Guarded.TryGetValue(w, out var limits)) limits.Away = true;
+    }
+
+    /// <summary>
+    /// Once the window shows again from the tray (Ted, 2026-12-15: "The window snap doesn't reset when you reopen the app from the
+    /// tray ... retain the window dimensions and also keep the snap position at the edges"): it goes back to exactly the place and
+    /// size it had, and an edge that was on the screen's edge is put on it again, even if the taskbar moved meanwhile.
+    /// </summary>
+    public static void Returned(Window w)
+    {
+        if (!Guarded.TryGetValue(w, out var limits)) return;
+        limits.Away = false;
+        var hwnd = new WindowInteropHelper(w).Handle;
+        if (hwnd == IntPtr.Zero || !limits.HasLastNormal || w.WindowState != WindowState.Normal) return;
+        try
+        {
+            var r = limits.LastNormal;
+            var monitor = MonitorFromRect(ref r, MONITOR_DEFAULTTONEAREST);
+            var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (limits.Flush != SnapEdges.None && monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info) && GetWindowRect(hwnd, out var outer)
+                && DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out var dwm, Marshal.SizeOf<RECT>()) == 0)
+            {
+                // The invisible resize edges, so what shows is what goes on the edge.
+                int il = dwm.Left - outer.Left, it = dwm.Top - outer.Top, ir = outer.Right - dwm.Right, ib = outer.Bottom - dwm.Bottom;
+                if (il is >= 0 and <= 40 && it is >= 0 and <= 40 && ir is >= 0 and <= 40 && ib is >= 0 and <= 40)
+                {
+                    var work = info.rcWork;
+                    int w0 = r.Right - r.Left, h0 = r.Bottom - r.Top;
+                    if (limits.Flush.HasFlag(SnapEdges.Left)) { r.Left = work.Left - il; if (!limits.Flush.HasFlag(SnapEdges.Right)) r.Right = r.Left + w0; }
+                    if (limits.Flush.HasFlag(SnapEdges.Right)) { r.Right = work.Right + ir; if (!limits.Flush.HasFlag(SnapEdges.Left)) r.Left = r.Right - w0; }
+                    if (limits.Flush.HasFlag(SnapEdges.Top)) { r.Top = work.Top - it; if (!limits.Flush.HasFlag(SnapEdges.Bottom)) r.Bottom = r.Top + h0; }
+                    if (limits.Flush.HasFlag(SnapEdges.Bottom)) { r.Bottom = work.Bottom + ib; if (!limits.Flush.HasFlag(SnapEdges.Top)) r.Top = r.Bottom - h0; }
+                }
+            }
+            if (GetWindowRect(hwnd, out var now) && now.Equals(r)) { Note(hwnd, limits); return; }
+            SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_NOZORDER | SWP_NOACTIVATE);
+            Note(hwnd, limits);
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
     }
@@ -472,7 +554,10 @@ internal static class MainWindowSize
         var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
         if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return saved;
         var work = info.rcWork;
-        return saved.KeptOn(work.Left - dx, work.Top - dy, work.Right - work.Left, work.Bottom - work.Top);
+        // The invisible resize edge (about 7 px at 100%) may hang past the sides and bottom, so a window snapped to the edges
+        // opens exactly there (Ted, 2026-12-15).
+        var hang = (int)Math.Round(7 * DpiOf(monitor) / 96.0);
+        return saved.KeptOn(work.Left - dx, work.Top - dy, work.Right - work.Left, work.Bottom - work.Top, hang, hang);
     }
 
     private static (int X, int Y) WorkspaceOffset()
@@ -486,7 +571,7 @@ internal static class MainWindowSize
 
     private const int SW_HIDE = 0, SW_SHOWMINIMIZED = 2, SW_SHOWMAXIMIZED = 3, WPF_RESTORETOMAXIMIZED = 2;
     private const int MONITOR_DEFAULTTOPRIMARY = 1, MONITOR_DEFAULTTONEAREST = 2;
-    private const int WM_SETTINGCHANGE = 0x001A, WM_DISPLAYCHANGE = 0x007E, WM_MOVING = 0x0216, WM_ENTERSIZEMOVE = 0x0231, WM_EXITSIZEMOVE = 0x0232, WM_DPICHANGED = 0x02E0;
+    private const int WM_SETTINGCHANGE = 0x001A, WM_DISPLAYCHANGE = 0x007E, WM_MOVING = 0x0216, WM_WINDOWPOSCHANGED = 0x0047, WM_ENTERSIZEMOVE = 0x0231, WM_EXITSIZEMOVE = 0x0232, WM_DPICHANGED = 0x02E0;
     private const int WM_SIZING = 0x0214, WMSZ_LEFT = 1, WMSZ_TOP = 3, WMSZ_TOPLEFT = 4, WMSZ_TOPRIGHT = 5, WMSZ_BOTTOMLEFT = 7;
     private const int SM_CXSIZEFRAME = 32, SM_CYSIZEFRAME = 33, SM_CXPADDEDBORDER = 92;
     private const int SPI_SETWORKAREA = 0x002F, DWMWA_EXTENDED_FRAME_BOUNDS = 9;
@@ -523,6 +608,9 @@ internal static class MainWindowSize
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern int GetSystemMetricsForDpi(int index, uint dpi);
     [DllImport("user32.dll")] private static extern short GetKeyState(int key);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT point);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out RECT value, int size);
 }
