@@ -24,8 +24,8 @@ public static class ToolGroups
         ["checkup"] = Cleaning, ["cleaner"] = Cleaning, ["privacyswitches"] = Cleaning, ["registry"] = Cleaning,
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["drivehealth"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
-        ["disk"] = Files, ["duplicates"] = Files, ["emptyfolders"] = Files, ["fonts"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
-        ["drivers"] = Repair, ["restore"] = Repair, ["apps"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
+        ["disk"] = Files, ["duplicates"] = Files, ["recovery"] = Files, ["shredder"] = Files, ["emptyfolders"] = Files, ["fonts"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
+        ["crashwake"] = Repair, ["driverbackup"] = Repair, ["drivers"] = Repair, ["movepc"] = Repair, ["network"] = Repair, ["restore"] = Repair, ["apps"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
         ["boottimer"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
@@ -49,6 +49,12 @@ public static class ToolGroups
         ["duplicates"] = "duplicate copies same identical similar photos pictures",
         ["emptyfolders"] = "empty folders",
         ["fonts"] = "fonts typefaces installed remove preview text letters",
+        ["crashwake"] = "crash blue screen bsod restart reboot shutdown sleep wake woke up won't sleep stays awake power event log",
+        ["driverbackup"] = "driver backup save restore export reinstall fresh install",
+        ["shredder"] = "shred shredder secure delete erase permanently file can't be recovered",
+        ["movepc"] = "move new pc computer transfer migrate wi-fi wifi passwords product key programs list",
+        ["network"] = "network internet wi-fi wifi connection dns reset winsock ip repair no internet offline",
+        ["recovery"] = "recover undelete restore deleted files recycle bin emptied lost",
         ["hash"] = "hash checksum sha md5 verify download",
         ["integrity"] = "sfc dism chkdsk repair check health errors memory test",
         ["largefiles"] = "large big biggest files space",

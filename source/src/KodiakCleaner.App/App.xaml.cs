@@ -74,8 +74,9 @@ public partial class App : Application
         {
             try
             {
-                if (SingleInstance.IsRunning) SingleInstance.SendToFirst(new[] { scheduled });
-                else ScheduledCleaning.Run(scheduled[ScheduledCleaning.Arg.Length..]);
+                // An administrator copy declines this from a start without the rights (HandOffPolicy): it runs here instead.
+                if (!SingleInstance.IsRunning || SingleInstance.Send(new[] { scheduled }) == SingleInstance.HandOff.Declined)
+                    ScheduledCleaning.Run(scheduled[ScheduledCleaning.Arg.Length..]);
             }
             finally { Shutdown(); }
             return;
@@ -154,7 +155,9 @@ public partial class App : Application
         if (!SingleInstance.Claim(waitForPrevious: restarted || updated))
         {
             if (atSignIn || (asked is not null && args.Length == 0)) { Shutdown(); return; } // already open: leave it where it is
-            SingleInstance.SendToFirst(args.Length > 0 ? args : new[] { "--activate" });
+            var handed = args.Length > 0 ? args : new[] { "--activate" };
+            if (SingleInstance.Send(handed) == SingleInstance.HandOff.Declined)
+                RunDeclinedHere(handed); // the open copy runs as administrator and this start doesn't (HandOffPolicy)
             Shutdown();
             return;
         }
@@ -220,6 +223,17 @@ public partial class App : Application
             window.HandleArgs(a);
         });
         window.HandleArgs(args);
+    }
+
+    /// <summary>Work the administrator copy declined from this start without the rights: done here, with this start's own rights.</summary>
+    private static void RunDeclinedHere(string[] args)
+    {
+        foreach (var a in args.Where(KodiakCleaner.Core.Util.HandOffPolicy.IsWork))
+        {
+            if (a.Equals(Integration.AutoCleanArg, StringComparison.OrdinalIgnoreCase)) AutoClean.Run();
+            else if (a.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase)) ScheduledCleaning.Run(a[ScheduledCleaning.Arg.Length..]);
+            else if (a.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase)) UpdateHistoryService.CheckNow();
+        }
     }
 
     private static OpenMode ToOpenMode(StartMode m) => m switch

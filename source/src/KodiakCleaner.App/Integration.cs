@@ -192,6 +192,42 @@ public static class Integration
         }
     }
 
+    // ---- Shred with Kodiak Cleaner (File Shredder, Ted 2026-12-15) ------------------------------------------------
+    /// <summary>Explorer's per-user verb keys for files and folders (HKCU only, so no administrator rights are needed).</summary>
+    public static IEnumerable<string> ShredMenuKeys => ShredMenuKeysFor(AppInfo.Id);
+    private static IEnumerable<string> ShredMenuKeysFor(string id) =>
+        new[] { @"Software\Classes\*\shell\", @"Software\Classes\Directory\shell\" }.Select(k => k + id + ".Shred");
+
+    public static bool ShredMenuExists()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(ShredMenuKeys.First() + @"\command");
+        return key is not null;
+    }
+
+    /// <summary>Adds or removes Shred with Kodiak Cleaner on the right-click menu of files and folders (every channel's on removal).</summary>
+    public static void SetShredMenu(bool on, string why = "")
+    {
+        bool had = ShredMenuExists();
+        var because = why.Length > 0 ? " (" + why + ")" : "";
+        if (!on)
+        {
+            foreach (var id in new[] { AppInfo.Id }.Concat(AppInfo.OtherChannels.Select(AppInfo.IdFor)))
+                foreach (var k in ShredMenuKeysFor(id)) Registry.CurrentUser.DeleteSubKeyTree(k, throwOnMissingSubKey: false);
+            if (had) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Removed Shred with {AppInfo.Name} from the right-click menu{because}.");
+            return;
+        }
+        foreach (var k in ShredMenuKeys)
+        {
+            using var verb = Registry.CurrentUser.CreateSubKey(k, writable: true);
+            verb.SetValue("", $"Shred with {AppInfo.Name}...");
+            verb.SetValue("Icon", $"\"{ExePath}\",0");
+            verb.SetValue("MultiSelectModel", "Player"); // several picked files go to one start each, all into the same list
+            using var cmd = verb.CreateSubKey("command", writable: true);
+            cmd.SetValue("", $"\"{LaunchPath}\" {KodiakCleaner.Core.Tools.FileShredder.Arg}\"%1\"");
+        }
+        if (!had) KodiakCleaner.Core.Util.ActivityLog.Write("Windows", $"Added Shred with {AppInfo.Name} to the right-click menu{because}.");
+    }
+
     // ---- Command line on PATH (Ted, 0.9.23) -------------------------------------------------------------
     /// <summary>The Store copy already has its own app alias, so the switch is only for the MSI and portable copies.</summary>
     public static bool CanAddToPath => !IsStore;
@@ -400,6 +436,8 @@ public static class Integration
             TryQuietly(() => { if (!TaskExists(TaskName)) SetSkipUac(true); });
         TryQuietly(() => SetRecycleBinMenu(s.RecycleBinMenu, "the setting is " + (s.RecycleBinMenu ? "on" : "off") + " at start"));
         TryQuietly(() => RecycleBinMenuCheck.SyncTask(s.RecycleBinMenu));
+        // Only when on or still there, so a PC that never used it never gets its keys touched; follows a moved copy.
+        if (s.ShredMenu || ShredMenuExists()) TryQuietly(() => SetShredMenu(s.ShredMenu, "the setting is " + (s.ShredMenu ? "on" : "off") + " at start"));
         // Only when on or still listed, so a PC that never used it never gets its PATH touched (a moved portable copy is followed).
         if (s.CommandLine || s.CommandLinePathEntry is not null) TryQuietly(() => SetCommandLine(s.CommandLine && CanAddToPath));
         // A portable copy that doesn't use the command line removes a kodiak.cmd left by an older Portable ZIP (Ted, 0.9.31).

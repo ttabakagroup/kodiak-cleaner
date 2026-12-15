@@ -553,6 +553,12 @@ public partial class MainWindow : Window
                 var id = a[ScheduledCleaning.Arg.Length..];
                 Task.Run(() => ScheduledCleaning.Run(id));
             }
+            // Explorer's right-click > Shred with Kodiak Cleaner: the path joins File Shredder's list; nothing is shredded until Shred Files.
+            else if (KodiakCleaner.Core.Tools.FileShredder.ParseArg(a) is { } shred)
+            {
+                _vm.Navigate("shredder");
+                _vm.FileShredder.Add(new[] { shred });
+            }
             // Started in Windows Task Manager's place (Ctrl+Shift+Esc): Windows adds Task Manager's own path and switches.
             else if (KodiakCleaner.Core.Tools.TaskManager.TaskManagerKey.IsTaskManagerArg(a))
                 _vm.Navigate(KodiakCleaner.Core.Tools.TaskManager.TaskManagerKey.PageKey);

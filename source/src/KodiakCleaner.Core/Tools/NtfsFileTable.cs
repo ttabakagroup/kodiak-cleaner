@@ -13,13 +13,13 @@ namespace KodiakCleaner.Core.Tools;
 /// Counts the same things as the folder walk (main file contents, hidden and system files, links and junctions skipped), except that a
 /// file with several hard links is counted once, and folders Windows keeps even administrators out of (System Volume Information) are counted.
 /// </summary>
-internal static class NtfsFileTable
+internal static partial class NtfsFileTable
 {
-    private const int RootRecord = 5;
-    private const int FirstUserRecord = 16; // 0 to 15 are NTFS's own files ($MFT, $LogFile, $Extend and so on), never listed by Windows
+    internal const int RootRecord = 5;
+    internal const int FirstUserRecord = 16; // 0 to 15 are NTFS's own files ($MFT, $LogFile, $Extend and so on), never listed by Windows
     private const uint ReparsePoint = 0x400;
-    private const long RecordMask = 0xFFFF_FFFF_FFFF;
-    private const int ChunkBytes = 4 << 20;
+    internal const long RecordMask = 0xFFFF_FFFF_FFFF;
+    internal const int ChunkBytes = 4 << 20;
 
     /// <summary>Reads a drive root ("C:\") through its file table. False (nothing changed) when that can't be done; the caller then walks the folders.</summary>
     public static bool TryScanDrive(DiskNode top, int largestCount, ConcurrentBag<List<DiskFile>> largest, DiskScanProgress progress, CancellationToken ct)
@@ -267,9 +267,9 @@ internal static class NtfsFileTable
     }
 
     /// <summary>Where the file table is and how its records are laid out, from the volume's boot sector.</summary>
-    private sealed record Volume(int SectorSize, int ClusterSize, long MftCluster, int RecordSize);
+    internal sealed record Volume(int SectorSize, int ClusterSize, long MftCluster, int RecordSize);
 
-    private static Volume? ReadBoot(SafeFileHandle handle)
+    internal static Volume? ReadBoot(SafeFileHandle handle)
     {
         var b = new byte[4096]; // a whole sector even on drives with 4 KB sectors
         ReadExactly(handle, b, 0);
@@ -365,7 +365,7 @@ internal static class NtfsFileTable
     }
 
     /// <summary>The attributes of one record, as (type, offset, length) within it.</summary>
-    private static List<(uint Type, int Offset, int Length)> AttributesOf(ReadOnlySpan<byte> r)
+    internal static List<(uint Type, int Offset, int Length)> AttributesOf(ReadOnlySpan<byte> r)
     {
         var list = new List<(uint, int, int)>();
         int off = BinaryPrimitives.ReadUInt16LittleEndian(r[0x14..]);
@@ -383,7 +383,7 @@ internal static class NtfsFileTable
     }
 
     /// <summary>A resident attribute's value, or empty when it isn't resident or doesn't fit.</summary>
-    private static ReadOnlySpan<byte> Value(ReadOnlySpan<byte> a)
+    internal static ReadOnlySpan<byte> Value(ReadOnlySpan<byte> a)
     {
         if (a[8] != 0 || a.Length < 0x18) return default;
         int len = (int)BinaryPrimitives.ReadUInt32LittleEndian(a[0x10..]);
@@ -437,7 +437,7 @@ internal static class NtfsFileTable
     }
 
     /// <summary>The file table's own pieces, from its record 0.</summary>
-    private static bool MftRuns(ReadOnlySpan<byte> rec0, List<(long Vcn, long Lcn, long Count)> runs, out long length, out bool hasList)
+    internal static bool MftRuns(ReadOnlySpan<byte> rec0, List<(long Vcn, long Lcn, long Count)> runs, out long length, out bool hasList)
     {
         length = 0;
         hasList = false;
@@ -456,7 +456,7 @@ internal static class NtfsFileTable
     }
 
     /// <summary>A very fragmented file table keeps the rest of its pieces in other records, named in record 0's attribute list.</summary>
-    private static bool MoreMftRuns(ReadOnlySpan<byte> rec0, Runs mft, int rs, List<(long Vcn, long Lcn, long Count)> runs)
+    internal static bool MoreMftRuns(ReadOnlySpan<byte> rec0, Runs mft, int rs, List<(long Vcn, long Lcn, long Count)> runs)
     {
         var parts = new List<(long Vcn, long Record)>();
         foreach (var (type, off, len) in AttributesOf(rec0))
@@ -529,7 +529,7 @@ internal static class NtfsFileTable
     }
 
     /// <summary>The file table as one continuous stream over its pieces on the drive.</summary>
-    private sealed class Runs
+    internal sealed class Runs
     {
         private readonly SafeFileHandle _handle;
         private readonly List<(long Vcn, long Lcn, long Count)> _runs;
@@ -577,7 +577,7 @@ internal static class NtfsFileTable
         }
     }
 
-    private static void ReadExactly(SafeFileHandle handle, Span<byte> dest, long offset)
+    internal static void ReadExactly(SafeFileHandle handle, Span<byte> dest, long offset)
     {
         while (dest.Length > 0)
         {

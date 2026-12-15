@@ -1,0 +1,122 @@
+<UserControl x:Class="KodiakCleaner.App.Views.CrashWakeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:KodiakCleaner.App.Views">
+    <!-- Crash and Wake History (Ted, 2026-12-15): Windows' own logs and powercfg, read-only except wake permission. -->
+    <UserControl.Resources>
+        <ResourceDictionary Source="DiscTabStyles.xaml" />
+    </UserControl.Resources>
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="Crash and Wake History" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Blue screens, sudden shutdowns and program crashes, when the PC slept and what woke it, and what keeps it awake now. Read from Windows' own logs." />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16">
+            <StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding CheckCommand}" Style="{StaticResource AccentButton}" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Check What Happened" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel>
+                        <TextBlock Text="What Happened" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding LastWake}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </DockPanel>
+                <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+                <views:TaskClock Margin="0,6,0,0" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <ToggleButton Style="{StaticResource AdvancedToggle}" IsChecked="{Binding ShowAdvanced}" AutomationProperties.Name="Advanced Settings">
+                <TextBlock Text="Advanced" />
+            </ToggleButton>
+            <Border Style="{StaticResource Card}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="CrashDays" Style="{StaticResource Segment}" Content="7 Days" IsChecked="{Binding Days7}" />
+                                <RadioButton GroupName="CrashDays" Style="{StaticResource Segment}" Content="30 Days" IsChecked="{Binding Days30}" />
+                                <RadioButton GroupName="CrashDays" Style="{StaticResource Segment}" Content="90 Days" IsChecked="{Binding Days90}" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="Look Back" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="How many days of Windows' logs to read. Windows keeps older entries only until its logs fill up." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowProgramCrashes}" AutomationProperties.Name="Show Program Crashes" />
+                        <StackPanel>
+                            <TextBlock Text="Show Program Crashes" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Programs that crashed or stopped responding, beside Windows' own crashes." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Text="Devices That Can Wake the PC" Style="{StaticResource SettingTitle}" />
+                    <TextBlock Text="Turn a device off here when it wakes the PC by itself (a mouse that moves, a network adapter). Needs administrator rights." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Devices}" views:Placeholder.Text="Devices that are allowed to wake the PC show here after Check What Happened.">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CanWake}" AutomationProperties.Name="{Binding Name}" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Wake Timers" Style="{StaticResource SettingTitle}" Margin="0,12,0,0" />
+                    <ItemsControl ItemsSource="{Binding WakeTimers}" views:Placeholder.Text="Scheduled tasks set to wake the PC show here.">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,2" /></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton GroupName="CrashTab" Style="{StaticResource Segment}" Content="Crashes" IsChecked="{Binding ShowCrashes}" />
+                <RadioButton GroupName="CrashTab" Style="{StaticResource Segment}" Content="Sleep and Wake" IsChecked="{Binding ShowSleep}" />
+                <RadioButton GroupName="CrashTab" Style="{StaticResource Segment}" Content="Keeping It Awake" IsChecked="{Binding ShowAwake}" />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Padding="8" MinHeight="260">
+            <Grid>
+                <DataGrid x:Name="Grid" views:Placeholder.Title="Nothing Found" views:Placeholder.Action="Check What Happened" views:Placeholder.Command="{Binding CheckCommand}"
+                          views:Placeholder.Text="Crashes, shutdowns, sleeps and wakes from the chosen days show here after Check What Happened."
+                          ItemsSource="{Binding CrashView}" IsReadOnly="True" AutoGenerateColumns="False"
+                          Visibility="{Binding ShowEvents, Converter={StaticResource BoolToVis}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="What" Binding="{Binding What}" SortMemberPath="What" Width="Auto" />
+                        <DataGridTextColumn Header="When" Binding="{Binding WhenText}" SortMemberPath="When" Width="Auto" />
+                        <DataGridTextColumn Header="Cause" Binding="{Binding Cause}" Width="2*" />
+                        <DataGridTextColumn Header="What to Try" Binding="{Binding Hint}" Width="3*">
+                            <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style></DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="Auto" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <DockPanel Visibility="{Binding ShowAwake, Converter={StaticResource BoolToVis}}">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding AwakeNote}" TextWrapping="Wrap" Margin="8,4,8,8" />
+                    <DataGrid x:Name="AwakeGrid" views:Placeholder.Title="Nothing Keeping It Awake" views:Placeholder.Text="Programs, drivers and services that keep the PC or screen awake right now show here."
+                              ItemsSource="{Binding Awake}" IsReadOnly="True" AutoGenerateColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Who" Binding="{Binding Who}" SortMemberPath="Who" Width="*" />
+                            <DataGridTextColumn Header="Keeps" Binding="{Binding KindText}" Width="Auto" />
+                            <DataGridTextColumn Header="Why" Binding="{Binding Why}" Width="2*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

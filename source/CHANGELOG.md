@@ -5,7 +5,17 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ## [0.9.76 Beta] - 2026-12-15
 
+### New
+- Network Repair: when the internet stops working, one button runs Windows' own fixes in order (clear the DNS cache, get a new address, reset Winsock and TCP/IP), after backing up the network settings. Advanced lets you pick each step, including turning off a proxy, restarting the network adapters and Windows' full Network Reset, and says which ones finish after a restart.
+- Crash and Wake History: one button shows why the PC crashed, restarted on its own, went to sleep or woke up, from Windows' own logs. Blue screens get their stop code in plain words and what to try. Keeping It Awake shows what stops the PC sleeping right now. Advanced: look back 7, 30 or 90 days, program crashes, which devices may wake the PC (each a switch) and wake timers.
+- File Shredder: drop files or folders on it and click Shred Files to delete them so they can't be brought back. Each file is written over, renamed to random letters, emptied and deleted. Advanced: 3 or 7 passes, and a switch that adds Shred with Kodiak Cleaner to File Explorer's right-click menu (off until you turn it on; removed on uninstall). Windows, program and profile folders are refused.
+- Driver Backup: one button saves every driver that didn't come with Windows, with a list and a Restore Drivers file that puts them all back after a fresh install of Windows. Advanced: back up only some drivers, save to a USB drive, and restore from a backup.
+- Move to a New PC: Make a Move Kit saves one ZIP with your saved Wi-Fi networks and passwords, your Windows product key and the list of your programs. On the new PC, Open a Kit adds the Wi-Fi networks and shows the programs and key. Advanced can leave the passwords or the key out. Nothing is uploaded.
+- Deleted File Recovery: pick an NTFS drive and click Find Deleted Files to see files that were deleted, even after the Recycle Bin was emptied, each with its chance of coming back. Tick them and Recover Ticked Files copies them to a folder on another drive, so nothing on the searched drive is overwritten.
+- Each new tool has its own command too: /network, /crashwake, /shredder, /driverbackup, /movepc and /recovery (see Settings > Help > Command Line).
+
 ### Fixed
+- A copy of Kodiak Cleaner running as administrator no longer runs a cleaning, schedule or update check handed to it by a start that wasn't. That start now does the work itself with its own rights.
 - Opening Kodiak Cleaner again from the system tray puts the window back exactly where it was, at the same size. A window snapped to the screen's edges stays on them, even if the taskbar moved in the meantime. It used to come back a few pixels in from the edge, or at its size from before you arranged it with Windows Snap.
 - The window also opens exactly at the edge next time you start Kodiak Cleaner, instead of a few pixels in.
 

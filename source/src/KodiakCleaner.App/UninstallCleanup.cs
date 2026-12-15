@@ -107,6 +107,7 @@ public static class UninstallCleanup
         Try(() => Integration.SetCleanOnStartup(false));
         Try(() => Integration.SetStartWithWindows(false));
         Try(() => Integration.SetRecycleBinMenu(false, "uninstall"));
+        Try(() => Integration.SetShredMenu(false, "uninstall"));
         Try(() => BootProbe.SetReopen(false)); // a Boot Timer restart that never happened
         Try(() => Integration.SetCommandLine(false)); // Kodiak Cleaner's folder comes out of PATH
         Try(UpdateHistoryService.RemoveTask); // Update History's daily task
@@ -145,6 +146,7 @@ public static class UninstallCleanup
         Try(() => Integration.SetCleanOnStartup(false));
         Try(() => Integration.SetStartWithWindows(false));
         Try(() => Integration.SetRecycleBinMenu(false, "Remove Windows Changes"));
+        Try(() => Integration.SetShredMenu(false, "Remove Windows Changes"));
         Try(() => RecycleBinMenuCheck.SyncTask(false));
         Try(() => BootProbe.SetReopen(false));
         Try(() => Integration.SetCommandLine(false));
@@ -164,6 +166,7 @@ public static class UninstallCleanup
         s.CleanOnStartup = false;
         s.StartWithWindows = false;
         s.RecycleBinMenu = false;
+        s.ShredMenu = false;
         bool left = false;
         foreach (var schedule in s.Schedules.ToList())
         {

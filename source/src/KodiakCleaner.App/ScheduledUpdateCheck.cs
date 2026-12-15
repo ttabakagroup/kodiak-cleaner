@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net.Http;
 using System.Security;
 using System.Security.Principal;
@@ -123,7 +123,7 @@ public static class ScheduledUpdateCheck
     /// </summary>
     public static string? RunFromTask()
     {
-        if (SingleInstance.IsRunning) { SingleInstance.SendToFirst(new[] { Arg }); return null; }
+        if (SingleInstance.IsRunning && SingleInstance.Send(new[] { Arg }) != SingleInstance.HandOff.Declined) return null;
         var s = Settings.Current;
         if (!Available) return null;
 

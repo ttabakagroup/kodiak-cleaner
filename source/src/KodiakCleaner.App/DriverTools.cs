@@ -157,6 +157,9 @@ public static partial class DriverTools
         return (code == 3010 || (code == 0 && gone), output.Trim());
     }
 
+    /// <summary>Windows' pnputil with a time limit (Driver Backup exports and restores many packages at once).</summary>
+    public static int RunPnputil(string arguments, TimeSpan limit, out string output) => Tool(Sys("pnputil.exe"), arguments, limit, out output);
+
     private static int Pnputil(string arguments, out string output) => Tool(Sys("pnputil.exe"), arguments, TimeSpan.FromMinutes(5), out output);
 
     private static int Tool(string exe, string arguments, TimeSpan limit, out string output)

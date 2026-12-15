@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Security.Principal;
@@ -128,7 +128,7 @@ public static class UpdateHistoryService
     /// <summary>Started by the daily task: a running copy does the check (it holds the files); otherwise this one does and exits.</summary>
     public static void RunFromTask()
     {
-        if (SingleInstance.IsRunning) { SingleInstance.SendToFirst(new[] { Arg }); return; }
+        if (SingleInstance.IsRunning && SingleInstance.Send(new[] { Arg }) != SingleInstance.HandOff.Declined) return;
         CheckNow();
     }
 

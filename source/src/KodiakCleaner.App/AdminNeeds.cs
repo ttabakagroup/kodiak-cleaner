@@ -26,12 +26,14 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(BootTimerViewModel)] = Need("Windows' own boot measurement and the slowdowns it noticed."),
         [typeof(CheckupViewModel)] = Need("The restore point check: Windows only lists restore points to administrators."),
         [typeof(CleanerViewModel)] = Need("Windows temporary files, memory dumps, the Windows Update and Delivery Optimization caches, Advanced Cleaning's Windows tasks, and most of Clean Everything."),
+        [typeof(CrashWakeViewModel)] = Need("What keeps the PC awake right now, and turning a device's wake-up on or off."),
         [typeof(DiskAnalyzerViewModel)] = new(
             ["Folders that belong to other users or to Windows, which are left out of the map."],
             ["Whole NTFS drives are read straight from the drive's file table in seconds, instead of folder by folder."]),
         [typeof(DriveHealthViewModel)] = new(
             ["The drive's own self-tests, the Surface Test, Deep Scan, and scheduling a deep scan."],
             ["Wear, temperature, error counts, each drive's self-monitoring values and its own error and self-test logs (where bad blocks are named), which Windows shares only with administrators."]),
+        [typeof(DriverBackupViewModel)] = Need("Backing up and restoring drivers (Windows' own driver store tool)."),
         [typeof(DriverCleanerViewModel)] = Need("Removing drivers, restarting in Safe Mode, BitLocker, and letting Windows Update install drivers."),
         [typeof(DuplicatesViewModel)] = new([],
             ["Whole NTFS drives are listed straight from the drive's file table, instead of folder by folder."]),
@@ -41,9 +43,12 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
         [typeof(IntegrityCheckViewModel)] = Need(
             "Drive File System, Windows Component Store and Windows System Files.",
             "Drive Health's temperature, wear and error counts."),
+        [typeof(MovePcViewModel)] = Need("Saving Wi-Fi passwords in the kit (the networks themselves save without)."),
+        [typeof(NetworkRepairViewModel)] = Need("Getting a new address and resetting Windows' network settings (clearing the DNS cache works without)."),
         [typeof(OptimizeViewModel)] = Need("Defragmenting, trimming and analyzing drives (Windows' own optimizer)."),
         [typeof(PrivacySwitchesViewModel)] = Need("Switches that are Windows policies for every account: diagnostic data, activity history and Recall snapshots.", "Saving changes to the hosts file (Hosts File tab)."),
         [typeof(ProgramsViewModel)] = Need("Renaming, deleting the entry of, and removing leftovers of programs installed for all users."),
+        [typeof(RecoveryViewModel)] = Need("Reading a drive's file table to find deleted files."),
         [typeof(RegistryViewModel)] = Need("Fixing entries saved for all users (HKEY_LOCAL_MACHINE)."),
         [typeof(ResourceWatchViewModel)] = Need("Ending programs that were started as administrator (watching works the same without it)."),
         [typeof(RestoreViewModel)] = Need("Listing, creating and deleting restore points, and Point-in-Time Restore."),

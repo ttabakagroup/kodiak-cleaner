@@ -57,6 +57,12 @@ public sealed class MainViewModel : ObservableObject
         Apps.TabChanged += k => { if (CurrentContent == Apps) Elevation.CurrentPage = k; };
         PrivacySwitches.TabChanged += k => { if (CurrentContent == PrivacySwitches) Elevation.CurrentPage = k; };
         Fonts = new FontsViewModel();
+        CrashWake = new CrashWakeViewModel();
+        DriverBackup = new DriverBackupViewModel();
+        FileShredder = new FileShredderViewModel();
+        MovePc = new MovePcViewModel();
+        NetworkRepair = new NetworkRepairViewModel();
+        Recovery = new RecoveryViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
         {
@@ -99,18 +105,24 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Boot Timer", "\uE916", BootTimer, OnNavigated, key: "boottimer"));
         Pinnable.Add(new NavPage("Browser Extensions", "\uEA86", Extensions, OnNavigated, key: "extensions"));
         Pinnable.Add(new NavPage("Defrag and TRIM", "\uEC4A", Optimize, OnNavigated, key: "optimize"));
+        Pinnable.Add(new NavPage("Crash and Wake History", "\uE7BA", CrashWake, OnNavigated, key: "crashwake"));
+        Pinnable.Add(new NavPage("Deleted File Recovery", "\uE7A7", Recovery, OnNavigated, key: "recovery"));
         Pinnable.Add(new NavPage("Disc Burner", "\uE958", DiscBurner, OnNavigated, key: "burner"));
         Pinnable.Add(new NavPage("Disk Analyzer", "\uEB05", DiskAnalyzer, OnNavigated, key: "disk"));
         Pinnable.Add(new NavPage("Drive Health", "\uE95E", DriveHealth, OnNavigated, key: "drivehealth"));
         Pinnable.Add(new NavPage("Drive Wiper", "\uEDA2", Wiper, OnNavigated, badge: "\uE74D", key: "wiper"));
+        Pinnable.Add(new NavPage("Driver Backup", "\uE8F7", DriverBackup, OnNavigated, key: "driverbackup"));
         Pinnable.Add(new NavPage("Driver Cleaner", "\uE950", DriverCleaner, OnNavigated, key: "drivers"));
         Pinnable.Add(new NavPage("Duplicate Finder", "\uE8C8", Duplicates, OnNavigated, key: "duplicates"));
         Pinnable.Add(new NavPage("Empty Folders", "\uE8B7", EmptyFolders, OnNavigated, key: "emptyfolders"));
+        Pinnable.Add(new NavPage("File Shredder", "\uE74D", FileShredder, OnNavigated, key: "shredder"));
         Pinnable.Add(new NavPage("Fonts", "\uE8D2", Fonts, OnNavigated, key: "fonts"));
         Pinnable.Add(new NavPage("Hash Checker", "\uE928", HashChecker, OnNavigated, key: "hash"));
         Pinnable.Add(new NavPage("Integrity Check", "\uE9D9", Integrity, OnNavigated, key: "integrity"));
         Pinnable.Add(new NavPage("Large Files", "\uE8A5", LargeFiles, OnNavigated, key: "largefiles"));
         Pinnable.Add(new NavPage("Mass Rename", "\uE8AC", MassRename, OnNavigated, key: "rename"));
+        Pinnable.Add(new NavPage("Move to a New PC", "\uE8AB", MovePc, OnNavigated, key: "movepc"));
+        Pinnable.Add(new NavPage("Network Repair", "\uE90F", NetworkRepair, OnNavigated, key: "network"));
         Pinnable.Add(new NavPage("Resource Watch", "\uE9D2", ResourceWatch, OnNavigated, key: "resources"));
         Pinnable.Add(new NavPage("Right-Click Menu Cleanup", "\uE700", RightClickMenu, OnNavigated, key: "rightclick"));
         Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", ScheduledTasks, OnNavigated, key: "tasks"));
@@ -244,6 +256,12 @@ public sealed class MainViewModel : ObservableObject
     public ServicesViewModel Services { get; }
     public HostsFileViewModel HostsFile { get; }
     public FontsViewModel Fonts { get; }
+    public CrashWakeViewModel CrashWake { get; }
+    public DriverBackupViewModel DriverBackup { get; }
+    public FileShredderViewModel FileShredder { get; }
+    public MovePcViewModel MovePc { get; }
+    public NetworkRepairViewModel NetworkRepair { get; }
+    public RecoveryViewModel Recovery { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
     public SettingsViewModel SettingsPage { get; }
@@ -876,6 +894,12 @@ public sealed class MainViewModel : ObservableObject
         ["services"] = Services,
         ["hosts"] = HostsFile,
         ["fonts"] = Fonts,
+        ["crashwake"] = CrashWake,
+        ["driverbackup"] = DriverBackup,
+        ["shredder"] = FileShredder,
+        ["movepc"] = MovePc,
+        ["network"] = NetworkRepair,
+        ["recovery"] = Recovery,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,
         ["updatehistory"] = UpdateHistory,

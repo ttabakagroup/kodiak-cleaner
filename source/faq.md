@@ -8,6 +8,10 @@ Yes. Open Disc Burner under Tools, pick the disc drive and an ISO file (or click
 
 Yes. Open USB Writer under Tools, choose Advanced, pick Save Drive as Image and choose VHD or VHDX (or IMG for a plain byte-for-byte copy). Turn on Show Other Drives to list internal drives, including the Windows drive. The drive is only read, never changed. NTFS drives are copied from a snapshot Windows takes for the copy (and removes afterwards), so even the Windows drive you're running can be saved. Copy Only Used Space leaves out free space, so the file is about as large as the files on the drive. Open the result in Hyper-V, or attach it in Disk Management or Virtual Drives to look inside. It needs administrator rights.
 
+## Can I Get Back a File I Deleted?
+
+Often, if it was on an NTFS drive (most Windows drives and many USB drives) and you look soon. Open Deleted File Recovery under Tools, pick the drive and click Find Deleted Files: Kodiak Cleaner reads the drive's file table for files marked deleted and shows each one's chance of coming back. Tick the ones you want and click Recover Ticked Files, then choose a folder on another drive (a USB drive, for example), so the copies can't overwrite what you're recovering. Until then, use that drive as little as you can: every new file can take a deleted file's place. It needs administrator rights.
+
 ## Can I Make a Bootable USB Drive?
 
 Yes. Open USB Writer under Tools. Simple takes three steps: Select Image, Select Target, Flash, and Kodiak Cleaner picks the rest. Advanced has every setting: Bootable USB (Windows or Linux, with Windows Setup choices such as skipping the TPM check), Windows To Go, Multi-Boot USB (several ISOs with a menu), Flash an Image, Clone Drive and Factory Defaults. Everything on the drive is replaced, Kodiak Cleaner asks first, the Windows drive is never offered, and writing needs administrator rights. Drive Info shows which drive is which.
@@ -36,6 +40,10 @@ Yes. Check My PC, Drive Health, Integrity Check and Registry each have a time, s
 
 Not unless you ask. Kodiak Cleaner sends nothing on its own, shows no ads and has no tracking. If you'd like to help, Send Usage Report and Send Log Report under Settings, Contact & Feedback show you every word of a report and send it to Ted only when you press Send. Otherwise it only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
 
+## How Do I Back Up My Drivers?
+
+Open Driver Backup under Tools and click Back Up Every Driver. Every driver that didn't come with Windows is copied with Windows' own tool into Documents\Kodiak Cleaner\Backups\Drivers, with a list and Restore Drivers.cmd. After reinstalling Windows, run that file (or Restore These Drivers on the page) to put them all back. Under Advanced you can back up only some drivers or save to a USB drive. It needs administrator rights.
+
 ## How Do I Change How Long Notices Stay?
 
 Go to Settings > General > Pop-Ups and Alerts. The switch beside Notifications turns every notification off (or on) in one touch; answers to something you click, like Check for Updates, still show. Click Choose to pick them one by one: Cleaning Stopped for Safety, Drive Almost Full, Drive Health Problems, Resource Watch Alerts, Startup Items to Review, Still Running in the Tray, Tools That Are Due and Updates (with Updates off, a new version found by the automatic or scheduled check doesn't show the banner; Settings > Updates and About still have it). Under Advanced, pick how long a notice stays before it hides by itself (10 seconds to 1 hour, 2 minutes unless you change it), or choose Until I Restart Kodiak Cleaner or Never Hide Them (kept even after a restart). Every notice follows it, including the line under Check for Updates. Keep Warnings Until I Close Them keeps only warnings, and Clear Notices When the Window Closes or Minimizes (on unless you turn it off) dismisses notices as the window goes to the tray or is minimized. The time keeps running while Kodiak Cleaner is in the tray; it only waits while you're pointing at a notice. Windows decides how long its own notifications by the clock stay, but one still showing after your time is taken down.
@@ -52,6 +60,10 @@ Open Settings, General and, under Opening Kodiak Cleaner, pick a page in Open To
 
 Open the Keep List from Startup, Scheduled Tasks or Services. Turn on Keep for everything you want to start with Windows (Keep Everything That's On does it for all of them at once), then Turn Off What's Not Kept turns off the rest in one click. Nothing is deleted, and each item is recorded with when and why it was turned off. After a week (or the days you pick) Kodiak Cleaner asks whether any should be turned back on.
 
+## How Do I Delete a File So It Can't Be Brought Back?
+
+Open File Shredder under Tools, drop the files or folders on it (or add them), and click Shred Files. Each file is written over, renamed to random letters, emptied and deleted, so recovery programs find nothing. Turn on Add Shred to the Right-Click Menu under Advanced to shred straight from File Explorer. SSDs and flash drives may keep a hidden copy in a spare cell no program can reach; for a drive you're giving away, use Drive Wiper.
+
 ## How Do I Find a Program That Slows My PC Down?
 
 Open Resource Watch and click Start Watching. While Kodiak Cleaner is open or in the system tray, it notes every 5 seconds what each program uses (processor, memory, disk reads and writes, GPU) and keeps the history on your PC. Pick a period and a program to see when it was busy. Programs that go over the limits on the page are flagged, and Windows shows a notification when a flagged program starts. New and unsigned programs get half the limits. To watch from the moment you sign in, turn on Start Kodiak Cleaner When Windows Starts. Nothing is sent anywhere.
@@ -59,6 +71,10 @@ Open Resource Watch and click Start Watching. While Kodiak Cleaner is open or in
 ## How Do I Find Which Program Has a File Open?
 
 Open Task Manager, choose Locked Files, and drop the file or folder on the page (or click Pick Files or Pick a Folder). Every program holding it open is listed, with Ask to Close, which asks the program to close the way Windows does before an update, and End Process. Kodiak Cleaner never closes a single open file inside a program, since that can damage the program's work.
+
+## How Do I Fix the Internet When It Stops Working?
+
+Open Network Repair under Tools and click Repair the Network. It runs Windows' own fixes in order: it clears the DNS cache, gets a new address, and resets Winsock and TCP/IP, after backing up the network settings to a .reg file. Some fixes finish after a restart, and the page says so. Advanced lets you pick each step, including turning off a proxy, restarting the network adapters and Windows' full Network Reset. Most steps need administrator rights.
 
 ## How Do I Hide a Tool I Don't Use?
 
@@ -83,6 +99,10 @@ They mostly do already. A few seconds after Kodiak Cleaner starts, it gets the t
 ## How Do I Move Kodiak Cleaner to a New PC?
 
 Under Settings, Application, click Back Up Settings. It saves a dated copy of your settings and your Programs and Startup histories in Backups\Settings. Install Kodiak Cleaner on the new PC, close it, then copy those files over KodiakCleaner.ini, Backups\Programs History\history.json and Backups\Startup History\history.json. A Supporter code is part of the settings, so it moves with them.
+
+## How Do I Move My Wi-Fi Networks and Programs to a New PC?
+
+Open Move to a New PC under Tools on your old PC and click Make a Move Kit. It saves one ZIP with your saved Wi-Fi networks and passwords, your Windows product key and the list of your programs. Copy it to the new PC, open Move to a New PC there, choose Open a Kit and click Add the Wi-Fi Networks; the programs and key show on the same page. The ZIP holds passwords as plain text, so keep it private and delete it after the move. Saving the passwords needs administrator rights.
 
 ## How Do I Pin a Tool to Favorites?
 
@@ -160,3 +180,7 @@ Open Update History under Tools. It lists every install, update and removal of y
 ## Where Are My Backups, Logs and Reports?
 
 An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Resource Watch's history is in the Resource Watch folder there, and Update History's in the Update History folder. Settings, Application, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.
+
+## Why Did My PC Crash, Restart or Wake Up?
+
+Open Crash and Wake History under Tools and click Check What Happened. It reads Windows' own event logs for blue screens (with the stop code in plain words and what to try), unexpected restarts and shutdowns, sleep and wake with what woke the PC, and, run as administrator, what is keeping it awake right now. Under Advanced you can look back 7, 30 or 90 days, see program crashes and choose which devices may wake the PC.

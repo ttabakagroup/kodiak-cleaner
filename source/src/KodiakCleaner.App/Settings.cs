@@ -87,6 +87,10 @@ public sealed class Settings
     // [General]
     public bool CleanOnStartup { get; set; }
     public bool RecycleBinMenu { get; set; }
+    /// <summary>Shred with Kodiak Cleaner on Explorer's right-click menu for files and folders (File Shredder, off by default).</summary>
+    public bool ShredMenu { get; set; }
+    /// <summary>File Shredder's passes: OnePass (default), Dod3 or Dod7.</summary>
+    public string ShredLevel { get; set; } = "OnePass";
     /// <summary>Run Kodiak Cleaner From the Command Line (Ted, 0.9.23): Kodiak Cleaner's folder on this person's PATH. Off by default.</summary>
     public bool CommandLine { get; set; }
     /// <summary>The folder Kodiak Cleaner put on PATH, so off (or a moved copy) removes exactly that entry.</summary>
@@ -514,6 +518,8 @@ public sealed class Settings
     {
         CleanOnStartup = ini.GetBool("General", "CleanOnStartup", CleanOnStartup);
         RecycleBinMenu = ini.GetBool("General", "RecycleBinMenu", RecycleBinMenu);
+        ShredMenu = ini.GetBool("File Shredder", "RightClickMenu", ShredMenu);
+        ShredLevel = ini.GetString("File Shredder", "Passes", ShredLevel);
         CommandLine = ini.GetBool("General", "CommandLine", CommandLine);
         CommandLinePathEntry = ini.Get("General", "CommandLinePathEntry") is { Length: > 0 } entry ? entry : null;
         ShowWhatsNewAfterUpdate = ini.GetBool("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
@@ -707,6 +713,8 @@ public sealed class Settings
         var ini = new IniFile();
         ini.Set("General", "CleanOnStartup", CleanOnStartup);
         ini.Set("General", "RecycleBinMenu", RecycleBinMenu);
+        ini.Set("File Shredder", "RightClickMenu", ShredMenu);
+        ini.Set("File Shredder", "Passes", ShredLevel);
         ini.Set("General", "CommandLine", CommandLine);
         if (CommandLinePathEntry is not null) ini.Set("General", "CommandLinePathEntry", CommandLinePathEntry);
         ini.Set("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);

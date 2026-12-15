@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Security.Principal;
 using System.Text;
 using KodiakCleaner.App.ViewModels;
@@ -260,7 +260,7 @@ public static class DriveHealthScanner
     /// </summary>
     public static string? RunFromTask(DriveScanKind kind)
     {
-        if (SingleInstance.IsRunning) { SingleInstance.SendToFirst(new[] { DriveHealthScan.ArgFor(kind) }); return null; }
+        if (SingleInstance.IsRunning && SingleInstance.Send(new[] { DriveHealthScan.ArgFor(kind) }) != SingleInstance.HandOff.Declined) return null;
         var s = Settings.Current;
         var (_, notice) = Scan(kind, s.DriveScanDeepDrives, Elevation.IsAdministrator, CancellationToken.None);
         s.DriveScanLast = $"{DriveHealthScan.Name(kind)} {DateTime.Now:g}: " + (notice ?? "every drive looked fine.");
