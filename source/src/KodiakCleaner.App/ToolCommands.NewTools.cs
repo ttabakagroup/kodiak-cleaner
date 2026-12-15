@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.IO.Compression;
 using KodiakCleaner.App.ViewModels;
 using KodiakCleaner.Core.Tools;
@@ -131,7 +131,14 @@ public static partial class Cli
 
     private static int Network(ToolArgs t)
     {
-        var action = t.Action("list", "list", "repair");
+        var action = t.Action("list", "list", "test", "repair");
+        if (action == "test")
+        {
+            var checks = NetworkTest.RunHere();
+            if (!t.Json) Output.Line(NetworkTest.Verdict(checks));
+            Table(t, new[] { "Check", "Result", "Details" }, checks.Select(c => Row(c.Title, c.StateText, c.Detail)), "No checks ran.");
+            return checks.Any(c => c.State == NetworkCheckState.Failed) ? Partly : Ok;
+        }
         if (action == "list")
         {
             var adapters = NetworkRepair.Adapters();

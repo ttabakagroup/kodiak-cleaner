@@ -67,6 +67,8 @@ Download Linux (USB Writer) contacts a Linux project's own download server only 
 
 Integrity Check's Repair for the Windows Component Store asks Windows to repair itself, and Windows may download clean copies of its own files from Windows Update to do it, as it does for its own updates. Kodiak Cleaner sends nothing.
 
+Network Repair's Test the Network, and Repair the Network before and after it repairs, checks the connection only when you click one of them: it pings your router, your DNS server and two public addresses (Cloudflare's 1.1.1.1 and Google's 8.8.8.8), and looks up the name www.msftconnecttest.com, which Windows itself uses to check for the internet. A ping carries no data about you or your PC; those servers see your IP address, as with any connection. The results stay on screen, and only which checks passed goes in the activity log.
+
 Program Updates asks Windows Package Manager (winget, part of Windows) which of your programs have newer versions, only after you click Turn On and Check on that page (off until then), and again only when you click Check Again. winget compares your installed programs with Microsoft's online package list; when you click Update or Update All, it downloads each new version from its publisher and installs it. Kodiak Cleaner sends nothing itself; Microsoft's privacy statement covers winget and its package list.
 
 ## Feedback

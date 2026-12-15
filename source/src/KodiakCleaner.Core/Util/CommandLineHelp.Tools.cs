@@ -1,4 +1,4 @@
-namespace KodiakCleaner.Core.Util;
+﻿namespace KodiakCleaner.Core.Util;
 
 /// <summary>
 /// A command for every tool (Ted, 2026-12-06: "all features and tools should also be accessible via the command line, each tool has
@@ -134,8 +134,8 @@ public static partial class CommandLineHelp
         new("movepc", new[] { "KodiakCleaner.exe /movepc make ZIP [/nopasswords] [/nokey]" },
             new[] { "Move to a New PC: saves one ZIP with your Wi-Fi networks (passwords need administrator rights; /nopasswords leaves them out), the Windows product key (/nokey leaves it out) and the list of programs. Open it on the new PC with --page=movepc." },
             "KodiakCleaner.exe /movepc make \"D:\\Move Kit.zip\""),
-        new("network", new[] { "KodiakCleaner.exe /network [list]", "KodiakCleaner.exe /network repair [/steps:dns,renew,winsock,tcpip,proxy,adapters,full]" },
-            new[] { "Network Repair: each adapter's status, address, router and DNS. repair runs Windows' own fixes (clear the DNS cache, new address, Winsock and TCP/IP reset; /steps: picks), backing up the settings first." },
+        new("network", new[] { "KodiakCleaner.exe /network [list]", "KodiakCleaner.exe /network test", "KodiakCleaner.exe /network repair [/steps:dns,renew,winsock,tcpip,proxy,adapters,full]" },
+            new[] { "Network Repair: each adapter's status, address, router and DNS. test checks the connection step by step (adapter, address, router, DNS, website names, the internet, proxy). repair runs Windows' own fixes (clear the DNS cache, new address, Winsock and TCP/IP reset; /steps: picks), backing up the settings first." },
             "KodiakCleaner.exe /network repair"),
         new("optimize", new[] { "KodiakCleaner.exe /optimize [list]", "KodiakCleaner.exe /optimize analyze DRIVE:", "KodiakCleaner.exe /optimize run DRIVE:|all" },
             new[] { "Defrag and TRIM with Windows' own optimizer: list shows each drive and what it gets (defragment for hard drives, TRIM for SSDs); analyze says how fragmented a hard drive is; run optimizes a drive or every one. Needs administrator rights." },

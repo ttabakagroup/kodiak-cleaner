@@ -61,3 +61,9 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Backups first or runs nothing. Core `Tools/CrashHistory` reads wevtutil XML (bugchecks with plain stop-code names, Kernel-Power
   41, app crashes, sleep/wake) and powercfg /requests, /devicequery wake_armed and /waketimers; right-click a device to stop it
   waking the PC. Linux 0.8.50 and Mac 0.8.43 have both pages (Mac can't stop one device waking it). `[Crash and Wake]` Days, Programs.
+- Network Test (Ted, 2026-12-15: "do a full network test before running the network repair"): Core `Tools/NetworkTest` (checks adapter,
+  address, router, dnsserver, names, internet, proxy; fake probes in tests). Repair the Network tests first, puts the verdict in the confirm
+  pop-up ("Repair anyway?" when all passed; stops when no adapter is connected), and tests again after (`AfterRepair`). It pings the router,
+  DNS server, 1.1.1.1 and 8.8.8.8 and looks up www.msftconnecttest.com (PRIVACY.md); same checks and words on Linux and Mac. `/network test`.
+  The page has its own ScrollViewer (Ted: Advanced wasn't scrollable): PageHost sizes a page to the window, so any page whose content can grow
+  past it (a StackPanel root) needs one, with tables passing the wheel to the page.

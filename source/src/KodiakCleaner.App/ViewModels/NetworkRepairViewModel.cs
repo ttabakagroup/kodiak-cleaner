@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using KodiakCleaner.Core.RegistryTools;
 using KodiakCleaner.Core.Tools;
@@ -28,7 +28,11 @@ public sealed class NetworkStepRow(NetworkStep step) : ObservableObject
 /// <summary>
 /// Network Repair (Ted, 2026-12-15): one button runs Windows' own fixes for a connection that stopped working (clear the DNS cache, get a
 /// new address, reset Winsock and TCP/IP); Advanced ticks each step, including the proxy, adapter restart and Windows' full Network Reset.
-/// Reads adapters with no network use; never goes online. The keys the resets change are backed up to a .reg file first.
+/// The keys the resets change are backed up to a .reg file first.
+/// Network Test (Ted, 2026-12-15: "do a full network test before running the network repair"): Repair the Network tests the connection
+/// first (adapter, address, router, DNS server, website names, the internet, proxy; Core NetworkTest), says what's wrong in the confirm
+/// pop-up, then tests again afterwards and says what was fixed. Test the Network runs the test alone. The test pings the router, the DNS
+/// server and two public addresses and looks up one name (PRIVACY.md); reading the adapters uses no network.
 /// </summary>
 public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
 {
@@ -39,6 +43,7 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
         RunTickedCommand = new RelayCommand(() => RunAsync(Steps.Where(s => s.IsChecked).Select(s => s.Step.Key).ToList()), () => !IsBusy);
         UseRecommendedCommand = new RelayCommand(() => { foreach (var r in Steps) r.IsChecked = r.Step.Recommended; });
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
+        TestCommand = new RelayCommand(() => _ = TestAsync(), () => !IsBusy);
         RestartCommand = new RelayCommand(RestartNow);
     }
 
@@ -48,6 +53,15 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand RunTickedCommand { get; }
     public ICommand UseRecommendedCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand TestCommand { get; }
+
+    /// <summary>The newest Network Test, one row per check.</summary>
+    public ObservableCollection<NetworkCheck> Checks { get; } = new();
+
+    private string _testVerdict = "";
+    /// <summary>One sentence from the newest test ("" before one runs).</summary>
+    public string TestVerdict { get => _testVerdict; private set { Set(ref _testVerdict, value); OnPropertyChanged(nameof(HasTest)); } }
+    public bool HasTest => TestVerdict.Length > 0;
     public ICommand RestartCommand { get; }
 
     private bool _isBusy;
@@ -89,17 +103,51 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
         finally { IsBusy = false; }
     }
 
+    /// <summary>Runs the Network Test on its own (Test the Network) and shows each check.</summary>
+    private async Task TestAsync()
+    {
+        if (IsBusy) return;
+        await RunTestAsync();
+    }
+
+    private async Task<List<NetworkCheck>> RunTestAsync()
+    {
+        IsBusy = true;
+        using var task = BackgroundTasks.Start(this, "Testing the Network");
+        try
+        {
+            var checks = await Task.Run(NetworkTest.RunHere);
+            Checks.Clear();
+            foreach (var c in checks) Checks.Add(c);
+            TestVerdict = NetworkTest.Verdict(checks);
+            ActivityLog.Write("Network Repair", "Network Test: " + string.Join(", ", checks.Select(c => $"{c.Title} {c.StateText}")));
+            return checks;
+        }
+        finally { IsBusy = false; }
+    }
+
     private async Task RunAsync(List<string> keys)
     {
+        if (IsBusy) return;
         var plan = NetworkRepair.Plan(keys);
         if (plan.Count == 0) { Result = "Tick at least one step under Advanced, then click Run Ticked Steps."; return; }
+        Result = "";
+        var before = await RunTestAsync();
+        if (before.FirstOrDefault()?.State == NetworkCheckState.Failed)
+        {
+            Result = "Not connected to any network, so there's nothing to repair yet. Plug in the cable or join a Wi-Fi network, then try again.";
+            return;
+        }
         if (plan.Any(s => s.NeedsAdmin) && !Elevation.IsAdministrator)
         {
             Elevation.OfferRestart("Getting a new address and resetting Windows' network settings need administrator rights.");
             return;
         }
         var cautions = plan.Where(s => s.Caution.Length > 0).Select(s => $"{s.Title}: {s.Caution}").ToList();
-        if (!Dialogs.Confirm("Repair the network with these steps?\n\n" + string.Join("\n", plan.Select(s => "•  " + s.Title)) +
+        var found = NetworkTest.AllPassed(before)
+            ? "The test found nothing wrong: every check passed. Repair anyway with these steps?"
+            : "The test found: " + TestVerdict + "\n\nRepair the network with these steps?";
+        if (!Dialogs.Confirm(found + "\n\n" + string.Join("\n", plan.Select(s => "•  " + s.Title)) +
                              (cautions.Count > 0 ? "\n\n" + string.Join("\n", cautions) : ""), "Repair the Network")) return;
 
         IsBusy = true;
@@ -144,6 +192,8 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
         }
         finally { IsBusy = false; }
         await LoadAsync();
+        var after = await RunTestAsync();
+        Result += " " + NetworkTest.AfterRepair(before, after, RestartNeeded);
     }
 
     /// <returns>null when it worked, else why not, in Windows' own words where it gave any.</returns>

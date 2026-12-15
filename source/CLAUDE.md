@@ -7,7 +7,7 @@ privacy first, local first, security paramount, convenient, practical and useful
 ## Privacy and Safety
 - No telemetry, analytics, crash reporting, ads, upsells or background services. Nothing is sent automatically (a usage or log report goes
   only when the person reads it and presses Send).
-- The only network uses are Flash from a Link and Download Linux (Archives and Discs, downloads the person starts; `LinuxImages` reads only the project's own listing and checksum list, https, and deletes a download whose SHA-256 doesn't match) and the update check on the website (`UpdateManifest`, https://www.kodiakcleaner.app/updates/<channel>.json, beta.json for the Beta, since 0.8.40
+- The only network uses are Network Repair's Network Test (pings the router, DNS server, 1.1.1.1 and 8.8.8.8 and looks up one name, only on click), Flash from a Link and Download Linux (Archives and Discs, downloads the person starts; `LinuxImages` reads only the project's own listing and checksum list, https, and deletes a download whose SHA-256 doesn't match) and the update check on the website (`UpdateManifest`, https://www.kodiakcleaner.app/updates/<channel>.json, beta.json for the Beta, since 0.8.40
   because the GitHub repo went private; Ted), off by default and only on request. Any new online feature
   must be off until turned on, explained where it's turned on, and added to PRIVACY.md and store-assets/privacy-policy.html.
 - Usage and log reports (Ted, 2026-12-11: "send usage reports directly to me, if they wish ... opt-in, with the user explicitly requesting it"):

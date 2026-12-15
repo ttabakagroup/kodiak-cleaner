@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace KodiakCleaner.Core.Util;
 
@@ -255,6 +255,9 @@ public static class TaskGuide
         new("Reading Network Adapters", "network.read", "network", "Read Network Adapters",
             "Reads each network adapter's status, address, router and DNS servers. Nothing goes online.",
             R(1, S, 5, S)),
+        new("Testing the Network", "network.test", "network", "Test the Network",
+            "Checks the adapter, address, router, DNS server, website names and the internet, pinging each for up to 2 seconds.",
+            R(2, S, 15, S)),
         new("Repairing the Network", "network.repair", "network", "Repair the Network",
             "Runs Windows' own fixes one after another: clears the DNS cache, gets a new address and resets Winsock and TCP/IP.",
             R(10, S, 1, M)),
