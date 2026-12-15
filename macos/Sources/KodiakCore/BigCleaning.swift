@@ -11,14 +11,22 @@ public enum BigCleaning {
         public var group: String
         public var name: String
         public var bytes: Int64
-        public init(group: String, name: String, bytes: Int64) { self.group = group; self.name = name; self.bytes = bytes }
+        /// What happened to it ("" or nil = cleaned), for Cleaning Reports.
+        public var result: String?
+        public init(group: String, name: String, bytes: Int64, result: String? = nil) {
+            self.group = group; self.name = name; self.bytes = bytes; self.result = (result ?? "").isEmpty ? nil : result
+        }
     }
 
     public struct Record: Codable, Equatable, Sendable {
         public var started: String
         public var bytes: Int64
         public var items: [Item]
-        public init(started: String, bytes: Int64, items: [Item] = []) { self.started = started; self.bytes = bytes; self.items = items }
+        /// Where it was started (Cleaner Page, Scheduled Cleaning, Command Line...), for Cleaning Reports (Ted, 2026-12-15).
+        public var source: String?
+        public init(started: String, bytes: Int64, items: [Item] = [], source: String? = nil) {
+            self.started = started; self.bytes = bytes; self.items = items; self.source = source
+        }
     }
 
     public enum Level { case noHistory, less, usual, more, muchMore }
@@ -48,9 +56,9 @@ public enum BigCleaning {
     }
 
     @discardableResult
-    public static func add(_ items: [Item], when: Date = Date(), path: String? = nil) -> Record {
+    public static func add(_ items: [Item], when: Date = Date(), path: String? = nil, source: String? = nil) -> Record {
         let file = path ?? recordsFile
-        let record = Record(started: DriveHealth.stamp(when), bytes: items.reduce(0) { $0 + $1.bytes }, items: items)
+        let record = Record(started: DriveHealth.stamp(when), bytes: items.reduce(0) { $0 + $1.bytes }, items: items, source: source)
         let kept = Array(load(file).suffix(keepRecords - 1)) + [record]
         try? FileManager.default.createDirectory(atPath: (file as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         let encoder = JSONEncoder()

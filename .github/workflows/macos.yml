@@ -19,7 +19,7 @@ permissions:
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: macos
@@ -62,7 +62,8 @@ jobs:
         run: |
           bash build.sh screenshots > "$RUNNER_TEMP/out/screenshots-log.txt" 2>&1 &
           pid=$!
-          for i in $(seq 1 240); do kill -0 $pid 2>/dev/null || break; sleep 1; done
+          # 15 minutes: at 240 s the later pages were cut off and their site shots went stale (Ted 2026-12-15).
+          for i in $(seq 1 900); do kill -0 $pid 2>/dev/null || break; sleep 1; done
           kill $pid 2>/dev/null || true
           ls dist/screenshots | tee -a "$RUNNER_TEMP/out/screenshots-log.txt"
 

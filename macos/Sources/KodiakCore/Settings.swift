@@ -130,6 +130,10 @@ public struct AppSettings: Codable, Equatable {
     // Drive Health (as the Windows and Linux editions): how often the quick scan runs by itself, and Simple or Advanced.
     public var driveHealthQuick = "weekly"
     public var driveHealthAdvanced = false
+    // Crash and Wake History, File Shredder (Windows 0.9.76's [Crash and Wake] and [File Shredder], Ted 2026-12-15).
+    public var crashDays = 30
+    public var crashShowPrograms = true
+    public var shredPasses = "1"
     // Resource Watch (the Windows edition's [Resource Watch]): records only while Kodiak Cleaner is open, off until turned on.
     public var resourceWatch = false
     public var resourceKeepDays = 30
@@ -231,6 +235,9 @@ public struct AppSettings: Codable, Equatable {
         driveHealthQuick = get(.driveHealthQuick, d.driveHealthQuick)
         if !DriveHealthSchedule.choices.map(\.0).contains(driveHealthQuick) { driveHealthQuick = "weekly" }
         driveHealthAdvanced = get(.driveHealthAdvanced, d.driveHealthAdvanced)
+        crashDays = CrashHistory.days.contains(get(.crashDays, d.crashDays)) ? get(.crashDays, d.crashDays) : d.crashDays
+        crashShowPrograms = get(.crashShowPrograms, d.crashShowPrograms)
+        shredPasses = FileShredder.normalizeLevel(get(.shredPasses, d.shredPasses))
         resourceUnusual = get(.resourceUnusual, d.resourceUnusual)
         resourceNormal = get(.resourceNormal, d.resourceNormal)
         resourceAsked = get(.resourceAsked, d.resourceAsked)

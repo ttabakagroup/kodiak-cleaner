@@ -19,6 +19,20 @@ enum Launcher {
         if Headless.wants(arguments) {
             exit(Headless.run(arguments))
         }
+        // Finder's Shred with Kodiak Cleaner (Windows 0.9.76's --shred=): the files go on the File Shredder's list, never
+        // shredded without the page's own question. A copy that's already open picks them up; else this one opens on the page.
+        let shred = FileShredder.parseArgs(arguments)
+        if !shred.isEmpty {
+            FileShredder.queue(shred)
+            let me = ProcessInfo.processInfo.processIdentifier
+            let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+                .filter { $0.processIdentifier != me }
+            if let other = others.first {
+                DistributedNotificationCenter.default().postNotificationName(ShredderState.notice, object: nil, userInfo: nil, deliverImmediately: true)
+                other.activate()
+                exit(0)
+            }
+        }
         KodiakCleanerApp.main()
     }
 }
@@ -202,6 +216,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MenuBarIcon.shared.update(AppModel.shared.settings.showMenuBarIcon)
             AppModel.shared.restoreKeptNotice()   // Never Hide Them keeps the notice across restarts (Ted, 2026-12-11)
             WindowSnapper.shared.start()
+            ShredderState.shared.listen()
             // Minimize to the Menu Bar: put the window back from the Dock and hide it to the menu bar instead.
             NotificationCenter.default.addObserver(forName: NSWindow.didMiniaturizeNotification, object: nil, queue: .main) { note in
                 MainActor.assumeIsolated {

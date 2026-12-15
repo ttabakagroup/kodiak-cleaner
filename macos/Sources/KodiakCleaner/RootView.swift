@@ -101,6 +101,7 @@ struct MainLayout: View {
                 case .runningTasks: RunningTasksView()
                 case .serviceOptions: ServiceOptionsView()
                 case .notifications: NotificationsView()
+                case .cleaningReports: CleaningReportsView()
                 }
             }
             .environmentObject(model)
@@ -138,6 +139,11 @@ struct MainLayout: View {
         case .empty: EmptyFoldersView()
         case .large: LargeFilesView()
         case .hash: HashCheckerView()
+        case .boottimer: BootTimerView()
+        case .crashwake: CrashWakeView()
+        case .shredder: ShredderView()
+        case .movepc: MovePcView()
+        case .network: NetworkRepairView()
         case .programs: ProgramsView()
         case .sysinfo: SystemInfoView()
         case .settings: SettingsView()

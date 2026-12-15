@@ -474,7 +474,69 @@ enum ToolCommand {
         return table(a, ["When", "Name", "Version", "From"], entries.map { [f.string(from: $0.date), $0.name, $0.version, $0.source] }, empty: "No updates found.")
     }
 
+    // Windows 0.9.76's new tools (Ted 2026-12-15): read-only here except movepc make, which writes the kit file it's told to.
+    static func boottimer(_ a: Args) -> Int32 {
+        let (times, started) = BootTimer.read()
+        guard let t = times else { return fail("macOS didn't say when this Mac started.", partly) }
+        BootTimer.remember(t)
+        return table(a, ["Program", "Started After", "Kind"], started.map { [$0.name, BootTimer.secondsText($0.seconds), $0.yours ? "Yours" : "System"] },
+                     empty: "No programs from the first 3 minutes are still running.",
+                     footer: "Login window ready after \(BootTimer.secondsText(t.loginWindow)); desktop ready after \(BootTimer.secondsText(t.desktop)).")
+    }
+
+    static func crashwake(_ a: Args) -> Int32 {
+        guard let days = a.number("days", 30, 1, 365) else { return fail("--days is 1 to 365.") }
+        let events = CrashHistory.read(days: days).sorted { $0.when > $1.when }
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        _ = table(a, ["When", "What", "Cause", "What to Try"], events.map { [f.string(from: $0.when), $0.what, $0.cause, $0.whatToTry] },
+                  empty: "Nothing in the last \(days) days.", footer: CrashHistory.summary(events))
+        return events.contains { $0.what == CrashHistory.crash || $0.what == CrashHistory.shutdown } ? partly : ok
+    }
+
+    static func movepc(_ a: Args) -> Int32 {
+        let action = a.action("make", ["make", "open"])
+        guard let target = a.targets(action).first.map(Paths.expandTilde) else {
+            return fail(action == "make" ? "Name the ZIP to save: --movepc make FILE.zip" : "Name the kit: --movepc open FILE.zip")
+        }
+        if action == "open" {
+            guard let kit = MoveKit.read(zip: target) else { return fail("That ZIP isn't a Move to a New PC kit.", partly) }
+            return table(a, ["Kind", "Name", "Detail"], kit.wifi.map { ["Wi-Fi", $0.name, $0.security] } + kit.programs.map { ["Program", $0.name, $0.version] },
+                         empty: "The kit is empty.", footer: "Kit from \(kit.computer), made \(kit.made.prefix(10)).")
+        }
+        let wifi = MoveKit.savedWifi(), programs = MoveKit.installedPrograms()
+        do { try MoveKit.make(target, wifi: wifi, programs: programs) } catch { return fail("Couldn't save the kit: \(error.localizedDescription)", partly) }
+        print("Saved \(wifi.count) Wi-Fi network names and \(programs.count) apps to \(target).")
+        return ok
+    }
+
+    static func network(_ a: Args) -> Int32 {
+        let found = NetworkRepair.adapters()
+        return table(a, ["Adapter", "Kind", "Status", "Addresses", "Router", "DNS Servers"],
+                     found.map { [$0.service, $0.kind, $0.status, $0.addresses.joined(separator: ", "), $0.router, $0.dns.joined(separator: ", ")] },
+                     empty: "No network services were found.", footer: NetworkRepair.summary(found) + " Repair the Network runs in the window.")
+    }
+
+    static func shredder(_ a: Args) -> Int32 {
+        guard !a.words.isEmpty else { return fail("Name the files or folders: --shredder preview FILE [FILE...]") }
+        var rows: [[String]] = [], code = ok
+        for word in a.targets("preview") {
+            let path = (Paths.expandTilde(word) as NSString).standardizingPath
+            let why = FileShredder.refusal(path)
+            if !why.isEmpty { rows.append([path, "", why]); code = partly; continue }
+            let files = FileShredder.filesIn(path)
+            rows.append([path, "\(files.count)", Bytes.format(FileShredder.sizeOf(files))])
+        }
+        _ = table(a, ["Path", "Files", "Size or Why Not"], rows, empty: "", footer: "Nothing was shredded: shredding is done in the window, after its question.")
+        return code
+    }
+
     static let tools: [String: ((Args) -> Int32, [String], String)] = [
+        "boottimer": (boottimer, ["KodiakCleaner --boottimer"], "Boot Timer: how long the last start took to the login window and the desktop, and the programs that started with the Mac."),
+        "crashwake": (crashwake, ["KodiakCleaner --crashwake [--days=N]"], "Crash and Wake History: kernel panics, sudden shutdowns, app crashes, sleeps and wakes (30 days unless --days says). Exit status 1 when a panic or sudden shutdown is found."),
+        "movepc": (movepc, ["KodiakCleaner --movepc make FILE.zip", "KodiakCleaner --movepc open FILE.zip"], "Move to a New PC: make saves your Wi-Fi network names and app list in one ZIP; open lists what a kit holds."),
+        "network": (network, ["KodiakCleaner --network"], "Network Repair: each network service with its addresses, router and DNS servers. The repair itself runs in the window."),
+        "shredder": (shredder, ["KodiakCleaner --shredder preview FILE-OR-FOLDER [...]"], "File Shredder: what would be shredded and why anything can't be. Nothing is shredded from the command line."),
         "checkup": (checkup, ["KodiakCleaner --checkup"], "Check My Mac: free space, the last cleaning, startup programs, the Trash, restarts and the battery. Nothing is changed; exit status 1 when something needs attention."),
         "disk": (disk, ["KodiakCleaner --disk [FOLDER] [--top=N]"], "Disk Analyzer: what takes the space in a folder (your home folder unless you name one)."),
         "duplicates": (duplicates, ["KodiakCleaner --duplicates [FOLDER] [--min=SIZE] [--hidden] [--keep-oldest] [--trash]"], "Duplicate Finder: files with exactly the same contents, in sets. --trash sends every copy but the newest (or --keep-oldest) to the Trash; one of each set always stays."),

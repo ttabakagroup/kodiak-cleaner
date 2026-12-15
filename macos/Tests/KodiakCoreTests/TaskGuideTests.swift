@@ -9,7 +9,8 @@ final class TaskGuideTests: XCTestCase {
                       "Looking for Duplicates", "Looking for Empty Folders", "Looking for Large Files", "Working Out Hashes",
                       "Checking Drives", "Checking Apps", "Checking System Protection", "Checking the Startup Disk",
                       "Checking Drive Error History", "Checking Drive Health", "Working on the Archive", "Wiping",
-                      "Checking Hidden Activity", "Writing the USB Drive"]
+                      "Checking Hidden Activity", "Writing the USB Drive", "Reading Crash and Wake History", "Making the Move Kit",
+                      "Adding Wi-Fi Networks", "Repairing the Network", "Shredding Files"]
         for title in titles { XCTAssertNotNil(TaskGuide.rule(for: title), title) }
         XCTAssertEqual(TaskGuide.rule(for: "Checking Drive Health")?.key, "integrity.health")
         XCTAssertEqual(TaskGuide.rule(for: "Checking Drives")?.key, "drivehealth.check")
