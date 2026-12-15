@@ -184,6 +184,18 @@ public class TitleCaseTests
     public void Checker_works(string text, bool expected) => Assert.Equal(expected, IsTitleCase(text));
 
     [Fact]
+    public void Progress_bars_bind_their_value_one_way()
+    {
+        // A ProgressBar's Value binds two-way by default, which throws on a read-only property (File Shredder and Deleted File
+        // Recovery in review 0.9.75.2 opened with "A TwoWay or OneWayToSource binding cannot work on the read-only property 'Percent'").
+        var problems = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Repo.File("src", "KodiakCleaner.App"), "*.xaml", SearchOption.AllDirectories))
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(file), @"<ProgressBar\b[^>]*\bValue=""\{Binding [^}]*\}"""))
+                if (!m.Value.Contains("Mode=OneWay")) problems.Add($"{Path.GetFileName(file)}: {m.Value}");
+        Assert.Empty(problems);
+    }
+
+    [Fact]
     public void Headings_and_labels_in_every_view_are_title_case()
     {
         XNamespace ns = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
