@@ -25,8 +25,10 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   days) live in Usage.json and are never sent on their own. Keep the wording and report layout the same as Windows and Linux. Links open in the
   person's own browser. Check for Updates (2026-12-10, as Windows/Linux): updates/mac.json on click or once a day at start with
   `checkUpdatesAutomatically` (off by default); once Resources/keys/update-public.pem exists only a file signed with Ted's update
-  key (Windows' 7 payload lines, channel "mac", DMG then ZIP) is trusted; Download and Open checks the DMG's SHA-256, saves it to
-  ~/Downloads and opens it. `ActivityLog` (Logs/Kodiak Cleaner yyyy-MM.log, 12 kept) notes update checks and errors;
+  key (Windows' 7 payload lines, channel "mac", DMG then ZIP) is trusted; the download's SHA-256 is checked and it is saved to
+  ~/Downloads. Install Update / Restart to Update (Ted 2026-12-15, as Windows 0.9.76) then quits and `SelfUpdate.script` (KodiakCore, /bin/sh
+  with pid, DMG and .app as arguments) swaps the new .app in and opens it, only when `SelfUpdate.canReplace` (writable folder and
+  bundle, not /Volumes or AppTranslocation); otherwise Download and Open opens the DMG to drag in. `ActivityLog` (Logs/Kodiak Cleaner yyyy-MM.log, 12 kept) notes update checks and errors;
   Report a Problem (`ProblemReport`, `AppModel.reportProblem`) copies details + up to 15 recent error lines (home, computer and
   user names replaced) and opens the form on Bug Report. Never send it from the app.
 - The one exception to "no nags" is the support reminder (Ted, 2026-10-10; same as Windows 0.8.55): see Interface.

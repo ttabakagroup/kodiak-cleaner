@@ -136,7 +136,7 @@ final class MenuBarIcon: NSObject, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) {
         let model = AppModel.shared
-        updateItem?.title = TrayUpdate.label(model.updateStage, progress: model.updateProgress)
+        updateItem?.title = TrayUpdate.label(model.updateStage, progress: model.updateProgress, selfInstall: model.canSelfUpdate)
         updateItem?.isEnabled = TrayUpdate.step(model.updateStage) != .wait
     }
 

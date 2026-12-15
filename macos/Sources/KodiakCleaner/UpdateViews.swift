@@ -27,7 +27,7 @@ struct UpdateBannerView: View {
                 case .failed:
                     Button("Try Again") { if let info = model.updateInfo { model.installUpdate(info) } }.kcButton(.secondary)
                 case .ready:
-                    Button("Open the Update") { model.openUpdate() }.kcButton(.primary)
+                    Button(model.canSelfUpdate ? "Restart to Update" : "Open the Update") { model.openUpdate() }.kcButton(.primary)
                 default:
                     EmptyView()
                 }
