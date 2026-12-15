@@ -50,7 +50,16 @@
         <Border Style="{StaticResource Card}" Padding="8" Margin="0,0,0,16">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
-                    <TextBlock Text="Network Test" Style="{StaticResource SectionTitle}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Command="{Binding OpenReportsCommand}" Margin="0"
+                                ToolTip="Every test and repair saves a report here">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Open Reports" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="Network Test" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
                     <TextBlock Text="{Binding TestVerdict}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding HasTest, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
                 <DataGrid x:Name="TestGrid" views:Placeholder.Title="No Test Yet" views:Placeholder.Action="Test the Network" views:Placeholder.Command="{Binding TestCommand}"

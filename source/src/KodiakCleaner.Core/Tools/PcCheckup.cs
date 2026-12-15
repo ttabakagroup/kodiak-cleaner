@@ -128,6 +128,17 @@ public static class PcCheckup
         string.Join("\n", TuneUpSteps(admin, keepListSetUp).Select(s => "• " + s)) + "\n\nIt can take a while; you can keep using your PC.";
 
     /// <summary>Warnings first, then suggestions, then what's fine; each group in the order checked.</summary>
+    /// <summary>A Check My PC report (Ted, 2026-12-15): what a fix or tune-up did, the summary, then every check.</summary>
+    public static List<string> ReportLines(string summary, IEnumerable<CheckResult> results, IEnumerable<string>? done = null)
+    {
+        var lines = new List<string>();
+        if (done?.ToList() is { Count: > 0 } did) { lines.Add("Done: " + string.Join("; ", did) + "."); lines.Add(""); }
+        lines.Add(summary);
+        lines.Add("");
+        lines.AddRange(results.Select(r => $"  {r.Title}: {(r.Level switch { CheckLevel.Good => "Good", CheckLevel.Notice => "Worth Knowing", _ => "Needs Attention" })}. {r.Detail}"));
+        return lines;
+    }
+
     public static List<CheckResult> Order(IEnumerable<CheckResult> results) =>
         results.Select((r, i) => (r, i)).OrderByDescending(x => x.r.Level).ThenBy(x => x.i).Select(x => x.r).ToList();
 }

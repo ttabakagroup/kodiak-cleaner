@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using KodiakCleaner.Core.RegistryTools;
@@ -63,6 +63,7 @@ public sealed class DriverCleanerViewModel : ObservableObject, ILoadOnFirstVisit
     public DriverCleanerViewModel()
     {
         RefreshCommand = new RelayCommand(RefreshAsync, () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open("Driver Cleaner"));
         CleanCommand = new RelayCommand(CleanAsync, () => !IsBusy && Items.Any(i => i.IsChecked));
         SafeModeCommand = new RelayCommand(SafeModeAsync, () => !IsBusy);
         GetDriverCommand = new RelayCommand(() => Shell.OpenUrl(DriverCleaner.DownloadUrl(Vendor)));
@@ -128,6 +129,7 @@ public sealed class DriverCleanerViewModel : ObservableObject, ILoadOnFirstVisit
         await CleanAsync();
     }
     public ICommand RefreshCommand { get; }
+    public ICommand OpenReportsCommand { get; }
     public ICommand CleanCommand { get; }
     public ICommand SafeModeCommand { get; }
     public ICommand GetDriverCommand { get; }
@@ -643,6 +645,9 @@ public sealed class DriverCleanerViewModel : ObservableObject, ILoadOnFirstVisit
             Status = $"Removed {TargetRun.Plural(removed, "item")} from {VendorName}." + (failed.Count > 0 ? $" {failed.Count} couldn't be removed." : "")
                 + (backedUp > 0 ? $" Driver packages were backed up to {backupFolder}." : "")
                 + (regBackup is not null ? " Registry keys were backed up first." : "");
+            ToolReports.Save("Driver Cleaner", $"Clean {VendorName} Drivers", new[] { Status, "" }
+                .Concat(chosen.Select(i => $"  {i.Kind}: {i.Name}" + (i.Version.Length > 0 ? $" {i.Version}" : "") + (i.Location.Length > 0 ? $" ({i.Location})" : "")))
+                .Concat(failed.Count > 0 ? new[] { "", "Not Removed" }.Concat(failed.Select(f => "  " + f)) : []));
             AskToRestart(failed);
         }
         finally { IsBusy = false; }

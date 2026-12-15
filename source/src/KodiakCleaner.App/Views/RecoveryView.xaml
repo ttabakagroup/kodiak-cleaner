@@ -1,4 +1,4 @@
-<UserControl x:Class="KodiakCleaner.App.Views.RecoveryView"
+﻿<UserControl x:Class="KodiakCleaner.App.Views.RecoveryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:KodiakCleaner.App.Views">
@@ -57,6 +57,8 @@
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                     <Button DockPanel.Dock="Right" Content="Recover Ticked Files…" Command="{Binding RecoverCommand}" Margin="12,0,0,0" />
+                    <Button DockPanel.Dock="Right" Content="Open Reports" Command="{Binding OpenReportsCommand}" Margin="12,0,0,0"
+                            ToolTip="Every recovery saves a report of the files you picked here" />
                     <TextBlock DockPanel.Dock="Right" Text="{Binding TickedText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
                     <views:SearchBox Text="{Binding Search}" Placeholder="Search by name or folder" />
                 </DockPanel>

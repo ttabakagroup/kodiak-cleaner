@@ -67,6 +67,9 @@ start a new file for a new area and list it here). The always-on rules:
 - Pop-ups always through `Dialogs`; risky choices use the danger style. Never say donate/donation/tip in user text.
 - New pages: a sidebar entry, a `ToolGroups` heading and keywords, Getting Started features, FAQ when it matters, a TaskGuide rule
   for each long job, a Ready Tools level, and a tool command when it can run from the command line.
+- Tool reports (Ted, 2026-12-15): every check, repair or change a person starts saves a text report through `ToolReports.Save` (Core
+  `ToolReport`, Reports\<Tool>\, pruned by Keep Reports and Logs For) and its page has Open Reports (`ToolReportTests` lists them). Never on
+  the automatic read when a page opens; never passwords, keys or file contents; File Shredder saves none (names would outlive the files).
 
 | File | Read before changing |
 |---|---|

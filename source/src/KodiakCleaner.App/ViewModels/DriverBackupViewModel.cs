@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using KodiakCleaner.Core.Tools;
@@ -23,6 +23,7 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
         RestoreFromCommand = new RelayCommand(RestoreFrom, () => !IsBusy);
         OpenBackupCommand = new RelayCommand(() => Elevation.OpenFolder(SelectedBackup?.Path ?? Settings.Data.Drivers), () => SelectedBackup is not null);
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open("Driver Backup"));
     }
 
     public ObservableCollection<DriverPackage> Drivers { get; } = new();
@@ -35,6 +36,7 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand RestoreFromCommand { get; }
     public ICommand OpenBackupCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand OpenReportsCommand { get; }
 
     /// <summary>The highlighted drivers, set by the view (Back Up Selected Drivers).</summary>
     public IReadOnlyList<DriverPackage> Highlighted { get; set; } = Array.Empty<DriverPackage>();
@@ -126,6 +128,8 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
             Result = $"Backed up {done:N0} of {packages.Count:N0} drivers to {folder}." + (failed.Count > 0 ? $" Couldn't copy: {string.Join(", ", failed.Take(5))}{(failed.Count > 5 ? "…" : "")}." : "") +
                      " To put them back on a fresh Windows, run Restore Drivers.cmd in that folder.";
             ActivityLog.Write("Driver Backup", $"Backed up {done} of {packages.Count} drivers to {folder}");
+            ToolReports.Save("Driver Backup", "Back Up Drivers", new[] { Result, "" }
+                .Concat(packages.Select(p => $"  {p.Description} ({p.PublishedName}): " + (failed.Contains($"{p.Description} ({p.PublishedName})") ? "Couldn't Copy" : "Backed Up"))));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -166,6 +170,8 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
             Result = code is 0 or 3010 ? $"Drivers restored. {summary}" + (code == 3010 ? " Restart the PC to finish." : "")
                                        : $"Some drivers weren't added (pnputil code {code}). {summary}";
             ActivityLog.Write("Driver Backup", $"Restored drivers from {folder}: code {code}, {summary}");
+            ToolReports.Save("Driver Backup", "Restore Drivers", new[] { Result, "From: " + folder, "", "Windows' answer (pnputil):" }
+                .Concat(output.Split('\n').Select(l => "  " + l.TrimEnd()).Where(l => l.Trim().Length > 0)));
         }
         finally { IsBusy = false; }
     }

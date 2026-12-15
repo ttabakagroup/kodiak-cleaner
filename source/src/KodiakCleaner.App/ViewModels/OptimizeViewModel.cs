@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using KodiakCleaner.Core.Tools;
@@ -52,6 +52,7 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
     public OptimizeViewModel()
     {
         RefreshCommand = new RelayCommand(RefreshAsync, () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open("Defrag and TRIM"));
         AnalyzeCommand = new RelayCommand(AnalyzeAsync, () => !IsBusy && Drives.Any(d => d.IsChecked && d.Drive.Action == OptimizeAction.Defragment));
         OptimizeCommand = new RelayCommand(OptimizeAsync, () => !IsBusy && Drives.Any(d => d.IsChecked));
         // Optimize All Drives (one-click audit, Ted 2026-12-06): ticks every drive that can be optimized, then optimizes them.
@@ -200,6 +201,8 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
         };
     }
 
+    public ICommand OpenReportsCommand { get; }
+
     private async Task RunAsync(List<OptimizeRow> rows, string verb, Func<OptimizeRow, IProgress<int>, CancellationToken, Task<string?>> step)
     {
         if (rows.Count == 0) return;
@@ -248,6 +251,9 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
             Status = _cts.IsCancellationRequested ? "Stopped. Drives already finished keep their changes."
                 : problems.Count > 0 ? string.Join("\n", problems)
                 : $"Done. {done} {(done == 1 ? "drive" : "drives")} finished.";
+            // Each run's report (Ted, 2026-12-15).
+            ToolReports.Save("Defrag and TRIM", verb == "Analyzing" ? "Analyze" : "Optimize",
+                new[] { Status, "" }.Concat(rows.Select(r => $"  {r.Drive.Letter}: {r.Drive.KindName} {StepTime.Size(r.Drive.Size)} ({r.Drive.ActionName}): {r.Status}")));
         }
         finally
         {

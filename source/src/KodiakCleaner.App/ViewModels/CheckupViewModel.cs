@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using KodiakCleaner.Core.Cleaning;
@@ -44,7 +44,8 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
     {
         _navigate = navigate;
         _runCleaner = runCleaner;
-        CheckCommand = new RelayCommand(() => _ = CheckAsync(), () => !IsBusy);
+        CheckCommand = new RelayCommand(() => _ = CheckAsync(report: "Check My PC"), () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
         FixCommand = new RelayCommand(() => _ = FixAsync(), () => !IsBusy && _fixes.Count > 0);
         TuneUpCommand = new RelayCommand(() => _ = TuneUpAsync(), () => !IsBusy);
     }
@@ -84,7 +85,7 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
             _runCleaner();
             return;
         }
-        await CheckAsync();
+        await CheckAsync(report: "Fix What It Can", done: done);
         if (done.Count > 0) CheckedAt = "Fixed: " + string.Join(", ", done) + ". " + CheckedAt;
     }
 
@@ -140,12 +141,14 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
             done.Add("stopped early: " + e.Message);
         }
         finally { IsBusy = false; }
-        await CheckAsync();
+        await CheckAsync(report: "Full Tune-Up", done: done);
         CheckedAt = "Tune-up: " + string.Join(", ", done) + ". " + CheckedAt;
     }
 
     public ObservableCollection<CheckRow> Results { get; } = new();
     public ICommand CheckCommand { get; }
+    public ICommand OpenReportsCommand { get; }
+    private const string Tool = "Check My PC";
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
@@ -171,7 +174,10 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
         return CheckAsync();
     }
 
-    private async Task CheckAsync()
+    /// <param name="report">The report's title when the person asked for this (Check, Fix What It Can, Full Tune-Up); null for the
+    /// check when the page opens or Tools That Are Due runs it.</param>
+    /// <param name="done">What a fix or tune-up did, for its report.</param>
+    private async Task CheckAsync(string? report = null, List<string>? done = null)
     {
         if (IsBusy) return;
         IsBusy = true;
@@ -188,6 +194,7 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
             CheckedAt = $"Checked at {DateTime.Now:t}. Nothing was changed.";
             DueToolsWatch.Ran("checkup");
             ActivityLog.Write("Check My PC", Summary + " " + string.Join("; ", results.Where(r => r.Level != CheckLevel.Good).Select(r => r.Title)));
+            if (report is not null) ToolReports.Save(Tool, report, PcCheckup.ReportLines(Summary, PcCheckup.Order(results), done));
         }
         catch (Exception e)
         {

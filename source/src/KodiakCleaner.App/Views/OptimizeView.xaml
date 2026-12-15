@@ -22,6 +22,12 @@
                     <TextBlock Text="Analyze" />
                 </StackPanel>
             </Button>
+            <Button DockPanel.Dock="Left" Command="{Binding OpenReportsCommand}" ToolTip="Every analyze and optimize run saves a report here">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Open Reports" />
+                </StackPanel>
+            </Button>
             <!-- Optimize All Drives (one-click audit, Ted 2026-12-06): every drive that can be optimized, the right way for each. -->
             <Button DockPanel.Dock="Right" Command="{Binding OptimizeAllCommand}" Style="{StaticResource AccentButton}" Margin="0"
                     ToolTip="Ticks every drive that can be optimized and optimizes it: hard drives are defragmented, SSDs trimmed">

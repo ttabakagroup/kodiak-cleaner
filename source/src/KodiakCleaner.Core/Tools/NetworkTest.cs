@@ -141,6 +141,26 @@ public static class NetworkTest
         return (change.Length > 0 ? change : "The test still finds the same problem.") + rest;
     }
 
+    /// <summary>A test's part of a report: a heading, the verdict, then one line per check.</summary>
+    public static List<string> ReportLines(string heading, IReadOnlyList<NetworkCheck> checks)
+    {
+        var lines = new List<string> { heading, Verdict(checks) };
+        lines.AddRange(checks.Select(c => $"  {c.Title}: {c.StateText}. {c.Detail}"));
+        lines.Add("");
+        return lines;
+    }
+
+    /// <summary>The adapters' part of a report.</summary>
+    public static List<string> AdapterLines(IEnumerable<NetworkAdapterInfo> adapters)
+    {
+        var lines = new List<string> { "Network Adapters" };
+        foreach (var a in adapters)
+            lines.Add($"  {a.Name} ({a.Kind}, {a.Status})" + (a.Addresses.Length > 0 ? $": {a.Addresses}" : "") +
+                      (a.Gateway.Length > 0 ? $"; router {a.Gateway}" : "") + (a.DnsServers.Length > 0 ? $"; DNS {a.DnsServers}" : ""));
+        lines.Add("");
+        return lines;
+    }
+
     // The real probes: one ping (2 s) and Windows' own name lookup.
 
     public static long? Ping(string address)

@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -30,7 +30,8 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
 {
     public CrashWakeViewModel()
     {
-        CheckCommand = new RelayCommand(() => LoadAsync(), () => !IsBusy);
+        CheckCommand = new RelayCommand(() => LoadAsync(report: true), () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
         CrashView = CollectionViewSource.GetDefaultView(Events);
         CrashView.Filter = o => o is CrashEvent e && ShowCrashes == e.IsCrash && (ShowProgramCrashes || e.Kind is not (CrashKind.ProgramCrash or CrashKind.ProgramHang));
     }
@@ -41,6 +42,8 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
     public ObservableCollection<WakeDeviceRow> Devices { get; } = new();
     public ObservableCollection<string> WakeTimers { get; } = new();
     public ICommand CheckCommand { get; }
+    public ICommand OpenReportsCommand { get; }
+    private const string Tool = "Crash and Wake History";
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
@@ -74,7 +77,7 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
 
     private int _days = 30;
     /// <summary>How far back the logs are read: 7, 30 or 90 days.</summary>
-    public int Days { get => _days; set { if (Set(ref _days, value)) { foreach (var p in new[] { nameof(Days7), nameof(Days30), nameof(Days90) }) OnPropertyChanged(p); _ = LoadAsync(); } } }
+    public int Days { get => _days; set { if (Set(ref _days, value)) { foreach (var p in new[] { nameof(Days7), nameof(Days30), nameof(Days90) }) OnPropertyChanged(p); _ = LoadAsync(report: true); } } }
     public bool Days7 { get => Days == 7; set { if (value) Days = 7; } }
     public bool Days30 { get => Days == 30; set { if (value) Days = 30; } }
     public bool Days90 { get => Days == 90; set { if (value) Days = 90; } }
@@ -90,7 +93,8 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
         _ = LoadAsync();
     }
 
-    private async Task LoadAsync()
+    /// <param name="report">Save a report (Check What Happened and a new look-back; not the read when the page opens).</param>
+    private async Task LoadAsync(bool report = false)
     {
         if (IsBusy) return;
         IsBusy = true;
@@ -123,6 +127,8 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
             AwakeNote = !Elevation.IsAdministrator ? "Windows lists what keeps the PC awake only to administrators."
                 : requests.Count == 0 ? "Nothing is keeping the PC or the screen awake right now." : "";
             CrashView.Refresh();
+            if (report)
+                ToolReports.Save(Tool, "Check What Happened", CrashHistory.ReportLines($"{Summary} (last {days} days)", LastWake, events, requests, devices, timers));
         }
         finally { IsBusy = false; }
     }

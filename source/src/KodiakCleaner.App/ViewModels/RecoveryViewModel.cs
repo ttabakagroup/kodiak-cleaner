@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Data;
@@ -54,6 +54,7 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
         RecoverCommand = new RelayCommand(() => _ = RecoverAsync(), () => !IsBusy && Tally.Checked > 0);
         StopCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         RefreshDrivesCommand = new RelayCommand(LoadDrives, () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open("Deleted File Recovery"));
     }
 
     public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
@@ -67,6 +68,7 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
     public ICommand RecoverCommand { get; }
     public ICommand StopCommand { get; }
     public ICommand RefreshDrivesCommand { get; }
+    public ICommand OpenReportsCommand { get; }
 
     private CheckTally<DeletedFileRow>? _tally;
     private CheckTally<DeletedFileRow> Tally => _tally ??= new(Files, r => r.IsChecked, nameof(DeletedFileRow.IsChecked), () =>
@@ -226,6 +228,9 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
             IsBusy = false;
             Result = $"Recovered {done:N0} file{(done == 1 ? "" : "s")} to {dialog.FolderName}." + (failed > 0 ? $" {failed:N0} couldn't be recovered." : "");
             ActivityLog.Write("Deleted File Recovery", $"Recovered {done} files to {dialog.FolderName}" + (failed > 0 ? $", {failed} failed" : ""));
+            // The files you picked and how each went (Ted, 2026-12-15); the search's full list of deleted files is never saved.
+            ToolReports.Save("Deleted File Recovery", "Recover Files", new[] { Result, $"From: {_scannedRoot}", "" }
+                .Concat(ticked.Select(r => $"  {Path.Combine(r.Folder, r.Name)}: {(r.Status.Length > 0 ? r.Status : "Not Reached")}")));
         }
         if (done > 0) Elevation.OpenFolder(dialog.FolderName);
     }

@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.IO.Compression;
 using System.Windows.Input;
@@ -30,6 +30,7 @@ public sealed class MovePcViewModel : ObservableObject
     public MovePcViewModel()
     {
         MakeCommand = new RelayCommand(() => _ = MakeAsync(), () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open("Move to a New PC"));
         OpenCommand = new RelayCommand(Open, () => !IsBusy);
         AddWifiCommand = new RelayCommand(() => _ = AddWifiAsync(), () => !IsBusy && _kitPath is not null && Wifi.Count > 0);
         CopyKeyCommand = new RelayCommand(() => ClipboardHelper.TryCopy(ProductKey), () => ProductKey.Length > 0);
@@ -38,6 +39,7 @@ public sealed class MovePcViewModel : ObservableObject
     }
 
     public ICommand MakeCommand { get; }
+    public ICommand OpenReportsCommand { get; }
     public ICommand OpenCommand { get; }
     public ICommand AddWifiCommand { get; }
     public ICommand CopyKeyCommand { get; }
@@ -127,6 +129,10 @@ public sealed class MovePcViewModel : ObservableObject
                          $"{programCount:N0} programs{(hasKey ? " and your Windows product key" : "")}. Copy it to the new PC and open it here with Open a Kit." +
                          (passwords || hasKey ? " It holds passwords or your key as plain text: keep it private and delete it after the move." : "");
             ActivityLog.Write("Move to a New PC", $"Made a kit: {wifiCount} Wi-Fi networks ({(passwords ? "with" : "without")} passwords), {programCount} programs, product key {(hasKey ? "included" : "not included")}");
+            // Counts and where it went only: never a password or the key itself (Ted, 2026-12-15).
+            ToolReports.Save("Move to a New PC", "Make a Move Kit", [MakeResult, "Saved to: " + target,
+                $"Wi-Fi networks: {wifiCount:N0} ({(passwords ? "with" : "without")} passwords)", $"Programs: {programCount:N0}",
+                $"Windows product key: {(hasKey ? "included" : "not included")}"]);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -186,6 +192,8 @@ public sealed class MovePcViewModel : ObservableObject
                 }
             });
             ActivityLog.Write("Move to a New PC", $"Added {added} of {Wifi.Count} Wi-Fi networks from a kit");
+            ToolReports.Save("Move to a New PC", "Add the Wi-Fi Networks", new[] { $"Added {added:N0} of {Wifi.Count:N0} Wi-Fi networks from {Path.GetFileName(_kitPath)}.", "" }
+                .Concat(Wifi.Select(w => $"  {w.Name}: {w.Status}")));
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
         {

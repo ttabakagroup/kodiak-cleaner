@@ -35,6 +35,7 @@ public sealed class ProgramUpdatesViewModel : ObservableObject
     {
         UpdateHighlightedCommand = new RelayCommand(() => { var rows = Highlighted.OfType<UpgradeRow>().ToList(); if (rows.Count > 0 && !IsBusy) _ = UpdateAsync(rows); });
         CheckCommand = new RelayCommand(() => _ = CheckAsync(), () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open("Program Updates"));
         TurnOnCommand = new RelayCommand(() =>
         {
             Settings.Current.ProgramUpdatesAllowed = true;
@@ -49,6 +50,7 @@ public sealed class ProgramUpdatesViewModel : ObservableObject
 
     public ObservableCollection<UpgradeRow> Rows { get; } = new();
     public ICommand CheckCommand { get; }
+    public ICommand OpenReportsCommand { get; }
     public ICommand TurnOnCommand { get; }
     public ICommand UpdateCommand { get; }
 
@@ -150,6 +152,8 @@ public sealed class ProgramUpdatesViewModel : ObservableObject
             done++;
         }
         Summary = ok == rows.Count ? (ok == 1 ? "Updated." : $"All {ok} programs updated.") : $"{ok} of {rows.Count} updated. Check Again to see what's left.";
+        ToolReports.Save("Program Updates", "Update Programs", new[] { Summary, "" }
+            .Concat(rows.Select(r => $"  {r.Name} ({r.Id}) {r.Version} to {r.Available}: {r.Status}")));
         IsBusy = false;
     }
 }

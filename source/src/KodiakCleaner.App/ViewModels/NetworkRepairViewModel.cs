@@ -44,6 +44,7 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
         UseRecommendedCommand = new RelayCommand(() => { foreach (var r in Steps) r.IsChecked = r.Step.Recommended; });
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
         TestCommand = new RelayCommand(() => _ = TestAsync(), () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
         RestartCommand = new RelayCommand(RestartNow);
     }
 
@@ -54,6 +55,8 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand UseRecommendedCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand TestCommand { get; }
+    public ICommand OpenReportsCommand { get; }
+    private const string Tool = "Network Repair";
 
     /// <summary>The newest Network Test, one row per check.</summary>
     public ObservableCollection<NetworkCheck> Checks { get; } = new();
@@ -107,7 +110,8 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
     private async Task TestAsync()
     {
         if (IsBusy) return;
-        await RunTestAsync();
+        var checks = await RunTestAsync();
+        ToolReports.Save(Tool, "Network Test", NetworkTest.ReportLines("Network Test", checks).Concat(NetworkTest.AdapterLines(Adapters)));
     }
 
     private async Task<List<NetworkCheck>> RunTestAsync()
@@ -194,6 +198,14 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
         await LoadAsync();
         var after = await RunTestAsync();
         Result += " " + NetworkTest.AfterRepair(before, after, RestartNeeded);
+        var report = new List<string> { "Result: " + Result, "" };
+        report.AddRange(NetworkTest.ReportLines("Test Before the Repair", before));
+        report.Add("Steps");
+        report.AddRange(Steps.Where(r => r.Result.Length > 0).Select(r => $"  {r.Title}: {r.Result}"));
+        report.Add("");
+        report.AddRange(NetworkTest.ReportLines("Test After the Repair", after));
+        report.AddRange(NetworkTest.AdapterLines(Adapters));
+        ToolReports.Save(Tool, "Repair the Network", report);
     }
 
     /// <returns>null when it worked, else why not, in Windows' own words where it gave any.</returns>

@@ -272,6 +272,33 @@ public static partial class CrashHistory
     }
 
     /// <summary>One line on what happened: counts and the newest crash's cause.</summary>
+    /// <summary>A Check What Happened report (Ted, 2026-12-15): the summary, every event newest first, what keeps the PC awake,
+    /// wake timers and the devices that may wake it.</summary>
+    public static List<string> ReportLines(string summary, string lastWake, IEnumerable<CrashEvent> events, IEnumerable<AwakeRequest> awake,
+                                           IEnumerable<WakeDevice> devices, IEnumerable<string> timers)
+    {
+        var lines = new List<string> { summary };
+        if (lastWake.Length > 0) lines.Add(lastWake);
+        lines.Add("");
+        var list = events.ToList();
+        lines.Add("Crashes and Shutdowns");
+        lines.AddRange(list.Where(e => e.IsCrash).Select(Line).DefaultIfEmpty("  None."));
+        lines.Add("");
+        lines.Add("Sleep and Wake");
+        lines.AddRange(list.Where(e => e.IsPower).Select(Line).DefaultIfEmpty("  None."));
+        lines.Add("");
+        lines.Add("Keeping It Awake");
+        lines.AddRange(awake.Select(a => $"  {a.KindText}: {a.Who}" + (a.Why.Length > 0 ? $" ({a.Why})" : "")).DefaultIfEmpty("  Nothing listed."));
+        lines.AddRange(timers.Select(t => "  " + t));
+        lines.Add("");
+        lines.Add("Devices That May Wake the PC");
+        lines.AddRange(devices.Select(d => $"  {d.Name}: {(d.CanWake ? "may wake it" : "can't wake it")}").DefaultIfEmpty("  None."));
+        return lines;
+
+        static string Line(CrashEvent e) =>
+            $"  {e.WhenText}  {e.What}" + (e.Cause.Length > 0 ? $". {e.Cause}" : "") + (e.Hint.Length > 0 ? $" {e.Hint}" : "");
+    }
+
     public static string Summary(IReadOnlyList<CrashEvent> events, int days)
     {
         int blue = events.Count(e => e.Kind == CrashKind.BlueScreen);
