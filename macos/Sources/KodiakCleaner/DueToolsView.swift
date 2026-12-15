@@ -7,7 +7,8 @@ import SwiftUI
 
 extension AppModel {
     /// Check My Mac, from its page or as a due tool. Only reads.
-    func runCheckup() {
+    /// report: save a report (Check Again on the page), not for the check when the page opens or as a due tool.
+    func runCheckup(report: Bool = false) {
         guard !checkupRunning else { return }
         checkupRunning = true
         let history = settings.cleanerHistory
@@ -18,6 +19,7 @@ extension AppModel {
                 AppModel.shared.checkupResults = found
                 AppModel.shared.checkupAt = Date()
                 AppModel.shared.checkupRunning = false
+                if report { ToolReport.save("Check My Mac", "Check My Mac", Checkup.reportLines(found)) }
             }
         }
     }

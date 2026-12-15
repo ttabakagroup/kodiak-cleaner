@@ -286,3 +286,35 @@ final class NetworkTestTests: XCTestCase {
         XCTAssertEqual(NetworkTest.checks.map(\.title), ["Connected to a Network", "Address from the Router", "Router Answers", "DNS Server Answers", "Website Names Work", "Internet Reachable", "No Proxy in the Way"])
     }
 }
+
+/// Tool reports (Ted, 2026-12-15, as Windows ToolReportTests and Linux test_tool_report).
+final class ToolReportTests: XCTestCase {
+    func testSavesDatedReportAndPrunesOldOnes() throws {
+        let base = NSTemporaryDirectory() + "kc-reports-" + UUID().uuidString
+        defer { try? FileManager.default.removeItem(atPath: base) }
+        let folder = ToolReport.folder("Network Repair", base: base)
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: folder + "/2026-01-01 10-00-00 Network Test.txt", contents: Data())
+        FileManager.default.createFile(atPath: folder + "/notes.txt", contents: Data())
+        var parts = DateComponents(); parts.year = 2026; parts.month = 12; parts.day = 15; parts.hour = 21; parts.minute = 5; parts.second = 9
+        let when = Calendar.current.date(from: parts)!
+        let path = try XCTUnwrap(ToolReport.save("Network Repair", "Repair the Network", ["Result: fixed"], when: when, base: base))
+        XCTAssertEqual((path as NSString).lastPathComponent, "2026-12-15 21-05-09 Repair the Network.txt")
+        let text = try String(contentsOfFile: path, encoding: .utf8)
+        XCTAssertTrue(text.hasPrefix("Network Repair: Repair the Network\n"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder + "/2026-01-01 10-00-00 Network Test.txt"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder + "/notes.txt"))
+    }
+
+    func testFileNamesAreSafeAndLinesRead() {
+        var parts = DateComponents(); parts.year = 2026; parts.month = 12; parts.day = 15; parts.hour = 9
+        let when = Calendar.current.date(from: parts)!
+        XCTAssertEqual(ToolReport.fileName("Clean AMD/NVIDIA: Drivers?", when), "2026-12-15 09-00-00 Clean AMD NVIDIA Drivers.txt")
+        XCTAssertEqual(ToolReport.fileName("::", when), "2026-12-15 09-00-00 Report.txt")
+        let wifi = NetworkRepair.Adapter(service: "Wi-Fi", port: "en0", kind: "Wi-Fi", status: "Connected", addresses: ["192.168.1.20"], router: "192.168.1.1", dns: ["192.168.1.1"])
+        let checks = NetworkTest.run([wifi], ping: { _ in 4 }, lookup: { _ in ["1.2.3.4"] }, proxy: "")
+        XCTAssertEqual(NetworkTest.reportLines("Network Test", checks)[1], "The network works: every check passed.")
+        XCTAssertTrue(NetworkTest.adapterLines([wifi]).contains { $0.contains("router 192.168.1.1") })
+        XCTAssertEqual(CrashHistory.reportLines("Nothing.", events: [], awake: [], timers: [])[2], "Crashes and Shutdowns")
+    }
+}

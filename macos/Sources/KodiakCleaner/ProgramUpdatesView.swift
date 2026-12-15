@@ -46,6 +46,10 @@ final class ProgramUpdatesState: ObservableObject {
                 let problems = ProgramUpdates.update(list)
                 await MainActor.run {
                     ProgramUpdatesState.shared.busy = false
+                    var lines: [String] = [problems.isEmpty ? "Updated \(plural(list.count, "program"))." : "\(plural(list.count, "program")) chosen; some didn't update.", ""]
+                    lines += list.map { u -> String in "  \(u.name) (\(u.source.rawValue)) \(u.version) to \(u.available)" }
+                    if !problems.isEmpty { lines += ["", "Problems"] + problems.map { "  " + $0 } }
+                    ToolReport.save("Program Updates", "Update Programs", lines)
                     if !problems.isEmpty { AppModel.shared.tell("Some Didn't Update", problems.prefix(10).joined(separator: "\n")) }
                     AppModel.shared.showNotice("Updated \(list.count - problems.count) of \(plural(list.count, "program")).", kind: problems.isEmpty ? .good : .warning)
                     ProgramUpdatesState.shared.check()
@@ -80,6 +84,7 @@ struct ProgramUpdatesView: View {
                 Spacer()
                 Caption(state.summary)
                 Button("Check for Updates") { state.check() }.kcButton(.secondary).disabled(!allowed || state.busy)
+                OpenReportsButton(tool: "Program Updates", help: "Every update run saves a report here")
             }
             HStack(spacing: 0) {
                 Text("").frame(width: 30)

@@ -128,6 +128,7 @@ extension AppModel {
         ask(DialogRequest(title: "Fix What It Can?",
                           message: "Kodiak Cleaner will:\n" + ToolViews.fixesText(fixes) + "\n\nFree space, startup programs, restarts and the battery need your choice, so they keep their buttons.",
                           confirm: "Fix What It Can", danger: false) {
+            ToolReport.save("Check My Mac", "Fix What It Can", Checkup.reportLines(self.checkupResults, done: [ToolViews.fixesText(fixes).replacingOccurrences(of: "\n", with: "; ")]))
             var chosen = fixes.contains(.clean) ? self.chosenTargets() : []
             if fixes.contains(.emptyTrash), let trash = self.targets.first(where: { $0.id == "macos.trash" }),
                !chosen.contains(where: { $0.id == trash.id }) {

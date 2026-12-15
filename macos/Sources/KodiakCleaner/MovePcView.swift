@@ -41,6 +41,8 @@ final class MovePcState: ObservableObject {
                     s.saved = path
                     s.makeStatus = "Saved \(plural(wifi.count, "Wi-Fi network")) and \(plural(programs.count, "app")) to \((path as NSString).lastPathComponent)."
                     ActivityLog.log("Move to a New PC", "Made a kit: \(plural(wifi.count, "network")), \(plural(programs.count, "app"))")
+                    // Counts and where it went only, never a password (Ted, 2026-12-15).
+                    ToolReport.save("Move to a New PC", "Make a Move Kit", [s.makeStatus, "Saved to: \(path)", "Wi-Fi networks: \(wifi.count) (names only)", "Apps: \(programs.count)"])
                     AppModel.shared.showNotice(s.makeStatus, kind: .good)
                 } else {
                     s.makeStatus = ""
@@ -95,6 +97,7 @@ final class MovePcState: ObservableObject {
                 }
                 s.openStatus = "Added \(plural(added, "network"))." + (added < networks.count ? " \(networks.count - added) need a look; see Status." : "")
                 ActivityLog.log("Move to a New PC", "Added \(plural(added, "Wi-Fi network"))")
+                ToolReport.save("Move to a New PC", "Add the Wi-Fi Networks", [s.openStatus, ""] + networks.map { "  \($0.name): \(s.wifiStatus[$0.name]?.1 ?? "")" })
             }
         }
     }
@@ -121,6 +124,7 @@ struct MovePcView: View {
             Card(title: "On Your Old PC", subtitle: "Saves one ZIP with your Wi-Fi network names and a list of your apps to reinstall. Nothing is uploaded.") {
                 HStack(spacing: 10) {
                     Button("Make a Move Kit") { state.make() }.kcButton(.primary).disabled(state.making)
+                    OpenReportsButton(tool: "Move to a New PC", help: "Every kit and every Wi-Fi add saves a report here (never passwords)")
                     if state.making { ProgressView().controlSize(.small) }
                     Caption(state.makeStatus)
                     Spacer(minLength: 0)
