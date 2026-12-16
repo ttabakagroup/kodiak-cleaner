@@ -677,6 +677,8 @@ final class AppModel: ObservableObject {
             HiddenActivityWatch.shared.start()
             RunningTasks.startWatching()   // times each job for the Time Guide (Windows 0.9.57.3)
             ReadyToolsRunner.shared.start()   // gets the likely tools' lists ready (Windows 0.9.63)
+            // Once per version: tries the newer tools' reading parts and saves the results (Windows 0.9.76 First Run Check).
+            DispatchQueue.main.asyncAfter(deadline: .now() + FirstRunCheck.delaySeconds) { FirstRunCheck.runIfNew(AppInfo.version) }
             if UpdateCheck.isDue(enabled: settings.checkUpdatesAutomatically, lastCheck: settings.lastUpdateCheck) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 30) { self.checkForUpdates(quiet: true) }
             }
