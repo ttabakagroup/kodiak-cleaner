@@ -3,6 +3,7 @@
 ## [0.8.43 Dev] - 2026-12-15
 
 ### Improved
+- Settings: Group the Tools and the switches for which tools show are together in one Sidebar card, last on Settings > Tools, as on Windows and Linux.
 - Drive Health: Open Reports sits right beside Save Report, on each drive and in Advanced, as on Windows. Cleaning Reports' folder button is called Open Reports.
 - File Shredder, Privacy Switches and Mass Rename save a report too, each with an Open Reports button, as the Windows edition 0.9.76. File Shredder's report names only files that couldn't be shredded, never the ones it shredded.
 - Settings > Application > Keep Reports and Logs For, as the Windows edition: 7, 14, 30, 60 or 90 days for each tool's reports and the Cleaning Reports records (was always 90 days).

@@ -208,7 +208,7 @@ private struct GeneralSettings: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        PageHeader(title: "General", subtitle: "How Kodiak Cleaner opens, what it tells you, and the sidebar.")
+        PageHeader(title: "General", subtitle: "How Kodiak Cleaner opens, what it tells you, and the menu bar.")
         // Settings tidy (Windows 0.9.57): cards by what a person wants to do, A to Z, rows A to Z in each card. Files and
         // backups are on Application; Open Tools In and Tools That Are Due on Tools.
         Card(title: "Full Disk Access", subtitle: "macOS keeps Safari, Mail and the Trash private. To clean them, allow Kodiak Cleaner under Full Disk Access in Privacy & Security, then open Kodiak Cleaner again. Everything else works without it.") {
@@ -313,10 +313,6 @@ private struct GeneralSettings: View {
                       isOn: $model.settings.searchShowMostChanged)
             SwitchRow(title: "Show Recent Settings", help: "Lists the last settings you opened from the search, under Recent at the top.",
                       isOn: $model.settings.searchShowRecent)
-        }
-        Card(title: "Sidebar", subtitle: "Right-click a tool in the sidebar to hide it; Settings > Tools lists them all.") {
-            SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
-                      isOn: $model.settings.groupTools)
         }
         // Window (Windows 0.9.69, Ted 2026-12-11): macOS moves the window itself during a drag, so it settles when you let go.
         Card(title: "Window", subtitle: "How Kodiak Cleaner's window behaves when you drag it or its edges.") {
@@ -512,7 +508,7 @@ private struct ToolsSettings: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        PageHeader(title: "Tools", subtitle: "How tools open, when they remind you, and which show in the sidebar.")
+        PageHeader(title: "Tools", subtitle: "How tools open, when they remind you, and the sidebar: grouping and which tools show.")
         ReadyToolsSettings()
         DueToolsCard()
         Card(title: "Simple and Advanced Views", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting.") {
@@ -534,7 +530,13 @@ private struct ToolsSettings: View {
                 }.kcButton(.secondary)
             }
         }
-        Card(title: "Tools in the Sidebar", subtitle: shownText) {
+        // Sidebar (Ted 2026-12-16): Group the Tools and the tool switches in one card, last on the page, as on Windows and Linux.
+        Card(title: "Sidebar", subtitle: "Which tools the sidebar shows, and how they're listed.") {
+            SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
+                      isOn: $model.settings.groupTools)
+            Divider()
+            Text("Tools Shown in the Sidebar").font(.headline)
+            Text(shownText).font(.caption).foregroundStyle(.secondary)
             ForEach(Page.tools.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }, id: \.self) { page in
                 SwitchRow(title: page.title, help: ToolGroups.group(for: page.rawValue),
                           isOn: Binding(get: { !model.hiddenTools.contains(page.rawValue) }, set: { model.setToolHidden(page, !$0, notify: false) }))
