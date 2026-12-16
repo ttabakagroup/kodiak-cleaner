@@ -48,6 +48,21 @@ public static class ToolReport
         return file;
     }
 
+    /// <summary>Prunes every tool's folder in Reports (only "yyyy-MM-dd HH-mm-ss *.txt" names, the ones <see cref="Save"/> writes), so a
+    /// tool not used for a while still keeps no more than the period (Ted, 2026-12-16). Returns how many went.</summary>
+    public static int PruneAll(string reportsFolder, DateTime now, int keepDays)
+    {
+        var gone = 0;
+        try
+        {
+            if (!Directory.Exists(reportsFolder)) return 0;
+            foreach (var folder in Directory.EnumerateDirectories(reportsFolder))
+                gone += ReportRetention.Prune(folder, "????-??-?? ??-??-?? *.txt", now, keepDays);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return gone;
+    }
+
     /// <summary>"Label: value" for each pair, with empty values left out.</summary>
     public static IEnumerable<string> Pairs(params (string Label, string? Value)[] pairs) =>
         pairs.Where(p => !string.IsNullOrWhiteSpace(p.Value)).Select(p => $"{p.Label}: {p.Value}");

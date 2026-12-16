@@ -69,7 +69,7 @@ start a new file for a new area and list it here). The always-on rules:
   for each long job, a Ready Tools level, and a tool command when it can run from the command line.
 - Tool reports (Ted, 2026-12-15): every check, repair or change a person starts saves a text report through `ToolReports.Save` (Core
   `ToolReport`, Reports\<Tool>\, pruned by Keep Reports and Logs For) and its page has Open Reports (`ToolReportTests` lists them). Never on
-  the automatic read when a page opens; never passwords, keys or file contents; File Shredder saves none (names would outlive the files).
+  the automatic read when a page opens; never passwords, keys or file contents; File Shredder's report names only files it couldn't shred, never the shredded ones (names would outlive the files; Ted 2026-12-16).
 
 | File | Read before changing |
 |---|---|

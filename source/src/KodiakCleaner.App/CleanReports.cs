@@ -39,10 +39,12 @@ public static class CleanReports
         }
     }
 
-    /// <summary>Deletes records, detailed reports and run logs older than Keep Reports and Logs For (at start, after each cleaning, on a change).</summary>
+    /// <summary>Deletes records, detailed reports, run logs and each tool's reports older than Keep Reports and Logs For (at start, after
+    /// each cleaning, on a change; tool reports also when the next one is saved).</summary>
     public static void PruneNow()
     {
-        var gone = CleaningRecords.PruneAll(Folder, Path.Combine(Settings.Data.Logs, RunLog.RunsName), DateTime.Now, ReportRetention.Days);
+        var gone = CleaningRecords.PruneAll(Folder, Path.Combine(Settings.Data.Logs, RunLog.RunsName), DateTime.Now, ReportRetention.Days)
+                 + ToolReport.PruneAll(Settings.Data.Reports, DateTime.Now, ReportRetention.Days);
         if (gone > 0) ActivityLog.Write("Cleaner", $"Deleted {gone:N0} report and run log file(s) older than {ReportRetention.Days} days.");
     }
 

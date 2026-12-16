@@ -94,6 +94,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         RenameCommand = new RelayCommand(RenameAsync, () => !IsBusy && ReadyCount > 0);
         UndoCommand = new RelayCommand(UndoAsync, () => !IsBusy && CanUndo);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
         ResetCommand = new RelayCommand(ResetRules, () => !IsBusy);
         ExampleCommand = new RelayCommand<string>(p => Pattern = p);
         ShowRowCommand = new RelayCommand(() => { if (Selected is { } s) Elevation.ShowInExplorer(s.Path); }, () => Selected is not null);
@@ -189,6 +190,10 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
     public ICommand CancelCommand { get; }
     public ICommand RenameCommand { get; }
     public ICommand UndoCommand { get; }
+    public ICommand OpenReportsCommand { get; }
+
+    /// <summary>Reports\Mass Rename (Ted, 2026-12-16: every tool saves a report).</summary>
+    public const string Tool = "Mass Rename";
     public ICommand ResetCommand { get; }
     public ICommand ExampleCommand { get; }
     public ICommand ShowRowCommand { get; }
@@ -478,6 +483,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
             var moves = ready.Select(r => new RenameMove(r.Path, Path.Combine(r.File.Folder, r.NewName))).ToList();
             var journal = JournalPath;
             var outcome = await Task.Run(() => MassRenamer.Rename(moves, journal));
+            ToolReports.Save(Tool, "Rename Files", outcome.ReportLines(Rules.Pattern));
             ActivityLog.Write("Mass Rename", $"Renamed {outcome.Done.Count} file(s) in {Folder}" +
                                              (outcome.Failed.Count > 0 ? $", {outcome.Failed.Count} couldn't be renamed" : ""));
             await ReloadAfter();
@@ -509,6 +515,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         {
             var path = JournalPath;
             var outcome = await Task.Run(() => MassRenamer.Undo(journal, path));
+            ToolReports.Save(Tool, "Undo Last Rename", outcome.ReportLines(null));
             ActivityLog.Write("Mass Rename", $"Undo put back {outcome.Done.Count} name(s)" +
                                              (outcome.Failed.Count > 0 ? $", {outcome.Failed.Count} couldn't be put back" : ""));
             await ReloadAfter();

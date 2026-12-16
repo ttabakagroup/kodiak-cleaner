@@ -78,7 +78,31 @@ public sealed record RenamePlanItem(RenameFile File, string NewName, RenameState
 /// <summary>A rename that happened, kept so it can be undone.</summary>
 public sealed record RenameMove(string From, string To);
 
-public sealed record RenameOutcome(IReadOnlyList<RenameMove> Done, IReadOnlyList<(string Path, string Reason)> Failed);
+public sealed record RenameOutcome(IReadOnlyList<RenameMove> Done, IReadOnlyList<(string Path, string Reason)> Failed)
+{
+    /// <summary>The saved report's lines (Ted, 2026-12-16): the pattern used, then each old name and its new name, then any that
+    /// couldn't be changed. Folders are named once above their files.</summary>
+    public IReadOnlyList<string> ReportLines(string? pattern)
+    {
+        var lines = new List<string>();
+        if (!string.IsNullOrWhiteSpace(pattern)) lines.Add("Pattern: " + pattern);
+        lines.Add($"Changed: {Done.Count:N0}");
+        if (Failed.Count > 0) lines.Add($"Couldn't Be Changed: {Failed.Count:N0}");
+        foreach (var folder in Done.GroupBy(m => Path.GetDirectoryName(m.From) ?? "", StringComparer.OrdinalIgnoreCase))
+        {
+            lines.Add("");
+            lines.Add(folder.Key);
+            lines.AddRange(folder.Select(m => $"  {Path.GetFileName(m.From)}  ->  {Path.GetFileName(m.To)}"));
+        }
+        if (Failed.Count > 0)
+        {
+            lines.Add("");
+            lines.Add("Couldn't Be Changed:");
+            lines.AddRange(Failed.Select(f => $"  {f.Path}: {f.Reason}"));
+        }
+        return lines;
+    }
+}
 
 /// <summary>
 /// Tools › Mass Rename (Ted, 2026-10-12): renames a set of files in a folder by a pattern. Nothing is renamed until the

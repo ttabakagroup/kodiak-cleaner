@@ -38,6 +38,7 @@ public sealed class FileShredderViewModel : ObservableObject, IFileDropTarget
         ClearCommand = new RelayCommand(() => { Items.Clear(); Update(); }, () => !IsBusy && Items.Count > 0);
         ShredCommand = new RelayCommand(() => _ = ShredAsync(), () => !IsBusy && Items.Any(r => r.Status != "Shredded"));
         StopCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
         _level = Enum.TryParse<ShredLevel>(Settings.Current.ShredLevel, out var l) ? l : ShredLevel.OnePass;
     }
 
@@ -48,6 +49,10 @@ public sealed class FileShredderViewModel : ObservableObject, IFileDropTarget
     public ICommand ClearCommand { get; }
     public ICommand ShredCommand { get; }
     public ICommand StopCommand { get; }
+    public ICommand OpenReportsCommand { get; }
+
+    /// <summary>Reports\File Shredder (Ted, 2026-12-16: every tool saves a report).</summary>
+    public const string Tool = "File Shredder";
 
     /// <summary>The highlighted rows, set by the view (Remove from List acts on them).</summary>
     public IReadOnlyList<ShredRow> Highlighted { get; set; } = Array.Empty<ShredRow>();
@@ -174,6 +179,7 @@ public sealed class FileShredderViewModel : ObservableObject, IFileDropTarget
         using var task = BackgroundTasks.Start(this, "Shredding Files");
         task.Stopper = _cts;
         var results = new List<ShredResult>();
+        bool stopped = false;
         try
         {
             var plan = await Task.Run(() => rows.Select(r => (Row: r, Files: FileShredder.FilesIn(r.Path))).ToList());
@@ -212,13 +218,15 @@ public sealed class FileShredderViewModel : ObservableObject, IFileDropTarget
         catch (OperationCanceledException)
         {
             task.Stopped();
+            stopped = true;
             Result = "Stopped. " + FileShredder.Summary(results) + " A file being shredded when you stopped may be partly written over.";
             foreach (var r in rows.Where(r => r.Status == "Shredding…")) r.Status = "Stopped";
         }
         finally
         {
             IsBusy = false;
-            ActivityLog.Write("File Shredder", $"{Result} ({FileShredder.LevelName(_level)})");
+            ActivityLog.Write(Tool, $"{Result} ({FileShredder.LevelName(_level)})");
+            ToolReports.Save(Tool, stopped ? "Shred Files (Stopped)" : "Shred Files", FileShredder.ReportLines(FileShredder.LevelName(_level), results, stopped));
         }
     }
 }

@@ -34,6 +34,22 @@ public class ToolReportTests
     }
 
     [Fact]
+    public void Prune_all_keeps_the_chosen_days_in_every_tool_folder()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "kc-reports-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var rename = Directory.CreateDirectory(Path.Combine(root, "Mass Rename")).FullName;
+            File.WriteAllText(Path.Combine(rename, "2026-12-01 09-00-00 Rename Files.txt"), "old");
+            File.WriteAllText(Path.Combine(rename, "2026-12-10 09-00-00 Rename Files.txt"), "new");
+            File.WriteAllText(Path.Combine(rename, "notes.txt"), "no date");
+            Assert.Equal(1, ToolReport.PruneAll(root, new DateTime(2026, 12, 16), 14));
+            Assert.Equal(["2026-12-10 09-00-00 Rename Files.txt", "notes.txt"], Directory.GetFiles(rename).Select(Path.GetFileName).Order());
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public void File_names_are_safe()
     {
         var when = new DateTime(2026, 12, 15, 9, 0, 0);
@@ -52,8 +68,8 @@ public class ToolReportTests
         Assert.Contains(NetworkTest.AdapterLines([wifi]), l => l.Contains("router 192.168.1.1"));
     }
 
-    /// <summary>Each tool that runs a check, repair or change saves its report and has an Open Reports button. File Shredder
-    /// deliberately doesn't (a report naming shredded files would undo the shredding).</summary>
+    /// <summary>Each tool that runs a check, repair or change saves its report and has an Open Reports button. File Shredder's
+    /// report never names the files it shredded (Ted, 2026-12-16).</summary>
     [Theory]
     [InlineData("NetworkRepairViewModel.cs", "NetworkRepairView.xaml")]
     [InlineData("CrashWakeViewModel.cs", "CrashWakeView.xaml")]
@@ -64,13 +80,53 @@ public class ToolReportTests
     [InlineData("RecoveryViewModel.cs", "RecoveryView.xaml")]
     [InlineData("ProgramUpdatesViewModel.cs", "ProgramUpdatesView.xaml")]
     [InlineData("MovePcViewModel.cs", "MovePcView.xaml")]
+    [InlineData("FileShredderViewModel.cs", "FileShredderView.xaml")]
+    [InlineData("PrivacySwitchesViewModel.cs", "PrivacySwitchesView.xaml")]
+    [InlineData("MassRenameViewModel.cs", "MassRenameView.xaml")]
     public void Tools_save_a_report_and_offer_open_reports(string viewModel, string view)
     {
         var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", viewModel);
         Assert.Contains("ToolReports.Save(", vm);
         Assert.Contains("ToolReports.Open(", vm);
         Assert.Contains("OpenReportsCommand", Repo.Read("src", "KodiakCleaner.App", "Views", view));
-        Assert.DoesNotContain("ToolReports.Save", Repo.Read("src", "KodiakCleaner.App", "ViewModels", "FileShredderViewModel.cs"));
+    }
+
+    /// <summary>Ted, 2026-12-16: File Shredder, Privacy Switches and Mass Rename save reports too. The shredder never names what it shredded.</summary>
+    [Fact]
+    public void Shredder_report_names_only_what_failed()
+    {
+        var results = new[]
+        {
+            new ShredResult(@"C:\Users\a\secret.txt", true, null, 10),
+            new ShredResult(@"C:\Users\a\locked.txt", false, "In use", 5),
+        };
+        var lines = FileShredder.ReportLines(FileShredder.LevelName(ShredLevel.OnePass), results, stopped: true);
+        var text = string.Join("\n", lines);
+        Assert.StartsWith("Result: Stopped. Shredded 1 file", lines[0]);
+        Assert.Equal("Passes: 1 Pass of Random Data (Recommended)", lines[1]);
+        Assert.DoesNotContain("secret", text);
+        Assert.Contains(@"  C:\Users\a\locked.txt: In use", lines);
+    }
+
+    [Fact]
+    public void Rename_report_lists_old_and_new_names()
+    {
+        var outcome = new RenameOutcome([new RenameMove(Path.Combine("p", "a.jpg"), Path.Combine("p", "Trip 001.jpg"))], [(Path.Combine("p", "b.jpg"), "Name taken")]);
+        var lines = outcome.ReportLines("Trip {num:3}");
+        Assert.Equal(["Pattern: Trip {num:3}", "Changed: 1", "Couldn't Be Changed: 1"], lines.Take(3));
+        Assert.Contains("  a.jpg  ->  Trip 001.jpg", lines);
+        Assert.Contains($"  {Path.Combine("p", "b.jpg")}: Name taken", lines);
+        Assert.DoesNotContain(outcome.ReportLines(null), l => l.StartsWith("Pattern"));
+    }
+
+    [Fact]
+    public void Privacy_report_lists_changes_then_every_switch_a_to_z()
+    {
+        var lines = PrivacySwitches.ReportLines([("Tailored Experiences", true)], [], [("Tailored Experiences", true), ("Advertising ID", false)]);
+        Assert.Equal(["Changed:", "  Tailored Experiences: On (private)"], lines.Take(2));
+        var every = lines.SkipWhile(l => !l.StartsWith("Every Switch Now")).ToList();
+        Assert.Equal("Every Switch Now (1 of 2 on):", every[0]);
+        Assert.Equal(["  Advertising ID: Off (Windows' default)", "  Tailored Experiences: On (private)"], every.Skip(1).Take(2));
     }
 
     [Fact]

@@ -116,6 +116,32 @@ public static class PrivacySwitches
         sw.Values.Select(v => (v, on ? v.Private : v.Default));
 
     /// <summary>
+    /// The saved report's lines (Ted, 2026-12-16: Privacy Switches saves a report like the other tools): what changed, what
+    /// couldn't be, then every switch as it is now, A to Z.
+    /// </summary>
+    public static IReadOnlyList<string> ReportLines(IEnumerable<(string Title, bool On)> changed, IEnumerable<string> refused,
+        IEnumerable<(string Title, bool On)> now)
+    {
+        static string State(bool on) => on ? "On (private)" : "Off (Windows' default)";
+        var lines = new List<string> { "Changed:" };
+        lines.AddRange(changed.Select(c => $"  {c.Title}: {State(c.On)}"));
+        var no = refused.ToList();
+        if (no.Count > 0)
+        {
+            lines.Add("");
+            lines.Add("Not Changed:");
+            lines.AddRange(no.Select(r => "  " + r));
+        }
+        var all = now.OrderBy(n => n.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+        lines.Add("");
+        lines.Add($"Every Switch Now ({all.Count(a => a.On)} of {all.Count} on):");
+        lines.AddRange(all.Select(a => $"  {a.Title}: {State(a.On)}"));
+        lines.Add("");
+        lines.Add("Each change was backed up first in Backups\\Registry.");
+        return lines;
+    }
+
+    /// <summary>
     /// A .reg file that puts the values back as they were: <paramref name="read"/> gives each value's current data, and a value
     /// that wasn't there is written as "name"=- so restoring the file removes it again.
     /// </summary>

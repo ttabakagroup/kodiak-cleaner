@@ -301,6 +301,28 @@ public static class FileShredder
         return removed;
     }
 
+    /// <summary>
+    /// The saved report's lines (Ted, 2026-12-16: File Shredder saves a report like the other tools). Only counts, the level and the
+    /// files that couldn't be shredded are named: listing every shredded name would leave behind the very trace shredding removes.
+    /// </summary>
+    public static IReadOnlyList<string> ReportLines(string level, IReadOnlyCollection<ShredResult> results, bool stopped)
+    {
+        var lines = new List<string>
+        {
+            "Result: " + (stopped ? "Stopped. " : "") + Summary(results),
+            "Passes: " + level,
+            "Names of shredded files aren't saved, so this report leaves no trace of them.",
+        };
+        var failed = results.Where(r => !r.Done).ToList();
+        if (failed.Count > 0)
+        {
+            lines.Add("");
+            lines.Add($"Couldn't Be Shredded ({failed.Count:N0}):");
+            lines.AddRange(failed.Select(r => $"  {r.Path}: {r.Problem}"));
+        }
+        return lines;
+    }
+
     /// <summary>One line for the result: "Shredded 12 files (340 MB)." plus any that couldn't be.</summary>
     public static string Summary(IReadOnlyCollection<ShredResult> results)
     {

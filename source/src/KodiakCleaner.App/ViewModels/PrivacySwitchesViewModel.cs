@@ -72,7 +72,12 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
         TurnOnCommand = new RelayCommand(() => SetRows(Highlighted, true));
         TurnOffCommand = new RelayCommand(() => SetRows(Highlighted, false));
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.Registry));
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
     }
+
+    /// <summary>Reports\Privacy Switches (Ted, 2026-12-16: every tool saves a report).</summary>
+    public const string Tool = "Privacy Switches";
+    public ICommand OpenReportsCommand { get; }
 
     public ObservableCollection<PrivacyRow> Rows { get; } = new();
     public ICommand RefreshCommand { get; }
@@ -121,7 +126,12 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
             return false;
         }
         var ok = Write(row.Switch, on);
-        if (ok) Count();
+        if (ok)
+        {
+            row.Show(on); // before Count, which read the old state here and showed one switch off
+            Count();
+            SaveReport($"Turned {(on ? "On" : "Off")} {row.Title}", [(row.Title, on)], []);
+        }
         return ok;
     }
 
@@ -162,9 +172,25 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
             Elevation.OfferRestart("Some of these switches are Windows policies for every account, so changing them needs administrator rights.");
             rows = rows.Where(r => !r.NeedsAdmin).ToList();
         }
-        foreach (var r in rows) if (Write(r.Switch, on)) r.Show(on);
-        Count();
+        Change(rows, on, on ? "Turn On Switches" : "Turn Off Switches");
     }
+
+    /// <summary>Writes each row, then saves one report for the lot.</summary>
+    private void Change(List<PrivacyRow> rows, bool on, string what)
+    {
+        var changed = new List<(string, bool)>();
+        var refused = new List<string>();
+        foreach (var r in rows)
+        {
+            if (Write(r.Switch, on)) { r.Show(on); changed.Add((r.Title, on)); }
+            else refused.Add(r.Title + ": Windows didn't allow the change");
+        }
+        Count();
+        if (changed.Count + refused.Count > 0) SaveReport(what, changed, refused);
+    }
+
+    private void SaveReport(string what, List<(string, bool)> changed, List<string> refused) =>
+        ToolReports.Save(Tool, what, PrivacySwitches.ReportLines(changed, refused, Rows.Select(r => (r.Title, r.IsOn)).ToList()));
 
     private void SetAll(bool on)
     {
@@ -174,7 +200,6 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
                 ? $"Make everything private by turning on {rows.Count} privacy switches? Each change is backed up first."
                 : $"Put Windows' default back for {rows.Count} switches? Each change is backed up first.",
                 on ? "Make Everything Private" : "Put Windows' Defaults Back")) return;
-        foreach (var r in rows) if (Write(r.Switch, on)) r.Show(on);
-        Count();
+        Change(rows, on, on ? "Make Everything Private" : "Put Windows' Defaults Back");
     }
 }

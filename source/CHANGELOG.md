@@ -21,6 +21,9 @@ the changes since your previous version, and About > See All Changes shows the f
 - Deleted File Recovery now also reads FAT32 and exFAT drives, like memory cards and USB sticks.
 
 ### Improved
+- File Shredder, Privacy Switches and Mass Rename save a report too, each with an Open Reports button. File Shredder's report gives the counts and names only files that couldn't be shredded, never the ones it shredded. Mass Rename's lists each old name beside its new one, including Undo Last Rename. Privacy Switches' lists what changed and every switch as it is now.
+- Keep Reports and Logs For now also covers each tool's reports, which are cleared when Kodiak Cleaner starts as well as when the next one is saved.
+- Privacy Switches: the count above the list is right straight after turning one switch on or off (it was one behind).
 - Right-Click Menu Cleanup shows each entry's real name, the one the menu shows, with its entry name beside it. Names Windows keeps as "@file.dll,-123" are now read the way File Explorer reads them, and add-ons show the name their program registered instead of a short key name. Search finds either name, and /rightclick lists both.
 - Install Update now does it all in one click: after the new version downloads and passes its check, Kodiak Cleaner closes by itself, installs it silently with no installer window and opens again. It no longer asks "Close Kodiak Cleaner and install it now?" first. It only asks if a scan or clean is still running. If Kodiak Cleaner isn't running as administrator, Windows' permission prompt is the only thing you see.
 - The sidebar headings are regrouped so related tools sit together: Programs and Apps, Privacy and Security, and Backup and Moving.
