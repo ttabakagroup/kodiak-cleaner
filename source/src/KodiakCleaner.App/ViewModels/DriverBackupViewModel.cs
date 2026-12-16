@@ -87,7 +87,7 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
                 var list = DriverTools.ListPackages().OrderBy(p => p.Provider, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Description, StringComparer.OrdinalIgnoreCase).ToList();
                 return (list,
                     DriverBackup.FindBackups(Settings.Data.Drivers).Where(b => b.Name.StartsWith(DriverBackup.Prefix, StringComparison.OrdinalIgnoreCase)).ToList(),
-                    FindOldVersions(list));
+                    DriverTools.OldVersions(list));
             });
             OldVersions.Clear();
             foreach (var o in old) OldVersions.Add(o);
@@ -106,16 +106,6 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
             LastBackup = backups.Count == 0 ? "No backup made yet." : $"Last backup: {backups[0].WhenText} ({backups[0].Drivers:N0} drivers).";
         }
         finally { IsBusy = false; }
-    }
-
-    /// <summary>The old versions, each with its driver store folder's size.</summary>
-    private static List<OldDriverVersion> FindOldVersions(List<DriverPackage> packages)
-    {
-        var folders = DriverTools.StoreFolders();
-        var originalOf = folders.ToDictionary(f => f.Key, f => DriverVersions.OriginalName(f.Value), StringComparer.OrdinalIgnoreCase);
-        return DriverVersions.Old(packages, originalOf, DriverTools.AllPackagesInUse())
-            .Select(o => o with { Bytes = folders.TryGetValue(o.PublishedName, out var f) ? FolderSize.Of(DriverTools.StoreFolderPath(f)) : 0 })
-            .ToList();
     }
 
     /// <summary>

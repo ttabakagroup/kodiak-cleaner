@@ -205,6 +205,8 @@ public partial class App : Application
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Integration.SyncAll);
         // One line with the memory in use once start-up has settled, so a PC's own numbers can be read from its log (review, 2026-12-06).
         _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => IdleMemory.LogNow("Memory 30 s after start"));
+        // Once per version: tries the newer tools' reading parts and saves the results (Ted, 2026-12-16).
+        _ = Task.Delay(TimeSpan.FromSeconds(45)).ContinueWith(_ => FirstRunCheck.RunIfNew());
         BusyWatch.Start(Dispatcher); // notes in the log when the window's thread was held for 2 s or more (Ted, 2026-12-11)
         SingleInstance.Listen(a =>
         {

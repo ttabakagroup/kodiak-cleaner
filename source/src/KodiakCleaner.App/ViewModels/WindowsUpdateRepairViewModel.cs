@@ -186,6 +186,7 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
                 {
                     row.Result = "Skipped: The Services Didn't Stop";
                     problems.Add($"{step.Title}: skipped because the services didn't stop");
+                    ActivityLog.Write(Tool, $"{step.Title}: skipped because the services didn't stop");
                     continue;
                 }
                 row.Result = "Running…";

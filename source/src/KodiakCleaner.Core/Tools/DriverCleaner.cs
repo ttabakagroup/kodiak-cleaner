@@ -240,6 +240,31 @@ public static class InfReader
         return names.ToList();
     }
 
+    /// <summary>
+    /// Every hardware and compatible ID in the model sections ("USB\\VID_8087&amp;PID_0032"), upper case. Empty when one can't be read
+    /// (an unresolved %name%), so a caller never takes a partial list for the whole one.
+    /// </summary>
+    public static IReadOnlySet<string> HardwareIds(string text)
+    {
+        var sections = Sections(text);
+        var strings = StringTable(sections);
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (_, value) in sections.GetValueOrDefault("manufacturer") ?? new())
+        {
+            var parts = value.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0).ToArray();
+            if (parts.Length == 0) continue;
+            foreach (var model in parts.Skip(1).Select(p => parts[0] + "." + p).Prepend(parts[0]))
+                foreach (var (_, install) in sections.GetValueOrDefault(model.ToLowerInvariant()) ?? new())
+                    foreach (var raw in install.Split(',').Skip(1))
+                    {
+                        var id = Regex.Replace(Unquote(raw), "%([^%]+)%", m => strings.TryGetValue(m.Groups[1].Value, out var s) ? s : m.Value).Trim();
+                        if (id.Contains('%')) return new HashSet<string>();
+                        if (id.Length > 0) ids.Add(id.ToUpperInvariant());
+                    }
+        }
+        return ids;
+    }
+
     private static Dictionary<string, List<(string Key, string Value)>> Sections(string text)
     {
         var sections = new Dictionary<string, List<(string, string)>>();
