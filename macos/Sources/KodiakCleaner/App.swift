@@ -250,8 +250,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A free space wipe stops and removes its filler files before Kodiak Cleaner quits; a whole drive must be stopped first.
+    /// Quitting during a task asks Pause and Resume Later, Cancel Task and Close or Keep Running first (CloseGuard, Ted
+    /// 2026-12-16). A free space wipe stops and removes its filler files before Kodiak Cleaner quits; a whole drive must be
+    /// stopped first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard MainActor.assumeIsolated({ CloseGuard.mayQuit() }) else { return .terminateCancel }
         let quit = MainActor.assumeIsolated { WiperModel.shared.shouldQuit() }
         if quit { MainActor.assumeIsolated { ResourceRecorder.shared.stop() } }
         return quit ? .terminateNow : .terminateCancel

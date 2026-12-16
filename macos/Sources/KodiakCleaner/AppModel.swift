@@ -705,7 +705,14 @@ final class AppModel: ObservableObject {
             // ...and until What's New closes (0.8.4; it used to be skipped on that start).
             pendingDonation = ask
         } else if ask {
-            sheet = .donation
+            // Paused tasks are offered first; the support pop-up waits for that answer (as Windows 0.9.76).
+            if CloseGuard.hasPaused() { pendingDonation = true } else { sheet = .donation }
+        }
+        if counted {
+            // Tasks paused at the last quit (Ted 2026-12-16): Resume, Not Now or Forget Them once nothing else shows.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                CloseGuard.offer { if self.sheet == nil && self.pendingDonation { self.whatsNewClosed() } }
+            }
         }
     }
 

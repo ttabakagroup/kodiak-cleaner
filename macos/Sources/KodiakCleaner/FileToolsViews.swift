@@ -12,6 +12,8 @@ class ToolScan: ObservableObject {
     @Published var working = false
     @Published var status = ""
     @Published var scanned = false
+    /// Set by CloseGuard when a paused scan is resumed; the page's .resumesScan starts its scan once it shows.
+    @Published var resumePending = false
     var cancel: ScanCancel?
 
     /// Runs work off the main thread with a progress line, then done on the main thread (not after Stop).
@@ -274,6 +276,7 @@ struct LargeFilesView: View {
             }
         }
         .padding(28)
+        .resumesScan(state) { scan() }
     }
 
     private func tick(_ ids: [String], _ on: Bool) {
@@ -330,6 +333,7 @@ struct EmptyFoldersView: View {
             }
         }
         .padding(28)
+        .resumesScan(state) { scan() }
     }
 
     private func tick(_ ids: [String], _ on: Bool) {
@@ -461,6 +465,7 @@ struct DuplicatesView: View {
             }
         }
         .padding(28)
+        .resumesScan(state) { scan() }
     }
 
     private func tick(_ ids: [String], _ on: Bool) {
@@ -575,6 +580,7 @@ struct DiskAnalyzerView: View {
             }
         }
         .padding(28)
+        .resumesScan(state) { scan() }
     }
 
     private func row(name: String, detail: String, size: Int64, total: Int64, alternate: Bool, icon: String, path: String,

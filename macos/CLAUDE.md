@@ -192,3 +192,12 @@ app.kodiakcleaner.shred distributed notice; never shred without the page's quest
 Windows kit format; Wi-Fi names only on Mac, passwords stay in the keychain), Network Repair (NetworkRepair.swift: dns + renew in
 one admin prompt, back up first) and Cleaning Reports (CleaningReports.swift; every cleaning is recorded through BigCleaning.add
 with its source and item results). One-touch button first, details under `AdvancedSection`. Change all three editions together.
+
+## Quitting During a Task
+Ted 2026-12-16 (as Windows 0.9.76 and Linux 0.8.50): `CloseGuard.mayQuit()` runs first in applicationShouldTerminate (closing the
+last window ends up there too; the window is brought back for the question). It asks Pause and Resume Later | Cancel Task and Close
+| Keep Running (Esc) from `ClosePrompt.question` (KodiakCore/PausedTasks.swift, tested); settings askBeforeClosingTask,
+closeTaskChoice, pausedKeepDays, resumePausedRightAway. Cancel calls each page's stop and waits up to 10 s. Only reading tasks are
+in `CloseGuard.pausable` (PausedTasksTests checks): Analyzing, the ToolScan pages (`resumePending` + `.resumesScan`) and Hash Checker
+(`HashState.saveForLater`/`resume`). Paused Tasks.json in Application Support; `CloseGuard.offer` asks Resume | Not Now | Forget
+Them at start. Never make a changing or removing task pausable. Drive Wiper's whole-drive question (WiperModel.shouldQuit) still runs after.

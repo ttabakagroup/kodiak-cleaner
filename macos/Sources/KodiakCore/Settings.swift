@@ -26,6 +26,13 @@ public struct AppSettings: Codable, Equatable {
     public var launchCount = 0
     /// The support reminder at startup. It can be turned off after 10 starts; Supporters never see it.
     public var showDonationPrompt = true
+    /// Quitting during a task (Ted 2026-12-16, as Windows 0.9.76): ask Pause and Resume Later | Cancel Task and Close | Keep
+    /// Running; with the question off, closeTaskChoice ("pause" or "cancel") is done straight away. Paused tasks are kept for
+    /// pausedKeepDays (0 = Until Resumed) and offered at the next start, or resumed straight away.
+    public var askBeforeClosingTask = true
+    public var closeTaskChoice = ClosePrompt.choicePause
+    public var pausedKeepDays = PausedTasks.defaultKeepDays
+    public var resumePausedRightAway = false
     /// The Settings list's Sort By: "default" (General first, as listed) or "a-z" (Ted, 2026-10-23).
     public var settingsSort = "default"
     /// The Settings search (SettingsSearch, Ted 2026-12-09, as the Windows edition's [Settings Search]): each section on or
@@ -174,6 +181,10 @@ public struct AppSettings: Codable, Equatable {
         lastVersionRun = get(.lastVersionRun, d.lastVersionRun)
         launchCount = max(0, get(.launchCount, d.launchCount))
         showDonationPrompt = get(.showDonationPrompt, d.showDonationPrompt)
+        askBeforeClosingTask = get(.askBeforeClosingTask, d.askBeforeClosingTask)
+        closeTaskChoice = get(.closeTaskChoice, d.closeTaskChoice)
+        pausedKeepDays = PausedTasks.normalizeKeep(get(.pausedKeepDays, d.pausedKeepDays))
+        resumePausedRightAway = get(.resumePausedRightAway, d.resumePausedRightAway)
         settingsSort = get(.settingsSort, d.settingsSort)
         searchShowRecent = get(.searchShowRecent, d.searchShowRecent)
         searchShowMostChanged = get(.searchShowMostChanged, d.searchShowMostChanged)
