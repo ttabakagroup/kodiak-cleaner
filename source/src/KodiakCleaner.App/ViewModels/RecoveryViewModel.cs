@@ -32,7 +32,7 @@ public sealed class DeletedFileRow(DeletedFile file) : ObservableObject
         Name.Contains(search, StringComparison.OrdinalIgnoreCase) || Folder.Contains(search, StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>A drive Deleted File Recovery can read (NTFS, on this PC).</summary>
+/// <summary>A drive Deleted File Recovery can read (NTFS, FAT32 or exFAT, on this PC).</summary>
 public sealed record RecoveryDrive(string Root, string Label)
 {
     public override string ToString() => Label;
@@ -132,7 +132,7 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
         {
             try
             {
-                if (!d.IsReady || d.DriveType is not (DriveType.Fixed or DriveType.Removable) || !d.DriveFormat.Equals("NTFS", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!d.IsReady || d.DriveType is not (DriveType.Fixed or DriveType.Removable) || !DeletedFileRecovery.CanRead(d.DriveFormat)) continue;
                 var name = string.IsNullOrWhiteSpace(d.VolumeLabel) ? (d.DriveType == DriveType.Removable ? "USB Drive" : "Local Disk") : d.VolumeLabel;
                 Drives.Add(new RecoveryDrive(d.RootDirectory.FullName, $"{name} ({d.Name.TrimEnd('\\')})  ·  {ByteSize.Format(d.TotalSize)}"));
             }
@@ -154,7 +154,7 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
         Result = "";
         _cts = new CancellationTokenSource();
         using var task = BackgroundTasks.Start(this, "Finding Deleted Files");
-        task.SetStep(new TaskStep("recovery.scan", "Reading the drive's file table", "Every entry in NTFS's list of files is checked for ones marked deleted.",
+        task.SetStep(new TaskStep("recovery.scan", "Reading the drive's file table", "Every entry in the drive's list of files (NTFS), or every folder (FAT32 and exFAT cards and sticks), is checked for ones marked deleted.",
             StepTime.Range(TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(3))));
         try
         {

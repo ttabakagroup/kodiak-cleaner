@@ -147,7 +147,7 @@ public static partial class CommandLineHelp
             new[] { "Program Updates: the same as /apps updates and /apps update." },
             "KodiakCleaner.exe /programupdates update all"),
         new("recovery", new[] { "KodiakCleaner.exe /recovery DRIVE [/all]" },
-            new[] { "Deleted File Recovery: deleted files still in an NTFS drive's file table, with their chance of coming back (/all adds overwritten ones); needs administrator rights. Recovering is done in the window, onto another drive." },
+            new[] { "Deleted File Recovery: deleted files still listed on an NTFS, FAT32 or exFAT drive, with their chance of coming back (/all adds overwritten ones); needs administrator rights. Recovering is done in the window, onto another drive." },
             "KodiakCleaner.exe /recovery D:"),
         new("rename", new[]
             {

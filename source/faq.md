@@ -10,7 +10,7 @@ Yes. Open USB Writer under Tools, choose Advanced, pick Save Drive as Image and 
 
 ## Can I Get Back a File I Deleted?
 
-Often, if it was on an NTFS drive (most Windows drives and many USB drives) and you look soon. Open Deleted File Recovery under Tools, pick the drive and click Find Deleted Files: Kodiak Cleaner reads the drive's file table for files marked deleted and shows each one's chance of coming back. Tick the ones you want and click Recover Ticked Files, then choose a folder on another drive (a USB drive, for example), so the copies can't overwrite what you're recovering. Until then, use that drive as little as you can: every new file can take a deleted file's place. It needs administrator rights.
+Often, if you look soon. It reads NTFS drives (most Windows drives) and FAT32 and exFAT camera cards and USB sticks. Open Deleted File Recovery under Tools, pick the drive and click Find Deleted Files: Kodiak Cleaner reads the drive's file table for files marked deleted and shows each one's chance of coming back. Tick the ones you want and click Recover Ticked Files, then choose a folder on another drive (a USB drive, for example), so the copies can't overwrite what you're recovering. Until then, use that drive as little as you can: every new file can take a deleted file's place. It needs administrator rights.
 
 ## Can I Make a Bootable USB Drive?
 

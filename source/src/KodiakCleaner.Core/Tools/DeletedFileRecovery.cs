@@ -28,6 +28,9 @@ public sealed class DeletedFile
     /// <summary>Small files live inside the record itself.</summary>
     internal byte[]? Resident { get; init; }
     internal List<(long Vcn, long Lcn, long Count)> Runs { get; init; } = [];
+    /// <summary>FAT32 and exFAT only (0 on NTFS): the cluster size, and the byte offset that cluster 0 would start at.</summary>
+    internal int ClusterSize { get; init; }
+    internal long HeapOffset { get; init; }
 
     public string Extension => Path.GetExtension(Name).TrimStart('.').ToUpperInvariant();
     public string ChanceText => Chance switch
@@ -61,8 +64,14 @@ public static class DeletedFileRecovery
     public static List<DeletedFile>? Scan(string volume, IProgress<int>? progress = null, CancellationToken ct = default)
     {
         using var handle = File.OpenHandle(volume, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        return Scan(handle, progress, ct);
+        // Camera cards and USB sticks are FAT32 or exFAT (audit 2026-12-15): FatRecovery reads those.
+        return Scan(handle, progress, ct) ?? FatRecovery.Scan(handle, progress, ct);
     }
+
+    /// <summary>The file systems Deleted File Recovery can read.</summary>
+    public static bool CanRead(string driveFormat) =>
+        driveFormat.Equals("NTFS", StringComparison.OrdinalIgnoreCase) || driveFormat.Equals("FAT32", StringComparison.OrdinalIgnoreCase) ||
+        driveFormat.Equals("exFAT", StringComparison.OrdinalIgnoreCase);
 
     internal static List<DeletedFile>? Scan(SafeFileHandle handle, IProgress<int>? progress, CancellationToken ct)
     {
@@ -250,13 +259,20 @@ public static class DeletedFileRecovery
     /// <summary>
     /// The folder a recovered file can go into: refused when it's on the drive being recovered from (writing there could overwrite the file).
     /// </summary>
-    public static string? TargetProblem(string targetFolder, string scannedRoot)
+    public static string? TargetProblem(string targetFolder, string scannedRoot, Func<string, string?>? volumeId = null)
     {
+        const string SameDrive = "Choose a folder on another drive (a USB drive, for example). Saving onto the same drive could overwrite the files you're recovering.";
         var a = Path.GetPathRoot(Path.GetFullPath(targetFolder)) ?? "";
         var b = Path.GetPathRoot(Path.GetFullPath(scannedRoot)) ?? "";
-        return string.Equals(a.TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
-            ? "Choose a folder on another drive (a USB drive, for example). Saving onto the same drive could overwrite the files you're recovering."
-            : null;
+        if (string.Equals(a.TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return SameDrive;
+        // A letter made with subst, or a drive mounted into a folder, can be the same drive under another name (audit 2026-12-15):
+        // compare the drives' own IDs. A folder whose drive can't be told apart is refused, never guessed.
+        volumeId ??= VolumeIds.Of;
+        var target = volumeId(targetFolder);
+        var scanned = volumeId(scannedRoot);
+        if (target is null || scanned is null)
+            return OperatingSystem.IsWindows() ? "Kodiak Cleaner couldn't tell which drive that folder is on. Choose a folder on a USB drive or another drive." : null;
+        return string.Equals(target, scanned, StringComparison.OrdinalIgnoreCase) ? SameDrive : null;
     }
 
     /// <summary>A name for the recovered copy that doesn't replace anything already in the folder ("report (2).docx").</summary>
@@ -280,8 +296,27 @@ public static class DeletedFileRecovery
 
     internal static void Recover(SafeFileHandle handle, DeletedFile file, string target, CancellationToken ct)
     {
-        if (NtfsFileTable.ReadBoot(handle) is not { } vol) throw new InvalidDataException("The drive isn't NTFS any more.");
+        int clusterSize;
+        long heap = file.HeapOffset;
+        if (file.ClusterSize > 0) clusterSize = file.ClusterSize;
+        else if (NtfsFileTable.ReadBoot(handle) is { } ntfs) clusterSize = ntfs.ClusterSize;
+        else throw new InvalidDataException("The drive isn't NTFS any more.");
+        var vol = (ClusterSize: clusterSize, Heap: heap);
         var part = target + ".kodiak-part";
+        try { CopyClusters(handle, file, part, vol, ct); }
+        catch
+        {
+            // Stopped or a read failed: never leave a half-written .kodiak-part behind (audit 2026-12-15).
+            try { File.Delete(part); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+        File.Move(part, target);
+        if (file.ModifiedUtc > DateTime.MinValue)
+            try { File.SetLastWriteTimeUtc(target, file.ModifiedUtc); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    private static void CopyClusters(SafeFileHandle handle, DeletedFile file, string part, (int ClusterSize, long Heap) vol, CancellationToken ct)
+    {
         using (var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None))
         {
             if (file.Resident is not null) output.Write(file.Resident);
@@ -298,7 +333,7 @@ public static class DeletedFileRecovery
                         int n = (int)Math.Min(buffer.Length, runBytes - done);
                         var span = buffer.AsSpan(0, n);
                         if (lcn < 0) span.Clear();
-                        else NtfsFileTable.ReadExactly(handle, span, lcn * vol.ClusterSize + done);
+                        else NtfsFileTable.ReadExactly(handle, span, vol.Heap + lcn * vol.ClusterSize + done);
                         int keep = (int)Math.Min(n, left);
                         output.Write(span[..keep]);
                         left -= keep;
@@ -307,9 +342,6 @@ public static class DeletedFileRecovery
                 }
             }
         }
-        File.Move(part, target);
-        if (file.ModifiedUtc > DateTime.MinValue)
-            try { File.SetLastWriteTimeUtc(target, file.ModifiedUtc); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     /// <summary>"Found 1,234 deleted files; 980 can likely be recovered whole."</summary>

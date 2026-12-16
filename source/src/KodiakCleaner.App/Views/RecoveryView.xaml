@@ -10,7 +10,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Deleted File Recovery" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Bring back files deleted from an NTFS drive, even after the Recycle Bin was emptied. Stop using the drive until you've looked: new files can take a deleted one's place." />
+                       Text="Bring back files deleted from a drive, camera card or USB stick, even after the Recycle Bin was emptied. Stop using the drive until you've looked: new files can take a deleted one's place." />
         </StackPanel>
 
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16">

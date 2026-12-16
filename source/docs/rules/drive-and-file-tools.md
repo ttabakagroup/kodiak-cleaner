@@ -161,5 +161,8 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Right-click Shred (`--shred=`, HKCU verb, `[File Shredder] RightClickMenu` off by default, removed on uninstall and Remove Windows
   Changes) only puts files on the list: nothing is shredded without the page's question. Driver Backup: `pnputil /export-driver`
   of every oem*.inf into Backups\Drivers with a list and Restore Drivers.cmd (Windows only). Deleted File Recovery reads the NTFS
-  file table (`NtfsFileTable`, unused records, $Bitmap says whether clusters were reused) and copies only to another drive
-  (Windows NTFS only). Linux and Mac have File Shredder (Files/Dolphin/Nemo actions; Finder Quick Action).
+  file table (`NtfsFileTable`, unused records, $Bitmap says whether clusters were reused), and FAT32/exFAT cards and sticks through
+  `FatRecovery` (audit 2026-12-15: deleted folder entries; FAT32 reads one piece from the first cluster, exFAT follows its chain or
+  NoFatChain; the FAT or allocation bitmap judges the chance). It copies only to another drive, compared by Windows' volume name
+  (`VolumeIds`: subst letters and folder mounts resolved; a drive it can't tell is refused), and deletes its .kodiak-part on stop or
+  failure (Windows only). Linux and Mac have File Shredder (Files/Dolphin/Nemo actions; Finder Quick Action).

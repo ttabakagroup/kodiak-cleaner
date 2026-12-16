@@ -51,7 +51,9 @@ public static class DriverBackup
         "rem Kodiak Cleaner Driver Backup: puts every driver in this folder back into Windows.",
         "net session >nul 2>&1",
         "if errorlevel 1 (",
-        "  powershell -NoProfile -Command \"Start-Process -FilePath '%~f0' -Verb RunAs\"",
+        // The path goes through a variable, not quotes, so a folder like "Ted's USB" works (audit 2026-12-15).
+        "  set \"KC_SELF=%~f0\"",
+        "  powershell -NoProfile -Command \"Start-Process -FilePath $env:KC_SELF -Verb RunAs\"",
         "  exit /b",
         ")",
         "cd /d \"%~dp0\"",

@@ -78,6 +78,8 @@ public class NewToolsDecemberTests
         Assert.Contains("'=NVIDIA GeForce RTX 4070", csv); // formula guard
         var script = DriverBackup.RestoreScript();
         Assert.Contains("pnputil.exe\" /add-driver \"%~dp0*.inf\" /subdirs /install", script);
+        Assert.DoesNotContain("'%~f0'", script); // a folder named "Ted's USB" broke the quoted path (audit 2026-12-15)
+        Assert.Contains("$env:KC_SELF", script);
         Assert.Equal("Added driver packages:  12", DriverBackup.AddSummary("Adding...\r\nTotal driver packages:  14\r\nAdded driver packages:  12\r\n"));
     }
 
