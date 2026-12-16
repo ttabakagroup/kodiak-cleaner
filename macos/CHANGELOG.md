@@ -5,6 +5,9 @@
 ### Improved
 - Right-Click Menu Cleanup shows each entry's real name, the one Finder shows (the name the extension or Quick Action gives itself), with its entry name, the bundle ID or file name, beside it. The right-click menu has Copy Name and Copy Entry Name. As the Windows edition 0.9.76.
 - Install Update now does everything in one click, as in the Windows edition 0.9.76: it downloads the new version, checks it, closes Kodiak Cleaner, puts the new copy in place of the old one and opens it again. Nothing to drag to Applications. The banner, the Check for Updates buttons and the menu bar's Check for Updates say Restart to Update once it's downloaded. A copy running from the disk image or from a folder it can't change still opens the update to drag in, as before.
+- The sidebar headings and names now match Windows: Programs and Apps, Privacy and Security, Backup and Moving; Apps and Updates; Archives and Discs.
+- File Shredder is laid out like the Windows edition, Advanced opens from the same pill button, empty tables say what they show, and the title stays on one line with the Cmd+K search hint.
+- Time Guide estimates match the Windows edition.
 
 ### New
 - Boot Timer, now on the Mac too: how long the last start took to reach the login window and your desktop, the last 8 starts with whether this one was slower than usual, and the programs that started with the Mac. Open Triggers turns off the ones you don't need.
@@ -15,6 +18,8 @@
 - Cleaning Reports on the Cleaner page, as the Windows edition: every cleaning from the Cleaner page, Scheduled Cleaning, Clean When You Sign In and the command line, what it freed compared with usual, item by item, anything that couldn't be removed, and Compare for what changed between two cleanings.
 - Tool reports, as the Windows edition 0.9.76: Network Repair, Crash and Wake History, Check My Mac, Program Updates and Move to a New PC save a report of each check, repair or change you start, and each page has Open Reports. Move to a New PC never writes a password into its report. Reports are kept 90 days.
 - Command line: --boottimer, --crashwake, --movepc make|open, --network and --shredder preview (KodiakCleaner --help-tools).
+- Startup, now on the Mac too, as the Windows edition: the programs that start when you log in, with Turn Off and Remove, on its own page.
+- Drive Health: Speed Test, as the Windows edition 0.9.76: measures how fast a drive writes and reads, past the cache, and how quickly it finds small files, then says whether that is normal for the drive. Also on the right-click menu.
 
 ## [0.8.42 Dev] - 2026-12-14
 

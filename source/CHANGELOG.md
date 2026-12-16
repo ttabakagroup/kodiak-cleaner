@@ -14,16 +14,28 @@ the changes since your previous version, and About > See All Changes shows the f
 - Move to a New PC: Make a Move Kit saves one ZIP with your saved Wi-Fi networks and passwords, your Windows product key and the list of your programs. On the new PC, Open a Kit adds the Wi-Fi networks and shows the programs and key. Advanced can leave the passwords or the key out. Nothing is uploaded.
 - Deleted File Recovery: pick an NTFS drive and click Find Deleted Files to see files that were deleted, even after the Recycle Bin was emptied, each with its chance of coming back. Tick them and Recover Ticked Files copies them to a folder on another drive, so nothing on the searched drive is overwritten.
 - Each new tool has its own command too: /network, /crashwake, /shredder, /driverbackup, /movepc and /recovery (see Settings > Help > Command Line).
+- Windows Update Repair: when updates fail or get stuck, Repair Windows Update makes a restore point, stops the update services, sets the download cache and the update catalog aside and starts the services again. Advanced lets you pick the steps, including a deeper repair of Windows' own files (takes longer), and Remove Old Copies deletes the set-aside folders once updates work again. Command: /windowsupdate.
+- Driver Backup: Remove Old Driver Versions (Advanced) lists older copies of drivers that no device uses any more and removes them, after saving them in a backup with a Restore Drivers file. The newest version of each driver and every driver in use are always kept.
+- Drive Health: Speed Test measures how fast a drive writes and reads, past Windows' cache, and how quickly it finds small files, then says whether that is normal for the kind of drive. The test file is deleted afterwards. Also on the right-click menu and as /drivehealth speed D:.
+- Deleted File Recovery now also reads FAT32 and exFAT drives, like memory cards and USB sticks.
 
 ### Improved
 - Right-Click Menu Cleanup shows each entry's real name, the one the menu shows, with its entry name beside it. Names Windows keeps as "@file.dll,-123" are now read the way File Explorer reads them, and add-ons show the name their program registered instead of a short key name. Search finds either name, and /rightclick lists both.
 - Install Update now does it all in one click: after the new version downloads and passes its check, Kodiak Cleaner closes by itself, installs it silently with no installer window and opens again. It no longer asks "Close Kodiak Cleaner and install it now?" first. It only asks if a scan or clean is still running. If Kodiak Cleaner isn't running as administrator, Windows' permission prompt is the only thing you see.
+- The sidebar headings are regrouped so related tools sit together: Programs and Apps, Privacy and Security, and Backup and Moving.
+- File Shredder and Integrity Check have their own icons instead of sharing one with Cleaner and Check My PC.
+- Move to a New PC opens on a USB drive when one is plugged in, and warns before saving Wi-Fi passwords or the product key to a OneDrive, Dropbox, Google Drive or iCloud folder, which would upload them.
+- File Shredder also writes over the hidden extra parts some files carry, leaves files that are only online (not on this PC) alone instead of downloading them, and notes when a compressed file may leave old copies behind.
+- Cleaner: new item Unfinished Kodiak Cleaner Copies removes part files left behind when a recovery or CD rip was stopped.
+- Crash and Wake History says what it shows while its lists are empty, and short columns in tables keep their width when the window is narrow.
 
 ### Fixed
 - A copy of Kodiak Cleaner running as administrator no longer runs a cleaning, schedule or update check handed to it by a start that wasn't. That start now does the work itself with its own rights.
 - Opening Kodiak Cleaner again from the system tray puts the window back exactly where it was, at the same size. A window snapped to the screen's edges stays on them, even if the taskbar moved in the meantime. It used to come back a few pixels in from the edge, or at its size from before you arranged it with Windows Snap.
 - The window also opens exactly at the edge next time you start Kodiak Cleaner, instead of a few pixels in.
 - Apps and Updates > Built-In Apps no longer lists pieces of Windows that other apps run on (Windows App Runtime, Visual C++ and XAML libraries), which showed up with names like "0-x6" and "8". Removing one would break the apps that use it. Any app whose package name ends in a version number now shows its name with the version, never the number alone.
+- Deleted File Recovery checks that you aren't recovering to the same drive by the drive's own ID, so a drive with two letters is still caught, and no longer leaves a part file when you stop it. Ripping a CD doesn't either.
+- Restore Drivers works from a folder whose name has an apostrophe in it.
 
 ## [0.9.75 Beta] - 2026-12-14
 
