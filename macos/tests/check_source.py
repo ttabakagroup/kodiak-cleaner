@@ -140,6 +140,9 @@ def check_settings_sorted(errors):
         if resets and cards[-1] != resets[-1]:
             errors.append(f"{name}: the Reset card must be last: {cards}")
         cards = [card for card in cards if card not in resets]
+        # Sidebar sits last on the Tools page, as on Windows and Linux (Ted, 2026-12-16).
+        if name == "ToolsSettings" and cards and cards[-1] == "Sidebar":
+            cards = cards[:-1]
         if cards != sorted(cards, key=str.lower):
             errors.append(f"{name}: cards aren't A to Z: {cards}")
         for chunk in re.split(r"\bCard\(title: ", body):
