@@ -120,7 +120,7 @@ final class MassRenameState: ObservableObject {
         AppModel.shared.ask(DialogRequest(title: "Rename \(plural(moves.count, "File"))?",
                                           message: "\(plural(moves.count, "file")) get their new names.\(extra) Undo Last Rename can put the old names back.",
                                           confirm: "Rename", danger: false) {
-            self.run("Renamed") { MassRename.rename(moves, journal: MassRename.journalPath) }
+            self.run("Renamed", pattern: self.rules.pattern) { MassRename.rename(moves, journal: MassRename.journalPath) }
         })
     }
 
@@ -134,15 +134,17 @@ final class MassRenameState: ObservableObject {
         AppModel.shared.ask(DialogRequest(title: "Undo Last Rename?",
                                           message: "Put back the old names of \(plural(journal.moves.count, "file")) renamed \(when)? Files renamed again or removed since then are left alone.",
                                           confirm: "Undo", danger: false) {
-            self.run("Put back the names of") { MassRename.undo(journal, path: MassRename.journalPath) }
+            self.run("Put back the names of", pattern: nil) { MassRename.undo(journal, path: MassRename.journalPath) }
         })
     }
 
-    private func run(_ verb: String, _ work: @escaping @Sendable () -> MassRename.Outcome) {
+    /// pattern is nil for Undo Last Rename. Every run saves a report in Reports/Mass Rename (Ted 2026-12-16).
+    private func run(_ verb: String, pattern: String?, _ work: @escaping @Sendable () -> MassRename.Outcome) {
         working = true
         status = "Renaming…"
         Task.detached(priority: .userInitiated) {
             let outcome = work()
+            ToolReport.save("Mass Rename", pattern == nil ? "Undo Last Rename" : "Rename Files", MassRename.reportLines(outcome, pattern: pattern))
             await MainActor.run {
                 let state = MassRenameState.shared
                 var text = "\(verb) \(plural(outcome.done.count, "file"))."
@@ -202,6 +204,7 @@ struct MassRenameView: View {
             HStack(spacing: 10) {
                 Button("Rename") { state.rename() }.kcButton(.primary).disabled(state.working || state.ready == 0)
                 Button("Undo Last Rename") { state.undo() }.kcButton(.secondary).disabled(state.working || !state.canUndo)
+                OpenReportsButton(tool: "Mass Rename", help: "Every rename and undo saves a report here")
                 Spacer()
                 Text("\(plural(state.ready, "file")) ready to rename" + (state.problems > 0 ? ", \(state.problems) with a problem" : ""))
                     .font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)

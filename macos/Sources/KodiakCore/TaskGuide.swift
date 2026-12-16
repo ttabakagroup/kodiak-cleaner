@@ -181,6 +181,8 @@ public enum TaskGuide {
              explain: "Reads each file from start to end and works out its checksum. The time depends on the file size and the drive: about 1 to 3 GB a second on a Mac's own SSD.", estimate: r(2 * s, 2 * m)),
         Rule(prefix: "Checking Drives", key: "drivehealth.check", page: "drivehealth", name: "Check Drives",
              explain: "Asks each drive for its own self-monitoring report and compares it with the drive's history.", estimate: r(2 * s, 30 * s)),
+        Rule(prefix: "Deep Scan", key: "drivehealth.scan", page: "drivehealth", name: "Deep Scan",
+             explain: "Reads every part of the drive, start to end, to find areas that are slow or can't be read. Nothing is written. The time depends on the drive's size and speed: about 1 to 3 hours per terabyte on a hard drive, much less on an SSD.", estimate: r(10 * m, 4 * h)),
         Rule(prefix: "Testing Drive Speed", key: "drivehealth.speed", page: "drivehealth", name: "Run Speed Test",
              explain: "Writes a test file of up to 1 GB into the drive's free space, reads it back, times small random reads for 3 seconds, then deletes it.", estimate: r(10 * s, 2 * m)),
         Rule(prefix: "Checking Apps", key: "integrity.apps", page: "integrity", name: "Apps",
