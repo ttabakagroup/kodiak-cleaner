@@ -75,7 +75,11 @@ def icon_font(family, out):
     glyphs["sq"] = pen.glyph()
     for k, path in known.items():
         pen = TTGlyphPen(None)
-        SVGPath(path).draw(TransformPen(Cu2QuPen(pen, 1.0, reverse_direction=True), (scale, 0, 0, -scale, 0, upm)))
+        try:
+            SVGPath(path).draw(TransformPen(Cu2QuPen(pen, 1.0, reverse_direction=True), (scale, 0, 0, -scale, 0, upm)))
+        except (AttributeError, ValueError):  # a path fontTools can't read ("link" ends in "zh8z"): leave the square
+            pen = TTGlyphPen(None)
+            pen.moveTo((300, 300)); pen.lineTo((300, 1700)); pen.lineTo((1700, 1700)); pen.lineTo((1700, 300)); pen.closePath()
         glyphs["u" + k] = pen.glyph()
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics({g: (upm, 0) for g in names})

@@ -4,6 +4,9 @@
              xmlns:views="clr-namespace:KodiakCleaner.App.Views">
     <!-- Windows Update Repair (Ted's audit, 2026-12-16): one button resets Windows Update; Advanced ticks each step and removes old copies.
          The page scrolls: PageHost sizes a page to the window, so a tall page needs its own ScrollViewer. -->
+    <UserControl.Resources>
+        <ResourceDictionary Source="DiscTabStyles.xaml" />
+    </UserControl.Resources>
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0" Focusable="False">
     <StackPanel>
         <StackPanel Margin="0,0,0,16">
