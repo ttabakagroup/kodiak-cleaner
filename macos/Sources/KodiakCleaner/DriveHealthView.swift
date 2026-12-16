@@ -22,8 +22,6 @@ final class DriveHealthState: ObservableObject {
     @Published var speedFraction: Double?
     var loaded = false
     private(set) var deepFolder: String?
-    /// The drive the running Deep Scan reads, for Pause and Resume Later.
-    private var deepDrive: DriveHealth.Snapshot?
     private var timer: Timer?
 
     var drives: [DriveHealth.Snapshot] { checked.map(\.0).sorted { $0.outlook != $1.outlook ? $0.outlook > $1.outlook : $0.name < $1.name } }
@@ -89,7 +87,6 @@ final class DriveHealthState: ObservableObject {
         guard let made = mkdtemp(&template) else { return }
         let folder = String(cString: made)
         deepFolder = folder
-        deepDrive = s
         busy = true
         deepProgress = DriveHealth.SurfaceResult()
         status = "Deep Scan of \(s.name): waiting for the administrator password…"
@@ -111,33 +108,6 @@ final class DriveHealthState: ObservableObject {
             + "\(p.unreadable.count) unreadable, \(p.slow.count) slow."
     }
 
-    /// Pause and Resume Later (Ted 2026-12-16, as Windows and Linux): the drive, so the next start can scan it again. A Deep
-    /// Scan starts over (it runs as root behind the password prompt, which has to be asked again anyway).
-    func saveForLater() -> PausedTask? {
-        guard let s = deepDrive, let disk = DriveHealthCommand.disk(s.device) else { return nil }
-        let p = deepProgress
-        let progress = p.map { $0.total > 0 ? "\(Int(Double($0.read) / Double($0.total) * 100))% read" : "" } ?? ""
-        return PausedTask(page: "drivehealth", title: "Deep Scan", picksUp: false, progress: progress,
-                          data: ["disk": disk, "name": s.name])
-    }
-
-    /// Opens the drive list and asks for the Deep Scan of the saved drive again (macOS asks for the password then).
-    func resume(_ task: PausedTask) {
-        guard !busy, let disk = task.get("disk") else { return }
-        func ask(_ tries: Int) {
-            if let s = scannable.first(where: { DriveHealthCommand.disk($0.device) == disk }) {
-                deepDisk = disk
-                startDeep(s)
-            } else if tries < 60 {
-                if !loaded { appear() }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { ask(tries + 1) }
-            } else {
-                status = "The drive \(task.get("name") ?? disk) wasn't found, so its Deep Scan didn't start again."
-            }
-        }
-        ask(0)
-    }
-
     func stopDeep() {
         guard let folder = deepFolder else { return }
         FileManager.default.createFile(atPath: folder + "/stop", contents: Data())
@@ -151,7 +121,6 @@ final class DriveHealthState: ObservableObject {
         let result = deepFolder.flatMap(DriveSurface.readProgress)
         if let folder = deepFolder { try? FileManager.default.removeItem(atPath: folder) }
         deepFolder = nil
-        deepDrive = nil
         deepProgress = nil
         guard let result, result.done || result.stopped else {
             status = code != 0 && error.contains("-128") ? "Deep Scan canceled." : "The Deep Scan couldn't run. " + error

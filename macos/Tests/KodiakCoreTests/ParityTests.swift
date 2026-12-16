@@ -15,7 +15,7 @@ final class ParityTests: XCTestCase {
         XCTAssertTrue(ToolGroups.matches(key: "wiper", title: "Drive Wiper", query: "  "))
         XCTAssertFalse(ToolGroups.matches(key: "hash", title: "Hash Checker", query: "wipe"))
         let grouped = ToolGroups.grouped(["wiper", "large", "extensions", "disk"])
-        XCTAssertEqual(grouped.map(\.group), ["Drives", "Files and Space", "Programs and Apps"])
+        XCTAssertEqual(grouped.map(\.group), ["Drives", "Files and Space", "Speed and Startup"])
         XCTAssertEqual(grouped[1].keys, ["large", "disk"])
     }
 

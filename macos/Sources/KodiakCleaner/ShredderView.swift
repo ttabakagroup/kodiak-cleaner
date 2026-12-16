@@ -143,8 +143,6 @@ final class ShredderState: ObservableObject {
                 s.status = (stopped ? "Stopped. " : "") + FileShredder.summary(results)
                 let done = results.filter(\.done)
                 ActivityLog.log("File Shredder", "Shredded \(plural(done.count, "file")), \(formatBytes(done.reduce(0) { $0 + $1.size }))")
-                ToolReport.save("File Shredder", stopped ? "Shred Files (Stopped)" : "Shred Files",
-                                FileShredder.reportLines(level: level, results, stopped: stopped))
                 AppModel.shared.showNotice(s.status, kind: results.allSatisfy(\.done) && !stopped ? .good : .warning)
             }
         }
@@ -187,7 +185,6 @@ struct ShredderView: View {
                         Caption(FileShredder.flashNote)
                     }
                     Spacer(minLength: 12)
-                    OpenReportsButton(tool: "File Shredder", help: "Every shred saves a report here")
                     if state.working { Button("Stop") { state.cancel() }.kcButton(.secondary) }
                     Button("Shred Files") { state.ask() }.kcButton(.primary).disabled(state.items.isEmpty || state.working)
                 }

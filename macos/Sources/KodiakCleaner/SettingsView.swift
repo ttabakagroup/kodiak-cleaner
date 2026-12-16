@@ -351,12 +351,6 @@ private struct ApplicationSettings: View {
         // Open Folder beside the title, where they're kept underneath (as Windows, Ted 2026-12-14).
         Card(title: "Backups, Logs and Reports", subtitle: "Settings, backups and history stay in your own Library folder.",
              titleButton: ("Open Folder", { model.openFolder(Paths.backups) })) {
-            PickerRow(title: "Keep Reports and Logs For", help: "How long Kodiak Cleaner keeps each tool's reports (Open Reports on each tool) and the record of each cleaning (Cleaner, Cleaning Reports). Older ones are deleted when Kodiak Cleaner starts and when the next one is saved; nothing is kept longer than 90 days. The monthly activity log isn't affected.") {
-                Picker("Keep Reports and Logs For", selection: Binding(get: { ReportRetention.normalize(model.settings.keepReportsDays) },
-                                                                      set: { model.settings.keepReportsDays = $0 })) {
-                    ForEach(ReportRetention.choices, id: \.self) { Text(ReportRetention.label($0)).tag($0) }
-                }.labelsHidden().frame(width: 200)
-            }
             fileRow("Where Backups Are Kept", Paths.backups, button: false)
         }
         Card(title: "Your Settings", subtitle: "All settings are saved in one file in your own Library folder.") {

@@ -37,7 +37,6 @@ enum SettingsIndex {
         (.general, false, "Snap Distance", "How close an edge must come before it snaps. Medium is a short nudge; Small only snaps when you are almost there."),
         (.general, false, "Moving to Another Screen", "With more than one screen, the window is pulled back onto its screen unless you pushed it past the edge. Push Well Past the Edge is the usual choice. Only While Holding Shift keeps the window on its screen unless you hold Shift."),
         (.application, true, "Backups, Logs and Reports", "Settings, backups and history stay in your own Library folder."),
-        (.application, false, "Keep Reports and Logs For", "How long Kodiak Cleaner keeps each tool's reports (Open Reports on each tool) and the record of each cleaning (Cleaner, Cleaning Reports). Older ones are deleted when Kodiak Cleaner starts and when the next one is saved; nothing is kept longer than 90 days. The monthly activity log isn't affected."),
         (.application, true, "Your Settings", "All settings are saved in one file in your own Library folder."),
         (.application, false, "Back Up Settings", "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first."),
         (.application, true, "Reset to Default", "Puts every setting back to how it was at first. Your supporter code and history stay."),

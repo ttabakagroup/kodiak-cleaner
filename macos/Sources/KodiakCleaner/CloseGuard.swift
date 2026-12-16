@@ -13,7 +13,7 @@ import SwiftUI
 enum CloseGuard {
     /// The running task titles (RunningTasks.current) that can be saved for later. Reading only.
     static let pausable = ["Analyzing", "Scanning Folders", "Looking for Duplicates", "Looking for Empty Folders",
-                           "Looking for Large Files", "Working Out Hashes", "Deep Scan"]
+                           "Looking for Large Files", "Working Out Hashes"]
     static let stopWait: TimeInterval = 10
 
     /// Set once the person agreed (or the setting answered); the next applicationShouldTerminate goes ahead.
@@ -139,9 +139,6 @@ enum CloseGuard {
                                      "simple": s.simple ? "1" : "0", "place": s.place, "simpleFolder": s.simpleFolder])
         case .hash:
             return HashState.shared.saveForLater()
-        case .drivehealth:
-            // Deep Scan (audit gaps, Ted 2026-12-16, as Linux): starts again on the same drive, after the password.
-            return DriveHealthState.shared.saveForLater()
         default:
             return nil
         }
@@ -154,7 +151,7 @@ enum CloseGuard {
     static func hasPaused() -> Bool { !freshTasks().isEmpty }
 
     private static func freshTasks() -> [PausedTask] {
-        let pages = Set(["cleaner", "disk", "duplicates", "empty", "large", "hash", "drivehealth"])
+        let pages = Set(["cleaner", "disk", "duplicates", "empty", "large", "hash"])
         let root = Paths.appSupport
         let all = PausedTasks.load(root)
         let fresh = PausedTasks.fresh(all, keepDays: AppModel.shared.settings.pausedKeepDays).filter { pages.contains($0.page) }
@@ -243,9 +240,6 @@ enum CloseGuard {
         case "hash":
             model.page = .hash
             HashState.shared.resume(task)
-        case "drivehealth":
-            model.page = .drivehealth
-            DriveHealthState.shared.resume(task)
         default:
             break
         }

@@ -59,30 +59,13 @@ public enum BigCleaning {
     public static func add(_ items: [Item], when: Date = Date(), path: String? = nil, source: String? = nil) -> Record {
         let file = path ?? recordsFile
         let record = Record(started: DriveHealth.stamp(when), bytes: items.reduce(0) { $0 + $1.bytes }, items: items, source: source)
-        let limit = DriveHealth.stamp(ReportRetention.cutoff(when, ReportRetention.days))
-        let kept = Array(load(file).filter { $0.started >= limit }.suffix(keepRecords - 1)) + [record]
-        write(kept, to: file)
-        return record
-    }
-
-    static func write(_ records: [Record], to file: String) {
+        let kept = Array(load(file).suffix(keepRecords - 1)) + [record]
         try? FileManager.default.createDirectory(atPath: (file as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        let text = records.compactMap { try? encoder.encode($0) }.map { String(decoding: $0, as: UTF8.self) + "\n" }.joined()
+        let text = kept.compactMap { try? encoder.encode($0) }.map { String(decoding: $0, as: UTF8.self) + "\n" }.joined()
         try? text.write(toFile: file, atomically: true, encoding: .utf8)
-    }
-
-    /// Drops records older than Keep Reports and Logs For (ReportRetention). Returns how many went.
-    @discardableResult
-    public static func pruneRecords(now: Date = Date(), days: Int, path: String? = nil) -> Int {
-        let file = path ?? recordsFile
-        let records = load(file)
-        let limit = DriveHealth.stamp(ReportRetention.cutoff(now, days))
-        let kept = records.filter { $0.started >= limit }
-        guard kept.count < records.count else { return 0 }
-        write(kept, to: file)
-        return records.count - kept.count
+        return record
     }
 
     public static func usual(_ records: [Record], before: String? = nil) -> Int64? {
