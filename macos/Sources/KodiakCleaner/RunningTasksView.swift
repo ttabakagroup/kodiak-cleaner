@@ -35,7 +35,12 @@ enum RunningTasks {
         if NetworkRepairState.shared.repairing { tasks.append(RunningTask(page: .network, title: "Repairing the Network", fraction: nil)) }
         if ShredderState.shared.working { tasks.append(RunningTask(page: .shredder, title: "Shredding Files", fraction: ShredderState.shared.fraction)) }
         if HashState.shared.working { tasks.append(RunningTask(page: .hash, title: "Working Out Hashes", fraction: nil)) }
-        if DriveHealthState.shared.busy && !DriveHealthState.shared.speedRunning { tasks.append(RunningTask(page: .drivehealth, title: "Checking Drives", fraction: nil)) }
+        // A Deep Scan has its own title (as Windows and Linux), so it can be paused on quit and timed on its own.
+        if let deep = DriveHealthState.shared.deepProgress, DriveHealthState.shared.deepFolder != nil {
+            tasks.append(RunningTask(page: .drivehealth, title: "Deep Scan", fraction: deep.total > 0 ? min(1, Double(deep.read) / Double(deep.total)) : nil))
+        } else if DriveHealthState.shared.busy && !DriveHealthState.shared.speedRunning {
+            tasks.append(RunningTask(page: .drivehealth, title: "Checking Drives", fraction: nil))
+        }
         if DriveHealthState.shared.speedRunning { tasks.append(RunningTask(page: .drivehealth, title: "Testing Drive Speed", fraction: DriveHealthState.shared.speedFraction)) }
         // One task per check, so each is explained and timed on its own (Windows 0.9.57.3).
         let checks = ["apps": "Checking Apps", "protection": "Checking System Protection", "filesystem": "Checking the Startup Disk",

@@ -25,14 +25,21 @@ final class PrivacySwitchesState: ObservableObject {
     var allOn: Bool { on.count == PrivacySwitches.all.count }
 
     /// Turns the given switches on (private) or off (macOS's default), then restarts the Dock or Finder when one needs it.
-    func set(_ switches: [PrivacySwitches.Switch], _ value: Bool) {
+    /// what names the report (Ted 2026-12-16: every change saves one in Reports/Privacy Switches).
+    func set(_ switches: [PrivacySwitches.Switch], _ value: Bool, what: String? = nil) {
         let changing = switches.filter { on.contains($0.id) != value }
         guard !changing.isEmpty, !busy else { return }
         busy = true
+        let title = what ?? (changing.count == 1 ? "Turned \(value ? "On" : "Off") \(changing[0].title)" : value ? "Turn On Switches" : "Turn Off Switches")
         Task.detached(priority: .userInitiated) {
-            let problems = changing.map { PrivacySwitches.set($0, on: value) }.filter { !$0.isEmpty }
+            let answers = changing.map { ($0.title, PrivacySwitches.set($0, on: value)) }
+            let problems = answers.map(\.1).filter { !$0.isEmpty }
             PrivacySwitches.restarts(changing).forEach(PrivacySwitches.restart)
             let found = Set(PrivacySwitches.all.filter { PrivacySwitches.isOn($0) }.map(\.id))
+            ToolReport.save("Privacy Switches", title, PrivacySwitches.reportLines(
+                changed: answers.filter { $0.1.isEmpty }.map { (title: $0.0, on: value) },
+                refused: answers.filter { !$0.1.isEmpty }.map { "\($0.0): \($0.1)" },
+                now: PrivacySwitches.all.map { (title: $0.title, on: found.contains($0.id)) }))
             await MainActor.run {
                 let state = PrivacySwitchesState.shared
                 state.on = found
@@ -42,13 +49,13 @@ final class PrivacySwitchesState: ObservableObject {
         }
     }
 
-    func makeEverythingPrivate() { set(PrivacySwitches.all, true) }
+    func makeEverythingPrivate() { set(PrivacySwitches.all, true, what: "Make Everything Private") }
 
     func putDefaultsBack() {
         AppModel.shared.ask(DialogRequest(title: "Put the Defaults Back?",
                                           message: "Every switch here goes back to how macOS sets it out of the box.",
                                           confirm: "Put Defaults Back") {
-            PrivacySwitchesState.shared.set(PrivacySwitches.all, false)
+            PrivacySwitchesState.shared.set(PrivacySwitches.all, false, what: "Put the Defaults Back")
         })
     }
 }
@@ -63,6 +70,7 @@ struct PrivacySwitchesView: View {
             HStack(spacing: 10) {
                 Button("Make Everything Private") { state.makeEverythingPrivate() }.kcButton(.primary).disabled(state.busy || state.allOn)
                 Button("Put the Defaults Back") { state.putDefaultsBack() }.kcButton(.secondary).disabled(state.busy || state.on.isEmpty)
+                OpenReportsButton(tool: "Privacy Switches", help: "Every change saves a report here")
                 Spacer()
                 Button("Refresh") { state.load() }.kcButton(.secondary).disabled(state.busy)
             }

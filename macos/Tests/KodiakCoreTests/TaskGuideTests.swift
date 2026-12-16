@@ -7,7 +7,7 @@ final class TaskGuideTests: XCTestCase {
         // The titles RunningTasks.current() gives (RunningTasksView.swift).
         let titles = ["Analyzing", "Backing Up the Files First", "Cleaning", "Checking Your Mac", "Scanning Folders",
                       "Looking for Duplicates", "Looking for Empty Folders", "Looking for Large Files", "Working Out Hashes",
-                      "Checking Drives", "Checking Apps", "Checking System Protection", "Checking the Startup Disk",
+                      "Checking Drives", "Deep Scan", "Checking Apps", "Checking System Protection", "Checking the Startup Disk",
                       "Checking Drive Error History", "Checking Drive Health", "Working on the Archive", "Wiping",
                       "Checking Hidden Activity", "Writing the USB Drive", "Reading Crash and Wake History", "Making the Move Kit",
                       "Adding Wi-Fi Networks", "Testing the Network", "Repairing the Network", "Shredding Files"]

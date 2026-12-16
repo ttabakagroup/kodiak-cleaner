@@ -152,6 +152,7 @@ final class AppModel: ObservableObject {
             if settings.showDonationPrompt && plan.isSupporter { settings.showDonationPrompt = false }
             if settings.selected != oldValue.selected { selectedCache = nil }
             if settings.cookiesToKeep != oldValue.cookiesToKeep { CookieKeep.sites = settings.cookiesToKeep }
+            if settings.keepReportsDays != oldValue.keepReportsDays { AppModel.keepReports(settings.keepReportsDays) }
             if settings.showMenuBarIcon != oldValue.showMenuBarIcon { MenuBarIcon.shared.update(settings.showMenuBarIcon) }
             // As on Windows: turning on Close to the Menu Bar also starts Kodiak Cleaner in the menu bar at login.
             if settings.closeToMenuBar && !oldValue.closeToMenuBar && !settings.startInMenuBar { settings.startInMenuBar = true }
@@ -228,9 +229,21 @@ final class AppModel: ObservableObject {
     init() {
         settings = AppSettings.load()
         CookieKeep.sites = settings.cookiesToKeep
+        AppModel.keepReports(settings.keepReportsDays)
         targets = Cleaner.available()
         NotificationCenter.default.addObserver(forName: NSColor.systemColorsDidChangeNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in AppModel.shared.systemAccent = Theme.systemAccentHex() }
+        }
+    }
+
+    /// Keep Reports and Logs For (Ted 2026-12-16, as Windows): sets the days kept and deletes older reports and cleaning
+    /// records off the main thread (at start and when the setting changes).
+    static func keepReports(_ days: Int) {
+        let days = ReportRetention.normalize(days)
+        ReportRetention.days = days
+        Task.detached(priority: .utility) {
+            let gone = ReportRetention.pruneAll(days: days)
+            if gone > 0 { ActivityLog.log("Settings", "Deleted \(gone) report(s) and cleaning record(s) older than \(days) days.") }
         }
     }
 
