@@ -59,8 +59,12 @@ public class DeletedFileRecoveryTests
     public void RefusesToSaveOnTheScannedDrive()
     {
         if (!OperatingSystem.IsWindows()) return;
-        Assert.NotNull(DeletedFileRecovery.TargetProblem(@"D:\Recovered", @"D:\"));
-        Assert.Null(DeletedFileRecovery.TargetProblem(@"E:\Recovered", @"D:\"));
+        // The build machine may have no D: or E:, so each drive's ID comes from its letter here.
+        static string? Id(string path) => Path.GetPathRoot(path)?.Substring(0, 1);
+        Assert.NotNull(DeletedFileRecovery.TargetProblem(@"D:\Recovered", @"D:\", Id));
+        Assert.Null(DeletedFileRecovery.TargetProblem(@"E:\Recovered", @"D:\", Id));
+        // A drive whose ID can't be read is refused, never guessed.
+        Assert.NotNull(DeletedFileRecovery.TargetProblem(@"E:\Recovered", @"D:\", _ => null));
     }
 
     [Fact]
