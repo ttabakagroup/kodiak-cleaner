@@ -61,13 +61,14 @@ public static partial class CommandLineHelp
                 "KodiakCleaner.exe /drivehealth deep [/drives:watch] [/disk:N,N] [/json]",
                 "KodiakCleaner.exe /drivehealth report [/disk:N] [/open]",
                 "KodiakCleaner.exe /drivehealth selftest TEST /disk:N",
+                "KodiakCleaner.exe /drivehealth speed DRIVE:",
                 "KodiakCleaner.exe /drivehealth schedule [quick or deep] [on or off] [/every:HOW-OFTEN] [/hour:0-23] [/drives:all or watch]",
             },
             new[]
             {
                 "Drive Health with no window. On its own (or with scan) it reads every drive's health, adds it to each drive's permanent log and prints each drive's recommendation and reasons, and how many more drive errors there are since the last scan.",
                 "deep also reads every sector of each drive (or only drives that aren't Good with /drives:watch, or the disks in /disk:), smallest first. Nothing is ever written. Run it from a terminal opened as administrator.",
-                "report saves each drive's report (web page and text file) in the Reports folder's Drive Health folder; /open opens them. selftest asks an ATA drive to test itself: TEST is short or extended, or stop or status.",
+                "report saves each drive's report (web page and text file) in the Reports folder's Drive Health folder; /open opens them. selftest asks an ATA drive to test itself: TEST is short or extended, or stop or status. speed writes a test file of up to 1 GB into the drive's free space, reads it back, times small random reads and deletes it.",
                 "schedule lists the scheduled scans, or turns the quick or deep scan on or off and sets how often (HOW-OFTEN is day, 3days, week, 2weeks or 30days), the hour and which drives. A deep scan can only be scheduled as administrator.",
                 "/json prints the drives (or the schedule) as JSON. Exit code 5 means a drive should be replaced soon or now; a report is saved for it by itself.",
             },

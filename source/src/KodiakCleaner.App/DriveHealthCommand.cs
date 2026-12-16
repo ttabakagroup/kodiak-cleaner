@@ -113,10 +113,31 @@ public static partial class Cli
                 Output.Line($"The {kind} self-test started on Disk {disk}. The drive runs it by itself; check with /drivehealth selftest status /disk:{disk}.");
                 return Ok;
             }
+            case "speed":
+            {
+                var letter = words.ElementAtOrDefault(1);
+                if (letter is null || letter.Length < 2 || letter[1] != ':') return Fail(BadArgs, "Use /drivehealth speed DRIVE: (for example D:).");
+                var root = char.ToUpperInvariant(letter[0]) + ":\\";
+                var folder = root.Equals(Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase) ? Path.GetTempPath() : root;
+                long free;
+                try { free = new DriveInfo(root).AvailableFreeSpace; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return Fail(BadArgs, $"{root} couldn't be read: {e.Message}"); }
+                var size = DriveSpeedTest.SizeFor(free);
+                if (size == 0) return Fail(Partly, $"{root} is too full to test: the test needs at least 256 MB free.");
+                Output.Line($"Testing {root} with a {ByteSize.Format(size)} file in {folder} (deleted afterwards)…");
+                try
+                {
+                    var speed = DriveSpeedTest.Run(folder, size, null, CancellationToken.None);
+                    foreach (var line in DriveSpeedTest.ReportLines(root, folder, speed)) Output.Line(line);
+                    ActivityLog.Write("Drive Health", $"Speed Test of {root} from the command line: read {speed.ReadText}, write {speed.WriteText}");
+                    return Ok;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Fail(Partly, "The Speed Test couldn't run: " + e.Message); }
+            }
             case "schedule":
                 return DriveHealthSchedule(words, value, json);
             default:
-                return Fail(BadArgs, $"Drive Health has no \"{action}\". Use scan, deep, report, selftest or schedule (see /help).");
+                return Fail(BadArgs, $"Drive Health has no \"{action}\". Use scan, deep, report, selftest, speed or schedule (see /help).");
         }
     }
 

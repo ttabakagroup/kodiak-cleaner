@@ -32,6 +32,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         ExtendedTestCommand = new RelayCommand(() => StartSelfTest(extended: true), () => !IsBusy && Selected is { Attributes.Count: > 0 } && !SelfTestRunning);
         StopSelfTestCommand = new RelayCommand(StopSelfTest, () => SelfTestRunning);
         SurfaceTestCommand = new RelayCommand(() => Run("Surface Test", SurfaceTestAsync, canStop: true), () => !IsBusy && Selected is not null);
+        SpeedTestCommand = new RelayCommand(() => Run("Testing Drive Speed", SpeedTestAsync, canStop: true), () => !IsBusy && Selected is { Letters.Length: > 0 });
         StopCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy && CanStop);
         SaveReportCommand = new RelayCommand(() => { foreach (var s in ReportTargets()) SaveReport(s, quiet: false); }, () => Selected is not null);
         OpenReportsCommand = new RelayCommand(() => { Directory.CreateDirectory(ReportsFolder); Elevation.OpenFolder(ReportsFolder); });
@@ -175,6 +176,12 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
     private string _surfaceText = "";
     public string SurfaceText { get => _surfaceText; private set => Set(ref _surfaceText, value); }
 
+    public ICommand SpeedTestCommand { get; }
+
+    private string _speedText = "";
+    /// <summary>The newest Speed Test of the selected drive ("" before one runs).</summary>
+    public string SpeedText { get => _speedText; private set => Set(ref _speedText, value); }
+
     private bool _loaded;
     public void EnsureLoaded()
     {
@@ -310,6 +317,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         Forecast = null;
         LogText = "";
         SurfaceText = "";
+        SpeedText = "";
         if (Selected is { } s)
         {
             foreach (var (n, v) in DriveHealthReportFile.Facts(s)) Facts.Add(new DriveFact(n, v));
@@ -476,6 +484,47 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         var surface = fresh.Surface;
         SurfaceText = $"Surface Test: {surface}.";
         Status = "";
+    }
+
+    // ---------- Speed test (audit, 2026-12-16) ----------
+
+    /// <summary>
+    /// Writes and reads one test file on the selected drive's first letter (the temp folder on the Windows drive, so no administrator
+    /// rights are needed), then deletes it. Only free space is used.
+    /// </summary>
+    private async Task SpeedTestAsync()
+    {
+        if (Selected is not { } s) return;
+        var letter = s.Letters.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        if (letter is null) { SpeedText = "This drive has no drive letter, so there's nowhere to write the test file."; return; }
+        var root = letter.TrimEnd('\\') + "\\";
+        var windowsRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\";
+        var folder = root.Equals(windowsRoot, StringComparison.OrdinalIgnoreCase) ? Path.GetTempPath() : root;
+        long free;
+        try { free = new DriveInfo(root).AvailableFreeSpace; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { SpeedText = "The drive couldn't be read: " + e.Message; return; }
+        var size = DriveSpeedTest.SizeFor(free);
+        if (size == 0) { SpeedText = $"{letter} is too full to test: the test needs at least 256 MB free."; return; }
+        Status = $"Testing the speed of {s.Name} with a {ByteSize.Format(size)} file in {folder}. It's deleted afterwards.";
+        var progress = new Progress<SpeedProgress>(p =>
+        {
+            HasPercent = true;
+            Percent = p.Percent;
+            Status = $"Speed Test: {p.Phase} ({p.Percent:N0}%)";
+        });
+        var ct = _cts?.Token ?? default;
+        DriveSpeed speed;
+        try { speed = await Task.Run(() => DriveSpeedTest.Run(folder, size, progress, ct), CancellationToken.None); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Status = "";
+            SpeedText = "The Speed Test couldn't run: " + e.Message;
+            return;
+        }
+        Status = "";
+        SpeedText = DriveSpeedTest.Verdict(speed) + $" Small random reads: {speed.RandomText}.";
+        ActivityLog.Write("Drive Health", $"Speed Test of {s.Name}: read {speed.ReadText}, write {speed.WriteText}, random {speed.RandomText}");
+        ToolReports.Save("Drive Health", "Speed Test", DriveSpeedTest.ReportLines($"{s.Name} ({s.Letters})", folder, speed));
     }
 
     // ---------- Reports ----------

@@ -104,3 +104,39 @@ public class DriverVersionsTests
         Assert.Equal("oem1.inf", Assert.Single(old).PublishedName);
     }
 }
+
+public class DriveSpeedTestTests
+{
+    [Fact]
+    public void Size_is_a_quarter_of_free_space_up_to_1_GB()
+    {
+        Assert.Equal(1L << 30, DriveSpeedTest.SizeFor(100L << 30));
+        Assert.Equal(64L << 20, DriveSpeedTest.SizeFor(256L << 20));
+        Assert.Equal(0, DriveSpeedTest.SizeFor(200L << 20));
+        Assert.Equal(0, DriveSpeedTest.SizeFor(1L << 30) % (4 << 20));
+    }
+
+    [Fact]
+    public void Runs_and_leaves_no_file_behind()
+    {
+        var dir = Directory.CreateTempSubdirectory("kc-speed-").FullName;
+        try
+        {
+            var s = DriveSpeedTest.Run(dir, 8L << 20, null, CancellationToken.None);
+            Assert.True(s.WriteMBps > 0 && s.ReadMBps > 0 && s.RandomReadMBps > 0);
+            Assert.Empty(Directory.EnumerateFileSystemEntries(dir));
+            Assert.Contains("typical of", DriveSpeedTest.Verdict(s));
+            Assert.Throws<OperationCanceledException>(() => DriveSpeedTest.Run(dir, 8L << 20, null, new CancellationToken(true)));
+            Assert.Empty(Directory.EnumerateFileSystemEntries(dir));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Verdict_names_the_kind_of_drive()
+    {
+        Assert.Contains("SATA SSD", DriveSpeedTest.Verdict(new DriveSpeed(450, 520, 30, 1 << 30)));
+        Assert.Contains("hard drive", DriveSpeedTest.Verdict(new DriveSpeed(150, 160, 0.8, 1 << 30)));
+        Assert.Equal("–", DriveSpeedTest.Rate(0));
+    }
+}
