@@ -376,6 +376,7 @@ public sealed class PointInTimeRestoreViewModel : ObservableObject
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Taking a Snapshot");
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         Summary = "Windows is taking a snapshot of your system drive. This can take a few minutes; you can keep using your PC.";
         int before = Snapshots.Count;
         try
@@ -1115,6 +1116,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         var wipeTitle = chosen.Count == 1 ? $"Erasing Entire Drive ({level})" : $"Erasing Entire Drives ({level})";
         BeginWipe(task, wipeTitle, "");
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         var done = new List<string>();
         int stopped = 0, failed = 0, partial = 0, checkStopped = 0;
         var verdicts = new List<DriveVerdict>();
@@ -1296,6 +1298,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
         Percent = 0;
         task.Percent = 0;
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         string title = "Wipe Finished", glyph = GlyphDone;
         try
         {

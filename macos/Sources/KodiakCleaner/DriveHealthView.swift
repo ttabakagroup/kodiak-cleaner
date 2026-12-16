@@ -21,7 +21,7 @@ final class DriveHealthState: ObservableObject {
     @Published var speedRunning = false
     @Published var speedFraction: Double?
     var loaded = false
-    private var deepFolder: String?
+    private(set) var deepFolder: String?
     private var timer: Timer?
 
     var drives: [DriveHealth.Snapshot] { checked.map(\.0).sorted { $0.outlook != $1.outlook ? $0.outlook > $1.outlook : $0.name < $1.name } }

@@ -184,6 +184,28 @@ public sealed class RunningTask : ObservableObject, IDisposable
     /// <summary>Sets the percent from a count; a total of 0 means "can't tell".</summary>
     public void Step(long done, long total) => Percent = total > 0 ? 100.0 * done / total : null;
 
+    /// <summary>
+    /// What stops it (the page's Cancel), so Cancel Task and Close can stop it cleanly before Kodiak Cleaner closes
+    /// (Ted, 2026-12-16): a free-space wipe removes its filler file, a scan lets go of the drive. Set right after Start.
+    /// </summary>
+    public CancellationTokenSource? Stopper { get; set; }
+
+    /// <summary>Asks the task to stop; false when it has no way to be asked (closing ends it then).</summary>
+    internal bool RequestStop()
+    {
+        try { Stopper?.Cancel(); }
+        catch (ObjectDisposedException) { return false; }
+        return Stopper is not null;
+    }
+
+    /// <summary>The page can save this task to resume later (it's reading or checking, not changing things).</summary>
+    internal PausedTask? SaveForLater()
+    {
+        if (Owner is not IPausableTask page) return null;
+        try { return page.SaveForLater(this); }
+        catch (Exception e) when (e is InvalidOperationException or IOException or ArgumentException) { return null; }
+    }
+
     /// <summary>The task is over (also when it was cancelled or failed).</summary>
     public void Dispose() => BackgroundTasks.End(this);
 
@@ -315,27 +337,72 @@ public static class BackgroundTasks
 
     /// <summary>
     /// Asks before Kodiak Cleaner closes (or restarts) while something is still running, or there's work that isn't finished
-    /// (changes not saved, a file still open to edit). The question lists all of it. Keep Open is the default and what Esc or
-    /// closing the question means, so nothing is stopped or lost by accident.
+    /// (changes not saved, a file still open to edit). The question lists all of it (Ted, 2026-12-16): Pause and Resume Later
+    /// (only when a running task can be paused: it's saved to Paused Tasks.json and offered at the next start), Cancel Task and
+    /// Close (each task is asked to stop and given a few seconds to tidy up) and Keep Running, the default and what Esc or closing
+    /// the question means, so nothing is stopped or lost by accident. With Settings › General › Running Tasks › Ask Before
+    /// Closing During a Task off, the Without Asking choice is used instead (unsaved work still asks).
     /// </summary>
     /// <returns>true to go ahead and close.</returns>
     public static bool ConfirmStop(string action = "Close")
     {
-        var running = Running.Select(t => t.Title).Distinct().ToList();
+        var tasks = Running.ToList();
         var pending = Pending();
-        if (running.Count == 0 && pending.Count == 0) return true;
-        var lines = running.Select(t => "• Still running: " + t).Concat(pending.Select(p => "• " + p)).ToList();
-        int total = lines.Count;
-        var heading = pending.Count == 0
-            ? (running.Count == 1 ? "A Task Is Still Running" : "Tasks Are Still Running")
-            : running.Count == 0 ? "Some Work Isn't Finished" : "Work Is Still Going On";
-        var caution = (running.Count > 0 ? $"{action} Anyway stops what's running part way" : $"{action} Anyway")
-            + (pending.Count > 0 ? (running.Count > 0 ? " and loses" : " loses") + " changes that aren't saved." : ".")
-            + " Keep Open lets you finish first.";
-        int choice = Dialogs.Choose(MessageKind.Warning, heading,
-            $"{(total == 1 ? "This isn't" : "These aren't")} finished yet:\n{string.Join("\n", lines)}\n\n{action} {AppInfo.Name} anyway?",
-            caution, new[] { $"{action} Anyway", "Keep Open" }, defaultButton: 1, cancelButton: 1);
-        return choice == 0;
+        if (tasks.Count == 0 && pending.Count == 0) return true;
+        var saved = tasks.Select(t => (Task: t, Saved: t.SaveForLater())).ToList();
+        CloseChoice choice;
+        if (!Settings.Current.AskBeforeClosingTask && pending.Count == 0) choice = Settings.Current.CloseTaskChoice;
+        else
+        {
+            var question = ClosePrompt.For(saved.Select(s => new ClosePrompt.Running(s.Task.Title, s.Saved is not null)).ToList(), pending, AppInfo.Name, action);
+            int pick = Dialogs.Choose(MessageKind.Warning, question.Heading, question.Message, question.Caution, question.Buttons,
+                question.DefaultButton, question.CancelButton);
+            if (pick == question.KeepButton || pick < 0) return false;
+            choice = pick == question.PauseButton ? CloseChoice.Pause : CloseChoice.Cancel;
+        }
+        if (tasks.Count == 0) return true;
+        if (choice == CloseChoice.Pause)
+        {
+            var paused = saved.Where(s => s.Saved is not null).Select(s => s.Saved!).ToList();
+            if (paused.Count > 0)
+            {
+                var all = PausedTasks.Merge(PausedTasks.Load(Settings.Data.Root), paused);
+                if (PausedTasks.Save(Settings.Data.Root, all))
+                    ActivityLog.Write("Running Tasks", "Paused to resume later: " + string.Join("; ", paused.Select(p => p.Title + (p.Progress.Length > 0 ? $" ({p.Progress})" : ""))));
+                else Dialogs.Error($"The paused {(paused.Count == 1 ? "task" : "tasks")} couldn't be saved in {Settings.Data.Root}, so {(paused.Count == 1 ? "it" : "they")} will start again from the beginning next time.");
+            }
+        }
+        StopAndWait(tasks, action);
+        return true;
+    }
+
+    /// <summary>How long Cancel Task and Close waits for tasks to stop before closing anyway.</summary>
+    public static readonly TimeSpan StopWait = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// Asks every task to stop and waits up to <see cref="StopWait"/> for them to end, keeping the window drawn meanwhile, so each
+    /// one tidies up (a free-space wipe removes its filler file). A task with no way to be asked ends when Kodiak Cleaner closes.
+    /// </summary>
+    private static void StopAndWait(List<RunningTask> tasks, string action)
+    {
+        bool any = false;
+        foreach (var t in tasks)
+        {
+            t.Stopped(); // a run cut short isn't timed
+            any |= t.RequestStop();
+        }
+        ActivityLog.Write("Running Tasks", $"{action}: stopped " + string.Join("; ", tasks.Select(t => t.Title).Distinct()));
+        if (!any || Application.Current?.Dispatcher is not { } dispatcher) return;
+        var until = DateTime.UtcNow + StopWait;
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        var timer = new System.Windows.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(100), System.Windows.Threading.DispatcherPriority.Background, (s, _) =>
+        {
+            if (tasks.Any(t => Running.Contains(t) && t.Stopper is not null) && DateTime.UtcNow < until) return;
+            ((System.Windows.Threading.DispatcherTimer)s!).Stop();
+            frame.Continue = false;
+        }, dispatcher);
+        timer.Start();
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
     }
 
     private static void OnUi(Action a)

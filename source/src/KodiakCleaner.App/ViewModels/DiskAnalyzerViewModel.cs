@@ -116,7 +116,7 @@ public sealed record KindShare(FileKind Kind, long Bytes, double Share)
 /// kind of file, that you click through folder by folder, with a list of the same (Find Large Files Here hands the folder to Large Files). Read-only, except that
 /// a file can be moved to the Recycle Bin after a confirm.
 /// </summary>
-public sealed class DiskAnalyzerViewModel : ObservableObject
+public sealed class DiskAnalyzerViewModel : ObservableObject, IPausableTask
 {
     /// <summary>Files listed one by one in a folder; the rest share one "Smaller Files" box.</summary>
     private const int FilesShown = 150;
@@ -256,6 +256,29 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
         if (picker.ShowDialog() == true && picker.Target is { } target) await ScanAsync(target);
     }
 
+    // ---------- Pause and Resume Later (Ted, 2026-12-16): a scan's partial tree can't be kept, so it starts again on the same place ----------
+
+    public PausedTask? SaveForLater(RunningTask task)
+    {
+        if (task.Title != "Scanning for Files" || _target is not { } target) return null;
+        return new PausedTask
+        {
+            Page = "disk", Title = task.Title, PicksUp = false, SavedUtc = DateTime.UtcNow,
+            Data = new() { ["description"] = target.Description },
+            Items = target.Roots.Select(r => r.Path + "|" + r.Name).ToList(),
+            Progress = task.PercentText.Length > 0 ? task.PercentText + " scanned" : "",
+        };
+    }
+
+    public async Task ResumeAsync(PausedTask saved)
+    {
+        if (IsScanning) return;
+        var roots = saved.Items.Select(i => i.Split('|', 2)).Where(p => Directory.Exists(p[0]))
+            .Select(p => (Path: p[0], Name: p.Length > 1 ? p[1] : p[0])).ToList();
+        if (roots.Count == 0) { Notice = "The paused scan's drive or folder isn't there any more."; return; }
+        await ScanAsync(new DiskTarget(roots, saved.Get("description") ?? roots[0].Path));
+    }
+
     private async Task ScanAsync(DiskTarget target)
     {
         _target = target;
@@ -268,6 +291,7 @@ public sealed class DiskAnalyzerViewModel : ObservableObject
         ScanFolder = "";
         IsScanning = true;
         using var task = _task = BackgroundTasks.Start(this, "Scanning for Files");
+        task.Stopper = _cts;
         task.Rough = true; // the percentage is bytes found against the drive's used space
         _used = 0;
         // Whole drives: how much is in use gives the corner pop-up a rough percentage (the bytes found so far against it).

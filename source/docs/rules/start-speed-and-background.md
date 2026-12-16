@@ -49,8 +49,8 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   `using var task = BackgroundTasks.Start(this, "Title Case Verb Phrase")` and sets `task.Percent` (or `task.Step(done, total)`) when it can
   tell; null means a moving bar (a test checks every busy page). MainWindow shows the newest task of a page that isn't open as a card in the
   bottom right corner (`MainViewModel.CornerTask`, after 1 s so quick reads never flash it; click opens the page, X hides it until the next
-  task). Closing, tray Exit, Restart as Administrator and Install Now ask with `MainWindow.ConfirmExit` (Close Anyway | Keep Open, Keep Open
-  the default and what Esc means); Close to System Tray and Windows signing out never ask.
+  task). Closing, tray Exit, Restart as Administrator and Install Now ask with `MainWindow.ConfirmExit` (Pause and Resume Later | Cancel Task and Close | Keep Running,
+  see Close prompt below); Close to System Tray and Windows signing out never ask.
   Time (Ted, 2026-10-23): `ProgressClock` (Core) gives "1:05 elapsed · about 3 min left"; time left only after 5 s and 2% since the
   percentage last started over (a drop or a first value), counted down between updates. `RunningTask.TimeText` ticks once a second from one
   timer that runs only while a task does; `Rough` marks a guessed percentage (~42%, "rough guess"). Pages show it with `Views/TaskClock`
@@ -68,8 +68,19 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   (`[General] ShowTimeGuide`, Settings > Tools > Time Guide) lists the page's jobs with the usual time and "Yours", and after a run
   `StepTimes.Compare` ("Took 2:50, 22 s faster than your average (3:12)"; the first run says there's nothing to compare yet).
   chkdsk checks run `/scan /perf`.
-- Close prompt (Ted, 2026-11-27): `BackgroundTasks.ConfirmStop` lists running tasks and every page's `AddPendingSource` lines (Archives: an
+- Close prompt (Ted, 2026-11-27; reworked 2026-12-16): `BackgroundTasks.ConfirmStop` lists running tasks and every page's `AddPendingSource` lines (Archives: an
   archive not saved, a file still open in an editor, found by a window title naming it). A page with unfinished work registers a source.
+  Core `ClosePrompt.For` makes the question: Pause and Resume Later (only when a running task's page returns a `PausedTask`), Cancel Task(s)
+  and Close/Restart, Keep Running (default, Esc); unsaved work alone keeps Close Anyway | Keep Open. Settings > General > Running Tasks:
+  Ask Before Closing During a Task (`[General] AskBeforeClosingTask`, on), Without Asking (`CloseTaskChoice` Pause/Cancel, used while off;
+  unsaved work still asks), Keep Paused Tasks For (`PausedTaskKeepDays` 1/7/30/0) and Resume Paused Tasks Right Away (off).
+  Cancel: every task with a CancellationTokenSource sets `task.Stopper` (ProjectTests checks); closing cancels them and pumps up to
+  `StopWait` (10 s) so they tidy up (free-space wipe filler file) before the process ends.
+  Pause: a page implements `IPausableTask` (`SaveForLater(task)` -> `PausedTask` or null, `ResumeAsync`) ONLY for reading tasks
+  (`Only_reading_tasks_can_be_paused` lists them): Hash Checker (keeps hashes of unchanged files), Drive Health Deep Scan (skips drives read),
+  Disk Analyzer, Duplicate Finder, Empty Folders, Large Files, Cleaner Analyze (start again on the same places). Saved to `Paused Tasks.json` in
+  `Settings.Data.Root` (both privacy policies), one per page; `PausedTaskService.Offer` asks Resume | Not Now | Forget Them after What's New,
+  before the support reminder, and takes them off the list before resuming. Never make a task that changes or removes things pausable.
 - Kodiak Cleaner never uninstalls itself (Ted, 0.8.54, `SelfGuard`): its own entry (upgrade code's product codes, or "Kodiak Cleaner" by Ted Tabaka,
   or this copy's folder) is left out of Uninstall, batches, Delete Entry and `/uninstall`, with a message pointing to Control Panel.
 - Hand-off policy (Ted, 2026-12-15, 0.9.76, audit 2026-12-05 item 6): `SingleInstance` answers each hand-off; an elevated copy

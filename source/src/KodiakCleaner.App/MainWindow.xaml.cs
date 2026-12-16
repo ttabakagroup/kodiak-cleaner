@@ -222,8 +222,16 @@ public partial class MainWindow : Window
         // very first start with the right count (Ted, 0.8.64; it used to wait for the next start).
         // Getting Started and What's New are not modal, so the donation pop-up waits for their Closed event.
         var shownFirst = ShowWhatsNewIfUpdated();
-        if (shownFirst is null) ShowDonationPrompt();
-        else shownFirst.Closed += (_, _) => ShowDonationPrompt();
+        if (shownFirst is null) AfterFirstPopup();
+        else shownFirst.Closed += (_, _) => AfterFirstPopup();
+    }
+
+    /// <summary>Tasks paused at the last close are offered first (Ted, 2026-12-16), then the support reminder.</summary>
+    private void AfterFirstPopup()
+    {
+        try { PausedTaskService.Offer(_vm); }
+        catch (Exception e) when (e is InvalidOperationException or System.IO.IOException) { KodiakCleaner.Core.Util.ActivityLog.Error("Running Tasks", e); }
+        ShowDonationPrompt();
     }
 
     /// <summary>The task card rises and fades in when it appears (a short one-off animation, skipped with animations off).</summary>

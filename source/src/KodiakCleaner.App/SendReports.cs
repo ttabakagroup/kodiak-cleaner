@@ -43,6 +43,7 @@ public static class SendReports
         return
         [
             ("Animations", OnOff(s.Animations)),
+            ("Ask Before Closing During a Task", OnOff(s.AskBeforeClosingTask)),
             ("Check for Updates Automatically", OnOff(s.AutoUpdate)),
             ("Close to System Tray", OnOff(s.CloseToTray)),
             ("Download and Install Updates Automatically", OnOff(s.AutoUpdate && s.AutoInstall)),

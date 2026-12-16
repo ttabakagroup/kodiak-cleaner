@@ -217,7 +217,7 @@ public sealed class DriveChoice : ObservableObject
     }
 }
 
-public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, ITickRows
+public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, ITickRows, IPausableTask
 {
     /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
     public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
@@ -247,7 +247,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         if (Directory.Exists(downloads)) Folders.Add(new CheckItem(downloads, isChecked: true));
 
         AddFolderCommand = new RelayCommand(AddFolder, () => !IsBusy);
-        SearchCommand = new RelayCommand(SearchAsync, () => !IsBusy && SearchFolders().Count > 0);
+        SearchCommand = new RelayCommand(() => SearchAsync(), () => !IsBusy && SearchFolders().Count > 0);
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         KeepOriginalCommand = new RelayCommand(KeepOriginal, () => !IsBusy && ShownGroups.Count > 0);
         SelectAllButNewestCommand = new RelayCommand(() => AutoSelect(keepNewest: true), () => !IsBusy && !ShowSimilar && Groups.Count > 0);
@@ -657,17 +657,41 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         UpdateSelection();
     }
 
-    private async Task SearchAsync()
+    // ---------- Pause and Resume Later (Ted, 2026-12-16): the search starts again on the same folders ----------
+
+    public PausedTask? SaveForLater(RunningTask task)
+    {
+        if (task.Title != "Scanning for Files" || _searching is not { Count: > 0 } folders) return null;
+        return new PausedTask
+        {
+            Page = "duplicates", Title = task.Title, PicksUp = false, SavedUtc = DateTime.UtcNow, Items = folders.ToList(),
+            Progress = Summary.StartsWith("Comparing", StringComparison.Ordinal) ? "comparing files" : "",
+        };
+    }
+
+    public Task ResumeAsync(PausedTask saved)
+    {
+        if (IsBusy) return Task.CompletedTask;
+        var folders = saved.Items.Where(Directory.Exists).ToList();
+        if (folders.Count == 0) { Summary = "The paused search's folders aren't there any more."; return Task.CompletedTask; }
+        return SearchAsync(folders);
+    }
+
+    /// <summary>The folders of the search running now (what Pause and Resume Later saves).</summary>
+    private List<string>? _searching;
+
+    private async Task SearchAsync(List<string>? folders = null)
     {
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Scanning for Files");
         ShowResults(Array.Empty<DuplicateGroup>(), Array.Empty<SimilarGroup>(), inDepth: false);
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         var simple = IsSimple;
         var inDepth = InDepth && !simple;
         var options = new DuplicateSearchOptions
         {
-            Folders = SearchFolders(),
+            Folders = _searching = folders ?? SearchFolders(),
             MinSize = simple ? 1024 * 1024 : (long)(double.TryParse(MinSizeMb, out var mb) && mb > 0 ? mb * 1024 * 1024 : 1),
             MatchName = MatchName && !simple,
             IncludeHidden = IncludeHidden && !simple,
@@ -803,6 +827,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Verifying Hashes");
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         var token = _cts.Token;
         var bytes = files.Sum(f => f.File.Size);
         long read = 0;

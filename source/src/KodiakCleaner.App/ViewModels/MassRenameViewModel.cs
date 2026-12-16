@@ -355,6 +355,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Reading Files");
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         Summary = $"Reading {Folder}…";
         try
         {

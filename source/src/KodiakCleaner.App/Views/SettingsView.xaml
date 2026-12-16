@@ -241,6 +241,46 @@
                     </DockPanel>
                 </StackPanel>
             </Border>
+            <!-- Running Tasks (Ted, 2026-12-16): closing during a task asks Pause and Resume Later, Cancel Task and Close or Keep Running. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Running Tasks" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="What happens when you close Kodiak Cleaner while a tool is still scanning, checking or cleaning." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AskBeforeClosingTask}" AutomationProperties.Name="Ask Before Closing During a Task" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Ask Before Closing During a Task" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Kodiak Cleaner doesn't close in the middle of a task. It asks first: Pause and Resume Later saves where a scan or check is and carries on the next time it opens, Cancel Task and Close stops it cleanly, and Keep Running leaves it open. Tasks that are changing things, like cleaning or wiping, can't be paused." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding CloseWithoutAsking}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding CloseTaskChoices}" DisplayMemberPath="Label" SelectedValuePath="Choice"
+                                  SelectedValue="{Binding CloseTaskChoice}" AutomationProperties.Name="Without Asking" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Without Asking" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Used when the switch above is off: what closing during a task does. A task that can't be paused is stopped. Unsaved changes are always asked about." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding PausedKeepChoices}" DisplayMemberPath="Label" SelectedValuePath="Days"
+                                  SelectedValue="{Binding PausedTaskKeepDays}" AutomationProperties.Name="Keep Paused Tasks For" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Keep Paused Tasks For" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="A paused task not resumed by then is forgotten, since what it was scanning has likely changed." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ResumePausedRightAway}" AutomationProperties.Name="Resume Paused Tasks Right Away" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Resume Paused Tasks Right Away" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Paused tasks start again as soon as the window opens. When off, Kodiak Cleaner asks first: Resume, Not Now or Forget Them." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <!-- Settings Search (Ted, 2026-12-09): which sections the search box shows, and exact words only. -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>

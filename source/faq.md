@@ -20,6 +20,10 @@ Yes. Open USB Writer under Tools. Simple takes three steps: Select Image, Select
 
 Yes. Open Archives and Discs under Tools, click Open (or drop the file on the page) and browse it like a folder. Extract copies everything, or only what you pick. It also opens TAR, GZ, CAB, BIN/CUE, IMG, VHD and more. ZIP, TAR and ISO files can be made and changed (right-click a file inside and pick Edit), and Save As converts between formats. 7Z and RAR files open and extract but can't be changed. To use an ISO or VHD like a drive, click Mount; Windows does the mounting.
 
+## Can I Pause a Scan and Finish It Later?
+
+Yes. Close Kodiak Cleaner while a scan or check is running and it asks first: Pause and Resume Later saves where it is, Cancel Task and Close stops it, and Keep Running leaves it open. The next time Kodiak Cleaner opens it offers to resume. Hash Checker keeps the files already hashed and Drive Health's Deep Scan skips the drives already read; Disk Analyzer, Duplicate Finder, Empty Folders, Large Files and the Cleaner's Analyze start again on the same places. Cleaning, wiping and other tasks that change things can't be paused. Settings > General > Running Tasks sets what happens.
+
 ## Can I Rip or Burn an Audio CD?
 
 Yes. Open Disc Burner under Tools and choose Audio CD. Read the CD lists its tracks; Rip Tracks saves the ticked ones as WAV, MP3, AAC or WMA. Convert Audio Files changes files from one of those formats to another, and Burn an Audio CD makes a CD that plays in any CD player. Windows' own codecs and disc burning do the work, so nothing is installed.

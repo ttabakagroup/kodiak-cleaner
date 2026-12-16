@@ -172,6 +172,7 @@ public sealed class FileShredderViewModel : ObservableObject, IFileDropTarget
         var ct = _cts.Token;
         var passes = FileShredder.Passes(_level);
         using var task = BackgroundTasks.Start(this, "Shredding Files");
+        task.Stopper = _cts;
         var results = new List<ShredResult>();
         try
         {

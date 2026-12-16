@@ -100,6 +100,15 @@ public sealed class Settings
     public bool NotifyNewStartup { get; set; } = true;
     /// <summary>The Time Guide line at the bottom of each tool page (Ted, 2026-12-09).</summary>
     public bool ShowTimeGuide { get; set; } = true;
+    /// <summary>Settings › General › Running Tasks (Ted, 2026-12-16): closing during a task asks Pause and Resume Later, Cancel
+    /// Task and Close or Keep Running. Off uses <see cref="CloseTaskChoice"/> without asking.</summary>
+    public bool AskBeforeClosingTask { get; set; } = true;
+    /// <summary>What closing during a task does while Ask Before Closing During a Task is off: Pause (default) or Cancel.</summary>
+    public KodiakCleaner.Core.Util.CloseChoice CloseTaskChoice { get; set; } = KodiakCleaner.Core.Util.CloseChoice.Pause;
+    /// <summary>Days a paused task is kept before it's forgotten (0 = until resumed).</summary>
+    public int PausedTaskKeepDays { get; set; } = KodiakCleaner.Core.Util.PausedTasks.DefaultKeepDays;
+    /// <summary>Paused tasks start again as soon as the window opens, without asking.</summary>
+    public bool ResumePausedRightAway { get; set; }
     /// <summary>
     /// Settings › General › Notifications (Ted, 2026-12-10): how long a notice in the window stays (seconds, 0 = until closed) and
     /// which kinds Kodiak Cleaner shows by itself.
@@ -525,6 +534,12 @@ public sealed class Settings
         ShowWhatsNewAfterUpdate = ini.GetBool("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         NotifyNewStartup = ini.GetBool("General", "NotifyNewStartup", NotifyNewStartup);
         ShowTimeGuide = ini.GetBool("General", "ShowTimeGuide", ShowTimeGuide);
+        AskBeforeClosingTask = ini.GetBool("General", "AskBeforeClosingTask", AskBeforeClosingTask);
+        CloseTaskChoice = Enum.TryParse<KodiakCleaner.Core.Util.CloseChoice>(ini.Get("General", "CloseTaskChoice"), true, out var closeChoice)
+            && closeChoice != KodiakCleaner.Core.Util.CloseChoice.Ask && Enum.IsDefined(closeChoice) ? closeChoice : KodiakCleaner.Core.Util.CloseChoice.Pause;
+        var keepPaused = ini.GetInt("General", "PausedTaskKeepDays", PausedTaskKeepDays);
+        PausedTaskKeepDays = KodiakCleaner.Core.Util.PausedTasks.KeepDayChoices.Contains(keepPaused) ? keepPaused : KodiakCleaner.Core.Util.PausedTasks.DefaultKeepDays;
+        ResumePausedRightAway = ini.GetBool("General", "ResumePausedRightAway", ResumePausedRightAway);
         NoticeSeconds = KodiakCleaner.Core.Util.Notices.Normalize(ini.GetInt("General", "NoticeSeconds", NoticeSeconds));
         NoticesOn = ini.GetBool("General", "NoticesOn", NoticesOn);
         NoticesAdvanced = ini.GetBool("General", "NoticesAdvanced", NoticesAdvanced);
@@ -720,6 +735,10 @@ public sealed class Settings
         ini.Set("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         ini.Set("General", "NotifyNewStartup", NotifyNewStartup);
         ini.Set("General", "ShowTimeGuide", ShowTimeGuide);
+        ini.Set("General", "AskBeforeClosingTask", AskBeforeClosingTask);
+        ini.Set("General", "CloseTaskChoice", CloseTaskChoice.ToString());
+        ini.Set("General", "PausedTaskKeepDays", PausedTaskKeepDays);
+        ini.Set("General", "ResumePausedRightAway", ResumePausedRightAway);
         ini.Set("General", "NoticeSeconds", NoticeSeconds);
         ini.Set("General", "NoticesOn", NoticesOn);
         ini.Set("General", "NoticesAdvanced", NoticesAdvanced);
@@ -963,6 +982,11 @@ public sealed record RemovedApp(string Title, string FamilyName, DateTime When)
 
 /// <summary>A Warn Me When a Drive Is Almost Full choice (0 = Off).</summary>
 public sealed record LowSpaceOption(int Gb, string Label)
+{
+    public override string ToString() => Label;
+}
+/// <summary>A Without Asking choice (Settings › General › Running Tasks).</summary>
+public sealed record CloseChoiceOption(KodiakCleaner.Core.Util.CloseChoice Choice, string Label)
 {
     public override string ToString() => Label;
 }
