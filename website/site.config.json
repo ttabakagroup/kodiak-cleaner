@@ -300,9 +300,9 @@
   },
   "mac": {
     "dmg": "KodiakCleanerMac.dmg",
-    "dmgSize": "7.0 MB",
+    "dmgSize": "7.7 MB",
     "zip": "KodiakCleanerMac.zip",
-    "zipSize": "6.3 MB"
+    "zipSize": "7.0 MB"
   },
   "launchVideo": {
     "file": "kodiak-cleaner-video.mp4",
