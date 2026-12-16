@@ -24,6 +24,13 @@
                         <TextBlock Text="Save Report" />
                     </StackPanel>
                 </Button>
+                <!-- Open Reports beside Save Report (Ted, 2026-12-16), not down in the Settings card. -->
+                <Button Command="{Binding OpenReportsCommand}" ToolTip="Every report you save is kept here">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Open Reports" />
+                    </StackPanel>
+                </Button>
                 <Button Command="{Binding CheckNowCommand}" Style="{StaticResource AccentButton}" Margin="0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -175,12 +182,6 @@
                         </DockPanel>
                         <Border Style="{StaticResource HistoryDivider}" />
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                            <Button Command="{Binding OpenReportsCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                    <TextBlock Text="Open Reports" />
-                                </StackPanel>
-                            </Button>
                             <Button Command="{Binding ClearHistoryCommand}" Margin="0">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />

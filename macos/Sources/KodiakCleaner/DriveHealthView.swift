@@ -388,6 +388,7 @@ struct DriveHealthView: View {
                 HStack {
                     Button("Details") { state.selected = s.key; model.settings.driveHealthAdvanced = true }.kcButton(.secondary)
                     Button("Save Report") { state.saveReport((s, history)) }.kcButton(.secondary)
+                    Button("Open Reports") { DriveHealthState.open(DriveHealth.reportsFolder) }.kcButton(.secondary).help("Reports and each drive's history are kept here")
                     Spacer()
                     Caption("Checked " + DriveHealth.shown(s.when))
                 }
@@ -422,7 +423,6 @@ struct DriveHealthView: View {
     @ViewBuilder var advanced: some View {
         HStack(spacing: 10) {
             Button("Open Logs Folder") { DriveHealthState.open(DriveHealth.logsFolder) }.kcButton(.secondary)
-            Button("Open Reports Folder") { DriveHealthState.open(DriveHealth.reportsFolder) }.kcButton(.secondary)
             Spacer()
         }
         HealthTable(columns: [("Drive", 0), ("Device", 110), ("Type", 100), ("Size", 80), ("Recommendation", 150), ("Temperature", 95), ("Wear", 60), ("Powered On", 150)],
@@ -442,6 +442,7 @@ struct DriveHealthView: View {
             if !s.estimate.isEmpty { Caption(s.estimate) }
             HStack {
                 Button("Save Report") { state.saveReport((s, history)) }.kcButton(.secondary)
+                Button("Open Reports") { DriveHealthState.open(DriveHealth.reportsFolder) }.kcButton(.secondary).help("Reports and each drive's history are kept here")
                 Spacer()
                 Caption("Log: " + DriveHealth.chainText(DriveHealth.logFile(s)))
             }

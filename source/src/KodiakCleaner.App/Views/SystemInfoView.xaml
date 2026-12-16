@@ -19,7 +19,7 @@
                        Text="A look at this PC. Summary covers the basics; Advanced adds serial numbers, network addresses, memory, BIOS and more. Read-only, and nothing leaves your PC." />
         </StackPanel>
 
-        <!-- Summary | Advanced, with Copy to Clipboard and Refresh on the right. -->
+        <!-- Summary | Advanced, with Refresh on the right (Copy to Clipboard is with Export Report below). -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
             <Border DockPanel.Dock="Left" Style="{StaticResource SegmentHost}">
                 <StackPanel Orientation="Horizontal">
@@ -27,16 +27,10 @@
                     <RadioButton GroupName="SystemInfoView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding ShowAdvanced, Mode=TwoWay}" />
                 </StackPanel>
             </Border>
-            <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" Margin="8,0,0,0">
+            <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" Margin="0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Refresh" />
-                </StackPanel>
-            </Button>
-            <Button DockPanel.Dock="Right" Command="{Binding CopyCommand}" Margin="0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Copy to Clipboard" />
                 </StackPanel>
             </Button>
         </DockPanel>
@@ -50,16 +44,30 @@
                         <TextBlock Text="Export Report" />
                     </StackPanel>
                 </Button>
+                <!-- Every way to take the information away sits together here (Ted, 2026-12-16): Copy to Clipboard, Open Reports, then the
+                     format and Export Report. -->
                 <ComboBox DockPanel.Dock="Right" Width="210" VerticalAlignment="Center" ItemsSource="{Binding ReportFormats}"
                           SelectedValuePath="Format" SelectedValue="{Binding ReportFormat}" AutomationProperties.Name="Report Format" />
+                <Button DockPanel.Dock="Right" Command="{Binding OpenReportsFolderCommand}" VerticalAlignment="Center" Margin="0,0,12,0"
+                        ToolTip="Every exported report is kept here">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Open Reports" />
+                    </StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Right" Command="{Binding CopyCommand}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Copy to Clipboard" />
+                    </StackPanel>
+                </Button>
                 <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
                     <TextBlock Text="Export a Report" Style="{StaticResource SettingTitle}" />
                     <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
                                Text="Saves Summary and Advanced together in the Reports folder. Reports include serial numbers and network addresses, so share them only with people you trust." />
                     <!-- Link buttons have 8px padding; the negative margin lines their text up with the caption above. -->
                     <StackPanel Orientation="Horizontal" Margin="-8,4,0,0">
-                        <Button Content="Open Reports Folder" Command="{Binding OpenReportsFolderCommand}" Style="{StaticResource LinkButton}" Margin="0" />
-                        <Button Content="Show Report" Command="{Binding OpenReportCommand}" Style="{StaticResource LinkButton}" Margin="8,0,0,0"
+                        <Button Content="Show Report" Command="{Binding OpenReportCommand}" Style="{StaticResource LinkButton}" Margin="0"
                                 Visibility="{Binding HasReport, Converter={StaticResource Visible}}" />
                         <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" Margin="12,0,0,0" />
                     </StackPanel>

@@ -10,7 +10,7 @@
                         ToolTip="Opens Reports, Cleaning Reports, where detailed reports are saved.">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                        <TextBlock Text="Open Folder" />
+                        <TextBlock Text="Open Reports" />
                     </StackPanel>
                 </Button>
                 <Button Command="{Binding RefreshCommand}" Margin="0">
@@ -64,7 +64,7 @@
                                     <MenuItem Header="Compare the Two Highlighted" Command="{Binding ShowCompareCommand}">
                                         <MenuItem.Icon><TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                     </MenuItem>
-                                    <MenuItem Header="Open Reports Folder" Command="{Binding OpenFolderCommand}">
+                                    <MenuItem Header="Open Reports" Command="{Binding OpenFolderCommand}">
                                         <MenuItem.Icon><TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                     </MenuItem>
                             </ContextMenu>

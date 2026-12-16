@@ -91,6 +91,29 @@ public class ToolReportTests
         Assert.Contains("OpenReportsCommand", Repo.Read("src", "KodiakCleaner.App", "Views", view));
     }
 
+    /// <summary>
+    /// Ted, 2026-12-16: "Save Report and Open Reports in the same area". On every page that saves or exports a report, Open Reports
+    /// is in the same row, within a few lines of the XAML, and the folder button is always called Open Reports (never Open Reports
+    /// Folder or Open Folder for reports).
+    /// </summary>
+    [Fact]
+    public void Open_reports_sits_beside_save_report()
+    {
+        var views = Path.Combine(Repo.Root, "src", "KodiakCleaner.App", "Views");
+        foreach (var file in Directory.GetFiles(views, "*.xaml"))
+        {
+            var lines = File.ReadAllLines(file);
+            var name = Path.GetFileName(file);
+            Assert.DoesNotContain(lines, l => l.Contains("Open Reports Folder"));
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (!lines[i].Contains("Text=\"Save Report\"") && !lines[i].Contains("Text=\"Export Report\"")) continue;
+                var near = lines.Skip(Math.Max(0, i - 25)).Take(50);
+                Assert.True(near.Any(l => l.Contains("Text=\"Open Reports\"")), $"{name} line {i + 1}: Open Reports isn't beside it");
+            }
+        }
+    }
+
     /// <summary>Ted, 2026-12-16: File Shredder, Privacy Switches and Mass Rename save reports too. The shredder never names what it shredded.</summary>
     [Fact]
     public void Shredder_report_names_only_what_failed()

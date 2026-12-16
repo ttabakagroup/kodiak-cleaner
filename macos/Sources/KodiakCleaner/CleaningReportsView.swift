@@ -26,7 +26,7 @@ struct CleaningReportsView: View {
                     Caption("Every cleaning, from the Cleaner page, schedules, Clean When You Sign In and the command line: when it ran and what it removed.")
                 }
                 Spacer()
-                Button("Open Folder") {
+                Button("Open Reports") {
                     NSWorkspace.shared.open(URL(fileURLWithPath: (BigCleaning.recordsFile as NSString).deletingLastPathComponent))
                 }.kcButton(.secondary).help("Opens Cleaning Records, where every cleaning is kept.")
                 Button("Refresh") { records = BigCleaning.load() }.kcButton(.secondary)
