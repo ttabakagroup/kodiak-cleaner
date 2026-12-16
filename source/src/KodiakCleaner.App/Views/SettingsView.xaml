@@ -116,7 +116,7 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Opening Kodiak Cleaner" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="How and where Kodiak Cleaner opens, and whether it starts with Windows." Style="{StaticResource IntroText}" />
+                    <TextBlock Text="How and where Kodiak Cleaner opens, and whether it starts with Windows. Starting as administrator is under Advanced." Style="{StaticResource IntroText}" />
                     <DockPanel Style="{StaticResource FirstSettingRow}">
                         <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding StartModes}" DisplayMemberPath="Label" SelectedValuePath="Mode"
                                   SelectedValue="{Binding OpenAs}" AutomationProperties.Name="Open Kodiak Cleaner As" />
@@ -159,17 +159,6 @@
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Open As When Windows Starts" Style="{StaticResource SubSettingTitle}" />
                             <TextBlock Text="In the system tray, with nothing on screen, is the usual choice." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <!-- Start as Administrator Without Asking (Ted, 2026-12-14): under the existing start option, with a short warning. -->
-                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding StartWithWindows}">
-                        <Path Style="{StaticResource SubSettingArrow}" />
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartAsAdminAtSignIn}" IsEnabled="{Binding CanStartAsAdminAtSignIn}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Start as Administrator Without Asking" Style="{StaticResource SubSettingTitle}" />
-                            <TextBlock Text="{Binding StartAsAdminNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding StartAsAdminWarningText}" Style="{StaticResource Caption}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                       Visibility="{Binding CanStartAsAdminAtSignIn, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -331,75 +320,6 @@
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="Sidebar" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Favorites stay at the top of the sidebar while the tools below them scroll. Right-click any page in the sidebar to pin or unpin it, or drag it in or out of Favorites." Style="{StaticResource IntroText}" />
-                    <DockPanel Style="{StaticResource FirstSettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SidebarAdjustable}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Adjustable Sidebar Width" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Lets you unlock the paperclip and drag the sidebar's edge to make it wider or narrower. Off keeps the default width."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding SidebarAdjustable}">
-                        <Path Style="{StaticResource SubSettingArrow}" />
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowSidebarLock}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show the Paperclip" Style="{StaticResource SubSettingTitle}" />
-                            <TextBlock Text="The paperclip at the bottom right of the sidebar locks the width (on its side) or frees it (upright). Off hides it and keeps the sidebar as it is."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <!-- Favorites (Ted, 2026-10-23): pinned pages at the top of the sidebar, in their own order or A to Z. -->
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
-                            <ItemsControl ItemsSource="{Binding FavoriteOrders}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <RadioButton GroupName="FavoritesOrder" Style="{StaticResource Segment}" Content="{Binding Label}"
-                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Border>
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Favorites Order" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="In Default Order, drag favorites or use Move Up and Move Down to set your own order." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <!-- Settings audit (Ted, 2026-12-14): Restore Favorites belongs to Favorites Order. -->
-                    <DockPanel Style="{StaticResource SubSettingRow}">
-                        <Path Style="{StaticResource SubSettingArrow}" />
-                        <Button DockPanel.Dock="Right" Command="{Binding RestoreFavoritesOrderCommand}" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                <TextBlock Text="Restore Default Order" />
-                            </StackPanel>
-                        </Button>
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Restore Favorites" Style="{StaticResource SubSettingTitle}" />
-                            <TextBlock Text="Puts Cleaner, Registry, Startup and Programs back at the top in that order, pinning any you unpinned. Anything else you pinned stays, below them."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <!-- Group the Tools (0.9.42, clarity review): headings A to Z in the Tools list. -->
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GroupTools}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Group the Tools" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Shows the tools under headings by job, like Files and Space or Speed and Startup. Off shows one list. Either way, Find a Tool (Ctrl+K) at the top of the sidebar finds a tool by name or by what it does."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-                <StackPanel>
                     <TextBlock Text="System Tray" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="Kodiak Cleaner's icon in the notification area by the clock. Right-click it for Run Cleaner Now, Fix Registry Issues Now and Exit." Style="{StaticResource IntroText}" />
                     <DockPanel Style="{StaticResource FirstSettingRow}">
@@ -478,14 +398,6 @@
                             <TextBlock Text="Right-click the Recycle Bin to open Kodiak Cleaner. On Windows 11 it is under Show more options, or Shift + right-click to see it straight away." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" Visibility="{Binding CanAddToPath, Converter={StaticResource BoolToVis}}" />
-                    <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding CanAddToPath, Converter={StaticResource BoolToVis}}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CommandLine}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Run Kodiak Cleaner From the Command Line" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Adds Kodiak Cleaner's folder to your PATH, so typing kodiak works in Command Prompt, Windows Terminal and PowerShell from any folder (kodiak /help lists the switches). Open a new window after turning it on. Your PATH is backed up first, and turning this off takes the entry out again." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
                 </StackPanel>
             </Border>
             </StackPanel>
@@ -521,14 +433,6 @@
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Show a Moving Icon While Cleaning Without a Window" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="While a scheduled cleaning, Clean When Windows Starts, the jump list or a command-line run is working, a moving Kodiak Cleaner icon by the clock shows what it's cleaning. Right-click it to open the run's log or stop after the current item. Turn this off for fully silent runs." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TerminalBar}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show Progress on the Command Line" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When you start a cleaning from Command Prompt, PowerShell or Windows Terminal, a live bar on the last line shows the task it's on, how many are done, the percent and the time so far, with each finished task printed above it. When another program runs Kodiak Cleaner and reads what it prints, it gets progress lines starting with @progress that it can show as its own bar. Add /noprogress (or /nobar) to a command to leave progress out for one run, or /progress (or /bar) to show it even when this is off." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -764,6 +668,19 @@
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Skip the User Account Control Prompt" Style="{StaticResource SubSettingTitle}" />
                             <TextBlock Text="{Binding SkipUacNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- Start as Administrator Without Asking (Ted, 2026-12-14), moved here from General > Opening Kodiak Cleaner (Ted, 2026-12-16:
+                         every administrator setting in one card). It only acts at sign-in, so it follows Start Kodiak Cleaner When Windows Starts. -->
+                    <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding StartWithWindows}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartAsAdminAtSignIn}" IsEnabled="{Binding CanStartAsAdminAtSignIn}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Start as Administrator Without Asking" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="{Binding StartAsAdminNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Works with Start Kodiak Cleaner When Windows Starts, under General, Opening Kodiak Cleaner." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding StartAsAdminWarningText}" Style="{StaticResource Caption}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding CanStartAsAdminAtSignIn, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -1009,44 +926,6 @@
             </StackPanel>
         </DataTemplate>
 
-        <DataTemplate x:Key="backupsPage">
-            <Border Style="{StaticResource Card}" DataContext="{Binding Context}" VerticalAlignment="Top">
-                <StackPanel>
-                    <TextBlock Text="Registry Backups" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Every registry fix is saved to a .reg file first. Double-click one to undo that fix." Style="{StaticResource IntroText}" />
-                    <DockPanel Style="{StaticResource FirstSettingRow}">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding PromptRegistryBackup}" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Ask Whether to Back Up Registry Fixes" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When off, a backup is always saved without asking." Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <Button DockPanel.Dock="Right" Command="{Binding BackUpRegistryCommand}" Margin="0" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                <TextBlock Text="Back Up Now" />
-                            </StackPanel>
-                        </Button>
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Back Up the Registry Now" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Saves every area Kodiak Cleaner can change (startup entries, shared DLLs, App Paths, uninstall entries and the MUI cache) into one .reg file. Double-click it to put everything back; areas for all users need administrator rights to restore."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding RegistryBackupStatus}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </DockPanel>
-                    <Border Style="{StaticResource RowDivider}" />
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenBackupsCommand}" Margin="0" VerticalAlignment="Center" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Where They're Kept" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="{Binding RegistryBackupFolder}" Style="{StaticResource Caption}" FontFamily="Consolas" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                </StackPanel>
-            </Border>
-        </DataTemplate>
 
         <!-- Application (tidied, Ted 2026-12-09): three titled cards. Keep an Activity Log and Settings File used to sit inside the
              Microsoft Store-only part by mistake, so other copies never showed them. Keep Reports and Logs For came over from General. -->
@@ -1101,6 +980,43 @@
                             <TextBlock Text="Remove Windows Changes" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Turns off everything Kodiak Cleaner set up in Windows: Clean When Windows Starts, Start Kodiak Cleaner When Windows Starts, the Recycle Bin menu entry, scheduled cleanings and any restart it was waiting for. Windows removes the app and its settings when you uninstall it, but not these."
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <!-- Registry Backups (Ted, 2026-12-16): moved here from its own Registry page, so every backup setting is on one page. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Registry Backups" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Every registry fix is saved to a .reg file first. Double-click one to undo that fix." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding PromptRegistryBackup}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Ask Whether to Back Up Registry Fixes" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When off, a backup is always saved without asking." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Button DockPanel.Dock="Right" Command="{Binding BackUpRegistryCommand}" Margin="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Back Up Now" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Back Up the Registry Now" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Saves every area Kodiak Cleaner can change (startup entries, shared DLLs, App Paths, uninstall entries and the MUI cache) into one .reg file. Double-click it to put everything back; areas for all users need administrator rights to restore."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding RegistryBackupStatus}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Button DockPanel.Dock="Right" Content="Open Folder" Command="{Binding OpenBackupsCommand}" Margin="0" VerticalAlignment="Center" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Where They're Kept" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="{Binding RegistryBackupFolder}" Style="{StaticResource Caption}" FontFamily="Consolas" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -1295,9 +1211,79 @@
                             </StackPanel>
                         </Button>
                         <StackPanel>
-                            <TextBlock Text="Tools in the Sidebar" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Sidebar" Style="{StaticResource SectionTitle}" />
                             <TextBlock Style="{StaticResource IntroText}"
-                                       Text="Turn off the tools you don't use to hide them from Favorites and Tools in the sidebar. Nothing is removed: turn one back on and it returns to the same place. A hidden tool still opens from the jump list or --page=, and the command line and scheduled cleanings keep working." />
+                                       Text="Favorites stay at the top of the sidebar while the tools below them scroll. Right-click any page in the sidebar to pin or unpin it, or drag it in or out of Favorites." />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SidebarAdjustable}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Adjustable Sidebar Width" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Lets you unlock the paperclip and drag the sidebar's edge to make it wider or narrower. Off keeps the default width."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding SidebarAdjustable}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowSidebarLock}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show the Paperclip" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="The paperclip at the bottom right of the sidebar locks the width (on its side) or frees it (upright). Off hides it and keeps the sidebar as it is."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- Favorites (Ted, 2026-10-23): pinned pages at the top of the sidebar, in their own order or A to Z. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
+                            <ItemsControl ItemsSource="{Binding FavoriteOrders}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <RadioButton GroupName="FavoritesOrder" Style="{StaticResource Segment}" Content="{Binding Label}"
+                                                     IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Favorites Order" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="In Default Order, drag favorites or use Move Up and Move Down to set your own order." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <!-- Settings audit (Ted, 2026-12-14): Restore Favorites belongs to Favorites Order. -->
+                    <DockPanel Style="{StaticResource SubSettingRow}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <Button DockPanel.Dock="Right" Command="{Binding RestoreFavoritesOrderCommand}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Restore Default Order" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Restore Favorites" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Puts Cleaner, Registry, Startup and Programs back at the top in that order, pinning any you unpinned. Anything else you pinned stays, below them."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- Group the Tools (0.9.42, clarity review): headings A to Z in the Tools list. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GroupTools}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Group the Tools" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Shows the tools under headings by job, like Files and Space or Speed and Startup. Off shows one list. Either way, Find a Tool (Ctrl+K) at the top of the sidebar finds a tool by name or by what it does."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Tools Shown in the Sidebar" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Turn off the tools you don't use to hide them from Favorites and Tools in the sidebar. Nothing is removed: turn one back on and it returns to the same place. A hidden tool still opens from the jump list or --page=, and the command line and scheduled cleanings keep working." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding HiddenToolsSummary}" Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="0,6,0,0" />
                         </StackPanel>
                     </DockPanel>
@@ -1331,6 +1317,28 @@
              (all from CommandLineHelp). Copy puts an example on the clipboard with this copy's full path. -->
         <DataTemplate x:Key="commandlinePage">
             <StackPanel DataContext="{Binding Context}">
+            <!-- Command-line settings (Ted, 2026-12-16: grouped here from General > Windows Integration and Cleaning > Automatic Cleaning). -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Command Line Settings" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="How kodiak works in Command Prompt, PowerShell and Windows Terminal." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}" Visibility="{Binding CanAddToPath, Converter={StaticResource BoolToVis}}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CommandLine}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Run Kodiak Cleaner From the Command Line" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Adds Kodiak Cleaner's folder to your PATH, so typing kodiak works in Command Prompt, Windows Terminal and PowerShell from any folder (kodiak /help lists the switches). Open a new window after turning it on. Your PATH is backed up first, and turning this off takes the entry out again." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" Visibility="{Binding CanAddToPath, Converter={StaticResource BoolToVis}}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TerminalBar}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show Progress on the Command Line" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When you start a cleaning from Command Prompt, PowerShell or Windows Terminal, a live bar on the last line shows the task it's on, how many are done, the percent and the time so far, with each finished task printed above it. When another program runs Kodiak Cleaner and reads what it prints, it gets progress lines starting with @progress that it can show as its own bar. Add /noprogress (or /nobar) to a command to leave progress out for one run, or /progress (or /bar) to show it even when this is off." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Commands" Style="{StaticResource SectionTitle}" />

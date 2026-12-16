@@ -30,13 +30,13 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   so turning one on restores its place; Show Every Tool and Reset to Default clear the list. A hidden page still opens (--page=, jump list,
   links) with a Notice saying it's hidden; Home opens the Cleaner, else the first page shown, else Settings > Tools; with every tool hidden the
   sidebar says so with Choose Tools. Hiding never affects the command line, schedules or Clean When Windows Starts. Sidebar dragging tracks the mouse itself, never OLE drag and drop: as administrator `ElevatedFileDrop` revokes the window's
-  drop target. Saved as `[General] Favorites=<page keys>` and `FavoritesOrder=Default|AToZ`; Settings > General > Sidebar has Favorites Order
+  drop target. Saved as `[General] Favorites=<page keys>` and `FavoritesOrder=Default|AToZ`; Settings > Tools > Sidebar has Favorites Order
   (Default Order or A to Z) and Restore Default Order; Reset to Default resets them. Tools open by default (Ted, 0.8.11; folding is remembered as `ToolsOpen`).
   Bottom right of the sidebar: the paperclip (on its side = locked at the default 310 width, upright = drag the edge, 240 to 480)
   above the collapse button (icons only, 84 wide, bigger centered icons; every nav entry has its name as a tooltip).
   A divider with space above it separates Settings and About from the scrolling list (Ted, 0.8.29). The standard-user bar uses AccentTint, Line and Text, not Warn colors.
 - Tool headings and Find a Tool (clarity review, 0.9.42): `Core/Util/ToolGroups.cs` maps every sidebar key to a heading and everyday
-  keywords; a new tool needs both (ToolGroupsTests). With Settings > General > Group the Tools on (default), ArrangeSidebar stable-sorts
+  keywords; a new tool needs both (ToolGroupsTests). With Settings > Tools > Group the Tools on (default), ArrangeSidebar stable-sorts
   Tools by heading and sets `NavPage.GroupHeader` on each heading's first tool; moves and drags stay inside the heading. Find a Tool
   (`MainViewModel.FindText`, Ctrl+K) filters Favorites and Tools with `ToolGroups.Matches`; dragging and Move Up/Down are off while it filters.
 - Refer to the app by name ("Kodiak Cleaner", `AppInfo.Name`), never "the app". Since 0.8.7 the shown name never

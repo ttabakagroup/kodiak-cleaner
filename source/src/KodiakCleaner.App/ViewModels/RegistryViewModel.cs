@@ -138,7 +138,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
                               "Every fix is backed up to a .reg file first; double-click a backup to restore it.";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
-    /// <summary>Saves every area Kodiak Cleaner can change into one .reg file, same as Settings > Registry.</summary>
+    /// <summary>Saves every area Kodiak Cleaner can change into one .reg file, same as Settings > Backups.</summary>
     private async Task BackUpNowAsync()
     {
         IsBusy = true;

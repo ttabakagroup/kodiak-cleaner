@@ -2,7 +2,7 @@
 
 /// <summary>
 /// The sidebar's tool headings and the words Find a Tool matches (clarity review, Ted 2026-12-06). With Group the Tools on
-/// (Settings > General > Sidebar, the default), the Tools list shows these five headings A to Z, each tool under its own; inside a
+/// (Settings > Tools > Sidebar, the default), the Tools list shows these five headings A to Z, each tool under its own; inside a
 /// heading the tools keep the Tools order (A to Z until dragged). Every page key that can sit in the sidebar has a heading;
 /// Cleaner and Registry (default Favorites) get a Cleaning heading of their own when unpinned; Startup and Programs join a heading.
 /// </summary>

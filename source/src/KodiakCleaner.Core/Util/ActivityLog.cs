@@ -5,7 +5,7 @@ namespace KodiakCleaner.Core.Util;
 /// <summary>
 /// A plain-text record of what Kodiak Cleaner did (cleanings, registry fixes, backups, startup and program changes, errors),
 /// one file per month in the Logs folder, the newest twelve kept (Ted, 0.8.36). It stays on this PC and is never sent
-/// anywhere. Lines hold counts, sizes and item names, never the contents of files. Settings > Application can turn it off.
+/// anywhere. Lines hold counts, sizes and item names, never the contents of files. Settings > Backups can turn it off.
 /// </summary>
 public static class ActivityLog
 {
@@ -69,7 +69,7 @@ public static class ActivityLog
 
     private static string Header(DateTime when) =>
         $"Kodiak Cleaner activity log for {when:MMMM yyyy}. It stays on this PC and is never sent anywhere.\r\n" +
-        "Turn it off in Settings > Application > Keep an Activity Log. Logs older than a year are deleted.\r\n\r\n";
+        "Turn it off in Settings > Backups > Keep an Activity Log. Logs older than a year are deleted.\r\n\r\n";
 
     /// <summary>Deletes all but the newest <see cref="MonthsKept"/> monthly logs.</summary>
     public static void Prune(string folder)

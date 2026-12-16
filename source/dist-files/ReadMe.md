@@ -21,7 +21,7 @@ The installer isn't code-signed yet, so Windows SmartScreen may warn you the fir
 
 ## Update Without Losing Anything
 
-Your settings are in KodiakCleaner.ini next to KodiakCleaner.exe. Backups, the activity log and exported reports are in Documents\Kodiak Cleaner (Backups, Logs and Reports folders); the portable version keeps those folders beside KodiakCleaner.exe. Settings > Application shows exactly where. To be safe, use Settings > Application > Back Up Settings before any update.
+Your settings are in KodiakCleaner.ini next to KodiakCleaner.exe. Backups, the activity log and exported reports are in Documents\Kodiak Cleaner (Backups, Logs and Reports folders); the portable version keeps those folders beside KodiakCleaner.exe. Settings > Backups shows exactly where. To be safe, use Settings > Backups > Back Up Settings before any update.
 
 - Installed: click Check for Updates on the About page (or Check Now under Settings > Updates), or run a newer installer over the old one. KodiakCleaner.ini, Backups, Logs and Reports are kept.
 - Portable: replace KodiakCleaner.exe, the version .txt file, the two shortcuts and the Docs folder only. Keep KodiakCleaner.ini and the Backups, Logs and Reports folders.

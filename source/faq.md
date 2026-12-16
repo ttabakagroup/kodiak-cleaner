@@ -30,7 +30,7 @@ Yes. Open Disc Burner under Tools and choose Audio CD. Read the CD lists its tra
 
 ## Can I Run Kodiak Cleaner From the Command Line?
 
-Yes, with no window, so it fits in a script. /clean cleans what's ticked on the Cleaner page, /registry fixes the registry (each fix backed up first), /deepcleaning runs Clean Everything, and /uninstall: with a program's name backs up its entries and runs its uninstaller. --page= with a page's key, such as --page=rename, opens that page. Each tool has a command too, such as /startup: alone it only lists, and words like off make changes (/json for JSON). /help lists them all. Turn on Settings, General, Run Kodiak Cleaner From the Command Line to type kodiak from any folder, and run as administrator to clean items shared by all users. Settings, Command Line has every switch with a Copy button, and the website's Command Line page has a step-by-step guide.
+Yes, with no window, so it fits in a script. /clean cleans what's ticked on the Cleaner page, /registry fixes the registry (each fix backed up first), /deepcleaning runs Clean Everything, and /uninstall: with a program's name backs up its entries and runs its uninstaller. --page= with a page's key, such as --page=rename, opens that page. Each tool has a command too, such as /startup: alone it only lists, and words like off make changes (/json for JSON). /help lists them all. Turn on Settings, Command Line, Run Kodiak Cleaner From the Command Line to type kodiak from any folder, and run as administrator to clean items shared by all users. Settings, Command Line has every switch with a Copy button, and the website's Command Line page has a step-by-step guide.
 
 ## Can I Use Kodiak Cleaner Instead of Windows Task Manager?
 
@@ -106,7 +106,7 @@ They mostly do already. A few seconds after Kodiak Cleaner starts, it gets the t
 
 ## How Do I Move Kodiak Cleaner to a New PC?
 
-Under Settings, Application, click Back Up Settings. It saves a dated copy of your settings and your Programs and Startup histories in Backups\Settings. Install Kodiak Cleaner on the new PC, close it, then copy those files over KodiakCleaner.ini, Backups\Programs History\history.json and Backups\Startup History\history.json. A Supporter code is part of the settings, so it moves with them.
+Under Settings, Backups, click Back Up Settings. It saves a dated copy of your settings and your Programs and Startup histories in Backups\Settings. Install Kodiak Cleaner on the new PC, close it, then copy those files over KodiakCleaner.ini, Backups\Programs History\history.json and Backups\Startup History\history.json. A Supporter code is part of the settings, so it moves with them.
 
 ## How Do I Move My Wi-Fi Networks and Programs to a New PC?
 
@@ -114,11 +114,11 @@ Open Move to a New PC under Tools on your old PC and click Make a Move Kit. It s
 
 ## How Do I Pin a Tool to Favorites?
 
-Right-click any page in the sidebar and pick Pin to Favorites, or drag it up into Favorites. Favorites stay at the top of the sidebar while the Tools list below them scrolls. Drag a favorite or a tool to a new place in its list, or right-click it and pick Move Up or Move Down; drag a favorite down into Tools to unpin it. The entry you drag is outlined, and the list it will land in is tinted. Reset Tools Order, under the last tool, puts Favorites back to Cleaner, Registry, Startup and Programs in that order (any other pinned tools go back to Tools) and the tools back in A to Z order. Under Settings, General, Favorites Order shows favorites in your own order or A to Z, and Restore Default Order puts Cleaner, Registry, Startup and Programs back at the top.
+Right-click any page in the sidebar and pick Pin to Favorites, or drag it up into Favorites. Favorites stay at the top of the sidebar while the Tools list below them scrolls. Drag a favorite or a tool to a new place in its list, or right-click it and pick Move Up or Move Down; drag a favorite down into Tools to unpin it. The entry you drag is outlined, and the list it will land in is tinted. Reset Tools Order, under the last tool, puts Favorites back to Cleaner, Registry, Startup and Programs in that order (any other pinned tools go back to Tools) and the tools back in A to Z order. Under Settings, Tools, Favorites Order shows favorites in your own order or A to Z, and Restore Default Order puts Cleaner, Registry, Startup and Programs back at the top.
 
 ## How Do I See What a Cleaning Removed?
 
-Click Cleaning Reports on the Cleaner page. It lists every cleaning, wherever it started, with what each item removed, and opens its report or run log. After Analyze, Run Cleaner or Clean Everything you can also click Save Report for a detailed report. For cleanings that run without a window, turn on Settings, Cleaning, Save a Detailed Report of Background Cleanings. Everything is kept for Settings, Application, Keep Reports and Logs For (90 days unless you choose fewer). Reports list file names, never what's inside, and stay on your PC.
+Click Cleaning Reports on the Cleaner page. It lists every cleaning, wherever it started, with what each item removed, and opens its report or run log. After Analyze, Run Cleaner or Clean Everything you can also click Save Report for a detailed report. For cleanings that run without a window, turn on Settings, Cleaning, Save a Detailed Report of Background Cleanings. Everything is kept for Settings, Backups, Keep Reports and Logs For (90 days unless you choose fewer). Reports list file names, never what's inside, and stay on your PC.
 
 ## How Do I Select Many Items at Once?
 
@@ -187,7 +187,7 @@ Open Update History under Tools. It lists every install, update and removal of y
 
 ## Where Are My Backups, Logs and Reports?
 
-An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Resource Watch's history is in the Resource Watch folder there, and Update History's in the Update History folder. Settings, Application, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.
+An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Resource Watch's history is in the Resource Watch folder there, and Update History's in the Update History folder. Settings, Backups, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.
 
 ## Why Did My PC Crash, Restart or Wake Up?
 

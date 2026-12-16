@@ -512,6 +512,8 @@ public class SettingsOrderTests
             var cards = page.Groups[2].Value.Split("Style=\"{StaticResource Card}\"").Skip(1).ToList();
             var titles = cards.Select(c => System.Text.RegularExpressions.Regex.Match(c, @"Text=""([^""{]+)"" Style=""\{StaticResource SectionTitle\}""").Groups[1].Value)
                 .Where(t => t.Length > 0 && t != "Reset to Default").ToList();
+            // Sidebar is the Tools page's last card on purpose (Ted, 2026-12-16): its long list of tools would bury the cards after it.
+            if (page.Groups[1].Value == "toolsPage") { Assert.Equal("Sidebar", titles[^1]); titles.RemoveAt(titles.Count - 1); }
             Assert.Equal(titles.OrderBy(t => t, StringComparer.OrdinalIgnoreCase), titles);
             foreach (var card in cards)
             {

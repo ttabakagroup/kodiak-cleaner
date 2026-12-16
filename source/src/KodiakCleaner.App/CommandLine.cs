@@ -347,7 +347,7 @@ public static partial class Cli
         if (watched.Count == 0)
         {
             Output.Line("");
-            Output.Line("There's no log to follow (Settings > Application > Keep an Activity Log is off).");
+            Output.Line("There's no log to follow (Settings > Backups > Keep an Activity Log is off).");
             return Ok;
         }
         Output.Line("");

@@ -43,9 +43,37 @@ public class SettingsAuditTests
     [InlineData("Show Running Tasks First")]
     [InlineData("Restore Favorites")]
     [InlineData("Skip the User Account Control Prompt")]
-    [InlineData("Start as Administrator Without Asking")]
     public void Settings_that_belong_to_another_sit_under_it(string title) =>
         Assert.Contains($"Text=\"{title}\" Style=\"{{StaticResource SubSettingTitle}}\"", View);
+
+    /// <summary>
+    /// Ted, 2026-12-16 ("grouping all similar buttons and sections"): settings that do one job sit in one card. Every administrator
+    /// setting is in Administrator Rights, every backup setting on the Backups page (no separate Registry page), the command-line
+    /// settings on the Command Line page and every sidebar setting in the Tools page's Sidebar card.
+    /// </summary>
+    [Theory]
+    [InlineData("advancedPage", "Administrator Rights", "Always Start as Administrator", "Start as Administrator Without Asking")]
+    [InlineData("applicationPage", "Registry Backups", "Ask Whether to Back Up Registry Fixes", "Back Up the Registry Now")]
+    [InlineData("commandlinePage", "Command Line Settings", "Run Kodiak Cleaner From the Command Line", "Show Progress on the Command Line")]
+    [InlineData("toolsPage", "Sidebar", "Adjustable Sidebar Width", "Favorites Order", "Group the Tools", "Tools Shown in the Sidebar")]
+    public void Related_settings_sit_together(string page, string card, params string[] settings)
+    {
+        var v = View;
+        int from = v.IndexOf($"x:Key=\"{page}\"", StringComparison.Ordinal);
+        int to = v.IndexOf("\n        <DataTemplate x:Key=", from, StringComparison.Ordinal); // the next page (pages hold item templates)
+        var body = to > 0 ? v[from..to] : v[from..];
+        var title = $"Text=\"{card}\" Style=\"{{StaticResource SectionTitle}}\"";
+        var cardAt = body.IndexOf(title, StringComparison.Ordinal);
+        Assert.True(cardAt > 0, $"{card} isn't on {page}");
+        var next = body.IndexOf("Style=\"{StaticResource SectionTitle}\"", cardAt + title.Length, StringComparison.Ordinal);
+        var cardBody = next > 0 ? body[cardAt..next] : body[cardAt..];
+        foreach (var s in settings)
+        {
+            Assert.Contains($"Text=\"{s}\"", cardBody);
+            Assert.Single(Regex.Matches(v, $"Text=\"{Regex.Escape(s)}\" Style=\"\\{{StaticResource (Sub)?SettingTitle\\}}\""));
+        }
+        Assert.DoesNotContain("x:Key=\"backupsPage\"", v);
+    }
 
     [Fact]
     public void Skip_uac_only_acts_with_always_start_as_administrator()

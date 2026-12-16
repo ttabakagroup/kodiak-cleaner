@@ -14,11 +14,14 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   control docked right (switch, `SettingChoice` dropdown at least 220 wide so their edges line up, segments, button); cards open with
   `IntroText` and a `FirstSettingRow`. A setting that only works when the one above it is on (or a choice that belongs to it) is a
   `SubSettingRow` with `SubSettingTitle` right under it, no line between, bound IsEnabled to the parent; `SettingRow` dims itself at 50%
-  when disabled, so never hide a dependent setting. Sub-settings aren't counted in the A to Z order. Cards by job: General = Opening Kodiak
-  Cleaner, Pop-Ups and Alerts, Settings Search, Sidebar, System Tray, Windows Integration; Cleaning = Automatic Cleaning (incl. background
-  reports, moving icon, command-line progress), Cookies to Keep, Keep Recent Files, Safety; Tools = Reminders for Tools That Are Due,
-  Simple and Advanced Views, Tools in the Sidebar (long list last); Application = Backups, Logs and Reports, Before You Uninstall (Store),
-  Your Settings. One Start Kodiak Cleaner When Windows Starts switch with Open As When Windows Starts under it (StartInTray stays in the
+  when disabled, so never hide a dependent setting. Sub-settings aren't counted in the A to Z order. Cards by job (regrouped Ted 2026-12-16, "group similar settings"; `Related_settings_sit_together`): General = Opening Kodiak
+  Cleaner, Pop-Ups and Alerts, Running Tasks, Settings Search, System Tray, Window, Windows Integration; Cleaning = Automatic Cleaning (incl.
+  background reports, moving icon), Cookies to Keep, Keep Recent Files, Safety; Tools = Ready Tools, Reminders for Tools That Are Due, Simple
+  and Advanced Views, Time Guide, Sidebar (every sidebar setting + the tool list; last on purpose, the test allows it); Advanced =
+  Administrator Rights (Always Start as Administrator, Skip UAC, Start as Administrator Without Asking, which needs Start When Windows
+  Starts), Reset to Default; Backups (key application; --page=backups works too; the old Registry page is gone) = Backups, Logs and
+  Reports, Before You Uninstall (Store), Registry Backups, Your Settings; Command Line opens with Command Line Settings (Run Kodiak Cleaner
+  From the Command Line, Show Progress on the Command Line). One Start Kodiak Cleaner When Windows Starts switch with Open As When Windows Starts under it (StartInTray stays in the
   view model for Close/Minimize to System Tray).
 - Settings cards A to Z (Ted, 0.8.63): every Settings card, and every setting inside a card, is A to Z (a test checks); Reset to
   Default stays the last card in Advanced. Row hover details (0.8.63): Registry, Startup and Programs rows use the DetailsRow style,

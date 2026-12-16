@@ -210,14 +210,13 @@ public static partial class CommandLineHelp
     {
         new("advanced", "Settings > Advanced"),
         new("appearance", "Settings > Appearance"),
-        new("application", "Settings > Application"),
+        new("application", "Settings > Backups"),
         new("cleaning", "Settings > Cleaning"),
         new("commandline", "Settings > Command Line"),
         new("feedback", "Settings > Contact & Feedback"),
         new("faq", "Settings > FAQ"),
         new("general", "Settings > General"),
         new("privacy", "Settings > Privacy Policy"),
-        new("backups", "Settings > Registry"),
         new("supporter", "Settings > Supporter"),
         new("terms", "Settings > Terms of Use"),
         new("tools", "Settings > Tools"),
@@ -236,7 +235,7 @@ public static partial class CommandLineHelp
     {
         "Run it as administrator to clean, fix or uninstall anything shared by all users. Nothing asks for the rights from here; without them, those items are left as they are.",
         "Kodiak Cleaner is a window program, so Command Prompt doesn't wait for it: start it with start /wait and then read %ERRORLEVEL%, or in PowerShell use Start-Process with -Wait -PassThru and read ExitCode.",
-        "Turn on Settings > General > Run Kodiak Cleaner From the Command Line to type kodiak instead, from any folder, in Command Prompt, Windows Terminal or PowerShell. kodiak waits by itself, so %ERRORLEVEL% works straight away.",
+        "Turn on Settings > Command Line > Run Kodiak Cleaner From the Command Line to type kodiak instead, from any folder, in Command Prompt, Windows Terminal or PowerShell. kodiak waits by itself, so %ERRORLEVEL% works straight away.",
         "Switches start with / or -, and take their value after : or = (/items:ID or -items=ID).",
         "Hiding a tool in Settings > Tools only takes it off the sidebar: the command line, scheduled cleanings and Clean When Windows Starts keep working.",
         OpenNote,
@@ -248,12 +247,12 @@ public static partial class CommandLineHelp
     public const string ReportNote =
         "Every /clean, /deepcleaning, /registry and /scan run ends with a short report in the terminal and at the end of its run log (scheduled cleanings and /autoclean end their run logs with it too): what was freed (or would be, for /scan), the five biggest items, the registry issues and any problems. " +
         "A detailed report is optional: Settings > Cleaning > Save a Detailed Report of Background Cleanings saves one after every run (HTML, Log or Text), and after scheduled cleanings and /autoclean too, /report saves one for this run even when that's Off, and /noreport leaves it out. " +
-        "Reports list file and registry names from this PC, never what's inside the files; they're kept for Settings > Application > Keep Reports and Logs For (90 days unless you choose fewer). The run log is optional too: /nolog skips it for one run, and Settings > Application > Keep an Activity Log turns it off. A program reading the @progress lines gets the report's path as report on the last line.";
+        "Reports list file and registry names from this PC, never what's inside the files; they're kept for Settings > Backups > Keep Reports and Logs For (90 days unless you choose fewer). The run log is optional too: /nolog skips it for one run, and Settings > Backups > Keep an Activity Log turns it off. A program reading the @progress lines gets the report's path as report on the last line.";
 
     /// <summary>Echo, logs, the moving tray icon and the silent switches (Ted, 2026-12-03).</summary>
     public const string RunNote =
-        "Started from a terminal, /clean, /deepcleaning, /registry and /uninstall print each step there as they go, with a live progress bar on the last line (the task it's on, how many are done, the percent and the time; Settings > Cleaning > Show Progress on the Command Line, or /noprogress and /progress for one run; /nobar and /bar do the same; when another program captures the output, it gets @progress lines instead of the bar, see below); started any other way (a shortcut, Task Scheduler), nothing opens. " +
-        "Every step is also written, with the time, to its own run log in the Logs folder's Runs folder (kept for Settings > Application > Keep Reports and Logs For; Settings > Application > Keep an Activity Log turns them off), and /log:\"C:\\path\\file.log\" writes a copy where you like. " +
+        "Started from a terminal, /clean, /deepcleaning, /registry and /uninstall print each step there as they go, with a live progress bar on the last line (the task it's on, how many are done, the percent and the time; Settings > Command Line > Show Progress on the Command Line, or /noprogress and /progress for one run; /nobar and /bar do the same; when another program captures the output, it gets @progress lines instead of the bar, see below); started any other way (a shortcut, Task Scheduler), nothing opens. " +
+        "Every step is also written, with the time, to its own run log in the Logs folder's Runs folder (kept for Settings > Backups > Keep Reports and Logs For; Settings > Backups > Keep an Activity Log turns them off), and /log:\"C:\\path\\file.log\" writes a copy where you like. " +
         "While a run works, a moving Kodiak Cleaner icon by the clock says what it's on; right-click it to open the log or stop after the current item. " +
         "Add /silent for a fully silent run (no output, no icon; the log is still written), /noicon to keep the output but leave out the icon, or /console to open a window with the output when there's no terminal. A program that runs Kodiak Cleaner and reads its output gets progress lines it can show as its own bar, whenever something changes and at least every 5 seconds: @progress followed by JSON with state (running, then done or stopped), done, total, percent, step, stepPercent (empty when the step can't tell), stepSeconds, detail, elapsedSeconds, and exitCode and problems (what went wrong, one line each) on the last line. /progress gives these lines in a terminal too.";
 

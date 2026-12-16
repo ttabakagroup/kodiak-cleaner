@@ -7,7 +7,7 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Restart as Administrator, which reopens on the same page (`--page=`); other pages show no bar. A step that can't run without the rights
   calls `Elevation.OfferRestart(why)` (Not Now | Restart as Administrator), never a plain Dialogs.Error that says to restart. `AdminNoticeTests`
   fails when a page checks `IsAdministrator`, says it needs administrator rights or offers the restart without an AdminNeeds entry.
-  Width, lock and collapse are saved in the ini. Settings > General > Sidebar: Adjustable Sidebar Width and Show the Paperclip (0.8.12).
+  Width, lock and collapse are saved in the ini. Settings > Tools > Sidebar: Adjustable Sidebar Width and Show the Paperclip (0.8.12).
 - The MSI installs every channel to `Program Files\Kodiak Cleaner` (Ted's choice) with one shared upgrade code, so
   channels replace each other rather than sitting side by side.
 - Launch count (0.8.64): Donation.CountLaunch is called once in App startup; LaunchCounter.CountsAsStart skips self-reopened

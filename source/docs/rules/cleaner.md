@@ -91,6 +91,6 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   (Core `CleaningRecord`/`CleaningRecords`, item names, counts and sizes only, never file names) in Reports\Cleaning Reports\History through
   `CleanReports.Record` (Cleaner page Clean and Clean Everything, schedules, /autoclean, tray Run Cleaner Now and Fix Registry Issues Now, every
   command-line /clean /deepcleaning /registry /scan; page Analyze isn't recorded). `CleaningSource` says where it started. Records, detailed
-  reports and run logs are kept for `[General] KeepReportsDays` (Settings > Application > Keep Reports and Logs For: 7/14/30/60/90, default and
+  reports and run logs are kept for `[General] KeepReportsDays` (Settings > Backups > Keep Reports and Logs For: 7/14/30/60/90, default and
   most 90; `ReportRetention`, by the date in the file name, pruned at start, after each record and on a change). The monthly activity log isn't
   part of it. Any new kind of cleaning must call `CleanReports.Finish` or `Record`.

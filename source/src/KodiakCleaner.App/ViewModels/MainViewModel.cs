@@ -920,6 +920,7 @@ public sealed class MainViewModel : ObservableObject
         // Tools that became tabs (Ted, 2026-12-06): their old keys open the page on that tab.
         if (key is "builtinapps" or "programupdates") { Apps.Tab = key; key = "apps"; }
         else if (key is "privacyswitches" or "hosts") { PrivacySwitches.Tab = key; key = "privacyswitches"; }
+        else if (key is "backups") key = "application"; // the Registry settings page joined Backups (Ted, 2026-12-16)
         if (SettingsPage.Sections.Any(s => s.Key == key))
         {
             SettingsPage.Open(key);
