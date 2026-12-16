@@ -60,7 +60,6 @@ enum SettingsIndex {
         (.tools, false, "Your Step Times", "Every finished job with its date and how long it took, to compare over time in a spreadsheet."),
         (.tools, true, "Sidebar", "Which tools the sidebar shows, and how they're listed."),
         (.tools, false, "Group the Tools", "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z."),
-        (.tools, false, "Tools Shown in the Sidebar", "Right-click a tool in the sidebar to hide it. Show Every Tool brings them all back."),
         (.tools, true, "Ready Tools", "A tool that's ready opens at once, with its list already read, like Task Manager's list of programs. A few seconds after Kodiak Cleaner starts, it gets the tools you're likely to open next ready in the background, one at a time. Resting the pointer on a tool in the sidebar gets it ready before you click."),
         (.tools, false, "Optimized Mode", "Gets every tool ready when Kodiak Cleaner starts and keeps it ready, so each one opens instantly. Uses more memory while Kodiak Cleaner is open."),
         (.tools, false, "Read the Lists Again", "Reads the lists of tools you aren't looking at again on a schedule, so they stay current. Never while a tool is working or the Mac is on battery."),

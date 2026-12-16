@@ -536,7 +536,7 @@ private struct ToolsSettings: View {
                       isOn: $model.settings.groupTools)
             Divider()
             Text("Tools Shown in the Sidebar").font(.headline)
-            Text(shownText).font(.caption).foregroundStyle(.secondary)
+            Caption(shownText)
             ForEach(Page.tools.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }, id: \.self) { page in
                 SwitchRow(title: page.title, help: ToolGroups.group(for: page.rawValue),
                           isOn: Binding(get: { !model.hiddenTools.contains(page.rawValue) }, set: { model.setToolHidden(page, !$0, notify: false) }))
