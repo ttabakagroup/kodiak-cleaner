@@ -1,4 +1,6 @@
 using System.IO;
+using KodiakCleaner.Core.Tools;
+using KodiakCleaner.Core.Util;
 using Microsoft.Win32;
 
 namespace KodiakCleaner.App;
@@ -7,26 +9,43 @@ namespace KodiakCleaner.App;
 public static partial class DriverTools
 {
     /// <summary>
-    /// Each oemNN.inf's driver store folder (such as nvlddmkm.inf_amd64_8f2e...), from Windows' own driver database
-    /// (HKLM\SYSTEM\DriverDatabase\DriverPackages: one key per folder, its InfName value the published name). Read-only.
+    /// Each oemNN.inf's driver store folder (such as nvlddmkm.inf_amd64_8f2e...), from Windows' own lookup. The registry's driver
+    /// database isn't used: on build 26300 it has no InfName value and lists only some of the packages (Ted's PC, 2026-12-16). Read-only.
     /// </summary>
     public static Dictionary<string, string> StoreFolders()
     {
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            using var root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-            using var packages = root.OpenSubKey(@"SYSTEM\DriverDatabase\DriverPackages");
-            if (packages is null) return map;
-            foreach (var folder in packages.GetSubKeyNames())
+            foreach (var inf in Directory.EnumerateFiles(InfFolder, "oem*.inf"))
             {
-                using var k = packages.OpenSubKey(folder);
-                if (k?.GetValue("InfName") is not string inf || !inf.StartsWith("oem", StringComparison.OrdinalIgnoreCase)) continue;
-                map[inf.ToLowerInvariant()] = folder;
+                var path = new char[1024];
+                if (!SetupGetInfDriverStoreLocation(inf, 0, null, path, path.Length, out int length) || length < 2) continue;
+                if (Path.GetFileName(Path.GetDirectoryName(new string(path, 0, length - 1))) is { Length: > 0 } folder)
+                    map[Path.GetFileName(inf).ToLowerInvariant()] = folder;
             }
         }
-        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { }
+        catch (Exception e) when (e is UnauthorizedAccessException or IOException) { }
         return map;
+    }
+
+    [System.Runtime.InteropServices.DllImport("setupapi.dll", EntryPoint = "SetupGetInfDriverStoreLocationW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern bool SetupGetInfDriverStoreLocation(string fileName, nint platformInfo, string? locale, [System.Runtime.InteropServices.Out] char[] buffer, int size, out int length);
+
+    /// <summary>The older, unused driver versions, each with its driver store folder's size (Driver Backup's page and /driverbackup oldversions).</summary>
+    public static List<OldDriverVersion> OldVersions(IReadOnlyList<DriverPackage> packages)
+    {
+        var folders = StoreFolders();
+        var originalOf = folders.ToDictionary(f => f.Key, f => DriverVersions.OriginalName(f.Value), StringComparer.OrdinalIgnoreCase);
+        var idsOf = new Dictionary<string, IReadOnlySet<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in packages)
+        {
+            try { idsOf[p.PublishedName] = InfReader.HardwareIds(File.ReadAllText(Path.Combine(InfFolder, p.PublishedName))); }
+            catch (Exception e) when (e is UnauthorizedAccessException or IOException) { } // unknown devices: never offered
+        }
+        return DriverVersions.Old(packages, originalOf, idsOf, AllPackagesInUse())
+            .Select(o => o with { Bytes = folders.TryGetValue(o.PublishedName, out var f) ? FolderSize.Of(StoreFolderPath(f)) : 0 })
+            .ToList();
     }
 
     /// <summary>A driver store folder's full path (C:\Windows\System32\DriverStore\FileRepository\...).</summary>

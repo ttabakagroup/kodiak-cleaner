@@ -554,6 +554,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit, 
         {
             Status = "";
             SpeedText = "The Speed Test couldn't run: " + e.Message;
+            ActivityLog.Write("Drive Health", $"Speed Test of {s.Name} in {folder}: {SpeedText}");
             return;
         }
         Status = "";

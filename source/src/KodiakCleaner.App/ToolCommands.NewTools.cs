@@ -54,9 +54,8 @@ public static partial class Cli
         var drivers = DriverTools.ListPackages().OrderBy(p => p.Provider, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Description, StringComparer.OrdinalIgnoreCase).ToList();
         if (action == "oldversions")
         {
-            var originalOf = DriverTools.StoreFolders().ToDictionary(f => f.Key, f => DriverVersions.OriginalName(f.Value), StringComparer.OrdinalIgnoreCase);
             return Table(t, new[] { "Device", "Maker", "Old Version", "Newest Version", "Package" },
-                DriverVersions.Old(drivers, originalOf, DriverTools.AllPackagesInUse()).Select(o => Row(o.Description, o.Provider, o.Version, o.KeptVersion, o.PublishedName)),
+                DriverTools.OldVersions(drivers).Select(o => Row(o.Description, o.Provider, o.Version, o.KeptVersion, o.PublishedName)),
                 "No old driver versions: each driver has one copy, or the older ones are still in use.",
                 "Remove them in the window (Driver Backup, Advanced, Remove Old Versions): they're backed up first.");
         }

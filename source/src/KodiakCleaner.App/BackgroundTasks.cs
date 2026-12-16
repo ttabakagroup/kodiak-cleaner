@@ -357,7 +357,11 @@ public static class BackgroundTasks
             var question = ClosePrompt.For(saved.Select(s => new ClosePrompt.Running(s.Task.Title, s.Saved is not null)).ToList(), pending, AppInfo.Name, action);
             int pick = Dialogs.Choose(MessageKind.Warning, question.Heading, question.Message, question.Caution, question.Buttons,
                 question.DefaultButton, question.CancelButton);
-            if (pick == question.KeepButton || pick < 0) return false;
+            if (pick == question.KeepButton || pick < 0)
+            {
+                ActivityLog.Write("Running Tasks", $"{action}: kept running " + string.Join("; ", tasks.Select(t => t.Title).Distinct().Concat(pending)));
+                return false;
+            }
             choice = pick == question.PauseButton ? CloseChoice.Pause : CloseChoice.Cancel;
         }
         if (tasks.Count == 0) return true;

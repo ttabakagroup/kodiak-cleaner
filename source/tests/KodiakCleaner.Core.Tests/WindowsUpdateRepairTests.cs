@@ -90,7 +90,7 @@ public class DriverVersionsTests
         {
             ["oem1.inf"] = "nv.inf", ["oem2.inf"] = "nv.inf", ["oem3.inf"] = "nv.inf", ["oem4.inf"] = "audio.inf", // oem5 unknown: never offered
         };
-        var old = DriverVersions.Old(packages, original, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "OEM3.inf" });
+        var old = DriverVersions.Old(packages, original, SameDevice(packages), new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "OEM3.inf" });
         var only = Assert.Single(old);
         Assert.Equal("oem1.inf", only.PublishedName);
         Assert.Equal("31.0.15.3699", only.KeptVersion);
@@ -99,9 +99,39 @@ public class DriverVersionsTests
     [Fact]
     public void Same_version_breaks_ties_by_date()
     {
-        var old = DriverVersions.Old(new[] { P("oem1.inf", "1.0", "01/01/2023"), P("oem2.inf", "1.0", "06/01/2024") },
-            new Dictionary<string, string> { ["oem1.inf"] = "a.inf", ["oem2.inf"] = "a.inf" }, new HashSet<string>());
+        var packages = new[] { P("oem1.inf", "1.0", "01/01/2023"), P("oem2.inf", "1.0", "06/01/2024") };
+        var old = DriverVersions.Old(packages,
+            new Dictionary<string, string> { ["oem1.inf"] = "a.inf", ["oem2.inf"] = "a.inf" }, SameDevice(packages), new HashSet<string>());
         Assert.Equal("oem1.inf", Assert.Single(old).PublishedName);
+    }
+
+    private static Dictionary<string, IReadOnlySet<string>> SameDevice(IEnumerable<DriverPackage> packages) =>
+        packages.ToDictionary(p => p.PublishedName, _ => (IReadOnlySet<string>)new HashSet<string> { "PCI\\VEN_1" });
+
+    [Fact]
+    public void Packages_for_other_devices_are_not_old_versions()
+    {
+        // Intel's ibtusb.inf on Ted's PC: one package per Bluetooth chip, the same .inf name and version.
+        var packages = new[] { P("oem17.inf", "24.80.0.2"), P("oem72.inf", "24.80.0.2"), P("oem49.inf", "23.160.0.9"), P("oem60.inf", "23.160.0.9"), P("oem8.inf", "1.0") };
+        var original = packages.ToDictionary(p => p.PublishedName, _ => "ibtusb.inf");
+        IReadOnlySet<string> Id(params string[] ids) => new HashSet<string>(ids);
+        var ids = new Dictionary<string, IReadOnlySet<string>>
+        {
+            ["oem17.inf"] = Id("PID_0025"), ["oem72.inf"] = Id("PID_0038"), ["oem49.inf"] = Id("PID_0029"), ["oem60.inf"] = Id("PID_0038"),
+            ["oem8.inf"] = Id(), // devices unknown: never offered
+        };
+        var only = Assert.Single(DriverVersions.Old(packages, original, ids, new HashSet<string>()));
+        Assert.Equal("oem60.inf", only.PublishedName);
+        Assert.Equal("oem72.inf", only.Kept.PublishedName);
+    }
+
+    [Fact]
+    public void Hardware_ids_come_from_the_model_sections()
+    {
+        const string inf = "[Manufacturer]\n%Intel%=Intel, NTamd64.10.0\n[Intel.NTamd64.10.0]\n" +
+                           "%Dev% = Install, USB\\VID_8087&PID_0025&REV_0001, \"usb\\vid_8087&pid_0025\" ; a comment\n[Strings]\nIntel=\"Intel\"\nDev=\"Bluetooth\"\n";
+        Assert.Equal(new[] { "USB\\VID_8087&PID_0025", "USB\\VID_8087&PID_0025&REV_0001" }, InfReader.HardwareIds(inf).Order(StringComparer.Ordinal));
+        Assert.Empty(InfReader.HardwareIds("[Manufacturer]\nA=A\n[A]\nx=Install, %Missing%\n"));
     }
 }
 

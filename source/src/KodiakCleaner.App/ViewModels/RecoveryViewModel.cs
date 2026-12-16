@@ -162,7 +162,7 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
             var progress = new Progress<int>(p => { Percent = p; task.Percent = p; });
             var ct = _cts.Token;
             var found = await Task.Run(() => DeletedFileRecovery.Scan(volume, progress, ct), ct);
-            if (found is null) { Summary = "This drive's file table couldn't be read."; return; }
+            if (found is null) { Summary = "This drive's file table couldn't be read."; ActivityLog.Write("Deleted File Recovery", $"Searched {drive.Root}: {Summary}"); return; }
             var rows = found.Select(f => new DeletedFileRow(f)).ToList();
             Files.Clear();
             using (View.DeferRefresh()) foreach (var r in rows) Files.Add(r);
@@ -174,10 +174,12 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
         {
             task.Stopped();
             Summary = "Stopped before the search finished.";
+            ActivityLog.Write("Deleted File Recovery", $"Searched {drive.Root}: {Summary}");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             Summary = "The drive couldn't be read: " + e.Message;
+            ActivityLog.Write("Deleted File Recovery", $"Searched {drive.Root}: {Summary}");
         }
         finally { IsBusy = false; }
     }
