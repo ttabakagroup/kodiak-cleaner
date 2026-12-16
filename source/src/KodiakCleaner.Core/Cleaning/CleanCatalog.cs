@@ -198,6 +198,20 @@ public static partial class CleanCatalog
             },
         };
         // Widgets is a packaged WebView2 app, so its web cache sits in LocalState\EBWebView (WebView2's folder for packaged apps).
+        // Copies Kodiak Cleaner's own tools never finished (a .kodiak-part left by a power cut or a crash), at least a day old, in the top of each personal folder only so Analyze stays quick (audit 2026-12-15).
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        yield return new CleanTarget
+        {
+            Id = "win.kodiakparts", Group = g, AppFiles = icon, Name = "Unfinished Kodiak Cleaner Copies", EnabledByDefault = true,
+            Description = "Half-written .kodiak-part files left when a copy, download or recovery was cut off. Finished files are never touched.",
+            Rules = new[]
+            {
+                Environment.SpecialFolder.Desktop, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyMusic,
+                Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyVideos,
+            }.Select(Environment.GetFolderPath).Append(string.IsNullOrEmpty(home) ? "" : Path.Combine(home, "Downloads"))
+             .Where(f => !string.IsNullOrEmpty(f)).Distinct(StringComparer.OrdinalIgnoreCase)
+             .Select(f => new CleanRule(f, "*.kodiak-part", Recursive: false, MinAge: OneDay, RemoveEmptySubdirectories: false)).ToArray(),
+        };
         var widgets = Local(@"Packages\MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy\LocalState\EBWebView");
         yield return new CleanTarget
         {

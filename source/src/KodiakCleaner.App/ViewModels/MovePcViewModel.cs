@@ -95,10 +95,23 @@ public sealed class MovePcViewModel : ObservableObject
         {
             Title = "Save the Move to a New PC Kit", Filter = "ZIP File (*.zip)|*.zip",
             FileName = MoveKit.DefaultFileName(computer, DateTime.Now),
-            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+            // A USB drive when one is plugged in: the kit is meant to be carried to the new PC (audit 2026-12-15).
+            InitialDirectory = UsbDriveRoot() ?? Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
         };
-        if (dialog.ShowDialog() != true) return;
-        var target = dialog.FileName;
+        string target;
+        while (true)
+        {
+            if (dialog.ShowDialog() != true) return;
+            target = dialog.FileName;
+            // A kit with passwords or the product key in a OneDrive (or other cloud) folder would be uploaded (audit 2026-12-15).
+            if ((!passwords && !IncludeKey) || MoveKit.CloudFolder(target, MoveKit.OneDriveRoots()) is not { } cloud) break;
+            var answer = Dialogs.Choose(MessageKind.Warning, $"This Folder Is Backed Up to {cloud}",
+                $"Your Wi-Fi passwords and Windows product key would be uploaded to {cloud} with the kit. A USB drive keeps them off the internet.", null,
+                ["Cancel", "Save Here Anyway", "Choose Another Place"], 2, 0);
+            if (answer == 0) return;
+            if (answer == 1) break;
+            dialog.InitialDirectory = UsbDriveRoot() ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
 
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Making the Move Kit");
@@ -143,6 +156,17 @@ public sealed class MovePcViewModel : ObservableObject
             IsBusy = false;
             try { if (Directory.Exists(temp)) Directory.Delete(temp, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
+    }
+
+    /// <summary>The first ready USB drive's root, or null.</summary>
+    private static string? UsbDriveRoot()
+    {
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            try { if (d.IsReady && d.DriveType == DriveType.Removable) return d.RootDirectory.FullName; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+        return null;
     }
 
     private void Open()

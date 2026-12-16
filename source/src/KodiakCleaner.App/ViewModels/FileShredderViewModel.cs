@@ -193,7 +193,7 @@ public sealed class FileShredderViewModel : ObservableObject, IFileDropTarget
                         list.Add(FileShredder.ShredFile(f, passes, n =>
                         {
                             var d = Interlocked.Add(ref done, n);
-                            var pct = (int)(d * 100 / total);
+                            var pct = (int)Math.Min(100, d * 100 / total); // streams can add a little past the files' sizes
                             if (pct != _percent) System.Windows.Application.Current.Dispatcher.BeginInvoke(() => { Percent = pct; task.Percent = pct; });
                         }, ct));
                     }

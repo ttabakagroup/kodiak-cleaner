@@ -118,27 +118,36 @@ public static class AudioCd
             var path = Path.Combine(folder, TrackFileName(t, "wav"));
             log.Line($"Ripping track {t.Number} ({t.DurationText}) to {path}");
             var part = path + ".kodiak-part";
-            using (var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
+            try
             {
-                output.Write(WavHeader(t.Sectors * RawSector));
-                for (long s = 0; s < t.Sectors; s += ReadBatch)
+                using (var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
                 {
-                    ct.ThrowIfCancellationRequested();
-                    int n = (int)Math.Min(ReadBatch, t.Sectors - s);
-                    if (!RawRead(h, t.StartSector + s, n, buffer))
+                    output.Write(WavHeader(t.Sectors * RawSector));
+                    for (long s = 0; s < t.Sectors; s += ReadBatch)
                     {
-                        for (int i = 0; i < n; i++)
+                        ct.ThrowIfCancellationRequested();
+                        int n = (int)Math.Min(ReadBatch, t.Sectors - s);
+                        if (!RawRead(h, t.StartSector + s, n, buffer))
                         {
-                            var one = buffer.AsSpan(i * RawSector, RawSector);
-                            var single = new byte[RawSector];
-                            if (RawRead(h, t.StartSector + s + i, 1, single) || RawRead(h, t.StartSector + s + i, 1, single)) single.CopyTo(one);
-                            else { one.Clear(); bad++; }
+                            for (int i = 0; i < n; i++)
+                            {
+                                var one = buffer.AsSpan(i * RawSector, RawSector);
+                                var single = new byte[RawSector];
+                                if (RawRead(h, t.StartSector + s + i, 1, single) || RawRead(h, t.StartSector + s + i, 1, single)) single.CopyTo(one);
+                                else { one.Clear(); bad++; }
+                            }
                         }
+                        output.Write(buffer, 0, n * RawSector);
+                        done += n;
+                        progress?.Report(new UsbProgress($"Ripping track {t.Number} of {tracks.Count}…", total == 0 ? null : done / (double)total));
                     }
-                    output.Write(buffer, 0, n * RawSector);
-                    done += n;
-                    progress?.Report(new UsbProgress($"Ripping track {t.Number} of {tracks.Count}…", total == 0 ? null : done / (double)total));
                 }
+            }
+            catch
+            {
+                // Stopped or the disc failed: never leave a half-ripped .kodiak-part behind (audit 2026-12-15).
+                try { File.Delete(part); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                throw;
             }
             File.Move(part, path, true);
             files.Add(path);

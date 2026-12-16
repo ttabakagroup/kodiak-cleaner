@@ -50,7 +50,7 @@ public static class DeepCleaning
         // The registry (Ted, 0.9.23: an option like the items): every registry check, each fix backed up first.
         RegistryId,
         // Windows: every item
-        "win.d3dcache", "win.deliveryopt", "win.desktoplinks", "win.dumps", "win.gameexplorer", "win.notifications", "win.recent",
+        "win.d3dcache", "win.deliveryopt", "win.desktoplinks", "win.dumps", "win.gameexplorer", "win.kodiakparts", "win.notifications", "win.recent",
         "win.recyclebin", "win.startmenulinks", "win.systemtemp", "win.thumbcache", "win.update", "win.usertemp", "win.wer", "win.widgets",
         // Browsers: caches, metrics, crash reports and history everywhere; cookies only where Ted chose them (Chrome, Edge, Firefox)
         "brave.cache", "brave.history", "brave.metrics", "chrome.cache", "chrome.cookies", "chrome.history", "chrome.metrics",

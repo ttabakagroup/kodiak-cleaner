@@ -83,6 +83,30 @@ public class NewToolsDecemberTests
         Assert.Equal("Added driver packages:  12", DriverBackup.AddSummary("Adding...\r\nTotal driver packages:  14\r\nAdded driver packages:  12\r\n"));
     }
 
+    [Fact]
+    public void Shredder_leaves_online_only_files_and_notes_compressed_ones()
+    {
+        Assert.True(FileShredder.IsOnlineOnly((FileAttributes)0x400000 | FileAttributes.Archive));
+        Assert.True(FileShredder.IsOnlineOnly(FileAttributes.Offline));
+        Assert.False(FileShredder.IsOnlineOnly(FileAttributes.Archive | FileAttributes.Compressed));
+        var summary = FileShredder.Summary([new ShredResult("a", true, null, 10, FileShredder.PackedNote), new ShredResult("b", true, null, 10)]);
+        Assert.Contains("1 was stored compressed or encrypted", summary);
+        Assert.Contains("Wipe Free Space", summary);
+    }
+
+    [Fact]
+    public void Move_kit_spots_cloud_folders()
+    {
+        var sep = Path.DirectorySeparatorChar;
+        var home = Path.GetTempPath();
+        var od = Path.Combine(home, "Personal Cloud");
+        Assert.Equal("OneDrive", MoveKit.CloudFolder(Path.Combine(od, "Desktop", "kit.zip"), [od]));
+        Assert.Equal("OneDrive", MoveKit.CloudFolder(Path.Combine(home, "OneDrive - Contoso", "kit.zip"), []));
+        Assert.Equal("Dropbox", MoveKit.CloudFolder(Path.Combine(home, "Dropbox", "kit.zip"), [null]));
+        Assert.Null(MoveKit.CloudFolder(Path.Combine(home, "Desktop", "kit.zip"), [od]));
+        _ = sep;
+    }
+
     // ---------- Move to a New PC ----------
 
     /// <summary>Builds a DigitalProductId the way Windows 8 and later store one, so the decoder can be checked both ways.</summary>

@@ -156,6 +156,20 @@
       "whenInstalled": false
     },
     {
+      "id": "win.kodiakparts",
+      "group": "Windows",
+      "name": "Unfinished Kodiak Cleaner Copies",
+      "description": "Half-written .kodiak-part files left when a copy, download or recovery was cut off. Finished files are never touched.",
+      "advanced": false,
+      "caution": "",
+      "admin": false,
+      "ticked": true,
+      "deep": true,
+      "leftOut": "",
+      "downloads": false,
+      "whenInstalled": false
+    },
+    {
       "id": "win.wer",
       "group": "Windows",
       "name": "Windows Error Reports",

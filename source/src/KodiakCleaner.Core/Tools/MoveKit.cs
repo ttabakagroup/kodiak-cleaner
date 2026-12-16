@@ -44,6 +44,34 @@ public static class MoveKit
     }
 
     /// <summary>
+    /// The cloud service a folder is backed up to ("OneDrive", "Dropbox", "Google Drive", "iCloud Drive"), or null (audit 2026-12-15):
+    /// a kit with Wi-Fi passwords or the product key saved there would be uploaded. <paramref name="oneDriveRoots"/> are the OneDrive,
+    /// OneDriveConsumer and OneDriveCommercial folders Windows names; the others are recognised by their usual folder names.
+    /// </summary>
+    public static string? CloudFolder(string path, IEnumerable<string?> oneDriveRoots)
+    {
+        string full;
+        try { full = Path.GetFullPath(path); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return null; }
+        foreach (var root in oneDriveRoots.Where(r => !string.IsNullOrWhiteSpace(r)))
+            if (Util.PathSafety.IsInside(full, root!) || string.Equals(Path.TrimEndingDirectorySeparator(full), Path.TrimEndingDirectorySeparator(root!), StringComparison.OrdinalIgnoreCase))
+                return "OneDrive";
+        var parts = full.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        foreach (var part in parts)
+        {
+            if (part.StartsWith("OneDrive", StringComparison.OrdinalIgnoreCase)) return "OneDrive";
+            if (part.Equals("Dropbox", StringComparison.OrdinalIgnoreCase)) return "Dropbox";
+            if (part.Equals("Google Drive", StringComparison.OrdinalIgnoreCase) || part.Equals("My Drive", StringComparison.OrdinalIgnoreCase)) return "Google Drive";
+            if (part.Equals("iCloudDrive", StringComparison.OrdinalIgnoreCase) || part.Equals("iCloud Drive", StringComparison.OrdinalIgnoreCase)) return "iCloud Drive";
+        }
+        return null;
+    }
+
+    /// <summary>The OneDrive folders Windows names in the environment.</summary>
+    public static IEnumerable<string?> OneDriveRoots() =>
+        new[] { "OneDrive", "OneDriveConsumer", "OneDriveCommercial" }.Select(Environment.GetEnvironmentVariable);
+
+    /// <summary>
     /// Turns a DigitalProductId (registry, Windows 8 and later layout) into the 25-letter product key. Returns null when the data is too short.
     /// Digital licences without a typed key decode to the generic key of the edition, which is still the right one to show.
     /// </summary>

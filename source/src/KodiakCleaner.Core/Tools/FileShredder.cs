@@ -14,7 +14,8 @@ public enum ShredLevel
 }
 
 /// <summary>What happened to one shredded file.</summary>
-public sealed record ShredResult(string Path, bool Done, string? Problem, long Bytes);
+/// <param name="Note">Shredded, but worth knowing: the file was compressed or encrypted by Windows, so older pieces may remain.</param>
+public sealed record ShredResult(string Path, bool Done, string? Problem, long Bytes, string? Note = null);
 
 /// <summary>
 /// File Shredder (Ted, 2026-12-15): writes over a file's contents, renames it to random letters, empties it and then deletes it, so
@@ -141,40 +142,28 @@ public static class FileShredder
             var info = new FileInfo(path);
             if (!info.Exists) return new(path, false, "It's no longer there.", 0);
             if (info.Attributes.HasFlag(FileAttributes.ReadOnly)) info.Attributes &= ~FileAttributes.ReadOnly;
+            // A OneDrive file kept online only would be downloaded just to be written over, and its cloud copy would stay (audit 2026-12-15).
+            if (IsOnlineOnly(info.Attributes))
+                return new(path, false, "It's kept online only (OneDrive). Open it once so it downloads, then shred it.", 0);
             if (info.Attributes.HasFlag(FileAttributes.ReparsePoint))
             {
                 info.Delete();
                 return new(path, true, null, 0);
             }
             size = info.Length;
-            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.None, 1, FileOptions.WriteThrough))
-            {
-                var buffer = new byte[(int)Math.Min(Math.Max(size, 1), 1024 * 1024)];
-                foreach (var pass in passes)
-                {
-                    fs.Position = 0;
-                    if (!pass.IsRandom) Array.Fill(buffer, pass.Fill!.Value);
-                    for (long left = size; left > 0;)
-                    {
-                        ct.ThrowIfCancellationRequested();
-                        int n = (int)Math.Min(buffer.Length, left);
-                        if (pass.IsRandom) RandomNumberGenerator.Fill(buffer.AsSpan(0, n));
-                        fs.Write(buffer, 0, n);
-                        left -= n;
-                        written?.Invoke(n);
-                    }
-                    fs.Flush(true);
-                }
-                fs.SetLength(0);
-                fs.Flush(true);
-            }
+            // NTFS-compressed, encrypted or sparse files may keep older pieces elsewhere on the drive: say so (audit 2026-12-15).
+            string? note = (info.Attributes & (FileAttributes.Compressed | FileAttributes.Encrypted | FileAttributes.SparseFile)) != 0 ? PackedNote : null;
+            // Extra data Windows keeps with a file (alternate data streams, like the "downloaded from the internet" mark) goes first.
+            foreach (var stream in OtherStreams(path))
+                Overwrite(path + ":" + stream, passes, written, ct);
+            Overwrite(path, passes, written, ct);
             var renamed = path;
             for (int i = 0; i < 3; i++) renamed = RenameRandomly(renamed);
             var old = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             try { File.SetCreationTimeUtc(renamed, old); File.SetLastWriteTimeUtc(renamed, old); File.SetLastAccessTimeUtc(renamed, old); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             File.Delete(renamed);
-            return new(path, true, null, size);
+            return new(path, true, null, size, note);
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
@@ -182,6 +171,79 @@ public static class FileShredder
             return new(path, false, Problem(e), size);
         }
     }
+
+    public const string PackedNote =
+        "Windows stored this file compressed or encrypted, so older pieces of it may still be on the drive. Drive Wiper's Wipe Free Space clears them.";
+
+    /// <summary>OneDrive (and other cloud) placeholders: the contents aren't on this PC.</summary>
+    public static bool IsOnlineOnly(FileAttributes a) =>
+        (a & FileAttributes.Offline) != 0 || ((int)a & (RecallOnOpen | RecallOnDataAccess)) != 0;
+
+    private const int RecallOnOpen = 0x40000, RecallOnDataAccess = 0x400000;
+
+    /// <summary>Writes over one stream of a file with every pass, then cuts it to nothing.</summary>
+    private static void Overwrite(string streamPath, IReadOnlyList<WipePass> passes, Action<long>? written, CancellationToken ct)
+    {
+        using var fs = new FileStream(streamPath, FileMode.Open, FileAccess.Write, FileShare.None, 1, FileOptions.WriteThrough);
+        long size = fs.Length;
+        var buffer = new byte[(int)Math.Min(Math.Max(size, 1), 1024 * 1024)];
+        foreach (var pass in passes)
+        {
+            fs.Position = 0;
+            if (!pass.IsRandom) Array.Fill(buffer, pass.Fill!.Value);
+            for (long left = size; left > 0;)
+            {
+                ct.ThrowIfCancellationRequested();
+                int n = (int)Math.Min(buffer.Length, left);
+                if (pass.IsRandom) RandomNumberGenerator.Fill(buffer.AsSpan(0, n));
+                fs.Write(buffer, 0, n);
+                left -= n;
+                written?.Invoke(n);
+            }
+            fs.Flush(true);
+        }
+        fs.SetLength(0);
+        fs.Flush(true);
+    }
+
+    /// <summary>A file's named streams as "Zone.Identifier:$DATA" (Windows only; empty elsewhere or when they can't be read).</summary>
+    public static List<string> OtherStreams(string path)
+    {
+        var list = new List<string>();
+        if (!OperatingSystem.IsWindows()) return list;
+        var data = new Win32StreamData();
+        using var find = FindFirstStream(path, 0, ref data, 0);
+        if (find.IsInvalid) return list;
+        do
+        {
+            var name = data.StreamName.TrimStart(':');
+            if (name.Length > 0 && !name.Equals("$DATA", StringComparison.OrdinalIgnoreCase) && name.EndsWith(":$DATA", StringComparison.OrdinalIgnoreCase))
+                list.Add(name);
+        } while (FindNextStream(find, ref data));
+        return list;
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private struct Win32StreamData
+    {
+        public long StreamSize;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 296)]
+        public string StreamName;
+    }
+
+    private sealed class FindHandle() : Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid(true)
+    {
+        protected override bool ReleaseHandle() => FindClose(handle);
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true, EntryPoint = "FindFirstStreamW")]
+    private static extern FindHandle FindFirstStream(string fileName, int infoLevel, ref Win32StreamData data, int flags);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true, EntryPoint = "FindNextStreamW")]
+    private static extern bool FindNextStream(FindHandle find, ref Win32StreamData data);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool FindClose(IntPtr find);
 
     private static string Problem(Exception e) => e switch
     {
@@ -245,6 +307,8 @@ public static class FileShredder
         int done = results.Count(r => r.Done), failed = results.Count - done;
         var bytes = results.Where(r => r.Done).Sum(r => r.Bytes);
         var text = done == 0 ? "Nothing was shredded." : $"Shredded {done:N0} file{(done == 1 ? "" : "s")} ({Util.ByteSize.Format(bytes)}).";
+        int packed = results.Count(r => r.Done && r.Note is not null);
+        if (packed > 0) text += $" {packed:N0} {(packed == 1 ? "was" : "were")} stored compressed or encrypted by Windows: run Drive Wiper's Wipe Free Space to clear any older pieces.";
         return failed == 0 ? text : text + $" {failed:N0} couldn't be shredded; see the list.";
     }
 }
