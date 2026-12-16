@@ -4,7 +4,8 @@ import SwiftUI
 /// Getting Started's feature list: kept A to Z and current.
 let features: [(String, String)] = [
     ("Advanced Cleaning", "The whole cache folder, Xcode archives and device support files, each with a caution."),
-    ("Archives", "Open a ZIP, TAR, 7Z, RAR or ISO, add, rename or delete files inside, extract them, or save it as another format."),
+    ("Apps and Updates", "Programs with a newer version from Homebrew, the App Store and Software Update, with Update All in one click."),
+    ("Archives and Discs", "Open a ZIP, TAR, 7Z, RAR or ISO, add, rename or delete files inside, extract them, or save it as another format."),
     ("Boot Timer", "How long this Mac took to reach the login window and the desktop, recent starts, and what started with it."),
     ("Browser Cleaning", "Cache, cookies, history and sessions for Arc, Brave, Chrome, Chromium, Edge, Firefox, Floorp, Helium, "
         + "LibreWolf, Opera, Safari, Vivaldi and Zen."),
@@ -33,11 +34,11 @@ let features: [(String, String)] = [
     ("Network Repair", "One click clears the DNS cache, gets a new address and restarts Wi-Fi when the internet stops working."),
     ("Privacy Switches", "macOS's own privacy choices in one list: personalized ads, Siri recordings, recent documents and more, with Make Everything Private."),
     ("Private by Design", "No telemetry, no ads, no upsells. Nothing leaves this Mac."),
-    ("Program Updates", "Programs with a newer version from Homebrew, the App Store and Software Update, with Update All in one click."),
     ("Programs", "Uninstall apps to the Trash, then clear the files they left in your Library. History puts an app back."),
     ("Resource Watch", "Which programs used the most processor time and memory over the last hour, day, week or month."),
     ("Right-Click Menu Cleanup", "Finder's right-click extensions and Quick Actions in one list. Turn off the ones you never use; nothing is deleted."),
     ("Scheduled Cleaning", "Clean on chosen days at a set time, or each time you sign in."),
+    ("Startup", "The apps that start when you log in, as on Windows: turn them off or on, remove your own, and bring them back from History."),
     ("System Information", "This Mac's model, processor, memory, drives and battery health."),
     ("System Junk", "Crash reports, logs, temporary files, Quick Look thumbnails, saved window state and the Trash."),
     ("Task Manager", "The programs running now with their processor and memory use. End or slow down your own."),

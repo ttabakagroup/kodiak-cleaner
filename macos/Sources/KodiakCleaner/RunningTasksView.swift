@@ -35,7 +35,8 @@ enum RunningTasks {
         if NetworkRepairState.shared.repairing { tasks.append(RunningTask(page: .network, title: "Repairing the Network", fraction: nil)) }
         if ShredderState.shared.working { tasks.append(RunningTask(page: .shredder, title: "Shredding Files", fraction: ShredderState.shared.fraction)) }
         if HashState.shared.working { tasks.append(RunningTask(page: .hash, title: "Working Out Hashes", fraction: nil)) }
-        if DriveHealthState.shared.busy { tasks.append(RunningTask(page: .drivehealth, title: "Checking Drives", fraction: nil)) }
+        if DriveHealthState.shared.busy && !DriveHealthState.shared.speedRunning { tasks.append(RunningTask(page: .drivehealth, title: "Checking Drives", fraction: nil)) }
+        if DriveHealthState.shared.speedRunning { tasks.append(RunningTask(page: .drivehealth, title: "Testing Drive Speed", fraction: DriveHealthState.shared.speedFraction)) }
         // One task per check, so each is explained and timed on its own (Windows 0.9.57.3).
         let checks = ["apps": "Checking Apps", "protection": "Checking System Protection", "filesystem": "Checking the Startup Disk",
                       "history": "Checking Drive Error History", "health": "Checking Drive Health"]

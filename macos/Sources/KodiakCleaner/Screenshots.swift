@@ -118,7 +118,9 @@ enum Screenshots {
         options.items = []
         options.wanted = nil
         let pages: [(String, Page, SettingsPage?)] = [
-            // Settings tidy (0.8.28): its pages first, before the screenshot time limit.
+            // Audit 2026-12-16 pages first, before the screenshot time limit.
+            ("startup", .startup, nil), ("shredder", .shredder, nil), ("drivehealth", .drivehealth, nil), ("programupdates", .programupdates, nil),
+            // Settings tidy (0.8.28): its pages next.
             ("settings-general", .settings, .general), ("settings-cleaning", .settings, .cleaning),
             ("settings-tools", .settings, .tools), ("settings-application", .settings, .application),
             ("home", .home, nil), ("checkup", .checkup, nil), ("boottimer", .boottimer, nil), ("crashwake", .crashwake, nil), ("shredder", .shredder, nil), ("movepc", .movepc, nil), ("network", .network, nil), ("settings-undo", .settings, .undo), ("sysinfo", .sysinfo, nil),

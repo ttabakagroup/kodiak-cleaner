@@ -768,20 +768,19 @@ struct AdvancedSection<Content: View>: View {
     @State private var open = false
     @Environment(\.theme) private var theme
 
+    // The Windows pill button with its arrow after the word, and the details in a card under it (audit 2026-12-15).
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button { open.toggle() } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 11, weight: .semibold))
-                    Text("Advanced").font(theme.body(14, weight: .semibold))
+                HStack(spacing: 8) {
+                    Text("Advanced")
+                    Image(systemName: open ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold))
                 }
-                .foregroundStyle(theme.text)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .kcButton(.secondary)
             .accessibilityLabel("Advanced")
             .accessibilityValue(open ? "Open" : "Closed")
-            if open { VStack(alignment: .leading, spacing: 12) { content }.padding(.leading, 18) }
+            if open { Card { VStack(alignment: .leading, spacing: 12) { content } } }
         }
     }
 }

@@ -132,6 +132,7 @@ struct MainLayout: View {
         case .extensions: ExtensionsView()
         case .cleaner: CleanerView()
         case .schedule: SchedulesView()
+        case .startup: TriggersView(startup: true)
         case .triggers: TriggersView()
         case .wiper: WiperView()
         case .disk: DiskAnalyzerView()

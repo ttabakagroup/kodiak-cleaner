@@ -2,14 +2,22 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
+/// Triggers, and Startup (audit 2026-12-16, the Windows edition's Startup page): the same list limited to what starts when you log
+/// in (your launch agents and everyone's). Daemons, cron jobs and shell files stay under Triggers.
 struct TriggersView: View {
+    var startup = false
+    static let startupKinds: Set<Trigger.Kind> = [.userAgent, .globalAgent]
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @StateObject private var drag = TickDrag()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Triggers", subtitle: "Everything that starts by itself on this Mac. Every change is backed up first.")
+            if startup {
+                PageHeader(title: "Startup", subtitle: "Programs that start when you log in. Turning one off can be undone any time; daemons, cron jobs and shell files are under Triggers.")
+            } else {
+                PageHeader(title: "Triggers", subtitle: "Everything that starts by itself on this Mac. Every change is backed up first.")
+            }
             HStack(spacing: 10) {
                 SearchField(text: $model.triggerSearch, focusRequest: model.findRequest)
                 Segmented(options: [("all", "All"), ("look", "Needs a Look"), ("off", "Turned Off")], selection: $model.triggerFilter)
@@ -27,14 +35,16 @@ struct TriggersView: View {
                     ProgressView().controlSize(.small)
                     Text(working).font(theme.body(13)).foregroundStyle(theme.text)
                 } else {
-                    let shown = model.visibleTriggers
+                    let shown = visible
                     Text("\(shown.count) shown, \(shown.filter(\.needsLook).count) worth a look, \(model.triggerSelection.count) ticked.")
                         .font(theme.body(13)).foregroundStyle(theme.text)
                 }
                 Spacer()
-                Button("Service Options") { ServiceOptionsState.shared.open(ticked) }.kcButton(.secondary)
-                    .disabled(!ticked.contains(where: ServiceOptionsState.hasOptions))
-                    .help("Start type, and Start, Stop and Restart, for the ticked launch agents and daemons")
+                if !startup {
+                    Button("Service Options") { ServiceOptionsState.shared.open(ticked) }.kcButton(.secondary)
+                        .disabled(!ticked.contains(where: ServiceOptionsState.hasOptions))
+                        .help("Start type, and Start, Stop and Restart, for the ticked launch agents and daemons")
+                }
                 Button("Turn Off") { model.changeTriggers(ticked, .turnedOff) }.kcButton(.secondary).disabled(ticked.isEmpty)
                 Button("Turn On") { model.changeTriggers(ticked, .turnedOn) }.kcButton(.secondary).disabled(ticked.isEmpty)
                 Button("Remove") { model.changeTriggers(ticked, .removed) }.kcButton(.danger).disabled(ticked.isEmpty)
@@ -48,10 +58,15 @@ struct TriggersView: View {
         .onChange(of: model.settings.showSystemTriggers) { model.loadTriggers() }
     }
 
-    private var ticked: [Trigger] { model.triggers.filter { model.triggerSelection.contains($0.id) } }
+    private var ticked: [Trigger] { visible.filter { model.triggerSelection.contains($0.id) } }
+
+    /// What the page lists: every trigger shown, or on Startup only the login ones.
+    private var visible: [Trigger] {
+        startup ? model.visibleTriggers.filter { Self.startupKinds.contains($0.kind) } : model.visibleTriggers
+    }
 
     private var list: some View {
-        let shown = model.visibleTriggers
+        let shown = visible
         let groups = Triggers.groupOrder.compactMap { kind -> (Trigger.Kind, [Trigger])? in
             let items = shown.filter { $0.kind == kind }
             return items.isEmpty ? nil : (kind, items)

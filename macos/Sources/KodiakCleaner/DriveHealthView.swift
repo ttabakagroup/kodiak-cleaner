@@ -16,6 +16,10 @@ final class DriveHealthState: ObservableObject {
     @Published var deepDisk = ""
     @Published var deepProgress: DriveHealth.SurfaceResult?
     @Published var compareWith = ""
+    /// Speed Test (audit 2026-12-16, as Windows and Linux): the newest result per drive key, and the running test's progress.
+    @Published var speedResults: [String: String] = [:]
+    @Published var speedRunning = false
+    @Published var speedFraction: Double?
     var loaded = false
     private var deepFolder: String?
     private var timer: Timer?
@@ -145,6 +149,56 @@ final class DriveHealthState: ObservableObject {
         }
     }
 
+    // MARK: Speed Test
+
+    func speedTest(_ s: DriveHealth.Snapshot) {
+        guard !busy else { return }
+        busy = true
+        speedRunning = true
+        speedFraction = 0
+        DriveHealthState.stopFlag = false
+        status = "Finding a place on \(s.name) for the test file…"
+        let key = s.key, name = s.name, device = s.device
+        Task.detached(priority: .userInitiated) {
+            func finish(_ text: String) async {
+                await MainActor.run {
+                    let st = DriveHealthState.shared
+                    st.busy = false; st.speedRunning = false; st.speedFraction = nil
+                    st.speedResults[key] = text
+                    st.status = text
+                }
+            }
+            guard let folder = DriveSpeed.place(for: device) else {
+                await finish("This drive has no volume you can write to, so there's nowhere to put the test file."); return
+            }
+            let free = (try? URL(fileURLWithPath: folder).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+                .volumeAvailableCapacityForImportantUsage ?? 0
+            let size = DriveSpeed.size(forFree: free)
+            guard size > 0 else { await finish("The drive is too full to test: the test needs at least 256 MB free."); return }
+            await MainActor.run { DriveHealthState.shared.status = "Testing the speed of \(name) with a \(DriveHealth.sizeText(size)) file. It's deleted afterwards." }
+            do {
+                let r = try DriveSpeed.run(folder: folder, size: size, progress: { phase, f in
+                    Task { @MainActor in
+                        DriveHealthState.shared.speedFraction = f
+                        DriveHealthState.shared.status = "Speed Test: \(phase) (\(Int(min(1, f) * 100))%)"
+                    }
+                }, stop: { DriveHealthState.stopFlag })
+                let text = DriveSpeed.verdict(r) + " Small random reads: \(DriveSpeed.rate(r.random))."
+                ActivityLog.log("Drive Health", "Speed Test of \(name): read \(DriveSpeed.rate(r.read)), write \(DriveSpeed.rate(r.write)), random \(DriveSpeed.rate(r.random))")
+                _ = ToolReport.save("Drive Health", "Speed Test", DriveSpeed.reportLines(drive: "\(name) (\(device))", folder: folder, r))
+                await finish(text)
+            } catch is DriveSpeed.Stopped {
+                await finish("Speed Test stopped.")
+            } catch {
+                await finish("The Speed Test couldn't run: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    nonisolated(unsafe) static var stopFlag = false
+
+    func stopSpeed() { DriveHealthState.stopFlag = true }
+
     /// Right-click on a drive (as the Windows edition 0.9.43): its report, its log, self-tests and the Deep Scan.
     func driveMenu(_ key: String) -> [(String, Bool, () -> Void)] {
         guard let pair = checked.first(where: { $0.0.key == key }) else { return [] }
@@ -161,6 +215,7 @@ final class DriveHealthState: ObservableObject {
                 if let disk { self.deepDisk = disk }
                 self.askDeep()
             }),
+            ("Speed Test", idle, { self.speedTest(s) }),
         ]
     }
 
@@ -393,6 +448,16 @@ struct DriveHealthView: View {
                   rows: (s.badBlocks ?? []).enumerated().map { i, b in
                       ("\(i)", ["Sector \(DriveHealth.n(b.lba)) (at \(DriveHealth.sizeText(Int64(b.lba) * 512)))", b.what, b.source, b.hour.map(DriveHealth.hoursText) ?? ""])
                   }, empty: "No bad blocks found.", selected: nil) { _ in }
+        }
+        Card(title: "Speed Test", subtitle: "Writes one test file into the drive's free space, reads it back and times small random reads, then deletes it. Takes under a minute and needs no password.") {
+            HStack {
+                Button("Run Speed Test") { state.speedTest(s) }.kcButton(.secondary).disabled(state.busy || s.device.isEmpty)
+                if state.speedRunning { Button("Stop") { state.stopSpeed() }.kcButton(.secondary) }
+                Spacer()
+            }
+            if let text = state.speedResults[s.key] {
+                Text(text).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            }
         }
         Card(title: "Self-Tests", subtitle: "The drive tests itself while you keep working. Short takes about 2 minutes, Extended an hour or more. Needs smartctl.") {
             HStack {

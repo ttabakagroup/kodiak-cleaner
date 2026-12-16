@@ -275,8 +275,12 @@ enum ToolCommand {
         table(a, ["App", "Version", "From", "Path"], Programs.scan().map { [$0.name, $0.version, $0.source, $0.path] }, empty: "No apps found.")
     }
 
-    static func triggers(_ a: Args) -> Int32 {
-        let all = Triggers.list(includeSystem: a.has("system"), includeApple: false)
+    /// --startup: Triggers limited to what starts at login (launch agents), as the Startup page.
+    static func startup(_ a: Args) -> Int32 { triggers(a, startupOnly: true) }
+
+    static func triggers(_ a: Args, startupOnly: Bool = false) -> Int32 {
+        let found = Triggers.list(includeSystem: a.has("system") || startupOnly, includeApple: false)
+        let all = startupOnly ? found.filter { [.userAgent, .globalAgent].contains($0.kind) } : found
         let action = a.action("list", ["list", "on", "off"])
         if action == "list" {
             return table(a, ["Name", "Kind", "On", "Notes", "Path"],
@@ -556,6 +560,7 @@ enum ToolCommand {
         "programs": (programs, ["KodiakCleaner --programs"], "Programs: every app with its version and where it came from (App Store, Downloaded or Apple)."),
         "rename": (rename, ["KodiakCleaner --rename FOLDER [--pattern=TEXT] [--find=TEXT] [--replace=TEXT] [--regex] [--case=lower|upper|title|sentence] [--start=N] [--digits=N] [--order=name|modified|created|size] [--filter=jpg,png] [--subfolders] [--apply]", "KodiakCleaner --rename undo"], "Mass Rename: shows the new names; nothing changes until --apply. undo puts the last renaming back."),
         "resources": (resources, ["KodiakCleaner --resources [--seconds=N] [--top=N] [--sort=cpu|memory]"], "Resource Watch: watches for a few seconds (5 unless --seconds says) and lists the busiest programs."),
+        "startup": (startup, ["KodiakCleaner --startup [list]", "KodiakCleaner --startup on|off \"Name\""], "Startup: the programs that start when you log in (your launch agents and everyone's). on and off change one, with a backup and a History entry."),
         "sysinfo": (sysinfo, ["KodiakCleaner --sysinfo"], "System Information: this Mac's hardware, drives and macOS details."),
         "taskmanager": (taskmanager, ["KodiakCleaner --taskmanager [list] [--top=N]", "KodiakCleaner --taskmanager end NAME|PID [--force]"], "Task Manager: running programs by memory. end asks a program to close (--force stops it at once); macOS's own processes and other users' are never ended."),
         "triggers": (triggers, ["KodiakCleaner --triggers [list] [--system]", "KodiakCleaner --triggers on|off \"Name\""], "Triggers: what starts by itself (launch agents and daemons, cron). on and off change one, with a backup and a History entry."),
