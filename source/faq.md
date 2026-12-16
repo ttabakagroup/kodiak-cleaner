@@ -22,7 +22,7 @@ Yes. Open Archives and Discs under Tools, click Open (or drop the file on the pa
 
 ## Can I Pause a Scan and Finish It Later?
 
-Yes. Close Kodiak Cleaner while a scan or check is running and it asks first: Pause and Resume Later saves where it is, Cancel Task and Close stops it, and Keep Running leaves it open. The next time Kodiak Cleaner opens it offers to resume. Hash Checker keeps the files already hashed and Drive Health's Deep Scan skips the drives already read; Disk Analyzer, Duplicate Finder, Large Files and the Cleaner's Analyze start again on the same places. Cleaning, wiping and other tasks that change things can't be paused. Settings > General > Running Tasks sets what happens.
+Yes. Close Kodiak Cleaner while a scan or check is running and it asks first: Pause and Resume Later saves where it is, Cancel Task and Close stops it, and Keep Running leaves it open. The next time Kodiak Cleaner opens it offers to resume. Hash Checker keeps the files already hashed and Drive Health's Deep Scan skips the drives already read; Disk Analyzer, Duplicate Finder, Empty Folders, Large Files and the Cleaner's Analyze start again on the same places. Cleaning, wiping and other tasks that change things can't be paused. Settings > General > Running Tasks sets what happens.
 
 ## Can I Rip or Burn an Audio CD?
 

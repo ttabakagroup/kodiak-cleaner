@@ -629,6 +629,7 @@ public class BackgroundTaskTests
             ["DriveHealthViewModel.cs"] = ["Deep Scan"],
             ["DuplicatesViewModel.cs"] = ["Scanning for Files"],
             ["HashCheckerViewModel.cs"] = ["Computing Hashes"],
+            ["MoreToolsViewModels.cs"] = ["Searching for Empty Folders"],
             ["NewToolsViewModels.cs"] = ["Searching for Large Files"],
         };
         var dir = Path.Combine(Repo.Root, "src", "KodiakCleaner.App", "ViewModels");

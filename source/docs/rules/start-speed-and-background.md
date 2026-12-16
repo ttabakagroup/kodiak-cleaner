@@ -78,7 +78,7 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   `StopWait` (10 s) so they tidy up (free-space wipe filler file) before the process ends.
   Pause: a page implements `IPausableTask` (`SaveForLater(task)` -> `PausedTask` or null, `ResumeAsync`) ONLY for reading tasks
   (`Only_reading_tasks_can_be_paused` lists them): Hash Checker (keeps hashes of unchanged files), Drive Health Deep Scan (skips drives read),
-  Disk Analyzer, Duplicate Finder, Large Files, Cleaner Analyze (start again on the same places). Saved to `Paused Tasks.json` in
+  Disk Analyzer, Duplicate Finder, Empty Folders, Large Files, Cleaner Analyze (start again on the same places). Saved to `Paused Tasks.json` in
   `Settings.Data.Root` (both privacy policies), one per page; `PausedTaskService.Offer` asks Resume | Not Now | Forget Them after What's New,
   before the support reminder, and takes them off the list before resuming. Never make a task that changes or removes things pausable.
 - Kodiak Cleaner never uninstalls itself (Ted, 0.8.54, `SelfGuard`): its own entry (upgrade code's product codes, or "Kodiak Cleaner" by Ted Tabaka,

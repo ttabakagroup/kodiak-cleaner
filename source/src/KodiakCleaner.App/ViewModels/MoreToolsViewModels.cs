@@ -16,7 +16,7 @@ public sealed class EmptyFolderItem : ObservableObject
     public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
 }
 
-public sealed class EmptyFoldersViewModel : ObservableObject
+public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
 {
     private CancellationTokenSource? _cts;
 
@@ -149,6 +149,21 @@ public sealed class EmptyFoldersViewModel : ObservableObject
         }
         catch (OperationCanceledException) { task.Stopped(); Summary = "Search cancelled."; }
         finally { IsBusy = false; }
+    }
+
+    /// <summary>Pause and Resume Later (Ted, 2026-12-16): the search starts again in the same places.</summary>
+    public PausedTask? SaveForLater(RunningTask task) =>
+        task.Title != "Searching for Empty Folders" ? null
+            : new PausedTask { Page = "emptyfolders", Title = task.Title, PicksUp = false, SavedUtc = DateTime.UtcNow, Items = Places.Ticked.ToList() };
+
+    public Task ResumeAsync(PausedTask saved)
+    {
+        var roots = saved.Items.Where(Directory.Exists).ToList();
+        if (IsBusy || roots.Count == 0) return Task.CompletedTask;
+        var wanted = new HashSet<string>(roots, StringComparer.OrdinalIgnoreCase);
+        foreach (var place in Places.All) place.IsChecked = wanted.Contains(place.Path);
+        foreach (var root in roots) Places.AddFolder(root);
+        return SearchAsync();
     }
 
     /// <summary>Keeps the last folder count of one place, so the next place's count is added on top of it.</summary>
