@@ -33,6 +33,9 @@ public struct AppSettings: Codable, Equatable {
     public var closeTaskChoice = ClosePrompt.choicePause
     public var pausedKeepDays = PausedTasks.defaultKeepDays
     public var resumePausedRightAway = false
+    /// Settings > Application > Keep Reports and Logs For (Ted 2026-12-16, as Windows [General] KeepReportsDays): 7, 14, 30, 60
+    /// or 90 days for each tool's reports and the Cleaning Reports records (ReportRetention).
+    public var keepReportsDays = ReportRetention.defaultDays
     /// The Settings list's Sort By: "default" (General first, as listed) or "a-z" (Ted, 2026-10-23).
     public var settingsSort = "default"
     /// The Settings search (SettingsSearch, Ted 2026-12-09, as the Windows edition's [Settings Search]): each section on or
@@ -185,6 +188,7 @@ public struct AppSettings: Codable, Equatable {
         closeTaskChoice = get(.closeTaskChoice, d.closeTaskChoice)
         pausedKeepDays = PausedTasks.normalizeKeep(get(.pausedKeepDays, d.pausedKeepDays))
         resumePausedRightAway = get(.resumePausedRightAway, d.resumePausedRightAway)
+        keepReportsDays = ReportRetention.normalize(get(.keepReportsDays, d.keepReportsDays))
         settingsSort = get(.settingsSort, d.settingsSort)
         searchShowRecent = get(.searchShowRecent, d.searchShowRecent)
         searchShowMostChanged = get(.searchShowMostChanged, d.searchShowMostChanged)
