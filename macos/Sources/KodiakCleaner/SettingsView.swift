@@ -277,6 +277,27 @@ private struct GeneralSettings: View {
                 }.labelsHidden().frame(width: 200)
             }
         }
+        // Running Tasks (Ted 2026-12-16, as Windows 0.9.76): quitting during a task asks Pause and Resume Later, Cancel Task and
+        // Close or Keep Running (CloseGuard); details under the switch.
+        Card(title: "Running Tasks", subtitle: "What happens when you quit Kodiak Cleaner while a tool is still scanning, checking or cleaning.") {
+            SwitchRow(title: "Ask Before Closing During a Task", help: "Kodiak Cleaner doesn't quit in the middle of a task. It asks first: Pause and Resume Later saves where a scan or check is and carries on the next time it opens, Cancel Task and Close stops it cleanly, and Keep Running leaves it open. Tasks that are changing things, like cleaning or wiping, can't be paused.",
+                      isOn: $model.settings.askBeforeClosingTask)
+            PickerRow(title: "Without Asking", help: "Used while Ask Before Closing During a Task is off: what quitting during a task does. A task that can't be paused is stopped.") {
+                Picker("Without Asking", selection: $model.settings.closeTaskChoice) {
+                    ForEach(ClosePrompt.choices, id: \.0) { Text($0.1).tag($0.0) }
+                }.labelsHidden().frame(width: 200)
+            }
+            .subSetting()
+            .disabled(model.settings.askBeforeClosingTask)
+            PickerRow(title: "Keep Paused Tasks For", help: "A paused task not resumed by then is forgotten, since what it was scanning has likely changed.") {
+                Picker("Keep Paused Tasks For", selection: Binding(get: { PausedTasks.normalizeKeep(model.settings.pausedKeepDays) },
+                                                                  set: { model.settings.pausedKeepDays = $0 })) {
+                    ForEach(PausedTasks.keepDayChoices, id: \.self) { Text(PausedTasks.keepLabel($0)).tag($0) }
+                }.labelsHidden().frame(width: 200)
+            }
+            SwitchRow(title: "Resume Paused Tasks Right Away", help: "Paused tasks start again as soon as the window opens. When off, Kodiak Cleaner asks first: Resume, Not Now or Forget Them.",
+                      isOn: $model.settings.resumePausedRightAway)
+        }
         Card(title: "Settings Search", subtitle: "What the search box above the Settings pages lists, each in its own section: Recent, Most Changed, Exact Matches, then Similar Settings.") {
             PickerRow(title: "Clear Search History", help: "Forgets which settings you opened from the search and which you change most, so Recent and Most Changed start empty.") {
                 Button("Clear") {

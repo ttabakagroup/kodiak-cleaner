@@ -82,6 +82,53 @@ final class HashState: ObservableObject {
 
     func stop() { cancel?.set() }
 
+    // MARK: Pause and Resume Later (Ted 2026-12-16, as Windows 0.9.76)
+
+    /// "size|modified": a file whose hash was worked out is only kept on resume when this hasn't changed.
+    nonisolated static func stamp(_ path: String) -> String {
+        guard let info = FS.info(path) else { return "" }
+        return "\(info.size)|\(Int64(info.modified))"
+    }
+
+    /// The files, the list and the hashes done so far; resume carries on with the files not done.
+    func saveForLater() -> PausedTask? {
+        guard working, !rows.isEmpty else { return nil }
+        var data = ["list": expectedText, "kind": kind]
+        if let listFolder { data["listFolder"] = listFolder }
+        for (i, row) in rows.enumerated() {
+            guard let hashes = row.hashes else { continue }
+            data["hash:\(i)"] = HashChecker.kinds.compactMap { k in hashes.hashes[k].map { "\(k)=\($0)" } }.joined(separator: ";")
+            data["stamp:\(i)"] = HashState.stamp(row.path)
+        }
+        let done = rows.filter { $0.hashes != nil }.count
+        return PausedTask(page: "hash", title: "Working Out Hashes", picksUp: true,
+                          progress: "\(done) of \(rows.count) files done", data: data, items: rows.map(\.path))
+    }
+
+    func resume(_ task: PausedTask) {
+        guard !working else { return }
+        if rows.isEmpty && expectedText.isEmpty {
+            expectedText = task.get("list") ?? ""
+            listFolder = task.get("listFolder")
+            if let k = task.get("kind"), HashChecker.kinds.contains(k) { kind = k }
+        }
+        let known = Set(rows.map(\.path))
+        for (i, path) in task.items.enumerated() where !known.contains(path) {
+            guard let info = FS.info(path), info.kind == .file else { continue }
+            var row = Row(path: path, size: info.size)
+            if let text = task.get("hash:\(i)"), task.get("stamp:\(i)") == HashState.stamp(path) {
+                var hashes: [String: String] = [:]
+                for pair in text.split(separator: ";") {
+                    let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
+                    if parts.count == 2 { hashes[parts[0]] = parts[1] }
+                }
+                if !hashes.isEmpty { row.hashes = HashChecker.FileHashes(path: path, size: info.size, hashes: hashes) }
+            }
+            rows.append(row)
+        }
+        computeWaiting()
+    }
+
     func check(_ row: Row) -> HashChecker.Check? {
         guard let hashes = row.hashes else { return nil }
         return HashChecker.check(hashes, expected, listFolder: listFolder)
