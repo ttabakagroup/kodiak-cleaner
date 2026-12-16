@@ -106,8 +106,8 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
         }
         var dir = WindowsDir;
         return await Task.Run(() => new WindowsUpdateStatus(services,
-            WindowsUpdateRepair.FolderSize(WindowsUpdateRepair.CacheFolder(dir)),
-            WindowsUpdateRepair.OldCopies(dir).Sum(WindowsUpdateRepair.FolderSize),
+            FolderSize.Of(WindowsUpdateRepair.CacheFolder(dir)),
+            WindowsUpdateRepair.OldCopies(dir).Sum(FolderSize.Of),
             WindowsUpdateRepair.RestartPending()));
     }
 

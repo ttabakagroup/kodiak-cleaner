@@ -1,3 +1,4 @@
+using KodiakCleaner.Core.Util;
 using KodiakCleaner.Core.Tools;
 using Xunit;
 
@@ -39,7 +40,7 @@ public class WindowsUpdateRepairTests
             Assert.False(File.Exists(Path.Combine(cache + WindowsUpdateRepair.OldSuffix, "older.bin")));
             Assert.Null(WindowsUpdateRepair.MoveAside(WindowsUpdateRepair.CatrootFolder(windows))); // not there: nothing to do
 
-            Assert.Equal(1000, WindowsUpdateRepair.OldCopies(windows).Sum(WindowsUpdateRepair.FolderSize));
+            Assert.Equal(1000, WindowsUpdateRepair.OldCopies(windows).Sum(FolderSize.Of));
             var (freed, problems) = WindowsUpdateRepair.RemoveOldCopies(windows);
             Assert.Equal(1000, freed);
             Assert.Empty(problems);
@@ -66,5 +67,40 @@ public class WindowsUpdateRepairTests
         Assert.Contains("3", text);
         Assert.Equal("Not Found", WindowsUpdateRepair.StateText(""));
         Assert.Equal("Running", WindowsUpdateRepair.StateText("RUNNING"));
+    }
+}
+
+public class DriverVersionsTests
+{
+    private static DriverPackage P(string inf, string version, string date = "01/01/2024") =>
+        new(inf, "Maker", "Display", "{guid}", version, date, "Graphics " + inf, []);
+
+    [Fact]
+    public void Original_name_comes_from_the_store_folder()
+    {
+        Assert.Equal("nvlddmkm.inf", DriverVersions.OriginalName("nvlddmkm.inf_amd64_8f2e0c1d5a7b3e9f"));
+        Assert.Equal("", DriverVersions.OriginalName("nothing_here"));
+    }
+
+    [Fact]
+    public void Keeps_the_newest_and_every_version_in_use()
+    {
+        var packages = new[] { P("oem1.inf", "31.0.15.1000"), P("oem2.inf", "31.0.15.3699"), P("oem3.inf", "30.0.1.1"), P("oem4.inf", "9.9"), P("oem5.inf", "1.0") };
+        var original = new Dictionary<string, string>
+        {
+            ["oem1.inf"] = "nv.inf", ["oem2.inf"] = "nv.inf", ["oem3.inf"] = "nv.inf", ["oem4.inf"] = "audio.inf", // oem5 unknown: never offered
+        };
+        var old = DriverVersions.Old(packages, original, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "OEM3.inf" });
+        var only = Assert.Single(old);
+        Assert.Equal("oem1.inf", only.PublishedName);
+        Assert.Equal("31.0.15.3699", only.KeptVersion);
+    }
+
+    [Fact]
+    public void Same_version_breaks_ties_by_date()
+    {
+        var old = DriverVersions.Old(new[] { P("oem1.inf", "1.0", "01/01/2023"), P("oem2.inf", "1.0", "06/01/2024") },
+            new Dictionary<string, string> { ["oem1.inf"] = "a.inf", ["oem2.inf"] = "a.inf" }, new HashSet<string>());
+        Assert.Equal("oem1.inf", Assert.Single(old).PublishedName);
     }
 }

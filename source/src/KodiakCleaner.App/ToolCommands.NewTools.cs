@@ -50,8 +50,16 @@ public static partial class Cli
 
     private static int DriverBackupCommand(ToolArgs t)
     {
-        var action = t.Action("list", "list", "backup");
+        var action = t.Action("list", "list", "backup", "oldversions");
         var drivers = DriverTools.ListPackages().OrderBy(p => p.Provider, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Description, StringComparer.OrdinalIgnoreCase).ToList();
+        if (action == "oldversions")
+        {
+            var originalOf = DriverTools.StoreFolders().ToDictionary(f => f.Key, f => DriverVersions.OriginalName(f.Value), StringComparer.OrdinalIgnoreCase);
+            return Table(t, new[] { "Device", "Maker", "Old Version", "Newest Version", "Package" },
+                DriverVersions.Old(drivers, originalOf, DriverTools.AllPackagesInUse()).Select(o => Row(o.Description, o.Provider, o.Version, o.KeptVersion, o.PublishedName)),
+                "No old driver versions: each driver has one copy, or the older ones are still in use.",
+                "Remove them in the window (Driver Backup, Advanced, Remove Old Versions): they're backed up first.");
+        }
         if (action == "list")
             return Table(t, new[] { "Device", "Maker", "Kind", "Version", "Package" },
                 drivers.Select(d => Row(d.Description, d.Provider, d.ClassName, d.Version, d.PublishedName)), "No drivers besides Windows' own were found.");

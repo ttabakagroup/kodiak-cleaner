@@ -122,7 +122,7 @@ public static class WindowsUpdateRepair
         var problems = new List<string>();
         foreach (var dir in OldCopies(windowsDir).ToList())
         {
-            var size = FolderSize(dir);
+            var size = FolderSize.Of(dir);
             try
             {
                 Directory.Delete(dir, recursive: true);
@@ -134,24 +134,6 @@ public static class WindowsUpdateRepair
             }
         }
         return (freed, problems);
-    }
-
-    /// <summary>The bytes of every file under <paramref name="dir"/>; folders it can't read count as 0.</summary>
-    public static long FolderSize(string dir)
-    {
-        if (!Directory.Exists(dir)) return 0;
-        long total = 0;
-        var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        try
-        {
-            foreach (var f in new DirectoryInfo(dir).EnumerateFiles("*", options))
-            {
-                try { total += f.Length; }
-                catch (IOException) { }
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        return total;
     }
 
     /// <summary>"Running", "Stopped", "Starting"... from <c>sc query</c>'s state word; "Not Found" when the service isn't there.</summary>

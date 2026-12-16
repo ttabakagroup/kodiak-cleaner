@@ -24,7 +24,15 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
         OpenBackupCommand = new RelayCommand(() => Elevation.OpenFolder(SelectedBackup?.Path ?? Settings.Data.Drivers), () => SelectedBackup is not null);
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
         OpenReportsCommand = new RelayCommand(() => ToolReports.Open("Driver Backup"));
+        RemoveOldVersionsCommand = new RelayCommand(() => _ = RemoveOldVersionsAsync(), () => !IsBusy && OldVersions.Count > 0);
     }
+
+    /// <summary>Older, unused copies of drivers in the driver store (Remove Old Driver Versions, Advanced).</summary>
+    public ObservableCollection<OldDriverVersion> OldVersions { get; } = new();
+    public ICommand RemoveOldVersionsCommand { get; }
+
+    private string _oldVersionsText = "";
+    public string OldVersionsText { get => _oldVersionsText; private set => Set(ref _oldVersionsText, value); }
 
     public ObservableCollection<DriverPackage> Drivers { get; } = new();
     public ObservableCollection<DriverBackupFolder> Backups { get; } = new();
@@ -74,9 +82,19 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
         using var task = BackgroundTasks.Start(this, "Reading Installed Drivers");
         try
         {
-            var (drivers, backups) = await Task.Run(() => (
-                DriverTools.ListPackages().OrderBy(p => p.Provider, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Description, StringComparer.OrdinalIgnoreCase).ToList(),
-                DriverBackup.FindBackups(Settings.Data.Drivers).Where(b => b.Name.StartsWith(DriverBackup.Prefix, StringComparison.OrdinalIgnoreCase)).ToList()));
+            var (drivers, backups, old) = await Task.Run(() =>
+            {
+                var list = DriverTools.ListPackages().OrderBy(p => p.Provider, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Description, StringComparer.OrdinalIgnoreCase).ToList();
+                return (list,
+                    DriverBackup.FindBackups(Settings.Data.Drivers).Where(b => b.Name.StartsWith(DriverBackup.Prefix, StringComparison.OrdinalIgnoreCase)).ToList(),
+                    FindOldVersions(list));
+            });
+            OldVersions.Clear();
+            foreach (var o in old) OldVersions.Add(o);
+            long oldBytes = old.Sum(o => o.Bytes);
+            OldVersionsText = old.Count == 0
+                ? "No old versions: Windows keeps only one copy of each driver, or the older ones are still in use."
+                : $"{old.Count:N0} older version{(old.Count == 1 ? "" : "s")} of drivers no device uses{(oldBytes > 0 ? $" ({ByteSize.Format(oldBytes)})" : "")}. The newest version of each driver and every version a device uses stay.";
             Drivers.Clear();
             foreach (var d in drivers) Drivers.Add(d);
             Backups.Clear();
@@ -89,6 +107,75 @@ public sealed class DriverBackupViewModel : ObservableObject, ILoadOnFirstVisit
         }
         finally { IsBusy = false; }
     }
+
+    /// <summary>The old versions, each with its driver store folder's size.</summary>
+    private static List<OldDriverVersion> FindOldVersions(List<DriverPackage> packages)
+    {
+        var folders = DriverTools.StoreFolders();
+        var originalOf = folders.ToDictionary(f => f.Key, f => DriverVersions.OriginalName(f.Value), StringComparer.OrdinalIgnoreCase);
+        return DriverVersions.Old(packages, originalOf, DriverTools.AllPackagesInUse())
+            .Select(o => o with { Bytes = folders.TryGetValue(o.PublishedName, out var f) ? FolderSize.Of(DriverTools.StoreFolderPath(f)) : 0 })
+            .ToList();
+    }
+
+    /// <summary>
+    /// Backs up the old versions to Backups\Drivers\Old Driver Versions yyyy-MM-dd HHmm (with Restore Drivers.cmd), then asks Windows to
+    /// delete each one. Windows refuses any a device still needs.
+    /// </summary>
+    private async Task RemoveOldVersionsAsync()
+    {
+        var old = OldVersions.ToList();
+        if (old.Count == 0) return;
+        if (!Elevation.IsAdministrator)
+        {
+            Elevation.OfferRestart("Removing drivers from Windows' driver store needs administrator rights.");
+            return;
+        }
+        long bytes = old.Sum(o => o.Bytes);
+        if (!Dialogs.Delete($"Remove {old.Count:N0} older driver version{(old.Count == 1 ? "" : "s")}{(bytes > 0 ? $" ({ByteSize.Format(bytes)})" : "")} from Windows' driver store?\n\n" +
+                            string.Join("\n", old.Take(12).Select(o => $"•  {o.Description} {o.Version} (newest: {o.KeptVersion})")) + (old.Count > 12 ? "\n…" : "") +
+                            "\n\nThey're backed up first, and Windows refuses any a device still needs.", "Remove Old Driver Versions")) return;
+        IsBusy = true;
+        var folder = Path.Combine(Settings.Data.Drivers, DriverVersionsFolder + DateTime.Now.ToString("yyyy-MM-dd HHmm", System.Globalization.CultureInfo.InvariantCulture));
+        var lines = new List<string>();
+        int removed = 0;
+        long freed = 0;
+        using (var task = BackgroundTasks.Start(this, "Removing Old Driver Versions"))
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                for (int i = 0; i < old.Count; i++)
+                {
+                    var o = old[i];
+                    task.Step(i, old.Count);
+                    task.SetStep(new TaskStep("driverbackup.removeold", $"Driver {i + 1} of {old.Count}: {o.Description} {o.Version}",
+                        "Windows copies the old version out of its driver store, then deletes it.", StepTime.Range(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(20))));
+                    bool saved = await Task.Run(() => DriverTools.ExportPackage(o.PublishedName, Path.Combine(folder, DriverBackup.PackageFolder(o.Package))));
+                    if (!saved) { lines.Add($"  {o.Description} {o.Version} ({o.PublishedName}): Kept (Couldn't Back It Up)"); continue; }
+                    var (ok, output) = await Task.Run(() => DriverTools.DeleteUnusedPackage(o.PublishedName));
+                    if (ok) { removed++; freed += o.Bytes; }
+                    lines.Add($"  {o.Description} {o.Version} ({o.PublishedName}): " + (ok ? "Removed" : "Kept: " + (output.Split('\n').LastOrDefault(l => l.Trim().Length > 0)?.Trim() ?? "Windows refused")));
+                }
+                task.Step(old.Count, old.Count);
+                await File.WriteAllTextAsync(Path.Combine(folder, DriverBackup.ListFile), DriverBackup.ListCsv(old.Select(o => o.Package)));
+                await File.WriteAllTextAsync(Path.Combine(folder, DriverBackup.RestoreFile), DriverBackup.RestoreScript());
+                Result = $"Removed {removed:N0} of {old.Count:N0} old driver versions" + (freed > 0 ? $" ({ByteSize.Format(freed)} freed)" : "") +
+                         $". They're backed up in {folder}." + (removed < old.Count ? " Windows kept the rest; Open Reports says why." : "");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Result = "Nothing was removed: the backup folder couldn't be made (" + e.Message + ").";
+            }
+            finally { IsBusy = false; }
+        }
+        ActivityLog.Write("Driver Backup", Result);
+        ToolReports.Save("Driver Backup", "Remove Old Driver Versions", new[] { Result, "" }.Concat(lines));
+        await LoadAsync();
+    }
+
+    /// <summary>The backup folder name for Remove Old Driver Versions (not counted as a Driver Backup).</summary>
+    public const string DriverVersionsFolder = "Old Driver Versions ";
 
     private void BackUpTo()
     {
