@@ -171,16 +171,25 @@ struct ShredderView: View {
             HStack(alignment: .top) {
                 PageHeader(title: "File Shredder", subtitle: "Delete files so they can't be brought back. Drop files or folders here, add them, or right-click them in Finder.")
                 Spacer()
-                Button("Add Files…") { state.chooseFiles(folders: false) }.kcButton(.secondary)
+                // Same order as Windows (audit 2026-12-15).
                 Button("Add Folder…") { state.chooseFiles(folders: true) }.kcButton(.secondary)
+                Button("Add Files…") { state.chooseFiles(folders: false) }.kcButton(.secondary)
             }
-            HStack(spacing: 12) {
-                Button("Shred Files") { state.ask() }.kcButton(.danger).disabled(state.items.isEmpty || state.working)
-                if state.working { Button("Stop") { state.cancel() }.kcButton(.secondary) }
-                Caption(state.status)
-                Spacer(minLength: 0)
+            // The Windows layout (audit 2026-12-15): one card with what's ready, the SSD note, and Shred Files (the accent
+            // button, as Windows; the question before shredding is the danger one) on the right.
+            Card {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(state.status.isEmpty ? (state.items.isEmpty ? "Nothing added yet." : "\(state.items.count) item\(state.items.count == 1 ? "" : "s") ready to shred.") : state.status)
+                            .font(theme.display(17)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+                        Caption(FileShredder.flashNote)
+                    }
+                    Spacer(minLength: 12)
+                    if state.working { Button("Stop") { state.cancel() }.kcButton(.secondary) }
+                    Button("Shred Files") { state.ask() }.kcButton(.primary).disabled(state.items.isEmpty || state.working)
+                }
+                ProgressView(value: state.fraction).tint(theme.accent).opacity(state.working ? 1 : 0)
             }
-            if state.working { ProgressView(value: state.fraction).tint(theme.accent) }
             HStack {
                 Text("Files and Folders to Shred").font(theme.display(17)).foregroundStyle(theme.text)
                 Spacer()
@@ -195,8 +204,10 @@ struct ShredderView: View {
                     menu: { keys in
                         [("Remove from List", !state.working, { state.remove(Set(keys)) }),
                          ("Show in Finder", true, { NSWorkspace.shared.activateFileViewerSelecting(keys.map { URL(fileURLWithPath: $0) }) })]
-                    })
-                .frame(minHeight: 220, maxHeight: 380)
+                    },
+                    emptyTitle: "Nothing to Shred Yet",
+                    emptyAction: ("Add Files", { state.chooseFiles(folders: false) }))
+                .frame(minHeight: 260, maxHeight: 420)
                 .dropDestination(for: URL.self) { urls, _ in
                     state.add(urls.filter(\.isFileURL).map(\.path))
                     return true
@@ -208,7 +219,6 @@ struct ShredderView: View {
                 SwitchRow(title: "Add Shred to the Right-Click Menu",
                           help: "Right-click files or folders in Finder and choose Quick Actions > Shred with Kodiak Cleaner. They open here; nothing is shredded until you click Shred Files.",
                           isOn: Binding(get: { state.quickAction }, set: { state.setQuickAction($0) }))
-                Caption(FileShredder.flashNote)
             }
         }
     }

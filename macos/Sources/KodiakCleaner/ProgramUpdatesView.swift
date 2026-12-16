@@ -68,7 +68,7 @@ struct ProgramUpdatesView: View {
         let allowed = model.settings.programUpdatesAllowed
         let ticked = state.upgrades.filter { state.ticked.contains($0.id) }
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Program Updates", subtitle: "The programs on this Mac that have a newer version, from Homebrew, the App Store and Software Update. Update All brings them up to date in one click.")
+            PageHeader(title: "Apps and Updates", subtitle: "The programs on this Mac that have a newer version, from Homebrew, the App Store and Software Update. Update All brings them up to date in one click.")
             if !allowed {
                 Card(title: "Check for Updates Online?", subtitle: "Homebrew, the App Store (with mas installed) and Software Update look up the newest versions online, as they do when you update them yourself. Kodiak Cleaner itself sends nothing.") {
                     Button("Turn Program Updates On") {

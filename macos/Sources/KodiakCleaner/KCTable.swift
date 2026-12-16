@@ -14,6 +14,9 @@ struct KCTable: View {
     var menu: (([String]) -> [(String, Bool, () -> Void)])? = nil
     /// Double-click (Archives opens a folder or file, as Windows).
     var activate: ((String) -> Void)? = nil
+    /// The Windows edition's empty list (audit 2026-12-15): a centred title above the note and the page's main action under it.
+    var emptyTitle: String? = nil
+    var emptyAction: (label: String, action: () -> Void)? = nil
     @State private var anchor: String?
     @Environment(\.theme) private var theme
 
@@ -41,7 +44,18 @@ struct KCTable: View {
                             .accessibilityElement(children: .combine)
                             .accessibilityAddTraits(on ? .isSelected : [])
                     }
-                    if rows.isEmpty { Caption(empty).padding(14).frame(maxWidth: .infinity, alignment: .leading) }
+                    if rows.isEmpty {
+                        if emptyTitle != nil || emptyAction != nil {
+                            VStack(spacing: 8) {
+                                if let emptyTitle { Text(emptyTitle).font(theme.body(15, weight: .semibold)).foregroundStyle(theme.text) }
+                                Text(empty).font(theme.body(13)).foregroundStyle(theme.muted).multilineTextAlignment(.center).frame(maxWidth: 460)
+                                if let emptyAction { Button(emptyAction.label, action: emptyAction.action).kcButton(.secondary) }
+                            }
+                            .padding(.vertical, 40).padding(.horizontal, 14).frame(maxWidth: .infinity)
+                        } else {
+                            Caption(empty).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
                 }
             }
         }

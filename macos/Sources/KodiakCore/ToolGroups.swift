@@ -4,24 +4,30 @@ import Foundation
 /// Windows edition's ToolGroups). With Group the Tools on (the default), the Tools list shows the headings A to Z, each tool under
 /// its own; inside a heading the tools keep the Tools order.
 public enum ToolGroups {
+    public static let backup = "Backup and Moving"
     public static let cleaning = "Cleaning"
     public static let discs = "Discs and Images"
     public static let drives = "Drives"
     public static let files = "Files and Space"
+    public static let privacy = "Privacy and Security"
+    public static let programs = "Programs and Apps"
     public static let repair = "Repair and History"
     public static let speed = "Speed and Startup"
 
     /// Headings A to Z, as the sidebar shows them.
-    public static let order = [cleaning, discs, drives, files, repair, speed]
+    public static let order = [backup, cleaning, discs, drives, files, privacy, programs, repair, speed]
 
-    /// Page key to heading.
+    /// Page key to heading (the same headings as Windows since the 2026-12-15 audit).
     public static let byKey: [String: String] = [
-        "checkup": cleaning, "cleaner": cleaning, "hosts": cleaning, "privacyswitches": cleaning, "schedule": cleaning,
+        "movepc": backup,
+        "checkup": cleaning, "cleaner": cleaning, "schedule": cleaning,
         "archives": discs, "burner": discs, "usbwriter": discs, "virtualdrives": discs,
         "drivehealth": drives, "wiper": drives, "integrity": drives, "sectors": drives,
-        "disk": files, "duplicates": files, "shredder": files, "empty": files, "fonts": files, "hash": files, "large": files, "rename": files,
-        "crashwake": repair, "movepc": repair, "network": repair, "programs": repair, "programupdates": repair, "updatehistory": repair,
-        "boottimer": speed, "extensions": speed, "rightclick": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
+        "disk": files, "duplicates": files, "empty": files, "hash": files, "large": files, "rename": files,
+        "hosts": privacy, "privacyswitches": privacy, "shredder": privacy,
+        "extensions": programs, "fonts": programs, "programs": programs, "programupdates": programs, "rightclick": programs,
+        "crashwake": repair, "network": repair, "updatehistory": repair,
+        "boottimer": speed, "startup": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
     ]
 
     /// Extra words Find a Tool matches besides the page's own name (what people call the job).
@@ -30,6 +36,7 @@ public enum ToolGroups {
         "cleaner": "junk temp temporary cache browser cookies history space clean",
         "schedule": "schedule timer automatic every day week clean later",
         "triggers": "startup start boot slow login sign-in launch agents daemons login items cron",
+        "startup": "startup start login log in launch agents login items programs slow turn off",
         "programs": "programs apps uninstall remove software installed applications",
         "archives": "zip 7z rar tar iso dmg extract compress archive unzip open image",
         "boottimer": "boot slow start startup time how long",

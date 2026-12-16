@@ -57,6 +57,7 @@ final class ReadyToolsRunner: ObservableObject {
         "usbwriter": Entry(loaded: { UsbWriterState.shared.loaded }, load: { UsbWriterState.shared.load() }, idle: { !UsbWriterState.shared.busy }, free: nil),
         "wiper": Entry(loaded: { WiperModel.shared.loaded }, load: { WiperModel.shared.refresh() }, idle: { !WiperModel.shared.busy }, free: nil),
         "triggers": Entry(loaded: { AppModel.shared.triggersLoaded }, load: { AppModel.shared.loadTriggers() }, idle: { true }, free: nil),
+        "startup": Entry(loaded: { AppModel.shared.triggersLoaded }, load: { AppModel.shared.loadTriggers() }, idle: { true }, free: nil),
     ]
 
     private var started = false

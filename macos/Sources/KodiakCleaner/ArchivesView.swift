@@ -278,7 +278,7 @@ struct ArchivesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Archives", subtitle: "Look inside archives (ZIP, 7Z, RAR and more) and disc images (ISO): take files out, add, change or delete them, or save as another format. Files only change when you click Save.")
+            PageHeader(title: "Archives and Discs", subtitle: "Look inside archives (ZIP, 7Z, RAR and more) and disc images (ISO): take files out, add, change or delete them, or save as another format. Files only change when you click Save.")
             toolbar
             if !state.busy.isEmpty {
                 HStack(spacing: 8) { ProgressView().controlSize(.small); Caption(state.busy) }

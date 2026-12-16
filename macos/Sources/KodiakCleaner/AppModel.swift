@@ -3,10 +3,10 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, archives, boottimer, crashwake, shredder, movepc, network, extensions, checkup, drivehealth, fonts, hosts, integrity, privacyswitches, programupdates, rightclick, usbwriter, virtualdrives, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, archives, boottimer, crashwake, shredder, movepc, network, extensions, checkup, drivehealth, fonts, hosts, integrity, privacyswitches, programupdates, rightclick, usbwriter, virtualdrives, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, startup, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.archives, .boottimer, .extensions, .checkup, .crashwake, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .shredder, .fonts, .hash, .hosts, .integrity, .large, .movepc, .network, .privacyswitches, .programupdates, .rightclick, .usbwriter, .virtualdrives, .triggers, .wiper]
+    static let tools: [Page] = [.archives, .boottimer, .extensions, .checkup, .crashwake, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .shredder, .fonts, .hash, .hosts, .integrity, .large, .movepc, .network, .privacyswitches, .programupdates, .rightclick, .usbwriter, .virtualdrives, .startup, .triggers, .wiper]
 
     var title: String {
         switch self {
@@ -22,9 +22,9 @@ enum Page: String, CaseIterable {
         case .hosts: return "Hosts File"
         case .privacyswitches: return "Privacy Switches"
         case .rightclick: return "Right-Click Menu Cleanup"
-        case .programupdates: return "Program Updates"
+        case .programupdates: return "Apps and Updates"
         case .virtualdrives: return "Virtual Drives"
-        case .archives: return "Archives"
+        case .archives: return "Archives and Discs"
         case .usbwriter: return "USB Writer"
         case .integrity: return "Integrity Check"
         case .rename: return "Mass Rename"
@@ -34,6 +34,7 @@ enum Page: String, CaseIterable {
         case .extensions: return "Browser Extensions"
         case .cleaner: return "Cleaner"
         case .schedule: return "Scheduled Cleaning"
+        case .startup: return "Startup"
         case .triggers: return "Triggers"
         case .wiper: return "Drive Wiper"
         case .disk: return "Disk Analyzer"
@@ -74,6 +75,7 @@ enum Page: String, CaseIterable {
         case .extensions: return "puzzlepiece.extension"
         case .cleaner: return "sparkles"
         case .schedule: return "alarm"
+        case .startup: return "power.circle"
         case .triggers: return "bolt.horizontal.circle"
         case .wiper: return "externaldrive.badge.xmark"
         case .disk: return "chart.pie"

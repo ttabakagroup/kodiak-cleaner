@@ -62,11 +62,14 @@ struct Sidebar: View {
             Button { model.page = .home } label: {
                 HStack(spacing: 10) {
                     LogoView(size: 40)
-                    VStack(alignment: .leading, spacing: 0) {
+                    // One line, as Windows and Linux (audit 2026-12-15: it wrapped onto two).
+                    HStack(spacing: 5) {
                         Text("Kodiak").foregroundStyle(theme.brand1)
                         Text("Cleaner").foregroundStyle(theme.brand2)
                     }
-                    .font(theme.display(23))
+                    .font(theme.display(21))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 }
             }
             .buttonStyle(.plain)
@@ -74,7 +77,7 @@ struct Sidebar: View {
             .accessibilityLabel("Kodiak Cleaner, Getting Started")
             .padding(.bottom, 10)
 
-            SearchField(prompt: "Find a Tool", text: $model.toolSearch, focusRequest: model.findToolRequest, width: nil) {
+            SearchField(prompt: "Find a Tool (⌘K)", text: $model.toolSearch, focusRequest: model.findToolRequest, width: nil) {
                 if let first = matches.first { open(first) } else if !query.isEmpty { searchSettings() }
             }
             .help("Find a Tool (⌘K)")
