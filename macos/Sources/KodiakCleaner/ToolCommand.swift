@@ -276,9 +276,12 @@ enum ToolCommand {
     }
 
     /// --startup: Triggers limited to what starts at login (launch agents), as the Startup page.
-    static func startup(_ a: Args) -> Int32 { triggers(a, startupOnly: true) }
+    static func startup(_ a: Args) -> Int32 { listTriggers(a, startupOnly: true) }
 
-    static func triggers(_ a: Args, startupOnly: Bool = false) -> Int32 {
+    // No default parameter: a function with one isn't (Args) -> Int32, and the tools table then crashes the compiler.
+    static func triggers(_ a: Args) -> Int32 { listTriggers(a, startupOnly: false) }
+
+    static func listTriggers(_ a: Args, startupOnly: Bool) -> Int32 {
         let found = Triggers.list(includeSystem: a.has("system") || startupOnly, includeApple: false)
         let all = startupOnly ? found.filter { [.userAgent, .globalAgent].contains($0.kind) } : found
         let action = a.action("list", ["list", "on", "off"])
