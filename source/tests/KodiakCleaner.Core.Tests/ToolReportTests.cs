@@ -93,7 +93,7 @@ public class ToolReportTests
 
     /// <summary>
     /// Ted, 2026-12-16: "Save Report and Open Reports in the same area". On every page that saves or exports a report, Open Reports
-    /// is in the same row, within a few lines of the XAML, and the folder button is always called Open Reports (never Open Reports
+    /// (Cleaning Reports on the Cleaner) is in the same row, within a few lines of the XAML, and the folder button is always called Open Reports (never Open Reports
     /// Folder or Open Folder for reports).
     /// </summary>
     [Fact]
@@ -109,7 +109,9 @@ public class ToolReportTests
             {
                 if (!lines[i].Contains("Text=\"Save Report\"") && !lines[i].Contains("Text=\"Export Report\"")) continue;
                 var near = lines.Skip(Math.Max(0, i - 25)).Take(50);
-                Assert.True(near.Any(l => l.Contains("Text=\"Open Reports\"")), $"{name} line {i + 1}: Open Reports isn't beside it");
+                // The Cleaner's is Cleaning Reports: that page lists every cleaning and has Open Reports itself.
+                Assert.True(near.Any(l => l.Contains("Text=\"Open Reports\"") || l.Contains("Text=\"Cleaning Reports\"")),
+                    $"{name} line {i + 1}: Open Reports isn't beside it");
             }
         }
     }

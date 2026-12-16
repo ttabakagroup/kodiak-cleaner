@@ -97,7 +97,6 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows, IPausableTas
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
         ResetCommand = new RelayCommand(ResetToDefault, () => !IsBusy);
         SaveReportCommand = new RelayCommand(SaveReport, () => !IsBusy && _report is not null);
-        OpenReportsCommand = new RelayCommand(() => { Directory.CreateDirectory(CleanReports.Folder); Elevation.OpenFolder(CleanReports.Folder); });
         ReportsCommand = new RelayCommand(CleaningReportsWindow.ShowOrActivate);
         ScheduleCommand = new RelayCommand(() =>
         {
@@ -223,8 +222,6 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows, IPausableTas
     public ICommand ResetCommand { get; }
     public ICommand DeepCleanCommand { get; }
     public ICommand SaveReportCommand { get; }
-    /// <summary>Open Reports beside Save Report (Ted, 2026-12-16): Reports\Cleaning Reports, where Save Report and every detailed report go.</summary>
-    public ICommand OpenReportsCommand { get; }
 
     private CleanReport? _report;
     /// <summary>

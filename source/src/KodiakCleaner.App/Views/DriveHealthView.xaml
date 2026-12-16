@@ -49,7 +49,7 @@
                 </Border>
                 <TextBlock Text="{Binding ViewHint}" Style="{StaticResource Caption}" Margin="2,4,0,0" />
             </StackPanel>
-            <Button DockPanel.Dock="Left" Command="{Binding SaveReportCommand}"
+            <Button DockPanel.Dock="Left" Command="{Binding SaveReportCommand}" VerticalAlignment="Top"
                     ToolTip="Saves the chosen drive's report as a web page and a text file, then opens it">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -57,14 +57,14 @@
                 </StackPanel>
             </Button>
             <!-- Save Report and Open Reports side by side (Ted, 2026-12-16: "Save Report and Open Reports in the same area"). -->
-            <Button DockPanel.Dock="Left" Command="{Binding OpenReportsCommand}"
+            <Button DockPanel.Dock="Left" Command="{Binding OpenReportsCommand}" VerticalAlignment="Top"
                     ToolTip="Reports and each drive's history are kept here">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Open Reports" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Left" Content="Stop" Command="{Binding StopCommand}"
+            <Button DockPanel.Dock="Left" Content="Stop" Command="{Binding StopCommand}" VerticalAlignment="Top"
                     Visibility="{Binding CanStop, Converter={StaticResource BoolToVis}}" />
         </DockPanel>
 

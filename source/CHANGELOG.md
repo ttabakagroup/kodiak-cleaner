@@ -22,7 +22,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - Deleted File Recovery now also reads FAT32 and exFAT drives, like memory cards and USB sticks.
 
 ### Improved
-- Report buttons are together: Open Reports now sits right beside Save Report on Drive Health, Update History and the Cleaner (new there), and beside Export Report on System Information, with Copy to Clipboard in the same card. Cleaning Reports' folder button is called Open Reports too, and Deleted File Recovery's has its folder icon like the rest.
+- Report buttons are together: Open Reports now sits right beside Save Report on Drive Health and Update History, the Cleaner's Cleaning Reports button moved up beside Save Report, and Open Reports sits beside Export Report on System Information, with Copy to Clipboard in the same card. Cleaning Reports' folder button is called Open Reports too, and Deleted File Recovery's has its folder icon like the rest.
 - The activity log now notes a Drive Speed Test that fails, a Deleted File Recovery search that fails or is stopped, Windows Update Repair steps that were skipped, and Keep Running in the question before closing, so a problem can be traced afterwards.
 - File Shredder, Privacy Switches and Mass Rename save a report too, each with an Open Reports button. File Shredder's report gives the counts and names only files that couldn't be shredded, never the ones it shredded. Mass Rename's lists each old name beside its new one, including Undo Last Rename. Privacy Switches' lists what changed and every switch as it is now.
 - Keep Reports and Logs For now also covers each tool's reports, which are cleared when Kodiak Cleaner starts as well as when the next one is saved.
