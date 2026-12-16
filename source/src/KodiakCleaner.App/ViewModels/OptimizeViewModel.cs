@@ -209,6 +209,7 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, $"{verb} Drives");
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         var problems = new List<string>();
         int done = 0;
         try

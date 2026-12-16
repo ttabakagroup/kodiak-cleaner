@@ -12,7 +12,7 @@ namespace KodiakCleaner.App.ViewModels;
 /// Tools › Hash Checker (Ted, 2026-10-23): add or drop files, see their MD5, SHA-1, SHA-256, SHA-384 and SHA-512, and check them
 /// against a pasted or loaded list of hashes. Files are only read; nothing goes online. Ctrl+F jumps to the search box.
 /// </summary>
-public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, ITickRows
+public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, ITickRows, IPausableTask
 {
     /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
     public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
@@ -334,6 +334,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Computing Hashes");
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         var token = _cts.Token;
         int done = 0, failed = 0;
         try
@@ -380,6 +381,68 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
             CommandManager.InvalidateRequerySuggested(); // Save and Copy can be used now, without waiting for a click
             if (Filter.Length > 0) View.Refresh(); // hashes found since the search was typed can match it now
         }
+    }
+
+    // ---------- Pause and Resume Later (Ted, 2026-12-16): the files already hashed are kept, the rest are hashed next time ----------
+
+    public PausedTask? SaveForLater(RunningTask task)
+    {
+        if (task.Title != "Computing Hashes" || Files.Count == 0) return null;
+        var data = new Dictionary<string, string> { ["list"] = ExpectedText, ["listFolder"] = _listFolder ?? "" };
+        var items = new List<string>();
+        int done = 0;
+        foreach (var f in Files.ToList())
+        {
+            if (f.Hashes is { } hashes)
+            {
+                data["hash:" + items.Count] = string.Join(";", hashes.Select(h => $"{h.Key}={h.Value}"));
+                data["stamp:" + items.Count] = f.Stamp;
+                done++;
+            }
+            items.Add(f.Path);
+        }
+        return new PausedTask
+        {
+            Page = "hash", Title = task.Title, PicksUp = true, SavedUtc = DateTime.UtcNow, Data = data, Items = items,
+            Progress = $"{done:N0} of {items.Count:N0} files done",
+        };
+    }
+
+    public async Task ResumeAsync(PausedTask saved)
+    {
+        if (IsBusy) return;
+        ExpectedText = saved.Get("list") ?? "";
+        var folder = saved.Get("listFolder");
+        _listFolder = string.IsNullOrEmpty(folder) ? null : folder;
+        var known = new HashSet<string>(Files.Select(f => f.Path), StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < saved.Items.Count; i++)
+        {
+            var path = saved.Items[i];
+            if (!File.Exists(path) || !known.Add(path)) continue;
+            var row = new HashFileRow(path, ShownKind);
+            // A file hashed before the pause keeps its hashes only if it hasn't changed since (same size and time).
+            if (saved.Get("hash:" + i) is { } text && saved.Get("stamp:" + i) == row.Stamp && ParseHashes(text) is { Count: > 0 } hashes)
+            {
+                row.SetHashes(new FileHashes(path, row.Bytes, hashes));
+                row.Check(_expected, _listFolder);
+            }
+            Files.Add(row);
+        }
+        OnPropertyChanged(nameof(AllChecked));
+        OnPropertyChanged(nameof(ShowCompute));
+        UpdateListSummary();
+        await ComputeAsync();
+    }
+
+    private static Dictionary<HashKind, string> ParseHashes(string text)
+    {
+        var all = new Dictionary<HashKind, string>();
+        foreach (var part in text.Split(';'))
+        {
+            var eq = part.IndexOf('=');
+            if (eq > 0 && Enum.TryParse<HashKind>(part[..eq], out var kind) && part[(eq + 1)..] is { Length: > 0 } value) all[kind] = value;
+        }
+        return all;
     }
 
     private void CheckAll()
@@ -556,6 +619,9 @@ public sealed class HashFileRow : ObservableObject
     }
 
     private readonly DateTime? _created, _modified;
+
+    /// <summary>Size and last-change time, so a file hashed before a pause is hashed again if it changed since.</summary>
+    internal string Stamp => $"{Bytes}|{_modified?.ToUniversalTime().Ticks ?? 0}";
 
     /// <summary>Everything about the file besides its hashes, shown above them in its details.</summary>
     public IReadOnlyList<FileFact> Facts => new List<FileFact>

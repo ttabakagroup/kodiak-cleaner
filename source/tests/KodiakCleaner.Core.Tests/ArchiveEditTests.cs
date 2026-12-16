@@ -180,7 +180,7 @@ public class ArchivesRoundFourTests
     {
         var tasks = Repo.Read("src", "KodiakCleaner.App", "BackgroundTasks.cs");
         Assert.Contains("AddPendingSource", tasks);
-        Assert.Contains("defaultButton: 1, cancelButton: 1", tasks); // Keep Open is the default
+        Assert.Contains("question.DefaultButton, question.CancelButton", tasks); // Keep Running / Keep Open is the default (ClosePrompt)
         var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "ArchivesViewModel.cs");
         Assert.Contains("BackgroundTasks.AddPendingSource(PendingWork)", vm);
         Assert.Contains("aren't saved", vm);

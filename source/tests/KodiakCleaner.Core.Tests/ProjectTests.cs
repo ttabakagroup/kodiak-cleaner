@@ -589,9 +589,58 @@ public class BackgroundTaskTests
         var window = Repo.Read("src", "KodiakCleaner.App", "MainWindow.xaml.cs");
         Assert.Contains("BackgroundTasks.ConfirmStop()", window);
         var tasks = Repo.Read("src", "KodiakCleaner.App", "BackgroundTasks.cs");
-        Assert.Contains("\"Keep Open\" }, defaultButton: 1, cancelButton: 1", tasks);
+        // Keep Running is the default and what Esc means (Ted, 2026-12-16; ClosePrompt makes the buttons).
+        Assert.Contains("ClosePrompt.For(", tasks);
+        Assert.Contains("question.DefaultButton, question.CancelButton", tasks);
         Assert.Contains("MainWindow.ConfirmExit()", Repo.Read("src", "KodiakCleaner.App", "TrayIcon.cs"));
         Assert.Contains("MainWindow.ConfirmExit(\"Restart\")", Repo.Read("src", "KodiakCleaner.App", "Elevation.cs"));
+    }
+
+    /// <summary>
+    /// Cancel Task and Close stops tasks cleanly (Ted, 2026-12-16): every page that makes a CancellationTokenSource for a task
+    /// hands it to the task as its Stopper, so closing can ask it to stop and wait for it to tidy up.
+    /// </summary>
+    [Fact]
+    public void Every_task_with_a_cancel_hands_it_to_close()
+    {
+        var dir = Path.Combine(Repo.Root, "src", "KodiakCleaner.App", "ViewModels");
+        foreach (var file in Directory.GetFiles(dir, "*.cs"))
+        {
+            var lines = File.ReadAllLines(file);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(lines[i], @"using var (\w+) = (?:\w+ = )?BackgroundTasks\.Start\(");
+                if (!m.Success) continue;
+                var near = string.Join("\n", lines.Skip(Math.Max(0, i - 8)).Take(18));
+                if (!System.Text.RegularExpressions.Regex.IsMatch(near, @"_cts = new CancellationTokenSource\(\)")) continue;
+                Assert.True(near.Contains(m.Groups[1].Value + ".Stopper = "), $"{Path.GetFileName(file)} line {i + 1}: set the task's Stopper to its CancellationTokenSource");
+            }
+        }
+    }
+
+    /// <summary>Only tasks that read, scan or check are paused; a page that removes or changes things never saves those.</summary>
+    [Fact]
+    public void Only_reading_tasks_can_be_paused()
+    {
+        var allowed = new Dictionary<string, string[]>
+        {
+            ["CleanerViewModel.cs"] = ["Analyzing Files"],
+            ["DiskAnalyzerViewModel.cs"] = ["Scanning for Files"],
+            ["DriveHealthViewModel.cs"] = ["Deep Scan"],
+            ["DuplicatesViewModel.cs"] = ["Scanning for Files"],
+            ["HashCheckerViewModel.cs"] = ["Computing Hashes"],
+            ["NewToolsViewModels.cs"] = ["Searching for Large Files"],
+        };
+        var dir = Path.Combine(Repo.Root, "src", "KodiakCleaner.App", "ViewModels");
+        var pausable = Directory.GetFiles(dir, "*.cs").Where(f => File.ReadAllText(f).Contains("IPausableTask")).Select(Path.GetFileName).ToList();
+        Assert.Equal(allowed.Keys.OrderBy(k => k), pausable.OrderBy(k => k));
+        foreach (var (file, titles) in allowed)
+        {
+            var src = File.ReadAllText(Path.Combine(dir, file));
+            var save = src[src.IndexOf("public PausedTask? SaveForLater", StringComparison.Ordinal)..];
+            save = save[..save.IndexOf("ResumeAsync", StringComparison.Ordinal)];
+            foreach (var t in titles) Assert.Contains($"task.Title != \"{t}\"", save);
+        }
     }
 }
 

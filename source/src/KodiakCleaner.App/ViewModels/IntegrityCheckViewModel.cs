@@ -271,6 +271,7 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
         CanStop = canStop;
         using var task = _task = BackgroundTasks.Start(this, canStop ? "Checking Integrity" : "Repairing Windows");
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         try { await work(); }
         catch (OperationCanceledException) { Status = "Stopped."; task.Stopped(); }
         finally

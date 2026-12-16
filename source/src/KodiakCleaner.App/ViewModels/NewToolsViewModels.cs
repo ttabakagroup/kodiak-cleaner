@@ -26,7 +26,7 @@ public sealed class LargeFileItem : ObservableObject
 }
 
 /// <summary>Tools › Large Files: the biggest files in a folder. Removed files go to the Recycle Bin after a confirm.</summary>
-public sealed class LargeFilesViewModel : ObservableObject, ITickRows
+public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausableTask
 {
     /// <summary>Ticks many rows as one change (right-click menu, Shift-click, Space): see <see cref="ITickRows"/>.</summary>
     public bool SetTicks(IReadOnlyList<object> rows, Func<object, bool> want) =>
@@ -112,6 +112,19 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows
         OnPropertyChanged(nameof(AllChecked));
     }
 
+    // ---------- Pause and Resume Later (Ted, 2026-12-16): the search starts again on the same folder ----------
+
+    public PausedTask? SaveForLater(RunningTask task) =>
+        task.Title != "Searching for Large Files" ? null
+            : new PausedTask { Page = "largefiles", Title = task.Title, PicksUp = false, SavedUtc = DateTime.UtcNow, Data = new() { ["root"] = Root } };
+
+    public Task ResumeAsync(PausedTask saved)
+    {
+        if (IsBusy || saved.Get("root") is not { Length: > 0 } root) return Task.CompletedTask;
+        Root = root;
+        return SearchAsync();
+    }
+
     /// <summary>Disk Analyzer's Find Large Files Here (Ted, 0.9.37): search this folder or drive now.</summary>
     public void SearchIn(string folder)
     {
@@ -136,6 +149,7 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows
         using var task = BackgroundTasks.Start(this, "Searching for Large Files");
         Show(Array.Empty<LargeFile>());
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         Summary = $"Searching {Root}…";
         try
         {

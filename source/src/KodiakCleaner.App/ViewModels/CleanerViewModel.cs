@@ -59,7 +59,7 @@ public sealed class CleanTargetItem : ObservableObject
         Target.Description.Contains(search, StringComparison.CurrentCultureIgnoreCase);
 }
 
-public sealed class CleanerViewModel : ObservableObject, ITickRows
+public sealed class CleanerViewModel : ObservableObject, ITickRows, IPausableTask
 {
     /// <summary>
     /// Ticks many items as one change (right-click menu, Shift-click, Space). Like Select All, an item with a caution is never
@@ -449,12 +449,22 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
 
     private Task AnalyzeAsync() => AnalyzeAsync(saveTicks: true);
 
+    // ---------- Pause and Resume Later (Ted, 2026-12-16): Analyze only reads, so it starts again with the same items ticked.
+    // Cleaning is removing files, so it's never paused: Cancel Task and Close stops it between items. ----------
+
+    public PausedTask? SaveForLater(RunningTask task) =>
+        task.Title != "Analyzing Files" ? null
+            : new PausedTask { Page = "cleaner", Title = task.Title, PicksUp = false, SavedUtc = DateTime.UtcNow, Progress = task.PercentText.Length > 0 ? task.PercentText + " analyzed" : "" };
+
+    public Task ResumeAsync(PausedTask saved) => IsBusy ? Task.CompletedTask : AnalyzeAsync(saveTicks: false);
+
     private async Task AnalyzeAsync(bool saveTicks)
     {
         if (saveTicks) SaveChoices();
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Analyzing Files");
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         var ct = _cts.Token;
         long total = 0;
         try
@@ -603,6 +613,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows
         using var task = BackgroundTasks.Start(this, "Cleaning Files");
         CleanTask = task;
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         var ct = _cts.Token;
         long freed = 0;
         int failed = 0;

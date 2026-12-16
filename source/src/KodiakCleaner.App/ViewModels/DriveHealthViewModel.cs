@@ -18,7 +18,7 @@ public sealed record DriveFact(string Name, string Value);
 /// and a text and HTML report is saved by itself whenever a drive should be replaced (Save Report saves one any time).
 /// Integrity Check's Drive Health card stays a quick look and points here. Nothing is ever written to a drive.
 /// </summary>
-public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
+public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit, IPausableTask
 {
     private CancellationTokenSource? _cts;
     private DispatcherTimer? _selfTestTimer;
@@ -193,6 +193,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
         HasPercent = false;
         using var task = BackgroundTasks.Start(this, title);
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         try { await work(); }
         catch (OperationCanceledException) { task.Stopped(); Status = "Stopped."; }
         finally
@@ -237,7 +238,35 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
     /// Deep Scan (Ted, 2026-12-06): a quick scan, then every sector of each drive (or only those that aren't Good), one after
     /// another, smallest first. Read-only. Stop keeps what was read so far.
     /// </summary>
-    private async Task DeepScanAsync()
+    private Task DeepScanAsync() => DeepScanAsync(new HashSet<int>(), ask: true);
+
+    // ---------- Pause and Resume Later (Ted, 2026-12-16): drives already read are skipped; the drive it was on starts again ----------
+
+    /// <summary>The drives this deep scan has finished reading.</summary>
+    private readonly HashSet<int> _deepDone = new();
+    private int _deepCount;
+
+    public PausedTask? SaveForLater(RunningTask task)
+    {
+        if (task.Title != "Deep Scan" || _deepCount == 0) return null;
+        return new PausedTask
+        {
+            Page = "drivehealth", Title = task.Title, PicksUp = true, SavedUtc = DateTime.UtcNow,
+            Items = _deepDone.Select(d => d.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList(),
+            Progress = $"{_deepDone.Count} of {_deepCount} drives read",
+        };
+    }
+
+    public async Task ResumeAsync(PausedTask saved)
+    {
+        // Opening the page reads every drive's health first; the deep scan waits for that.
+        for (int i = 0; i < 600 && IsBusy; i++) await Task.Delay(100);
+        if (IsBusy) return;
+        var done = saved.Items.Select(i => int.TryParse(i, out var n) ? n : -1).Where(n => n >= 0).ToHashSet();
+        await Run("Deep Scan", () => DeepScanAsync(done, ask: false), canStop: true);
+    }
+
+    private async Task DeepScanAsync(HashSet<int> skip, bool ask)
     {
         if (!Elevation.IsAdministrator)
         {
@@ -245,16 +274,20 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
             return;
         }
         var which = Settings.Current.DriveScanDeepDrives;
-        if (!Dialogs.Confirm("A deep scan reads every drive's health, then every sector of " + (which == DeepScanDrives.All ? "every drive" : "each drive that isn't Good")
+        if (ask && !Dialogs.Confirm("A deep scan reads every drive's health, then every sector of " + (which == DeepScanDrives.All ? "every drive" : "each drive that isn't Good")
                              + ". Nothing is written. It can take hours on a large hard drive; you can keep working, and Stop keeps what was read so far.", "Deep Scan")) return;
         await CheckAllAsync();
         var ct = _cts?.Token ?? default;
-        var targets = DriveHealthScan.DeepTargets(Drives, which);
-        int n = 0;
+        var all = DriveHealthScan.DeepTargets(Drives, which);
+        var targets = all.Where(d => !skip.Contains(d.Disk)).ToList();
+        _deepDone.Clear();
+        _deepDone.UnionWith(all.Where(d => skip.Contains(d.Disk)).Select(d => d.Disk));
+        _deepCount = all.Count;
+        int n = _deepDone.Count;
         foreach (var d in targets)
         {
             n++;
-            var label = $"Drive {n} of {targets.Count}, {d.Name}";
+            var label = $"Drive {n} of {all.Count}, {d.Name}";
             var progress = new Progress<SurfaceProgress>(p =>
             {
                 HasPercent = p.Total > 0;
@@ -267,6 +300,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
                 var fresh = await Task.Run(() => DriveHealthScanner.SurfaceTest(d, progress, ct), CancellationToken.None);
                 Replace(fresh);
                 if (ct.IsCancellationRequested) break;
+                _deepDone.Add(d.Disk);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
@@ -274,6 +308,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit
             }
         }
         HasPercent = false;
+        _deepCount = 0;
         UpdateSummary();
         Status = ct.IsCancellationRequested ? "Deep Scan stopped. What was read so far is in each drive's history." : "";
     }

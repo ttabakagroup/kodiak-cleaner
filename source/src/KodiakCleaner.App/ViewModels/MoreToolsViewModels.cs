@@ -120,6 +120,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject
         using var task = BackgroundTasks.Start(this, "Searching for Empty Folders");
         Found = new();
         _cts = new CancellationTokenSource();
+        task.Stopper = _cts;
         var searching = roots.Count == 1 ? $"Searching {roots[0]}" : $"Searching {roots.Count} places";
         Summary = searching + "…";
         int before = 0;

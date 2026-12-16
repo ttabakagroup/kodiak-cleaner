@@ -225,6 +225,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         _cts = new CancellationTokenSource();
         IsBusy = true; BusyText = title; Progress = 0;
         using var task = BackgroundTasks.Start(this, title);
+        task.Stopper = _cts;
         try
         {
             await work(task, _cts.Token);

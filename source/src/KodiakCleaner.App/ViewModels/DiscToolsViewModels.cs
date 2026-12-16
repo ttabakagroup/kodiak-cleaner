@@ -115,6 +115,7 @@ public sealed class VirtualDrivesViewModel : ObservableObject, IFileDropTarget
         _cts = new CancellationTokenSource();
         IsBusy = true; BusyText = title;
         using var task = BackgroundTasks.Start(this, title);
+        task.Stopper = _cts;
         try
         {
             await work(_cts.Token);

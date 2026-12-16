@@ -154,6 +154,7 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
         Result = "";
         _cts = new CancellationTokenSource();
         using var task = BackgroundTasks.Start(this, "Finding Deleted Files");
+        task.Stopper = _cts;
         task.SetStep(new TaskStep("recovery.scan", "Reading the drive's file table", "Every entry in NTFS's list of files is checked for ones marked deleted.",
             StepTime.Range(TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(3))));
         try
@@ -196,6 +197,7 @@ public sealed class RecoveryViewModel : ObservableObject, ILoadOnFirstVisit, ITi
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         using var task = BackgroundTasks.Start(this, "Recovering Files");
+        task.Stopper = _cts;
         int done = 0, failed = 0;
         try
         {

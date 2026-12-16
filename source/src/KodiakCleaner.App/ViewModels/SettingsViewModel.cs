@@ -434,6 +434,56 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Apply(value, v => S.SnapToEdges = v);
     }
 
+    // ---------- Running Tasks (Ted, 2026-12-16): ask before closing during a task, pause and resume later ----------
+
+    public bool AskBeforeClosingTask
+    {
+        get => S.AskBeforeClosingTask;
+        set { Apply(value, v => S.AskBeforeClosingTask = v); OnPropertyChanged(nameof(CloseWithoutAsking)); }
+    }
+
+    /// <summary>Without Asking is used only while Ask Before Closing During a Task is off.</summary>
+    public bool CloseWithoutAsking => !S.AskBeforeClosingTask;
+
+    public IReadOnlyList<CloseChoiceOption> CloseTaskChoices { get; } =
+    [
+        new(KodiakCleaner.Core.Util.CloseChoice.Pause, "Pause and Resume Later"),
+        new(KodiakCleaner.Core.Util.CloseChoice.Cancel, "Cancel Task and Close"),
+    ];
+
+    public KodiakCleaner.Core.Util.CloseChoice CloseTaskChoice
+    {
+        get => S.CloseTaskChoice;
+        set
+        {
+            if (S.CloseTaskChoice == value || value == KodiakCleaner.Core.Util.CloseChoice.Ask) return;
+            S.CloseTaskChoice = value;
+            S.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<KeepDaysOption> PausedKeepChoices { get; } =
+        KodiakCleaner.Core.Util.PausedTasks.KeepDayChoices.Select(d => new KeepDaysOption(d, KodiakCleaner.Core.Util.PausedTasks.KeepLabel(d))).ToList();
+
+    public int PausedTaskKeepDays
+    {
+        get => S.PausedTaskKeepDays;
+        set
+        {
+            if (S.PausedTaskKeepDays == value || !KodiakCleaner.Core.Util.PausedTasks.KeepDayChoices.Contains(value)) return;
+            S.PausedTaskKeepDays = value;
+            S.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool ResumePausedRightAway
+    {
+        get => S.ResumePausedRightAway;
+        set => Apply(value, v => S.ResumePausedRightAway = v);
+    }
+
     public IReadOnlyList<SnapDistanceOption> SnapDistances { get; } =
         KodiakCleaner.Core.Util.WindowSnap.Distances.Select(d => new SnapDistanceOption(d.Pixels, d.Label)).ToList();
 
