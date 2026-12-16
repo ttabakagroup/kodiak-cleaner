@@ -1,6 +1,6 @@
 # Kodiak Cleaner for Mac Changelog
 
-## [0.8.43 Dev] - 2026-12-15
+## [0.8.43 Dev] - 2026-12-16
 
 ### Improved
 - Settings: Group the Tools and the switches for which tools show are together in one Sidebar card, last on Settings > Tools, as on Windows and Linux.

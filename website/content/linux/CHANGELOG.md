@@ -1,7 +1,35 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.50 Dev] - 2026-12-16
+
+### New
+- First Run Check, as the Windows edition 0.9.76: the first time a new version starts, Kodiak Cleaner quietly tries the reading parts of its newer tools (Network Repair's adapters, Drive Speed Test, Crash and Wake History and Boot Timer) and saves what it found in Reports/First Run Check. It changes nothing, uses no internet and runs only while Keep an Activity Log is on.
+- Reports for more tools, as the Windows edition 0.9.76: Network Repair, Crash and Wake History, Check My PC, Defrag and TRIM, Program Updates and Move to a New PC save a short report of each check, repair or change you start in the Reports folder, and each page has an Open Reports button.
+- Network Repair, as the Windows edition 0.9.76: connected but no internet? Repair the Network saves your network settings, then clears the DNS cache, gets a new address and restarts networking. The page shows your connection and every network adapter with its addresses, router and DNS servers; Advanced lists each step, plus Clear the Proxy. Repair the Network tests the connection first (adapter, address, router, DNS, website names, the internet and proxy), says what it found, and tests again afterwards to show what was fixed; Test the Network runs the test alone. The page scrolls, so Advanced is never cut off.
+- Crash and Wake History: Check What Happened lists kernel crashes, sudden shutdowns and program crashes, when the computer slept and woke, and what keeps it awake now, from Linux's own logs. Advanced picks 7, 30 or 90 days and lists the devices allowed to wake the computer (right-click one to stop it, until the next restart) and timers that wake it.
+- File Shredder: add or drop files and folders and Shred Files writes over them, renames them to random letters and deletes them, so they can't be brought back. 1 pass, or 3 or 7 in Advanced. Advanced can add Shred with Kodiak Cleaner to the right-click menu in Files, Dolphin and Nemo; it only lists the files here, and nothing is shredded until you click Shred Files.
+- Move to a New PC: Make a Move Kit saves your Wi-Fi networks (passwords optional) and the list of your programs in one ZIP. Open a Kit on the new computer adds the networks and lists the programs. Kits are the same as the Windows edition's, so a kit made on Windows opens here and the other way round.
+- Cleaning Reports, a button on the Cleaner as on Windows: every cleaning, from the Cleaner page, schedules, Clean When You Sign In and the command line, newest first, with what it freed, how that compares with usual, What Was Cleaned and Compare.
+- Closing during a task asks first, as the Windows edition 0.9.76: Pause and Resume Later, Cancel Task and Close, or Keep Running (the default), from the window and from Exit in the tray. Pause and Resume Later saves where a scan or check is and offers to carry on the next time Kodiak Cleaner opens: Hash Checker keeps the files already hashed; Disk Analyzer, Duplicate Finder, Empty Folders, Large Files, Drive Health's Deep Scan and the Cleaner's Analyze start again on the same place. Cleaning, wiping and other tasks that change things can't be paused; Cancel Task and Close stops them cleanly. Settings > General > Running Tasks has the switch, what to do without asking, how long paused tasks are kept and whether they resume right away.
+- Commands for the new tools: --crashwake, --movepc make, --network (list or repair) and --shredder (a look only; shredding stays in the window).
+- Startup, as the Windows edition: the programs that start when you log in (autostart entries and login scripts) on their own page. Command: --startup.
+- Drive Health: Speed Test, as the Windows edition 0.9.76: measures how fast a drive writes and reads, past the cache, and how quickly it finds small files, then says whether that is normal for the drive. Also on the right-click menu.
+
+### Improved
+- Settings: Favorites Order, Group the Tools and the switches for which tools show are together in one Sidebar card, last on Settings > Tools, as on Windows and Mac. Defrag and TRIM's Refresh button sits at the right end.
+- Drive Health: Open Reports sits right beside Save Report, on each drive and in Advanced, as on Windows. Cleaning Reports' folder button is called Open Reports.
+- File Shredder, Privacy Switches and Mass Rename save a report too, each with an Open Reports button, as the Windows edition 0.9.76. File Shredder's report names only files that couldn't be shredded, never the ones it shredded.
+- Settings > Application > Keep Reports and Logs For, as the Windows edition: 7, 14, 30, 60 or 90 days for each tool's reports, the Cleaning Reports records and each cleaning's run log (reports were always kept 90 days, run logs by count).
+- Right-Click Menu Cleanup shows each entry's real name, the one the menu shows (in your language when the entry has one; a Dolphin service menu with no name of its own shows its actions), with its entry name, the file name, beside it. --rightclick lists both and finds an entry by either, as the Windows edition 0.9.76.
+- The sidebar headings now match Windows: Programs and Apps, Privacy and Security, Backup and Moving.
+- File Shredder is laid out like the Windows edition.
+- Move to a New PC opens on a USB drive when one is plugged in, and warns before saving Wi-Fi passwords to a Dropbox, Nextcloud, Google Drive or other synced folder, which would upload them.
+
 ## [0.8.49 Dev] - 2026-12-14
 
+
+### Improved
+- Install Update now does it all in one click, as in the Windows edition 0.9.76: it downloads the new version, checks it, then closes Kodiak Cleaner, updates it and opens it again. An AppImage updates with no window at all. The .deb package now installs itself too, with your system's password prompt as the only window, instead of opening in the software installer (which it still does if you cancel the prompt). Restart to Update replaces Open Installer everywhere.
 ### New
 - Notifications can be turned off in one touch, as the Windows edition 0.9.75: the switch beside Notifications in Settings > General > Pop-Ups and Alerts stops every notification Kodiak Cleaner shows by itself. Answers to something you click, like Check for Updates, still show.
 - Choose (was Change) lists each kind of notification with its own switch: Cleaning Stopped for Safety, Drive Almost Full, Drive Health Problems, Resource Watch Alerts, Tools That Are Due and Updates. With Updates off, a new version found by the start-up check no longer shows the banner; Settings > Updates and About still have it. These replace the Good News, Updates and Progress, and Warnings switches; anything you had turned off stays off.

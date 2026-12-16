@@ -3,7 +3,7 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [0.9.76 Beta] - 2026-12-15
+## [0.9.76 Beta] - 2026-12-16
 
 ### New
 - Reports for more tools: Network Repair, Crash and Wake History, Check My PC, Defrag and TRIM, Driver Backup, Driver Cleaner, Deleted File Recovery, Program Updates and Move to a New PC now save a short report of each check, repair or change you start in the Reports folder, and each page has an Open Reports button. Reports are kept as long as Keep Reports and Logs For says.
