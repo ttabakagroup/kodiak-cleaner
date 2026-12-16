@@ -76,6 +76,10 @@ Open Task Manager, choose Locked Files, and drop the file or folder on the page 
 
 Open Network Repair under Tools and click Repair the Network. It first tests the connection step by step (adapter, address, router, DNS, website names and the internet) and says what's wrong, then runs Windows' own fixes in order, and tests again afterwards to show what was fixed (Test the Network runs only the test). The fixes: it clears the DNS cache, gets a new address, and resets Winsock and TCP/IP, after backing up the network settings to a .reg file. Some fixes finish after a restart, and the page says so. Advanced lets you pick each step, including turning off a proxy, restarting the network adapters and Windows' full Network Reset. Most steps need administrator rights.
 
+## How Do I Fix Windows Update When Updates Won't Install?
+
+Open Windows Update Repair under Tools and click Repair Windows Update. It makes a restore point, stops Windows' update services, renames the download cache and the signature store so Windows makes fresh ones, and starts the services again; then open Windows Update and click Check for Updates. If Windows is waiting for a restart, the page says so: restart first. Advanced adds Windows' DISM image repair for updates that still fail, and Remove Old Copies deletes the renamed folders once updates work again. It needs administrator rights.
+
 ## How Do I Hide a Tool I Don't Use?
 
 Right-click it in the sidebar and pick Hide from Sidebar, or turn its switch off under Settings, Tools, which lists every tool A to Z. A hidden tool leaves Favorites and Tools in the sidebar and the jump list, and nothing else changes: turn its switch back on and it returns to the same place, and Show Every Tool brings them all back. A hidden tool still opens from a link, an older jump list or --page=, with a note saying it's hidden, and the command line, scheduled cleanings and Clean When Windows Starts keep working. If every tool is hidden, the sidebar says so and Choose Tools opens Settings, Tools. Reset to Default shows every tool again.

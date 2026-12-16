@@ -99,17 +99,17 @@
         <Border Style="{StaticResource Card}" Padding="8" MinHeight="260">
             <Grid>
                 <DataGrid x:Name="Grid" views:Placeholder.Title="Nothing Found" views:Placeholder.Action="Check What Happened" views:Placeholder.Command="{Binding CheckCommand}"
-                          views:Placeholder.Text="Crashes, shutdowns, sleeps and wakes from the chosen days show here after Check What Happened."
+                          views:Placeholder.Text="{Binding EventsEmpty}"
                           ItemsSource="{Binding CrashView}" IsReadOnly="True" AutoGenerateColumns="False"
                           Visibility="{Binding ShowEvents, Converter={StaticResource BoolToVis}}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="What" Binding="{Binding What}" SortMemberPath="What" Width="Auto" />
-                        <DataGridTextColumn Header="When" Binding="{Binding WhenText}" SortMemberPath="When" Width="Auto" />
+                        <DataGridTextColumn Header="What" Binding="{Binding What}" SortMemberPath="What" Width="Auto" MinWidth="130" />
+                        <DataGridTextColumn Header="When" Binding="{Binding WhenText}" SortMemberPath="When" Width="Auto" MinWidth="150" />
                         <DataGridTextColumn Header="Cause" Binding="{Binding Cause}" Width="2*" />
                         <DataGridTextColumn Header="What to Try" Binding="{Binding Hint}" Width="3*">
                             <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style></DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="Auto" />
+                        <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="Auto" MinWidth="120" />
                     </DataGrid.Columns>
                 </DataGrid>
                 <DockPanel Visibility="{Binding ShowAwake, Converter={StaticResource BoolToVis}}">
@@ -118,7 +118,7 @@
                               ItemsSource="{Binding Awake}" IsReadOnly="True" AutoGenerateColumns="False">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Who" Binding="{Binding Who}" SortMemberPath="Who" Width="*" />
-                            <DataGridTextColumn Header="Keeps" Binding="{Binding KindText}" Width="Auto" />
+                            <DataGridTextColumn Header="Keeps" Binding="{Binding KindText}" Width="Auto" MinWidth="100" />
                             <DataGridTextColumn Header="Why" Binding="{Binding Why}" Width="2*" />
                         </DataGrid.Columns>
                     </DataGrid>

@@ -1,4 +1,4 @@
-using KodiakCleaner.App.ViewModels;
+﻿using KodiakCleaner.App.ViewModels;
 
 namespace KodiakCleaner.App;
 
@@ -67,6 +67,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
             "Saving a whole drive as an image, VHD or VHDX, and cloning a drive."),
         [typeof(VirtualDrivesViewModel)] = Need("Mounting VHD and VHDX files as drives (ISO files mount without it)."),
         [typeof(WindowsImageViewModel)] = Need("Changing Windows images (Windows' own DISM)."),
+        [typeof(WindowsUpdateRepairViewModel)] = Need("Stopping Windows' update services and resetting their download cache and signature store (reading their status works without)."),
         [typeof(WiperViewModel)] = Need("Wiping an entire drive, and Check the Drive Afterwards (reading every sector, and its error counts)."),
     };
 

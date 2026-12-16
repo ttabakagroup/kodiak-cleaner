@@ -29,6 +29,13 @@ GLYPHS = {
     "E70D": "chevron_down", "E70E": "chevron_up", "E70F": "edit", "E710": "add", "E711": "dismiss", "E713": "settings",
     "E71D": "apps", "E721": "search", "E722": "camera", "E72B": "arrow_left", "E72C": "arrow_clockwise", "E72E": "lock_closed",
     "E734": "star", "E735": "star@filled", "E736": "book_open", "E73E": "checkmark", "E74A": "arrow_up", "E74C": "app_generic",
+    # Added in the 2026-12-15 audit: codepoints that showed as squares in review screenshots.
+    "E700": "navigation", "E701": "wifi_1", "E718": "pin", "E719": "shopping_bag", "E71A": "stop", "E724": "send",
+    "E73A": "checkbox_checked", "E740": "full_screen_maximize", "E74B": "arrow_down", "E75C": "record", "E76B": "chevron_left",
+    "E770": "desktop", "E77A": "pin_off", "E77F": "clipboard_paste", "E88E": "usb_stick", "E890": "eye", "E892": "previous",
+    "E893": "next", "E8A1": "link", "E8AB": "arrow_swap", "E8B3": "select_all_on", "E8B5": "arrow_import", "E8C6": "cut",
+    "E8CB": "arrow_sort", "E8D2": "text_font", "E8D7": "key", "E8F7": "save_copy", "E8FD": "text_bullet_list",
+    "E93C": "music_note_2", "E958": "record", "E964": "document_checkmark", "EDE1": "window_new",
     "E74D": "delete", "E74E": "save", "E756": "window_console", "E768": "play", "E769": "pause", "E76C": "chevron_right",
     "E774": "globe", "E777": "arrow_counterclockwise", "E783": "error_circle", "E787": "calendar_ltr", "E789": "megaphone",
     "E790": "color", "E7A7": "arrow_undo", "E7B8": "box", "E7BA": "warning", "E7C4": "apps_list", "E7E8": "power",

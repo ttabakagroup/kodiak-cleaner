@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
 using KodiakCleaner.Core.Util;
 using KodiakCleaner.Core.Updates;
@@ -62,6 +62,7 @@ public sealed class MainViewModel : ObservableObject
         FileShredder = new FileShredderViewModel();
         MovePc = new MovePcViewModel();
         NetworkRepair = new NetworkRepairViewModel();
+        WindowsUpdateRepair = new WindowsUpdateRepairViewModel();
         Recovery = new RecoveryViewModel();
         Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
         Archives.WriteToUsb = (path, bootable) =>
@@ -115,10 +116,10 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Driver Cleaner", "\uE950", DriverCleaner, OnNavigated, key: "drivers"));
         Pinnable.Add(new NavPage("Duplicate Finder", "\uE8C8", Duplicates, OnNavigated, key: "duplicates"));
         Pinnable.Add(new NavPage("Empty Folders", "\uE8B7", EmptyFolders, OnNavigated, key: "emptyfolders"));
-        Pinnable.Add(new NavPage("File Shredder", "\uE74D", FileShredder, OnNavigated, key: "shredder"));
+        Pinnable.Add(new NavPage("File Shredder", "\uE8C6", FileShredder, OnNavigated, key: "shredder"));
         Pinnable.Add(new NavPage("Fonts", "\uE8D2", Fonts, OnNavigated, key: "fonts"));
         Pinnable.Add(new NavPage("Hash Checker", "\uE928", HashChecker, OnNavigated, key: "hash"));
-        Pinnable.Add(new NavPage("Integrity Check", "\uE9D9", Integrity, OnNavigated, key: "integrity"));
+        Pinnable.Add(new NavPage("Integrity Check", "\uEA18", Integrity, OnNavigated, key: "integrity"));
         Pinnable.Add(new NavPage("Large Files", "\uE8A5", LargeFiles, OnNavigated, key: "largefiles"));
         Pinnable.Add(new NavPage("Mass Rename", "\uE8AC", MassRename, OnNavigated, key: "rename"));
         Pinnable.Add(new NavPage("Move to a New PC", "\uE8AB", MovePc, OnNavigated, key: "movepc"));
@@ -134,6 +135,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("USB Writer", "\uE88E", UsbWriter, OnNavigated, key: "usbwriter"));
         Pinnable.Add(new NavPage("Virtual Drives", "\uE7B8", VirtualDrives, OnNavigated, key: "virtualdrives"));
         Pinnable.Add(new NavPage("Windows Image", "\uE770", WindowsImage, OnNavigated, key: "windowsimage"));
+        Pinnable.Add(new NavPage("Windows Update Repair", "\uE895", WindowsUpdateRepair, OnNavigated, key: "windowsupdate"));
         // Settings › Tools lists every one of them with a switch that hides it from the sidebar (Ted, 0.9.1 Beta).
         SettingsPage.SetTools(Pinnable.Select(p => new ToolChoice(p.Key, p.Title, p.Glyph, p.Badge)));
         // Settings › General › Open To (Ted, 2026-12-09): Last Page Used, then every tool A to Z.
@@ -261,6 +263,7 @@ public sealed class MainViewModel : ObservableObject
     public FileShredderViewModel FileShredder { get; }
     public MovePcViewModel MovePc { get; }
     public NetworkRepairViewModel NetworkRepair { get; }
+    public WindowsUpdateRepairViewModel WindowsUpdateRepair { get; }
     public RecoveryViewModel Recovery { get; }
     public OptimizeViewModel Optimize { get; }
     public TaskManagerViewModel TaskManager { get; }
@@ -899,6 +902,7 @@ public sealed class MainViewModel : ObservableObject
         ["shredder"] = FileShredder,
         ["movepc"] = MovePc,
         ["network"] = NetworkRepair,
+        ["windowsupdate"] = WindowsUpdateRepair,
         ["recovery"] = Recovery,
         ["optimize"] = Optimize,
         ["taskmanager"] = TaskManager,

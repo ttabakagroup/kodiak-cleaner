@@ -176,4 +176,43 @@ public static partial class Cli
         if (NetworkRepair.NeedsRestart(plan)) Output.Line("Restart the PC to finish.");
         return failed == 0 ? Ok : Partly;
     }
+
+    // ---------- Windows Update Repair ----------
+
+    private static int WindowsUpdateCommand(ToolArgs t)
+    {
+        var action = t.Action("status", "status", "repair", "removeold");
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        if (action == "status")
+        {
+            var status = WindowsUpdateRepairViewModel.ReadStatusAsync().GetAwaiter().GetResult();
+            if (!t.Json) Output.Line(WindowsUpdateRepair.Summary(status));
+            return Table(t, new[] { "Service", "Name", "Status" }, status.Services.Select(v => Row(v.Title, v.Name, v.State)), "No services found.");
+        }
+        if (!Elevation.IsAdministrator) return NeedsAdmin(action == "repair" ? "Repairing Windows Update" : "Removing the old copies");
+        if (action == "removeold")
+        {
+            var (freed, problems) = WindowsUpdateRepair.RemoveOldCopies(windows);
+            Output.Line($"Removed {ByteSize.Format(freed)} of old copies.");
+            foreach (var p in problems) Output.Line("Couldn't remove " + p);
+            ActivityLog.Write("Windows Update Repair", $"Removed {ByteSize.Format(freed)} of old copies (command line)");
+            return problems.Count == 0 ? Ok : Partly;
+        }
+        var keys = t.Value("steps") is { Length: > 0 } list ? list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList()
+                                                              : WindowsUpdateRepair.Recommended.Select(s => s.Key).ToList();
+        var plan = WindowsUpdateRepair.Plan(keys);
+        if (plan.Count == 0) return Fail(BadArgs, "No known steps. Steps: " + string.Join(", ", WindowsUpdateRepair.Steps.Select(s => s.Key)) + ".");
+        int failed = 0;
+        bool stopFailed = false;
+        foreach (var step in plan)
+        {
+            if (stopFailed && step.Key is "cache" or "catroot") { Output.Line($"{step.Title}: skipped because the services didn't stop"); failed++; continue; }
+            var why = WindowsUpdateRepairViewModel.RunStepAsync(step, windows).GetAwaiter().GetResult();
+            if (why is not null) { failed++; if (step.Key == "stop") stopFailed = true; }
+            var line = why is null ? $"{step.Title}: done" : $"{step.Title}: {why}";
+            Output.Line(line);
+            ActivityLog.Write("Windows Update Repair", line + " (command line)");
+        }
+        return failed == 0 ? Ok : Partly;
+    }
 }

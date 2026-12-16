@@ -1,4 +1,4 @@
-namespace KodiakCleaner.Core.Util;
+﻿namespace KodiakCleaner.Core.Util;
 
 /// <summary>One command-line switch: how to write it, what it does, and a ready-to-run example.</summary>
 public sealed record CliSwitch(string Name, IReadOnlyList<string> Usages, IReadOnlyList<string> Lines, string Example)
@@ -201,6 +201,7 @@ public static partial class CommandLineHelp
         new("usbwriter", "USB Writer"),
         new("virtualdrives", "Virtual Drives"),
         new("windowsimage", "Windows Image"),
+        new("windowsupdate", "Windows Update Repair"),
     };
 
     /// <summary>Settings pages --page= opens, A to Z by name.</summary>

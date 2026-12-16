@@ -63,8 +63,8 @@
                               ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="220">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Backup" Binding="{Binding Name}" SortMemberPath="Name" Width="*" />
-                            <DataGridTextColumn Header="Made" Binding="{Binding WhenText}" Width="Auto" />
-                            <DataGridTextColumn Header="Drivers" Binding="{Binding Drivers}" Width="Auto" />
+                            <DataGridTextColumn Header="Made" Binding="{Binding WhenText}" Width="Auto" MinWidth="140" />
+                            <DataGridTextColumn Header="Drivers" Binding="{Binding Drivers}" Width="Auto" MinWidth="80" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -97,9 +97,9 @@
                         <DataGridTextColumn Header="Device" Binding="{Binding Description}" SortMemberPath="Description" Width="3*" />
                         <DataGridTextColumn Header="Maker" Binding="{Binding Provider}" Width="2*" />
                         <DataGridTextColumn Header="Kind" Binding="{Binding ClassName}" Width="*" />
-                        <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="Auto" />
-                        <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="Auto" />
-                        <DataGridTextColumn Header="Package" Binding="{Binding PublishedName}" Width="Auto" />
+                        <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="Auto" MinWidth="110" />
+                        <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="Auto" MinWidth="100" />
+                        <DataGridTextColumn Header="Package" Binding="{Binding PublishedName}" Width="Auto" MinWidth="100" />
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>

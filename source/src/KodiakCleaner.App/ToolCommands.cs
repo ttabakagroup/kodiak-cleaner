@@ -111,6 +111,7 @@ public static partial class Cli
             "usbwriter" => UsbWriterList(t),
             "virtualdrives" => VirtualDrivesCommand(t),
             "windowsimage" => WindowsImageCommand(t),
+            "windowsupdate" => WindowsUpdateCommand(t),
             "wiper" => Wiper(t),
             _ => Fail(BadArgs, $"/{key} has no command. Run KodiakCleaner.exe /help."),
         };

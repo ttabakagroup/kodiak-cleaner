@@ -357,6 +357,7 @@ Every tool has a command named after its page key (the word `--page=` takes), so
 | `KodiakCleaner.exe /usbwriter [/all]` | USB Writer: the USB drives it can write to, with their size (/all adds the other drives it may write to, as Show Non-USB Drives does). Writing an image wipes the whole drive, so it stays in the window with its checks. Example: `KodiakCleaner.exe /usbwriter` |
 | `KodiakCleaner.exe /virtualdrives [list]`<br>`KodiakCleaner.exe /virtualdrives mount IMAGE [/readonly]`<br>`KodiakCleaner.exe /virtualdrives unmount IMAGE\|DRIVE:` | Virtual Drives: the ISO, VHD and VHDX files open as drives. mount opens one as a drive (ISO files are always read-only) and prints its letter; unmount closes it again. VHD and VHDX files need administrator rights. Example: `KodiakCleaner.exe /virtualdrives mount "C:\Images\tools.iso"` |
 | `KodiakCleaner.exe /windowsimage IMAGE` | Windows Image: the editions in an install.wim, install.esd or Windows ISO, with their index and size. Example: `KodiakCleaner.exe /windowsimage "D:\sources\install.esd"` |
+| `KodiakCleaner.exe /windowsupdate [status]`<br>`KodiakCleaner.exe /windowsupdate repair [/steps:stop,cache,catroot,start,dism]`<br>`KodiakCleaner.exe /windowsupdate removeold` | Windows Update Repair: status shows the four update services, the download cache size and whether Windows waits for a restart. repair stops the services, renames the download cache and signature store to *.kodiak-old and starts the services again (/steps: picks; dism adds Windows' image repair). removeold deletes the copies earlier repairs left. repair and removeold need administrator rights. Example: `KodiakCleaner.exe /windowsupdate repair` |
 | `KodiakCleaner.exe /wiper [list]`<br>`KodiakCleaner.exe /wiper freespace DRIVE: [/passes:1\|3\|7]` | Drive Wiper. On its own it lists the drives and whether each can be wiped. freespace overwrites the drive's free space so deleted files can't be brought back (1 pass of zeros unless /passes: asks for the DoD 3 or 7 pass patterns); your files stay. Wiping an entire drive erases everything on it, so it stays in the window with its three checks. Example: `KodiakCleaner.exe /wiper freespace D: /passes:3` |
 
 #### Open a Page
@@ -367,29 +368,30 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 
 | Key | Page | Key | Page |
 |---|---|---|---|
-| `about` | About | `integrity` | Integrity Check |
-| `apps` | Apps and Updates | `largefiles` | Large Files |
-| `archives` | Archives and Discs | `rename` | Mass Rename |
-| `boottimer` | Boot Timer | `movepc` | Move to a New PC |
-| `extensions` | Browser Extensions | `network` | Network Repair |
-| `builtinapps` | Built-In Apps | `privacyswitches` | Privacy Switches |
-| `checkup` | Check My PC | `programupdates` | Program Updates |
-| `cleaner` | Cleaner | `programs` | Programs |
-| `crashwake` | Crash and Wake History | `registry` | Registry |
-| `optimize` | Defrag and TRIM | `resources` | Resource Watch |
-| `recovery` | Deleted File Recovery | `rightclick` | Right-Click Menu Cleanup |
-| `burner` | Disc Burner | `tasks` | Scheduled Tasks |
-| `disk` | Disk Analyzer | `sectors` | Sector Viewer |
-| `drivehealth` | Drive Health | `services` | Services |
-| `wiper` | Drive Wiper | `settings` | Settings |
-| `driverbackup` | Driver Backup | `startup` | Startup |
-| `drivers` | Driver Cleaner | `sysinfo` | System Information |
-| `duplicates` | Duplicate Finder | `restore` | System Restore |
-| `emptyfolders` | Empty Folders | `taskmanager` | Task Manager |
-| `shredder` | File Shredder | `updatehistory` | Update History |
-| `fonts` | Fonts | `usbwriter` | USB Writer |
-| `hash` | Hash Checker | `virtualdrives` | Virtual Drives |
-| `hosts` | Hosts File Editor | `windowsimage` | Windows Image |
+| `about` | About | `largefiles` | Large Files |
+| `apps` | Apps and Updates | `rename` | Mass Rename |
+| `archives` | Archives and Discs | `movepc` | Move to a New PC |
+| `boottimer` | Boot Timer | `network` | Network Repair |
+| `extensions` | Browser Extensions | `privacyswitches` | Privacy Switches |
+| `builtinapps` | Built-In Apps | `programupdates` | Program Updates |
+| `checkup` | Check My PC | `programs` | Programs |
+| `cleaner` | Cleaner | `registry` | Registry |
+| `crashwake` | Crash and Wake History | `resources` | Resource Watch |
+| `optimize` | Defrag and TRIM | `rightclick` | Right-Click Menu Cleanup |
+| `recovery` | Deleted File Recovery | `tasks` | Scheduled Tasks |
+| `burner` | Disc Burner | `sectors` | Sector Viewer |
+| `disk` | Disk Analyzer | `services` | Services |
+| `drivehealth` | Drive Health | `settings` | Settings |
+| `wiper` | Drive Wiper | `startup` | Startup |
+| `driverbackup` | Driver Backup | `sysinfo` | System Information |
+| `drivers` | Driver Cleaner | `restore` | System Restore |
+| `duplicates` | Duplicate Finder | `taskmanager` | Task Manager |
+| `emptyfolders` | Empty Folders | `updatehistory` | Update History |
+| `shredder` | File Shredder | `usbwriter` | USB Writer |
+| `fonts` | Fonts | `virtualdrives` | Virtual Drives |
+| `hash` | Hash Checker | `windowsimage` | Windows Image |
+| `hosts` | Hosts File Editor | `windowsupdate` | Windows Update Repair |
+| `integrity` | Integrity Check | | |
 
 Settings pages open the same way:
 
@@ -480,6 +482,7 @@ The installer and Kodiak Cleaner itself also use a few switches you don't need t
 | **USB Writer** | Makes bootable Windows and Linux USB drives (GPT or MBR, UEFI or BIOS, file system (Windows Setup is NTFS by default, so install.wim or install.esd stays one file), a drive name and icon that match the image, cluster size, bad-block check, Linux persistent storage, and Windows Setup choices such as removing the TPM, Secure Boot and memory checks, no Microsoft account, no privacy questions, a local account and this PC's region), installs Windows To Go, puts several ISOs on one drive with a boot menu (Multi-Boot USB), flashes any image (compressed too) byte for byte with a read-back check, and saves a whole drive (even the running Windows drive, from a Windows snapshot) as an .img, VHD or VHDX file. |
 | **Virtual Drives** | Mounts ISO, VHD and VHDX files as drives with Windows' own mounting (VHD and VHDX need administrator rights) and unmounts them; drop an image on the page to mount it. The list is read when you click Refresh. Browse Image opens a mounted image in Archives and Discs. |
 | **Windows Image** | Lists, exports, removes and adds drivers to the editions in install.wim/esd/swm with Windows' own DISM, and makes one install.wim from an install.esd or a split install.swm set. |
+| **Windows Update Repair** | For updates that won't download or install. Repair Windows Update makes a restore point, stops Windows' four update services, renames the download cache (SoftwareDistribution) and signature store (catroot2) so Windows makes fresh ones, and starts the services again (administrator). The page shows whether each service runs, how big the cache is and whether Windows waits for a restart. Advanced ticks each step, adds Windows' DISM image repair and removes the old copies once updates work again. Nothing is deleted until you ask. |
 
 While a tool works you can open any other page: a small card in the bottom right corner shows what it's doing, how far along it is, how long it has run and about how long is left (click it to go back). Closing Kodiak Cleaner while a task is running asks first, with Keep Open as the default.
 

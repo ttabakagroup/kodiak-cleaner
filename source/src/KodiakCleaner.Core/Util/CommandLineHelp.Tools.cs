@@ -209,6 +209,9 @@ public static partial class CommandLineHelp
         new("windowsimage", new[] { "KodiakCleaner.exe /windowsimage IMAGE" },
             new[] { "Windows Image: the editions in an install.wim, install.esd or Windows ISO, with their index and size." },
             "KodiakCleaner.exe /windowsimage \"D:\\sources\\install.esd\""),
+        new("windowsupdate", new[] { "KodiakCleaner.exe /windowsupdate [status]", "KodiakCleaner.exe /windowsupdate repair [/steps:stop,cache,catroot,start,dism]", "KodiakCleaner.exe /windowsupdate removeold" },
+            new[] { "Windows Update Repair: status shows the four update services, the download cache size and whether Windows waits for a restart. repair stops the services, renames the download cache and signature store to *.kodiak-old and starts the services again (/steps: picks; dism adds Windows' image repair). removeold deletes the copies earlier repairs left. repair and removeold need administrator rights." },
+            "KodiakCleaner.exe /windowsupdate repair"),
         new("wiper", new[] { "KodiakCleaner.exe /wiper [list]", "KodiakCleaner.exe /wiper freespace DRIVE: [/passes:1|3|7]" },
             new[]
             {

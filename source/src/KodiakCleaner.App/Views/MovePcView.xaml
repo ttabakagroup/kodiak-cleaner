@@ -117,8 +117,8 @@
                               ItemsSource="{Binding Wifi}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="240">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Network" Binding="{Binding Name}" SortMemberPath="Name" Width="2*" />
-                            <DataGridTextColumn Header="Security" Binding="{Binding Security}" Width="Auto" />
-                            <DataGridTextColumn Header="Password" Binding="{Binding Password}" Width="Auto" />
+                            <DataGridTextColumn Header="Security" Binding="{Binding Security}" Width="Auto" MinWidth="110" />
+                            <DataGridTextColumn Header="Password" Binding="{Binding Password}" Width="Auto" MinWidth="100" />
                             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="2*" />
                         </DataGrid.Columns>
                     </DataGrid>
@@ -132,7 +132,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Program" Binding="{Binding Name}" SortMemberPath="Name" Width="2*" />
                             <DataGridTextColumn Header="Maker" Binding="{Binding Publisher}" Width="*" />
-                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="Auto" />
+                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="Auto" MinWidth="110" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

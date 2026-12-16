@@ -81,9 +81,9 @@
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="Name" Binding="{Binding Name}" SortMemberPath="Name" Width="2*" IsReadOnly="True" />
                         <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" SortMemberPath="Folder" Width="3*" IsReadOnly="True" />
-                        <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="Auto" IsReadOnly="True" />
-                        <DataGridTextColumn Header="Modified" Binding="{Binding Modified}" Width="Auto" IsReadOnly="True" />
-                        <DataGridTextColumn Header="Chance" Binding="{Binding Chance}" Width="Auto" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Size" Binding="{Binding SizeText}" SortMemberPath="Size" Width="Auto" MinWidth="90" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Modified" Binding="{Binding Modified}" Width="Auto" MinWidth="150" IsReadOnly="True" />
+                        <DataGridTextColumn Header="Chance" Binding="{Binding Chance}" Width="Auto" MinWidth="140" IsReadOnly="True" />
                         <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*" IsReadOnly="True" />
                     </DataGrid.Columns>
                 </DataGrid>

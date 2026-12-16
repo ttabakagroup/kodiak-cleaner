@@ -31,7 +31,7 @@ public partial class WelcomeWindow : Window
         new("Command Line", ": clean, fix the registry and uninstall from scripts, with every switch under Settings, Command Line"),
         new("Crash and Wake History", ": why the PC crashed, restarted, woke up or won't sleep, in plain words with what to try"),
         new("Defrag and TRIM", ": defragment hard drives and trim SSDs, chosen per drive"),
-        new("Deleted File Recovery", ": bring back files deleted from NTFS drives, even after the Recycle Bin was emptied"),
+        new("Deleted File Recovery", ": bring back files deleted from drives, camera cards and USB sticks, even after the Recycle Bin was emptied"),
         new("Disc Burner", ": burn disc images and music CDs, erase rewritable discs, copy a disc to an ISO"),
         new("Disk Analyzer", ": a map of what fills your drives or a folder, colored by kind of file"),
         new("Drive Health", ": each drive's health, self-monitoring values and self-tests, with a plain replace-or-keep recommendation and a history"),
@@ -67,6 +67,7 @@ public partial class WelcomeWindow : Window
         new("USB Writer", ": make Windows and Linux installer drives, flash images, copy or save whole drives"),
         new("Virtual Drives", ": use ISO, VHD and VHDX files as drives with Windows' own mounting"),
         new("Windows Image", ": see and change the editions, drivers and pieces of a Windows installer image"),
+        new("Windows Update Repair", ": one click resets Windows Update when updates won't download or install"),
         new("Your Look", ": Honey, Classic, Glacier or Lagoon, light or dark, any accent"),
         new("Your Sidebar", ": pin favorites, put the tools in your own order and hide the ones you don't use"),
     };

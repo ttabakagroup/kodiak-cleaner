@@ -159,3 +159,36 @@ public class TaskGuideTests
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
 }
+
+/// <summary>
+/// Audit 2026-12-15: Shred Files said "1 s to 5 min" on Windows, "2 s to 30 min" on Linux and "2 s to 5 min" on Mac. A job with the same
+/// page and button name gives the same estimate on all three (Mac lives in this repository; Linux has the same test of its own).
+/// Deep Scan and Full Tune-Up do different work on each system, so they may differ.
+/// </summary>
+public class TaskGuideParityTests
+{
+    private static readonly Dictionary<string, int> Unit = new() { ["S"] = 1, ["s"] = 1, ["M"] = 60, ["m"] = 60, ["H"] = 3600, ["h"] = 3600 };
+
+    [Fact]
+    public void Mac_estimates_match_Windows()
+    {
+        var mac = Path.Combine(Repo.Root, "..", "macos", "Sources", "KodiakCore", "TaskGuide.swift");
+        if (!File.Exists(mac)) return;
+        var win = System.Text.RegularExpressions.Regex.Matches(Repo.Read("src", "KodiakCleaner.Core", "Util", "TaskGuide.cs"),
+                @"new\(""[^""]*"",\s*""[^""]+"",\s*""([^""]+)"",\s*""([^""]+)"",\s*""(?:[^""\\]|\\.)*"",\s*R\((\d+),\s*([SMH]),\s*(\d+),\s*([SMH])\)")
+            .GroupBy(m => (m.Groups[1].Value, m.Groups[2].Value)).ToDictionary(g => g.Key,
+                g => (int.Parse(g.First().Groups[3].Value) * Unit[g.First().Groups[4].Value], int.Parse(g.First().Groups[5].Value) * Unit[g.First().Groups[6].Value]));
+        Assert.True(win.Count > 50, $"only {win.Count} Windows rules read");
+        int compared = 0;
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(mac),
+                     @"page: ""([^""]+)"", name: ""([^""]+)"",[\s\S]*?estimate: r\((\d+) \* ([smh]), (\d+) \* ([smh])\)\)"))
+        {
+            var key = (m.Groups[1].Value, m.Groups[2].Value);
+            if (!win.TryGetValue(key, out var w) || key.Item2 is "Deep Scan" or "Full Tune-Up") continue;
+            compared++;
+            Assert.True(w == (int.Parse(m.Groups[3].Value) * Unit[m.Groups[4].Value], int.Parse(m.Groups[5].Value) * Unit[m.Groups[6].Value]),
+                $"{key}: Mac's estimate differs from Windows'");
+        }
+        Assert.True(compared >= 8, $"only {compared} shared jobs compared");
+    }
+}

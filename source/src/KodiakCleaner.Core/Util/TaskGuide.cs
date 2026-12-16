@@ -261,6 +261,15 @@ public static class TaskGuide
         new("Repairing the Network", "network.repair", "network", "Repair the Network",
             "Runs Windows' own fixes one after another: clears the DNS cache, gets a new address and resets Winsock and TCP/IP.",
             R(10, S, 1, M)),
+        new("Reading Windows Update", "windowsupdate.read", "windowsupdate", "Read Windows Update",
+            "Asks Windows whether its four update services are running, measures the download cache and checks for a waiting restart. Nothing is changed.",
+            R(1, S, 15, S)),
+        new("Repairing Windows Update", "windowsupdate.repair", "windowsupdate", "Repair Windows Update",
+            "Makes a restore point, stops the update services, renames the download cache and signature store, and starts the services again.",
+            R(30, S, 3, M)),
+        new("Removing Old Update Copies", "windowsupdate.removeold", "windowsupdate", "Remove Old Copies",
+            "Deletes the download cache and signature store folders an earlier repair renamed.",
+            R(2, S, 2, M)),
 
         // System
         new("Reading Restore Points", "restore.read", "restore", "Read Restore Points",

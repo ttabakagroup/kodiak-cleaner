@@ -109,8 +109,8 @@
                     </DataGrid.ContextMenu>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Name" Binding="{Binding Name}" SortMemberPath="Name" Width="2*" />
-                        <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" Width="Auto" />
-                        <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="Auto" />
+                        <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" Width="Auto" MinWidth="90" />
+                        <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="Auto" MinWidth="90" />
                         <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="3*" />
                         <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="2*" />
                     </DataGrid.Columns>

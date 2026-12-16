@@ -33,6 +33,31 @@ public class ToolGroupsTests
         Assert.Equal(ToolGroups.Order.Length, ToolGroups.Rank("nonsense"));
     }
 
+    /// <summary>Audit 2026-12-15: Cleaner and File Shredder (and Check My PC and Integrity Check) shared an icon.</summary>
+    [Fact]
+    public void EverySidebarToolHasItsOwnIcon()
+    {
+        var glyphs = Regex.Matches(Repo.Read("src", "KodiakCleaner.App", "ViewModels", "MainViewModel.cs"), @"Pinnable\.Add\(new NavPage\(""([^""]+)"", ""([^""]+)""")
+            .Select(m => (Title: m.Groups[1].Value, Glyph: m.Groups[2].Value)).ToList();
+        Assert.True(glyphs.Count >= 20);
+        foreach (var same in glyphs.GroupBy(g => g.Glyph).Where(g => g.Count() > 1))
+            Assert.Fail($"{string.Join(" and ", same.Select(g => g.Title))} share an icon");
+    }
+
+    /// <summary>Linux and Mac show the same headings (audit 2026-12-15).</summary>
+    [Fact]
+    public void LinuxAndMacUseTheSameHeadings()
+    {
+        var linux = Path.Combine(Repo.Root, "..", "..", "kodiak-linux", "kodiak_cleaner", "core", "tool_groups.py");
+        var mac = Path.Combine(Repo.Root, "..", "macos", "Sources", "KodiakCore", "ToolGroups.swift");
+        foreach (var file in new[] { linux, mac }.Where(File.Exists))
+        {
+            var text = File.ReadAllText(file);
+            foreach (var heading in ToolGroups.Order.Where(h => h is not (ToolGroups.Discs or ToolGroups.Backup or ToolGroups.Cleaning)))
+                Assert.True(text.Contains('"' + heading + '"'), $"{Path.GetFileName(file)} lacks the heading {heading}");
+        }
+    }
+
     [Theory]
     [InlineData("duplicates", "Duplicate Finder", "dup", true)]
     [InlineData("duplicates", "Duplicate Finder", "PHOTOS", true)]

@@ -1,4 +1,4 @@
-namespace KodiakCleaner.Core.Util;
+﻿namespace KodiakCleaner.Core.Util;
 
 /// <summary>
 /// The sidebar's tool headings and the words Find a Tool matches (clarity review, Ted 2026-12-06). With Group the Tools on
@@ -8,25 +8,34 @@ namespace KodiakCleaner.Core.Util;
 /// </summary>
 public static class ToolGroups
 {
+    public const string Backup = "Backup and Moving";
     public const string Discs = "Discs and Images";
     public const string Drives = "Drives";
     public const string Files = "Files and Space";
+    public const string Privacy = "Privacy and Security";
+    public const string Programs = "Programs and Apps";
     public const string Repair = "Repair and History";
     public const string Speed = "Speed and Startup";
     public const string Cleaning = "Cleaning";
 
     /// <summary>Headings A to Z, as the sidebar shows them.</summary>
-    public static readonly string[] Order = { Cleaning, Discs, Drives, Files, Repair, Speed };
+    public static readonly string[] Order = { Backup, Cleaning, Discs, Drives, Files, Privacy, Programs, Repair, Speed };
 
-    /// <summary>Page key to heading.</summary>
+    /// <summary>
+    /// Page key to heading. Audit 2026-12-15 (Ted: "proceed with all"): Privacy Switches left Cleaning, and programs, backups and
+    /// privacy tools got headings of their own instead of sitting under Repair and History. Linux and Mac use the same headings.
+    /// </summary>
     public static readonly IReadOnlyDictionary<string, string> ByKey = new Dictionary<string, string>
     {
-        ["checkup"] = Cleaning, ["cleaner"] = Cleaning, ["privacyswitches"] = Cleaning, ["registry"] = Cleaning,
+        ["driverbackup"] = Backup, ["movepc"] = Backup, ["restore"] = Backup,
+        ["checkup"] = Cleaning, ["cleaner"] = Cleaning, ["registry"] = Cleaning,
         ["archives"] = Discs, ["burner"] = Discs, ["usbwriter"] = Discs, ["virtualdrives"] = Discs, ["windowsimage"] = Discs,
         ["optimize"] = Drives, ["drivehealth"] = Drives, ["wiper"] = Drives, ["integrity"] = Drives, ["sectors"] = Drives,
-        ["disk"] = Files, ["duplicates"] = Files, ["recovery"] = Files, ["shredder"] = Files, ["emptyfolders"] = Files, ["fonts"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
-        ["crashwake"] = Repair, ["driverbackup"] = Repair, ["drivers"] = Repair, ["movepc"] = Repair, ["network"] = Repair, ["restore"] = Repair, ["apps"] = Repair, ["updatehistory"] = Repair, ["programs"] = Repair,
-        ["boottimer"] = Speed, ["rightclick"] = Speed, ["services"] = Speed, ["extensions"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
+        ["disk"] = Files, ["duplicates"] = Files, ["recovery"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
+        ["privacyswitches"] = Privacy, ["shredder"] = Privacy,
+        ["apps"] = Programs, ["extensions"] = Programs, ["fonts"] = Programs, ["programs"] = Programs, ["rightclick"] = Programs,
+        ["crashwake"] = Repair, ["drivers"] = Repair, ["network"] = Repair, ["updatehistory"] = Repair, ["windowsupdate"] = Repair,
+        ["boottimer"] = Speed, ["services"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
     /// <summary>Extra words Find a Tool matches besides the page's own name (what people call the job).</summary>
@@ -69,6 +78,7 @@ public static class ToolGroups
         ["privacyswitches"] = "privacy tracking telemetry diagnostic ads advertising location recall activity history suggestions tips bing hosts file block website domain redirect dns",
         ["apps"] = "apps built-in store bloat bloatware remove preinstalled xbox weather news update updates upgrade new version outdated winget programs",
         ["updatehistory"] = "updates windows update installed history versions",
+        ["windowsupdate"] = "windows update repair fix stuck failed error download install softwaredistribution catroot2 reset services 0x80070002 dism",
         ["usbwriter"] = "usb bootable flash stick iso linux windows install clone",
         ["virtualdrives"] = "mount iso vhd vhdx virtual drive",
         ["windowsimage"] = "wim esd swm dism windows image editions",

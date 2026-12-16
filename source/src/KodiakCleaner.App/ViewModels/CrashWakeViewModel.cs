@@ -48,6 +48,10 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
 
+    private string _eventsEmpty = "Crashes, shutdowns, sleeps and wakes from the chosen days show here after Check What Happened.";
+    /// <summary>The list's empty message: before a check it says how to fill it; after one, that nothing was logged (audit 2026-12-15).</summary>
+    public string EventsEmpty { get => _eventsEmpty; private set => Set(ref _eventsEmpty, value); }
+
     private string _summary = "";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
@@ -124,6 +128,7 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
             foreach (var t in timers) WakeTimers.Add(t);
             LastWake = lastWake.Count == 0 ? "" : "Last wake: " + string.Join(" ", lastWake.Skip(1).Take(4));
             Summary = CrashHistory.Summary(events, days);
+            EventsEmpty = $"Nothing of this kind was logged in the last {days} days. Choose more days in Advanced to look further back.";
             AwakeNote = !Elevation.IsAdministrator ? "Windows lists what keeps the PC awake only to administrators."
                 : requests.Count == 0 ? "Nothing is keeping the PC or the screen awake right now." : "";
             CrashView.Refresh();
