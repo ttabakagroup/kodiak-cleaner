@@ -213,7 +213,7 @@ public static partial class Cli
         bool stopFailed = false;
         foreach (var step in plan)
         {
-            if (stopFailed && step.Key is "cache" or "catroot") { Output.Line($"{step.Title}: skipped because the services didn't stop"); failed++; continue; }
+            if (stopFailed && WindowsUpdateRepair.NeedsServicesStopped(step.Key)) { Output.Line($"{step.Title}: skipped because the services didn't stop"); failed++; continue; }
             var why = WindowsUpdateRepairViewModel.RunStepAsync(step, windows).GetAwaiter().GetResult();
             if (why is not null) { failed++; if (step.Key == "stop") stopFailed = true; }
             var line = why is null ? $"{step.Title}: done" : $"{step.Title}: {why}";

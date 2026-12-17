@@ -30,7 +30,7 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
 {
     private const string Tool = "Windows Update Repair";
     // Windows' own tools from System32 (named here, not inline, so they aren't taken for task titles).
-    private const string ScExe = "sc.exe", NetExe = "net.exe", DismExe = "dism.exe";
+    private const string ScExe = "sc.exe", NetExe = "net.exe", DismExe = "dism.exe", UsoClient = "UsoClient.exe";
 
     public WindowsUpdateRepairViewModel()
     {
@@ -160,7 +160,7 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
         Summary = WindowsUpdateRepair.Summary(status);
         HasOldCopies = status.OldCopyBytes > 0;
         OldCopiesText = HasOldCopies
-            ? $"Earlier repairs left {ByteSize.Format(status.OldCopyBytes)} in SoftwareDistribution{WindowsUpdateRepair.OldSuffix} and catroot2{WindowsUpdateRepair.OldSuffix}. Remove them once updates work again."
+            ? $"Earlier repairs left {ByteSize.Format(status.OldCopyBytes)} in the Windows folder (names ending in {WindowsUpdateRepair.OldSuffix}). Remove them once updates work again."
             : "No old copies: nothing to remove.";
     }
 
@@ -213,7 +213,7 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
                 task.SetStep(new TaskStep("windowsupdate." + step.Key, $"Step {i + 1} of {plan.Count}: {step.Title}", step.Explain,
                     step.Key == "dism" ? StepTime.Range(TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(30)) : StepTime.Range(TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(1))));
                 // A folder is only moved once its services have stopped; otherwise it's skipped and the services start again.
-                if (stopFailed && step.Key is "cache" or "catroot")
+                if (stopFailed && WindowsUpdateRepair.NeedsServicesStopped(step.Key))
                 {
                     row.Result = "Skipped: The Services Didn't Stop";
                     problems.Add($"{step.Title}: skipped because the services didn't stop");
@@ -262,26 +262,36 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
                     try
                     {
                         var run = await IntegrityCheck.RunAsync(NetExe, WindowsUpdateRepair.NetArgs(step.Key, name), new Progress<string>(), new Progress<int>(), CancellationToken.None);
-                        if (!WindowsUpdateRepair.NetDone(run.ExitCode, run.Lines, step.Key))
+                        // Update Orchestrator staying up doesn't stop the other folders from being moved; Reset the Update Schedule says so itself.
+                        if (!WindowsUpdateRepair.NetDone(run.ExitCode, run.Lines, step.Key) && !(name == "usosvc" && step.Key == "stop"))
                             failed.Add($"{title} ({run.Lines.LastOrDefault(l => l.Trim().Length > 0)?.Trim() ?? "code " + run.ExitCode})");
                     }
                     catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or IOException) { failed.Add($"{title} ({e.Message})"); }
+                }
+                if (step.Key == "start" && File.Exists(Path.Combine(Environment.SystemDirectory, UsoClient)))
+                {
+                    // Windows reads its update settings again; it gives no answer, so there's nothing to check.
+                    try { await IntegrityCheck.RunAsync(UsoClient, ["RefreshSettings"], new Progress<string>(), new Progress<int>(), CancellationToken.None); }
+                    catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or IOException) { ActivityLog.Write(Tool, "UsoClient RefreshSettings: " + e.Message); }
                 }
                 return failed.Count == 0 ? null : (step.Key == "stop" ? "Didn't stop: " : "Didn't start: ") + string.Join(", ", failed);
             }
             case "cache":
             case "catroot":
+            case "uso":
             {
                 // Windows starts Cryptographic Services (and Windows Update) again by itself as soon as a program asks for them, often within
                 // seconds of the stop step, and the folder is in use again (Ted's PC, 2026-12-16). So: stop that service and try again.
-                var folder = WindowsUpdateRepair.FolderFor(step.Key, windowsDir)!;
-                var service = step.Key == "catroot" ? "cryptsvc" : "wuauserv";
-                var why = await Task.Run(() => WindowsUpdateRepair.MoveAside(folder));
+                var service = step.Key switch { "catroot" => "cryptsvc", "uso" => "usosvc", _ => "wuauserv" };
+                string? Clear() => step.Key == "uso"
+                    ? WindowsUpdateRepair.ClearUpdateStore(WindowsUpdateRepair.UpdateStore(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData)), windowsDir)
+                    : WindowsUpdateRepair.MoveAside(WindowsUpdateRepair.FolderFor(step.Key, windowsDir)!);
+                var why = await Task.Run(Clear);
                 for (int tries = 0; why is not null && tries < 5; tries++)
                 {
                     try { await IntegrityCheck.RunAsync(NetExe, WindowsUpdateRepair.NetArgs("stop", service), new Progress<string>(), new Progress<int>(), CancellationToken.None); }
                     catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or IOException) { return $"{why} ({e.Message})"; }
-                    why = await Task.Run(() => WindowsUpdateRepair.MoveAside(folder));
+                    why = await Task.Run(Clear);
                     if (why is not null) await Task.Delay(500);
                 }
                 return why;

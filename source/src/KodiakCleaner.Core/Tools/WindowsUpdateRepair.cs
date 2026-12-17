@@ -35,6 +35,7 @@ public static class WindowsUpdateRepair
     /// <summary>The services Windows Update uses, stopped in this order and started in reverse.</summary>
     public static readonly IReadOnlyList<(string Name, string Title)> Services =
     [
+        ("usosvc", "Update Orchestrator"), // first: it starts Windows Update again
         ("wuauserv", "Windows Update"),
         ("bits", "Background Intelligent Transfer"),
         ("cryptsvc", "Cryptographic Services"),
@@ -45,7 +46,7 @@ public static class WindowsUpdateRepair
     public static readonly IReadOnlyList<UpdateRepairStep> Steps =
     [
         new("stop", "Stop the Update Services",
-            "Stops Windows Update, Background Intelligent Transfer, Cryptographic Services and Windows Installer so their files can be moved.",
+            "Stops Update Orchestrator, Windows Update, Background Intelligent Transfer, Cryptographic Services and Windows Installer so their files can be moved.",
             Recommended: true, ""),
         new("cache", "Clear the Download Cache",
             "Renames the folder Windows Update downloads into (SoftwareDistribution), so Windows starts it again empty. A broken or half-finished download is the usual cause of a stuck update.",
@@ -53,8 +54,11 @@ public static class WindowsUpdateRepair
         new("catroot", "Reset the Signature Store",
             "Renames the folder where Windows keeps the signatures it checks updates against (catroot2), so Windows builds it again.",
             Recommended: true, ""),
+        new("uso", "Reset the Update Schedule",
+            "Clears the list Windows' Update Orchestrator keeps of updates it found and planned (UpdateStore), so it looks again from scratch. For updates that stay listed or keep failing the same way.",
+            Recommended: true, ""),
         new("start", "Start the Update Services",
-            "Starts the four services again, so Windows Update can check for updates straight away.",
+            "Starts the services again and has Windows read its update settings afresh, so Windows Update can check for updates straight away.",
             Recommended: true, ""),
         new("dism", "Repair the Windows Image",
             "Runs Windows' own DISM repair, which compares Windows' files with fresh copies and fixes damaged ones. For updates that still fail after the steps above.",
@@ -66,14 +70,43 @@ public static class WindowsUpdateRepair
 
     /// <summary>
     /// The steps for these keys, in running order (unknown keys left out). A step that moves a folder needs the services stopped
-    /// and started around it, so those two are added when "cache" or "catroot" is asked for.
+    /// and started around it, so those two are added when one of those steps is asked for.
     /// </summary>
     public static IReadOnlyList<UpdateRepairStep> Plan(IEnumerable<string> keys)
     {
         var set = keys.Select(k => k.Trim().ToLowerInvariant()).ToHashSet();
-        if (set.Contains("cache") || set.Contains("catroot")) { set.Add("stop"); set.Add("start"); }
+        if (set.Any(NeedsServicesStopped)) { set.Add("stop"); set.Add("start"); }
         return Steps.Where(s => set.Contains(s.Key)).ToList();
     }
+
+    /// <summary>The steps that touch files the services hold open.</summary>
+    public static bool NeedsServicesStopped(string key) => key is "cache" or "catroot" or "uso";
+
+    /// <summary>The Update Orchestrator's own list of updates (C:\ProgramData\USOPrivate\UpdateStore).</summary>
+    public static string UpdateStore(string programData) => Path.Combine(programData, "USOPrivate", "UpdateStore");
+
+    /// <summary>
+    /// Empties the orchestrator's store (Ted's script, 2026-12-16). Administrators may delete its files but not rename the folder, so the
+    /// files are copied to Windows\UpdateStore.kodiak-old first. Returns null when it worked, else why not.
+    /// </summary>
+    public static string? ClearUpdateStore(string store, string windowsDir)
+    {
+        if (!Directory.Exists(store)) return null;
+        try
+        {
+            var files = Directory.GetFiles(store);
+            if (files.Length == 0) return null;
+            var old = UpdateStoreCopy(windowsDir);
+            if (Directory.Exists(old)) Directory.Delete(old, recursive: true);
+            Directory.CreateDirectory(old);
+            foreach (var f in files) File.Copy(f, Path.Combine(old, Path.GetFileName(f)));
+            foreach (var f in files) File.Delete(f);
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return e.Message; }
+    }
+
+    private static string UpdateStoreCopy(string windowsDir) => Path.Combine(windowsDir, "UpdateStore" + OldSuffix);
 
     /// <summary>The ticked set's name on the Repair button (Ted, 2026-12-16).</summary>
     public static string SetName(IEnumerable<string> keys) =>
@@ -124,7 +157,7 @@ public static class WindowsUpdateRepair
 
     /// <summary>The copies earlier repairs left, where they are.</summary>
     public static IEnumerable<string> OldCopies(string windowsDir) =>
-        new[] { CacheFolder(windowsDir) + OldSuffix, CatrootFolder(windowsDir) + OldSuffix }.Where(Directory.Exists);
+        new[] { CacheFolder(windowsDir) + OldSuffix, CatrootFolder(windowsDir) + OldSuffix, UpdateStoreCopy(windowsDir) }.Where(Directory.Exists);
 
     /// <summary>Deletes the copies earlier repairs left. Returns the bytes freed and what couldn't be deleted.</summary>
     public static (long Freed, List<string> Problems) RemoveOldCopies(string windowsDir)

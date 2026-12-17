@@ -12,7 +12,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock Text="Windows Update Repair" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Updates that won't download or install? One click makes a restore point, stops Windows' update services, clears their download cache and signature store, and starts them again. Nothing is deleted: the old folders are kept until you remove them." />
+                       Text="Updates that won't download or install? One click makes a restore point, stops Windows' update services, clears their download cache, signature store and update schedule, and starts them again. Nothing is deleted: the old folders are kept until you remove them." />
         </StackPanel>
 
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
@@ -66,7 +66,7 @@
                     <TextBlock Text="Update Services" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
                 </DockPanel>
                 <DataGrid x:Name="Grid" views:Placeholder.Title="No Services Listed" views:Placeholder.Action="Refresh" views:Placeholder.Command="{Binding RefreshCommand}"
-                          views:Placeholder.Text="The four services Windows Update uses, and whether each is running, show here when the page opens."
+                          views:Placeholder.Text="The services Windows Update uses, and whether each is running, show here when the page opens."
                           ItemsSource="{Binding Services}" PreviewMouseWheel="Inner_PreviewMouseWheel" IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Service" Binding="{Binding Title}" Width="*" />

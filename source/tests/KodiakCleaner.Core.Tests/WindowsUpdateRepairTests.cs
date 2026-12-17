@@ -7,9 +7,9 @@ namespace KodiakCleaner.Core.Tests;
 public class WindowsUpdateRepairTests
 {
     [Fact]
-    public void One_click_runs_stop_cache_catroot_start_in_order()
+    public void One_click_runs_stop_cache_catroot_uso_start_in_order()
     {
-        Assert.Equal(new[] { "stop", "cache", "catroot", "start" }, WindowsUpdateRepair.Recommended.Select(s => s.Key));
+        Assert.Equal(new[] { "stop", "cache", "catroot", "uso", "start" }, WindowsUpdateRepair.Recommended.Select(s => s.Key));
         Assert.False(WindowsUpdateRepair.Steps.Single(s => s.Key == "dism").Recommended);
     }
 
@@ -50,6 +50,27 @@ public class WindowsUpdateRepairTests
     }
 
     [Fact]
+    public void Update_store_is_copied_before_it_is_emptied()
+    {
+        var root = Directory.CreateTempSubdirectory("kc-wu-").FullName;
+        try
+        {
+            var windows = Directory.CreateDirectory(Path.Combine(root, "Windows")).FullName;
+            var store = WindowsUpdateRepair.UpdateStore(root);
+            Assert.Null(WindowsUpdateRepair.ClearUpdateStore(store, windows)); // not there: nothing to do
+            Directory.CreateDirectory(store);
+            File.WriteAllBytes(Path.Combine(store, "store.db"), new byte[100]);
+            using (File.Open(Path.Combine(store, "store.db"), FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.NotNull(WindowsUpdateRepair.ClearUpdateStore(store, windows)); // in use: said, and kept
+            Assert.True(File.Exists(Path.Combine(store, "store.db")));
+            Assert.Null(WindowsUpdateRepair.ClearUpdateStore(store, windows));
+            Assert.Empty(Directory.GetFiles(store));
+            Assert.Equal(100, WindowsUpdateRepair.OldCopies(windows).Sum(FolderSize.Of));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public void Net_already_there_counts_as_done()
     {
         Assert.True(WindowsUpdateRepair.NetDone(2, ["The Windows Update service is not started.", "More help is available by typing NET HELPMSG 3521."], "stop"));
@@ -61,8 +82,8 @@ public class WindowsUpdateRepairTests
     [Fact]
     public void Button_names_the_ticked_set_and_lists_its_steps()
     {
-        Assert.Equal("Default", WindowsUpdateRepair.SetName(new[] { "stop", "cache", "catroot", "start" }));
-        Assert.Equal("Default", WindowsUpdateRepair.SetName(new[] { "cache", "catroot" })); // stop and start are added, so it's the same run
+        Assert.Equal("Default", WindowsUpdateRepair.SetName(new[] { "stop", "cache", "catroot", "uso", "start" }));
+        Assert.Equal("Default", WindowsUpdateRepair.SetName(new[] { "cache", "catroot", "uso" })); // stop and start are added, so it's the same run
         Assert.Equal("All", WindowsUpdateRepair.SetName(WindowsUpdateRepair.Steps.Select(s => s.Key)));
         Assert.Equal("Custom", WindowsUpdateRepair.SetName(new[] { "dism" }));
         Assert.Equal("None", WindowsUpdateRepair.SetName(Array.Empty<string>()));
