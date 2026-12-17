@@ -98,7 +98,8 @@ public static class PcRecord
         Add(StartHere, "2. Reinstall Your Programs", $"{Count(r.Programs.Count, "program", "programs")} (see Programs). Install the ones you still use from their makers' websites.");
         Add(StartHere, "3. Wi-Fi", r.Wifi.Count == 0 ? "No saved Wi-Fi networks."
             : $"{Count(r.Wifi.Count, "network", "networks")}{(r.PasswordsInKit ? " with their passwords" : " (passwords left out)")}. Open the kit in Kodiak Cleaner on the new PC to add them.");
-        Add(StartHere, "4. Windows Licence", r.KeyInKit ? "Your product key is in the kit; Kodiak Cleaner shows it when you open the kit." : "The product key was left out of this kit.");
+        Add(StartHere, "4. Windows Licence", r.KeyInKit ? "Your product key is in the kit; Kodiak Cleaner shows it when you open the kit." : r.Missing.Contains("Product Key") ? "The product key couldn't be read. Most new PCs activate by themselves; check Settings > System > Activation there."
+            : "The product key was left out of this kit.");
         Add(StartHere, "5. Printers and Network Drives", $"{Count(r.Printers.Count, "printer", "printers")} and {Count(r.NetworkDrives.Count, "network drive", "network drives")} to set up again.");
         if (r.KodiakSettings || r.KodiakBackups.Count > 0)
             Add(StartHere, "6. Kodiak Cleaner", "Your Kodiak Cleaner settings and backups are in the kit. Open the kit on the new PC and choose Restore Everything.");
