@@ -67,6 +67,20 @@ public static class NetworkRepair
         return Steps.Where(s => set.Contains(s.Key)).ToList();
     }
 
+    /// <summary>The ticked set's name on the Repair button (Ted, 2026-12-16).</summary>
+    public static string SetName(IEnumerable<string> keys) =>
+        Util.TickedSet.Name(Plan(keys).Select(s => s.Key).ToList(), Steps.Select(s => s.Key).ToList(), Recommended.Select(s => s.Key));
+
+    /// <summary>The Repair button's tooltip.</summary>
+    public static string SetTip(IEnumerable<string> keys)
+    {
+        var list = keys.ToList();
+        return Util.TickedSet.Tip(SetName(list), "Tests the network", Plan(list).Select(s => s.Title).ToList());
+    }
+
+    /// <summary>The ticks to remember. Full Network Reset is never remembered: it removes every adapter, so it's ticked again each time.</summary>
+    public static List<string> ToSave(IEnumerable<string> keys) => Plan(keys).Select(s => s.Key).Where(k => k != "full").ToList();
+
     /// <summary>True when any of these steps only finishes after a restart.</summary>
     public static bool NeedsRestart(IEnumerable<NetworkStep> steps) => steps.Any(s => s.Restart);
 

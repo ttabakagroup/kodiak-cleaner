@@ -38,10 +38,19 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
 {
     public NetworkRepairViewModel()
     {
-        foreach (var s in NetworkRepair.Steps) Steps.Add(new NetworkStepRow(s));
-        RepairCommand = new RelayCommand(() => RunAsync(NetworkRepair.Recommended.Select(s => s.Key).ToList()), () => !IsBusy);
-        RunTickedCommand = new RelayCommand(() => RunAsync(Steps.Where(s => s.IsChecked).Select(s => s.Step.Key).ToList()), () => !IsBusy);
-        UseRecommendedCommand = new RelayCommand(() => { foreach (var r in Steps) r.IsChecked = r.Step.Recommended; });
+        // The main button runs what's ticked, and the ticks are saved (Ted, 2026-12-16), as in Windows Update Repair.
+        var saved = Settings.Current.NetworkRepairSteps;
+        bool useSaved = NetworkRepair.Steps.Any(s => saved.Contains(s.Key));
+        foreach (var s in NetworkRepair.Steps)
+        {
+            var row = new NetworkStepRow(s);
+            if (useSaved) row.IsChecked = saved.Contains(s.Key);
+            row.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(NetworkStepRow.IsChecked) && !_settingMany) SaveTicks(); };
+            Steps.Add(row);
+        }
+        RepairCommand = new RelayCommand(() => RunAsync(Ticked), () => !IsBusy);
+        SelectAllCommand = new RelayCommand(() => TickWhere(_ => true));
+        UseRecommendedCommand = new RelayCommand(() => TickWhere(s => s.Recommended));
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
         TestCommand = new RelayCommand(() => _ = TestAsync(), () => !IsBusy);
         OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
@@ -51,7 +60,7 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
     public ObservableCollection<NetworkAdapterInfo> Adapters { get; } = new();
     public ObservableCollection<NetworkStepRow> Steps { get; } = new();
     public ICommand RepairCommand { get; }
-    public ICommand RunTickedCommand { get; }
+    public ICommand SelectAllCommand { get; }
     public ICommand UseRecommendedCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand TestCommand { get; }
@@ -66,6 +75,29 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
     public string TestVerdict { get => _testVerdict; private set { Set(ref _testVerdict, value); OnPropertyChanged(nameof(HasTest)); } }
     public bool HasTest => TestVerdict.Length > 0;
     public ICommand RestartCommand { get; }
+
+    private List<string> Ticked => Steps.Where(s => s.IsChecked).Select(s => s.Step.Key).ToList();
+
+    private bool _settingMany;
+    private void TickWhere(Func<NetworkStep, bool> want)
+    {
+        _settingMany = true;
+        try { foreach (var r in Steps) r.IsChecked = want(r.Step); }
+        finally { _settingMany = false; }
+        SaveTicks();
+    }
+
+    private void SaveTicks()
+    {
+        Settings.Current.NetworkRepairSteps = NetworkRepair.ToSave(Ticked);
+        Settings.Current.Save();
+        OnPropertyChanged(nameof(RepairText));
+        OnPropertyChanged(nameof(RepairTip));
+    }
+
+    /// <summary>"Repair the Network (Default)", (All) or (Custom): which steps the button runs.</summary>
+    public string RepairText => $"Repair the Network ({NetworkRepair.SetName(Ticked)})";
+    public string RepairTip => NetworkRepair.SetTip(Ticked);
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
@@ -134,7 +166,7 @@ public sealed class NetworkRepairViewModel : ObservableObject, ILoadOnFirstVisit
     {
         if (IsBusy) return;
         var plan = NetworkRepair.Plan(keys);
-        if (plan.Count == 0) { Result = "Tick at least one step under Advanced, then click Run Ticked Steps."; return; }
+        if (plan.Count == 0) { Result = "Tick at least one step under Advanced, then click Repair the Network."; return; }
         Result = "";
         var before = await RunTestAsync();
         if (before.FirstOrDefault()?.State == NetworkCheckState.Failed)

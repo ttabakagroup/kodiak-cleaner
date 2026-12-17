@@ -75,26 +75,15 @@ public static class WindowsUpdateRepair
         return Steps.Where(s => set.Contains(s.Key)).ToList();
     }
 
-    /// <summary>The ticked set's name on the Repair button (Ted, 2026-12-16): Default, All, Custom, or None when nothing is ticked.</summary>
-    public static string SetName(IEnumerable<string> keys)
-    {
-        var plan = Plan(keys);
-        return plan.Count == 0 ? "None" : plan.Count == Steps.Count ? "All" : plan.SequenceEqual(Recommended) ? "Default" : "Custom";
-    }
+    /// <summary>The ticked set's name on the Repair button (Ted, 2026-12-16).</summary>
+    public static string SetName(IEnumerable<string> keys) =>
+        Util.TickedSet.Name(Plan(keys).Select(s => s.Key).ToList(), Steps.Select(s => s.Key).ToList(), Recommended.Select(s => s.Key));
 
-    /// <summary>The Repair button's tooltip: the set in words, then exactly what will run.</summary>
+    /// <summary>The Repair button's tooltip.</summary>
     public static string SetTip(IEnumerable<string> keys)
     {
         var list = keys.ToList();
-        var about = SetName(list) switch
-        {
-            "None" => "None: no steps are ticked. Tick some under Advanced.",
-            "All" => "All: every step, the slow image repair too.",
-            "Default" => "Default: the recommended steps.",
-            _ => "Custom: the steps you ticked under Advanced.",
-        };
-        var plan = Plan(list);
-        return plan.Count == 0 ? about : about + "\n\nMakes a restore point, then runs:\n" + string.Join("\n", plan.Select((s, i) => $"{i + 1}. {s.Title}")) + "\n\nIt asks before it starts.";
+        return Util.TickedSet.Tip(SetName(list), "Makes a restore point", Plan(list).Select(s => s.Title).ToList());
     }
 
     /// <summary>The download cache folder (C:\Windows\SoftwareDistribution).</summary>

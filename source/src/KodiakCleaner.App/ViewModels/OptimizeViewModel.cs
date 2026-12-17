@@ -55,13 +55,6 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
         OpenReportsCommand = new RelayCommand(() => ToolReports.Open("Defrag and TRIM"));
         AnalyzeCommand = new RelayCommand(AnalyzeAsync, () => !IsBusy && Drives.Any(d => d.IsChecked && d.Drive.Action == OptimizeAction.Defragment));
         OptimizeCommand = new RelayCommand(OptimizeAsync, () => !IsBusy && Drives.Any(d => d.IsChecked));
-        // Optimize All Drives (one-click audit, Ted 2026-12-06): ticks every drive that can be optimized, then optimizes them.
-        OptimizeAllCommand = new RelayCommand(() =>
-        {
-            foreach (var d in Drives) d.IsChecked = d.CanOptimize;
-            OnPropertyChanged(nameof(AllChecked));
-            return OptimizeAsync();
-        }, () => !IsBusy && Drives.Any(d => d.CanOptimize));
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
     }
 
@@ -114,10 +107,10 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
             foreach (var d in drives.OrderBy(d => d.Root, StringComparer.OrdinalIgnoreCase))
             {
                 var row = new OptimizeRow(d);
-                row.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(OptimizeRow.IsChecked)) OnPropertyChanged(nameof(AllChecked)); };
+                row.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(OptimizeRow.IsChecked)) TicksChanged(); };
                 Drives.Add(row);
             }
-            OnPropertyChanged(nameof(AllChecked));
+            TicksChanged();
             Status = Drives.Count == 0 ? "No drives found." : "";
         }
         finally
@@ -144,7 +137,17 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
         });
     }
 
-    public System.Windows.Input.ICommand OptimizeAllCommand { get; }
+    /// <summary>One button (Ted, 2026-12-16): it runs the ticked drives, every one that can be optimized to start with.</summary>
+    public string OptimizeText => $"Optimize Drives ({(AllChecked switch { true => "All", null => "Custom", _ => "None" })})";
+    public string OptimizeTip => AllChecked == false ? "Tick at least one drive."
+        : "Optimizes the ticked drives:\n" + string.Join("\n", Drives.Where(d => d.IsChecked).Select(d => $"{d.Drive.Letter}: {d.Drive.ActionName}"));
+
+    private void TicksChanged()
+    {
+        OnPropertyChanged(nameof(AllChecked));
+        OnPropertyChanged(nameof(OptimizeText));
+        OnPropertyChanged(nameof(OptimizeTip));
+    }
 
     /// <summary>Full Tune-Up's drive step (Ted, 2026-12-06): reads the drives if needed, then optimizes every one that can be. Administrator only.</summary>
     public async Task<string> OptimizeAllForTuneUpAsync()
@@ -156,7 +159,7 @@ public sealed class OptimizeViewModel : ObservableObject, ILoadOnFirstVisit
         var rows = Drives.Where(d => d.CanOptimize).ToList();
         if (rows.Count == 0) return "found no drives to optimize";
         foreach (var d in Drives) d.IsChecked = d.CanOptimize;
-        OnPropertyChanged(nameof(AllChecked));
+        TicksChanged();
         await OptimizeAsync();
         return $"optimized {rows.Count} drive{(rows.Count == 1 ? "" : "s")}";
     }
