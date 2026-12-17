@@ -240,7 +240,21 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
             }
             case "cache":
             case "catroot":
-                return await Task.Run(() => WindowsUpdateRepair.MoveAside(WindowsUpdateRepair.FolderFor(step.Key, windowsDir)!));
+            {
+                // Windows starts Cryptographic Services (and Windows Update) again by itself as soon as a program asks for them, often within
+                // seconds of the stop step, and the folder is in use again (Ted's PC, 2026-12-16). So: stop that service and try again.
+                var folder = WindowsUpdateRepair.FolderFor(step.Key, windowsDir)!;
+                var service = step.Key == "catroot" ? "cryptsvc" : "wuauserv";
+                var why = await Task.Run(() => WindowsUpdateRepair.MoveAside(folder));
+                for (int tries = 0; why is not null && tries < 5; tries++)
+                {
+                    try { await IntegrityCheck.RunAsync(NetExe, WindowsUpdateRepair.NetArgs("stop", service), new Progress<string>(), new Progress<int>(), CancellationToken.None); }
+                    catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or IOException) { return $"{why} ({e.Message})"; }
+                    why = await Task.Run(() => WindowsUpdateRepair.MoveAside(folder));
+                    if (why is not null) await Task.Delay(500);
+                }
+                return why;
+            }
             case "dism":
             {
                 try
