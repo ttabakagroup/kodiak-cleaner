@@ -13,7 +13,10 @@ final class NetworkRepairState: ObservableObject {
     @Published var reading = false
     @Published var repairing = false
     @Published var status = ""
-    @Published var ticked = Set(NetworkRepair.recommended)
+    /// The steps Repair the Network runs; saved in the settings as they change (Windows 0.9.77).
+    @Published var ticked = NetworkRepair.startTicks(AppModel.shared.settings.networkRepairSteps) {
+        didSet { AppModel.shared.settings.networkRepairSteps = NetworkRepair.plan(ticked) }
+    }
     @Published var selection = Set<String>()
     @Published var results: [String: (Bool, String)] = [:]
     @Published var testing = false
@@ -41,7 +44,7 @@ final class NetworkRepairState: ObservableObject {
         }
     }
 
-    /// Repair the Network and Run Ticked Steps: test, ask with what the test found, repair, test again.
+    /// Repair the Network (the ticked steps): test, ask with what the test found, repair, test again.
     func repair(_ keys: [String]) {
         guard !repairing, !testing, !keys.isEmpty else { return }
         test { checks in
@@ -120,9 +123,9 @@ struct NetworkRepairView: View {
         PageScroll {
             PageHeader(title: "Network Repair", subtitle: "Connected but no internet, or sites that won't open? One click tests the connection, runs macOS's own network fixes and tests again. The settings they change are backed up first.")
             HStack(spacing: 12) {
-                Button("Repair the Network") { state.repair(NetworkRepair.recommended) }.kcButton(.primary)
-                    .disabled(state.repairing || state.testing)
-                    .help("Tests the network, clears the DNS cache, gets a new address, restarts Wi-Fi, then tests again")
+                Button("Repair the Network (\(NetworkRepair.setName(state.ticked)))") { state.repair(NetworkRepair.plan(state.ticked)) }
+                    .kcButton(.primary).help(NetworkRepair.setTip(state.ticked))
+                    .disabled(state.repairing || state.testing || state.ticked.isEmpty)
                 Button("Test the Network") { state.test(report: true) }.kcButton(.secondary)
                     .disabled(state.repairing || state.testing)
                     .help("Checks the adapter, address, router, DNS, website names and the internet without changing anything")
@@ -165,7 +168,7 @@ struct NetworkRepairView: View {
                 .frame(minHeight: 160, maxHeight: 260)
             AdvancedSection {
                 Text("Steps").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
-                Caption("Tick the steps to run, in this order. Repair the Network runs the first three.")
+                Caption("Tick the steps Repair the Network runs, in this order. Your ticks are remembered; Use Recommended puts the first three back.")
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(NetworkRepair.steps, id: \.key) { step in
                         HStack(alignment: .top, spacing: 10) {
@@ -183,8 +186,7 @@ struct NetworkRepairView: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    Button("Run Ticked Steps") { state.repair(NetworkRepair.plan(state.ticked)) }.kcButton(.secondary)
-                        .disabled(state.repairing || state.testing || state.ticked.isEmpty)
+                    Button("Select All") { state.ticked = Set(NetworkRepair.steps.map(\.key)) }.kcButton(.secondary)
                     Button("Use Recommended") { state.ticked = Set(NetworkRepair.recommended) }.kcButton(.secondary)
                 }
             }
