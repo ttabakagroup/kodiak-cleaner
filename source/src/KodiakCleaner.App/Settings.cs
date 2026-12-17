@@ -217,6 +217,8 @@ public sealed class Settings
     public Dictionary<string, double> PageUses { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>The view each tool with a Simple and Advanced switch was last left in (<c>[Layout] ToolViews</c>; true = Simple).</summary>
     public Dictionary<string, bool> ToolViews { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Windows Update Repair's ticked steps (Ted, 2026-12-16; <c>[Windows Update Repair] Steps</c>), run by its main button. Empty: the recommended ones.</summary>
+    public List<string> UpdateRepairSteps { get; set; } = new();
     /// <summary>Cookies to Keep (0.9.43, <c>[Cleaning] CookiesToKeep</c>): sites whose cookies the Cleaner leaves alone.</summary>
     public List<string> CookiesToKeep { get; set; } = new();
     /// <summary>Program Updates (0.9.43, <c>[Programs] UpdatesAllowed</c>): winget checks online, so off until the page's Turn On.</summary>
@@ -583,6 +585,7 @@ public sealed class Settings
         PageUses = KodiakCleaner.Core.Util.ReadyTools.ParseUses(ini.Get("Layout", "PageUses"));
         ToolViews = KodiakCleaner.Core.Util.ToolViews.Parse(ini.Get("Layout", "ToolViews"));
         HiddenTools = (ini.Get("Layout", "HiddenTools") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        UpdateRepairSteps = (ini.Get("Windows Update Repair", "Steps") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         CookiesToKeep = (ini.Get("Cleaning", "CookiesToKeep") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(KodiakCleaner.Core.Cleaning.CookieKeep.Normalize).OfType<string>().Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
         KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
@@ -773,6 +776,7 @@ public sealed class Settings
         ini.Set("Performance", "FreeAfterMinutes", ReadyFreeAfterMinutes);
         ini.Set("Layout", "PageUses", KodiakCleaner.Core.Util.ReadyTools.FormatUses(PageUses));
         ini.Set("Layout", "ToolViews", KodiakCleaner.Core.Util.ToolViews.Format(ToolViews));
+        ini.Set("Windows Update Repair", "Steps", string.Join(",", UpdateRepairSteps));
         ini.Set("Cleaning", "CookiesToKeep", string.Join(",", CookiesToKeep));
         ini.Set("Programs", "UpdatesAllowed", ProgramUpdatesAllowed);
         ini.Set("Built-In Apps", "Removed", RemovedApp.FormatList(RemovedApps));

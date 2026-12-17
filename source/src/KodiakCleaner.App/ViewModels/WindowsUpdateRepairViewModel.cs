@@ -24,7 +24,7 @@ public sealed class UpdateRepairStepRow(UpdateRepairStep step) : ObservableObjec
 /// <summary>
 /// Windows Update Repair (Ted's audit, 2026-12-16): one button makes a restore point, stops the update services, renames the
 /// download cache and signature store so Windows makes fresh ones, and starts the services again. Advanced ticks each step, adds
-/// DISM's image repair and removes the old copies an earlier repair left. Needs administrator rights.
+/// DISM's image repair (the ticks are saved, and the one button runs them: Ted, 2026-12-16) and removes the old copies an earlier repair left. Needs administrator rights.
 /// </summary>
 public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirstVisit
 {
@@ -34,10 +34,18 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
 
     public WindowsUpdateRepairViewModel()
     {
-        foreach (var s in WindowsUpdateRepair.Steps) Steps.Add(new UpdateRepairStepRow(s));
-        RepairCommand = new RelayCommand(() => _ = RunAsync(WindowsUpdateRepair.Recommended.Select(s => s.Key).ToList()), () => !IsBusy);
-        RunTickedCommand = new RelayCommand(() => _ = RunAsync(Steps.Where(s => s.IsChecked).Select(s => s.Step.Key).ToList()), () => !IsBusy);
-        UseRecommendedCommand = new RelayCommand(() => { foreach (var r in Steps) r.IsChecked = r.Step.Recommended; });
+        var saved = Settings.Current.UpdateRepairSteps;
+        bool useSaved = WindowsUpdateRepair.Steps.Any(s => saved.Contains(s.Key));
+        foreach (var s in WindowsUpdateRepair.Steps)
+        {
+            var row = new UpdateRepairStepRow(s);
+            if (useSaved) row.IsChecked = saved.Contains(s.Key);
+            row.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(UpdateRepairStepRow.IsChecked) && !_settingMany) SaveTicks(); };
+            Steps.Add(row);
+        }
+        RepairCommand = new RelayCommand(() => _ = RunAsync(Ticked), () => !IsBusy);
+        SelectAllCommand = new RelayCommand(() => TickWhere(_ => true));
+        UseRecommendedCommand = new RelayCommand(() => TickWhere(s => s.Recommended));
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
         RemoveOldCommand = new RelayCommand(() => _ = RemoveOldAsync(), () => !IsBusy && HasOldCopies);
         OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
@@ -48,13 +56,30 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
     public ObservableCollection<UpdateServiceInfo> Services { get; } = new();
     public ObservableCollection<UpdateRepairStepRow> Steps { get; } = new();
     public ICommand RepairCommand { get; }
-    public ICommand RunTickedCommand { get; }
+    public ICommand SelectAllCommand { get; }
     public ICommand UseRecommendedCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand RemoveOldCommand { get; }
     public ICommand OpenReportsCommand { get; }
     public ICommand OpenSettingsCommand { get; }
     public ICommand RestartCommand { get; }
+
+    private List<string> Ticked => Steps.Where(s => s.IsChecked).Select(s => s.Step.Key).ToList();
+
+    private bool _settingMany;
+    private void TickWhere(Func<UpdateRepairStep, bool> want)
+    {
+        _settingMany = true;
+        try { foreach (var r in Steps) r.IsChecked = want(r.Step); }
+        finally { _settingMany = false; }
+        SaveTicks();
+    }
+
+    private void SaveTicks()
+    {
+        Settings.Current.UpdateRepairSteps = Ticked;
+        Settings.Current.Save();
+    }
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
@@ -137,7 +162,7 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
     {
         if (IsBusy) return;
         var plan = WindowsUpdateRepair.Plan(keys);
-        if (plan.Count == 0) { Result = "Tick at least one step under Advanced, then click Run Ticked Steps."; return; }
+        if (plan.Count == 0) { Result = "Tick at least one step under Advanced, then click Repair Windows Update."; return; }
         if (!Elevation.IsAdministrator)
         {
             Elevation.OfferRestart("Stopping Windows' update services and resetting their folders need administrator rights.");
