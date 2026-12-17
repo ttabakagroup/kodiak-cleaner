@@ -1,5 +1,15 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.44 Dev] - 2026-12-17
+
+### Improved
+- Network Repair: Repair the Network now runs the steps ticked under Advanced, as the Windows edition 0.9.77, and remembers the ticks. The button says which set it runs, (Default), (All) or (Custom), and its help lists the steps. Select All replaces Run Ticked Steps; Use Recommended puts the first three back.
+
+### New
+- Move to a New PC keeps a record of everything, as the Windows edition 0.9.77: every kit now holds Everything on This PC, a page (and a plain text copy) listing your folders and how big they are, your apps, what starts when you log in, scheduled jobs, services you added, printers, network drives, Wi-Fi networks, browser extensions, fonts you added and the hardware, with a short checklist at the top. It never holds a password. Kits also carry Kodiak Cleaner's settings and the hosts file, network, programs and triggers backups (Advanced > Include Kodiak Cleaner's Settings and Backups).
+- Move to a New PC on the new computer: Restore Everything adds the Wi-Fi networks, puts the backups back (keeping any already there) and restores the settings after backing up yours, in one go. Open the Full Record opens the old computer's record in your browser. Add the Wi-Fi Networks Only does just the networks.
+- Move to a New PC > Advanced > Save Kits To: choose a folder (a USB drive, another drive or a network share) and Make a Move Kit saves straight there with no questions, keeping the newest 3 (Kits to Keep) and never touching other files. Make a New Kit Automatically saves a fresh kit there every week, 2 weeks or month at noon, even while Kodiak Cleaner is closed. `KodiakCleaner --movepc make` takes a folder too, with `--keep=N` and `--nokodiak`.
+
 ## [0.8.43 Dev] - 2026-12-16
 
 ### Improved

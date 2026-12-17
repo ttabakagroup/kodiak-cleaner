@@ -1,5 +1,15 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.51 Dev] - 2026-12-17
+
+### New
+- Move to a New PC keeps a record of everything, as the Windows edition 0.9.77: every kit now holds Everything on This PC, a page (and a text copy) listing what the old computer had: your folders and their sizes, programs, startup programs, timers and cron jobs, services you added, printers, network drives, Wi-Fi networks, browser extensions, fonts you added and the hardware, with a Start Here checklist. Kits also carry Kodiak Cleaner's settings and its hosts file, network, programs and triggers backups (a switch in Advanced). On the new computer, Restore Everything adds the Wi-Fi networks, puts the backups in place (keeping any already there) and restores the settings in one click, and Open the Full Record shows the old computer's record.
+- Save Kits To and automatic kits: Advanced can save kits straight into a folder (a USB drive, another drive or a network share) with no questions, keeping the newest 1 to 10 of this computer's kits there, and Make a New Kit Automatically saves a fresh one every week, 2 weeks or month with a systemd user timer. Automatic kits leave Wi-Fi passwords out. --movepc make accepts a folder (or nothing, for Save Kits To), --nokodiak and --keep=N.
+
+### Improved
+- Network Repair: Repair the Network now runs the steps ticked under Advanced, as the Windows edition 0.9.77, and remembers the ticks. The button says which set it runs, (Default), (All) or (Custom), and hovering over it lists the steps. Select All replaces Run Ticked Steps; Use Recommended puts the first three back.
+- Defrag and TRIM: one Optimize Drives button runs the ticked drives, every drive that can be optimized to start with, and says All or Custom. It replaces Optimize All Drives, which ticked every drive again, and Optimize Selected.
+
 ## [0.8.50 Dev] - 2026-12-16
 
 ### New

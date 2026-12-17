@@ -8,7 +8,6 @@ the changes since your previous version, and About > See All Changes shows the f
 ### Improved
 - Windows Update Repair: Repair Windows Update now runs the steps ticked under Advanced, and the ticks are remembered. The button says which set it runs, (Default), (All) or (Custom), and hovering over it lists the steps. Select All ticks every step and Use Recommended puts the default steps back.
 - Windows Update Repair: a new default step, Reset the Update Schedule, sets aside Windows' update schedule (UpdateStore) so Windows makes a fresh one. The Update Orchestrator service is stopped and started with the others, and Windows is asked to refresh its update settings afterwards.
-
 - Network Repair: Repair the Network now runs the steps ticked under Advanced and remembers them; the button says (Default), (All) or (Custom) and hovering lists the steps. Full Network Reset is never remembered, so it has to be ticked each time. Select All replaces Run Ticked Steps.
 - Defrag and TRIM: one Optimize Drives button runs the ticked drives, every drive that can be optimized to start with, and says All or Custom. It replaces Optimize All Drives, which ticked every drive again, and Optimize Selected.
 
