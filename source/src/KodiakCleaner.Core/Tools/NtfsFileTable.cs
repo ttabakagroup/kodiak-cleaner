@@ -462,8 +462,9 @@ internal static partial class NtfsFileTable
         foreach (var (type, off, len) in AttributesOf(rec0))
         {
             if (type != 0x20) continue;
-            var list = Value(rec0.Slice(off, len));
-            if (list.IsEmpty) return false; // a list kept outside the record: too unusual, walk the folders instead
+            var a0 = rec0.Slice(off, len);
+            var list = a0[8] == 0 ? Value(a0) : mft.ListOutsideTheRecord(a0);
+            if (list.IsEmpty) return false;
             for (int p = 0; p + 0x1A <= list.Length;)
             {
                 uint t = BinaryPrimitives.ReadUInt32LittleEndian(list[p..]);
@@ -542,6 +543,18 @@ internal static partial class NtfsFileTable
             ClusterSize = clusterSize;
             _runs = runs;
             Refresh();
+        }
+
+        /// <summary>An attribute list too long for its record is kept in clusters of its own, usual on a big drive that has been in use for years.</summary>
+        public ReadOnlySpan<byte> ListOutsideTheRecord(ReadOnlySpan<byte> a)
+        {
+            if (a.Length < 0x40) return default;
+            long size = BinaryPrimitives.ReadInt64LittleEndian(a[0x30..]);
+            var pieces = new List<(long Vcn, long Lcn, long Count)>();
+            if (size is <= 0 or > 256 << 10 || !DecodeRuns(a, 0, pieces)) return default; // NTFS allows at most 256 KB
+            var list = new byte[(size + ClusterSize - 1) / ClusterSize * ClusterSize];
+            new Runs(_handle, ClusterSize, pieces).Read(0, list);
+            return list.AsSpan(0, (int)size);
         }
 
         public void Refresh() => _sorted = _runs.OrderBy(r => r.Vcn).ToArray();

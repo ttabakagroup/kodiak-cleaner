@@ -253,10 +253,19 @@ public static class FatRecovery
             }
             else if (deleted && v.Kind == Kind.Fat32) clusters = Valid(first) ? [first] : [];
             else clusters = Chain(first, 4096);
-            var data = new byte[clusters.Count * (long)v.ClusterSize];
-            for (int i = 0; i < clusters.Count; i++)
-                NtfsFileTable.ReadExactly(handle, data.AsSpan(i * v.ClusterSize, v.ClusterSize), v.OffsetOf(clusters[i]));
-            return data;
+            // In small pieces, stopping at the end-of-folder mark: an 18 TB exFAT drive has 8 MB clusters, and reading each folder's whole
+            // cluster took minutes (Ted's PC, 2026-12-16).
+            int piece = Math.Min(64 << 10, v.ClusterSize);
+            using var data = new MemoryStream();
+            var buffer = new byte[piece];
+            foreach (var c in clusters)
+                for (int at = 0; at < v.ClusterSize; at += piece)
+                {
+                    NtfsFileTable.ReadExactly(handle, buffer, v.OffsetOf(c) + at);
+                    data.Write(buffer);
+                    if (buffer[piece - 32] == 0) return data.ToArray();
+                }
+            return data.ToArray();
         }
 
         /// <summary>exFAT's allocation bitmap (one bit per cluster from cluster 2), from the root folder's Bitmap entry.</summary>

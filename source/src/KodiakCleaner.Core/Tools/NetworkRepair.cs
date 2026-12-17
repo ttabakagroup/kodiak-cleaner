@@ -104,6 +104,7 @@ public static class NetworkRepair
         foreach (var n in all)
         {
             if (n.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
+            if (IsFilter(n.Name)) continue;
             string addresses = "", gateway = "", dns = "";
             try
             {
@@ -120,6 +121,9 @@ public static class NetworkRepair
         }
         return list.OrderByDescending(a => a.IsUp).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
+
+    /// <summary>A driver layered on an adapter ("Ethernet-QoS Packet Scheduler-0000"), which Windows reports as if it were one more adapter.</summary>
+    internal static bool IsFilter(string name) => System.Text.RegularExpressions.Regex.IsMatch(name, @"-\d{4}$");
 
     private static string KindOf(NetworkInterface n) => n.NetworkInterfaceType switch
     {

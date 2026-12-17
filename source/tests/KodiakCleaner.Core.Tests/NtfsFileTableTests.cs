@@ -205,4 +205,45 @@ public class NtfsFileTableTests
         try { Assert.Null(NtfsFileTable.TryList(junk, @"F:\", (_, _) => true, CancellationToken.None)); }
         finally { File.Delete(junk); }
     }
+
+    /// <summary>C: on Ted's PC (2026-12-16): the table's own list of pieces no longer fits in its record and has clusters of its own.</summary>
+    [Fact]
+    public void A_table_whose_piece_list_is_outside_its_record_is_followed()
+    {
+        const int cluster = 4096, rs = 1024;
+        var img = new byte[cluster * 12];
+        void U16(int at, int v) => BitConverter.TryWriteBytes(img.AsSpan(at), (ushort)v);
+        void U32(int at, uint v) => BitConverter.TryWriteBytes(img.AsSpan(at), v);
+        void U64(int at, long v) => BitConverter.TryWriteBytes(img.AsSpan(at), v);
+        void Record(int at) { U32(at, 0x454C4946); U16(at + 4, 0x30); U16(at + 6, 3); U16(at + 0x14, 0x38); }
+        int Outside(int at, uint type, long vcn, int size, byte lcn)
+        {
+            U32(at, type); U32(at + 4, 0x48); img[at + 8] = 1; U64(at + 0x10, vcn); U16(at + 0x20, 0x40);
+            U64(at + 0x30, size); U64(at + 0x38, size);
+            img[at + 0x40] = 0x11; img[at + 0x41] = 1; img[at + 0x42] = lcn;
+            return at + 0x48;
+        }
+        int rec0 = 4 * cluster, rec2 = rec0 + 2 * rs, list = 8 * cluster; // the table starts at cluster 4; record 2 says the rest is at cluster 10
+        Record(rec0);
+        int end = Outside(Outside(rec0 + 0x38, 0x20, 0, 0x20, 8), 0x80, 0, 2 * cluster, 4);
+        U32(end, 0xFFFFFFFF); U32(rec0 + 0x18, (uint)(end + 8 - rec0));
+        U32(list, 0x80); U16(list + 4, 0x20); U64(list + 8, 1); U64(list + 0x10, 2);
+        Record(rec2);
+        end = Outside(rec2 + 0x38, 0x80, 1, 2 * cluster, 10);
+        U32(end, 0xFFFFFFFF); U32(rec2 + 0x18, (uint)(end + 8 - rec2));
+
+        var file = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllBytes(file, img);
+            using var handle = File.OpenHandle(file);
+            var runs = new List<(long Vcn, long Lcn, long Count)>();
+            var first = img.AsSpan(rec0, rs);
+            Assert.True(NtfsFileTable.MftRuns(first, runs, out _, out bool hasList));
+            Assert.True(hasList);
+            Assert.True(NtfsFileTable.MoreMftRuns(first, new NtfsFileTable.Runs(handle, cluster, runs), rs, runs));
+            Assert.Equal(new[] { (0L, 4L, 1L), (1L, 10L, 1L) }, runs);
+        }
+        finally { File.Delete(file); }
+    }
 }
