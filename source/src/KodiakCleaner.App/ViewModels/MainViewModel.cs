@@ -79,6 +79,7 @@ public sealed class MainViewModel : ObservableObject
         Programs.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
         TaskManager = new TaskManagerViewModel(Navigate, id => { Navigate("resources"); ResourceWatch.ShowProgram(id); });
         SettingsPage = new SettingsViewModel(Cleaner.ReloadTargets);
+        MovePc.RestoreSettings = path => SettingsPage.RestoreSettingsFrom(path, ask: false, page: "movepc"); // Restore Everything (Ted, 2026-12-17)
         UndoCenter = SettingsPage.Undo;
         UndoCenter.Navigate = Navigate;
         UndoCenter.DuplicatesRestore = Duplicates.RestoreCommand;

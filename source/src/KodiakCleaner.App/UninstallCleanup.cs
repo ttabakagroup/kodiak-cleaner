@@ -163,6 +163,9 @@ public static class UninstallCleanup
         s.DriveScanDeep = false;
         s.DriveScanQuickTaskFor = null;
         s.DriveScanDeepTaskFor = null;
+        Try(MoveKitSchedule.RemoveTask); // Move to a New PC's automatic kit
+        s.MoveKitEvery = Core.Tools.MoveKitEvery.Off;
+        s.MoveKitTaskFor = null;
         s.CleanOnStartup = false;
         s.StartWithWindows = false;
         s.RecycleBinMenu = false;

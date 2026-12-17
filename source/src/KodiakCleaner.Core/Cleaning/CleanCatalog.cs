@@ -709,7 +709,7 @@ public static partial class CleanCatalog
     }
 
     /// <summary>The Downloads folder, wherever the user moved it.</summary>
-    private static string DownloadsFolder()
+    public static string DownloadsFolder()
     {
         try
         {

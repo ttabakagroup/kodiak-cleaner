@@ -554,6 +554,8 @@ public partial class MainWindow : Window
                 _ = UpdateHistoryService.CheckAsync();
             else if (a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase))
                 _ = ScheduledUpdateCheck.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "updates", NoticeTopic.Updates));
+            else if (a.Equals(MoveKitSchedule.Arg, StringComparison.OrdinalIgnoreCase))
+                _ = MoveKitSchedule.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "movepc", NoticeTopic.DueTools, NoticeKind.Warning));
             else if (KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(a) is { } driveScan)
                 _ = DriveHealthScanner.RunInOpenCopyAsync(driveScan, msg => ((App)Application.Current).Notify(msg, "drivehealth", NoticeTopic.DriveHealth, NoticeKind.Warning));
             else if (a.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase))

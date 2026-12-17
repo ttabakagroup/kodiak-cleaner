@@ -695,9 +695,10 @@ final class AppModel: ObservableObject {
             if UpdateCheck.isDue(enabled: settings.checkUpdatesAutomatically, lastCheck: settings.lastUpdateCheck) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 30) { self.checkForUpdates(quiet: true) }
             }
-            let quick = settings.driveHealthQuick
-            DispatchQueue.global(qos: .utility).async {   // keep the quick-scan launch agent in step with the setting
+            let quick = settings.driveHealthQuick, kitEvery = settings.moveKitEvery, kitFolder = settings.moveKitFolder
+            DispatchQueue.global(qos: .utility).async {   // keep the quick-scan and automatic-kit launch agents in step with the settings
                 DriveHealthSchedule.apply(quick, executable: Bundle.main.executablePath ?? "")
+                MoveKit.applyAutomatic(kitEvery, folder: kitFolder, executable: Bundle.main.executablePath ?? "")
             }
         }
         let previous = settings.lastVersionRun

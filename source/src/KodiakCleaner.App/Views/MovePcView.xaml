@@ -17,7 +17,7 @@
             <StackPanel Margin="0,0,16,0">
                 <TextBlock Text="Move to a New PC" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Take your saved Wi-Fi networks, Windows product key and the list of your programs to a new PC in one ZIP file." />
+                           Text="Take a full record of this PC, your Wi-Fi networks, Windows product key and Kodiak Cleaner's settings and backups to a new PC in one ZIP file." />
             </StackPanel>
         </DockPanel>
 
@@ -42,10 +42,12 @@
                         <StackPanel>
                             <TextBlock Text="On Your Old PC" Style="{StaticResource SectionTitle}" />
                             <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"
-                                       Text="Saves one ZIP with your Wi-Fi networks and passwords, your Windows product key, and a list of your programs to reinstall. Nothing is uploaded." />
+                                       Text="Saves one ZIP with Everything on This PC (your folders, programs, startup programs, printers, drivers and more), your Wi-Fi networks and passwords, your Windows product key, and Kodiak Cleaner's settings and backups. Nothing is uploaded." />
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding SaveToText}" />
                         </StackPanel>
                     </DockPanel>
                     <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+                    <TextBlock Style="{StaticResource Caption}" Text="{Binding Step}" Margin="0,4,0,0" MinHeight="18" />
                     <views:TaskClock Margin="0,6,0,0" />
                     <DockPanel Margin="0,4,0,0" MinHeight="24">
                         <Button DockPanel.Dock="Right" Content="Open File Location" Command="{Binding ShowKitCommand}" Margin="12,0,0,0" />
@@ -74,6 +76,56 @@
                                        Text="Passwords are saved as plain text (Windows only shares them with administrator rights). Turn this off to type each password once on the new PC instead." />
                         </StackPanel>
                     </DockPanel>
+                    <DockPanel Margin="0,16,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IncludeKodiak}" VerticalAlignment="Center" AutomationProperties.Name="Include Kodiak Cleaner's Settings and Backups" />
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Include Kodiak Cleaner's Settings and Backups" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                       Text="Your settings plus the registry, scheduled task, startup, programs and hosts file backups, so Restore Everything puts them on the new PC. Driver and event log backups stay here: they belong to this PC." />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Save Kits To" Style="{StaticResource SectionTitle}" />
+                    <DockPanel Margin="0,8,0,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Open Folder" Command="{Binding OpenFolderCommand}" Margin="0,0,8,0" />
+                            <Button Content="Ask Each Time" Command="{Binding AskEachTimeCommand}" Margin="0,0,8,0" />
+                            <Button Content="Choose Folder…" Command="{Binding ChooseFolderCommand}" Margin="0" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="{Binding FolderText}" Style="{StaticResource SettingTitle}" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                       Text="Pick a folder on a USB drive, another drive or a network share, and Make a Move Kit saves straight there with no questions, ready for the day you change PCs." />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,16,0,0" IsEnabled="{Binding HasFolder}">
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding KeepChoices}" SelectedItem="{Binding Keep}" MinWidth="80" VerticalAlignment="Center" AutomationProperties.Name="Kits to Keep" />
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Kits to Keep" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="Older kits of this PC in that folder are deleted once there are more than this. Nothing else in the folder is touched." />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel Margin="0,16,0,0" IsEnabled="{Binding HasFolder}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton GroupName="MoveKitEvery" Style="{StaticResource Segment}" Content="Off" IsChecked="{Binding EveryOff}" />
+                                    <RadioButton GroupName="MoveKitEvery" Style="{StaticResource Segment}" Content="Every Week" IsChecked="{Binding EveryWeek}" />
+                                    <RadioButton GroupName="MoveKitEvery" Style="{StaticResource Segment}" Content="Every 2 Weeks" IsChecked="{Binding EveryTwoWeeks}" />
+                                    <RadioButton GroupName="MoveKitEvery" Style="{StaticResource Segment}" Content="Every Month" IsChecked="{Binding EveryMonth}" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock Text="Make a New Kit Automatically" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                           Text="Windows starts Kodiak Cleaner without a window at noon to save a fresh kit in that folder. Automatic kits leave Wi-Fi passwords out (they need administrator rights); the networks are still in them." />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Caption}" Text="{Binding LastAutomatic}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -85,10 +137,11 @@
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Content="Open a Kit…" Command="{Binding OpenCommand}" Margin="0,0,8,0" />
-                            <Button Command="{Binding AddWifiCommand}" Style="{StaticResource AccentButton}" Margin="0">
+                            <Button Command="{Binding RestoreAllCommand}" Style="{StaticResource AccentButton}" Margin="0"
+                                    ToolTip="Adds the Wi-Fi networks, puts the backups in place and restores Kodiak Cleaner's settings">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE701;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                    <TextBlock Text="Add the Wi-Fi Networks" />
+                                    <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Restore Everything" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -98,6 +151,22 @@
                         </StackPanel>
                     </DockPanel>
                     <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+                    <TextBlock Text="{Binding RestoreResult}" TextWrapping="Wrap" Margin="0,4,0,0" MinHeight="20" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Command="{Binding OpenRecordCommand}" Margin="0,0,8,0" ToolTip="Everything the old PC had, in your browser">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Open the Full Record" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Add the Wi-Fi Networks Only" Command="{Binding AddWifiCommand}" Margin="0,0,8,0" />
+                        <Button Command="{Binding OpenReportsCommand}" Margin="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Open Reports" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
                     <DockPanel Margin="0,8,0,0" Visibility="{Binding HasKey, Converter={StaticResource BoolToVis}}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button Content="Copy Key" Command="{Binding CopyKeyCommand}" Margin="0,0,8,0" />

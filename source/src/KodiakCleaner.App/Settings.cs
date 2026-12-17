@@ -322,6 +322,20 @@ public sealed class Settings
     public int DriveScanDeepHour { get; set; } = 20;
     public KodiakCleaner.Core.Tools.DeepScanDrives DriveScanDeepDrives { get; set; } = KodiakCleaner.Core.Tools.DeepScanDrives.All;
     public string? DriveScanDeepTaskFor { get; set; }
+
+    // [Move to a New PC] (Ted, 2026-12-17): what a kit holds, Save Kits To (a folder kits go straight into) and the automatic kit.
+    public bool MoveKitPasswords { get; set; } = true;
+    public bool MoveKitKey { get; set; } = true;
+    public bool MoveKitKodiak { get; set; } = true;
+    /// <summary>Save Kits To: kits go straight here with no Save As (empty: ask each time).</summary>
+    public string? MoveKitFolder { get; set; }
+    public int MoveKitKeep { get; set; } = KodiakCleaner.Core.Tools.MoveKit.DefaultKeep;
+    /// <summary>Make a New Kit Automatically: a Windows task makes one in <see cref="MoveKitFolder"/> this often.</summary>
+    public KodiakCleaner.Core.Tools.MoveKitEvery MoveKitEvery { get; set; }
+    /// <summary>The exe the task starts, so a moved portable copy points it at itself again.</summary>
+    public string? MoveKitTaskFor { get; set; }
+    /// <summary>The last kit made by Save Kits To or the automatic kit: "17 Dec 2026 14:00: Saved ..." or what went wrong.</summary>
+    public string? MoveKitLast { get; set; }
     /// <summary>The last scheduled scan's result, shown under Scheduled Scans.</summary>
     public string DriveScanLast { get; set; } = "";
 
@@ -518,6 +532,11 @@ public sealed class Settings
             DriveScanDeepHour = Current.DriveScanDeepHour,
             DriveScanDeepDrives = Current.DriveScanDeepDrives,
             DriveScanDeepTaskFor = Current.DriveScanDeepTaskFor,
+            // Kept: the automatic kit has a Windows task; it's turned off on the Move to a New PC page.
+            MoveKitFolder = Current.MoveKitFolder,
+            MoveKitEvery = Current.MoveKitEvery,
+            MoveKitTaskFor = Current.MoveKitTaskFor,
+            MoveKitLast = Current.MoveKitLast,
             DriveScanLast = Current.DriveScanLast,
             // Kept: when each tool last ran is a record, not a preference; the choices go back to their defaults.
             DueTools = Current.DueTools.KeepRecords(),
@@ -662,6 +681,15 @@ public sealed class Settings
         DriveScanDeepHour = Math.Clamp(ini.GetInt("Drive Health", "DeepHour", DriveScanDeepHour), 0, 23);
         DriveScanDeepDrives = Enum.TryParse<KodiakCleaner.Core.Tools.DeepScanDrives>(ini.Get("Drive Health", "DeepDrives"), true, out var ddd) && Enum.IsDefined(ddd) ? ddd : DriveScanDeepDrives;
         DriveScanDeepTaskFor = ini.Get("Drive Health", "DeepTaskFor") is { Length: > 0 } ddf ? ddf : null;
+
+        MoveKitPasswords = ini.GetBool("Move to a New PC", "Passwords", MoveKitPasswords);
+        MoveKitKey = ini.GetBool("Move to a New PC", "ProductKey", MoveKitKey);
+        MoveKitKodiak = ini.GetBool("Move to a New PC", "KodiakCleaner", MoveKitKodiak);
+        MoveKitFolder = ini.Get("Move to a New PC", "SaveTo") is { Length: > 0 } mkf ? mkf : null;
+        MoveKitKeep = Math.Clamp(ini.GetInt("Move to a New PC", "Keep", MoveKitKeep), 1, 20);
+        MoveKitEvery = Enum.TryParse<KodiakCleaner.Core.Tools.MoveKitEvery>(ini.Get("Move to a New PC", "Automatic"), true, out var mke) && Enum.IsDefined(mke) ? mke : MoveKitEvery;
+        MoveKitTaskFor = ini.Get("Move to a New PC", "TaskFor") is { Length: > 0 } mkt ? mkt : null;
+        MoveKitLast = ini.Get("Move to a New PC", "Last") is { Length: > 0 } mkl ? mkl : null;
         DriveScanLast = Unquote(ini.Get("Drive Health", "LastScheduledScan")) ?? "";
 
         ReportFormat = Enum.TryParse<KodiakCleaner.Core.Tools.ReportFormat>(ini.Get("System Information", "ReportFormat"), ignoreCase: true, out var format) ? format : ReportFormat;
@@ -842,6 +870,15 @@ public sealed class Settings
         ini.Set("Drive Health", "DeepHour", DriveScanDeepHour);
         ini.Set("Drive Health", "DeepDrives", DriveScanDeepDrives.ToString());
         ini.Set("Drive Health", "DeepTaskFor", DriveScanDeepTaskFor ?? "");
+
+        ini.Set("Move to a New PC", "Passwords", MoveKitPasswords);
+        ini.Set("Move to a New PC", "ProductKey", MoveKitKey);
+        ini.Set("Move to a New PC", "KodiakCleaner", MoveKitKodiak);
+        ini.Set("Move to a New PC", "SaveTo", MoveKitFolder ?? "");
+        ini.Set("Move to a New PC", "Keep", MoveKitKeep);
+        ini.Set("Move to a New PC", "Automatic", MoveKitEvery.ToString());
+        ini.Set("Move to a New PC", "TaskFor", MoveKitTaskFor ?? "");
+        ini.Set("Move to a New PC", "Last", MoveKitLast ?? "");
         ini.Set("Drive Health", "LastScheduledScan", Quote(DriveScanLast));
 
         ini.Set("System Information", "ReportFormat", ReportFormat.ToString());

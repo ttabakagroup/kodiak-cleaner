@@ -146,6 +146,13 @@ public struct AppSettings: Codable, Equatable {
     public var crashDays = 30
     public var crashShowPrograms = true
     public var shredPasses = "1"
+    /// Move to a New PC (Ted 2026-12-17, as Windows [Move to a New PC] and Linux): carry Kodiak Cleaner's settings and backups,
+    /// Save Kits To (empty: ask each time), Kits to Keep, Make a New Kit Automatically (MoveKit.every keys) and its last run.
+    public var moveKitKodiak = true
+    public var moveKitFolder = ""
+    public var moveKitKeep = MoveKit.defaultKeep
+    public var moveKitEvery = "off"
+    public var moveKitLast = ""
     // Resource Watch (the Windows edition's [Resource Watch]): records only while Kodiak Cleaner is open, off until turned on.
     public var resourceWatch = false
     public var resourceKeepDays = 30
@@ -256,6 +263,12 @@ public struct AppSettings: Codable, Equatable {
         crashDays = CrashHistory.days.contains(get(.crashDays, d.crashDays)) ? get(.crashDays, d.crashDays) : d.crashDays
         crashShowPrograms = get(.crashShowPrograms, d.crashShowPrograms)
         shredPasses = FileShredder.normalizeLevel(get(.shredPasses, d.shredPasses))
+        moveKitKodiak = get(.moveKitKodiak, d.moveKitKodiak)
+        moveKitFolder = get(.moveKitFolder, d.moveKitFolder)
+        moveKitKeep = min(20, max(1, get(.moveKitKeep, d.moveKitKeep)))
+        moveKitEvery = get(.moveKitEvery, d.moveKitEvery)
+        if !MoveKit.every.map(\.0).contains(moveKitEvery) { moveKitEvery = "off" }
+        moveKitLast = get(.moveKitLast, d.moveKitLast)
         resourceUnusual = get(.resourceUnusual, d.resourceUnusual)
         resourceNormal = get(.resourceNormal, d.resourceNormal)
         resourceAsked = get(.resourceAsked, d.resourceAsked)
@@ -339,6 +352,10 @@ public struct AppSettings: Codable, Equatable {
         fresh.supporterCode = supporterCode
         fresh.cleanerHistory = cleanerHistory
         fresh.lastVersionRun = lastVersionRun
+        // Where kits go and the automatic kit stay (as Windows): a reset mustn't silently stop the person's direct backup.
+        fresh.moveKitFolder = moveKitFolder
+        fresh.moveKitEvery = moveKitEvery
+        fresh.moveKitLast = moveKitLast
         return fresh
     }
 }

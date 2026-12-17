@@ -30,3 +30,8 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Programs.csv/.html, Add Wi-Fi Networks.cmd, Read Me.txt); the product key comes from the firmware or DigitalProductId and is
   never logged. Include Wi-Fi Passwords (plain text) is under Advanced. Linux and Mac read and make the same format (Mac: names
   only, the keychain keeps passwords).
+- Move to a New PC round 2 (Ted, 2026-12-17, 0.9.77): every kit has Everything on This PC (Core `Tools/PcRecord`, HTML + TXT,
+  built by App `MoveKitBuilder` for the page, /movepc and the automatic kit). The record NEVER holds a password or the product
+  key. Kits carry Settings.ini (every *TaskFor emptied by `MoveKit.ForNewPc`) and the backups in `MoveKit.CarriedBackups` only;
+  restore never overwrites a file already there and checks every path with PathSafety. Save Kits To deletes only this PC's own
+  kits (`OldKits`). The automatic kit (`MoveKitSchedule`) runs LeastPrivilege, so it has no Wi-Fi passwords. Same on Linux/Mac.

@@ -189,7 +189,9 @@ Boot Timer (BootTimer.swift: kern.boottime + ps lstart of loginwindow/Dock, hist
 it), File Shredder (FileShredder.swift: refusal list, passes 1/3/7, Finder Quick Action ~/Library/Services/Shred with Kodiak
 Cleaner.workflow runs the app with --shred=; the paths go to the Shred Queue file and a copy already open takes them through the
 app.kodiakcleaner.shred distributed notice; never shred without the page's question), Move to a New PC (MoveKit.swift: the
-Windows kit format; Wi-Fi names only on Mac, passwords stay in the keychain), Network Repair (NetworkRepair.swift: dns + renew in
+Windows kit format; Wi-Fi names only on Mac, passwords stay in the keychain; Ted 2026-12-17: PcRecord.swift's Everything on This PC
+page in every kit, Settings.json + carried backups, Restore Everything, Save Kits To + Kits to Keep, automatic kit launch agent
+app.kodiakcleaner.move-kit running --movepc make --scheduled; never put a password in the record), Network Repair (NetworkRepair.swift: dns + renew in
 one admin prompt, back up first) and Cleaning Reports (CleaningReports.swift; every cleaning is recorded through BigCleaning.add
 with its source and item results). One-touch button first, details under `AdvancedSection`. Change all three editions together.
 

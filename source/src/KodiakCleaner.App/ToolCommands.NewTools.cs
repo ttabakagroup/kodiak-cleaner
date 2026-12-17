@@ -103,35 +103,26 @@ public static partial class Cli
     private static int MovePcCommand(ToolArgs t)
     {
         var action = t.Action("make", "make");
-        var target = t.Targets(action).FirstOrDefault();
-        if (string.IsNullOrEmpty(target)) return Fail(BadArgs, "Name the ZIP to save: /movepc make \"D:\\Move Kit.zip\" [/nopasswords] [/nokey].");
+        var target = t.Targets(action).FirstOrDefault() ?? Settings.Current.MoveKitFolder;
+        if (string.IsNullOrEmpty(target)) return Fail(BadArgs, "Name the ZIP or folder to save to: /movepc make \"D:\\Move Kit.zip\" [/nopasswords] [/nokey] [/nokodiak].");
         target = Path.GetFullPath(target);
         bool passwords = !t.Has("nopasswords");
         if (passwords && !Elevation.IsAdministrator) return NeedsAdmin("Saving Wi-Fi passwords (add /nopasswords to leave them out)");
-        var temp = Path.Combine(Path.GetTempPath(), "Kodiak Cleaner Move Kit " + Guid.NewGuid().ToString("N")[..8]);
+        var options = new MoveKitOptions(passwords, !t.Has("nokey"), !t.Has("nokodiak"));
+        bool folder = Directory.Exists(target) || !target.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+        if (!folder && File.Exists(target)) return Fail(BadArgs, $"{target} already exists. Choose another name.");
         try
         {
-            Directory.CreateDirectory(temp);
-            int wifi = MoveKitWindows.ExportWifi(Path.Combine(temp, MoveKit.WifiFolder), passwords);
-            var programs = MoveKitWindows.Programs();
-            var key = t.Has("nokey") ? null : MoveKitWindows.ProductKey();
-            var now = DateTime.Now;
-            File.WriteAllText(Path.Combine(temp, MoveKit.InfoFile), MoveKit.InfoXml(Environment.MachineName, now, MoveKitWindows.Edition(), key));
-            File.WriteAllText(Path.Combine(temp, MoveKit.ProgramsCsv), MoveKit.ProgramsCsvText(programs));
-            File.WriteAllText(Path.Combine(temp, MoveKit.ProgramsPage), MoveKit.ProgramsHtml(Environment.MachineName, now, programs));
-            File.WriteAllText(Path.Combine(temp, MoveKit.AddWifiScript), MoveKit.AddWifiScriptText());
-            File.WriteAllText(Path.Combine(temp, MoveKit.ReadMe), MoveKit.ReadMeText(passwords));
-            if (File.Exists(target)) return Fail(BadArgs, $"{target} already exists. Choose another name.");
-            ZipFile.CreateFromDirectory(temp, target);
-            ActivityLog.Write("Move to a New PC", $"Made a kit from the command line: {wifi} Wi-Fi networks, {programs.Count} programs, product key {(key is null ? "not included" : "included")}");
-            Output.Line($"Saved {target}: {wifi} Wi-Fi networks{(passwords ? " with passwords" : "")}, {programs.Count} programs{(key is null ? "" : " and the Windows product key")}. Keep it private.");
+            var made = folder
+                ? MoveKitBuilder.MakeInFolder(target, t.Int("keep", Settings.Current.MoveKitKeep, 1, 20) ?? Settings.Current.MoveKitKeep, options)
+                : MoveKitBuilder.Make(target, options);
+            ActivityLog.Write("Move to a New PC", $"Made a kit from the command line: {made.Wifi} Wi-Fi networks, {made.Programs} programs, product key {(made.Key ? "included" : "not included")}, {made.BackupFiles} backup files");
+            ToolReports.Save("Move to a New PC", "Make a Move Kit", made.ReportLines("from the command line"));
+            Output.Line(made.Summary + " Keep it private.");
+            if (made.Missing.Count > 0) Output.Line("Couldn't be read: " + string.Join(", ", made.Missing) + ".");
             return Ok;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Fail(Partly, "The kit couldn't be saved: " + e.Message); }
-        finally
-        {
-            try { if (Directory.Exists(temp)) Directory.Delete(temp, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        }
     }
 
     // ---------- Network Repair ----------

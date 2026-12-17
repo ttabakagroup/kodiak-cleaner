@@ -653,9 +653,18 @@ public sealed partial class SettingsViewModel : ObservableObject
             InitialDirectory = System.IO.Directory.Exists(Settings.Data.Settings) ? Settings.Data.Settings : null,
         };
         if (dialog.ShowDialog() != true) return;
-        var chosen = dialog.FileName;
-        if (!Dialogs.Confirm($"Restore the settings in {System.IO.Path.GetFileName(chosen)}? Your current settings are backed up first, then Kodiak Cleaner restarts with the restored ones.")) return;
-        if (!MainWindow.ConfirmExit("Restart")) return;
+        RestoreSettingsFrom(dialog.FileName, ask: true);
+    }
+
+    /// <summary>
+    /// Restores the settings in <paramref name="chosen"/> (Restore Settings, and Move to a New PC's Restore Everything, which has
+    /// already asked): the settings in use are backed up first, then Kodiak Cleaner restarts with the restored ones. False when it
+    /// didn't (cancelled, or the file couldn't be used; the reason is in <see cref="SettingsBackupStatus"/>).
+    /// </summary>
+    public bool RestoreSettingsFrom(string chosen, bool ask, string page = "application")
+    {
+        if (ask && !Dialogs.Confirm($"Restore the settings in {System.IO.Path.GetFileName(chosen)}? Your current settings are backed up first, then Kodiak Cleaner restarts with the restored ones.")) return false;
+        if (!MainWindow.ConfirmExit("Restart")) return false;
         BackUpSettings();
         try
         {
@@ -681,14 +690,16 @@ public sealed partial class SettingsViewModel : ObservableObject
                 }
             ActivityLog.Write("Backups", $"Restored {string.Join(", ", restored)} from {chosen}; restarting.");
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Integration.LaunchPath,
-                $"{Elevation.RestartedArg} {Integration.PageArgPrefix}application") { UseShellExecute = true });
+                $"{Elevation.RestartedArg} {Integration.PageArgPrefix}{page}") { UseShellExecute = true });
             System.Windows.Application.Current.Shutdown();
+            return true;
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             Settings.HoldSaves = false;
             MainWindow.ExitCancelled();
             SettingsBackupStatus = "The settings couldn't be restored: " + e.Message;
+            return false;
         }
     }
 

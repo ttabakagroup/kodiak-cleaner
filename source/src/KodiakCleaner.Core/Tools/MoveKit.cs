@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Net;
 using System.Text;
 using System.Xml.Linq;
@@ -17,7 +17,21 @@ public sealed record KitProgram(string Name, string Publisher, string Version);
 
 /// <summary>What a Move to a New PC kit holds, read back on the new PC.</summary>
 public sealed record MoveKitContents(string ComputerName, DateTime Made, string? ProductKey, string WindowsEdition,
-    IReadOnlyList<WifiNetwork> Wifi, IReadOnlyList<KitProgram> Programs);
+    IReadOnlyList<WifiNetwork> Wifi, IReadOnlyList<KitProgram> Programs)
+{
+    /// <summary>The kit carries Kodiak Cleaner's settings (KodiakCleaner.ini).</summary>
+    public bool HasSettings { get; init; }
+    /// <summary>How many backup files the kit carries, by kind (Registry, Scheduled Tasks...).</summary>
+    public IReadOnlyList<(string Kind, int Files)> Backups { get; init; } = [];
+    /// <summary>The kit has the Everything on This PC page.</summary>
+    public bool HasRecord { get; init; }
+    public int BackupFiles => Backups.Sum(b => b.Files);
+    /// <summary>Anything Restore Everything can put back: Wi-Fi networks, settings or backups.</summary>
+    public bool CanRestore => Wifi.Count > 0 || HasSettings || BackupFiles > 0;
+}
+
+/// <summary>How often a kit is made by itself (Ted, 2026-12-17: "we should be able to set a direct backup"). Days between kits.</summary>
+public enum MoveKitEvery { Off = 0, Week = 7, TwoWeeks = 14, Month = 30 }
 
 /// <summary>
 /// Move to a New PC (Ted, 2026-12-15): one ZIP with what people lose when they change computers: saved Wi-Fi networks (passwords only when
@@ -32,6 +46,149 @@ public static class MoveKit
     public const string InfoFile = "Kit.xml";
     public const string AddWifiScript = "Add Wi-Fi Networks.cmd";
     public const string ReadMe = "Read Me.txt";
+    /// <summary>Kodiak Cleaner's own settings and backups inside a kit (Ted, 2026-12-17).</summary>
+    public const string KodiakFolder = "Kodiak Cleaner";
+    public const string SettingsEntry = KodiakFolder + "/Settings.ini";
+    public const string BackupsEntry = KodiakFolder + "/Backups/";
+    /// <summary>How many kits of one PC Save Kits To keeps, unless changed.</summary>
+    public const int DefaultKeep = 3;
+
+    /// <summary>
+    /// The backups a kit carries to the new PC, A to Z: the ones that still mean something there. Left behind: Big Cleanings (files
+    /// already cleaned, kept 7 days), Drivers (made for the old PC's hardware), Event Logs (the old PC's), Mass Rename (its undo
+    /// points at the old PC's files) and Settings (the kit carries the settings in use instead).
+    /// </summary>
+    public static readonly string[] CarriedBackups =
+        [DataFolders.HostsFileName, DataFolders.ProgramsHistoryName, DataFolders.RegistryName, DataFolders.ScheduledTasksName, DataFolders.StartupHistoryName];
+
+    public static readonly IReadOnlyList<(MoveKitEvery Every, string Label)> EveryOptions =
+    [
+        (MoveKitEvery.Off, "Off"), (MoveKitEvery.Week, "Every Week"), (MoveKitEvery.TwoWeeks, "Every 2 Weeks"), (MoveKitEvery.Month, "Every Month"),
+    ];
+
+    /// <summary>The start of every kit file of this PC ("Move to a New PC - XENOWOLF - "), for keeping only the newest few.</summary>
+    public static string FilePrefix(string computer) => $"Move to a New PC - {SafeName(computer)} - ";
+
+    /// <summary>A name in <paramref name="folder"/> that isn't taken: the dated name, else with the time, else numbered.</summary>
+    public static string FreePath(string folder, string computer, DateTime when)
+    {
+        var first = Path.Combine(folder, DefaultFileName(computer, when));
+        if (!File.Exists(first)) return first;
+        var timed = Path.Combine(folder, $"{FilePrefix(computer)}{when:yyyy-MM-dd HHmm}.zip");
+        if (!File.Exists(timed)) return timed;
+        for (int i = 2; ; i++)
+        {
+            var numbered = Path.Combine(folder, $"{FilePrefix(computer)}{when:yyyy-MM-dd HHmm} ({i}).zip");
+            if (!File.Exists(numbered)) return numbered;
+        }
+    }
+
+    /// <summary>
+    /// The kits of <paramref name="computer"/> in <paramref name="folder"/> beyond the newest <paramref name="keep"/> (oldest first), for
+    /// Save Kits To. Only files named like this PC's kits are ever chosen; anything else in the folder is never touched.
+    /// </summary>
+    public static List<string> OldKits(string folder, string computer, int keep)
+    {
+        if (!Directory.Exists(folder)) return [];
+        var prefix = FilePrefix(computer);
+        var kits = Directory.EnumerateFiles(folder, "*.zip")
+            .Where(f => Path.GetFileName(f).StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(File.GetLastWriteTimeUtc).ToList();
+        return kits.Skip(Math.Max(1, keep)).Reverse().ToList();
+    }
+
+    /// <summary>
+    /// Copies Kodiak Cleaner's settings file and the carried backups into the kit's folder before it's zipped. Returns the file count
+    /// per backup kind (kinds with no files are left out).
+    /// </summary>
+    public static List<(string Kind, int Files)> CopyKodiakData(string kitFolder, string? settingsFile, DataFolders data)
+    {
+        var root = Path.Combine(kitFolder, KodiakFolder);
+        Directory.CreateDirectory(root);
+        if (settingsFile is not null && File.Exists(settingsFile)) File.Copy(settingsFile, Path.Combine(root, "Settings.ini"), overwrite: true);
+        var counts = new List<(string, int)>();
+        foreach (var kind in CarriedBackups)
+        {
+            var from = Path.Combine(data.Backups, kind);
+            if (!Directory.Exists(from)) continue;
+            int n = 0;
+            foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            {
+                var to = Path.Combine(root, "Backups", kind, Path.GetRelativePath(from, file));
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                    File.Copy(file, to, overwrite: true);
+                    n++;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // in use: the rest still go
+            }
+            if (n > 0) counts.Add((kind, n));
+        }
+        return counts;
+    }
+
+    /// <summary>The kind ("Registry") and path inside it of a kit entry under Kodiak Cleaner/Backups/, or null for anything else.</summary>
+    public static (string Kind, string Inner)? BackupEntry(string entryName)
+    {
+        var name = entryName.Replace('\\', '/');
+        if (!name.StartsWith(BackupsEntry, StringComparison.OrdinalIgnoreCase) || name.EndsWith('/')) return null;
+        var rest = name[BackupsEntry.Length..];
+        var slash = rest.IndexOf('/');
+        if (slash <= 0) return null;
+        var kind = CarriedBackups.FirstOrDefault(k => k.Equals(rest[..slash], StringComparison.OrdinalIgnoreCase));
+        var inner = rest[(slash + 1)..];
+        if (kind is null || inner.Length == 0 || inner.Split('/').Any(p => p is "" or "." or "..")) return null;
+        return (kind, inner);
+    }
+
+    /// <summary>
+    /// Puts the kit's backups into this PC's Backups folders. A file already there is kept (never overwritten), and an entry that
+    /// would land outside its folder is skipped. Returns how many files were copied and how many were already there.
+    /// </summary>
+    public static (int Copied, int Kept) RestoreBackups(string zipPath, DataFolders data)
+    {
+        int copied = 0, kept = 0;
+        using var zip = ZipFile.OpenRead(zipPath);
+        foreach (var entry in zip.Entries)
+        {
+            if (BackupEntry(entry.FullName) is not { } b) continue;
+            var folder = Path.Combine(data.Backups, b.Kind);
+            var target = Path.GetFullPath(Path.Combine(folder, b.Inner.Replace('/', Path.DirectorySeparatorChar)));
+            if (!PathSafety.IsInside(target, folder)) continue;
+            if (File.Exists(target)) { kept++; continue; }
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            entry.ExtractToFile(target);
+            copied++;
+        }
+        return (copied, kept);
+    }
+
+    /// <summary>
+    /// Settings from the old PC, ready for the new one: every "...TaskFor=" (the exe each Windows task was made for) is emptied, so
+    /// Kodiak Cleaner makes the tasks that were on (update check, Drive Health scans, the automatic kit...) again on this PC at its next
+    /// start instead of trusting tasks that only exist on the old one.
+    /// </summary>
+    public static string ForNewPc(string iniText) =>
+        System.Text.RegularExpressions.Regex.Replace(iniText, @"(?m)^(\s*[A-Za-z]*TaskFor\s*=).*?(\r?)$", "$1$2");
+
+    /// <summary>
+    /// Saves the kit's settings as a Back Up Settings copy ("&lt;stamp&gt;_Settings.ini" in Backups\Settings), so Restore Settings can use
+    /// it like any other. Null when the kit has no settings, or they aren't a Kodiak Cleaner settings file.
+    /// </summary>
+    public static string? ExtractSettings(string zipPath, string settingsBackups, DateTime when)
+    {
+        using var zip = ZipFile.OpenRead(zipPath);
+        if (zip.GetEntry(SettingsEntry) is not { } entry) return null;
+        string text;
+        using (var r = new StreamReader(entry.Open())) text = r.ReadToEnd();
+        if (!text.Contains("[General]", StringComparison.OrdinalIgnoreCase)) return null;
+        text = ForNewPc(text);
+        Directory.CreateDirectory(settingsBackups);
+        var target = Path.Combine(settingsBackups, $"{when:yyyy-MM-dd_HHmmss}_From the Kit_Settings.ini");
+        File.WriteAllText(target, text);
+        return target;
+    }
 
     public static string DefaultFileName(string computer, DateTime when) =>
         $"Move to a New PC - {SafeName(computer)} - {when:yyyy-MM-dd}.zip";
@@ -185,8 +342,10 @@ public static class MoveKit
     public static string ReadMeText(bool withPasswords) => string.Join("\r\n",
         "Move to a New PC (made by Kodiak Cleaner)",
         "",
-        "Open this ZIP in Kodiak Cleaner on your new PC (Move to a New PC > Open a Kit) to add the Wi-Fi networks and see your programs",
-        "and Windows product key. Without Kodiak Cleaner: unzip it, run \"Add Wi-Fi Networks.cmd\" and open Programs.html.",
+        "Open this ZIP in Kodiak Cleaner on your new PC (Move to a New PC > Open a Kit) and choose Restore Everything: it adds the Wi-Fi",
+        "networks and puts back Kodiak Cleaner's settings and backups. \"Everything on This PC.html\" is the full record of the old PC (your",
+        "folders, programs, startup programs, printers, drivers and more), so nothing is forgotten. Without Kodiak Cleaner: unzip it, run",
+        "\"Add Wi-Fi Networks.cmd\" and open \"Everything on This PC.html\".",
         "",
         withPasswords
             ? "This kit holds your Wi-Fi passwords and Windows product key as plain text. Keep it private and delete it once you've moved."
@@ -219,8 +378,15 @@ public static class MoveKit
                 if (cells.Count >= 3) programs.Add(new KitProgram(cells[0], cells[1], cells[2]));
             }
         }
+        var backups = zip.Entries.Select(e => BackupEntry(e.FullName)).OfType<(string Kind, string Inner)>()
+            .GroupBy(b => b.Kind).Select(g => (g.Key, g.Count())).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToList();
         return new MoveKitContents(root.Element("Computer")?.Value ?? "", made, root.Element("ProductKey")?.Value,
-            root.Element("Windows")?.Value ?? "", wifi.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ToList(), programs);
+            root.Element("Windows")?.Value ?? "", wifi.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ToList(), programs)
+        {
+            HasSettings = zip.GetEntry(SettingsEntry) is not null,
+            Backups = backups,
+            HasRecord = zip.GetEntry(PcRecord.PageFile) is not null,
+        };
     }
 
     /// <summary>Splits one CSV line written by <see cref="ProgramsCsvText"/> (quotes, doubled quotes, the formula guard's leading ').</summary>

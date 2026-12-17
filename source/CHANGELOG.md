@@ -12,6 +12,11 @@ the changes since your previous version, and About > See All Changes shows the f
 - Network Repair: Repair the Network now runs the steps ticked under Advanced and remembers them; the button says (Default), (All) or (Custom) and hovering lists the steps. Full Network Reset is never remembered, so it has to be ticked each time. Select All replaces Run Ticked Steps.
 - Defrag and TRIM: one Optimize Drives button runs the ticked drives, every drive that can be optimized to start with, and says All or Custom. It replaces Optimize All Drives, which ticked every drive again, and Optimize Selected.
 
+### New
+- Move to a New PC keeps a record of everything: every kit now holds Everything on This PC, a page (and a plain text copy) listing your folders and how big they are, programs, startup programs, scheduled tasks, services and drivers you added, printers, network drives, Wi-Fi networks, browser extensions, fonts you added and the hardware, with a short checklist at the top. It never shows a password or the product key. Kits also carry Kodiak Cleaner's settings and the hosts file, programs, registry, scheduled tasks and startup backups (Advanced > Include Kodiak Cleaner's Settings and Backups).
+- Move to a New PC on the new PC: Restore Everything adds the Wi-Fi networks, puts the backups back (keeping any already there) and restores the settings after backing up yours, in one go. Open the Full Record opens the old PC's record in your browser. Add the Wi-Fi Networks Only does just the networks.
+- Move to a New PC > Advanced > Save Kits To: choose a folder (a USB drive, another drive or a network share) and Make a Move Kit saves straight there with no questions, keeping the newest 3 (Kits to Keep) and never touching other files. Make a New Kit Automatically saves a fresh kit there every week, 2 weeks or month at noon, even while Kodiak Cleaner is closed (automatic kits leave Wi-Fi passwords out). `/movepc make` takes a folder too, with `/keep:N` and `/nokodiak`.
+
 ### Fixed
 - Deleted File Recovery: large NTFS drives, such as a busy C: drive, no longer stop with "the file table couldn't be read". Drives with large clusters (FAT32 and exFAT) are read in small pieces.
 - Network Repair: drivers that Windows layers on an adapter (like QoS Packet Scheduler) are no longer listed as adapters.

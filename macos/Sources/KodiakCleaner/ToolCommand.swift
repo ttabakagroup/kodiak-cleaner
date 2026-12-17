@@ -501,20 +501,44 @@ enum ToolCommand {
         return events.contains { $0.what == CrashHistory.crash || $0.what == CrashHistory.shutdown } ? partly : ok
     }
 
+    /// make: a ZIP, a folder (dated name, older kits beyond --keep deleted) or, with neither, Save Kits To. --scheduled is the
+    /// automatic kit's launch agent (Ted 2026-12-17): Save Kits To only, Last Automatic Kit saved, quiet unless it fails.
     static func movepc(_ a: Args) -> Int32 {
         let action = a.action("make", ["make", "open"])
-        guard let target = a.targets(action).first.map(Paths.expandTilde) else {
-            return fail(action == "make" ? "Name the ZIP to save: --movepc make FILE.zip" : "Name the kit: --movepc open FILE.zip")
-        }
+        var settings = AppSettings.load()
+        let given = a.targets(action).first.map(Paths.expandTilde)
         if action == "open" {
+            guard let target = given else { return fail("Name the kit: --movepc open FILE.zip") }
             guard let kit = MoveKit.read(zip: target) else { return fail("That ZIP isn't a Move to a New PC kit.", partly) }
             return table(a, ["Kind", "Name", "Detail"], kit.wifi.map { ["Wi-Fi", $0.name, $0.security] } + kit.programs.map { ["Program", $0.name, $0.version] },
-                         empty: "The kit is empty.", footer: "Kit from \(kit.computer), made \(kit.made.prefix(10)).")
+                         empty: "The kit is empty.", footer: "Kit from \(kit.computer), made \(kit.made.prefix(10))."
+                            + (kit.hasRecord ? " Holds Everything on This PC." : "") + (kit.hasSettings || kit.backupFiles > 0 ? " Holds Kodiak Cleaner's settings and \(kit.backupFiles) backup files." : ""))
         }
-        let wifi = MoveKit.savedWifi(), programs = MoveKit.installedPrograms()
-        do { try MoveKit.make(target, wifi: wifi, programs: programs) } catch { return fail("Couldn't save the kit: \(error.localizedDescription)", partly) }
-        print("Saved \(wifi.count) Wi-Fi network names and \(programs.count) apps to \(target).")
-        return ok
+        let scheduled = a.has("scheduled")
+        guard let keep = a.number("keep", settings.moveKitKeep, 1, 20) else { return fail("--keep is 1 to 20.") }
+        guard let target = scheduled ? (settings.moveKitFolder.isEmpty ? nil : settings.moveKitFolder) : (given ?? (settings.moveKitFolder.isEmpty ? nil : settings.moveKitFolder)) else {
+            return fail("Name the ZIP or folder to save to: --movepc make FILE.zip, or choose Save Kits To on the Move to a New PC page.")
+        }
+        let kodiak = settings.moveKitKodiak && !a.has("nokodiak")
+        let made: MoveKit.Made
+        do {
+            if target.lowercased().hasSuffix(".zip") { made = try MoveKit.build(target, includeKodiak: kodiak) }
+            else { made = try MoveKit.buildInFolder(target, keep: keep, includeKodiak: kodiak) }
+        } catch {
+            ActivityLog.log("Move to a New PC", "The kit couldn't be saved: \(error.localizedDescription)")
+            return fail("Couldn't save the kit: \(error.localizedDescription)", partly)
+        }
+        ToolReport.save("Move to a New PC", scheduled ? "Automatic Kit" : "Make a Move Kit", made.reportLines(scheduled ? "automatically" : "from the command line"))
+        ActivityLog.log("Move to a New PC", made.summary)
+        if scheduled {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "yyyy-MM-dd HH:mm"
+            settings.moveKitLast = f.string(from: Date())
+            settings.save()
+        }
+        if !a.has("silent") { print(made.summary) }
+        return made.missing.isEmpty ? ok : partly
     }
 
     static func network(_ a: Args) -> Int32 {
@@ -541,7 +565,7 @@ enum ToolCommand {
     static let tools: [String: ((Args) -> Int32, [String], String)] = [
         "boottimer": (boottimer, ["KodiakCleaner --boottimer"], "Boot Timer: how long the last start took to the login window and the desktop, and the programs that started with the Mac."),
         "crashwake": (crashwake, ["KodiakCleaner --crashwake [--days=N]"], "Crash and Wake History: kernel panics, sudden shutdowns, app crashes, sleeps and wakes (30 days unless --days says). Exit status 1 when a panic or sudden shutdown is found."),
-        "movepc": (movepc, ["KodiakCleaner --movepc make FILE.zip", "KodiakCleaner --movepc open FILE.zip"], "Move to a New PC: make saves your Wi-Fi network names and app list in one ZIP; open lists what a kit holds."),
+        "movepc": (movepc, ["KodiakCleaner --movepc make [FILE.zip or FOLDER] [--nokodiak] [--keep=N]", "KodiakCleaner --movepc open FILE.zip"], "Move to a New PC: make saves one ZIP with the full record of this Mac (Everything on This PC), your Wi-Fi network names, your apps and Kodiak Cleaner's settings and backups, into a folder (or Save Kits To) keeping the newest few; open lists what a kit holds."),
         "network": (network, ["KodiakCleaner --network"], "Network Repair: each network service with its addresses, router and DNS servers. The repair itself runs in the window."),
         "shredder": (shredder, ["KodiakCleaner --shredder preview FILE-OR-FOLDER [...]"], "File Shredder: what would be shredded and why anything can't be. Nothing is shredded from the command line."),
         "checkup": (checkup, ["KodiakCleaner --checkup"], "Check My Mac: free space, the last cleaning, startup programs, the Trash, restarts and the battery. Nothing is changed; exit status 1 when something needs attention."),

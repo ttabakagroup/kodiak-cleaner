@@ -110,7 +110,7 @@ Under Settings, Backups, click Back Up Settings. It saves a dated copy of your s
 
 ## How Do I Move My Wi-Fi Networks and Programs to a New PC?
 
-Open Move to a New PC under Tools on your old PC and click Make a Move Kit. It saves one ZIP with your saved Wi-Fi networks and passwords, your Windows product key and the list of your programs. Copy it to the new PC, open Move to a New PC there, choose Open a Kit and click Add the Wi-Fi Networks; the programs and key show on the same page. The ZIP holds passwords as plain text, so keep it private and delete it after the move. Saving the passwords needs administrator rights.
+Open Move to a New PC under Tools on your old PC and click Make a Move Kit. It saves one ZIP with your saved Wi-Fi networks and passwords, your Windows product key, the list of your programs, Kodiak Cleaner's settings and backups, and Everything on This PC: a page listing your folders, programs, startup programs, printers, network drives, extensions, fonts and hardware, so nothing is forgotten. Copy it to the new PC, open Move to a New PC there, choose Open a Kit and click Restore Everything; Open the Full Record shows the old PC's page. To keep a kit ready all the time, choose a folder under Advanced > Save Kits To (a USB drive or network share) and turn on Make a New Kit Automatically. The ZIP holds passwords as plain text, so keep it private and delete it after the move. Saving the passwords needs administrator rights.
 
 ## How Do I Pin a Tool to Favorites?
 

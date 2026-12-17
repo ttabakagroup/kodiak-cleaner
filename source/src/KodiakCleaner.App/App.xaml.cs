@@ -108,6 +108,17 @@ public partial class App : Application
             scheduledTopic = NoticeTopic.DriveHealth;
             args = ["--tray"];
         }
+        // Move to a New PC's automatic kit (Ted, 2026-12-17): no window; the system tray speaks up only when the kit couldn't be made.
+        else if (args.Any(a => a.Equals(MoveKitSchedule.Arg, StringComparison.OrdinalIgnoreCase)))
+        {
+            try { scheduledNotice = MoveKitSchedule.RunFromTask(); }
+            catch (Exception e) { ActivityLog.Write("Move to a New PC", "Automatic kit failed: " + e.Message); }
+            if (scheduledNotice is null) { Shutdown(); return; }
+            scheduledPage = "movepc";
+            scheduledKind = NoticeKind.Warning;
+            scheduledTopic = NoticeTopic.DueTools;
+            args = ["--tray"];
+        }
         else if (args.Any(a => a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase)))
         {
             try { scheduledNotice = ScheduledUpdateCheck.RunFromTask(); }
@@ -216,6 +227,7 @@ public partial class App : Application
             if (!a.All(x => x.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase) ||
                             x.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase) ||
                             x.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase) ||
+                            x.Equals(MoveKitSchedule.Arg, StringComparison.OrdinalIgnoreCase) ||
                             KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(x) is not null))
             {
                 // Started again with nothing to open (Start menu, desktop shortcut): like a click on the tray icon, Open To applies.
