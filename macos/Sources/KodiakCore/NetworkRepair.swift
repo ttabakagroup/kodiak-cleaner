@@ -17,6 +17,22 @@ public enum NetworkRepair {
 
     public static func plan(_ keys: Set<String>) -> [String] { steps.map(\.key).filter { keys.contains($0) } }
 
+    /// "Default", "All", "Custom", or "None" when nothing is ticked: the set the Repair button runs (Windows 0.9.77, Ted 2026-12-16).
+    public static func setName(_ keys: Set<String>) -> String {
+        TickedSet.name(plan(keys), all: steps.map(\.key), recommended: recommended)
+    }
+
+    /// The Repair button's help: the set in words, then exactly what will run.
+    public static func setTip(_ keys: Set<String>) -> String {
+        TickedSet.tip(setName(keys), before: "Tests the network", titles: plan(keys).map(title))
+    }
+
+    /// The ticks to start with: the saved ones when any is still a step, else the recommended steps.
+    public static func startTicks(_ saved: [String]?) -> Set<String> {
+        let known = Set(saved ?? []).intersection(steps.map(\.key))
+        return known.isEmpty ? Set(recommended) : known
+    }
+
     public struct Adapter: Equatable, Sendable {
         public var service: String
         public var port: String

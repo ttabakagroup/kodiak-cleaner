@@ -114,6 +114,8 @@ public struct AppSettings: Codable, Equatable {
     public var sortBy = "default"
     /// Clean Everything's own ticks (nil = the recommended ones).
     public var cleanEverything: [String]? = nil
+    /// Network Repair's ticked steps, which Repair the Network runs (nil: the recommended steps).
+    public var networkRepairSteps: [String]? = nil
     /// Cookies to Keep: sites whose cookies the Cleaner leaves alone (CookieKeep).
     public var cookiesToKeep: [String] = []
     /// Big Cleaning Safeguard (as the Windows and Linux editions): 0 (Off) or 1-50 GB, and ask, backup or stop.
@@ -233,6 +235,7 @@ public struct AppSettings: Codable, Equatable {
         dueDays = get(.dueDays, d.dueDays)
         dueQuietUntil = (try? c.decodeIfPresent(Double.self, forKey: .dueQuietUntil)) ?? nil
         cleanEverything = (try? c.decodeIfPresent([String].self, forKey: .cleanEverything)) ?? nil
+        networkRepairSteps = (try? c.decodeIfPresent([String].self, forKey: .networkRepairSteps)) ?? nil
         cookiesToKeep = CookieKeep.clean(get(.cookiesToKeep, d.cookiesToKeep))
         bigCleaningGB = BigCleaning.normalizeSize(get(.bigCleaningGB, d.bigCleaningGB))
         bigCleaningAction = BigCleaning.normalizeAction(get(.bigCleaningAction, d.bigCleaningAction))

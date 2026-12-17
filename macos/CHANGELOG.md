@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.44 Dev] - 2026-12-17
+
+### Improved
+- Network Repair: Repair the Network now runs the steps ticked under Advanced, as the Windows edition 0.9.77, and remembers the ticks. The button says which set it runs, (Default), (All) or (Custom), and its help lists the steps. Select All replaces Run Ticked Steps; Use Recommended puts the first three back.
+
 ## [0.8.43 Dev] - 2026-12-16
 
 ### Improved
