@@ -184,6 +184,74 @@ final class DecemberToolsTests: XCTestCase {
         XCTAssertEqual(MoveKit.parsePreferred("Preferred networks on en0:\n\tHome\n\tCafe\n"), ["Home", "Cafe"])
     }
 
+    // MARK: Move to a New PC: record, Kodiak Cleaner data, Save Kits To (Ted 2026-12-17)
+
+    func testRecordStartsWithChecklistAndHidesPasswords() {
+        var r = PcRecord.Input()
+        r.computer = "Ted's Mac"; r.system = "macOS 26"
+        r.folders = [PcRecord.Folder(name: "Documents", path: "/Users/ted/Documents", bytes: 6_000_000_000, files: 12)]
+        r.programs = [MoveKit.Program(name: "Zed", publisher: "Zed", version: "1"), MoveKit.Program(name: "Arc", publisher: "", version: "")]
+        r.wifi = [MoveKit.Wifi(name: "Home", security: "WPA2", password: "secret-pw")]
+        r.kodiakSettings = true
+        r.kodiakBackups = [(kind: "Hosts File", files: 2)]
+        r.missing = ["Printers"]
+        let facts = PcRecord.facts(r)
+        XCTAssertEqual(facts.first?.group, PcRecord.startHere)
+        XCTAssertEqual(facts.map(\.group).reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }, PcRecord.groups)
+        XCTAssertTrue(facts.contains { $0.name == "5. Kodiak Cleaner" })
+        XCTAssertTrue(facts.contains { $0.name == "Couldn't Be Read" && $0.value.hasPrefix("Printers") })
+        XCTAssertEqual(facts.filter { $0.group == PcRecord.programs }.map(\.name), ["Arc", "Zed"])
+        XCTAssertEqual(facts.first { $0.group == PcRecord.printers }?.name, "None")
+        let html = PcRecord.toHtml(facts, heading: PcRecord.title(r.computer), made: r.made)
+        let text = PcRecord.toText(facts, heading: PcRecord.title(r.computer), made: r.made)
+        XCTAssertFalse(html.contains("secret-pw"))
+        XCTAssertFalse(text.contains("secret-pw"))
+        XCTAssertTrue(html.contains("Everything on Ted&#x27;s Mac"))
+        XCTAssertFalse(html.contains("<script"))
+    }
+
+    func testKodiakDataRoundTrip() throws {
+        let old = temp(), kit = temp(), new = temp()
+        try FileManager.default.createDirectory(atPath: old + "/Backups/Hosts File", withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(atPath: old + "/Backups/Big Cleanings", withIntermediateDirectories: true)
+        try "hosts".write(toFile: old + "/Backups/Hosts File/hosts-1.txt", atomically: true, encoding: .utf8)
+        try "big".write(toFile: old + "/Backups/Big Cleanings/a.zip", atomically: true, encoding: .utf8)
+        try "{\"scheme\": \"honey\"}".write(toFile: old + "/Settings.json", atomically: true, encoding: .utf8)
+        try "<MoveToNewPc><Computer>Old</Computer></MoveToNewPc>".write(toFile: kit + "/" + MoveKit.infoFile, atomically: true, encoding: .utf8)
+        let carried = MoveKit.copyKodiakData(to: kit, settingsFile: old + "/Settings.json", backups: old + "/Backups")
+        XCTAssertEqual(carried, [MoveKit.Backup(kind: "Hosts File", files: 1)])
+        let read = try XCTUnwrap(MoveKit.read(folder: kit))
+        XCTAssertTrue(read.hasSettings)
+        XCTAssertEqual(read.backupFiles, 1)
+        XCTAssertTrue(read.canRestore)
+        try FileManager.default.createDirectory(atPath: new + "/Backups/Hosts File", withIntermediateDirectories: true)
+        var result = MoveKit.restoreBackups(fromFolder: kit, to: new + "/Backups")
+        XCTAssertEqual(result.copied, 1)
+        result = MoveKit.restoreBackups(fromFolder: kit, to: new + "/Backups")
+        XCTAssertEqual(result.kept, 1)
+        let settings = try XCTUnwrap(MoveKit.extractSettings(fromFolder: kit, to: new + "/Settings"))
+        XCTAssertTrue(settings.hasSuffix("From the Kit.json"))
+        XCTAssertNil(MoveKit.backupEntry("Kodiak Cleaner/Backups/Hosts File/../../x"))
+        XCTAssertNil(MoveKit.backupEntry("Kodiak Cleaner/Backups/Big Cleanings/a.zip"))
+        XCTAssertEqual(MoveKit.backupEntry("Kodiak Cleaner/Backups/hosts file/a.txt")?.kind, "Hosts File")
+    }
+
+    func testSaveKitsToKeepsNewestOfThisMacOnly() throws {
+        let dir = temp()
+        let first = MoveKit.freePath(dir, computer: "Mac")
+        XCTAssertTrue(FileManager.default.createFile(atPath: first, contents: Data()))
+        let second = MoveKit.freePath(dir, computer: "Mac")
+        XCTAssertNotEqual(first, second)
+        XCTAssertTrue(FileManager.default.createFile(atPath: second, contents: Data()))
+        XCTAssertTrue(FileManager.default.createFile(atPath: dir + "/Move to a New PC - Other - 2026-01-01.zip", contents: Data()))
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -3600)], ofItemAtPath: first)
+        XCTAssertEqual(MoveKit.oldKits(dir, computer: "Mac", keep: 1), [first])
+        XCTAssertEqual(MoveKit.oldKits(dir, computer: "Mac", keep: 3), [])
+        XCTAssertNil(MoveKit.calendar("off"))
+        XCTAssertEqual(MoveKit.calendar("biweekly")?.count, 2)
+        XCTAssertEqual(MoveKit.every.map(\.1), ["Off", "Every Week", "Every 2 Weeks", "Every Month"])
+    }
+
     // MARK: Cleaning Reports
 
     func testCleaningReportRows() {
