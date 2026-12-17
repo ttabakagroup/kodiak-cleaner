@@ -82,7 +82,7 @@ Open Network Repair under Tools and click Repair the Network. It first tests the
 
 ## How Do I Fix Windows Update When Updates Won't Install?
 
-Open Windows Update Repair under Tools and click Repair Windows Update. It makes a restore point, stops Windows' update services, renames the download cache and the signature store so Windows makes fresh ones, and starts the services again; then open Windows Update and click Check for Updates. If Windows is waiting for a restart, the page says so: restart first. Advanced lets you tick the steps (the button then runs the ticked ones and says Default, All or Custom, and remembers them), adds Windows' DISM image repair for updates that still fail, and Remove Old Copies deletes the renamed folders once updates work again. It needs administrator rights.
+Open Windows Update Repair under Tools and click Repair Windows Update. It makes a restore point, stops Windows' update services, renames the download cache, the signature store and the update schedule so Windows makes fresh ones, and starts the services again; then open Windows Update and click Check for Updates. If Windows is waiting for a restart, the page says so: restart first. Advanced lets you tick the steps (the button then runs the ticked ones and says Default, All or Custom, and remembers them), adds Windows' DISM image repair for updates that still fail, and Remove Old Copies deletes the renamed folders once updates work again. It needs administrator rights.
 
 ## How Do I Hide a Tool I Don't Use?
 
