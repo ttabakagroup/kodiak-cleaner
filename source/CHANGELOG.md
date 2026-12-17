@@ -3,6 +3,14 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.77 Beta] - 2026-12-17
+
+### Improved
+- Windows Update Repair: Repair Windows Update now runs the steps ticked under Advanced, and the ticks are remembered. The button says which set it runs, (Default), (All) or (Custom), and hovering over it lists the steps. Select All ticks every step and Use Recommended puts the default steps back.
+
+### Fixed
+- Windows Update Repair: Reset the Signature Store no longer stops with "access denied" when Windows starts Cryptographic Services again by itself during the repair. It stops the service again and tries up to 5 times, and clearing the download cache does the same for the Windows Update service.
+
 ## [0.9.76 Beta] - 2026-12-16
 
 ### New
