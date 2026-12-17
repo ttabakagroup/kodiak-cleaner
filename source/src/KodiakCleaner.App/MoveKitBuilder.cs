@@ -13,8 +13,10 @@ public sealed record MoveKitOptions(bool Passwords, bool Key, bool Kodiak);
 public sealed record MoveKitMade(string Path, int Wifi, bool Passwords, int Programs, bool Key, bool Settings, int BackupFiles, int RecordSections, List<string> Missing, List<string> Removed)
 {
     public string Summary =>
-        $"Saved {System.IO.Path.GetFileName(Path)}: the full record of this PC, {Wifi:N0} Wi-Fi network{(Wifi == 1 ? "" : "s")}{(Passwords ? " with passwords" : "")}, " +
-        $"{Programs:N0} programs{(Key ? ", your Windows product key" : "")}{(Settings || BackupFiles > 0 ? $", Kodiak Cleaner's settings and {BackupFiles:N0} backup files" : "")}.";
+        $"Saved {System.IO.Path.GetFileName(Path)}: the full record of this PC, {Plural(Wifi, "Wi-Fi network")}{(Passwords ? " with passwords" : "")}, " +
+        $"{Plural(Programs, "program")}{(Key ? ", your Windows product key" : "")}{(Settings || BackupFiles > 0 ? $", Kodiak Cleaner's settings and {Plural(BackupFiles, "backup file")}" : "")}.";
+
+    private static string Plural(int n, string word) => $"{n:N0} {word}{(n == 1 ? "" : "s")}";
 
     public IEnumerable<string> ReportLines(string how) => new[]
     {
@@ -107,7 +109,8 @@ public static class MoveKitBuilder
             if (File.Exists(part)) File.Delete(part);
             ZipFile.CreateFromDirectory(temp, part);
             File.Move(part, target, overwrite: true);
-            return new MoveKitMade(target, wifiCount, o.Passwords, programs.Count, key is not null, settings, backups.Sum(b => b.Files),
+            // "with passwords" only when the kit really holds one (Ted's review 0.9.76.3 showed "0 Wi-Fi networks with passwords").
+            return new MoveKitMade(target, wifiCount, o.Passwords && wifi.Any(w => w.HasPassword), programs.Count, key is not null, settings, backups.Sum(b => b.Files),
                 facts.Select(f => f.Group).Distinct().Count(), missing, []);
         }
         finally

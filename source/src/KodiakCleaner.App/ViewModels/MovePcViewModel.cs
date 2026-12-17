@@ -281,9 +281,9 @@ public sealed class MovePcViewModel : ObservableObject
         foreach (var p in kit.Programs) Programs.Add(p);
         ProductKey = kit.ProductKey ?? "";
         RestoreResult = "";
-        var parts = new List<string> { $"{kit.Wifi.Count:N0} Wi-Fi networks", $"{kit.Programs.Count:N0} programs" };
+        var parts = new List<string> { Plural(kit.Wifi.Count, "Wi-Fi network"), Plural(kit.Programs.Count, "program") };
         if (kit.HasSettings) parts.Add("Kodiak Cleaner's settings");
-        if (kit.BackupFiles > 0) parts.Add($"{kit.BackupFiles:N0} backup files");
+        if (kit.BackupFiles > 0) parts.Add(Plural(kit.BackupFiles, "backup file"));
         KitSummary = $"From {kit.ComputerName} ({kit.WindowsEdition}), made {kit.Made:D}: {string.Join(", ", parts.Take(parts.Count - 1))} and {parts[^1]}." +
                      (kit.HasRecord ? " Open the Full Record lists everything the old PC had." : "");
         CommandManager.InvalidateRequerySuggested();
@@ -322,7 +322,7 @@ public sealed class MovePcViewModel : ObservableObject
         var kit = _kit;
         var steps = new List<string>();
         if (kit.Wifi.Count > 0) steps.Add($"Add {kit.Wifi.Count:N0} Wi-Fi network{(kit.Wifi.Count == 1 ? "" : "s")}");
-        if (kit.BackupFiles > 0) steps.Add($"Put {kit.BackupFiles:N0} backup files in Backups (any already there are kept)");
+        if (kit.BackupFiles > 0) steps.Add($"Put {Plural(kit.BackupFiles, "backup file")} in Backups (any already there are kept)");
         if (kit.HasSettings) steps.Add("Restore Kodiak Cleaner's settings (yours are backed up first) and restart");
         if (!Dialogs.Confirm("Restore from the kit made on " + kit.ComputerName + "?\n\n" + string.Join("\n", steps.Select(s => "• " + s)), "Restore Everything")) return;
 
@@ -331,7 +331,8 @@ public sealed class MovePcViewModel : ObservableObject
         if (Wifi.Count > 0) lines.Add($"Wi-Fi: added {Wifi.Count(w => w.Status == "Added"):N0} of {Wifi.Count:N0}.");
         string? settingsFile = null;
         IsBusy = true;
-        using var task = BackgroundTasks.Start(this, "Restoring From the Kit");
+        // Ended before the settings restart, or the close guard would ask about this finished task (seen under review 0.9.76.3).
+        var task = BackgroundTasks.Start(this, "Restoring From the Kit");
         try
         {
             var path = _kitPath;
@@ -342,14 +343,14 @@ public sealed class MovePcViewModel : ObservableObject
                 return (c, k, file);
             });
             settingsFile = settings;
-            if (kit.BackupFiles > 0) lines.Add($"Backups: {copied:N0} files put back{(kept > 0 ? $", {kept:N0} already here and kept" : "")}.");
+            if (kit.BackupFiles > 0) lines.Add($"Backups: {Plural(copied, "file")} put back{(kept > 0 ? $", {kept:N0} already here and kept" : "")}.");
             ActivityLog.Write("Move to a New PC", $"Restored from a kit of {kit.ComputerName}: {copied} backup files copied, {kept} kept, settings {(settings is null ? "not in the kit" : "restored")}");
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
         {
             lines.Add("The backups couldn't be put back: " + e.Message);
         }
-        finally { IsBusy = false; }
+        finally { IsBusy = false; task.Dispose(); }
         if (kit.HasSettings && settingsFile is null) lines.Add("The kit's settings couldn't be read, so your settings stay as they are.");
         if (settingsFile is not null) lines.Add("Settings: restored, Kodiak Cleaner restarts with them.");
         RestoreResult = string.Join(" ", lines);
@@ -398,4 +399,5 @@ public sealed class MovePcViewModel : ObservableObject
     }
 
     private static void Ui(Action a) => System.Windows.Application.Current.Dispatcher.Invoke(a);
+    private static string Plural(int n, string word) => $"{n:N0} {word}{(n == 1 ? "" : "s")}";
 }
