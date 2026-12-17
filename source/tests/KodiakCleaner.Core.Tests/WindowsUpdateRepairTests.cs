@@ -59,6 +59,19 @@ public class WindowsUpdateRepairTests
     }
 
     [Fact]
+    public void Button_names_the_ticked_set_and_lists_its_steps()
+    {
+        Assert.Equal("Default", WindowsUpdateRepair.SetName(new[] { "stop", "cache", "catroot", "start" }));
+        Assert.Equal("Default", WindowsUpdateRepair.SetName(new[] { "cache", "catroot" })); // stop and start are added, so it's the same run
+        Assert.Equal("All", WindowsUpdateRepair.SetName(WindowsUpdateRepair.Steps.Select(s => s.Key)));
+        Assert.Equal("Custom", WindowsUpdateRepair.SetName(new[] { "dism" }));
+        Assert.Equal("None", WindowsUpdateRepair.SetName(Array.Empty<string>()));
+        var tip = WindowsUpdateRepair.SetTip(new[] { "cache" });
+        Assert.Contains("2. Clear the Download Cache", tip);
+        Assert.DoesNotContain("Signature Store", tip);
+    }
+
+    [Fact]
     public void Summary_says_restart_first_when_windows_waits()
     {
         var services = WindowsUpdateRepair.Services.Select(s => new UpdateServiceInfo(s.Name, s.Title, "Running")).ToList();

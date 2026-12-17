@@ -79,7 +79,13 @@ public sealed class WindowsUpdateRepairViewModel : ObservableObject, ILoadOnFirs
     {
         Settings.Current.UpdateRepairSteps = Ticked;
         Settings.Current.Save();
+        OnPropertyChanged(nameof(RepairText));
+        OnPropertyChanged(nameof(RepairTip));
     }
+
+    /// <summary>"Repair Windows Update (Default)", (All) or (Custom): which steps the button runs.</summary>
+    public string RepairText => $"Repair Windows Update ({WindowsUpdateRepair.SetName(Ticked)})";
+    public string RepairTip => WindowsUpdateRepair.SetTip(Ticked);
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
