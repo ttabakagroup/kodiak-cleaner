@@ -75,7 +75,7 @@ public static class StartupHistoryStore
         Try(() => Current.MarkRestored(r));
     }
 
-    private static StartupItem ItemOf(ScheduledTaskItem t)
+    internal static StartupItem ItemOf(ScheduledTaskItem t)
     {
         var program = t.ProgramPath.Length > 0 ? $"\"{t.ProgramPath}\"" : t.Command;
         return new StartupItem

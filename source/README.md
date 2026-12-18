@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 <img src="../website/github/images/kodiak-cleaner-logo-512.png" alt="Kodiak Cleaner logo" width="128">
 
@@ -153,6 +153,8 @@ Every fix is saved to a `.reg` backup first. To undo a fix, open `Backups\Regist
 2. Turn a program off with its switch, or tick several (click a row to tick it, Shift-click to tick a range, or Ctrl-click to highlight rows) and click **Disable Selected**.
 
 Turning a program off works exactly like Task Manager's Disable and can be undone at any time. **History** lists every entry Kodiak Cleaner has seen, so removed ones can be restored.
+
+**Keeps Coming Back** (on the Startup page) groups every startup entry and startup task by program, now and in the past, so a program that starts two ways or came back after being removed stands out. **Stop It Coming Back** turns off every place it starts from with Windows' own switch and turns on **Startup Guard**, a task that runs at each sign-in (and three minutes later) and turns it off again if it put itself back. Advanced: one way only, remove instead of turn off, close it if it starts anyway. Startup also lists Run Once entries, policy entries and Store apps' startup tasks.
 
 When a program adds itself to startup, Kodiak Cleaner tells you the next time it starts (or within 10 minutes while it's open or in the tray). The pop-up lists the new entries so you can **Keep**, **Disable** or **Delete** each one. Turn it off in **Settings > General > Pop-Ups and Alerts > Tell Me About New Startup Programs**.
 

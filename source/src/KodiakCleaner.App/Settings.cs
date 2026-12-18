@@ -334,6 +334,8 @@ public sealed class Settings
     public KodiakCleaner.Core.Tools.MoveKitEvery MoveKitEvery { get; set; }
     /// <summary>The exe the task starts, so a moved portable copy points it at itself again.</summary>
     public string? MoveKitTaskFor { get; set; }
+    /// <summary>The exe Startup Guard's sign-in task starts, so a moved portable copy points it at itself again (Ted, 2026-12-18).</summary>
+    public string? StartupGuardTaskFor { get; set; }
     /// <summary>The last kit made by Save Kits To or the automatic kit: "17 Dec 2026 14:00: Saved ..." or what went wrong.</summary>
     public string? MoveKitLast { get; set; }
     /// <summary>The last scheduled scan's result, shown under Scheduled Scans.</summary>
@@ -536,6 +538,8 @@ public sealed class Settings
             MoveKitFolder = Current.MoveKitFolder,
             MoveKitEvery = Current.MoveKitEvery,
             MoveKitTaskFor = Current.MoveKitTaskFor,
+            // Kept: Startup Guard's task belongs to the blocked list in Startup History, not to a setting.
+            StartupGuardTaskFor = Current.StartupGuardTaskFor,
             MoveKitLast = Current.MoveKitLast,
             DriveScanLast = Current.DriveScanLast,
             // Kept: when each tool last ran is a record, not a preference; the choices go back to their defaults.
@@ -689,6 +693,7 @@ public sealed class Settings
         MoveKitKeep = Math.Clamp(ini.GetInt("Move to a New PC", "Keep", MoveKitKeep), 1, 20);
         MoveKitEvery = Enum.TryParse<KodiakCleaner.Core.Tools.MoveKitEvery>(ini.Get("Move to a New PC", "Automatic"), true, out var mke) && Enum.IsDefined(mke) ? mke : MoveKitEvery;
         MoveKitTaskFor = ini.Get("Move to a New PC", "TaskFor") is { Length: > 0 } mkt ? mkt : null;
+        StartupGuardTaskFor = ini.Get("Startup", "GuardTaskFor") is { Length: > 0 } sgt ? sgt : null;
         MoveKitLast = ini.Get("Move to a New PC", "Last") is { Length: > 0 } mkl ? mkl : null;
         DriveScanLast = Unquote(ini.Get("Drive Health", "LastScheduledScan")) ?? "";
 
@@ -878,6 +883,7 @@ public sealed class Settings
         ini.Set("Move to a New PC", "Keep", MoveKitKeep);
         ini.Set("Move to a New PC", "Automatic", MoveKitEvery.ToString());
         ini.Set("Move to a New PC", "TaskFor", MoveKitTaskFor ?? "");
+        ini.Set("Startup", "GuardTaskFor", StartupGuardTaskFor ?? "");
         ini.Set("Move to a New PC", "Last", MoveKitLast ?? "");
         ini.Set("Drive Health", "LastScheduledScan", Quote(DriveScanLast));
 

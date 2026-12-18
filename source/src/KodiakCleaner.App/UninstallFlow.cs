@@ -124,7 +124,7 @@ public static class UninstallFlow
                 removed++;
                 done.Add(s);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException or OperationCanceledException) { failed.Add(s.Path); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException or OperationCanceledException or InvalidOperationException) { failed.Add(s.Path); }
         }
 
         var parents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

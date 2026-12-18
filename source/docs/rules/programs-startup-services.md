@@ -16,6 +16,16 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Every new removal on the Programs page must be recorded there. Back Up Settings copies it.
 - Programs: Product Code column (`ProgramItem.ProductCode`, the uninstall key's GUID) with right-click Copy Product Code and Copy Uninstall
   Command (`msiexec /x {GUID} /qn`, Windows Installer programs only) (Ted, 0.8.53).
+- Keeps Coming Back + Stop It Coming Back (Ted, 2026-12-18, 0.9.78): Core `Startup/StartupBlocks.cs` (`StartupGroups.Group` groups current entries,
+  startup tasks and Startup History's removed records by program file name, never by shared hosts like rundll32/wscript (`StartupBlocks.SharedHosts`);
+  `StartupBlocks` = Backups\Startup History\blocked.json; `Plan` decides turn off/remove). App `StartupGuard` (blocks, Unblock, sign-in task
+  `<Id>\Startup Guard` running `/startupguard` at logon + 3 min, HighestAvailable only when made by an administrator copy; `SyncTask` in SyncAll,
+  `RemoveTask` in uninstall; `[Startup] GuardTaskFor`) and `StartupComebackWindow`. Two ways (`BlockWay`): Windows' switch now (Keep It Turned Off) and
+  Startup Guard; default Both. Remove instead and Close If It Starts Anyway are Advanced, off. The Startup page's read also turns blocked programs off again.
+- Startup sources (0.9.78): RunOnce and Policies\Explorer\Run (HKCU + HKLM) have no StartupApproved switch: `StartupItem.CanTurnOff` false, the
+  page's switch is grayed and they can only be removed (backed up). Store apps' startup tasks (HKCU ...\AppModel\SystemAppData\<package>\<task>
+  State: 1 = turned off by the person, 2 = on): on/off only, `CanRemove` false. `SetEnabled` throws InvalidOperationException for no-switch entries:
+  every caller catches it.
 - New startup programs (Ted, 0.8.53, `NewStartupWatch`): at start (after `Integration.SyncAll`) and every 10 minutes while running, entries not in
   the Startup History (`StartupHistory.NotYetSeen`) pop up in `NewStartupWindow` with Keep/Disable/Delete each; Kodiak Cleaner's own entries are
   skipped and the first look only records. `[General] NotifyNewStartup` (default on) turns it off.

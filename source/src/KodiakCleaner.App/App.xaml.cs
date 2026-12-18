@@ -119,6 +119,16 @@ public partial class App : Application
             scheduledTopic = NoticeTopic.DueTools;
             args = ["--tray"];
         }
+        // Startup Guard (Ted, 2026-12-18): at sign-in, no window; turns blocked programs off again and speaks up only when one had come back.
+        else if (args.Any(a => a.Equals(StartupGuard.Arg, StringComparison.OrdinalIgnoreCase)))
+        {
+            try { scheduledNotice = StartupGuard.RunFromTask(); }
+            catch (Exception e) { ActivityLog.Write("Startup Guard", "Sign-in check failed: " + e.Message); }
+            if (scheduledNotice is null) { Shutdown(); return; }
+            scheduledPage = "startup";
+            scheduledTopic = NoticeTopic.StartupReview;
+            args = ["--tray"];
+        }
         else if (args.Any(a => a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase)))
         {
             try { scheduledNotice = ScheduledUpdateCheck.RunFromTask(); }
@@ -228,6 +238,7 @@ public partial class App : Application
                             x.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase) ||
                             x.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase) ||
                             x.Equals(MoveKitSchedule.Arg, StringComparison.OrdinalIgnoreCase) ||
+                            x.Equals(StartupGuard.Arg, StringComparison.OrdinalIgnoreCase) ||
                             KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(x) is not null))
             {
                 // Started again with nothing to open (Start menu, desktop shortcut): like a click on the tray icon, Open To applies.

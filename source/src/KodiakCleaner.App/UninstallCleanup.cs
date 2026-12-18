@@ -164,6 +164,7 @@ public static class UninstallCleanup
         s.DriveScanQuickTaskFor = null;
         s.DriveScanDeepTaskFor = null;
         Try(MoveKitSchedule.RemoveTask); // Move to a New PC's automatic kit
+        Try(StartupGuard.RemoveTask); // Startup Guard's sign-in task
         s.MoveKitEvery = Core.Tools.MoveKitEvery.Off;
         s.MoveKitTaskFor = null;
         s.CleanOnStartup = false;

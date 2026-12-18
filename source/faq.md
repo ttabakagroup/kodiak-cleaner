@@ -1,4 +1,4 @@
-﻿﻿# Frequently Asked Questions
+﻿# Frequently Asked Questions
 
 ## Can I Burn a CD, DVD or Blu-ray?
 
@@ -131,6 +131,10 @@ Open Settings, General and, under Opening Kodiak Cleaner, set Open Kodiak Cleane
 ## How Do I Stay Signed In to Some Sites?
 
 Add them to Settings, Cleaning, Cookies to Keep, such as google.com (which keeps mail.google.com too). When the Cleaner clears a browser's cookies, those sites' cookies stay and every other site's are removed, so you stay signed in where you want. With no sites on the list, the browser's Cookies item removes them all.
+
+## How Do I Stop a Program That Keeps Starting With Windows?
+
+Some programs, like OneDrive, put themselves back in startup when they start or update, sometimes from a second place such as a scheduled task. Open Startup and click Keeps Coming Back to see every place each program starts from, now and before, and how many times it came back. Tick it (or right-click it on the Startup page) and click Stop It Coming Back. Every place it starts from is turned off, and Startup Guard checks again each time you sign in and turns it off again if it put itself back. Under Advanced you can use only one of the two ways, remove the entries instead of turning them off, or close the program if it starts anyway. Let It Start Again undoes it. If the program has its own "Start with Windows" setting, turning that off too is the gentlest fix.
 
 ## How Do I Stop the Window Sliding Onto My Other Screen?
 

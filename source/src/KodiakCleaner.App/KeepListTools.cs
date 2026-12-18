@@ -139,6 +139,8 @@ public static class KeepListTools
             {
                 problem = NeedsAdmin(c) || e is not IOException ? "needs administrator rights." : e.Message;
             }
+            // RunOnce and policy entries have no switch: the Startup page can remove them.
+            catch (InvalidOperationException e) { problem = e.Message; }
             if (problem is not null)
             {
                 problems.Add($"{c.Name}: {problem}");

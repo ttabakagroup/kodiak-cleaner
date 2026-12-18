@@ -36,7 +36,10 @@ public sealed class StartupRecord
     public static string KeyOf(StartupItem item) => KeyOf(item.Source, NameOf(item));
 
     /// <summary>What tells entries apart: the task path, the shortcut's file name, or the registry value's name.</summary>
-    private static string NameOf(StartupItem item) => item.TaskPath ?? (item.FilePath is not null ? Path.GetFileName(item.FilePath) : item.Name);
+    private static string NameOf(StartupItem item) => item.TaskPath ?? StoreName(item) ?? (item.FilePath is not null ? Path.GetFileName(item.FilePath) : item.Name);
+
+    /// <summary>"Package\TaskId" for a Store app's startup task, else null.</summary>
+    internal static string? StoreName(StartupItem item) => item.Source == StartupSource.StoreApp ? $"{item.Package}\\{item.TaskId}" : null;
 }
 
 /// <summary>
@@ -110,7 +113,7 @@ public sealed class StartupHistory
             r.Name = item.Name;
             r.Command = item.Command;
             r.Source = item.Source;
-            r.FileName = item.TaskPath ?? (item.FilePath is not null ? Path.GetFileName(item.FilePath) : null);
+            r.FileName = item.TaskPath ?? StartupRecord.StoreName(item) ?? (item.FilePath is not null ? Path.GetFileName(item.FilePath) : null);
             r.Enabled = item.Enabled;
             r.LastSeen = now;
             r.RemovedOn = null;
@@ -164,6 +167,7 @@ public sealed class StartupHistory
         {
             StartupSource.UserStartupFolder or StartupSource.CommonStartupFolder => r.ShortcutCopy is not null,
             StartupSource.ScheduledTask => r.RemovedByKodiakCleaner,
+            StartupSource.StoreApp => false, // the app's own; it comes back when the app is installed again
             _ => r.Command.Length > 0,
         };
 }

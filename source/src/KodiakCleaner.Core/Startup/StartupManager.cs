@@ -10,6 +10,10 @@ public static class StartupManager
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved";
+    private const string RunOnceKey = @"Software\Microsoft\Windows\CurrentVersion\RunOnce";
+    private const string PolicyRunKey = @"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer\Run";
+    /// <summary>Where Store apps keep their startup tasks' state (Settings > Apps > Startup).</summary>
+    internal const string StoreAppsKey = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData";
 
     public static List<StartupItem> List()
     {
@@ -19,11 +23,38 @@ public static class StartupManager
         ReadRunKey(items, RegistryHive.LocalMachine, RegistryView.Registry32, StartupSource.MachineRunKey32);
         ReadFolder(items, Environment.GetFolderPath(Environment.SpecialFolder.Startup), StartupSource.UserStartupFolder);
         ReadFolder(items, Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), StartupSource.CommonStartupFolder);
+        // Places Task Manager doesn't list, where programs also put themselves back (Ted, 2026-12-18): RunOnce, policy Run entries
+        // and Store apps' own startup tasks. Each is read on its own so one that can't be read doesn't hide the rest.
+        TryRead(() => ReadRunKey(items, RegistryHive.CurrentUser, RegistryView.Registry64, StartupSource.UserRunOnce));
+        TryRead(() => ReadRunKey(items, RegistryHive.LocalMachine, RegistryView.Registry64, StartupSource.MachineRunOnce));
+        TryRead(() => ReadRunKey(items, RegistryHive.CurrentUser, RegistryView.Registry64, StartupSource.UserPolicyRun));
+        TryRead(() => ReadRunKey(items, RegistryHive.LocalMachine, RegistryView.Registry64, StartupSource.MachinePolicyRun));
+        TryRead(() => ReadStoreApps(items));
         return items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
+    private static void TryRead(Action read)
+    {
+        try { read(); }
+        catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException) { }
+    }
+
+    /// <summary>
+    /// Turns the entry on or off with Windows' own switch (as Task Manager does). A Store app's startup task is set to "turned off by
+    /// you", which the app itself can't undo. RunOnce and policy entries have no switch: InvalidOperationException.
+    /// </summary>
     public static void SetEnabled(StartupItem item, bool enabled)
     {
+        if (!item.CanTurnOff) throw new InvalidOperationException($"'{item.Name}' can't be turned off, only removed (Windows has no on/off switch for {item.Location} entries).");
+        if (item.Source == StartupSource.StoreApp)
+        {
+            using var user = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
+            using var task = user.OpenSubKey($@"{StoreAppsKey}\{item.Package}\{item.TaskId}", writable: true)
+                ?? throw new IOException($"'{item.Name}' isn't in Windows' list of Store app startup tasks any more.");
+            task.SetValue("State", enabled ? StoreAppState.Enabled : StoreAppState.DisabledByUser, RegistryValueKind.DWord);
+            item.Enabled = enabled;
+            return;
+        }
         var (hive, sub) = ApprovedLocation(item.Source);
         using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64);
         using var key = root.CreateSubKey(sub, writable: true);
@@ -34,6 +65,17 @@ public static class StartupManager
     /// <summary>Removes the entry. Registry entries are backed up to a .reg file first; shortcuts go to the Recycle Bin.</summary>
     public static string? Delete(StartupItem item)
     {
+        if (!item.CanRemove) throw new InvalidOperationException($"'{item.Name}' belongs to a Store app: it can be turned off, not removed.");
+        if (!item.CanTurnOff)
+        {
+            // RunOnce and policy entries: just the value, backed up first. They have no on/off flag.
+            var (h, v, k) = RunLocation(item.Source);
+            var saved = RegistryBackup.Save(new[] { new RegistryLocation(h, v, k, item.Name) }, "startup");
+            using var r = RegistryKey.OpenBaseKey(h, v);
+            using var key = r.OpenSubKey(k, writable: true);
+            key?.DeleteValue(item.Name, throwOnMissingValue: false);
+            return saved;
+        }
         string? backup;
         // The on/off flag is backed up with the entry, so restoring brings it back in the same state.
         var (aHive, aSub) = ApprovedLocation(item.Source);
@@ -42,11 +84,11 @@ public static class StartupManager
         {
             case StartupSource.UserRunKey or StartupSource.MachineRunKey or StartupSource.MachineRunKey32:
             {
-                var (hive, view) = RunLocation(item.Source);
-                var location = new RegistryLocation(hive, view, RunKey, item.Name);
+                var (hive, view, runKey) = RunLocation(item.Source);
+                var location = new RegistryLocation(hive, view, runKey, item.Name);
                 backup = RegistryBackup.Save(new[] { location, approved }, "startup");
                 using var root = RegistryKey.OpenBaseKey(hive, view);
-                using var key = root.OpenSubKey(RunKey, writable: true);
+                using var key = root.OpenSubKey(runKey, writable: true);
                 key?.DeleteValue(item.Name, throwOnMissingValue: false);
                 break;
             }
@@ -86,9 +128,10 @@ public static class StartupManager
                 var written = File.GetLastWriteTime(file);
                 return created > written ? created : written;
             }
-            var (hive, view) = RunLocation(item.Source);
+            if (!item.IsRegistryValue) return null;
+            var (hive, view, runKey) = RunLocation(item.Source);
             using var root = RegistryKey.OpenBaseKey(hive, view);
-            using var key = root.OpenSubKey(RunKey);
+            using var key = root.OpenSubKey(runKey);
             if (key is null) return null;
             return RegQueryInfoKeyW(key.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero,
                        IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out var time) == 0
@@ -140,11 +183,12 @@ public static class StartupManager
         StartupItem restored;
         switch (r.Source)
         {
-            case StartupSource.UserRunKey or StartupSource.MachineRunKey or StartupSource.MachineRunKey32:
+            case StartupSource.UserRunKey or StartupSource.MachineRunKey or StartupSource.MachineRunKey32 or StartupSource.UserRunOnce
+                or StartupSource.MachineRunOnce or StartupSource.UserPolicyRun or StartupSource.MachinePolicyRun:
             {
-                var (hive, view) = RunLocation(r.Source);
+                var (hive, view, runKey) = RunLocation(r.Source);
                 using var root = RegistryKey.OpenBaseKey(hive, view);
-                using var key = root.CreateSubKey(RunKey, writable: true);
+                using var key = root.CreateSubKey(runKey, writable: true);
                 if (key.GetValue(r.Name) is not null) throw new IOException($"Startup already has an entry named '{r.Name}'.");
                 key.SetValue(r.Name, r.Command, RegistryValueKind.String);
                 restored = new StartupItem { Name = r.Name, Command = r.Command, Source = r.Source };
@@ -164,14 +208,18 @@ public static class StartupManager
                 break;
             }
         }
-        if (!r.Enabled) SetEnabled(restored, false);
+        if (!r.Enabled && restored.CanTurnOff) SetEnabled(restored, false);
     }
 
-    private static (RegistryHive, RegistryView) RunLocation(StartupSource s) => s switch
+    private static (RegistryHive, RegistryView, string) RunLocation(StartupSource s) => s switch
     {
-        StartupSource.UserRunKey => (RegistryHive.CurrentUser, RegistryView.Registry64),
-        StartupSource.MachineRunKey => (RegistryHive.LocalMachine, RegistryView.Registry64),
-        StartupSource.MachineRunKey32 => (RegistryHive.LocalMachine, RegistryView.Registry32),
+        StartupSource.UserRunKey => (RegistryHive.CurrentUser, RegistryView.Registry64, RunKey),
+        StartupSource.MachineRunKey => (RegistryHive.LocalMachine, RegistryView.Registry64, RunKey),
+        StartupSource.MachineRunKey32 => (RegistryHive.LocalMachine, RegistryView.Registry32, RunKey),
+        StartupSource.UserRunOnce => (RegistryHive.CurrentUser, RegistryView.Registry64, RunOnceKey),
+        StartupSource.MachineRunOnce => (RegistryHive.LocalMachine, RegistryView.Registry64, RunOnceKey),
+        StartupSource.UserPolicyRun => (RegistryHive.CurrentUser, RegistryView.Registry64, PolicyRunKey),
+        StartupSource.MachinePolicyRun => (RegistryHive.LocalMachine, RegistryView.Registry64, PolicyRunKey),
         _ => throw new ArgumentOutOfRangeException(nameof(s)),
     };
 
@@ -198,8 +246,10 @@ public static class StartupManager
 
     private static void ReadRunKey(List<StartupItem> items, RegistryHive hive, RegistryView view, StartupSource source)
     {
+        var (_, _, runKey) = RunLocation(source);
+        var hasSwitch = source is StartupSource.UserRunKey or StartupSource.MachineRunKey or StartupSource.MachineRunKey32;
         using var root = RegistryKey.OpenBaseKey(hive, view);
-        using var key = root.OpenSubKey(RunKey);
+        using var key = root.OpenSubKey(runKey);
         if (key is null) return;
         foreach (var name in key.GetValueNames())
         {
@@ -210,9 +260,43 @@ public static class StartupManager
                 Name = name,
                 Command = command,
                 Source = source,
-                Enabled = StartupApprovedValue.IsEnabled(ReadApproved(source, name)),
+                Enabled = !hasSwitch || StartupApprovedValue.IsEnabled(ReadApproved(source, name)),
                 FileMissing = PathChecks.IsMissing(CommandLine.CheckablePath(Environment.ExpandEnvironmentVariables(command))),
             });
+        }
+    }
+
+    /// <summary>
+    /// Store apps' startup tasks: every SystemAppData\&lt;package&gt;\&lt;task&gt; key with a State value. Windows writes one when an app
+    /// that declares a startup task is installed or asks to start with Windows.
+    /// </summary>
+    private static void ReadStoreApps(List<StartupItem> items)
+    {
+        using var root = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
+        using var apps = root.OpenSubKey(StoreAppsKey);
+        if (apps is null) return;
+        foreach (var package in apps.GetSubKeyNames())
+        {
+            try
+            {
+                using var p = apps.OpenSubKey(package);
+                if (p is null) continue;
+                foreach (var taskId in p.GetSubKeyNames())
+                {
+                    using var t = p.OpenSubKey(taskId);
+                    if (t?.GetValue("State") is not int state) continue;
+                    items.Add(new StartupItem
+                    {
+                        Name = StoreAppState.FriendlyName(package),
+                        Command = $"Store app: {package}",
+                        Source = StartupSource.StoreApp,
+                        Package = package,
+                        TaskId = taskId,
+                        Enabled = StoreAppState.IsOn(state),
+                    });
+                }
+            }
+            catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException) { }
         }
     }
 

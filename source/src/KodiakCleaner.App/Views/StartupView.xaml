@@ -7,7 +7,7 @@
             <StackPanel>
                 <TextBlock Text="Startup" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Programs that start when you sign in. Turning one off works like Task Manager's Disable and can be undone any time." />
+                           Text="Programs that start when you sign in. Turning one off works like Task Manager's Disable and can be undone any time. One that keeps coming back? Right-click it and choose Stop It Coming Back." />
             </StackPanel>
         </DockPanel>
 
@@ -55,6 +55,13 @@
                         <TextBlock Text="Startup Tasks" />
                     </StackPanel>
                 </Button>
+                <Button Command="{Binding ComebackCommand}" Margin="8,0,0,8"
+                        ToolTip="Programs that keep coming back or start from more than one place, now or before. Stop them coming back, two ways.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Keeps Coming Back" />
+                    </StackPanel>
+                </Button>
                 <Button Command="{Binding HistoryCommand}" Margin="8,0,0,8"
                         ToolTip="Every startup entry Kodiak Cleaner has seen. Put removed ones back from here.">
                     <StackPanel Orientation="Horizontal">
@@ -91,6 +98,9 @@
                                 <MenuItem.Icon><TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                             <Separator />
+                            <MenuItem Header="Stop It Coming Back" Command="{Binding StopRowCommand}">
+                                <MenuItem.Icon><TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="Remove From Startup" Command="{Binding RemoveRowCommand}">
                                 <MenuItem.Icon><TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
@@ -129,7 +139,7 @@
                         <DataGridTemplateColumn Header="On" Width="80" MinWidth="80" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" />
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanTurnOff}" HorizontalAlignment="Center" />
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>

@@ -77,7 +77,8 @@ public partial class NewStartupWindow : Window
         {
             try
             {
-                if (c.Action == NewStartupChoice.Disable)
+                // Run Once and policy entries have no switch (Disable removes them, backed up); a Store app's task can't be removed (Delete turns it off).
+                if ((c.Action == NewStartupChoice.Disable && c.Item.CanTurnOff) || !c.Item.CanRemove)
                 {
                     StartupManager.SetEnabled(c.Item, false);
                     disabled++;
@@ -88,7 +89,7 @@ public partial class NewStartupWindow : Window
                     deleted++;
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or OperationCanceledException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or OperationCanceledException or InvalidOperationException)
             {
                 failed.Add(c.Name);
             }

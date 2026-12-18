@@ -20,7 +20,14 @@ public sealed class StartupItemViewModel : ObservableObject
     public string Name => Item.Name;
     public string Command => Item.Command;
     public string Location => Item.Location;
-    public string Note => Item.FileMissing ? "Program not found" : Returned is not null ? "Came back after removal" : "";
+    public string Note => Item.FileMissing ? "Program not found" : Blocked ? "Stopped coming back"
+        : Returned is not null ? "Came back after removal" : !Item.CanTurnOff ? "Remove only" : "";
+
+    /// <summary>Its program is on the Stop It Coming Back list (Ted, 2026-12-18).</summary>
+    public bool Blocked => StartupGuard.Current.Match(StartupRecord.KeyOf(Item), FileIcons.ProgramOf(Command)) is not null;
+
+    /// <summary>RunOnce and policy entries have no on/off switch (they can only be removed).</summary>
+    public bool CanTurnOff => Item.CanTurnOff;
 
     /// <summary>The history record when this entry came back after Kodiak Cleaner removed it (0.8.71), else null.</summary>
     public StartupRecord? Returned { get; }
@@ -29,7 +36,8 @@ public sealed class StartupItemViewModel : ObservableObject
     /// <summary>Everything about the entry, shown when the row is hovered (Ted, 0.8.63). The publisher is read from the program file once.</summary>
     public string Details => _details ??= DetailText.Lines(
         ("Name", Name), ("Command", Command), ("Starts", FileIcons.ProgramOf(Command)), ("Publisher", Publisher()),
-        ("Location", Item.FullLocation), ("Note", Note), ("Came Back", StartupHistoryRow.ReturnedText(Returned)));
+        ("Location", Item.FullLocation), ("Note", Note),
+        ("Stopped", StartupGuard.Current.Match(StartupRecord.KeyOf(Item), FileIcons.ProgramOf(Command)) is { } b ? $"{b.WayText}. {b.StoppedText}." : ""), ("Came Back", StartupHistoryRow.ReturnedText(Returned)));
 
     private string Publisher()
     {
@@ -80,6 +88,12 @@ public sealed class StartupItemViewModel : ObservableObject
         {
             return false;
         }
+        // No switch (RunOnce, policy) or a Store app that's gone: nothing to change; the page says why in Note.
+        catch (Exception e) when (e is InvalidOperationException or IOException)
+        {
+            ActivityLog.Write("Startup", $"Couldn't turn {(value ? "on" : "off")} '{Item.Name}': {e.Message}");
+            return true;
+        }
         finally { OnPropertyChanged(nameof(Enabled)); }
     }
 }
@@ -101,6 +115,30 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
         HistoryCommand = new RelayCommand(() => { if (StartupHistoryWindow.Show(null)) Refresh(); });
         OpenTasksCommand = new RelayCommand(() => ShowStartupTasks?.Invoke());
         KeepListCommand = new RelayCommand(() => { KeepListWindow.Show(null); Refresh(); });
+        ComebackCommand = new RelayCommand(() => { StartupComebackWindow.Open(null); Refresh(); });
+        StopRowCommand = new RelayCommand(StopRows, () => Highlighted.Count > 0);
+        StartupGuard.Changed += () => { if (_loaded && !_reading) System.Windows.Application.Current?.Dispatcher.BeginInvoke(Refresh); };
+    }
+
+    /// <summary>Keeps Coming Back (Ted, 2026-12-18): programs grouped with every place they start from, now and before; Stop It Coming Back.</summary>
+    public ICommand ComebackCommand { get; }
+
+    /// <summary>Right-click Stop It Coming Back: stops the highlighted entries' programs everywhere they start from, both ways (or as Advanced says).</summary>
+    public ICommand StopRowCommand { get; }
+
+    private async Task StopRows()
+    {
+        var keys = Highlighted.Select(i => StartupRecord.KeyOf(i.Item)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (keys.Count == 0) return;
+        List<StartupProgram> programs;
+        System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+        try { programs = (await StartupGuard.ReadProgramsAsync()).Where(p => p.Places.Any(x => keys.Contains(x.Key))).ToList(); }
+        finally { System.Windows.Input.Mouse.OverrideCursor = null; }
+        if (programs.Count == 0) return;
+        var b = StartupGuard.Current;
+        if (!StartupComebackWindow.Confirm(programs, b.NextWay, b.NextRemove, b.NextClose)) return;
+        StartupComebackWindow.Problems(StartupGuard.Block(programs, b.NextWay, b.NextRemove, b.NextClose).Where(o => !o.Done).Select(o => o.Text).ToList());
+        Refresh();
     }
 
     /// <summary>Opens the Keep List (Ted, 2026-12-06): keep what should start with Windows, turn off the rest in one click.</summary>
@@ -230,12 +268,26 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
         // Startup History still notes scheduled tasks that run at startup (so one that comes back is spotted); reading them takes
         // a moment, so the startup list shows first.
         System.Windows.Application.Current?.Dispatcher.BeginInvoke(StartupHistoryStore.RecordTasksNow, System.Windows.Threading.DispatcherPriority.Background);
+        // A program stopped with Stop It Coming Back that put itself back is turned off again here too, not only at sign-in.
+        if (StartupGuard.Current.Programs.Count > 0)
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                try { StartupGuard.Enforce(signIn: false, list); }
+                catch (Exception e) when (e is not OutOfMemoryException) { ActivityLog.Error("Startup Guard", e); }
+            }, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     private void Delete() => Remove(Picked());
 
     private void Remove(List<StartupItemViewModel> picked)
     {
+        var store = picked.Where(p => !p.Item.CanRemove).ToList();
+        if (store.Count > 0)
+        {
+            Dialogs.Info($"{string.Join(", ", store.Select(s => s.Name))} {(store.Count == 1 ? "is a Store app's own startup task" : "are Store apps' own startup tasks")}: " +
+                         "they can be turned off, not removed. Turned off here, the app can't turn itself back on.", "Store App");
+            picked = picked.Except(store).ToList();
+        }
         if (picked.Count == 0) return;
         var what = picked.Count == 1 ? $"'{picked[0].Name}'" : $"{picked.Count} entries";
         var returning = picked.Where(p => p.Returned is not null).ToList();

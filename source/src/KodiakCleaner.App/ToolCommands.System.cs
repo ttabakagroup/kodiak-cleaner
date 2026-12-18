@@ -49,7 +49,7 @@ public static partial class Cli
             return Ok;
         }
         catch (Exception e) when (e is UnauthorizedAccessException or SecurityException) { return NeedsAdmin($"Changing '{item.Name}'"); }
-        catch (Exception e) when (e is IOException or OperationCanceledException) { return Fail(Partly, $"'{item.Name}' couldn't be changed: {e.Message}"); }
+        catch (Exception e) when (e is IOException or OperationCanceledException or InvalidOperationException) { return Fail(Partly, $"'{item.Name}' couldn't be changed: {e.Message}"); }
     }
 
     // ---------- Services ----------

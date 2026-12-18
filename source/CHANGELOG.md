@@ -3,6 +3,13 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.78 Beta] - 2026-12-18
+
+### New
+- Startup: Keeps Coming Back shows every program that starts with Windows, now or before, with all the places it starts from. OneDrive, for example, shows once with its startup entry, its scheduled task, any entry it used before and how many times it came back after being removed. Only Ones That Keep Coming Back (on to start with) hides programs that start just one way.
+- Startup: Stop It Coming Back stops a program two ways in one click. Every place it starts from is turned off now with Windows' own switch (programs usually rewrite their entry but leave that switch alone), and Startup Guard, a small task that runs when you sign in and again three minutes later, turns it off again wherever it put itself back and tells you. Right-click an entry on the Startup page or tick programs in Keeps Coming Back. Advanced picks one way only, removes the entries instead (each backed up first), or closes the program if it starts anyway. Let It Start Again undoes it.
+- Startup now lists Run Once entries, policy entries and Microsoft Store apps' own startup tasks too. Store apps are turned off as if from Windows Settings, so the app can't turn itself back on; Run Once and policy entries have no off switch, so they can only be removed (backed up first).
+
 ## [0.9.77 Beta] - 2026-12-17
 
 ### Improved
