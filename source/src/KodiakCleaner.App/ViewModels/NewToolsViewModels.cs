@@ -572,7 +572,27 @@ public sealed record ReportFormatOption(ReportFormat Format, string Label)
 
 public sealed class ScheduledTaskItem : ObservableObject
 {
-    private readonly dynamic _task;
+    private dynamic _task;
+    private int _taskThread = Environment.CurrentManagedThreadId;
+
+    /// <summary>
+    /// The task's COM object for this thread. Lists are read in the background now (Ted, 2026-12-18), so a switch flipped on the main
+    /// window opens the task again there once, instead of calling across to the background thread's object.
+    /// </summary>
+    private dynamic Live
+    {
+        get
+        {
+            if (_taskThread != Environment.CurrentManagedThreadId &&
+                System.Threading.Thread.CurrentThread.GetApartmentState() == System.Threading.ApartmentState.STA)
+            {
+                _taskThread = Environment.CurrentManagedThreadId;
+                try { _task = ScheduledTaskTools.Connect().GetFolder(Folder).GetTask(Name); }
+                catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e)) { } // keep the one read; the call reports any problem
+            }
+            return _task;
+        }
+    }
 
     public ScheduledTaskItem(dynamic task, string folder)
     {
@@ -590,7 +610,7 @@ public sealed class ScheduledTaskItem : ObservableObject
     public string TaskPath { get; }
 
     /// <summary>The task as Task Scheduler's Export would write it.</summary>
-    public string ReadXml() => (string)_task.Xml;
+    public string ReadXml() => (string)Live.Xml;
 
     /// <summary>What the task runs, as written in the task ("%windir%\system32\x.exe"), and its arguments.</summary>
     public string Command { get; private set; } = "";
@@ -702,7 +722,7 @@ public sealed class ScheduledTaskItem : ObservableObject
         if (value == _enabled) return true;
         try
         {
-            _task.Enabled = value;
+            Live.Enabled = value;
             return true;
         }
         catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e))
@@ -721,10 +741,11 @@ public sealed class ScheduledTaskItem : ObservableObject
         string When(DateTime t, string none) => t.Year < 2000 ? none : t.ToString("g");
         try
         {
-            _enabled = (bool)_task.Enabled;
-            Status = ((int)_task.State) switch { 1 => "Disabled", 2 => "Queued", 3 => "Ready", 4 => "Running", _ => "Unknown" };
-            NextRun = _enabled ? When((DateTime)_task.NextRunTime, "Not scheduled") : "";
-            LastRun = When((DateTime)_task.LastRunTime, "Never");
+            var task = Live;
+            _enabled = (bool)task.Enabled;
+            Status = ((int)task.State) switch { 1 => "Disabled", 2 => "Queued", 3 => "Ready", 4 => "Running", _ => "Unknown" };
+            NextRun = _enabled ? When((DateTime)task.NextRunTime, "Not scheduled") : "";
+            LastRun = When((DateTime)task.LastRunTime, "Never");
         }
         catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e))
         {
@@ -838,19 +859,31 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
         }
     }
 
-    private void Refresh()
+    private int _reads;
+
+    /// <summary>
+    /// Reads every task away from the main thread (each one's actions, triggers and program file took long enough to make the page
+    /// and the Keep List stutter, Ted 2026-12-18). Only the newest read fills the list.
+    /// </summary>
+    private async void Refresh()
     {
+        var read = ++_reads;
+        if (_all.Count == 0) Summary = "Reading scheduled tasks…";
+        List<ScheduledTaskItem> all;
         try
         {
-            _all = ScheduledTaskTools.ReadAll();
+            all = await Task.Run(ScheduledTaskTools.ReadAll);
         }
         catch (Exception e) when (IsSchedulerError(e))
         {
+            if (read != _reads) return;
             _all = new List<ScheduledTaskItem>();
             Summary = "Scheduled tasks couldn't be read on this PC.";
             Filter(keepSummary: true);
             return;
         }
+        if (read != _reads) return;
+        _all = all;
         Filter();
     }
 

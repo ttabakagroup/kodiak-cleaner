@@ -10,6 +10,9 @@ the changes since your previous version, and About > See All Changes shows the f
 - Startup: Keep It Off at Startup stops a program two ways in one click. Every place it starts from is turned off now with Windows' own switch (programs usually rewrite their entry but leave that switch alone), and Startup Guard, a small task that runs when you sign in and again three minutes later, turns it off again wherever it put itself back and tells you. Right-click an entry on the Startup page or tick programs in Keep Programs Off. Advanced picks one way only, removes the entries instead (each backed up first), or closes the program if it starts anyway. Let It Start Again undoes it.
 - Startup now lists Run Once entries, policy entries and Microsoft Store apps' own startup tasks too. Store apps are turned off as if from Windows Settings, so the app can't turn itself back on; Run Once and policy entries have no off switch, so they can only be removed (backed up first).
 
+### Improved
+- Keep List opens smoothly: it reads startup programs, scheduled tasks and services at the same time in the background, instead of pausing the window while every scheduled task was read. Scheduled Tasks and the Startup page read tasks in the background too, so they no longer stutter when they open or when the Keep List closes.
+
 ## [0.9.77 Beta] - 2026-12-17
 
 ### Improved

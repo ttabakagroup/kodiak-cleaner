@@ -45,25 +45,39 @@ public static class StartupGuard
     /// <summary>
     /// Everything that starts with Windows now: startup entries (Run, Startup folders, RunOnce, policies, Store apps) and scheduled
     /// tasks that run at sign-in or startup, each with the program it runs. Records them in Startup History as the Startup page does.
-    /// Scheduled tasks are read on the calling thread (Task Scheduler's COM objects, as their page does).
+    /// Both are read away from the calling thread (reading every scheduled task made windows stutter, Ted 2026-12-18) and recorded on it.
     /// </summary>
-    public static async Task<List<(StartupItem Item, string Program, object? Handle)>> ReadCurrentAsync() =>
-        ReadCurrent(await Task.Run(StartupManager.List));
+    public static async Task<List<(StartupItem Item, string Program, object? Handle)>> ReadCurrentAsync(List<StartupItem>? entries = null)
+    {
+        var read = entries is null ? Task.Run(StartupManager.List) : Task.FromResult(entries);
+        var tasks = Task.Run(() =>
+        {
+            try { return ScheduledTaskTools.ReadAll(); }
+            catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e)) { return null; }
+        });
+        await Task.WhenAll(read, tasks);
+        return Combine(read.Result, tasks.Result);
+    }
 
-    /// <summary>The same, all on this thread (the sign-in run, before any window).</summary>
+    /// <summary>The same, all on this thread.</summary>
     public static List<(StartupItem Item, string Program, object? Handle)> ReadCurrent(List<StartupItem>? entries = null)
     {
         entries ??= StartupManager.List();
+        List<ScheduledTaskItem>? tasks = null;
+        try { tasks = ScheduledTaskTools.ReadAll(); }
+        catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e)) { }
+        return Combine(entries, tasks);
+    }
+
+    /// <summary>Records what was read in Startup History and lists it; <paramref name="tasks"/> is null when they couldn't be read.</summary>
+    private static List<(StartupItem Item, string Program, object? Handle)> Combine(List<StartupItem> entries, List<ScheduledTaskItem>? tasks)
+    {
         StartupHistoryStore.Record(entries);
         var list = entries.Select(e => (e, ProgramOf(e), (object?)e)).ToList();
-        try
-        {
-            var tasks = ScheduledTaskTools.ReadAll();
-            StartupHistoryStore.RecordTasks(tasks);
-            foreach (var t in tasks.Where(StartupHistoryStore.IsStartupTask))
-                list.Add((StartupHistoryStore.ItemOf(t), t.ProgramPath, t));
-        }
-        catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e)) { }
+        if (tasks is null) return list;
+        StartupHistoryStore.RecordTasks(tasks);
+        foreach (var t in tasks.Where(StartupHistoryStore.IsStartupTask))
+            list.Add((StartupHistoryStore.ItemOf(t), t.ProgramPath, t));
         return list;
     }
 
@@ -221,13 +235,15 @@ public static class StartupGuard
     /// The guard's own look: blocked programs that put themselves back are stopped again. <paramref name="signIn"/> is the sign-in
     /// run (only programs Startup Guard watches); the Startup page's look covers all blocked ones. Returns the tray notice, or null.
     /// </summary>
-    public static async Task<string?> EnforceAsync(bool signIn) => Enforce(signIn, await Task.Run(StartupManager.List));
+    public static async Task<string?> EnforceAsync(bool signIn, List<StartupItem>? entries = null) =>
+        Current.Programs.Count == 0 ? null : EnforceOn(signIn, await ReadCurrentAsync(entries));
 
     /// <summary>The same, all on this thread.</summary>
-    public static string? Enforce(bool signIn, List<StartupItem>? entries = null)
+    public static string? Enforce(bool signIn, List<StartupItem>? entries = null) =>
+        Current.Programs.Count == 0 ? null : EnforceOn(signIn, ReadCurrent(entries));
+
+    private static string? EnforceOn(bool signIn, List<(StartupItem Item, string Program, object? Handle)> current)
     {
-        if (Current.Programs.Count == 0) return null;
-        var current = ReadCurrent(entries);
         var places = StartupGroups.Group(current, Array.Empty<StartupRecord>()).SelectMany(g => g.Now);
         var outcomes = Run(Current.Plan(places, guardOnly: signIn));
         var now = DateTime.Now;

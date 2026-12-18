@@ -35,6 +35,18 @@ public static class StartupHistoryStore
         catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e)) { }
     }
 
+    /// <summary>
+    /// Like <see cref="RecordTasksNow"/>, but reads the tasks away from the main thread and notes them when done, so the Startup page
+    /// (and closing the Keep List, which refreshes it) doesn't stutter while every task is read (Ted, 2026-12-18).
+    /// </summary>
+    public static async void RecordTasksInBackground()
+    {
+        List<ScheduledTaskItem> all;
+        try { all = await Task.Run(ScheduledTaskTools.ReadAll); }
+        catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e)) { return; }
+        RecordTasks(all);
+    }
+
     /// <summary>The tasks the Startup page and its history cover: ones that start with Windows, not Windows' own.</summary>
     public static bool IsStartupTask(ScheduledTaskItem t) => t.RunsAtStartup && !t.IsWindowsTask;
 

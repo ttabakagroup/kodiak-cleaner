@@ -267,14 +267,16 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
         FileIcons.LoadInto(Items.ToList(), i => FileIcons.ProgramOf(i.Command), (i, icon) => i.Icon = icon);
         // Startup History still notes scheduled tasks that run at startup (so one that comes back is spotted); reading them takes
         // a moment, so the startup list shows first.
-        System.Windows.Application.Current?.Dispatcher.BeginInvoke(StartupHistoryStore.RecordTasksNow, System.Windows.Threading.DispatcherPriority.Background);
+        StartupHistoryStore.RecordTasksInBackground();
         // A program stopped with Stop It Coming Back that put itself back is turned off again here too, not only at sign-in.
-        if (StartupGuard.Current.Programs.Count > 0)
-            System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
-            {
-                try { StartupGuard.Enforce(signIn: false, list); }
-                catch (Exception e) when (e is not OutOfMemoryException) { ActivityLog.Error("Startup Guard", e); }
-            }, System.Windows.Threading.DispatcherPriority.Background);
+        if (StartupGuard.Current.Programs.Count > 0) EnforceGuard(list);
+    }
+
+    /// <summary>Startup Guard's look from this page; the scheduled tasks are read in the background (Ted, 2026-12-18).</summary>
+    private static async void EnforceGuard(List<StartupItem> list)
+    {
+        try { await StartupGuard.EnforceAsync(signIn: false, list); }
+        catch (Exception e) when (e is not OutOfMemoryException) { ActivityLog.Error("Startup Guard", e); }
     }
 
     private void Delete() => Remove(Picked());

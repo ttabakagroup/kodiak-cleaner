@@ -26,6 +26,10 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   page's switch is grayed and they can only be removed (backed up). Store apps' startup tasks (HKCU ...\AppModel\SystemAppData\<package>\<task>
   State: 1 = turned off by the person, 2 = on): on/off only, `CanRemove` false. `SetEnabled` throws InvalidOperationException for no-switch entries:
   every caller catches it.
+- Scheduled tasks are never read on the main thread (Ted, 2026-12-18, Keep List stutter): `ScheduledTaskTools.ReadAll` builds every task's actions,
+  triggers and program file details, which paused windows. Read with `Task.Run` (Keep List reads startup, tasks and services together;
+  `StartupHistoryStore.RecordTasksInBackground`, `StartupGuard.ReadCurrentAsync`/`EnforceAsync`, Scheduled Tasks' Refresh) and record on the
+  main thread. `ScheduledTaskItem.Live` reopens the task on the main thread before a switch, backup or refresh there (no cross-apartment calls).
 - New startup programs (Ted, 0.8.53, `NewStartupWatch`): at start (after `Integration.SyncAll`) and every 10 minutes while running, entries not in
   the Startup History (`StartupHistory.NotYetSeen`) pop up in `NewStartupWindow` with Keep/Disable/Delete each; Kodiak Cleaner's own entries are
   skipped and the first look only records. `[General] NotifyNewStartup` (default on) turns it off.

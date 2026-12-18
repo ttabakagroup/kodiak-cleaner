@@ -30,42 +30,47 @@ public static class KeepListTools
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ActivityLog.Write("Keep List", "Couldn't save the Keep List: " + e.Message); }
     }
 
-    /// <summary>Reads everything that can start with Windows. Scheduled tasks are read on the calling (main) thread, as their pages do.</summary>
+    /// <summary>
+    /// Reads everything that can start with Windows. The three lists are read at the same time, away from the main thread: reading
+    /// every scheduled task (each one's actions, triggers and program file) took long enough on the main thread to make the Keep List
+    /// stutter as it opened (Ted, 2026-12-18).
+    /// </summary>
     public static async Task<List<KeepCandidate>> ReadAsync()
     {
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        var list = new List<KeepCandidate>();
-
-        foreach (var s in await Task.Run(StartupManager.List))
+        var startup = Task.Run(() => StartupManager.List().Select(s => (Item: s, Program: FileIcons.ProgramOf(s.Command))).ToList());
+        var tasks = Task.Run(() =>
         {
-            var program = FileIcons.ProgramOf(s.Command);
+            try { return ScheduledTaskTools.ReadAll().Where(StartupHistoryStore.IsStartupTask).ToList(); }
+            catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e)) { return new List<ScheduledTaskItem>(); }
+        });
+        var services = Task.Run(() =>
+        {
+            try { return ServicesViewModel.Read(); }
+            // WMI can fail in many ways (a broken repository even throws TypeInitializationException); the other lists still show.
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                ActivityLog.Error("Keep List", e);
+                return null;
+            }
+        });
+        await Task.WhenAll(startup, tasks, services);
+
+        var list = new List<KeepCandidate>();
+        foreach (var (s, program) in startup.Result)
             list.Add(new KeepCandidate(KeepKind.Startup, StartupRecord.KeyOf(s), s.Name, program, s.Enabled,
                 IsWindowsOrOurs(program, windows)) { Handle = s });
-        }
 
-        try
-        {
-            foreach (var t in ScheduledTaskTools.ReadAll().Where(StartupHistoryStore.IsStartupTask))
-                list.Add(new KeepCandidate(KeepKind.Task, t.TaskPath, t.Name, t.ProgramPath, t.Enabled,
-                    t.ProgramPath.Length > 0 && IsWindowsOrOurs(t.ProgramPath, windows)) { Handle = t });
-        }
-        catch (Exception e) when (ScheduledTasksViewModel.IsSchedulerError(e)) { }
+        foreach (var t in tasks.Result)
+            list.Add(new KeepCandidate(KeepKind.Task, t.TaskPath, t.Name, t.ProgramPath, t.Enabled,
+                t.ProgramPath.Length > 0 && IsWindowsOrOurs(t.ProgramPath, windows)) { Handle = t });
 
-        try
+        foreach (var s in services.Result?.Where(s => !s.IsWindows && !s.IsProtected && s.Start is not ServiceStart.Unknown) ?? [])
         {
-            var services = await Task.Run(ServicesViewModel.Read);
-            foreach (var s in services.Where(s => !s.IsWindows && !s.IsProtected && s.Start is not ServiceStart.Unknown))
-            {
-                var on = s.Start is ServiceStart.Automatic or ServiceStart.AutomaticDelayed;
-                // A Manual or Disabled service is only listed when the Keep List turned it off, so it can be turned back on.
-                if (!on && Current.Latest(KeepList.IdOf(KeepKind.Service, s.Name)) is not { IsOff: true }) continue;
-                list.Add(new KeepCandidate(KeepKind.Service, s.Name, s.DisplayName, s.Path, on, IsWindowsOrOurs(s.Path, windows)) { Handle = s });
-            }
-        }
-        // WMI can fail in many ways (a broken repository even throws TypeInitializationException); the other lists still show.
-        catch (Exception e) when (e is not OutOfMemoryException)
-        {
-            ActivityLog.Error("Keep List", e);
+            var on = s.Start is ServiceStart.Automatic or ServiceStart.AutomaticDelayed;
+            // A Manual or Disabled service is only listed when the Keep List turned it off, so it can be turned back on.
+            if (!on && Current.Latest(KeepList.IdOf(KeepKind.Service, s.Name)) is not { IsOff: true }) continue;
+            list.Add(new KeepCandidate(KeepKind.Service, s.Name, s.DisplayName, s.Path, on, IsWindowsOrOurs(s.Path, windows)) { Handle = s });
         }
 
         var back = Current.Observe(list, DateTime.Now);
