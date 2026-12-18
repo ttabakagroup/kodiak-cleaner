@@ -121,6 +121,8 @@ public sealed class Settings
     public IReadOnlySet<KodiakCleaner.Core.Util.NoticeTopic> NoticesOff { get; set; } = new HashSet<KodiakCleaner.Core.Util.NoticeTopic>();
     /// <summary>The Notifications pop-up's Advanced section (How Long Notices Stay) was left open.</summary>
     public bool NoticesAdvanced { get; set; }
+    /// <summary>The "still running here" reminder by the clock has been shown once; it never shows again (Ted, 2026-12-18).</summary>
+    public bool TrayReminderShown { get; set; }
     /// <summary>Clear Notices When the Window Closes or Minimizes (Ted, 2026-12-11), on by default ("disappears when minimized to the tray").</summary>
     public bool NoticeClearWhenAway { get; set; } = true;
     /// <summary>Keep Warnings Until I Close Them (Ted, 2026-12-11), off by default.</summary>
@@ -573,6 +575,7 @@ public sealed class Settings
         NoticeSeconds = KodiakCleaner.Core.Util.Notices.Normalize(ini.GetInt("General", "NoticeSeconds", NoticeSeconds));
         NoticesOn = ini.GetBool("General", "NoticesOn", NoticesOn);
         NoticesAdvanced = ini.GetBool("General", "NoticesAdvanced", NoticesAdvanced);
+        TrayReminderShown = ini.GetBool("General", "TrayReminderShown", TrayReminderShown);
         // 0.9.75: one switch per kind instead of Good News / Updates and Progress / Warnings; kinds turned off before stay off.
         NoticesOff = ini.Get("General", "NoticesOff") is { } off
             ? KodiakCleaner.Core.Util.Notices.ReadOff(off)
@@ -785,6 +788,7 @@ public sealed class Settings
         ini.Set("General", "NoticeSeconds", NoticeSeconds);
         ini.Set("General", "NoticesOn", NoticesOn);
         ini.Set("General", "NoticesAdvanced", NoticesAdvanced);
+        ini.Set("General", "TrayReminderShown", TrayReminderShown);
         ini.Set("General", "NoticesOff", KodiakCleaner.Core.Util.Notices.SaveOff(NoticesOff));
         ini.Set("General", "NoticeClearWhenAway", NoticeClearWhenAway);
         ini.Set("General", "NoticeKeepWarnings", NoticeKeepWarnings);

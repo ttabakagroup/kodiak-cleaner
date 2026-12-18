@@ -13,6 +13,7 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ### Improved
 - Keep List opens smoothly: it reads startup programs, scheduled tasks and services at the same time in the background, instead of pausing the window while every scheduled task was read. Scheduled Tasks and the Startup page read tasks in the background too, so they no longer stutter when they open or when the Keep List closes.
+- The "still running here" reminder by the clock now shows only once ever, the very first time you close the window to the tray, instead of once every time Kodiak Cleaner starts. To never see it at all, turn off Still Running in the Tray under Settings > General > Pop-Ups and Alerts > Notifications > Choose.
 
 ## [0.9.77 Beta] - 2026-12-17
 

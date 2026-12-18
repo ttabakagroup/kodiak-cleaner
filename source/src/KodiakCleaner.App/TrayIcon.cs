@@ -58,9 +58,12 @@ public sealed class TrayIcon : IDisposable
         MainWindowSize.Hiding(_window);
         _window.Hide();
         IdleMemory.WindowHidden();
-        if (!_toldAboutTray && _icon is not null && Settings.Current.Notices.Shows(NoticeTopic.StillRunning))
+        // Shown once ever, the first time the window goes to the tray, not once per session (Ted, 2026-12-18).
+        if (!_toldAboutTray && !Settings.Current.TrayReminderShown && _icon is not null && Settings.Current.Notices.Shows(NoticeTopic.StillRunning))
         {
             _toldAboutTray = true;
+            Settings.Current.TrayReminderShown = true;
+            Settings.Current.Save();
             _icon.ShowBalloon(AppInfo.Name, $"{AppInfo.Name} is still running here. Right-click the icon and choose Exit to quit.", NoticeKind.Info);
             TakeDownLater(NoticeKind.Info);
         }

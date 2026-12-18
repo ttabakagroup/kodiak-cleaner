@@ -92,7 +92,7 @@ public static class Notices
         new(NoticeTopic.StartupReview, "startup-review", "Startup Items to Review",
             "Startup items you turned off a while ago are ready to look at again.", NoticeKind.Info),
         new(NoticeTopic.StillRunning, "still-running", "Still Running in the Tray",
-            "The reminder by the clock, the first time you close the window, that Kodiak Cleaner keeps running there.", NoticeKind.Info),
+            "The one-time reminder by the clock, the very first time you close the window, that Kodiak Cleaner keeps running there.", NoticeKind.Info),
         new(NoticeTopic.DueTools, "due-tools", "Tools That Are Due",
             "Tools that haven't run for a while, and tools that ran by themselves.", NoticeKind.Good),
         new(NoticeTopic.Updates, "updates", "Updates",
