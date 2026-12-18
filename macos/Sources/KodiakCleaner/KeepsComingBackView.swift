@@ -3,8 +3,8 @@ import KodiakCore
 import SwiftUI
 import UserNotifications
 
-/// Keeps Coming Back (Ted, 2026-12-18; the Windows edition's StartupComebackWindow and Linux's ui/startup_guard.py). Programs
-/// grouped with every place they start from, now and before; Stop It Coming Back turns them off now and Startup Guard turns them
+/// Keep Programs Off (Ted, 2026-12-18; the Windows edition's StartupComebackWindow and Linux's ui/startup_guard.py). Programs
+/// grouped with every place they start from, now and before; Keep It Off at Startup turns them off now and Startup Guard turns them
 /// off again at every login. Rules in KodiakCore/StartupGuard.swift.
 @MainActor
 final class ComebackState: ObservableObject {
@@ -57,9 +57,9 @@ final class ComebackState: ObservableObject {
         guard !programs.isEmpty, !busy else { return }
         let b = StartupGuard.Blocks.load()
         let (way, remove, close) = (b.nextWay, b.nextRemove, b.nextClose)
-        let title = programs.count == 1 ? "Stop This Program Starting by Itself?" : "Stop These \(programs.count) Programs Starting by Themselves?"
+        let title = programs.count == 1 ? "Keep This Program From Starting by Itself?" : "Keep These \(programs.count) Programs From Starting by Themselves?"
         AppModel.shared.ask(DialogRequest(title: title, message: Self.confirmText(programs, way: way, remove: remove, close: close),
-                                          confirm: "Stop It Coming Back", danger: remove) {
+                                          confirm: "Keep It Off at Startup", danger: remove) {
             let state = ComebackState.shared
             state.busy = true
             let executable = Self.executable
@@ -70,7 +70,7 @@ final class ComebackState: ObservableObject {
                     state.busy = false
                     state.ticked = []
                     if !problems.isEmpty { AppModel.shared.tell("Some Didn't Change", problems.prefix(10).joined(separator: "\n")) }
-                    AppModel.shared.showNotice("Stopped \(programs.count == 1 ? programs[0].name : "\(programs.count) programs") coming back.", kind: .good)
+                    AppModel.shared.showNotice("Kept \(programs.count == 1 ? programs[0].name : "\(programs.count) programs") off at startup.", kind: .good)
                     state.load()
                     AppModel.shared.loadTriggers()
                 }
@@ -101,7 +101,7 @@ final class ComebackState: ObservableObject {
         })
     }
 
-    /// The Triggers page's Stop It Coming Back: the programs of these entries, with every place each starts from.
+    /// The Triggers page's Keep It Off at Startup: the programs of these entries, with every place each starts from.
     func stop(triggers: [Trigger]) {
         let keys = Set(triggers.map { StartupGuard.key($0) })
         guard !keys.isEmpty else { return }
@@ -112,7 +112,7 @@ final class ComebackState: ObservableObject {
     }
 
     func status(_ p: StartupGuard.Program) -> String {
-        if let b = blocks.find(p.groupKey) { return "Stopped, \(b.way.text)" + (b.timesStopped > 0 ? " (Back \(b.timesStopped)x)" : "") }
+        if let b = blocks.find(p.groupKey) { return "Kept Off, \(b.way.text)" + (b.timesStopped > 0 ? " (Back \(b.timesStopped)x)" : "") }
         return p.startsNow ? "Starts by Itself" : (p.now.isEmpty ? "Not Starting Now" : "Turned Off")
     }
 
@@ -134,19 +134,19 @@ struct KeepsComingBackView: View {
         let shown = state.shown
         let picked = shown.filter { state.ticked.contains($0.groupKey) }
         VStack(alignment: .leading, spacing: 12) {
-            Text("Keeps Coming Back").font(theme.display(22)).foregroundStyle(theme.text)
-            Text("Every program that starts by itself, now or before, with all the places it starts from. Tick the ones that keep popping up and click Stop It Coming Back: they're turned off now, and Startup Guard turns them off again at every login if they put themselves back.")
+            Text("Keep Programs Off").font(theme.display(22)).foregroundStyle(theme.text)
+            Text("Programs that start by themselves, now or before, with every place each one starts from. A program here turned itself back on after it was turned off, or starts from more than one place. Tick the ones you don't want and click Keep It Off at Startup: every place is turned off now, and Startup Guard checks at each login and turns them off again if they turn themselves back on.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                Button(picked.isEmpty ? "Stop It Coming Back" : "Stop It Coming Back (\(picked.count))") { state.stop(picked) }
+                Button(picked.isEmpty ? "Keep It Off at Startup" : "Keep It Off at Startup (\(picked.count))") { state.stop(picked) }
                     .kcButton(.primary).disabled(picked.isEmpty || state.busy)
                     .help("Turns off every place the ticked programs start from, and Startup Guard keeps them off")
                 Button("Let It Start Again") { state.letStart(picked) }.kcButton(.secondary)
                     .disabled(!picked.contains { state.blocks.find($0.groupKey) != nil } || state.busy)
                     .help("Startup Guard stops watching the ticked programs and their entries are turned back on")
-                Caption("\(state.programs.filter(\.keepsComingBack).count) keep coming back or start more than one way · \(state.blocks.programs.count) stopped")
+                Caption("\(state.programs.filter(\.keepsComingBack).count) came back or start more than one way · \(state.blocks.programs.count) kept")
                 Spacer()
-                SwitchRow(title: "Only Ones That Keep Coming Back",
+                SwitchRow(title: "Only Programs That Came Back",
                           isOn: Binding(get: { state.blocks.onlyComingBack }, set: { state.blocks.onlyComingBack = $0; state.saveChoices() }))
                     .fixedSize()
             }
@@ -184,7 +184,7 @@ struct KeepsComingBackView: View {
                 if !state.loaded {
                     Caption("Looking for what starts by itself, now and before…").padding(20)
                 } else if shown.isEmpty {
-                    Caption("Nothing keeps coming back. Turn off Only Ones That Keep Coming Back to see every program.").padding(20)
+                    Caption("Nothing has come back. Turn off Only Programs That Came Back to see every program.").padding(20)
                 }
                 ForEach(Array(shown.enumerated()), id: \.element.groupKey) { index, p in
                     HStack(spacing: 0) {
@@ -201,7 +201,7 @@ struct KeepsComingBackView: View {
                     .help(p.places.map { "\($0.location): \($0.name) (\($0.present && $0.on ? "starts now" : $0.present ? "turned off" : "gone"))" }.joined(separator: "\n"))
                     .accessibilityElement(children: .combine)
                     .contextMenu {
-                        Button("Stop It Coming Back") { state.stop(picked.contains { $0.groupKey == p.groupKey } ? picked : [p]) }
+                        Button("Keep It Off at Startup") { state.stop(picked.contains { $0.groupKey == p.groupKey } ? picked : [p]) }
                         if state.blocks.find(p.groupKey) != nil { Button("Let It Start Again") { state.letStart([p]) } }
                     }
                 }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Keeps Coming Back and Stop It Coming Back (Ted, 2026-12-18; the Windows edition's Core Startup/StartupBlocks.cs and App
+/// Keep Programs Off and Keep It Off at Startup (Ted, 2026-12-18; the Windows edition's Core Startup/StartupBlocks.cs and App
 /// StartupGuard, and the Linux edition's core/startup_guard.py). Every launch agent, launch daemon and cron job that starts a
 /// program by itself, now and in Triggers History, grouped by the program it starts. A program you stop is stopped two
 /// ways: turned off now (launchctl disable, the crontab marker) and Startup Guard, a launch agent of Kodiak Cleaner's own
@@ -287,7 +287,7 @@ public enum StartupGuard {
         }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    /// Keys of the triggers a block covers (the Triggers page's Stopped Coming Back chip).
+    /// Keys of the triggers a block covers (the Triggers page's Kept Off at Startup chip).
     public static func blockedKeys(_ current: [Trigger], _ blocks: Blocks) -> Set<String> {
         guard !blocks.programs.isEmpty else { return [] }
         return Set(current.filter { blocks.match(key: key($0), exe: matchName($0.program)) != nil }.map { key($0) })
@@ -334,7 +334,7 @@ public enum StartupGuard {
         "\(blocks.find(s.groupKey)?.name ?? s.place.name): \(s.action == .remove ? "removed" : "turned off") \(s.place.location) '\(s.place.name)'"
     }
 
-    /// Stop It Coming Back. Returns the problems.
+    /// Keep It Off at Startup. Returns the problems.
     public static func block(_ programs: [Program], way: Way, remove: Bool, close closeIt: Bool, executable: String) -> [String] {
         var blocks = Blocks.load()
         for p in programs {
@@ -345,7 +345,7 @@ public enum StartupGuard {
         let (done, problems) = apply(blocks.plan(programs.flatMap(\.now), guardOnly: false), askAdmin: true)
         for p in programs { if let b = blocks.find(p.groupKey) { _ = closeProgram(b) } }
         let guardProblem = syncAgent(blocks, executable: executable)
-        report("Stop It Coming Back", programs.map { "Blocked \($0.name)." } + done.map { describe($0, blocks) } + problems
+        report("Keep It Off at Startup", programs.map { "Blocked \($0.name)." } + done.map { describe($0, blocks) } + problems
                + (guardProblem.map { ["Startup Guard: " + $0] } ?? []))
         return problems + (guardProblem.map { ["Startup Guard: " + $0] } ?? [])
     }

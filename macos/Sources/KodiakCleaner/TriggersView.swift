@@ -24,8 +24,8 @@ struct TriggersView: View {
                 Spacer()
                 Button("Keep List") { model.sheet = .keepList }.kcButton(.primary)
                     .help("Pick what should start with this Mac and turn the rest off in one click")
-                Button("Keeps Coming Back") { model.sheet = .keepsComingBack }.kcButton(.secondary)
-                    .help("Programs that start from more than one place or put themselves back, and Stop It Coming Back")
+                Button("Keep Programs Off") { model.sheet = .keepsComingBack }.kcButton(.secondary)
+                    .help("Programs that turned themselves back on or start from more than one place. Turn them off and keep them off at every login")
                 Button("Login Items") { openLink(AppModel.loginItemsURL) }.kcButton(.secondary)
                     .help("Opens Login Items & Extensions in System Settings, where macOS lists apps that open at login")
                 Button("History") { model.sheet = .triggersHistory }.kcButton(.secondary)
@@ -162,7 +162,7 @@ private struct TriggerRow: View {
                     if !item.program.isEmpty { Caption(Paths.display(item.program)).lineLimit(1).truncationMode(.middle) }
                     if !item.notes.isEmpty || stopped {
                         HStack(spacing: 6) {
-                            if stopped { Chip(text: "Stopped Coming Back", icon: "shield") }
+                            if stopped { Chip(text: "Kept Off at Startup", icon: "shield") }
                             ForEach(item.notes, id: \.id) { note in
                                 Chip(text: note.text, icon: note.look ? "exclamationmark.triangle.fill" : "info.circle")
                             }
@@ -198,7 +198,7 @@ private struct TriggerRow: View {
                 if item.canRemove { Button("Remove") { model.changeTriggers([item], .removed) } }
                 if canBlock {
                     Divider()
-                    Button("Stop It Coming Back") { ComebackState.shared.stop(triggers: [item]) }
+                    Button("Keep It Off at Startup") { ComebackState.shared.stop(triggers: [item]) }
                 }
             } label: {
                 Image(systemName: "ellipsis.circle").foregroundStyle(theme.text)
@@ -220,13 +220,13 @@ private struct TriggerRow: View {
         .contextMenu {
             if ServiceOptionsState.hasOptions(item) { Button("Service Options") { ServiceOptionsState.shared.open([item]) } }
             if FileManager.default.fileExists(atPath: item.path) { Button("Show in Finder") { model.reveal(item.path) } }
-            if canBlock { Button("Stop It Coming Back") { ComebackState.shared.stop(triggers: [item]) } }
+            if canBlock { Button("Keep It Off at Startup") { ComebackState.shared.stop(triggers: [item]) } }
         }
     }
 
     private var stopped: Bool { model.blockedTriggerKeys.contains(StartupGuard.key(item)) }
 
-    /// Entries Stop It Coming Back can turn off: your launch agents, everyone's, daemons and cron jobs.
+    /// Entries Keep It Off at Startup can turn off: your launch agents, everyone's, daemons and cron jobs.
     private var canBlock: Bool {
         [.userAgent, .globalAgent, .daemon, .cron].contains(item.kind) && item.canToggle && !item.isProtected
     }
