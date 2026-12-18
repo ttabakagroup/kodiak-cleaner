@@ -96,6 +96,7 @@ struct MainLayout: View {
                 case .dueTools: DueToolsView()
                 case .keepList: KeepListView()
                 case .keepReview: KeepReviewView()
+                case .keepsComingBack: KeepsComingBackView()
                 case .usbHistory: UsbHistoryView()
                 case .unusualUse: UnusualUseView()
                 case .runningTasks: RunningTasksView()

@@ -16,6 +16,9 @@ enum Launcher {
         if ToolCommand.wants(arguments) {
             exit(ToolCommand.run(arguments))
         }
+        if StartupGuardHeadless.wants(arguments) {
+            exit(StartupGuardHeadless.run())
+        }
         if Headless.wants(arguments) {
             exit(Headless.run(arguments))
         }

@@ -117,7 +117,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, keepsComingBack, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -128,6 +128,7 @@ enum SheetKind: Identifiable, Equatable {
         case .keepList: return "keep-list"
         case .cleaningReports: return "cleaning-reports"
         case .keepReview: return "keep-review"
+        case .keepsComingBack: return "keeps-coming-back"
         case .usbHistory: return "usb-history"
         case .beta: return "beta"
         case .donation: return "donation"
@@ -224,6 +225,8 @@ final class AppModel: ObservableObject {
     @Published var triggerFilter = "all"
     @Published var triggerSearch = ""
     @Published var triggersLoaded = false
+    /// Entries a Stop It Coming Back block covers (their Stopped Coming Back chip).
+    @Published var blockedTriggerKeys: Set<String> = []
     @Published var history: [Triggers.HistoryEntry] = []
 
     init() {
@@ -1008,10 +1011,15 @@ final class AppModel: ObservableObject {
         let includeSystem = settings.showSystemTriggers
         let includeApple = !settings.hideProtected
         Task.detached(priority: .userInitiated) {
+            // Anything stopped from coming back that put itself back is turned off again first (no password prompt here).
+            let notice = StartupGuard.enforce(signIn: false, askAdmin: false)
             let items = Triggers.list(includeSystem: includeSystem, includeApple: includeApple)
             let history = Triggers.history()
+            let blocked = StartupGuard.blockedKeys(items, StartupGuard.Blocks.load())
             await MainActor.run {
                 let model = AppModel.shared
+                if let notice { model.showNotice(notice) }
+                model.blockedTriggerKeys = blocked
                 model.triggers = items
                 model.history = history
                 model.triggerSelection = model.triggerSelection.filter { id in items.contains { $0.id == id } }

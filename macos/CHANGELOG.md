@@ -1,5 +1,11 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.45 Dev] - 2026-12-18
+
+### New
+- Keeps Coming Back, a button on Startup and Triggers, as the Windows edition 0.9.78: every program that starts by itself, now or before, with all the places it starts from (launch agents, launch daemons and cron jobs, plus the ones removed before from Triggers History), and how many times it came back after being turned off or removed. Only Ones That Keep Coming Back is on to start with.
+- Stop It Coming Back, the window's main button and an item on each Startup and Triggers entry's menus: turns off every place the ticked programs start from, and Startup Guard, a launch agent of Kodiak Cleaner's own, turns them off again when you log in (and three minutes later) wherever they put themselves back, with a notification that names them. Advanced picks Both Ways (recommended), Keep It Turned Off or Startup Guard Only, and can remove your own entries instead (backed up first), close the program if it starts anyway and turn the notification off. Let It Start Again undoes it. Entries it stopped show a Stopped Coming Back chip, and every stop is saved in Reports/Startup. Apps added in System Settings' Login Items can only be turned off there, so the window links to it.
+
 ## [0.8.44 Dev] - 2026-12-17
 
 ### Improved

@@ -63,6 +63,11 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   Remove: only the person's own launch agents and cron lines.
 - Every change goes through `Triggers.record` with a backup copy first (`Triggers.backup`); History restores it. New change
   types must do the same.
+- Keeps Coming Back (Ted, 2026-12-18, as Windows 0.9.78 / Linux 0.8.52): KodiakCore/StartupGuard.swift (tested) groups agents,
+  daemons and cron jobs by program (`matchName`: app name, else file name; shells stay per entry), now and past (History backups).
+  Blocks in Triggers History/blocked.json. Startup Guard = launch agent app.kodiakcleaner.startup-guard (RunAtLoad) running
+  `--startup-guard` (two looks 180 s apart, never asks for a password). Triggers loading runs `enforce(signIn: false, askAdmin: false)`.
+  SMAppService Login Items can't be changed by apps: the window links to System Settings.
 - Notes: missing program, temporary/Downloads/hidden folder, downloads or unpacks code and runs it, changed in the last 7 days
   (all count toward Needs a Look), and "starts again whenever it stops" (information only).
 - Hover details (Ted, 0.8.3; same as Windows 0.8.63): each row's `.help` is `DetailText.lines(item.detailFields)`, one
