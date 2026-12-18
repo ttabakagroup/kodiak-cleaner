@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:KodiakCleaner.App.Views"
-        Title="Keeps Coming Back" Width="1180" Height="760" MinWidth="760" MinHeight="480"
+        Title="Keep Programs Off" Width="1180" Height="760" MinWidth="760" MinHeight="480"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
@@ -24,10 +24,10 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="22" Foreground="{DynamicResource AccentText}" Margin="0,0,12,0" />
-                <TextBlock Text="Keeps Coming Back" Style="{StaticResource PageTitle}" FontSize="22" />
+                <TextBlock Text="Keep Programs Off" Style="{StaticResource PageTitle}" FontSize="22" />
             </StackPanel>
             <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
-                       Text="Every program that starts with Windows, now or before, with all the places it starts from. Tick the ones that keep popping up and click Stop It Coming Back: they're turned off now, and Startup Guard turns them off again at every sign-in if they put themselves back." />
+                       Text="Programs that start with Windows by themselves, now or before, with every place each one starts from. A program here turned itself back on after it was turned off, or starts from more than one place. Tick the ones you don't want and click Keep It Off at Startup: every place is turned off now, and Startup Guard checks at each sign-in and turns them off again if they turn themselves back on." />
         </StackPanel>
 
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,8">
@@ -37,7 +37,7 @@
                             ToolTip="Turns off every place the ticked programs start from, and has Startup Guard keep them off at every sign-in. Nothing is deleted unless you choose that under Advanced.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                            <TextBlock x:Name="StopText" Text="Stop It Coming Back" />
+                            <TextBlock x:Name="StopText" Text="Keep It Off at Startup" />
                         </StackPanel>
                     </Button>
                     <Button x:Name="LetButton" Click="Let_Click" Margin="0"
@@ -49,9 +49,9 @@
                     </Button>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                    <TextBlock Text="Only Ones That Keep Coming Back" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Text="Only Programs That Came Back" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <CheckBox x:Name="OnlySwitch" Style="{StaticResource ToggleSwitch}" Checked="Only_Changed" Unchecked="Only_Changed"
-                              AutomationProperties.Name="Only Ones That Keep Coming Back"
+                              AutomationProperties.Name="Only Programs That Came Back"
                               ToolTip="On: only programs that came back after being removed, start from more than one place, or were in startup before under another entry, plus the ones you stopped. Off: every program." />
                 </StackPanel>
                 <TextBlock x:Name="Summary" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="16,0,0,0" />
@@ -119,13 +119,13 @@
         </DockPanel>
 
         <Border Style="{StaticResource Card}" Padding="8">
-            <DataGrid x:Name="Grid" views:Placeholder.Title="Nothing Keeps Coming Back"
-                      views:Placeholder.Text="Programs that came back after being removed, or start from more than one place, show here. Turn off Only Ones That Keep Coming Back to see every program."
+            <DataGrid x:Name="Grid" views:Placeholder.Title="Nothing Has Come Back"
+                      views:Placeholder.Text="Programs that came back after being removed, or start from more than one place, show here. Turn off Only Programs That Came Back to see every program."
                       RowStyle="{StaticResource DetailsRow}" IsSynchronizedWithCurrentItem="False" CanUserAddRows="False"
                       PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown" SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged">
                 <DataGrid.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Header="Stop It Coming Back" Click="StopRows_Click">
+                        <MenuItem Header="Keep It Off at Startup" Click="StopRows_Click">
                             <MenuItem.Icon><TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
                         <MenuItem Header="Let It Start Again" Click="LetRows_Click">

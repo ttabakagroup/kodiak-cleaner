@@ -18,7 +18,7 @@ public sealed class ComebackRow : ObservableObject
     public BlockedProgram? Block => StartupGuard.Current.Find(Program.GroupKey);
     public string Places => Program.PlacesText;
     public string CameBack => Program.CameBackText;
-    public string Status => Block is { } b ? $"Stopped, {b.WayText}" + (b.TimesStopped > 0 ? $" (Back {b.TimesStopped}x)" : "")
+    public string Status => Block is { } b ? $"Kept Off, {b.WayText}" + (b.TimesStopped > 0 ? $" (Back {b.TimesStopped}x)" : "")
         : Program.StartsNow ? "Starts With Windows" : Program.Now.Any() ? "Turned Off" : "Not in Startup Now";
 
     /// <summary>Hover: every place, now and before.</summary>
@@ -116,12 +116,12 @@ public partial class StartupComebackWindow : Window
     {
         var n = _tally.Checked;
         AllBox.IsChecked = _tally.State == true;
-        StopText.Text = n > 0 ? $"Stop It Coming Back ({n})" : "Stop It Coming Back";
+        StopText.Text = n > 0 ? $"Keep It Off at Startup ({n})" : "Keep It Off at Startup";
         StopButton.IsEnabled = n > 0;
         LetButton.IsEnabled = _rows.Any(r => r.IsChecked && r.Block is not null);
         var coming = _all.Count(p => p.KeepsComingBack);
         var stopped = StartupGuard.Current.Programs.Count;
-        Summary.Text = $"{coming} keep{(coming == 1 ? "s" : "")} coming back or start{(coming == 1 ? "s" : "")} more than one way · {stopped} stopped" +
+        Summary.Text = $"{coming} came back or start{(coming == 1 ? "s" : "")} more than one way · {stopped} kept" +
                        (Elevation.IsAdministrator ? "" : ". Entries for everyone on the PC need administrator rights.");
     }
 
@@ -173,10 +173,10 @@ public partial class StartupComebackWindow : Window
             : noSwitch > 0 ? $" {noSwitch} Run Once or policy entr{(noSwitch == 1 ? "y has" : "ies have")} no off switch, so {(noSwitch == 1 ? "it's" : "they're")} removed (backed up first). Nothing else is deleted."
             : " Nothing is deleted.";
         var closing = close ? $" If {they} start{(one ? "s" : "")} anyway, Startup Guard closes {them}." : "";
-        var text = $"Stop {(programs.Count == 1 ? "this program" : $"these {programs.Count} programs")} starting with Windows?\n\n{names}\n\n{how}{what}{closing}\n\n" +
+        var text = $"Keep {(programs.Count == 1 ? "this program" : $"these {programs.Count} programs")} from starting with Windows by {(programs.Count == 1 ? "itself" : "themselves")}?\n\n{names}\n\n{how}{what}{closing}\n\n" +
                                "Tip: if the program has its own \"Start with Windows\" setting, turning that off too is the gentlest fix. Let It Start Again undoes this.";
         // Removing deletes the entries (backed up), so it gets the danger style like every other removal.
-        return remove ? Dialogs.Delete(text) : Dialogs.Confirm(text, "Stop It Coming Back");
+        return remove ? Dialogs.Delete(text) : Dialogs.Confirm(text, "Keep It Off at Startup");
     }
 
     public static void Problems(List<string> problems)

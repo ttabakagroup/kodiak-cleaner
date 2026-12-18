@@ -112,7 +112,7 @@ public static class StartupGuard
         var outcomes = Run(Current.Plan(programs.SelectMany(p => p.Now), guardOnly: false));
         if (closeIfRunning) foreach (var p in programs) Close(Current.Find(p.GroupKey)!);
         SyncTaskNow();
-        Report("Stop It Coming Back", outcomes, programs.Select(p => p.Name));
+        Report("Keep It Off at Startup", outcomes, programs.Select(p => p.Name));
         Changed?.Invoke();
         return outcomes;
     }
@@ -301,7 +301,7 @@ public static class StartupGuard
     {
         var xml = TaskXml(Integration.LaunchPath, Arg, WindowsIdentity.GetCurrent().Name, Elevation.IsAdministrator,
             $"Starts {AppInfo.Name} without a window when you sign in to turn off programs you stopped from starting with Windows, if they put " +
-            $"themselves back. Change it in {AppInfo.Name} > Startup > Keeps Coming Back.");
+            $"themselves back. Change it in {AppInfo.Name} > Startup > Keep Programs Off.");
         var file = Path.Combine(Path.GetTempPath(), $"kodiakcleaner-guard-{Guid.NewGuid():N}.xml");
         try
         {

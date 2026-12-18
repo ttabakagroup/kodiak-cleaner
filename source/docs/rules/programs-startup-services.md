@@ -16,7 +16,7 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Every new removal on the Programs page must be recorded there. Back Up Settings copies it.
 - Programs: Product Code column (`ProgramItem.ProductCode`, the uninstall key's GUID) with right-click Copy Product Code and Copy Uninstall
   Command (`msiexec /x {GUID} /qn`, Windows Installer programs only) (Ted, 0.8.53).
-- Keeps Coming Back + Stop It Coming Back (Ted, 2026-12-18, 0.9.78): Core `Startup/StartupBlocks.cs` (`StartupGroups.Group` groups current entries,
+- Keep Programs Off + Keep It Off at Startup (Ted, 2026-12-18, 0.9.78): Core `Startup/StartupBlocks.cs` (`StartupGroups.Group` groups current entries,
   startup tasks and Startup History's removed records by program file name, never by shared hosts like rundll32/wscript (`StartupBlocks.SharedHosts`);
   `StartupBlocks` = Backups\Startup History\blocked.json; `Plan` decides turn off/remove). App `StartupGuard` (blocks, Unblock, sign-in task
   `<Id>\Startup Guard` running `/startupguard` at logon + 3 min, HighestAvailable only when made by an administrator copy; `SyncTask` in SyncAll,

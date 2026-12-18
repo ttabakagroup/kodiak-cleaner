@@ -20,7 +20,7 @@ public sealed class StartupItemViewModel : ObservableObject
     public string Name => Item.Name;
     public string Command => Item.Command;
     public string Location => Item.Location;
-    public string Note => Item.FileMissing ? "Program not found" : Blocked ? "Stopped coming back"
+    public string Note => Item.FileMissing ? "Program not found" : Blocked ? "Kept off at startup"
         : Returned is not null ? "Came back after removal" : !Item.CanTurnOff ? "Remove only" : "";
 
     /// <summary>Its program is on the Stop It Coming Back list (Ted, 2026-12-18).</summary>
