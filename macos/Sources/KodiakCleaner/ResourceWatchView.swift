@@ -127,7 +127,13 @@ final class ResourceRecorder: ObservableObject {
 final class ResourceWatchState: ObservableObject {
     static let shared = ResourceWatchState()
     @Published var period = "day"
-    @Published var order = "cpu"
+    // Remember How Lists Are Sorted (Settings > Tools > Lists and Tables).
+    @Published var order = ResourceWatchState.savedOrder() { didSet { AppModel.shared.rememberSort("resources", order) } }
+    static func savedOrder() -> String {
+        let fallback = "cpu"
+        let saved = AppModel.shared.settings.sort("resources", fallback)
+        return saved == "memory" ? saved : fallback
+    }
     @Published var found: [String: ResourceWatch.Summary] = [:]
     @Published var loaded = false
     /// Look Into It (Is This Normal?): the program to highlight in the list.

@@ -204,7 +204,7 @@ extension IntegrityCheck {
         return (parseDiskErrors(text), nil)
     }
 
-    public static var reportsFolder: String { Paths.appSupport + "/Reports/Integrity Check" }
+    public static var reportsFolder: String { Paths.data + "/Reports/Integrity Check" }
 
     /// Check Everything's report: one text file per run. sections = (title, result, lines).
     @discardableResult

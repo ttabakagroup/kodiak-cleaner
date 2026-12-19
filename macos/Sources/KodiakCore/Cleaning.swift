@@ -28,13 +28,15 @@ public struct CleanTarget: Identifiable, Hashable {
     public var processes: [String] = []
     /// Paths or commands ("cmd:brew") that show the program is installed. Empty = always shown.
     public var present: [String] = []
-    /// With Keep Temporary Files from the Last Day on, only older files go.
+    /// With Keep Recent Temp Files on, only files older than Keep Recent Files For go (any value above 0 turns it on).
     public var minAgeDays = 0
     public var onlyOwnFiles = false
     /// macOS keeps this behind privacy protection: Kodiak Cleaner needs Full Disk Access to see it.
     public var needsFullDiskAccess = false
     /// The app whose icon the group shows.
     public var appBundleID = ""
+    /// Your Own Folders: only files whose name matches (e.g. *.log); "" = every file.
+    public var filePattern = ""
 
     public var advanced: Bool { group == Cleaner.advancedGroup }
 }
@@ -284,7 +286,7 @@ public enum Cleaner {
                                    "~/Library/Developer/Xcode/tvOS DeviceSupport", "~/Library/Developer/Xcode/visionOS DeviceSupport"],
                         processes: ["com.apple.dt.Xcode"], present: ["~/Library/Developer/Xcode"]),
         ]
-        targets += chromiumTargets() + firefoxTargets()
+        targets += chromiumTargets() + firefoxTargets() + OwnFolders.targets()
         return targets
     }
 
@@ -302,9 +304,17 @@ public enum Cleaner {
 
     public static func available() -> [CleanTarget] { catalog().filter(isPresent) }
 
+    /// macOS first, the apps, Your Own Folders, then Advanced Cleaning last (as Windows and Linux).
     static func groupRank(_ group: String) -> Int {
-        group == systemGroup ? 0 : (group == advancedGroup ? 2 : 1)
+        group == systemGroup ? 0 : group == OwnFolders.group ? 2 : group == advancedGroup ? 3 : 1
     }
+
+    /// Seconds a file must be left alone: Keep Recent Files For, for items that keep recent files while the switch is on.
+    static func minAge(_ target: CleanTarget, keepRecent: Bool) -> Double {
+        keepRecent && target.minAgeDays > 0 ? Double(KeepRecent.days) * day : 0
+    }
+
+    public static let trashID = "macos.trash"
 
     public struct History: Codable, Equatable {
         public var lastCleaned: Double
@@ -370,12 +380,13 @@ public enum Cleaner {
         guard let info = FS.info(start) else { return }
         // A pattern's own folder that is a link stays, like every folder a pattern points at.
         if top && info.kind == .link && FS.isDirectoryFollowingLinks(start) { return }
-        let minAge = keepRecent ? Double(target.minAgeDays) * day : 0
+        let minAge = Cleaner.minAge(target, keepRecent: keepRecent)
         if info.kind != .directory {
             // Sockets, pipes and devices belong to running programs; only plain files and links go.
             guard info.kind == .file || info.kind == .link else { return }
             if target.onlyOwnFiles && info.owner != FS.userID { return }
             if minAge > 0 && now - info.modified < minAge { return }
+            if !target.filePattern.isEmpty && !OwnFolders.matches((start as NSString).lastPathComponent, target.filePattern) { return }
             yield(start, info.size)
             return
         }
@@ -399,11 +410,19 @@ public enum Cleaner {
             let now = Date().timeIntervalSince1970
             var seen = Set<String>()
             var denied = false
+            let never = OwnFolders.neverClean
+            // Keep Recent Trash Files: items put in the Trash more recently than Keep Recent Files For stay there.
+            let trash = Paths.home + "/.Trash"
+            let recentTrash = target.id == trashID && KeepRecent.keepTrash
+                ? KeepRecent.recentTrash(trash, seconds: Double(KeepRecent.days) * day, now: now) : []
             for pattern in target.patterns {
                 let expanded = Glob.expand(pattern)
                 denied = denied || expanded.denied
-                for match in expanded.paths where allowed(match + "/x") {
+                for match in expanded.paths where allowed(match + "/x") && !OwnFolders.isProtected(match, never) {
                     walk(match, target: target, now: now, keepRecent: keepRecent, top: true, denied: &denied) { path, size in
+                        if !never.isEmpty && OwnFolders.isProtected(path, never) { return }
+                        if !recentTrash.isEmpty, path.hasPrefix(trash + "/"),
+                           let item = path.dropFirst(trash.count + 1).split(separator: "/").first, recentTrash.contains(String(item)) { return }
                         if seen.insert(path).inserted {
                             finding.files.append(path)
                             finding.size += size
@@ -453,9 +472,10 @@ public enum Cleaner {
         var freed: Int64 = 0
         var folders = Set<String>()
         let target = finding.target
-        let minAge = finding.keepRecent ? Double(target.minAgeDays) * day : 0
+        let minAge = Cleaner.minAge(target, keepRecent: finding.keepRecent)
         let now = Date().timeIntervalSince1970
-        for path in finding.files where allowed(path) {
+        let never = OwnFolders.neverClean
+        for path in finding.files where allowed(path) && !OwnFolders.isProtected(path, never) {
             guard let info = FS.info(path), info.kind == .file || info.kind == .link else { continue }
             // The list can be minutes old: a file made or changed since then, or now someone else's, stays.
             if target.onlyOwnFiles && info.owner != FS.userID { continue }

@@ -17,7 +17,7 @@ public enum ResourceWatch {
     ]
     static let fields = ["hour", "program", "name", "cpu_seconds", "cpu_peak", "memory_peak", "samples", "writes"]
 
-    public static var folder: String { Paths.appSupport + "/Resource Watch" }
+    public static var folder: String { Paths.data + "/Resource Watch" }
 
     public struct Row: Equatable, Sendable {
         public var hour: Int

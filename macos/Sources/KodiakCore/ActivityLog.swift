@@ -5,7 +5,7 @@ import Foundation
 /// errors and update checks so Report a Problem has something to go on. Never file contents; it stays on this Mac.
 public enum ActivityLog {
     public static let keepMonths = 12
-    public static var folder: String { Paths.appSupport + "/Logs" }
+    public static var folder: String { Paths.data + "/Logs" }
 
     public static func fileName(_ date: Date) -> String { "Kodiak Cleaner \(stamp("yyyy-MM", date)).log" }
 

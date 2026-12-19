@@ -46,7 +46,7 @@ public enum BigCleaning {
 
     // MARK: Records
 
-    public static var recordsFile: String { Paths.appSupport + "/Cleaning Records/records.jsonl" }
+    public static var recordsFile: String { Paths.data + "/Cleaning Records/records.jsonl" }
     public static var backupsFolder: String { Paths.backups + "/Big Cleanings" }
 
     public static func load(_ path: String? = nil) -> [Record] {

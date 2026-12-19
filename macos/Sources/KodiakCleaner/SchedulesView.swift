@@ -11,7 +11,7 @@ enum Headless {
 
     static func run(_ arguments: [String]) -> Int32 {
         var settings = AppSettings.load()
-        CookieKeep.sites = settings.cookiesToKeep
+        settings.applyToCore()   // Cookies to Keep, Your Own Folders, Keep Recent and where the data folder is
         Schedules.notify = { DriveHealthHeadless.notify($0, title: "Big Cleaning Stopped", topic: .cleaningSafety) }
         guard let lock = takeLock() else { print("Another cleaning is running."); return 0 }
         defer { close(lock) }

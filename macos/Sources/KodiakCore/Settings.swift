@@ -36,6 +36,15 @@ public struct AppSettings: Codable, Equatable {
     /// Settings > Application > Keep Reports and Logs For (Ted 2026-12-16, as Windows [General] KeepReportsDays): 7, 14, 30, 60
     /// or 90 days for each tool's reports and the Cleaning Reports records (ReportRetention).
     public var keepReportsDays = ReportRetention.defaultDays
+    /// Keep Backups For (missing-settings audit, Ted 2026-12-19, as Windows and Linux): 0 = Forever, 30, 90 or 365 days.
+    public var keepBackupsDays = BackupRetention.forever
+    /// Where They're Kept: the folder backups, logs and reports were moved to ("" = Application Support).
+    public var dataFolder = ""
+    /// Remember How Lists Are Sorted (Settings > Tools > Lists and Tables) and each list's sort ("taskmanager" = "cpu").
+    public var rememberSorts = true
+    public var sorts: [String: String] = [:]
+    /// Tools' choices kept between starts ("duplicates.minsize" = "1048576").
+    public var toolChoices: [String: String] = [:]
     /// The Settings list's Sort By: "default" (General first, as listed) or "a-z" (Ted, 2026-10-23).
     public var settingsSort = "default"
     /// The Settings search (SettingsSearch, Ted 2026-12-09, as the Windows edition's [Settings Search]): each section on or
@@ -102,6 +111,8 @@ public struct AppSettings: Codable, Equatable {
     /// Check for Updates (2026-12-10, as the Windows and Linux editions): off until turned on; at most once a day at start.
     public var checkUpdatesAutomatically = false
     public var lastUpdateCheck: Double = 0
+    /// How Often to Check (as Windows): UpdateEvery keys, Daily at first.
+    public var updateEvery = "daily"
     public var dueDays: [String: Int] = [:]
     public var dueQuietUntil: Double? = nil
     public var lowSpaceWarned: [String] = []
@@ -109,6 +120,15 @@ public struct AppSettings: Codable, Equatable {
     public var confirmBeforeCleaning = true
     public var skipOpenPrograms = true
     public var keepRecentTempFiles = true
+    /// Keep Recent Files For (1, 7 or 30 days) and Keep Recent Trash Files (missing-settings audit).
+    public var keepRecentDays = 1
+    public var keepRecentTrashFiles = false
+    /// Your Own Folders: Also Clean folders (each its own Cleaner item) and Never Clean folders.
+    public var alsoClean: [OwnFolder] = []
+    public var neverClean: [String] = []
+    /// Duplicate Finder's Remove To: "trash" or "folder", and the folder (DuplicateMover), as Windows and Linux.
+    public var duplicateRemoveTo = "trash"
+    public var duplicateMoveFolder = ""
     /// The ticked Cleaner items; nil until the person changes them (then the defaults apply).
     public var selected: [String]? = nil
     public var sortBy = "default"
@@ -209,6 +229,18 @@ public struct AppSettings: Codable, Equatable {
         pausedKeepDays = PausedTasks.normalizeKeep(get(.pausedKeepDays, d.pausedKeepDays))
         resumePausedRightAway = get(.resumePausedRightAway, d.resumePausedRightAway)
         keepReportsDays = ReportRetention.normalize(get(.keepReportsDays, d.keepReportsDays))
+        keepBackupsDays = BackupRetention.normalize(get(.keepBackupsDays, d.keepBackupsDays))
+        dataFolder = get(.dataFolder, d.dataFolder)
+        rememberSorts = get(.rememberSorts, d.rememberSorts)
+        sorts = get(.sorts, d.sorts)
+        toolChoices = get(.toolChoices, d.toolChoices)
+        updateEvery = UpdateEvery.normalize(get(.updateEvery, d.updateEvery))
+        keepRecentDays = KeepRecent.normalize(get(.keepRecentDays, d.keepRecentDays))
+        keepRecentTrashFiles = get(.keepRecentTrashFiles, d.keepRecentTrashFiles)
+        alsoClean = get(.alsoClean, d.alsoClean)
+        neverClean = get(.neverClean, d.neverClean)
+        duplicateRemoveTo = get(.duplicateRemoveTo, d.duplicateRemoveTo) == "folder" ? "folder" : "trash"
+        duplicateMoveFolder = get(.duplicateMoveFolder, d.duplicateMoveFolder)
         settingsSort = get(.settingsSort, d.settingsSort)
         searchShowRecent = get(.searchShowRecent, d.searchShowRecent)
         searchShowMostChanged = get(.searchShowMostChanged, d.searchShowMostChanged)
@@ -377,6 +409,28 @@ public struct AppSettings: Codable, Equatable {
         fresh.moveKitFolder = moveKitFolder
         fresh.moveKitEvery = moveKitEvery
         fresh.moveKitLast = moveKitLast
+        // Use Defaults never deletes or moves anything: Your Own Folders and where the data folder is stay.
+        fresh.alsoClean = alsoClean
+        fresh.neverClean = neverClean
+        fresh.dataFolder = dataFolder
         return fresh
     }
+
+    /// Hands the settings the Cleaner and the data folders read to KodiakCore (at start, after each change and in headless runs).
+    public func applyToCore() {
+        CookieKeep.sites = cookiesToKeep
+        OwnFolders.alsoClean = alsoClean
+        OwnFolders.neverClean = neverClean
+        KeepRecent.days = KeepRecent.normalize(keepRecentDays)
+        KeepRecent.keepTrash = keepRecentTrashFiles
+        Paths.dataOverride = Paths.usableDataFolder(dataFolder)
+    }
+
+    /// A tool's remembered choice, or the fallback.
+    public func choice(_ key: String, _ fallback: String) -> String { toolChoices[key] ?? fallback }
+    public func choice(_ key: String, _ fallback: Int) -> Int { toolChoices[key].flatMap { Int($0) } ?? fallback }
+    public func choice(_ key: String, _ fallback: Bool) -> Bool { toolChoices[key].map { $0 == "true" } ?? fallback }
+
+    /// A list's remembered sort, while Remember How Lists Are Sorted is on.
+    public func sort(_ key: String, _ fallback: String) -> String { rememberSorts ? (sorts[key] ?? fallback) : fallback }
 }

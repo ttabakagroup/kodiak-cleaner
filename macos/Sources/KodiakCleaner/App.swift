@@ -7,6 +7,8 @@ import SwiftUI
 enum Launcher {
     static func main() {
         let arguments = CommandLine.arguments
+        // Where They're Kept, Your Own Folders and Keep Recent apply to every run, with or without a window.
+        if !arguments.contains("--self-test") { AppSettings.load().applyToCore() }
         if arguments.contains("--self-test") {
             exit(SelfTest.run() ? 0 : 1)
         }

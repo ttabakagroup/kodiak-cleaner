@@ -9,6 +9,16 @@
 - Settings > Appearance > Light or Dark is now Light, Medium or Dark, as the Windows edition 0.9.78, with Medium in between: softer mid-tone colors and light text (warm brown in Honey, slate blue in Lagoon), for when Light feels too bright and Dark too dark. It works with every color scheme and accent color.
 - Night Light (Settings > Appearance), as the Windows edition 0.9.78: a blue-light filter that warms every color in Kodiak Cleaner over Light, Medium or Dark, keeping your color scheme and accent color, with text as readable as before. Choose Gentle, Warm or Warmest, and turn on Only at Night to have it come on by itself from 9 PM to 7 AM, or the hours you pick.
 - The title bar stands apart from the page in every mode: a shade darker than the page (a shade lighter on a very dark page), with a line under it.
+- Your Own Folders (Settings > Cleaning), as the Windows edition 0.9.78: Also Clean adds a folder in your home folder to the Cleaner as its own item, ticked, that empties it (or only the files matching a pattern such as *.log); Never Clean lists folders no Cleaner item ever deletes anything in.
+- Use Defaults at the bottom of the Settings list puts every setting back to its default without deleting anything: backups, reports, logs, your supporter code, history and Your Own Folders stay.
+- Keep Backups For (Settings > Application): Forever, 30 Days, 90 Days or 1 Year. Older backups are deleted at start; the newest of each kind always stays.
+- Where They're Kept can move Kodiak Cleaner's backups, logs and reports to another folder (Change…), and back (Use Default). Settings stay in Application Support.
+- Keep Recent Files For (1 Day, 1 Week or 1 Month) and a new Keep Recent Trash Files switch that leaves things you trashed recently in the Trash.
+- Settings > Updates > How Often to Check, as the Windows edition: On Startup, Every Hour, Every 4 Hours, Daily, Every 3 Days, Weekly, Twice a Month or Monthly.
+- Duplicate Finder's Advanced view can remove copies to a folder instead of the Trash, as the Windows and Linux editions: each removal gets its own Duplicates folder with a report of where each copy was, and Restore… puts them back.
+
+### Improved
+- Tools remember your choices between starts: Duplicate Finder's place, folders, minimum size and hidden files; Large Files' folder and size, with a new Show Up To (500, 1,000 or 5,000 files); Hash Checker's hash; Task Manager's sort, a new Update Speed (Every 2 Seconds, Every 6 Seconds or Paused) and Columns; Resource Watch's sort. Settings > Tools > Remember How Lists Are Sorted turns the sort memory off.
 
 ## [0.8.44 Dev] - 2026-12-17
 

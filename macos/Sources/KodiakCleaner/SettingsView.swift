@@ -141,6 +141,13 @@ struct SettingsView: View {
                         }
                     }
                 }
+                // Use Defaults (Ted 2026-12-19, as Windows and Linux): always in sight; it deletes nothing.
+                if !searching {
+                    Button { useDefaults(model) } label: { Label("Use Defaults", systemImage: "arrow.counterclockwise").labelStyle(SidebarLabelStyle()) }
+                        .kcButton(.nav(selected: false))
+                        .help("Put every setting back to its default. Nothing is deleted.")
+                        .padding(.top, 12)
+                }
                 Spacer()
             }
             .padding(.horizontal, 12).padding(.vertical, 18)
@@ -338,6 +345,17 @@ private struct GeneralSettings: View {
 }
 
 /// Application (Windows 0.9.57's Settings > Application): where Kodiak Cleaner keeps its files, your settings, and Reset.
+/// Use Defaults and Reset All Settings: every setting back to its default, nothing deleted.
+@MainActor
+private func useDefaults(_ model: AppModel) {
+    model.ask(DialogRequest(title: "Use the Default Settings?",
+                            message: "Every setting goes back to its default, and the start count for the support reminder starts again. Nothing is deleted: your backups, reports, logs, supporter code, scheduled cleanings, cleaning history, Triggers History and Your Own Folders stay.",
+                            confirm: "Use Defaults", danger: false) {
+        model.settings = model.settings.reset()
+        model.applyAppearance()
+    })
+}
+
 private struct ApplicationSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
@@ -346,14 +364,44 @@ private struct ApplicationSettings: View {
         PageHeader(title: "Application", subtitle: "Your settings, backups and history, and where they're kept.")
         // Open Folder beside the title, where they're kept underneath (as Windows, Ted 2026-12-14).
         Card(title: "Backups, Logs and Reports", subtitle: "Settings, backups and history stay in your own Library folder.",
-             titleButton: ("Open Folder", { model.openFolder(Paths.backups) })) {
+             titleButton: ("Open Folder", { model.openFolder(Paths.data) })) {
+            PickerRow(title: "Keep Backups For", help: "How long settings, Hosts File, Network Repair, Triggers and other backups are kept. Older ones are deleted when Kodiak Cleaner starts; the newest of each kind always stays. Forever keeps them all.") {
+                Picker("Keep Backups For", selection: Binding(get: { BackupRetention.normalize(model.settings.keepBackupsDays) }, set: { days in
+                    guard days != model.settings.keepBackupsDays else { return }
+                    if days == BackupRetention.forever { model.settings.keepBackupsDays = days; return }
+                    model.ask(DialogRequest(title: "Keep Backups For",
+                                            message: "Delete backups older than \(BackupRetention.label(days).lowercased())? The newest backup of each kind always stays.",
+                                            confirm: "Delete Older Backups", danger: true,
+                                            caution: "Undo Center can't put back what a deleted backup held.") {
+                        model.settings.keepBackupsDays = days
+                    })
+                })) {
+                    ForEach(BackupRetention.choices, id: \.self) { Text(BackupRetention.label($0)).tag($0) }
+                }.labelsHidden().frame(width: 200)
+            }
             PickerRow(title: "Keep Reports and Logs For", help: "How long Kodiak Cleaner keeps each tool's reports (Open Reports on each tool) and the record of each cleaning (Cleaner, Cleaning Reports). Older ones are deleted when Kodiak Cleaner starts and when the next one is saved; nothing is kept longer than 90 days. The monthly activity log isn't affected.") {
                 Picker("Keep Reports and Logs For", selection: Binding(get: { ReportRetention.normalize(model.settings.keepReportsDays) },
                                                                       set: { model.settings.keepReportsDays = $0 })) {
                     ForEach(ReportRetention.choices, id: \.self) { Text(ReportRetention.label($0)).tag($0) }
                 }.labelsHidden().frame(width: 200)
             }
-            fileRow("Where Backups Are Kept", Paths.backups, button: false)
+            PickerRow(title: "Where They're Kept", help: Paths.display(Paths.data)) {
+                HStack(spacing: 8) {
+                    if !model.settings.dataFolder.isEmpty {
+                        Button("Use Default") { moveData(to: Paths.appSupport) }.kcButton(.secondary)
+                            .help(Paths.display(Paths.appSupport))
+                    }
+                    Button("Change…") {
+                        let panel = NSOpenPanel()
+                        panel.canChooseDirectories = true
+                        panel.canChooseFiles = false
+                        panel.canCreateDirectories = true
+                        panel.prompt = "Choose"
+                        if panel.runModal() == .OK, let url = panel.url { moveData(to: url.path + "/Kodiak Cleaner") }
+                    }
+                    .kcButton(.secondary).help("Move them to another folder, such as another drive")
+                }
+            }
         }
         Card(title: "Your Settings", subtitle: "All settings are saved in one file in your own Library folder.") {
             PickerRow(title: "Back Up Settings", help: "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first.") {
@@ -386,17 +434,29 @@ private struct ApplicationSettings: View {
             }
             fileRow("Settings File", Paths.appSupport)
         }
-        Card(title: "Reset to Default", subtitle: "Puts every setting back to how it was at first. Your supporter code and history stay.") {
-            Button("Reset All Settings") {
-                model.ask(DialogRequest(title: "Reset All Settings?",
-                                        message: "Every setting goes back to its default, and the start count for the support reminder starts again. Your supporter code, cleaning history and Triggers History stay.",
-                                        confirm: "Reset", danger: true) {
-                    model.settings = model.settings.reset()
-                    model.applyAppearance()
-                })
-            }
+        Card(title: "Reset to Default", subtitle: "Puts every setting back to how it was at first. Nothing is deleted: your supporter code, history, backups and Your Own Folders stay. Use Defaults at the bottom of the Settings list does the same.") {
+            Button("Reset All Settings") { useDefaults(model) }
             .kcButton(.danger)
         }
+    }
+
+    /// Where They're Kept: moves Backups, Logs, Reports and the other data folders, then uses the new place.
+    private func moveData(to target: String) {
+        let current = Paths.data
+        let why = DataFolder.moveRefusal(from: current, to: target)
+        guard why.isEmpty else { model.tell("Can't Move Them There", why); return }
+        model.ask(DialogRequest(title: "Move Backups, Logs and Reports?",
+                                message: "Everything in \(Paths.display(current)) that Kodiak Cleaner keeps (backups, logs and reports) moves to \(Paths.display(target)). Nothing is deleted. Close other tools that are running first.",
+                                confirm: "Move") {
+            Task.detached(priority: .userInitiated) {
+                let result = DataFolder.moveAll(from: current, to: target, only: Paths.dataFolders)
+                await MainActor.run {
+                    model.settings.dataFolder = Paths.real(target) == Paths.real(Paths.appSupport) ? "" : target
+                    ActivityLog.log("Settings", "Moved backups, logs and reports to \(target) (\(result.moved) files).")
+                    if result.stayed > 0 { model.tell("Some Files Stayed", "\(result.stayed) files couldn't be moved and are still in \(Paths.display(current)).") }
+                }
+            }
+        })
     }
 
     private func fileRow(_ title: String, _ path: String, button: Bool = true) -> some View {
@@ -415,6 +475,7 @@ private struct CleaningSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @State private var newSite = ""
+    @State private var newPattern = ""
 
     private func addSite() {
         guard let site = CookieKeep.normalize(newSite) else {
@@ -456,9 +517,18 @@ private struct CleaningSettings: View {
                 }
             }
         }
-        Card(title: "Keep Recent Files", subtitle: "Files the Cleaner leaves alone because something may still be using them.") {
-            SwitchRow(title: "Keep Temporary Files from the Last Day", help: "Apps that are running may still need them.",
+        Card(title: "Keep Recent Files", subtitle: "Files the Cleaner leaves alone because something may still be using them, or you may still want them back.") {
+            PickerRow(title: "Keep Recent Files For", help: "How new a file must be for the switches below to keep it.") {
+                Picker("Keep Recent Files For", selection: Binding(get: { KeepRecent.normalize(model.settings.keepRecentDays) },
+                                                                  set: { model.settings.keepRecentDays = $0 })) {
+                    ForEach(KeepRecent.choices, id: \.self) { Text(KeepRecent.label($0)).tag($0) }
+                }.labelsHidden().frame(width: 140)
+            }
+            .disabled(!model.settings.keepRecentTempFiles && !model.settings.keepRecentTrashFiles)
+            SwitchRow(title: "Keep Recent Temp Files", help: "Temporary files and logs newer than Keep Recent Files For stay. Apps that are running may still need them.",
                       isOn: $model.settings.keepRecentTempFiles)
+            SwitchRow(title: "Keep Recent Trash Files", help: "Things you moved to the Trash more recently than Keep Recent Files For stay there, in case you want them back.",
+                      isOn: $model.settings.keepRecentTrashFiles)
         }
         Card(title: "Safety", subtitle: "Checks before anything is removed.") {
             SwitchRow(title: "Ask Before Cleaning", help: "Shows what will be removed and waits for you to agree.",
@@ -483,6 +553,62 @@ private struct CleaningSettings: View {
         Card(title: "What Kodiak Cleaner Touches", subtitle: "Only files in your own home folder and your own temporary folder. Nothing on the rest of the Mac, and never anything that needs your administrator password. Links are removed, never followed.") {
             EmptyView()
         }
+        // Your Own Folders (missing-settings audit, Ted 2026-12-19, as Windows and Linux).
+        Card(title: "Your Own Folders", subtitle: "Add folders for the Cleaner to empty, or folders it must never touch.") {
+            PickerRow(title: "Also Clean", help: "Each folder becomes its own Cleaner item. It empties the folder and the folders inside it, or only the files matching the pattern you type first. Folders must be inside your home folder.") {
+                HStack(spacing: 8) {
+                    TextField("Files to Clean", text: $newPattern, prompt: Text("Every file, or e.g. *.log")).kcField().frame(width: 200)
+                    Button("Add Folder") {
+                        guard let path = pickFolder() else { return }
+                        let why = OwnFolders.refusal(path)
+                        guard why.isEmpty else { model.tell("Can't Clean That Folder", why); return }
+                        let pattern = newPattern.trimmingCharacters(in: .whitespaces)
+                        model.settings.alsoClean = OwnFolders.adding(OwnFolder(path: path, pattern: pattern.isEmpty ? "*" : pattern), to: model.settings.alsoClean)
+                        newPattern = ""
+                    }.kcButton(.secondary)
+                }
+            }
+            if model.settings.alsoClean.isEmpty {
+                Caption("No folders yet. Add one and it shows in the Cleaner, under Your Own Folders, ticked.")
+            }
+            ForEach(model.settings.alsoClean, id: \.self) { folder in
+                HStack(spacing: 10) {
+                    Text("\(Paths.display(folder.path))  (\(OwnFolders.shownPattern(folder.pattern)))").font(theme.body(13)).foregroundStyle(theme.text)
+                        .lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("Remove") { model.settings.alsoClean.removeAll { $0 == folder } }.kcButton(.secondary)
+                        .help("Stop cleaning this folder")
+                }
+            }
+            PickerRow(title: "Never Clean", help: "Nothing in these folders is deleted by any Cleaner item, even ones that would normally reach them.") {
+                Button("Add Folder") {
+                    guard let path = pickFolder() else { return }
+                    if !model.settings.neverClean.contains(path) { model.settings.neverClean.append(path) }
+                }.kcButton(.secondary)
+            }
+            if model.settings.neverClean.isEmpty {
+                Caption("No folders yet. Nothing in a folder listed here is ever deleted by the Cleaner.")
+            }
+            ForEach(model.settings.neverClean, id: \.self) { path in
+                HStack(spacing: 10) {
+                    Text(Paths.display(path)).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("Remove") { model.settings.neverClean.removeAll { $0 == path } }.kcButton(.secondary)
+                        .help("Let the Cleaner clean here again")
+                }
+            }
+            Caption("Use Defaults keeps both lists.")
+        }
+    }
+
+    private func pickFolder() -> String? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: Paths.home)
+        panel.prompt = "Choose"
+        return panel.runModal() == .OK ? panel.url?.path : nil
     }
 }
 
@@ -511,6 +637,14 @@ private struct ToolsSettings: View {
         PageHeader(title: "Tools", subtitle: "How tools open, when they remind you, and the sidebar: grouping and which tools show.")
         ReadyToolsSettings()
         DueToolsCard()
+        // Lists and Tables (missing-settings audit, as Windows and Linux): each list's sort kept between starts.
+        Card(title: "Lists and Tables", subtitle: "How lists such as Task Manager are shown.") {
+            SwitchRow(title: "Remember How Lists Are Sorted", help: "Each list opens sorted the way you left it. Off, lists start in their usual order.",
+                      isOn: Binding(get: { model.settings.rememberSorts }, set: { on in
+                          model.settings.rememberSorts = on
+                          if !on { model.settings.sorts = [:] }
+                      }))
+        }
         Card(title: "Simple and Advanced Views", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting.") {
             PickerRow(title: "Open Tools In", help: "Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple).") {
                 Segmented(options: ToolViews.openInChoices,
@@ -916,14 +1050,22 @@ private struct UpdatesSettings: View {
 
     var body: some View {
         PageHeader(title: "Updates", subtitle: "Get new versions of Kodiak Cleaner from kodiakcleaner.app.")
-        Card(title: "Updates", subtitle: "Kodiak Cleaner only goes online when you click Check for Updates, or once a day at start-up when Check for Updates Automatically is on. It reads one small file from kodiakcleaner.app; downloads are checked against their SHA-256 and Ted's signature before they're used.") {
+        Card(title: "Updates", subtitle: "Kodiak Cleaner only goes online when you click Check for Updates, or as often as you pick when Check for Updates Automatically is on. It reads one small file from kodiakcleaner.app; downloads are checked against their SHA-256 and Ted's signature before they're used.") {
             HStack(spacing: 14) {
                 Caption(model.updateStatus.isEmpty ? "You have \(AppInfo.versionName)." : model.updateStatus)
                 Spacer()
                 UpdateButtonView()   // follows every download and animates while it runs (Windows 0.9.61)
             }
-            SwitchRow(title: "Check for Updates Automatically", help: "Looks once a day when Kodiak Cleaner starts and tells you when a new version is out.",
+            SwitchRow(title: "Check for Updates Automatically", help: "Looks when Kodiak Cleaner starts, or while it's open, and tells you when a new version is out.",
                       isOn: $model.settings.checkUpdatesAutomatically)
+            PickerRow(title: "How Often to Check", help: "On Startup checks each time Kodiak Cleaner starts. The others check at start or while it's open, once that long has passed since the last check.") {
+                Picker("How Often to Check", selection: Binding(get: { UpdateEvery.normalize(model.settings.updateEvery) },
+                                                               set: { model.settings.updateEvery = $0 })) {
+                    ForEach(UpdateEvery.choices, id: \.0) { Text($0.1).tag($0.0) }
+                }.labelsHidden().frame(width: 180)
+            }
+            .subSetting()
+            .disabled(!model.settings.checkUpdatesAutomatically)
         }
     }
 }

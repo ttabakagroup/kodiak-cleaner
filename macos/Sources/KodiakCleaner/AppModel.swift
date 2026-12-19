@@ -151,7 +151,19 @@ final class AppModel: ObservableObject {
             // A Supporter (a code just entered, or the Developer page's preview) never gets the support reminder.
             if settings.showDonationPrompt && plan.isSupporter { settings.showDonationPrompt = false }
             if settings.selected != oldValue.selected { selectedCache = nil }
-            if settings.cookiesToKeep != oldValue.cookiesToKeep { CookieKeep.sites = settings.cookiesToKeep }
+            if settings.cookiesToKeep != oldValue.cookiesToKeep || settings.alsoClean != oldValue.alsoClean
+                || settings.neverClean != oldValue.neverClean || settings.keepRecentDays != oldValue.keepRecentDays
+                || settings.keepRecentTrashFiles != oldValue.keepRecentTrashFiles || settings.dataFolder != oldValue.dataFolder {
+                settings.applyToCore()
+            }
+            // Your Own Folders: the Cleaner's list follows Also Clean at once, and a folder just added is ticked.
+            if settings.alsoClean != oldValue.alsoClean {
+                let before = Set(targets.map(\.id))
+                targets = Cleaner.available()
+                let added = targets.map(\.id).filter { $0.hasPrefix(OwnFolders.idPrefix) && !before.contains($0) }
+                if !added.isEmpty, let chosen = settings.selected { settings.selected = Array(Set(chosen).union(added)).sorted() }
+            }
+            if settings.keepBackupsDays != oldValue.keepBackupsDays { AppModel.keepBackups(settings.keepBackupsDays) }
             if settings.keepReportsDays != oldValue.keepReportsDays { AppModel.keepReports(settings.keepReportsDays) }
             if settings.showMenuBarIcon != oldValue.showMenuBarIcon { MenuBarIcon.shared.update(settings.showMenuBarIcon) }
             // As on Windows: turning on Close to the Menu Bar also starts Kodiak Cleaner in the menu bar at login.
@@ -193,6 +205,7 @@ final class AppModel: ObservableObject {
     /// Night Light's warmth showing now (0 when off); the minute timer in startup() updates it when Only at Night switches.
     @Published var nightLightShown = 0
     private var nightLightTimer: Timer?
+    private var updateTimer: Timer?
 
     /// Night Light (Windows 0.9.78): its warmth when it shows now, always or only between its hours; 0 when off.
     var nightLightLevel: Int {
@@ -243,8 +256,9 @@ final class AppModel: ObservableObject {
 
     init() {
         settings = AppSettings.load()
-        CookieKeep.sites = settings.cookiesToKeep
+        settings.applyToCore()
         AppModel.keepReports(settings.keepReportsDays)
+        AppModel.keepBackups(settings.keepBackupsDays)
         targets = Cleaner.available()
         NotificationCenter.default.addObserver(forName: NSColor.systemColorsDidChangeNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in AppModel.shared.systemAccent = Theme.systemAccentHex() }
@@ -260,6 +274,28 @@ final class AppModel: ObservableObject {
             let gone = ReportRetention.pruneAll(days: days)
             if gone > 0 { ActivityLog.log("Settings", "Deleted \(gone) report(s) and cleaning record(s) older than \(days) days.") }
         }
+    }
+
+    /// Keep Backups For (missing-settings audit, as Windows and Linux): older backups go at start and when the setting changes;
+    /// the newest of each kind always stays.
+    static func keepBackups(_ days: Int) {
+        let days = BackupRetention.normalize(days)
+        guard days != BackupRetention.forever else { return }
+        let folder = Paths.backups
+        Task.detached(priority: .utility) {
+            let gone = BackupRetention.prune(folder, days: days)
+            if gone > 0 { ActivityLog.log("Backups", "Deleted \(gone) backup file(s) older than \(BackupRetention.label(days).lowercased()) (Keep Backups For). The newest in each folder was kept.") }
+        }
+    }
+
+    /// Remembers a tool's choice between starts (missing-settings audit).
+    func remember(_ key: String, _ value: String) {
+        if settings.toolChoices[key] != value { settings.toolChoices[key] = value }
+    }
+
+    /// Remember How Lists Are Sorted: saves a list's sort while the setting is on.
+    func rememberSort(_ key: String, _ value: String) {
+        if settings.rememberSorts && settings.sorts[key] != value { settings.sorts[key] = value }
     }
 
     var plan: Supporter.Plan { Supporter.Plan(settings: settings) }
@@ -717,8 +753,19 @@ final class AppModel: ObservableObject {
             ReadyToolsRunner.shared.start()   // gets the likely tools' lists ready (Windows 0.9.63)
             // Once per version: tries the newer tools' reading parts and saves the results (Windows 0.9.76 First Run Check).
             DispatchQueue.main.asyncAfter(deadline: .now() + FirstRunCheck.delaySeconds) { FirstRunCheck.runIfNew(AppInfo.version) }
-            if UpdateCheck.isDue(enabled: settings.checkUpdatesAutomatically, lastCheck: settings.lastUpdateCheck) {
+            if UpdateEvery.isDue(enabled: settings.checkUpdatesAutomatically, every: settings.updateEvery,
+                                 lastCheck: settings.lastUpdateCheck, atStart: true) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 30) { self.checkForUpdates(quiet: true) }
+            }
+            // How Often to Check (Every Hour and the rest): looks again while Kodiak Cleaner stays open.
+            updateTimer = Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { [weak self] _ in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    if UpdateEvery.isDue(enabled: self.settings.checkUpdatesAutomatically, every: self.settings.updateEvery,
+                                         lastCheck: self.settings.lastUpdateCheck, atStart: false) {
+                        self.checkForUpdates(quiet: true)
+                    }
+                }
             }
             let quick = settings.driveHealthQuick, kitEvery = settings.moveKitEvery, kitFolder = settings.moveKitFolder
             DispatchQueue.global(qos: .utility).async {   // keep the quick-scan and automatic-kit launch agents in step with the settings

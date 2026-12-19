@@ -21,7 +21,12 @@ final class HashState: ObservableObject {
     @Published var rows: [Row] = []
     @Published var expectedText = ""
     @Published var listFolder: String?
-    @Published var kind = "sha256"
+    // The hash shown is remembered between starts (missing-settings audit, as Windows and Linux).
+    @Published var kind = HashState.savedKind() { didSet { AppModel.shared.remember("hash.kind", kind) } }
+    static func savedKind() -> String {
+        let saved = AppModel.shared.settings.choice("hash.kind", "sha256")
+        return HashChecker.kinds.contains(saved) ? saved : "sha256"
+    }
     @Published var ticked: Set<String> = []
     @Published var search = ""
     @Published var working = false

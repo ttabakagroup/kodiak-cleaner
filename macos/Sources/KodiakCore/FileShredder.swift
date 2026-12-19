@@ -35,7 +35,7 @@ public enum FileShredder {
     }
 
     public static func keepFolders(home: String = Paths.home) -> [String] { [home] + standardFolders.map { home + "/" + $0 } }
-    public static func ownFolders() -> [String] { [Bundle.main.bundlePath, Paths.appSupport] }
+    public static func ownFolders() -> [String] { [Bundle.main.bundlePath, Paths.appSupport, Paths.data] }
 
     static func normalize(_ path: String) -> String { (path as NSString).standardizingPath }
 

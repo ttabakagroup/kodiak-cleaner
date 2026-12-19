@@ -23,7 +23,7 @@ public enum HiddenActivity {
     public static let maxProgramsPerHour = 500
     public static let minHours = 3, minDays = 2
     public static let keepReports = 30
-    public static var reportsFolder: String { Paths.appSupport + "/Reports/Resource Watch" }
+    public static var reportsFolder: String { Paths.data + "/Reports/Resource Watch" }
 
     // MARK: Crypto miners (Windows' MinerCheck lists)
 

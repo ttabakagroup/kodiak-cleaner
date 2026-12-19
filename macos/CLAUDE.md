@@ -35,6 +35,11 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   Nothing else may ask for money or nag.
 - No remote resources. Fredoka Regular + SemiBold (with the OFL) are bundled and registered for this process only; every color scheme uses Fredoka for all text (Ted, 0.8.16); icons are SF Symbols or the apps' own icons.
 - Settings: `~/Library/Application Support/Kodiak Cleaner/Settings.json`. Backups and Triggers History: `.../Backups`.
+  Where They're Kept (missing-settings audit 2026-12-19, `MoreSettings.swift`): `Paths.data` (dataOverride, set by
+  `AppSettings.applyToCore()` in main and AppModel) holds `Paths.dataFolders` (Backups, Logs, Reports, Cleaning Records,
+  Drive Health Logs, Resource Watch); settings, schedules and other state stay in appSupport. New data goes under Paths.data.
+  Also there: OwnFolders (Also Clean items ranked after the apps, Never Clean checked by find and removeFiles), KeepRecent,
+  BackupRetention, UpdateEvery, toolChoices/choice()/AppModel.remember, sorts/rememberSort. DuplicateMover = Remove To a folder.
 - The Cleaner only removes files inside the home folder and the person's own temporary folder (`Cleaner.allowed`), never
   follows links, skips sockets, pipes and devices, and leaves the folders the patterns point at in place. Every pattern starts
   with `~/` or `$TMPDIR` (a test checks). Nothing in the Cleaner needs the administrator password.
