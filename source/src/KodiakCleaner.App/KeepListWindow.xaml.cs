@@ -39,7 +39,7 @@ public sealed class KeepRow : ObservableObject
         : Candidate.IsWindows ? "Part of Windows: always starts." : "Services can be turned off, but Startup Guard only watches programs.";
 
     public string Status => Candidate.IsWindows ? "Part of Windows"
-        : Block is { } b ? "Never Starts" + (b.Way == BlockWay.TurnOff ? "" : ", Startup Guard On") + (b.TimesStopped > 0 ? $" (Back {b.TimesStopped}x)" : "")
+        : Block is { } b ? "Never Starts" + (b.TimesStopped > 0 ? $" (Back {b.TimesStopped}x)" : "")
         : Gone ? "Not in Startup Now"
         : Candidate.On ? "Starts With Windows" : "Turned Off";
 
