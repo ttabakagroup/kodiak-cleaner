@@ -127,7 +127,8 @@ public struct AppSettings: Codable, Equatable {
     public var showSystemTriggers = true
     // Appearance
     public var scheme = "honey"
-    /// "system", "light", "dusk" or "dark". Dusk (Windows 0.9.78) is the in-between mode: mid-tone colors, light text.
+    /// "system", "light", "dusk", "dark" or "night". Dusk (Windows 0.9.78) is the in-between mode: mid-tone colors, light text.
+    /// Night (Windows 0.9.78) is warm amber on near-black with almost no blue light.
     public var mode = "system"
     public var accent = ""
     public var animations = true
@@ -294,7 +295,7 @@ public struct AppSettings: Codable, Equatable {
         preview = get(.preview, d.preview)
         previewName = get(.previewName, d.previewName)
         if !Themes.schemeOrder.contains(scheme) { scheme = "honey" }
-        if !["system", "light", "dusk", "dark"].contains(mode) { mode = "system" }
+        if !["system", "light", "dusk", "dark", "night"].contains(mode) { mode = "system" }
     }
 
     public static func load(from path: String = Paths.settingsFile) -> AppSettings {

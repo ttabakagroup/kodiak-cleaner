@@ -32,18 +32,18 @@ final class ThemeTests: XCTestCase {
     func testEverySchemeAndAccentPasses() {
         var checked = 0
         for scheme in Themes.schemeOrder {
-            for (dark, dusk) in [(false, false), (false, true), (true, false)] {
+            for (dark, dusk, night) in [(false, false, false), (false, true, false), (true, false, false), (true, false, true)] {
                 for accent in Themes.accentNames(scheme) {
                     let systems: [String?] = accent == Themes.systemAccent ? ["#007AFF", "#FFC600", "#8C8C8C", "#E0383E"] : [nil]
                     for system in systems {
-                        let table = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: system, dusk: dusk)
-                        XCTAssertEqual(failures(table), [], "\(scheme) \(dusk ? "dusk" : dark ? "dark" : "light") \(accent) \(system ?? "")")
+                        let table = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: system, dusk: dusk, night: night)
+                        XCTAssertEqual(failures(table), [], "\(scheme) \(night ? "night" : dusk ? "dusk" : dark ? "dark" : "light") \(accent) \(system ?? "")")
                     }
                     checked += 1
                 }
             }
         }
-        XCTAssertEqual(checked, 4 * 3 * 9 - 3)  // Classic has no separate Blue swatch
+        XCTAssertEqual(checked, 4 * 4 * 9 - 4)  // Classic has no separate Blue swatch
     }
 
     /// The Swift port gives exactly the shades the Linux edition's themes.py (and the standard's accent.js) give.
@@ -80,7 +80,8 @@ final class ThemeTests: XCTestCase {
 
     func testEveryTokenDefined() {
         for scheme in Themes.schemeOrder {
-            for table in [Themes.schemes[scheme]!.light, Themes.table(scheme, dark: true, dusk: true), Themes.schemes[scheme]!.dark] {
+            for table in [Themes.schemes[scheme]!.light, Themes.table(scheme, dark: true, dusk: true), Themes.schemes[scheme]!.dark,
+                          Themes.table(scheme, dark: true, night: true)] {
                 XCTAssertEqual(Set(table.keys), Set(Themes.tokens), scheme)
             }
         }
@@ -96,6 +97,20 @@ final class ThemeTests: XCTestCase {
             for ground in ["bg", "surface", "surface_alt"] {
                 XCTAssertGreaterThan(Themes.contrast(dusk[ground]!, "#000000"), Themes.contrast(dark[ground]!, "#000000") + 0.4, "\(scheme) \(ground)")
             }
+        }
+    }
+
+    /// Night (Windows 0.9.78): the Windows and Linux editions' colors, the same in every scheme, almost no blue, no accent laid over it.
+    func testNightIsWarmAndTheSameEverywhere() {
+        XCTAssertEqual(Themes.table("honey", dark: true, night: true)["bg"], "#17100A")
+        XCTAssertEqual(Themes.table("lagoon", dark: true, night: true)["text"], "#EFD2A6")
+        for scheme in Themes.schemeOrder {
+            let night = Themes.tokensFor(scheme, dark: true, accent: "Blue", night: true)
+            for (key, value) in Themes.nightColors { XCTAssertEqual(night[key], value, "\(scheme) \(key)") }
+        }
+        for (key, value) in Themes.nightColors where value.hasPrefix("#") {
+            let red = Int(value.dropFirst(1).prefix(2), radix: 16)!, blue = Int(value.dropFirst(5).prefix(2), radix: 16)!
+            XCTAssertLessThanOrEqual(Double(blue), Double(red) * 0.8 + 0.5, "night \(key) \(value)")
         }
     }
 

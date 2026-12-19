@@ -259,15 +259,17 @@ final class AppModel: ObservableObject {
         let shownDark = forcedDark ?? dark
         // Dusk (Windows 0.9.78): the in-between mode, picked outright; the app's appearance is Dark then.
         let dusk = forcedDark == nil && settings.mode == "dusk"
+        // Night (Windows 0.9.78): warm amber with almost no blue light, picked outright; the app's appearance is Dark then.
+        let night = forcedDark == nil && settings.mode == "night"
         return Theme(scheme: scheme, dark: shownDark, accent: settings.accent, systemAccent: systemAccent,
                      scale: CGFloat(settings.textSize) / 100 * CGFloat(AppSize.scale(size)) * CGFloat(size == "large" ? largeExtra : 1),
-                     pagePadding: CGFloat(AppSize.pagePadding(size)), dusk: dusk)
+                     pagePadding: CGFloat(AppSize.pagePadding(size)), dusk: dusk, night: night)
     }
 
     func applyAppearance() {
         switch settings.mode {
         case "light": NSApp.appearance = NSAppearance(named: .aqua)
-        case "dark", "dusk": NSApp.appearance = NSAppearance(named: .darkAqua)
+        case "dark", "dusk", "night": NSApp.appearance = NSAppearance(named: .darkAqua)
         default: NSApp.appearance = nil
         }
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Honey (default), Classic, Glacier and Lagoon color schemes, each light, dusk and dark, plus the optional accent colors.
+/// Honey (default), Classic, Glacier and Lagoon color schemes, each light, dusk and dark, one shared Night, plus the accent colors.
 ///
 /// This is the only file that holds colors (tests/check_source.py enforces it). Only colors, fonts and corner radii
 /// differ between schemes; the pages use the token names and never a color of their own.
@@ -280,21 +280,36 @@ public enum Themes {
             "link": "#6CD6FF", "brand_2": "#6CD6FF", "focus_ring": "#6CD6FF", "primary": "#6CD6FF"],
     ]
 
-    /// A scheme's table for a mode: Dusk is its dark table with the dusk colors laid over it.
-    public static func table(_ scheme: String, dark: Bool, dusk: Bool = false) -> [String: String] {
+    // Night (Ted, 2026-12-19): a night light / blue-light filter look. Warm amber on near-black with almost no blue light, the same
+    // colors in every scheme (corners and fonts stay the scheme's own) and no accent color laid over it. The same colors as the
+    // Windows edition's <Scheme>Night.xaml and the Linux edition. It counts as dark.
+    public static let nightColors: [String: String] = [
+        "bg": "#17100A", "surface": "#231911", "surface_alt": "#1D150E", "row_alt": "#1D150E",
+        "row_hover": "rgba(232,150,60,0.16)", "row_line": "#36281C", "column_divider": "#36281C", "line": "#36281C",
+        "text": "#EFD2A6", "muted": "#C2A27A", "link": "#F2A65A", "primary": "#F2A65A", "on_primary": "#17100A",
+        "accent": "#E8963C", "accent_text": "#F2A65A", "accent_tint": "rgba(232,150,60,0.16)", "success": "#B8B04E",
+        "on_success": "#17100A", "toggle_on": "#E8963C", "control_border": "#8C6C4A", "focus_ring": "#F2A65A",
+        "warn_bg": "#3A1E12", "warn_text": "#F5A27A", "warn_border": "#3A1E12", "danger": "#F5927A",
+        "danger_bg": "#B4432E", "danger_fg": "#FFE8C8", "danger_border": "#B4432E", "chip_bg": "#3D2A14",
+        "chip_text": "#F2C27A", "brand_1": "#EFD2A6", "brand_2": "#F2A65A",
+    ]
+
+    /// A scheme's table for a mode: Dusk is its dark table with the dusk colors laid over it, Night the same with the night colors.
+    public static func table(_ scheme: String, dark: Bool, dusk: Bool = false, night: Bool = false) -> [String: String] {
         let info = schemes[scheme] ?? schemes["honey"]!
+        if night { return info.dark.merging(nightColors) { _, new in new } }
         if dusk { return info.dark.merging(duskColors[scheme] ?? [:]) { _, new in new } }
         return dark ? info.dark : info.light
     }
 
-    /// The full token table for a scheme and mode (dusk: the in-between mode, which counts as dark), with an accent color laid
-    /// over it when one is chosen.
+    /// The full token table for a scheme and mode (dusk: the in-between mode; night: the warm low blue light mode; both count as
+    /// dark), with an accent color laid over it when one is chosen. Night keeps its own colors and takes no accent color.
     public static func tokensFor(_ scheme: String, dark: Bool, accent: String = "",
-                                 systemAccentColor: String? = nil, dusk: Bool = false) -> [String: String] {
+                                 systemAccentColor: String? = nil, dusk: Bool = false, night: Bool = false) -> [String: String] {
         let scheme = schemes[scheme] == nil ? "honey" : scheme
-        var table = table(scheme, dark: dark, dusk: dusk)
-        let dark = dark || dusk
-        let accent = effectiveAccent(scheme, accent)
+        var table = table(scheme, dark: dark, dusk: dusk, night: night)
+        let dark = dark || dusk || night
+        let accent = night ? "" : effectiveAccent(scheme, accent)
         let base: String? = accent.isEmpty ? nil
             : accent == systemAccent ? (systemAccentColor ?? defaultSystemAccent)
             : accents.first(where: { $0.0 == accent })?.1
@@ -305,10 +320,11 @@ public enum Themes {
         return table
     }
 
-    /// The color a swatch shows: the shade that accent gives in this scheme and mode.
+    /// The color a swatch shows: the shade that accent gives in this scheme and mode. Night takes no accent, so its swatches
+    /// show the Dark shades.
     public static func swatchColor(_ accent: String, scheme: String, dark: Bool, systemAccentColor: String? = nil,
-                                   dusk: Bool = false) -> String {
-        tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccentColor, dusk: dusk)["accent"]!
+                                   dusk: Bool = false, night: Bool = false) -> String {
+        tokensFor(scheme, dark: dark || night, accent: accent, systemAccentColor: systemAccentColor, dusk: dusk)["accent"]!
     }
 
     /// The colors on each Color Scheme tile's strip (Ted, 0.8.15): primary, secondary and tertiary, a third each.
@@ -316,9 +332,10 @@ public enum Themes {
     public static let schemePreviewKeys = ["honey": ["primary", "accent", "bg"], "classic": ["primary", "text", "bg"],
                                            "glacier": ["primary", "chip_bg", "bg"], "lagoon": ["primary", "success", "bg"]]
 
-    /// Three colors a Color Scheme tile shows: its primary, secondary and tertiary (the page background).
-    public static func schemePreview(_ scheme: String, dark: Bool, dusk: Bool = false) -> [String] {
-        let table = table(scheme, dark: dark, dusk: dusk)
+    /// Three colors a Color Scheme tile shows: its primary, secondary and tertiary (the page background). Night looks the same
+    /// in every scheme, so its tiles show the Dark colors instead.
+    public static func schemePreview(_ scheme: String, dark: Bool, dusk: Bool = false, night: Bool = false) -> [String] {
+        let table = table(scheme, dark: dark || night, dusk: dusk)
         return schemePreviewKeys[scheme]!.map { table[$0]! }
     }
 }

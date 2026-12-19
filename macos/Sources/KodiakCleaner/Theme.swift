@@ -10,6 +10,8 @@ struct Theme {
     let dark: Bool
     /// Dusk (Windows 0.9.78): the in-between mode; `dark` is true too, since its text is light.
     let dusk: Bool
+    /// Night (Windows 0.9.78): warm amber with almost no blue light, the same in every scheme; `dark` is true too.
+    let night: Bool
     let tokens: [String: String]
     let radius: CGFloat
     let radiusCard: CGFloat
@@ -21,13 +23,14 @@ struct Theme {
     let pagePadding: CGFloat
 
     init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28,
-         dusk: Bool = false) {
+         dusk: Bool = false, night: Bool = false) {
         self.scheme = scheme
         self.scale = scale
         self.pagePadding = pagePadding
-        self.dark = dark || dusk
+        self.dark = dark || dusk || night
         self.dusk = dusk
-        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, dusk: dusk)
+        self.night = night
+        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, dusk: dusk, night: night)
         let info = Themes.schemes[scheme] ?? Themes.schemes["honey"]!
         radius = info.radius
         radiusCard = info.radiusCard

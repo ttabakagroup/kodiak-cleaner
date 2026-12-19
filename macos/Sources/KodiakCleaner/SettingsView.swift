@@ -595,7 +595,7 @@ private struct AppearanceSettings: View {
 
     var body: some View {
         PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion, size and text size.")
-        Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings.") {
+        Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings. Night keeps its own warm colors, so the accent color comes back when you leave Night.") {
             HStack(spacing: 12) {
                 let scheme = model.scheme
                 let current = Themes.effectiveAccent(scheme, model.settings.accent)
@@ -625,8 +625,9 @@ private struct AppearanceSettings: View {
                       help: "Makes risky steps stand out (on at first): Clean Everything turns red, Advanced Cleaning gets a red frame, and danger warnings and questions before deleting get black-and-yellow stripes. Drive Wiper's Entire Drive always shows them, because it erases whole drives.",
                       isOn: $model.settings.strongDangerWarnings)
         }
-        Card(title: "Light or Dark", subtitle: "Match Device follows the appearance set in macOS. Dusk sits in between: softer mid-tone colors with light text, for when Light feels too bright and Dark too dark.") {
-            Segmented(options: [("system", "Match Device"), ("light", "Light"), ("dusk", "Dusk"), ("dark", "Dark")], selection: $model.settings.mode)
+        Card(title: "Light or Dark", subtitle: "Match Device follows the appearance set in macOS. Dusk sits in between: softer mid-tone colors with light text, for when Light feels too bright and Dark too dark. Night is warm amber on black with almost no blue light, for late at night; it keeps its own colors instead of the accent color.") {
+            Segmented(options: [("system", "Match Device"), ("light", "Light"), ("dusk", "Dusk"), ("dark", "Dark"), ("night", "Night")],
+                      selection: $model.settings.mode)
         }
         Card(title: "Motion", subtitle: "Movement on screen: pages sliding in, switches gliding and progress that moves.") {
             SwitchRow(title: "Animations", help: "Fades and slides between pages. Turn off for a calmer, faster feel.",
@@ -686,7 +687,7 @@ private struct AppearanceSettings: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: 96, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: theme.radius).fill(LinearGradient(
-                colors: Themes.schemePreview(key, dark: theme.dark, dusk: theme.dusk).map { Theme.color($0) }, startPoint: .leading, endPoint: .trailing)))
+                colors: Themes.schemePreview(key, dark: theme.dark, dusk: theme.dusk, night: theme.night).map { Theme.color($0) }, startPoint: .leading, endPoint: .trailing)))
             .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(chosen ? theme.accent : theme.controlBorder, lineWidth: chosen ? 2 : 1))
         }
         .buttonStyle(TileStyle(radius: theme.radius))
@@ -697,7 +698,7 @@ private struct AppearanceSettings: View {
     private func swatch(_ name: String, scheme: String, chosen: Bool) -> some View {
         let own = Themes.schemeSwatch[scheme]
         let title = name.isEmpty ? (own != nil ? "Theme Accent (\(own!))" : "Theme Accent") : name
-        let hex = Themes.swatchColor(name, scheme: scheme, dark: theme.dark, systemAccentColor: model.systemAccent, dusk: theme.dusk)
+        let hex = Themes.swatchColor(name, scheme: scheme, dark: theme.dark, systemAccentColor: model.systemAccent, dusk: theme.dusk, night: theme.night)
         let color = Theme.color(hex)
         // The mark on a swatch uses whichever of the surface or text color stands out more on it.
         let mark = Themes.contrast(theme.tokens["surface"]!, hex) >= Themes.contrast(theme.tokens["text"]!, hex) ? theme.surface : theme.text
