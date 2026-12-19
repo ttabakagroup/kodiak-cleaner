@@ -333,10 +333,10 @@
                     <!-- Clicking the Tray Icon (Ted, 2026-12-19): minimize or close the open window. -->
                     <DockPanel Style="{StaticResource SettingRow}">
                         <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding TrayClickChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  SelectedValue="{Binding TrayClickHides}" AutomationProperties.Name="Clicking the Tray Icon" />
+                                  SelectedValue="{Binding TrayClick}" AutomationProperties.Name="Clicking the Tray Icon" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Clicking the Tray Icon" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When the window is open and in front, a click on the tray icon minimizes it (into the tray when Minimize to System Tray is on) or closes it into the tray, where Kodiak Cleaner keeps running. When the window is hidden, minimized or behind another window, a click brings it back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="When the window is open and in front, a click on the tray icon minimizes it (into the tray when Minimize to System Tray is on) or closes it into the tray, where Kodiak Cleaner keeps running. When the window is hidden, minimized or behind another window, a click brings it back. Only Opens the Window never hides it; Runs the Cleaner cleans in the background with your ticks." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
@@ -345,6 +345,15 @@
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Close to System Tray" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="The close button hides Kodiak Cleaner in the notification area instead of quitting. Right-click the tray icon and choose Exit to quit." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding TrayDoubleClickChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding TrayDoubleClick}" AutomationProperties.Name="Double-Clicking the Tray Icon" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Double-Clicking the Tray Icon" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Same as One Click treats a double-click as one click. Pick something else to give the double-click its own job; a single click then waits a moment to see whether a second click follows." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />

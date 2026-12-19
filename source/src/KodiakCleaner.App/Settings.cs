@@ -387,8 +387,10 @@ public sealed class Settings
     public bool PromptRegistryBackup { get; set; } = true;
     public bool MinimizeToTray { get; set; }
     public bool CloseToTray { get; set; }
-    /// <summary>Clicking the Tray Icon (Ted, 2026-12-19): whether a click on the icon minimizes the open window or closes it into the tray.</summary>
-    public KodiakCleaner.Core.Util.TrayClickHides TrayClickHides { get; set; }
+    /// <summary>Clicking the Tray Icon (Ted, 2026-12-19): what a click on the icon does (minimize or close the open window, and so on).</summary>
+    public KodiakCleaner.Core.Util.TrayClickDoes TrayClick { get; set; } = KodiakCleaner.Core.Util.TrayClickDoes.Minimize;
+    /// <summary>Double-Clicking the Tray Icon (Ted, 2026-12-19): Same as One Click unless changed.</summary>
+    public KodiakCleaner.Core.Util.TrayClickDoes TrayDoubleClick { get; set; } = KodiakCleaner.Core.Util.TrayClickDoes.SameAsClick;
     /// <summary>Always Show the Tray Icon (Ted, 2026-12-06; on by default): the icon by the clock stays the whole time Kodiak
     /// Cleaner runs, not only while it's hidden there.</summary>
     public bool AlwaysShowTrayIcon { get; set; } = true;
@@ -738,7 +740,8 @@ public sealed class Settings
         PromptRegistryBackup = ini.GetBool("Advanced", "PromptRegistryBackup", PromptRegistryBackup);
         MinimizeToTray = ini.GetBool("Advanced", "MinimizeToTray", MinimizeToTray);
         CloseToTray = ini.GetBool("Advanced", "CloseToTray", CloseToTray);
-        TrayClickHides = KodiakCleaner.Core.Util.TrayClickOption.Parse(ini.Get("General", "TrayClick"));
+        TrayClick = KodiakCleaner.Core.Util.TrayClickOption.ParseClick(ini.Get("General", "TrayClick"));
+        TrayDoubleClick = KodiakCleaner.Core.Util.TrayClickOption.ParseDoubleClick(ini.Get("General", "TrayDoubleClick"));
         AlwaysShowTrayIcon = ini.GetBool("Advanced", "AlwaysShowTrayIcon", AlwaysShowTrayIcon);
         SkipUac = ini.GetBool("Advanced", "SkipUac", SkipUac);
         AlwaysAdmin = ini.GetBool("Advanced", "AlwaysAdmin", AlwaysAdmin);
@@ -935,7 +938,8 @@ public sealed class Settings
         ini.Set("Advanced", "PromptRegistryBackup", PromptRegistryBackup);
         ini.Set("Advanced", "MinimizeToTray", MinimizeToTray);
         ini.Set("Advanced", "CloseToTray", CloseToTray);
-        ini.Set("General", "TrayClick", TrayClickHides.ToString());
+        ini.Set("General", "TrayClick", TrayClick.ToString());
+        ini.Set("General", "TrayDoubleClick", TrayDoubleClick.ToString());
         ini.Set("Advanced", "AlwaysShowTrayIcon", AlwaysShowTrayIcon);
         ini.Set("Advanced", "SkipUac", SkipUac);
         ini.Set("Advanced", "AlwaysAdmin", AlwaysAdmin);

@@ -1353,21 +1353,28 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Apply(value, v => { S.AlwaysShowTrayIcon = v; TrayIcon.Current?.SyncWithSetting(); });
     }
 
-    /// <summary>Clicking the Tray Icon (Ted, 2026-12-19): Minimizes the Window or Closes the Window.</summary>
-    public IReadOnlyList<KodiakCleaner.Core.Util.TrayClickOption> TrayClickChoices => KodiakCleaner.Core.Util.TrayClickOption.All;
+    /// <summary>Clicking and Double-Clicking the Tray Icon (Ted, 2026-12-19).</summary>
+    public IReadOnlyList<KodiakCleaner.Core.Util.TrayClickOption> TrayClickChoices => KodiakCleaner.Core.Util.TrayClickOption.Click;
+    public IReadOnlyList<KodiakCleaner.Core.Util.TrayClickOption> TrayDoubleClickChoices => KodiakCleaner.Core.Util.TrayClickOption.DoubleClick;
 
-    public KodiakCleaner.Core.Util.TrayClickHides TrayClickHides
+    public KodiakCleaner.Core.Util.TrayClickDoes TrayClick
     {
-        get => S.TrayClickHides;
-        set
-        {
-            if (S.TrayClickHides == value) return;
-            S.TrayClickHides = value;
-            S.Save();
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(SaveError));
-            OnPropertyChanged(nameof(HasSaveError));
-        }
+        get => S.TrayClick;
+        set { if (S.TrayClick == value) return; S.TrayClick = value; SaveChoice(); }
+    }
+
+    public KodiakCleaner.Core.Util.TrayClickDoes TrayDoubleClick
+    {
+        get => S.TrayDoubleClick;
+        set { if (S.TrayDoubleClick == value) return; S.TrayDoubleClick = value; SaveChoice(); }
+    }
+
+    private void SaveChoice([System.Runtime.CompilerServices.CallerMemberName] string? name = null)
+    {
+        S.Save();
+        OnPropertyChanged(name);
+        OnPropertyChanged(nameof(SaveError));
+        OnPropertyChanged(nameof(HasSaveError));
     }
 
     public bool MinimizeToTray

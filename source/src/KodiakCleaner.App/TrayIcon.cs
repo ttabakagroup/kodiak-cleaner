@@ -288,23 +288,58 @@ public sealed class TrayIcon : IDisposable
 
     private int? _lastLeftClick;
     private int? _appDeactivated;
+    private System.Windows.Threading.DispatcherTimer? _clickWait;
+    private (bool Visible, bool Minimized, bool InFront, int ClickTick) _firstClick;
 
     /// <summary>
-    /// A left-click on the tray icon: open and in front, the window minimizes (to the tray when Minimize to System Tray is on);
-    /// hidden, minimized or behind another window, it comes forward (Ted, 2026-12-19).
+    /// A left-click on the tray icon, as Settings > General > System Tray says (Ted, 2026-12-19): by default an open window in front
+    /// minimizes and a hidden, minimized or covered one comes forward, and a double-click counts as one click. When Double-Clicking the
+    /// Tray Icon does something else, a click waits Windows' double-click time to see whether a second one follows.
     /// </summary>
     private void LeftClicked(NativeTrayIcon icon)
     {
         var now = Environment.TickCount;
-        long sinceLast = _lastLeftClick is int last ? SlowOpen.Elapsed(last, now) : -1;
         bool activeNow = Application.Current.Windows.OfType<Window>().Any(w => w.IsActive && w.IsVisible);
-        var action = TrayClick.Decide(_window.IsVisible, _window.WindowState == WindowState.Minimized,
-            TrayClick.WasInFront(activeNow, _appDeactivated, icon.LastPressArrived), sinceLast, NativeTrayIcon.DoubleClickTime);
-        if (action == TrayClickAction.Ignore) return;
-        _lastLeftClick = now;
-        if (action != TrayClickAction.Hide) Reopen(icon.LastClickTick);
-        else if (Settings.Current.TrayClickHides == TrayClickHides.Close) HideInTray(); // Clicking the Tray Icon: Closes the Window
-        else _window.WindowState = WindowState.Minimized; // OnStateChanged hides it in the tray with Minimize to System Tray
+        var state = (_window.IsVisible, _window.WindowState == WindowState.Minimized,
+            TrayClick.WasInFront(activeNow, _appDeactivated, icon.LastPressArrived), icon.LastClickTick);
+        var s = Settings.Current;
+        if (!TrayClick.WaitsForDoubleClick(s.TrayClick, s.TrayDoubleClick))
+        {
+            long sinceLast = _lastLeftClick is int last ? SlowOpen.Elapsed(last, now) : -1;
+            if (TrayClick.IsSecondClick(sinceLast, NativeTrayIcon.DoubleClickTime)) return;
+            _lastLeftClick = now;
+            Act(s.TrayClick, state);
+            return;
+        }
+        if (_clickWait is { IsEnabled: true })
+        {
+            _clickWait.Stop(); // the second click: the double-click's job, judged by how things were at the first click
+            Act(s.TrayDoubleClick, _firstClick);
+            return;
+        }
+        _firstClick = state;
+        _clickWait ??= new System.Windows.Threading.DispatcherTimer();
+        _clickWait.Interval = TimeSpan.FromMilliseconds(NativeTrayIcon.DoubleClickTime);
+        _clickWait.Tick -= ClickWaitOver;
+        _clickWait.Tick += ClickWaitOver;
+        _clickWait.Start();
+    }
+
+    private void ClickWaitOver(object? sender, EventArgs e)
+    {
+        _clickWait?.Stop();
+        Act(Settings.Current.TrayClick, _firstClick);
+    }
+
+    private void Act(TrayClickDoes does, (bool Visible, bool Minimized, bool InFront, int ClickTick) at)
+    {
+        switch (TrayClick.Resolve(does, at.Visible, at.Minimized, at.InFront))
+        {
+            case TrayClickAction.Show: Reopen(at.ClickTick); break;
+            case TrayClickAction.Close: HideInTray(); break; // into the tray, never quits
+            case TrayClickAction.Minimize: _window.WindowState = WindowState.Minimized; break; // OnStateChanged hides it in the tray with Minimize to System Tray
+            case TrayClickAction.RunCleaner: Task.Run(AutoClean.RunFromTray); break;
+        }
     }
 
     /// <summary>Times each part of opening something, from the click (Ted, 2026-12-11), so a slow one shows in the log where the time went.</summary>

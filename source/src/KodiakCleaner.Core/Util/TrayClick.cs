@@ -1,43 +1,73 @@
 ﻿namespace KodiakCleaner.Core.Util;
 
-/// <summary>What a left-click on the tray icon does.</summary>
+/// <summary>What a click on the tray icon does this time.</summary>
 public enum TrayClickAction
 {
     /// <summary>Bring the window forward (it was hidden in the tray, minimized, or behind another window).</summary>
     Show,
-    /// <summary>Minimize or close the window, as Clicking the Tray Icon says (<see cref="TrayClickHides"/>).</summary>
-    Hide,
-    /// <summary>Nothing: the second click of a double-click, so one double-click doesn't show and hide again.</summary>
+    /// <summary>Minimize the window (into the tray when Minimize to System Tray is on).</summary>
+    Minimize,
+    /// <summary>Close the window into the tray; Kodiak Cleaner keeps running by the clock.</summary>
+    Close,
+    /// <summary>Run the Cleaner in the background, as the tray menu's Run Cleaner Now.</summary>
+    RunCleaner,
+    /// <summary>Nothing.</summary>
+    Nothing,
+    /// <summary>Nothing: the second click of a double-click when a double-click does the same as one click.</summary>
     Ignore,
 }
 
-/// <summary>What Clicking the Tray Icon does to an open window (Ted, 2026-12-19): Settings > General > System Tray.</summary>
-public enum TrayClickHides
+/// <summary>
+/// The choices for Clicking the Tray Icon and Double-Clicking the Tray Icon (Ted, 2026-12-19): Settings > General > System Tray.
+/// Minimize and Close toggle: they bring a hidden, minimized or covered window back and minimize or close an open one.
+/// </summary>
+public enum TrayClickDoes
 {
-    /// <summary>Minimizes it, into the tray when Minimize to System Tray is on (the default).</summary>
+    /// <summary>Minimizes the open window, into the tray when Minimize to System Tray is on (the single-click default).</summary>
     Minimize,
-    /// <summary>Closes it into the tray: the window goes and Kodiak Cleaner keeps running by the clock.</summary>
+    /// <summary>Closes the open window into the tray: the window goes and Kodiak Cleaner keeps running by the clock.</summary>
     Close,
+    /// <summary>Only brings the window forward, never hides it.</summary>
+    Open,
+    /// <summary>Runs the Cleaner in the background with your ticks.</summary>
+    RunCleaner,
+    /// <summary>Does nothing.</summary>
+    Nothing,
+    /// <summary>Double-click only: the same as one click, with no wait (the double-click default).</summary>
+    SameAsClick,
 }
 
-/// <summary>A Clicking the Tray Icon choice in Settings.</summary>
-public sealed record TrayClickOption(TrayClickHides Value, string Label)
+/// <summary>A Clicking or Double-Clicking the Tray Icon choice in Settings.</summary>
+public sealed record TrayClickOption(TrayClickDoes Value, string Label)
 {
-    public static IReadOnlyList<TrayClickOption> All { get; } =
+    private static readonly TrayClickOption[] Shared =
     [
-        new(TrayClickHides.Minimize, "Minimizes the Window"),
-        new(TrayClickHides.Close, "Closes the Window"),
+        new(TrayClickDoes.Minimize, "Minimizes the Window"),
+        new(TrayClickDoes.Close, "Closes the Window"),
+        new(TrayClickDoes.Open, "Only Opens the Window"),
+        new(TrayClickDoes.RunCleaner, "Runs the Cleaner"),
+        new(TrayClickDoes.Nothing, "Does Nothing"),
     ];
 
-    /// <summary>The ini value read back; anything unknown is Minimize.</summary>
-    public static TrayClickHides Parse(string? value)
-        => Enum.TryParse<TrayClickHides>(value, true, out var v) && Enum.IsDefined(v) ? v : TrayClickHides.Minimize;
+    /// <summary>Clicking the Tray Icon's choices.</summary>
+    public static IReadOnlyList<TrayClickOption> Click { get; } = Shared;
+
+    /// <summary>Double-Clicking the Tray Icon's choices: Same as One Click first, then the click choices.</summary>
+    public static IReadOnlyList<TrayClickOption> DoubleClick { get; } = [new(TrayClickDoes.SameAsClick, "Same as One Click"), .. Shared];
+
+    /// <summary>Clicking the Tray Icon read back; anything unknown (or Same as One Click) is Minimize.</summary>
+    public static TrayClickDoes ParseClick(string? value)
+        => Enum.TryParse<TrayClickDoes>(value, true, out var v) && Enum.IsDefined(v) && v != TrayClickDoes.SameAsClick ? v : TrayClickDoes.Minimize;
+
+    /// <summary>Double-Clicking the Tray Icon read back; anything unknown is Same as One Click.</summary>
+    public static TrayClickDoes ParseDoubleClick(string? value)
+        => Enum.TryParse<TrayClickDoes>(value, true, out var v) && Enum.IsDefined(v) ? v : TrayClickDoes.SameAsClick;
 }
 
 /// <summary>
 /// Left-clicking the tray icon shows or hides the window (Ted, 2026-12-19: "If I left-click the tray icon, can we make it minimize?"),
 /// like a taskbar button: open and in front, a click minimizes it; hidden, minimized or behind another window, a click brings it
-/// forward. A double-click counts as one click.
+/// forward. Settings choose what a click and a double-click do; by default a double-click counts as one click.
 /// </summary>
 public static class TrayClick
 {
@@ -47,11 +77,31 @@ public static class TrayClick
     /// </summary>
     public const int InFrontGraceMs = 1000;
 
-    public static TrayClickAction Decide(bool visible, bool minimized, bool wasInFront, long msSinceLastClick, int doubleClickMs)
+    /// <summary>
+    /// What one click (or a double-click) does now: Minimize and Close hide an open window that's in front and bring it back otherwise.
+    /// </summary>
+    public static TrayClickAction Resolve(TrayClickDoes does, bool visible, bool minimized, bool wasInFront)
     {
-        if (msSinceLastClick >= 0 && msSinceLastClick < doubleClickMs) return TrayClickAction.Ignore;
-        return visible && !minimized && wasInFront ? TrayClickAction.Hide : TrayClickAction.Show;
+        bool open = visible && !minimized && wasInFront;
+        return does switch
+        {
+            TrayClickDoes.Minimize => open ? TrayClickAction.Minimize : TrayClickAction.Show,
+            TrayClickDoes.Close => open ? TrayClickAction.Close : TrayClickAction.Show,
+            TrayClickDoes.Open => TrayClickAction.Show,
+            TrayClickDoes.RunCleaner => TrayClickAction.RunCleaner,
+            _ => TrayClickAction.Nothing,
+        };
     }
+
+    /// <summary>
+    /// Whether a click has to wait Windows' double-click time to see if a second click follows: only when the double-click does
+    /// something different. Otherwise a click acts at once and a double-click counts as one click.
+    /// </summary>
+    public static bool WaitsForDoubleClick(TrayClickDoes click, TrayClickDoes doubleClick)
+        => doubleClick != TrayClickDoes.SameAsClick && doubleClick != click;
+
+    /// <summary>The second click of a double-click that does the same as one click is skipped.</summary>
+    public static bool IsSecondClick(long msSinceLastClick, int doubleClickMs) => msSinceLastClick >= 0 && msSinceLastClick < doubleClickMs;
 
     /// <summary>
     /// Whether the window was in front when the icon was pressed: Kodiak Cleaner is still the active app, or it stopped being active
