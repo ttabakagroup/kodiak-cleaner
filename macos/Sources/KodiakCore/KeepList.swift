@@ -40,7 +40,7 @@ public struct KeepList: Codable, Equatable, Sendable {
 
     public static let fileName = "keep-list.json"
     public static let somethingElse = "Something else"
-    public static let whyNotKept = "Not on your Keep List"
+    public static let whyNotKept = "Not allowed to start"
     public static let whyYou = "You turned it off"
     public static let defaultReviewDays = 7
     /// The choices for Ask About Turned-Off Items; 0 never asks.
@@ -170,7 +170,7 @@ public struct KeepList: Codable, Equatable, Sendable {
         return f.string(from: Date(timeIntervalSince1970: t))
     }
 
-    /// "Turned off Dec 6, 2026 · Not on your Keep List" for a list row.
+    /// "Turned off Dec 6, 2026 · Not allowed to start" for a list row.
     public static func describe(_ r: TurnedOff) -> String {
         if r.cameBack { return "Turned off \(short(r.turnedOff)), then turned itself back on \(short(r.turnedBackOn))" }
         if r.isOff { return "Turned off \(short(r.turnedOff, year: true)) · \(r.why)" }
@@ -190,7 +190,8 @@ public struct KeepList: Codable, Equatable, Sendable {
     /// A Candidate for a trigger, or nil when the Keep List doesn't cover it (only launch agents; daemons need the
     /// administrator password and stay kept, Apple's own are never touched).
     public static func candidate(_ t: Trigger) -> Candidate? {
-        guard [.userAgent, .globalAgent].contains(t.kind), let on = t.enabled else { return nil }
+        // Startup Guard's own agent is Never Start's engine: never listed, never turned off by Turn Off the Rest.
+        guard [.userAgent, .globalAgent].contains(t.kind), t.label != StartupGuard.agentLabel, let on = t.enabled else { return nil }
         return Candidate(kind: t.kind.rawValue, key: t.label, name: t.name, program: t.program, on: on, isSystem: false)
     }
 

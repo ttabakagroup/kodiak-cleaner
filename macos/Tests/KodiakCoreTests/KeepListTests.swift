@@ -52,7 +52,7 @@ final class KeepListTests: XCTestCase {
         k.save(folder: folder)
         let again = KeepList.load(folder: folder)
         XCTAssertEqual(again, k)
-        XCTAssertTrue(KeepList.describe(again.turnedOff[0]).hasSuffix("· Not on your Keep List"))
+        XCTAssertTrue(KeepList.describe(again.turnedOff[0]).hasSuffix("· Not allowed to start"))
         XCTAssertTrue(KeepList.reviewIntro(days: 7, count: 1).hasPrefix("This was turned off in the past 7 days, or turned itself"))
         XCTAssertEqual(KeepList.reviewLabel(0), "Never")
     }

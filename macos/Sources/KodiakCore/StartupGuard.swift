@@ -345,7 +345,7 @@ public enum StartupGuard {
         let (done, problems) = apply(blocks.plan(programs.flatMap(\.now), guardOnly: false), askAdmin: true)
         for p in programs { if let b = blocks.find(p.groupKey) { _ = closeProgram(b) } }
         let guardProblem = syncAgent(blocks, executable: executable)
-        report("Keep It Off at Startup", programs.map { "Blocked \($0.name)." } + done.map { describe($0, blocks) } + problems
+        report("Never Start", programs.map { "Blocked \($0.name)." } + done.map { describe($0, blocks) } + problems
                + (guardProblem.map { ["Startup Guard: " + $0] } ?? []))
         return problems + (guardProblem.map { ["Startup Guard: " + $0] } ?? [])
     }
