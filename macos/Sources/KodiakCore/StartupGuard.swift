@@ -242,7 +242,7 @@ public enum StartupGuard {
     public static func key(_ t: Trigger) -> String { key(kind: t.kind, path: t.path, cronLine: t.cronLine) }
 
     /// The program a past entry started, from its backup copy (agents) or its line (cron).
-    static func pastProgram(_ e: Triggers.HistoryEntry) -> String {
+    public static func pastProgram(_ e: Triggers.HistoryEntry) -> String {
         if e.kind == .cron { return Triggers.cronJobs(e.cronLine).first?.program ?? "" }
         return Triggers.launchItem(kind: e.kind, path: e.backup, overrides: [:])?.program ?? ""
     }
