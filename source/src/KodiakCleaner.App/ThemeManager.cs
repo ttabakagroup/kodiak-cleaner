@@ -20,8 +20,14 @@ public static partial class ThemeManager
     /// </summary>
     public static bool IsDusk { get; private set; }
 
-    /// <summary>The theme file's mode part: Light, Dusk or Dark.</summary>
-    public static string Mode => IsDusk ? "Dusk" : IsDark ? "Dark" : "Light";
+    /// <summary>
+    /// Night (Ted, 2026-12-19): a blue-light filter look, warm amber text on near-black with almost no blue. Every scheme gets the
+    /// same Night colors (corners and fonts stay the scheme's own), no accent color is laid over it, and it counts as dark.
+    /// </summary>
+    public static bool IsNight { get; private set; }
+
+    /// <summary>The theme file's mode part: Light, Dusk, Dark or Night.</summary>
+    public static string Mode => IsNight ? "Night" : IsDusk ? "Dusk" : IsDark ? "Dark" : "Light";
 
     /// <summary>Which mode a setting shows: Light, Dusk and Dark as chosen; Match Device follows Windows' app mode.</summary>
     public static AppTheme Resolve(AppTheme chosen, bool windowsLight) => chosen switch
@@ -55,7 +61,8 @@ public static partial class ThemeManager
         var s = Settings.Current;
         var mode = Resolve(s.Theme, s.Theme != AppTheme.System || WindowsUsesLightTheme());
         IsDusk = mode == AppTheme.Dusk;
-        IsDark = mode == AppTheme.Dark || IsDusk;
+        IsNight = mode == AppTheme.Night;
+        IsDark = mode == AppTheme.Dark || IsDusk || IsNight;
 
         var theme = new ResourceDictionary
         {
@@ -63,7 +70,7 @@ public static partial class ThemeManager
         };
         SchemeAccent = theme["Accent"] as System.Windows.Media.Brush;
         SchemeColors = new ResourceDictionary { Source = theme.Source };
-        if (AccentColors.Effective(s.Accent, ActivePalette) is { Length: > 0 } accent) AccentColors.ApplyTo(theme, accent, IsDark);
+        if (!IsNight && AccentColors.Effective(s.Accent, ActivePalette) is { Length: > 0 } accent) AccentColors.ApplyTo(theme, accent, IsDark);
         AddConcentricRadii(theme);
         Application.Current.Resources.MergedDictionaries[0] = theme;
 
@@ -99,11 +106,11 @@ public static partial class ThemeManager
     /// <summary>
     /// The three colors a Color Scheme tile shows (Ted, 0.9.5), in the mode now showing: the scheme's primary, then its
     /// second color, then its page background. Read from the scheme's own dictionary, so they always match the theme and
-    /// ignore the chosen accent color.
+    /// ignore the chosen accent color. Night looks the same in every scheme, so its tiles show the Dark colors instead.
     /// </summary>
     public static System.Windows.Media.Brush[] SchemePreview(Palette palette)
     {
-        var key = $"{palette}{Mode}";
+        var key = $"{palette}{(IsNight ? "Dark" : Mode)}";
         if (!PreviewCache.TryGetValue(key, out var colors))
         {
             var theme = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Themes/{key}.xaml") };
@@ -125,8 +132,8 @@ public static partial class ThemeManager
     private static readonly Dictionary<string, System.Windows.Media.Brush[]> PreviewCache = new();
 
     /// <summary>
-    /// Gives the window a dark title bar in dark mode (Windows 10 20H1+ / Windows 11). In Dusk, Windows 11 colors the title bar with
-    /// the page background and text, so it matches the mid-tone page; Light and Dark keep Windows' own colors.
+    /// Gives the window a dark title bar in dark mode (Windows 10 20H1+ / Windows 11). In Dusk and Night, Windows 11 colors the title
+    /// bar with the page background and text, so it matches the page; Light and Dark keep Windows' own colors.
     /// </summary>
     public static void ApplyTitleBar(Window window)
     {
@@ -136,7 +143,7 @@ public static partial class ThemeManager
         if (DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int)) != 0)
             DwmSetWindowAttribute(hwnd, 19, ref dark, sizeof(int)); // pre-20H1 attribute id
         int caption = DwmDefaultColor, text = DwmDefaultColor;
-        if (IsDusk && Application.Current?.Resources["Bg"] is System.Windows.Media.SolidColorBrush bg
+        if ((IsDusk || IsNight) && Application.Current?.Resources["Bg"] is System.Windows.Media.SolidColorBrush bg
                   && Application.Current.Resources["Text"] is System.Windows.Media.SolidColorBrush fg)
         {
             caption = ColorRef(bg.Color);

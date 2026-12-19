@@ -1,7 +1,7 @@
 /* Honey, Classic, Glacier and Lagoon themes, in that order. All pairs meet WCAG 2.2 AA (check with
    scripts/check_contrast.py). Honey is the free default; Classic via <html data-palette="classic">,
    Glacier via <html data-palette="glacier">, Lagoon via <html data-palette="lagoon">.
-   Light/dark follows the system unless <html data-theme="light|dusk|dark"> forces it. Dusk is the in-between mode:
+   Light/dark follows the system unless <html data-theme="light|dusk|dark|night"> forces it. Dusk is the in-between mode:
    each scheme's dark colors on mid-tone grounds, the text colors lightened only as far as they need to stay AA on them.
    Each dark token list appears twice on purpose: once for the system setting, once for manual Dark. */
 
@@ -222,6 +222,17 @@
   --control-border:#6F8DB6; --focus-ring:#6CD6FF; --warn-bg:#624E35; --warn-text:#F6C88A; --warn-border:#B8935D;
   --danger:#FF8A80; --danger-bg:#C2362B; --danger-fg:#FFFFFF; --danger-border:#C2362B; --chip-bg:#345875;
   --chip-text:#8EDCF5; --brand-1:#E8F1F8; --brand-2:#6CD6FF;
+}
+/* Night: a blue-light filter look. Warm amber on near-black with almost no blue, the same colors in every scheme (corners and
+   fonts stay the scheme's own) and no accent color laid over it. Only when <html data-theme="night"> picks it; last, so it wins. */
+:root[data-theme="night"] {
+  color-scheme: dark; --good-badge:#37A05A; --bg:#17100A; --surface:#231911; --surface-alt:#1D150E; --line:#36281C;
+  --row-alt:#1D150E; --row-hover:rgba(232,150,60,.16); --row-line:#36281C; --column-divider:#36281C; --text:#EFD2A6;
+  --muted:#C2A27A; --link:#F2A65A; --primary:#F2A65A; --on-primary:#17100A; --accent:#E8963C; --accent-text:#F2A65A;
+  --accent-tint:rgba(232,150,60,.16); --success:#B8B04E; --on-success:#17100A; --toggle-on:#E8963C;
+  --control-border:#8C6C4A; --focus-ring:#F2A65A; --warn-bg:#3A1E12; --warn-text:#F5A27A; --warn-border:#3A1E12;
+  --danger:#F5927A; --danger-bg:#B4432E; --danger-fg:#FFE8C8; --danger-border:#B4432E; --chip-bg:#3D2A14;
+  --chip-text:#F2C27A; --brand-1:#EFD2A6; --brand-2:#F2A65A;
 }
 /* Shared component wiring */
 body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 var(--font); }

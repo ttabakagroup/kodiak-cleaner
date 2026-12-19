@@ -4,13 +4,17 @@ using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
 
-/// <summary>Light or dark: Match Device (default), Light, Dusk or Dark. Dusk (Ted, 2026-12-19) is the in-between mode: mid-tone colors, light text.</summary>
+/// <summary>
+/// Light or dark: Match Device (default), Light, Dusk, Dark or Night. Dusk (Ted, 2026-12-19) is the in-between mode: mid-tone colors,
+/// light text. Night (Ted, 2026-12-19) is a blue-light filter look: warm amber on near-black, the same in every scheme.
+/// </summary>
 public enum AppTheme
 {
     System,
     Light,
     Dark,
     Dusk,
+    Night,
 }
 
 /// <summary>Color scheme. Honey is the default and free; Classic, Glacier and Lagoon are Supporter themes.</summary>

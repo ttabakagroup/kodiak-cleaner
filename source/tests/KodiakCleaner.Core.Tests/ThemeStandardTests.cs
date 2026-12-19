@@ -13,6 +13,7 @@ public class ThemeStandardTests
         ["classic-dark"] = "ClassicDark", ["glacier-light"] = "GlacierLight", ["glacier-dark"] = "GlacierDark",
         ["lagoon-light"] = "LagoonLight", ["lagoon-dark"] = "LagoonDark",
         ["honey-dusk"] = "HoneyDusk", ["classic-dusk"] = "ClassicDusk", ["glacier-dusk"] = "GlacierDusk", ["lagoon-dusk"] = "LagoonDusk",
+        ["honey-night"] = "HoneyNight", ["classic-night"] = "ClassicNight", ["glacier-night"] = "GlacierNight", ["lagoon-night"] = "LagoonNight",
     };
 
     private static Dictionary<string, string> Xaml(string theme) =>
@@ -30,17 +31,18 @@ public class ThemeStandardTests
         }
         var t = Block(Regex.Escape("/* Honey light (default) */") + @"\s*:root");
         void Over(string sel) { foreach (var (k, v) in Block(Regex.Escape(sel))) t[k] = v; }
-        if (theme is "honey-dark" or "honey-dusk") Over(":root[data-theme=\"dark\"]");
+        if (theme is "honey-dark" or "honey-dusk" or "honey-night") Over(":root[data-theme=\"dark\"]");
         if (theme == "honey-dusk") Over(":root[data-theme=\"dusk\"]");
         if (theme.StartsWith("classic")) Over(":root[data-palette=\"classic\"]");
-        if (theme is "classic-dark" or "classic-dusk") Over(":root[data-palette=\"classic\"][data-theme=\"dark\"]");
+        if (theme is "classic-dark" or "classic-dusk" or "classic-night") Over(":root[data-palette=\"classic\"][data-theme=\"dark\"]");
         if (theme == "classic-dusk") Over(":root[data-palette=\"classic\"][data-theme=\"dusk\"]");
         if (theme.StartsWith("glacier")) Over(":root[data-palette=\"glacier\"]");
-        if (theme is "glacier-dark" or "glacier-dusk") Over(":root[data-palette=\"glacier\"][data-theme=\"dark\"]");
+        if (theme is "glacier-dark" or "glacier-dusk" or "glacier-night") Over(":root[data-palette=\"glacier\"][data-theme=\"dark\"]");
         if (theme == "glacier-dusk") Over(":root[data-palette=\"glacier\"][data-theme=\"dusk\"]");
         if (theme.StartsWith("lagoon")) Over(":root[data-palette=\"lagoon\"]");
-        if (theme is "lagoon-dark" or "lagoon-dusk") Over(":root[data-palette=\"lagoon\"][data-theme=\"dark\"]");
+        if (theme is "lagoon-dark" or "lagoon-dusk" or "lagoon-night") Over(":root[data-palette=\"lagoon\"][data-theme=\"dark\"]");
         if (theme == "lagoon-dusk") Over(":root[data-palette=\"lagoon\"][data-theme=\"dusk\"]");
+        if (theme.EndsWith("-night")) Over(":root[data-theme=\"night\"]");
         for (int i = 0; i < 3; i++)
             foreach (var (k, v) in t.ToList())
                 if (Regex.Match(v, @"^var\(--([\w-]+)\)$") is { Success: true } r) t[k] = t[r.Groups[1].Value];
@@ -75,6 +77,7 @@ public class ThemeStandardTests
     [InlineData("classic-dark")] [InlineData("glacier-light")] [InlineData("glacier-dark")]
     [InlineData("lagoon-light")] [InlineData("lagoon-dark")]
     [InlineData("honey-dusk")] [InlineData("classic-dusk")] [InlineData("glacier-dusk")] [InlineData("lagoon-dusk")]
+    [InlineData("honey-night")] [InlineData("classic-night")] [InlineData("glacier-night")] [InlineData("lagoon-night")]
     public void Every_theme_color_matches_the_standard(string theme)
     {
         var xaml = Xaml(theme);
@@ -176,6 +179,35 @@ public class ThemeStandardTests
         Assert.True(AccentShades.Contrast(dusk["OnPrimary"], dusk["Primary"]) >= 4.5, $"{scheme} dusk button label");
     }
 
+    [Fact]
+    public void Night_is_warm_with_almost_no_blue_and_keeps_every_text_readable()
+    {
+        // Night (Ted, 2026-12-19): a night light / blue-light filter mode. Every scheme shares one warm amber palette: no color has
+        // more blue than 80% of its red, text reads at 4.5:1 and control edges at 3:1 on every ground.
+        var honey = Xaml("honey-night");
+        foreach (var scheme in new[] { "classic", "glacier", "lagoon" })
+            foreach (var (key, color) in Xaml(scheme + "-night"))
+                if (key != "FocusGlow") Assert.True(honey[key] == color, $"{scheme} night {key} differs from Honey's");
+        foreach (var (key, color) in honey)
+        {
+            if (key is "GoodBadge" or "OnGoodBadge" or "HazardYellow" or "HazardBlack" or "FocusGlow") continue;
+            var rgb = color[^6..];
+            int r = Convert.ToInt32(rgb[..2], 16), b = Convert.ToInt32(rgb[4..], 16);
+            Assert.True(b <= r * 0.8 + 0.5, $"night {key} {color} has too much blue");
+        }
+        foreach (var ground in new[] { "Bg", "Surface", "SurfaceAlt", "RowAlt" })
+        {
+            foreach (var text in new[] { "Text", "Muted", "Link", "AccentText", "Danger", "WarnText" })
+                Assert.True(AccentShades.Contrast(honey[text], honey[ground]) >= 4.5, $"night {text} on {ground}");
+            foreach (var edge in new[] { "ControlBorder", "FocusRing", "Accent", "ToggleOn" })
+                Assert.True(AccentShades.Contrast(honey[edge], honey[ground]) >= 3, $"night {edge} on {ground}");
+        }
+        Assert.True(AccentShades.Contrast(honey["ChipText"], honey["ChipBg"]) >= 4.5, "night chip");
+        Assert.True(AccentShades.Contrast(honey["WarnText"], honey["WarnBg"]) >= 4.5, "night warning");
+        Assert.True(AccentShades.Contrast(honey["OnPrimary"], honey["Primary"]) >= 4.5, "night button label");
+        Assert.True(AccentShades.Contrast(honey["DangerFg"], honey["DangerBg"]) >= 4.5, "night danger button");
+    }
+
     [Theory]
     [InlineData("#0078D4")] [InlineData("#D0000C")] [InlineData("#FFB900")] [InlineData("#FFC0CB")]
     [InlineData("#E3008C")] [InlineData("#00B7C3")] [InlineData("#111111")] [InlineData("#FFFFFF")] [InlineData("#767676")]
@@ -184,7 +216,7 @@ public class ThemeStandardTests
         foreach (var theme in Files.Keys)
         {
             var x = Xaml(theme);
-            var set = AccentShades.For(windows, new AccentGround(x["Bg"], x["Surface"], x["SurfaceAlt"], theme.EndsWith("dark") || theme.EndsWith("dusk")));
+            var set = AccentShades.For(windows, new AccentGround(x["Bg"], x["Surface"], x["SurfaceAlt"], theme.EndsWith("dark") || theme.EndsWith("dusk") || theme.EndsWith("night")));
             foreach (var ground in new[] { x["Bg"], x["Surface"], x["SurfaceAlt"] })
             {
                 Assert.True(AccentShades.Contrast(set.Accent, ground) >= 3, $"{theme} {windows}: accent");

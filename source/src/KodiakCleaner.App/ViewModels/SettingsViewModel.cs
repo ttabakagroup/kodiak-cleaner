@@ -1650,7 +1650,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             }));
 
         Themes.Clear();
-        foreach (var (label, theme) in new[] { ("Match Device", AppTheme.System), ("Light", AppTheme.Light), ("Dusk", AppTheme.Dusk), ("Dark", AppTheme.Dark) })
+        foreach (var (label, theme) in new[] { ("Match Device", AppTheme.System), ("Light", AppTheme.Light), ("Dusk", AppTheme.Dusk), ("Dark", AppTheme.Dark), ("Night", AppTheme.Night) })
             Themes.Add(new Choice<AppTheme>(label, theme, S.Theme == theme, t =>
             {
                 S.Theme = t;
