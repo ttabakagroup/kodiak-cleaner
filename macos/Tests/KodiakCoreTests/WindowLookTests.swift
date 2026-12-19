@@ -5,7 +5,7 @@ import XCTest
 final class WindowLookTests: XCTestCase {
     func testSameStylesAsWindows() {
         XCTAssertEqual(WindowLooks.styles.map(\.name), ["Solid", "Gradient", "Glass", "Gradient Glass", "Liquid Glass"])
-        XCTAssertEqual(Settings().windowStyle, "solid")
+        XCTAssertEqual(AppSettings().windowStyle, "solid")
         XCTAssertEqual(WindowLooks.effective("gradient-glass", supporter: false), "gradient")
         XCTAssertEqual(WindowLooks.effective("liquid-glass", supporter: false), "solid")
         XCTAssertEqual(WindowLooks.effective("glass", supporter: true, glassAvailable: false), "solid")
