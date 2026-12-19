@@ -514,7 +514,7 @@ Every setting is a switch and is saved straight away. Pages are A to Z under eac
 | Area | What's there |
 |------|--------------|
 | **Advanced** | Always start as administrator, and skip the User Account Control prompt (installed copies only). |
-| **Appearance** | Honey, Classic, Glacier or Lagoon color scheme, an optional accent color, Match Device, Light, Dim or Dark, an Animations switch, and a Text Size slider (80% to 200%, on top of Windows' display scaling). |
+| **Appearance** | Honey, Classic, Glacier or Lagoon color scheme, an optional accent color, Match Device, Light, Dusk (in between) or Dark, an Animations switch, and a Text Size slider (80% to 200%, on top of Windows' display scaling). |
 | **Cleaning** | Clean when Windows starts, ask before cleaning, and keep recent temp and Recycle Bin files from the last 24 hours. |
 | **Command Line** | Every command-line switch, exit code and `--page=` key, with a Copy button for each example (see [Command Line](#command-line)). |
 | **Contact & Feedback** | Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. Send Usage Report and Send Log Report show a whole report (which tools you use and how often, or recent errors and, under Advanced, whole logs) and send it to Ted only when you press Send. |

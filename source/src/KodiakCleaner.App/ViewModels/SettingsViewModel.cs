@@ -1331,15 +1331,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Apply(value, v => { S.Animations = v; Motion.Instance.Refresh(); });
     }
 
-    /// <summary>Use Dim When Windows Is Light only matters with Match Device, so it is grayed out otherwise.</summary>
-    public bool IsMatchDevice => S.Theme == AppTheme.System;
-
-    public bool DimWhenLight
-    {
-        get => S.DimWhenLight;
-        set => Apply(value, v => { S.DimWhenLight = v; ThemeManager.Apply(); });
-    }
-
     public bool StrongDangerCues
     {
         get => S.StrongDangerCues;
@@ -1659,13 +1650,12 @@ public sealed partial class SettingsViewModel : ObservableObject
             }));
 
         Themes.Clear();
-        foreach (var (label, theme) in new[] { ("Match Device", AppTheme.System), ("Light", AppTheme.Light), ("Dim", AppTheme.Dim), ("Dark", AppTheme.Dark) })
+        foreach (var (label, theme) in new[] { ("Match Device", AppTheme.System), ("Light", AppTheme.Light), ("Dusk", AppTheme.Dusk), ("Dark", AppTheme.Dark) })
             Themes.Add(new Choice<AppTheme>(label, theme, S.Theme == theme, t =>
             {
                 S.Theme = t;
                 S.Save();
                 ThemeManager.Apply();
-                OnPropertyChanged(nameof(IsMatchDevice));
             }));
 
         Palettes.Clear();

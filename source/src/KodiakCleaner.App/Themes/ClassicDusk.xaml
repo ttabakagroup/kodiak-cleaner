@@ -1,0 +1,51 @@
+﻿<!-- Classic: the neutral greys and blue of PCSweep's first versions, a familiar Windows look (dusk mode: in between light and dark). Free for everyone.
+     Colors come only from this table; every control uses these keys, so nothing else holds a color. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Bg" Color="#3E4045" />
+    <SolidColorBrush x:Key="Surface" Color="#484B52" />
+    <SolidColorBrush x:Key="SurfaceAlt" Color="#51545C" />
+    <!-- Tables: every other row, row hover, row separators and the column dividers you drag. -->
+    <SolidColorBrush x:Key="RowAlt" Color="#52555D" />
+    <SolidColorBrush x:Key="RowHover" Color="#363A42" />
+    <SolidColorBrush x:Key="RowLine" Color="#62666F" />
+    <SolidColorBrush x:Key="ColumnDivider" Color="#969FAD" />
+    <SolidColorBrush x:Key="Line" Color="#585C63" />
+    <SolidColorBrush x:Key="Text" Color="#F1F2F4" />
+    <SolidColorBrush x:Key="Muted" Color="#C5CBD4" />
+    <SolidColorBrush x:Key="Link" Color="#A6CEFF" />
+    <SolidColorBrush x:Key="Primary" Color="#2563EB" />
+    <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Accent" Color="#62A7FC" />
+    <SolidColorBrush x:Key="AccentText" Color="#ABD3FF" />
+    <SolidColorBrush x:Key="AccentTint" Color="#403B82F6" />
+    <SolidColorBrush x:Key="Success" Color="#22C55E" />
+    <SolidColorBrush x:Key="GoodBadge" Color="#37A05A" />
+    <SolidColorBrush x:Key="OnGoodBadge" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="OnSuccess" Color="#0F1A12" />
+    <SolidColorBrush x:Key="ToggleOn" Color="#5FA6FF" />
+    <SolidColorBrush x:Key="ControlBorder" Color="#9AA7B8" />
+    <SolidColorBrush x:Key="WarnBg" Color="#625637" />
+    <SolidColorBrush x:Key="WarnText" Color="#F3D98A" />
+    <SolidColorBrush x:Key="WarnBorder" Color="#B79D52" />
+    <SolidColorBrush x:Key="Danger" Color="#FFA19D" />
+    <SolidColorBrush x:Key="DangerBg" Color="#DC2626" />
+    <SolidColorBrush x:Key="DangerFg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DangerBorder" Color="#DC2626" />
+    <!-- Hazard stripes (Ted, 2026-12-06): the same yellow and black in every scheme, like a warning sign. -->
+    <SolidColorBrush x:Key="HazardYellow" Color="#F5C400" />
+    <SolidColorBrush x:Key="HazardBlack" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="ChipBg" Color="#455878" />
+    <SolidColorBrush x:Key="ChipText" Color="#ABD3FF" />
+    <SolidColorBrush x:Key="Brand1" Color="#F1F2F4" />
+    <SolidColorBrush x:Key="Brand2" Color="#62A7FC" />
+    <SolidColorBrush x:Key="FocusRing" Color="#62A7FC" />
+    <CornerRadius x:Key="Radius">8</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">10</CornerRadius>
+    <!-- Soft ring around a focused text box. -->
+    <SolidColorBrush x:Key="FocusGlow" Color="#403B82F6" />
+    <!-- Fredoka for all text in every color scheme (Ted, 0.9.7): Regular and SemiBold are built in, so bold text is the real
+         SemiBold face and switching schemes changes only colors and corners, never sizes. -->
+    <FontFamily x:Key="FontDisplay">pack://application:,,,/Assets/Fonts/#Fredoka</FontFamily>
+    <FontFamily x:Key="FontBody">pack://application:,,,/Assets/Fonts/#Fredoka</FontFamily>
+</ResourceDictionary>

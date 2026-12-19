@@ -1,0 +1,51 @@
+﻿<!-- Lagoon: pale sky-blue paper, deep navy text, ocean-blue buttons and aqua highlights (dusk mode: in between light and dark). Colors come only from the
+     theme tables in Ted's app standard; every control uses these keys, so nothing else holds a color. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Bg" Color="#28364C" />
+    <SolidColorBrush x:Key="Surface" Color="#30415E" />
+    <SolidColorBrush x:Key="SurfaceAlt" Color="#2B3C55" />
+    <!-- Tables: every other row, row hover, row separators and the column dividers you drag. -->
+    <SolidColorBrush x:Key="RowAlt" Color="#2B3C55" />
+    <SolidColorBrush x:Key="RowHover" Color="#2E2EC4E8" />
+    <SolidColorBrush x:Key="RowLine" Color="#405878" />
+    <SolidColorBrush x:Key="ColumnDivider" Color="#405878" />
+    <SolidColorBrush x:Key="Line" Color="#405878" />
+    <SolidColorBrush x:Key="Text" Color="#E8F1F8" />
+    <SolidColorBrush x:Key="Muted" Color="#9FB3C8" />
+    <SolidColorBrush x:Key="Link" Color="#6CD6FF" />
+    <SolidColorBrush x:Key="Primary" Color="#6CD6FF" />
+    <SolidColorBrush x:Key="OnPrimary" Color="#0A1424" />
+    <SolidColorBrush x:Key="Accent" Color="#2EC4E8" />
+    <SolidColorBrush x:Key="AccentText" Color="#6CD6FF" />
+    <SolidColorBrush x:Key="AccentTint" Color="#2E2EC4E8" />
+    <SolidColorBrush x:Key="Success" Color="#2DD4BF" />
+    <SolidColorBrush x:Key="GoodBadge" Color="#37A05A" />
+    <SolidColorBrush x:Key="OnGoodBadge" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="OnSuccess" Color="#0A1424" />
+    <SolidColorBrush x:Key="ToggleOn" Color="#2DD4BF" />
+    <SolidColorBrush x:Key="ControlBorder" Color="#6F8DB6" />
+    <SolidColorBrush x:Key="WarnBg" Color="#624E35" />
+    <SolidColorBrush x:Key="WarnText" Color="#F6C88A" />
+    <SolidColorBrush x:Key="WarnBorder" Color="#B8935D" />
+    <SolidColorBrush x:Key="Danger" Color="#FF8A80" />
+    <SolidColorBrush x:Key="DangerBg" Color="#C2362B" />
+    <SolidColorBrush x:Key="DangerFg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DangerBorder" Color="#C2362B" />
+    <!-- Hazard stripes (Ted, 2026-12-06): the same yellow and black in every scheme, like a warning sign. -->
+    <SolidColorBrush x:Key="HazardYellow" Color="#F5C400" />
+    <SolidColorBrush x:Key="HazardBlack" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="ChipBg" Color="#345875" />
+    <SolidColorBrush x:Key="ChipText" Color="#8EDCF5" />
+    <SolidColorBrush x:Key="Brand1" Color="#E8F1F8" />
+    <SolidColorBrush x:Key="Brand2" Color="#6CD6FF" />
+    <SolidColorBrush x:Key="FocusRing" Color="#6CD6FF" />
+    <CornerRadius x:Key="Radius">12</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">16</CornerRadius>
+    <!-- Soft ring around a focused text box (Honey, Classic and Lagoon). -->
+    <SolidColorBrush x:Key="FocusGlow" Color="#2E2EC4E8" />
+    <!-- Fredoka for all text in every color scheme (Ted, 0.9.7): Regular and SemiBold are built in, so bold text is the real
+         SemiBold face and switching schemes changes only colors and corners, never sizes. -->
+    <FontFamily x:Key="FontDisplay">pack://application:,,,/Assets/Fonts/#Fredoka</FontFamily>
+    <FontFamily x:Key="FontBody">pack://application:,,,/Assets/Fonts/#Fredoka</FontFamily>
+</ResourceDictionary>

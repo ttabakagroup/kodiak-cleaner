@@ -12,7 +12,7 @@ public class ThemeStandardTests
         ["honey-light"] = "HoneyLight", ["honey-dark"] = "HoneyDark", ["classic-light"] = "ClassicLight",
         ["classic-dark"] = "ClassicDark", ["glacier-light"] = "GlacierLight", ["glacier-dark"] = "GlacierDark",
         ["lagoon-light"] = "LagoonLight", ["lagoon-dark"] = "LagoonDark",
-        ["honey-dim"] = "HoneyDim", ["classic-dim"] = "ClassicDim", ["glacier-dim"] = "GlacierDim", ["lagoon-dim"] = "LagoonDim",
+        ["honey-dusk"] = "HoneyDusk", ["classic-dusk"] = "ClassicDusk", ["glacier-dusk"] = "GlacierDusk", ["lagoon-dusk"] = "LagoonDusk",
     };
 
     private static Dictionary<string, string> Xaml(string theme) =>
@@ -30,17 +30,17 @@ public class ThemeStandardTests
         }
         var t = Block(Regex.Escape("/* Honey light (default) */") + @"\s*:root");
         void Over(string sel) { foreach (var (k, v) in Block(Regex.Escape(sel))) t[k] = v; }
-        if (theme == "honey-dark") Over(":root[data-theme=\"dark\"]");
-        if (theme == "honey-dim") Over(":root[data-theme=\"dim\"]");
+        if (theme is "honey-dark" or "honey-dusk") Over(":root[data-theme=\"dark\"]");
+        if (theme == "honey-dusk") Over(":root[data-theme=\"dusk\"]");
         if (theme.StartsWith("classic")) Over(":root[data-palette=\"classic\"]");
-        if (theme == "classic-dark") Over(":root[data-palette=\"classic\"][data-theme=\"dark\"]");
-        if (theme == "classic-dim") Over(":root[data-palette=\"classic\"][data-theme=\"dim\"]");
+        if (theme is "classic-dark" or "classic-dusk") Over(":root[data-palette=\"classic\"][data-theme=\"dark\"]");
+        if (theme == "classic-dusk") Over(":root[data-palette=\"classic\"][data-theme=\"dusk\"]");
         if (theme.StartsWith("glacier")) Over(":root[data-palette=\"glacier\"]");
-        if (theme == "glacier-dark") Over(":root[data-palette=\"glacier\"][data-theme=\"dark\"]");
-        if (theme == "glacier-dim") Over(":root[data-palette=\"glacier\"][data-theme=\"dim\"]");
+        if (theme is "glacier-dark" or "glacier-dusk") Over(":root[data-palette=\"glacier\"][data-theme=\"dark\"]");
+        if (theme == "glacier-dusk") Over(":root[data-palette=\"glacier\"][data-theme=\"dusk\"]");
         if (theme.StartsWith("lagoon")) Over(":root[data-palette=\"lagoon\"]");
-        if (theme == "lagoon-dark") Over(":root[data-palette=\"lagoon\"][data-theme=\"dark\"]");
-        if (theme == "lagoon-dim") Over(":root[data-palette=\"lagoon\"][data-theme=\"dim\"]");
+        if (theme is "lagoon-dark" or "lagoon-dusk") Over(":root[data-palette=\"lagoon\"][data-theme=\"dark\"]");
+        if (theme == "lagoon-dusk") Over(":root[data-palette=\"lagoon\"][data-theme=\"dusk\"]");
         for (int i = 0; i < 3; i++)
             foreach (var (k, v) in t.ToList())
                 if (Regex.Match(v, @"^var\(--([\w-]+)\)$") is { Success: true } r) t[k] = t[r.Groups[1].Value];
@@ -74,7 +74,7 @@ public class ThemeStandardTests
     [InlineData("honey-light")] [InlineData("honey-dark")] [InlineData("classic-light")]
     [InlineData("classic-dark")] [InlineData("glacier-light")] [InlineData("glacier-dark")]
     [InlineData("lagoon-light")] [InlineData("lagoon-dark")]
-    [InlineData("honey-dim")] [InlineData("classic-dim")] [InlineData("glacier-dim")] [InlineData("lagoon-dim")]
+    [InlineData("honey-dusk")] [InlineData("classic-dusk")] [InlineData("glacier-dusk")] [InlineData("lagoon-dusk")]
     public void Every_theme_color_matches_the_standard(string theme)
     {
         var xaml = Xaml(theme);
@@ -155,25 +155,25 @@ public class ThemeStandardTests
 
     [Theory]
     [InlineData("honey")] [InlineData("classic")] [InlineData("glacier")] [InlineData("lagoon")]
-    public void Dim_is_softer_than_light_and_keeps_every_text_readable(string scheme)
+    public void Dusk_sits_between_light_and_dark_and_keeps_every_text_readable(string scheme)
     {
-        // Dim (Ted, 2026-12-19): an in-between mode that isn't so bright. Its grounds are darker than Light's but still light, so
-        // dark text stays; every text color reads at 4.5:1 and every control edge at 3:1 on each ground (no worse than Light).
+        // Dusk (Ted, 2026-12-19): an in-between mode that isn't as harsh. Its grounds are mid-tone, lighter than Dark's and darker
+        // than Light's, with light text; every text color reads at 4.5:1 and every control edge at 3:1 on each ground.
         var light = Xaml(scheme + "-light");
-        var dim = Xaml(scheme + "-dim");
+        var dusk = Xaml(scheme + "-dusk");
         var dark = Xaml(scheme + "-dark");
         foreach (var ground in new[] { "Bg", "Surface", "SurfaceAlt", "RowAlt" })
         {
-            Assert.True(AccentShades.Contrast(dim[ground], "#FFFFFF") > AccentShades.Contrast(light[ground], "#FFFFFF") + 0.3, $"{scheme} {ground} is not dimmer");
-            Assert.True(AccentShades.Contrast(dim[ground], "#000000") > AccentShades.Contrast(dark[ground], "#000000") + 5, $"{scheme} {ground} is too dark");
+            Assert.True(AccentShades.Contrast(dusk[ground], "#000000") > AccentShades.Contrast(dark[ground], "#000000") + 0.4, $"{scheme} {ground} is not lighter than Dark");
+            Assert.True(AccentShades.Contrast(dusk[ground], "#FFFFFF") > AccentShades.Contrast(light[ground], "#FFFFFF") + 3, $"{scheme} {ground} is too light");
             foreach (var text in new[] { "Text", "Muted", "Link", "AccentText" })
-                Assert.True(AccentShades.Contrast(dim[text], dim[ground]) >= 4.5, $"{scheme} dim {text} on {ground}");
+                Assert.True(AccentShades.Contrast(dusk[text], dusk[ground]) >= 4.5, $"{scheme} dusk {text} on {ground}");
             foreach (var edge in new[] { "ControlBorder", "FocusRing" })
-                Assert.True(AccentShades.Contrast(dim[edge], dim[ground]) >= Math.Min(3, AccentShades.Contrast(light[edge], light[ground])) - 0.01, $"{scheme} dim {edge} on {ground}");
+                Assert.True(AccentShades.Contrast(dusk[edge], dusk[ground]) >= Math.Min(3, AccentShades.Contrast(dark[edge], dark[ground])) - 0.01, $"{scheme} dusk {edge} on {ground}");
         }
-        Assert.True(AccentShades.Contrast(dim["ChipText"], dim["ChipBg"]) >= 4.5, $"{scheme} dim chip");
-        Assert.True(AccentShades.Contrast(dim["WarnText"], dim["WarnBg"]) >= 4.5, $"{scheme} dim warning");
-        Assert.True(AccentShades.Contrast(dim["OnPrimary"], dim["Primary"]) >= 4.5, $"{scheme} dim button label");
+        Assert.True(AccentShades.Contrast(dusk["ChipText"], dusk["ChipBg"]) >= 4.5, $"{scheme} dusk chip");
+        Assert.True(AccentShades.Contrast(dusk["WarnText"], dusk["WarnBg"]) >= 4.5, $"{scheme} dusk warning");
+        Assert.True(AccentShades.Contrast(dusk["OnPrimary"], dusk["Primary"]) >= 4.5, $"{scheme} dusk button label");
     }
 
     [Theory]
@@ -184,7 +184,7 @@ public class ThemeStandardTests
         foreach (var theme in Files.Keys)
         {
             var x = Xaml(theme);
-            var set = AccentShades.For(windows, new AccentGround(x["Bg"], x["Surface"], x["SurfaceAlt"], theme.EndsWith("dark")));
+            var set = AccentShades.For(windows, new AccentGround(x["Bg"], x["Surface"], x["SurfaceAlt"], theme.EndsWith("dark") || theme.EndsWith("dusk")));
             foreach (var ground in new[] { x["Bg"], x["Surface"], x["SurfaceAlt"] })
             {
                 Assert.True(AccentShades.Contrast(set.Accent, ground) >= 3, $"{theme} {windows}: accent");
