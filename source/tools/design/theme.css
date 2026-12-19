@@ -1,7 +1,8 @@
 /* Honey, Classic, Glacier and Lagoon themes, in that order. All pairs meet WCAG 2.2 AA (check with
    scripts/check_contrast.py). Honey is the free default; Classic via <html data-palette="classic">,
    Glacier via <html data-palette="glacier">, Lagoon via <html data-palette="lagoon">.
-   Light/dark follows the system unless <html data-theme="light|dark"> forces it.
+   Light/dark follows the system unless <html data-theme="light|dim|dark"> forces it. Dim is a softer light mode:
+   dimmer grounds, the light text colors darkened only as far as they need to stay AA on them.
    Each dark token list appears twice on purpose: once for the system setting, once for manual Dark. */
 
 /* Honey light (default) */
@@ -50,6 +51,14 @@
   --on-success:#1E1815;
 }
 
+/* Honey dim: a softer light mode, only when <html data-theme="dim"> picks it */
+:root[data-theme="dim"] {
+  color-scheme: light; --bg:#D1C9BE; --surface:#DED6CB; --surface-alt:#D7D0C5; --line:#C6BCAB; --row-alt:#D7D0C5;
+  --row-line:#C6BCAB; --column-divider:#C6BCAB; --muted:#615344; --accent:#B88515; --accent-text:#714D00;
+  --success:#627949; --toggle-on:#627949; --control-border:#996433; --focus-ring:#714D00; --warn-bg:#D7B8AD;
+  --warn-text:#8C2D17; --warn-border:#D7B8AD; --danger:#9C2C18; --chip-bg:#D5C19C; --chip-text:#754600;
+  --brand-2:#714D00;
+}
 /* Classic light (Supporter theme) */
 :root[data-palette="classic"] {
   color-scheme: light;
@@ -95,6 +104,13 @@
   --chip-bg:#23324D; --chip-text:#93BBFB; --brand-1:#F1F2F4; --brand-2:#60A5FA;
 }
 
+/* Classic dim: a softer light mode, only when <html data-theme="dim"> picks it */
+:root[data-palette="classic"][data-theme="dim"] {
+  color-scheme: light; --bg:#CED0D2; --surface:#D6D7DA; --surface-alt:#CCCED2; --line:#BEC2C7; --row-alt:#CACED3;
+  --row-line:#B8BEC5; --column-divider:#7E8997; --muted:#515862; --link:#143FC9; --accent-text:#143FC9;
+  --success:#00852D; --control-border:#6B727D; --warn-bg:#DBCE9F; --warn-border:#C29800; --danger:#B10F02;
+  --chip-bg:#C2C9DB; --chip-text:#143FC9; --brand-1:#1B1F24;
+}
 /* Glacier light (Supporter theme) */
 :root[data-palette="glacier"] {
   color-scheme: light;
@@ -138,6 +154,15 @@
   --chip-bg:#A9BDB4; --chip-text:#26301F; --brand-1:#EAEEEE; --brand-2:#EAEEEE;
 }
 
+/* Glacier dim: a softer light mode, only when <html data-theme="dim"> picks it */
+:root[data-palette="glacier"][data-theme="dim"] {
+  color-scheme: light; --bg:#CBCDCD; --surface:#CFD2D2; --surface-alt:#C4C9CA; --line:#B1BABE; --row-alt:#C4C9CA;
+  --row-line:#B1BABE; --column-divider:#B1BABE; --text:#3A4851; --muted:#54554E; --link:#34586A; --accent:#52788A;
+  --accent-text:#355768; --success:#52788A; --toggle-on:#34586A; --control-border:#60717A; --focus-ring:#355768;
+  --warn-bg:#CFD2D2; --warn-text:#694D47; --warn-border:#7E5A52; --danger:#694D47; --danger-bg:#D0D1D1;
+  --danger-fg:#694D47; --danger-border:#B3BABD; --chip-bg:#728B81; --chip-text:#182111; --brand-1:#3A4851;
+  --brand-2:#3A4851;
+}
 /* Lagoon light (Supporter theme) */
 :root[data-palette="lagoon"] {
   color-scheme: light;
@@ -183,6 +208,14 @@
   --chip-bg:#12324A; --chip-text:#8EDCF5; --brand-1:#E8F1F8; --brand-2:#5CC6F2;
 }
 
+/* Lagoon dim: a softer light mode, only when <html data-theme="dim"> picks it */
+:root[data-palette="lagoon"][data-theme="dim"] {
+  color-scheme: light; --bg:#CBD1D6; --surface:#D2D8DD; --surface-alt:#C1CCD4; --line:#ADBFCE; --row-alt:#C1CCD4;
+  --row-line:#ADBFCE; --column-divider:#ADBFCE; --muted:#46576C; --link:#003AE5; --accent:#0073C4;
+  --accent-text:#003AE5; --success:#007E74; --toggle-on:#007E74; --control-border:#5B728B; --focus-ring:#003AE5;
+  --warn-bg:#DBCAB6; --warn-text:#844500; --warn-border:#D19743; --danger:#A81711; --chip-bg:#B4CBD6;
+  --brand-1:#0B1630; --brand-2:#003AE5;
+}
 /* Shared component wiring */
 body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 var(--font); }
 h1,h2,h3 { font-weight:600; color:var(--text); } h2,h3 { font-family:var(--font-display); }

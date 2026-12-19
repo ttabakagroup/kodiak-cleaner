@@ -828,9 +828,10 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Light or Dark" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="Match Device follows the app mode set in Windows." Style="{StaticResource IntroText}" />
+                        <TextBlock Text="Match Device follows the app mode set in Windows. Dim is a softer light mode with grayer, less bright backgrounds, for when Light feels too bright and Dark too dark."
+                                   Style="{StaticResource IntroText}" />
                         <Border Style="{StaticResource SegmentHost}" Margin="0,12,0,0">
-                            <ItemsControl ItemsSource="{Binding Themes}">
+                            <ItemsControl ItemsSource="{Binding Themes}" AutomationProperties.Name="Light or Dark">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
@@ -842,6 +843,16 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
+                        <!-- Dim (Ted, 2026-12-19): Match Device can pick Dim instead of Light, so it still follows Windows without the bright white. -->
+                        <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding IsMatchDevice}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DimWhenLight}"
+                                      AutomationProperties.Name="Use Dim When Windows Is Light" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Use Dim When Windows Is Light" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="With Match Device, Kodiak Cleaner shows Dim instead of Light while Windows is in light mode, and Dark while Windows is in dark mode."
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}">

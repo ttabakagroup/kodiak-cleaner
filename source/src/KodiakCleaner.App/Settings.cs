@@ -4,12 +4,13 @@ using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
 
-/// <summary>Light or dark: Match Device (default), Light or Dark.</summary>
+/// <summary>Light or dark: Match Device (default), Light, Dim or Dark. Dim (Ted, 2026-12-19) is a softer light mode in between.</summary>
 public enum AppTheme
 {
     System,
     Light,
     Dark,
+    Dim,
 }
 
 /// <summary>Color scheme. Honey is the default and free; Classic, Glacier and Lagoon are Supporter themes.</summary>
@@ -233,6 +234,8 @@ public sealed class Settings
 
     // [Appearance]
     public AppTheme Theme { get; set; } = AppTheme.System;
+    /// <summary>Use Dim When Windows Is Light (<c>[Appearance] DimWhenLight</c>, Ted 2026-12-19): Match Device picks Dim instead of Light.</summary>
+    public bool DimWhenLight { get; set; }
     public Palette Palette { get; set; } = Palette.Honey;
     /// <summary>Optional accent color name (Windows, Blue, ...); "" keeps the color scheme's own accent.</summary>
     /// <summary>Logo dance and moving busy bars; off stops every animation (Ted, 0.8.10).</summary>
@@ -633,7 +636,8 @@ public sealed class Settings
         SettingsAToZ = string.Equals(ini.Get("General", "SettingsSort"), "AToZ", StringComparison.OrdinalIgnoreCase);
         ShowBetaNotice = ini.GetBool("General", "ShowBetaNotice", ShowBetaNotice);
 
-        Theme = Enum.TryParse<AppTheme>(ini.Get("Appearance", "Theme"), ignoreCase: true, out var t) ? t : Theme;
+        Theme = Enum.TryParse<AppTheme>(ini.Get("Appearance", "Theme"), ignoreCase: true, out var t) && Enum.IsDefined(t) ? t : Theme;
+        DimWhenLight = ini.GetBool("Appearance", "DimWhenLight", DimWhenLight);
         Palette = Enum.TryParse<Palette>(ini.Get("Appearance", "Palette"), ignoreCase: true, out var pal) ? pal : Palette;
         Accent = AccentColors.Migrate(ini.Get("Appearance", "Accent") ?? Accent);
         Animations = ini.GetBool("Appearance", "Animations", Animations);
@@ -835,6 +839,7 @@ public sealed class Settings
         ini.Set("General", "ShowBetaNotice", ShowBetaNotice);
 
         ini.Set("Appearance", "Theme", Theme.ToString());
+        ini.Set("Appearance", "DimWhenLight", DimWhenLight);
         ini.Set("Appearance", "Palette", Palette.ToString());
         ini.Set("Appearance", "Accent", Accent);
         ini.Set("Appearance", "Animations", Animations);

@@ -31,7 +31,7 @@ public class SchemePreviewTests
         {
             var keys = Keys(palette);
             Assert.Equal(3, keys.Length);
-            foreach (var mode in new[] { "Light", "Dark" })
+            foreach (var mode in new[] { "Light", "Dim", "Dark" })
             {
                 var colors = Colors(palette + mode);
                 foreach (var key in keys) Assert.True(colors.ContainsKey(key), $"{palette}{mode} has no {key}");
