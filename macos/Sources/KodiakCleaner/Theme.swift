@@ -8,6 +8,8 @@ import SwiftUI
 struct Theme {
     let scheme: String
     let dark: Bool
+    /// Dim (Windows 0.9.78): the softer light mode; `dark` stays false.
+    let dim: Bool
     let tokens: [String: String]
     let radius: CGFloat
     let radiusCard: CGFloat
@@ -18,12 +20,14 @@ struct Theme {
     /// Page edge padding: tighter at Settings > Appearance > Size > Compact (Windows 0.9.61).
     let pagePadding: CGFloat
 
-    init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28) {
+    init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28,
+         dim: Bool = false) {
         self.scheme = scheme
         self.scale = scale
         self.pagePadding = pagePadding
         self.dark = dark
-        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent)
+        self.dim = dim && !dark
+        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, dim: dim && !dark)
         let info = Themes.schemes[scheme] ?? Themes.schemes["honey"]!
         radius = info.radius
         radiusCard = info.radiusCard

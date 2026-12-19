@@ -127,8 +127,10 @@ public struct AppSettings: Codable, Equatable {
     public var showSystemTriggers = true
     // Appearance
     public var scheme = "honey"
-    /// "system", "light" or "dark"
+    /// "system", "light", "dim" or "dark". Dim (Windows 0.9.78) is a softer light mode in between.
     public var mode = "system"
+    /// Use Dim When the Mac Is Light (Windows 0.9.78 DimWhenLight): Match Device shows Dim instead of Light.
+    public var dimWhenLight = false
     public var accent = ""
     public var animations = true
     /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
@@ -287,6 +289,7 @@ public struct AppSettings: Codable, Equatable {
         showSystemTriggers = get(.showSystemTriggers, d.showSystemTriggers)
         scheme = get(.scheme, d.scheme)
         mode = get(.mode, d.mode)
+        dimWhenLight = get(.dimWhenLight, d.dimWhenLight)
         accent = get(.accent, d.accent)
         animations = get(.animations, d.animations)
         supporterCode = get(.supporterCode, d.supporterCode)
@@ -294,7 +297,7 @@ public struct AppSettings: Codable, Equatable {
         preview = get(.preview, d.preview)
         previewName = get(.previewName, d.previewName)
         if !Themes.schemeOrder.contains(scheme) { scheme = "honey" }
-        if !["system", "light", "dark"].contains(mode) { mode = "system" }
+        if !["system", "light", "dim", "dark"].contains(mode) { mode = "system" }
     }
 
     public static func load(from path: String = Paths.settingsFile) -> AppSettings {

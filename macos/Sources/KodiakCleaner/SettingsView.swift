@@ -625,8 +625,13 @@ private struct AppearanceSettings: View {
                       help: "Makes risky steps stand out (on at first): Clean Everything turns red, Advanced Cleaning gets a red frame, and danger warnings and questions before deleting get black-and-yellow stripes. Drive Wiper's Entire Drive always shows them, because it erases whole drives.",
                       isOn: $model.settings.strongDangerWarnings)
         }
-        Card(title: "Light or Dark", subtitle: "Match Device follows the appearance set in macOS.") {
-            Segmented(options: [("system", "Match Device"), ("light", "Light"), ("dark", "Dark")], selection: $model.settings.mode)
+        Card(title: "Light or Dark", subtitle: "Match Device follows the appearance set in macOS. Dim is a softer light mode with grayer, less bright backgrounds, for when Light feels too bright and Dark too dark.") {
+            Segmented(options: [("system", "Match Device"), ("light", "Light"), ("dim", "Dim"), ("dark", "Dark")], selection: $model.settings.mode)
+            // Dim (Windows 0.9.78): Match Device can show Dim instead of Light; grayed out (never hidden) for the other choices.
+            SwitchRow(title: "Use Dim When the Mac Is Light",
+                      help: "With Match Device, Kodiak Cleaner shows Dim instead of Light while macOS is in Light appearance, and Dark while it is in Dark.",
+                      isOn: $model.settings.dimWhenLight)
+                .disabled(model.settings.mode != "system")
         }
         Card(title: "Motion", subtitle: "Movement on screen: pages sliding in, switches gliding and progress that moves.") {
             SwitchRow(title: "Animations", help: "Fades and slides between pages. Turn off for a calmer, faster feel.",
@@ -686,7 +691,7 @@ private struct AppearanceSettings: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: 96, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: theme.radius).fill(LinearGradient(
-                colors: Themes.schemePreview(key, dark: theme.dark).map { Theme.color($0) }, startPoint: .leading, endPoint: .trailing)))
+                colors: Themes.schemePreview(key, dark: theme.dark, dim: theme.dim).map { Theme.color($0) }, startPoint: .leading, endPoint: .trailing)))
             .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(chosen ? theme.accent : theme.controlBorder, lineWidth: chosen ? 2 : 1))
         }
         .buttonStyle(TileStyle(radius: theme.radius))
@@ -697,7 +702,7 @@ private struct AppearanceSettings: View {
     private func swatch(_ name: String, scheme: String, chosen: Bool) -> some View {
         let own = Themes.schemeSwatch[scheme]
         let title = name.isEmpty ? (own != nil ? "Theme Accent (\(own!))" : "Theme Accent") : name
-        let hex = Themes.swatchColor(name, scheme: scheme, dark: theme.dark, systemAccentColor: model.systemAccent)
+        let hex = Themes.swatchColor(name, scheme: scheme, dark: theme.dark, systemAccentColor: model.systemAccent, dim: theme.dim)
         let color = Theme.color(hex)
         // The mark on a swatch uses whichever of the surface or text color stands out more on it.
         let mark = Themes.contrast(theme.tokens["surface"]!, hex) >= Themes.contrast(theme.tokens["text"]!, hex) ? theme.surface : theme.text

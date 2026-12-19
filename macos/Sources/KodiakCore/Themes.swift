@@ -1,6 +1,6 @@
 import Foundation
 
-/// Honey (default), Classic, Glacier and Lagoon color schemes, each light and dark, plus the optional accent colors.
+/// Honey (default), Classic, Glacier and Lagoon color schemes, each light, dim and dark, plus the optional accent colors.
 ///
 /// This is the only file that holds colors (tests/check_source.py enforces it). Only colors, fonts and corner radii
 /// differ between schemes; the pages use the token names and never a color of their own.
@@ -254,12 +254,49 @@ public enum Themes {
                 "accent_tint": tint, "primary": primary, "on_primary": "#FFFFFF"]
     }
 
-    /// The full token table for a scheme and mode, with an accent color laid over it when one is chosen.
+    // Dim (Ted, 2026-12-19): a softer light mode between Light and Dark. Each scheme's light colors with dimmer grounds, and the
+    // text and control colors darkened only as far as they need to stay readable on them (the same colors as the Windows
+    // edition's <Scheme>Dim.xaml and the Linux edition). Dim keeps dark text, so it is not a dark mode.
+    public static let dimColors: [String: [String: String]] = [
+        "honey": ["bg": "#D1C9BE", "surface": "#DED6CB", "surface_alt": "#D7D0C5", "row_alt": "#D7D0C5",
+            "row_line": "#C6BCAB", "column_divider": "#C6BCAB", "line": "#C6BCAB", "warn_bg": "#D7B8AD",
+            "warn_border": "#D7B8AD", "chip_bg": "#D5C19C", "muted": "#615344", "accent_text": "#714D00",
+            "accent": "#B88515", "control_border": "#996433", "success": "#627949", "toggle_on": "#627949",
+            "chip_text": "#754600", "warn_text": "#8C2D17", "danger": "#9C2C18", "brand_2": "#714D00",
+            "focus_ring": "#714D00"],
+        "classic": ["bg": "#CED0D2", "surface": "#D6D7DA", "surface_alt": "#CCCED2", "row_alt": "#CACED3",
+            "row_line": "#B8BEC5", "column_divider": "#7E8997", "line": "#BEC2C7", "warn_bg": "#DBCE9F",
+            "warn_border": "#C29800", "chip_bg": "#C2C9DB", "muted": "#515862", "link": "#143FC9",
+            "accent_text": "#143FC9", "control_border": "#6B727D", "success": "#00852D", "chip_text": "#143FC9",
+            "danger": "#B10F02", "brand_1": "#1B1F24"],
+        "glacier": ["bg": "#CBCDCD", "surface": "#CFD2D2", "surface_alt": "#C4C9CA", "row_alt": "#C4C9CA",
+            "row_line": "#B1BABE", "column_divider": "#B1BABE", "line": "#B1BABE", "warn_bg": "#CFD2D2",
+            "warn_border": "#7E5A52", "chip_bg": "#728B81", "danger_bg": "#D0D1D1", "danger_border": "#B3BABD",
+            "text": "#3A4851", "muted": "#54554E", "link": "#34586A", "accent_text": "#355768", "accent": "#52788A",
+            "control_border": "#60717A", "success": "#52788A", "chip_text": "#182111", "warn_text": "#694D47",
+            "danger": "#694D47", "danger_fg": "#694D47", "brand_1": "#3A4851", "brand_2": "#3A4851",
+            "toggle_on": "#34586A", "focus_ring": "#355768"],
+        "lagoon": ["bg": "#CBD1D6", "surface": "#D2D8DD", "surface_alt": "#C1CCD4", "row_alt": "#C1CCD4",
+            "row_line": "#ADBFCE", "column_divider": "#ADBFCE", "line": "#ADBFCE", "warn_bg": "#DBCAB6",
+            "warn_border": "#D19743", "chip_bg": "#B4CBD6", "muted": "#46576C", "link": "#003AE5",
+            "accent_text": "#003AE5", "accent": "#0073C4", "control_border": "#5B728B", "success": "#007E74",
+            "toggle_on": "#007E74", "warn_text": "#844500", "danger": "#A81711", "brand_1": "#0B1630",
+            "brand_2": "#003AE5", "focus_ring": "#003AE5"],
+    ]
+
+    /// A scheme's table for a mode: Dim is its light table with the dim colors laid over it.
+    public static func table(_ scheme: String, dark: Bool, dim: Bool = false) -> [String: String] {
+        let info = schemes[scheme] ?? schemes["honey"]!
+        if dark { return info.dark }
+        if dim { return info.light.merging(dimColors[scheme] ?? [:]) { _, new in new } }
+        return info.light
+    }
+
+    /// The full token table for a scheme and mode (dim: the softer light mode), with an accent color laid over it when one is chosen.
     public static func tokensFor(_ scheme: String, dark: Bool, accent: String = "",
-                                 systemAccentColor: String? = nil) -> [String: String] {
+                                 systemAccentColor: String? = nil, dim: Bool = false) -> [String: String] {
         let scheme = schemes[scheme] == nil ? "honey" : scheme
-        let info = schemes[scheme]!
-        var table = dark ? info.dark : info.light
+        var table = table(scheme, dark: dark, dim: dim)
         let accent = effectiveAccent(scheme, accent)
         let base: String? = accent.isEmpty ? nil
             : accent == systemAccent ? (systemAccentColor ?? defaultSystemAccent)
@@ -272,8 +309,9 @@ public enum Themes {
     }
 
     /// The color a swatch shows: the shade that accent gives in this scheme and mode.
-    public static func swatchColor(_ accent: String, scheme: String, dark: Bool, systemAccentColor: String? = nil) -> String {
-        tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccentColor)["accent"]!
+    public static func swatchColor(_ accent: String, scheme: String, dark: Bool, systemAccentColor: String? = nil,
+                                   dim: Bool = false) -> String {
+        tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccentColor, dim: dim)["accent"]!
     }
 
     /// The colors on each Color Scheme tile's strip (Ted, 0.8.15): primary, secondary and tertiary, a third each.
@@ -282,8 +320,8 @@ public enum Themes {
                                            "glacier": ["primary", "chip_bg", "bg"], "lagoon": ["primary", "success", "bg"]]
 
     /// Three colors a Color Scheme tile shows: its primary, secondary and tertiary (the page background).
-    public static func schemePreview(_ scheme: String, dark: Bool) -> [String] {
-        let table = dark ? schemes[scheme]!.dark : schemes[scheme]!.light
+    public static func schemePreview(_ scheme: String, dark: Bool, dim: Bool = false) -> [String] {
+        let table = table(scheme, dark: dark, dim: dim)
         return schemePreviewKeys[scheme]!.map { table[$0]! }
     }
 }
