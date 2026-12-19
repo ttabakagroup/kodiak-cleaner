@@ -127,11 +127,17 @@ public struct AppSettings: Codable, Equatable {
     public var showSystemTriggers = true
     // Appearance
     public var scheme = "honey"
-    /// "system", "light", "dusk", "dark" or "night". Dusk (Windows 0.9.78) is the in-between mode: mid-tone colors, light text.
-    /// Night (Windows 0.9.78) is warm amber on near-black with almost no blue light.
+    /// "system", "light", "medium" or "dark". Medium (Windows 0.9.78) is the in-between mode: mid-tone colors, light text.
     public var mode = "system"
     public var accent = ""
     public var animations = true
+    /// Night Light (Windows 0.9.78, Ted 2026-12-19): a blue-light filter over light, medium or dark. Warmth 1 Gentle, 2 Warm, 3 Warmest;
+    /// Only at Night shows it between the two hours (0-23).
+    public var nightLight = false
+    public var nightLightWarmth = 2
+    public var nightLightOnlyAtNight = false
+    public var nightLightFrom = 21
+    public var nightLightTo = 7
     /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
     public var textSize = 100
     /// Size: compact, medium or large (Windows 0.9.61 [Appearance] Size, Ted 2026-12-10; AppSize.swift).
@@ -290,12 +296,20 @@ public struct AppSettings: Codable, Equatable {
         mode = get(.mode, d.mode)
         accent = get(.accent, d.accent)
         animations = get(.animations, d.animations)
+        nightLight = get(.nightLight, d.nightLight)
+        nightLightWarmth = min(3, max(1, get(.nightLightWarmth, d.nightLightWarmth)))
+        nightLightOnlyAtNight = get(.nightLightOnlyAtNight, d.nightLightOnlyAtNight)
+        nightLightFrom = min(23, max(0, get(.nightLightFrom, d.nightLightFrom)))
+        nightLightTo = min(23, max(0, get(.nightLightTo, d.nightLightTo)))
         supporterCode = get(.supporterCode, d.supporterCode)
         showBadge = get(.showBadge, d.showBadge)
         preview = get(.preview, d.preview)
         previewName = get(.previewName, d.previewName)
         if !Themes.schemeOrder.contains(scheme) { scheme = "honey" }
-        if !["system", "light", "dusk", "dark", "night"].contains(mode) { mode = "system" }
+        // Review builds of 0.8.45 called Medium "dusk" and had a Night mode, which is now Night Light over Dark.
+        if mode == "dusk" { mode = "medium" }
+        if mode == "night" { mode = "dark"; nightLight = true }
+        if !["system", "light", "medium", "dark"].contains(mode) { mode = "system" }
     }
 
     public static func load(from path: String = Paths.settingsFile) -> AppSettings {

@@ -32,18 +32,18 @@ final class ThemeTests: XCTestCase {
     func testEverySchemeAndAccentPasses() {
         var checked = 0
         for scheme in Themes.schemeOrder {
-            for (dark, dusk, night) in [(false, false, false), (false, true, false), (true, false, false), (true, false, true)] {
+            for (dark, medium) in [(false, false), (false, true), (true, false)] {
                 for accent in Themes.accentNames(scheme) {
                     let systems: [String?] = accent == Themes.systemAccent ? ["#007AFF", "#FFC600", "#8C8C8C", "#E0383E"] : [nil]
                     for system in systems {
-                        let table = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: system, dusk: dusk, night: night)
-                        XCTAssertEqual(failures(table), [], "\(scheme) \(night ? "night" : dusk ? "dusk" : dark ? "dark" : "light") \(accent) \(system ?? "")")
+                        let table = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: system, medium: medium)
+                        XCTAssertEqual(failures(table), [], "\(scheme) \(medium ? "medium" : dark ? "dark" : "light") \(accent) \(system ?? "")")
                     }
                     checked += 1
                 }
             }
         }
-        XCTAssertEqual(checked, 4 * 4 * 9 - 4)  // Classic has no separate Blue swatch
+        XCTAssertEqual(checked, 4 * 3 * 9 - 3)  // Classic has no separate Blue swatch
     }
 
     /// The Swift port gives exactly the shades the Linux edition's themes.py (and the standard's accent.js) give.
@@ -80,37 +80,45 @@ final class ThemeTests: XCTestCase {
 
     func testEveryTokenDefined() {
         for scheme in Themes.schemeOrder {
-            for table in [Themes.schemes[scheme]!.light, Themes.table(scheme, dark: true, dusk: true), Themes.schemes[scheme]!.dark,
-                          Themes.table(scheme, dark: true, night: true)] {
+            for table in [Themes.schemes[scheme]!.light, Themes.table(scheme, dark: true, medium: true), Themes.schemes[scheme]!.dark] {
                 XCTAssertEqual(Set(table.keys), Set(Themes.tokens), scheme)
             }
         }
     }
 
-    /// Dusk (Windows 0.9.78) has exactly the Windows and Linux editions' colors, grounds between Light's and Dark's, known tokens only.
-    func testDuskMatchesTheOtherEditions() {
-        XCTAssertEqual(Themes.table("honey", dark: true, dusk: true)["bg"], "#463932")
-        XCTAssertEqual(Themes.table("lagoon", dark: true, dusk: true)["surface"], "#30415E")
+    /// Medium (Windows 0.9.78) has exactly the Windows and Linux editions' colors, grounds between Light's and Dark's, known tokens only.
+    func testMediumMatchesTheOtherEditions() {
+        XCTAssertEqual(Themes.table("honey", dark: true, medium: true)["bg"], "#463932")
+        XCTAssertEqual(Themes.table("lagoon", dark: true, medium: true)["surface"], "#30415E")
         for scheme in Themes.schemeOrder {
-            XCTAssertTrue(Set(Themes.duskColors[scheme]!.keys).isSubset(of: Set(Themes.tokens)), scheme)
-            let dark = Themes.schemes[scheme]!.dark, dusk = Themes.table(scheme, dark: true, dusk: true)
+            XCTAssertTrue(Set(Themes.mediumColors[scheme]!.keys).isSubset(of: Set(Themes.tokens)), scheme)
+            let dark = Themes.schemes[scheme]!.dark, medium = Themes.table(scheme, dark: true, medium: true)
             for ground in ["bg", "surface", "surface_alt"] {
-                XCTAssertGreaterThan(Themes.contrast(dusk[ground]!, "#000000"), Themes.contrast(dark[ground]!, "#000000") + 0.4, "\(scheme) \(ground)")
+                XCTAssertGreaterThan(Themes.contrast(medium[ground]!, "#000000"), Themes.contrast(dark[ground]!, "#000000") + 0.4, "\(scheme) \(ground)")
             }
         }
     }
 
-    /// Night (Windows 0.9.78): the Windows and Linux editions' colors, the same in every scheme, almost no blue, no accent laid over it.
-    func testNightIsWarmAndTheSameEverywhere() {
-        XCTAssertEqual(Themes.table("honey", dark: true, night: true)["bg"], "#17100A")
-        XCTAssertEqual(Themes.table("lagoon", dark: true, night: true)["text"], "#EFD2A6")
+    /// Night Light (Windows 0.9.78): less blue in every scheme and mode, pairs as readable as before; the same values as Windows/Linux.
+    func testNightLightWarmsAndStaysReadable() {
+        XCTAssertEqual(Themes.nightLightColor("#FFFFFF", level: 1), "#FFEDD4")
+        XCTAssertEqual(Themes.nightLightColor("#000000", level: 3), "#000000")
+        XCTAssertTrue(Themes.nightLightColor("rgba(217,164,65,0.16)", level: 2).hasSuffix(",0.16)"))
+        XCTAssertEqual(Themes.titleBarShade("#FFFFFF", dark: false), "#EDEDED")
+        XCTAssertEqual(Themes.titleBarShade("#1C1D21", dark: true), "#2E2F33")
+        XCTAssertTrue(Themes.nightLightOn(enabled: true, onlyAtNight: true, from: 21, to: 7, hour: 3))
+        XCTAssertFalse(Themes.nightLightOn(enabled: true, onlyAtNight: true, from: 21, to: 7, hour: 7))
         for scheme in Themes.schemeOrder {
-            let night = Themes.tokensFor(scheme, dark: true, accent: "Blue", night: true)
-            for (key, value) in Themes.nightColors { XCTAssertEqual(night[key], value, "\(scheme) \(key)") }
-        }
-        for (key, value) in Themes.nightColors where value.hasPrefix("#") {
-            let red = Int(value.dropFirst(1).prefix(2), radix: 16)!, blue = Int(value.dropFirst(5).prefix(2), radix: 16)!
-            XCTAssertLessThanOrEqual(Double(blue), Double(red) * 0.8 + 0.5, "night \(key) \(value)")
+            for (dark, medium) in [(false, false), (false, true), (true, false)] {
+                let before = Themes.tokensFor(scheme, dark: dark, medium: medium)
+                for (level, _) in Themes.nightLightLevels {
+                    let after = Themes.tokensFor(scheme, dark: dark, medium: medium, nightLight: level)
+                    for (fg, bg, need) in Themes.nightLightPairs {
+                        let target = min(need, Themes.contrast(before[fg]!, before[bg]!))
+                        XCTAssertGreaterThan(Themes.contrast(after[fg]!, after[bg]!), target - 0.01, "\(scheme) \(level) \(fg) on \(bg)")
+                    }
+                }
+            }
         }
     }
 

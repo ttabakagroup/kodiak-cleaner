@@ -8,6 +8,8 @@ public enum SettingsSearch {
     public static let groups: [[String]] = [
         ["dark", "night", "black", "dim", "dark mode", "night mode"],
         ["light", "bright", "white", "day", "light mode"],
+        ["night light", "blue light", "blue-light", "eye strain", "eyes", "warm", "warmth", "filter", "night mode", "evening", "sleep"],
+        ["medium", "dusk", "in between", "middle", "softer", "not so bright"],
         ["theme", "color scheme", "colour", "color", "colors", "appearance", "look", "skin", "style", "palette"],
         ["accent", "highlight", "tint", "color"],
         ["text size", "font", "zoom", "bigger", "smaller", "larger", "scale", "magnify", "readability", "dpi", "read"],

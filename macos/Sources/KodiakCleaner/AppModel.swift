@@ -190,6 +190,19 @@ final class AppModel: ObservableObject {
     @Published var showDonationBanner = false
     /// Fixes the look for screenshots (nil follows Light or Dark).
     @Published var forcedDark: Bool?
+    /// Night Light's warmth showing now (0 when off); the minute timer in startup() updates it when Only at Night switches.
+    @Published var nightLightShown = 0
+    private var nightLightTimer: Timer?
+
+    /// Night Light (Windows 0.9.78): its warmth when it shows now, always or only between its hours; 0 when off.
+    var nightLightLevel: Int {
+        Themes.nightLightOn(enabled: settings.nightLight, onlyAtNight: settings.nightLightOnlyAtNight, from: settings.nightLightFrom,
+                            to: settings.nightLightTo, hour: Calendar.current.component(.hour, from: Date())) ? settings.nightLightWarmth : 0
+    }
+
+    func refreshNightLight() {
+        if nightLightShown != nightLightLevel { nightLightShown = nightLightLevel }
+    }
 
     // Cleaner
     @Published var targets: [CleanTarget] = []
@@ -257,19 +270,17 @@ final class AppModel: ObservableObject {
         // Settings > Appearance > Size (Windows 0.9.61): Compact's smaller scale and Large's growth with the window on top of Text Size.
         let size = AppSize.parse(settings.appSize)
         let shownDark = forcedDark ?? dark
-        // Dusk (Windows 0.9.78): the in-between mode, picked outright; the app's appearance is Dark then.
-        let dusk = forcedDark == nil && settings.mode == "dusk"
-        // Night (Windows 0.9.78): warm amber with almost no blue light, picked outright; the app's appearance is Dark then.
-        let night = forcedDark == nil && settings.mode == "night"
+        // Medium (Windows 0.9.78): the in-between mode, picked outright; the app's appearance is Dark then.
+        let medium = forcedDark == nil && settings.mode == "medium"
         return Theme(scheme: scheme, dark: shownDark, accent: settings.accent, systemAccent: systemAccent,
                      scale: CGFloat(settings.textSize) / 100 * CGFloat(AppSize.scale(size)) * CGFloat(size == "large" ? largeExtra : 1),
-                     pagePadding: CGFloat(AppSize.pagePadding(size)), dusk: dusk, night: night)
+                     pagePadding: CGFloat(AppSize.pagePadding(size)), medium: medium, nightLight: nightLightLevel)
     }
 
     func applyAppearance() {
         switch settings.mode {
         case "light": NSApp.appearance = NSAppearance(named: .aqua)
-        case "dark", "dusk", "night": NSApp.appearance = NSAppearance(named: .darkAqua)
+        case "dark", "medium": NSApp.appearance = NSAppearance(named: .darkAqua)
         default: NSApp.appearance = nil
         }
     }
@@ -685,6 +696,10 @@ final class AppModel: ObservableObject {
         applyAppearance()
         guard !startedUp else { return }
         startedUp = true
+        nightLightShown = nightLightLevel
+        nightLightTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            DispatchQueue.main.async { self?.refreshNightLight() }
+        }
         // Open Tools In: Drive Health keeps its own last view (driveHealthAdvanced); Simple or Advanced overrides it.
         if settings.openToolsIn != "last" { settings.driveHealthAdvanced = settings.openToolsIn == "advanced" }
         if !AppModel.isAutomatedRun {

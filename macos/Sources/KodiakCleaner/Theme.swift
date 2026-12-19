@@ -8,10 +8,8 @@ import SwiftUI
 struct Theme {
     let scheme: String
     let dark: Bool
-    /// Dusk (Windows 0.9.78): the in-between mode; `dark` is true too, since its text is light.
-    let dusk: Bool
-    /// Night (Windows 0.9.78): warm amber with almost no blue light, the same in every scheme; `dark` is true too.
-    let night: Bool
+    /// Medium (Windows 0.9.78): the in-between mode; `dark` is true too, since its text is light.
+    let medium: Bool
     let tokens: [String: String]
     let radius: CGFloat
     let radiusCard: CGFloat
@@ -23,14 +21,14 @@ struct Theme {
     let pagePadding: CGFloat
 
     init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28,
-         dusk: Bool = false, night: Bool = false) {
+         medium: Bool = false, nightLight: Int = 0) {
         self.scheme = scheme
         self.scale = scale
         self.pagePadding = pagePadding
-        self.dark = dark || dusk || night
-        self.dusk = dusk
-        self.night = night
-        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, dusk: dusk, night: night)
+        self.dark = dark || medium
+        self.medium = medium
+        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, medium: medium,
+                                  nightLight: nightLight)
         let info = Themes.schemes[scheme] ?? Themes.schemes["honey"]!
         radius = info.radius
         radiusCard = info.radiusCard
@@ -52,6 +50,8 @@ struct Theme {
     var rowHover: Color { self["row_hover"] }
     var rowLine: Color { self["row_line"] }
     var line: Color { self["line"] }
+    /// The title bar's color: the page a step darker, or lighter on a near-black page (Ted, 2026-12-19).
+    var titleBarHex: String { Themes.titleBarShade(tokens["bg"] ?? tokens["surface"] ?? "", dark: dark) }
     var text: Color { self["text"] }
     var muted: Color { self["muted"] }
     var link: Color { self["link"] }

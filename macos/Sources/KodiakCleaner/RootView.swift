@@ -1,3 +1,4 @@
+import AppKit
 import KodiakCore
 import SwiftUI
 
@@ -10,11 +11,33 @@ struct Themed<Content: View>: View {
 
     var body: some View {
         let theme = model.theme(dark: colorScheme == .dark)
-        content
+        // The title bar stands apart from the page in every mode (Ted, 2026-12-19): a step darker (lighter on near-black) and a line.
+        VStack(spacing: 0) {
+            Rectangle().fill(theme.line).frame(height: 1)
+            content
+        }
+            .background(TitleBarColor(hex: theme.titleBarHex))
             .environment(\.theme, theme)
             .tint(theme.accent)
             .environment(\.motion, model.settings.animations && !reduceMotion && !Motion.still)
             .transaction { if !model.settings.animations { $0.animation = nil } }
+    }
+}
+
+/// Colors the window's title bar: the window is drawn under a transparent title bar, in the title bar shade.
+struct TitleBarColor: NSViewRepresentable {
+    let hex: String
+
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        let c = Themes.parse(hex)
+        let color = NSColor(srgbRed: c.r / 255, green: c.g / 255, blue: c.b / 255, alpha: 1)
+        DispatchQueue.main.async {
+            guard let window = view.window else { return }
+            window.titlebarAppearsTransparent = true
+            window.backgroundColor = color
+        }
     }
 }
 

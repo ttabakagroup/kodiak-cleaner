@@ -5,8 +5,9 @@
 ### New
 - Choose What Starts replaces the Keep List, as the Windows edition 0.9.78: tick Allowed for every launch agent of yours that should start with this Mac; Turn Off the Rest turns off everything else that's on, and Allow Everything That's On ticks Allowed for all of it. Open it from Startup or Triggers.
 - Startup Guard keeps off a program that keeps coming back. Once a program turns itself back on after being turned off or removed, its Startup Guard tick asks whether to keep it from starting again: every place it starts from is turned off now, and Startup Guard, a launch agent that runs when you log in and again three minutes later, turns it off again wherever it put itself back. Tick it in Choose What Starts or use an entry's menu on Startup or Triggers; untick it to undo. Hover a row to see every place it starts from.
-- Dusk, a fourth choice under Settings > Appearance > Light or Dark, as the Windows edition 0.9.78: in between Light and Dark, with softer mid-tone colors and light text (warm brown in Honey, slate blue in Lagoon), for when Light feels too bright and Dark too dark. It works with every color scheme and accent color.
-- Night, a fifth choice in Light or Dark, as the Windows edition 0.9.78: a night light (blue-light filter) look, warm amber text on near-black with almost no blue light, for late at night. It looks the same in every color scheme and doesn't use the accent color; the scheme tiles still show each scheme's Dark colors.
+- Settings > Appearance > Light or Dark is now Light, Medium or Dark, as the Windows edition 0.9.78, with Medium in between: softer mid-tone colors and light text (warm brown in Honey, slate blue in Lagoon), for when Light feels too bright and Dark too dark. It works with every color scheme and accent color.
+- Night Light (Settings > Appearance), as the Windows edition 0.9.78: a blue-light filter that warms every color in Kodiak Cleaner over Light, Medium or Dark, keeping your color scheme and accent color, with text as readable as before. Choose Gentle, Warm or Warmest, and turn on Only at Night to have it come on by itself from 9 PM to 7 AM, or the hours you pick.
+- The title bar stands apart from the page in every mode: a shade darker than the page (a shade lighter on a very dark page), with a line under it.
 
 ## [0.8.44 Dev] - 2026-12-17
 

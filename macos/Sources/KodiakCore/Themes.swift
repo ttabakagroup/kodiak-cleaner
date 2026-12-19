@@ -1,6 +1,6 @@
 import Foundation
 
-/// Honey (default), Classic, Glacier and Lagoon color schemes, each light, dusk and dark, one shared Night, plus the accent colors.
+/// Honey (default), Classic, Glacier and Lagoon color schemes, each light, medium and dark, plus the optional accent colors.
 ///
 /// This is the only file that holds colors (tests/check_source.py enforces it). Only colors, fonts and corner radii
 /// differ between schemes; the pages use the token names and never a color of their own.
@@ -254,10 +254,10 @@ public enum Themes {
                 "accent_tint": tint, "primary": primary, "on_primary": "#FFFFFF"]
     }
 
-    // Dusk (Ted, 2026-12-19): the in-between mode. Each scheme's dark colors on mid-tone grounds (warm brown in Honey, slate blue
+    // Medium (Ted, 2026-12-19): the in-between mode. Each scheme's dark colors on mid-tone grounds (warm brown in Honey, slate blue
     // in Lagoon), with the text and control colors lightened only as far as they need to stay readable on them (the same colors as
-    // the Windows edition's <Scheme>Dusk.xaml and the Linux edition). Dusk has light text, so it counts as dark.
-    public static let duskColors: [String: [String: String]] = [
+    // the Windows edition's <Scheme>Medium.xaml and the Linux edition). Medium has light text, so it counts as dark.
+    public static let mediumColors: [String: [String: String]] = [
         "honey": ["bg": "#463932", "surface": "#57453D", "surface_alt": "#4E3E35", "row_alt": "#4E3E35",
             "row_line": "#695141", "column_divider": "#695141", "line": "#695141", "warn_bg": "#754E44",
             "warn_border": "#754E44", "chip_bg": "#73603F", "muted": "#C2B6A9", "link": "#FFC96C",
@@ -280,36 +280,21 @@ public enum Themes {
             "link": "#6CD6FF", "brand_2": "#6CD6FF", "focus_ring": "#6CD6FF", "primary": "#6CD6FF"],
     ]
 
-    // Night (Ted, 2026-12-19): a night light / blue-light filter look. Warm amber on near-black with almost no blue light, the same
-    // colors in every scheme (corners and fonts stay the scheme's own) and no accent color laid over it. The same colors as the
-    // Windows edition's <Scheme>Night.xaml and the Linux edition. It counts as dark.
-    public static let nightColors: [String: String] = [
-        "bg": "#17100A", "surface": "#231911", "surface_alt": "#1D150E", "row_alt": "#1D150E",
-        "row_hover": "rgba(232,150,60,0.16)", "row_line": "#36281C", "column_divider": "#36281C", "line": "#36281C",
-        "text": "#EFD2A6", "muted": "#C2A27A", "link": "#F2A65A", "primary": "#F2A65A", "on_primary": "#17100A",
-        "accent": "#E8963C", "accent_text": "#F2A65A", "accent_tint": "rgba(232,150,60,0.16)", "success": "#B8B04E",
-        "on_success": "#17100A", "toggle_on": "#E8963C", "control_border": "#8C6C4A", "focus_ring": "#F2A65A",
-        "warn_bg": "#3A1E12", "warn_text": "#F5A27A", "warn_border": "#3A1E12", "danger": "#F5927A",
-        "danger_bg": "#B4432E", "danger_fg": "#FFE8C8", "danger_border": "#B4432E", "chip_bg": "#3D2A14",
-        "chip_text": "#F2C27A", "brand_1": "#EFD2A6", "brand_2": "#F2A65A",
-    ]
-
-    /// A scheme's table for a mode: Dusk is its dark table with the dusk colors laid over it, Night the same with the night colors.
-    public static func table(_ scheme: String, dark: Bool, dusk: Bool = false, night: Bool = false) -> [String: String] {
+    /// A scheme's table for a mode: Medium is its dark table with the medium colors laid over it.
+    public static func table(_ scheme: String, dark: Bool, medium: Bool = false) -> [String: String] {
         let info = schemes[scheme] ?? schemes["honey"]!
-        if night { return info.dark.merging(nightColors) { _, new in new } }
-        if dusk { return info.dark.merging(duskColors[scheme] ?? [:]) { _, new in new } }
+        if medium { return info.dark.merging(mediumColors[scheme] ?? [:]) { _, new in new } }
         return dark ? info.dark : info.light
     }
 
-    /// The full token table for a scheme and mode (dusk: the in-between mode; night: the warm low blue light mode; both count as
-    /// dark), with an accent color laid over it when one is chosen. Night keeps its own colors and takes no accent color.
+    /// The full token table for a scheme and mode (medium: the in-between mode, which counts as dark), with an accent color laid
+    /// over it when one is chosen.
     public static func tokensFor(_ scheme: String, dark: Bool, accent: String = "",
-                                 systemAccentColor: String? = nil, dusk: Bool = false, night: Bool = false) -> [String: String] {
+                                 systemAccentColor: String? = nil, medium: Bool = false, nightLight: Int = 0) -> [String: String] {
         let scheme = schemes[scheme] == nil ? "honey" : scheme
-        var table = table(scheme, dark: dark, dusk: dusk, night: night)
-        let dark = dark || dusk || night
-        let accent = night ? "" : effectiveAccent(scheme, accent)
+        var table = table(scheme, dark: dark, medium: medium)
+        let dark = dark || medium
+        let accent = effectiveAccent(scheme, accent)
         let base: String? = accent.isEmpty ? nil
             : accent == systemAccent ? (systemAccentColor ?? defaultSystemAccent)
             : accents.first(where: { $0.0 == accent })?.1
@@ -317,14 +302,13 @@ public enum Themes {
             table.merge(accentTokens(base, table: table, dark: dark)) { _, new in new }
             if scheme != "classic" { table["row_hover"] = table["accent_tint"] }
         }
-        return table
+        return nightLight > 0 ? Themes.nightLight(table, level: nightLight) : table
     }
 
-    /// The color a swatch shows: the shade that accent gives in this scheme and mode. Night takes no accent, so its swatches
-    /// show the Dark shades.
+    /// The color a swatch shows: the shade that accent gives in this scheme and mode.
     public static func swatchColor(_ accent: String, scheme: String, dark: Bool, systemAccentColor: String? = nil,
-                                   dusk: Bool = false, night: Bool = false) -> String {
-        tokensFor(scheme, dark: dark || night, accent: accent, systemAccentColor: systemAccentColor, dusk: dusk)["accent"]!
+                                   medium: Bool = false) -> String {
+        tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccentColor, medium: medium)["accent"]!
     }
 
     /// The colors on each Color Scheme tile's strip (Ted, 0.8.15): primary, secondary and tertiary, a third each.
@@ -332,10 +316,105 @@ public enum Themes {
     public static let schemePreviewKeys = ["honey": ["primary", "accent", "bg"], "classic": ["primary", "text", "bg"],
                                            "glacier": ["primary", "chip_bg", "bg"], "lagoon": ["primary", "success", "bg"]]
 
-    /// Three colors a Color Scheme tile shows: its primary, secondary and tertiary (the page background). Night looks the same
-    /// in every scheme, so its tiles show the Dark colors instead.
-    public static func schemePreview(_ scheme: String, dark: Bool, dusk: Bool = false, night: Bool = false) -> [String] {
-        let table = table(scheme, dark: dark || night, dusk: dusk)
+    /// Three colors a Color Scheme tile shows: its primary, secondary and tertiary (the page background).
+    public static func schemePreview(_ scheme: String, dark: Bool, medium: Bool = false) -> [String] {
+        let table = table(scheme, dark: dark, medium: medium)
         return schemePreviewKeys[scheme]!.map { table[$0]! }
+    }
+
+    // MARK: Night Light (Windows 0.9.78, Ted 2026-12-19): a blue-light filter over light, medium or dark that keeps the scheme.
+    // The same math as the Windows edition's Core NightLight and the Linux edition's themes.night_light.
+
+    public static let nightLightLevels: [(Int, String)] = [(1, "Gentle"), (2, "Warm"), (3, "Warmest")]
+    /// Green and blue gains: warm light at about 5000 K, 4300 K and 3400 K.
+    public static let nightLightGains: [Int: (Double, Double)] = [1: (0.93, 0.83), 2: (0.86, 0.70), 3: (0.77, 0.53)]
+    public static let nightLightPairs: [(String, String, Double)] = [
+        ("text", "bg", 4.5), ("text", "surface", 4.5), ("text", "surface_alt", 4.5), ("text", "row_alt", 4.5),
+        ("muted", "bg", 4.5), ("muted", "surface", 4.5), ("muted", "surface_alt", 4.5), ("muted", "row_alt", 4.5),
+        ("link", "bg", 4.5), ("link", "surface", 4.5), ("link", "surface_alt", 4.5),
+        ("accent_text", "bg", 4.5), ("accent_text", "surface", 4.5), ("on_primary", "primary", 4.5),
+        ("danger", "bg", 4.5), ("danger", "surface", 4.5), ("danger_fg", "danger_bg", 4.5), ("warn_text", "warn_bg", 4.5),
+        ("chip_text", "chip_bg", 4.5),
+        ("control_border", "surface", 3), ("control_border", "surface_alt", 3), ("control_border", "bg", 3),
+        ("focus_ring", "bg", 3), ("focus_ring", "surface", 3), ("focus_ring", "surface_alt", 3),
+        ("toggle_on", "surface", 3), ("toggle_on", "surface_alt", 3), ("success", "surface", 3), ("on_success", "success", 3),
+    ]
+
+    private static func nlLin(_ v: Double) -> Double { let x = v / 255; return x <= 0.03928 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+    private static func nlUnlin(_ v: Double) -> Double { 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055) }
+    private static func nlLum(_ c: [Double]) -> Double { 0.2126 * nlLin(c[0]) + 0.7152 * nlLin(c[1]) + 0.0722 * nlLin(c[2]) }
+
+    /// Channels of #RRGGBB or rgba(r,g,b,a), and a function that writes new channels back in the same format (alpha kept).
+    private static func nlParse(_ color: String) -> ([Double], ([Double]) -> String) {
+        let t = color.trimmingCharacters(in: .whitespaces)
+        func clamp(_ v: Double) -> Int { Int(max(0, min(255, v)) + 0.5) }
+        if t.hasPrefix("rgba(") {
+            let parts = t.dropFirst(5).dropLast().split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            let rgb = parts.prefix(3).map { Double($0) ?? 0 }
+            let alpha = parts.count > 3 ? parts[3] : "1"
+            return (rgb, { c in "rgba(\(clamp(c[0])),\(clamp(c[1])),\(clamp(c[2])),\(alpha))" })
+        }
+        let h = Array(t.hasPrefix("#") ? String(t.dropFirst()) : t)
+        let rgb = stride(from: 0, to: 6, by: 2).map { Double(Int(String(h[$0..<$0 + 2]), radix: 16) ?? 0) }
+        return (rgb, { c in "#" + c.map { String(format: "%02X", clamp($0)) }.joined() })
+    }
+
+    /// One color warmed: green and blue turned down, then brightened back toward its old brightness without changing hue.
+    public static func nightLightColor(_ color: String, level: Int) -> String {
+        let (c, write) = nlParse(color)
+        let (gg, gb) = nightLightGains[level] ?? nightLightGains[2]!
+        let before = nlLum(c)
+        let lin = [nlLin(c[0]), nlLin(c[1] * gg), nlLin(c[2] * gb)]
+        let after = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+        var k = after > 0 ? before / after : 1
+        let high = lin.max()!
+        if high > 0 && high * k > 1 { k = 1 / high }
+        return write(lin.map { nlUnlin($0 * k) })
+    }
+
+    private static func nlContrast(_ a: String, _ b: String) -> Double {
+        let x = nlLum(nlParse(a).0), y = nlLum(nlParse(b).0)
+        return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+    }
+
+    private static func nlFit(_ fg: String, _ bg: String, _ target: Double) -> String {
+        if nlContrast(fg, bg) >= target - 0.005 { return fg }
+        let (c, write) = nlParse(fg)
+        let darker = nlLum(nlParse(bg).0) > nlLum(c)
+        let lin = c.map { nlLin($0) }
+        var result = fg
+        for i in 1...100 {
+            let k = darker ? 1 - Double(i) * 0.01 : 1 + Double(i) * 0.03
+            result = write(lin.map { nlUnlin(min(1, (darker ? $0 : max($0, 0.0005)) * k)) })
+            if nlContrast(result, bg) >= target - 0.005 { return result }
+        }
+        return result
+    }
+
+    /// Every color of a token table warmed, with the pairs kept at least as readable as before (or as AA asks).
+    public static func nightLight(_ colors: [String: String], level: Int) -> [String: String] {
+        var warm = colors.mapValues { nightLightColor($0, level: level) }
+        for _ in 0..<2 {
+            for (fg, bg, need) in nightLightPairs {
+                guard let f = warm[fg], let b = warm[bg], let f0 = colors[fg], let b0 = colors[bg] else { continue }
+                warm[fg] = nlFit(f, b, min(need, nlContrast(f0, b0)))
+            }
+        }
+        return warm
+    }
+
+    /// Whether Night Light shows now: always when on, or only between the two hours with Only at Night.
+    public static func nightLightOn(enabled: Bool, onlyAtNight: Bool, from: Int, to: Int, hour: Int) -> Bool {
+        if !enabled { return false }
+        if !onlyAtNight || from == to { return true }
+        return from < to ? (hour >= from && hour < to) : (hour >= from || hour < to)
+    }
+
+    /// The window's title bar color (Ted, 2026-12-19, all modes): the page a step darker (7% in light, 35% in medium), or on a
+    /// near-black dark page a step lighter (8% toward white). The same as Windows' Core TitleBar.Shade.
+    public static func titleBarShade(_ bg: String, dark: Bool) -> String {
+        let (c, write) = nlParse(bg)
+        let nearBlack = nlContrast(write(c), "#000000") < 1.5
+        return write(c.map { !dark ? $0 * 0.93 : nearBlack ? $0 + (255 - $0) * 0.08 : $0 * 0.65 })
     }
 }
