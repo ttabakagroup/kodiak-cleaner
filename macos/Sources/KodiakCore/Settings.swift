@@ -138,6 +138,10 @@ public struct AppSettings: Codable, Equatable {
     public var nightLightOnlyAtNight = false
     public var nightLightFrom = 21
     public var nightLightTo = 7
+    /// Window Style (Windows 0.9.78, Ted 2026-12-19, from Kodiak Snap): solid, gradient, glass, gradient-glass or liquid-glass
+    /// (WindowLooks.swift), and the glass styles' backdrop, mica or acrylic.
+    public var windowStyle = "solid"
+    public var glassBackdrop = "mica"
     /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
     public var textSize = 100
     /// Size: compact, medium or large (Windows 0.9.61 [Appearance] Size, Ted 2026-12-10; AppSize.swift).
@@ -301,6 +305,8 @@ public struct AppSettings: Codable, Equatable {
         nightLightOnlyAtNight = get(.nightLightOnlyAtNight, d.nightLightOnlyAtNight)
         nightLightFrom = min(23, max(0, get(.nightLightFrom, d.nightLightFrom)))
         nightLightTo = min(23, max(0, get(.nightLightTo, d.nightLightTo)))
+        windowStyle = WindowLooks.effective(get(.windowStyle, d.windowStyle), supporter: true)
+        glassBackdrop = get(.glassBackdrop, d.glassBackdrop) == "acrylic" ? "acrylic" : "mica"
         supporterCode = get(.supporterCode, d.supporterCode)
         showBadge = get(.showBadge, d.showBadge)
         preview = get(.preview, d.preview)

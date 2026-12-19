@@ -16,7 +16,10 @@ struct Themed<Content: View>: View {
             Rectangle().fill(theme.line).frame(height: 1)
             content
         }
-            .background(TitleBarColor(hex: theme.titleBarHex))
+            // Window Style (Windows 0.9.78): the window's fill, over macOS's frosted material for the glass styles, reaching up
+            // under the title bar so it's frosted too.
+            .background(WindowBackground().ignoresSafeArea())
+            .background(TitleBarColor(hex: theme.titleBarHex, glass: theme.isGlass))
             .environment(\.theme, theme)
             .tint(theme.accent)
             .environment(\.motion, model.settings.animations && !reduceMotion && !Motion.still)
@@ -24,9 +27,39 @@ struct Themed<Content: View>: View {
     }
 }
 
-/// Colors the window's title bar: the window is drawn under a transparent title bar, in the title bar shade.
+/// The window's background in the Window Style: its fill, and for the glass styles macOS's own material behind it (Glass Backdrop:
+/// Mica is the soft window-background material, Acrylic the more see-through HUD material).
+struct WindowBackground: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ZStack {
+            if theme.isGlass { FrostedMaterial(acrylic: theme.glassBackdrop == "acrylic") }
+            Rectangle().fill(theme.windowFill)
+        }
+    }
+}
+
+struct FrostedMaterial: NSViewRepresentable {
+    let acrylic: Bool
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+        view.material = acrylic ? .hudWindow : .underWindowBackground
+    }
+}
+
+/// Colors the window's title bar: the window is drawn under a transparent title bar, in the title bar shade. With a glass style the
+/// window is see-through and its content (the frosted background) reaches under the title bar.
 struct TitleBarColor: NSViewRepresentable {
     let hex: String
+    var glass = false
 
     func makeNSView(context: Context) -> NSView { NSView() }
 
@@ -36,7 +69,9 @@ struct TitleBarColor: NSViewRepresentable {
         DispatchQueue.main.async {
             guard let window = view.window else { return }
             window.titlebarAppearsTransparent = true
-            window.backgroundColor = color
+            window.isOpaque = !glass
+            window.backgroundColor = glass ? .clear : color
+            if glass { window.styleMask.insert(.fullSizeContentView) } else { window.styleMask.remove(.fullSizeContentView) }
         }
     }
 }
@@ -92,9 +127,7 @@ struct MainLayout: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(theme.bg)
         }
-        .background(theme.bg)
         // Settings > Appearance > Size > Large grows everything with the window (Windows 0.9.61).
         .background(GeometryReader { g in
             Color.clear

@@ -274,7 +274,10 @@ final class AppModel: ObservableObject {
         let medium = forcedDark == nil && settings.mode == "medium"
         return Theme(scheme: scheme, dark: shownDark, accent: settings.accent, systemAccent: systemAccent,
                      scale: CGFloat(settings.textSize) / 100 * CGFloat(AppSize.scale(size)) * CGFloat(size == "large" ? largeExtra : 1),
-                     pagePadding: CGFloat(AppSize.pagePadding(size)), medium: medium, nightLight: nightLightLevel)
+                     pagePadding: CGFloat(AppSize.pagePadding(size)), medium: medium, nightLight: nightLightLevel,
+                     windowStyle: WindowLooks.effective(settings.windowStyle, supporter: plan.isSupporter,
+                                                        glassAvailable: !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency),
+                     glassBackdrop: settings.glassBackdrop)
     }
 
     func applyAppearance() {

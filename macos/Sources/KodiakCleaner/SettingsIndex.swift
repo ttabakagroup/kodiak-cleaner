@@ -79,6 +79,8 @@ enum SettingsIndex {
         (.appearance, false, "From and To", "9 PM to 7 AM at first."),
         (.appearance, true, "Size", "How much room Kodiak Cleaner takes. Medium suits most screens."),
         (.appearance, true, "Text Size", "Makes every word in Kodiak Cleaner bigger or smaller, from 80% to 200%."),
+        (.appearance, true, "Window Style", "How the windows, sidebar and cards are drawn. The glass styles let your desktop show softly through frosted panels; Liquid Glass adds rounder corners, bright edges and a soft light that follows the pointer. Text stays easy to read in every style."),
+        (.appearance, false, "Glass Backdrop", "What shows through the glass styles. Mica (the usual choice) is soft and tinted by your wallpaper; Acrylic blurs whatever is behind the window."),
         (.supporter, true, "Free", ""),
         (.supporter, true, "Supporter", ""),
         (.supporter, true, "Support Kodiak Cleaner", "Supporting is optional. Every cleaning feature works without it. A one-time $10 or more unlocks the Supporter color schemes; your code arrives by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/."),

@@ -19,9 +19,15 @@ struct Theme {
     let scale: CGFloat
     /// Page edge padding: tighter at Settings > Appearance > Size > Compact (Windows 0.9.61).
     let pagePadding: CGFloat
+    /// Settings > Appearance > Window Style as drawn (Windows 0.9.78): its fills for the window, sidebar and cards.
+    let windowStyle: String
+    let look: WindowLooks.Paint
+    /// Glass Backdrop: "mica" or "acrylic".
+    let glassBackdrop: String
+    var isGlass: Bool { WindowLooks.isGlass(windowStyle) }
 
     init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28,
-         medium: Bool = false, nightLight: Int = 0) {
+         medium: Bool = false, nightLight: Int = 0, windowStyle: String = "solid", glassBackdrop: String = "mica") {
         self.scheme = scheme
         self.scale = scale
         self.pagePadding = pagePadding
@@ -30,11 +36,26 @@ struct Theme {
         tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, medium: medium,
                                   nightLight: nightLight)
         let info = Themes.schemes[scheme] ?? Themes.schemes["honey"]!
-        radius = info.radius
-        radiusCard = info.radiusCard
+        self.windowStyle = windowStyle
+        self.glassBackdrop = glassBackdrop
+        look = WindowLooks.paint(windowStyle, tokens)
+        radius = look.radius.map { CGFloat($0) } ?? info.radius
+        radiusCard = look.radiusCard.map { CGFloat($0) } ?? info.radiusCard
         displayFont = info.displayFont
         bodyFont = info.bodyFont
     }
+
+    /// A Window Style fill as a SwiftUI style: a color or a linear gradient.
+    static func fill(_ f: WindowLooks.Fill) -> AnyShapeStyle {
+        if f.isSolid { return AnyShapeStyle(color(f.stops[0].color)) }
+        return AnyShapeStyle(LinearGradient(stops: f.stops.map { Gradient.Stop(color: color($0.color), location: CGFloat($0.at)) },
+                                            startPoint: UnitPoint(x: CGFloat(f.from.x), y: CGFloat(f.from.y)), endPoint: UnitPoint(x: CGFloat(f.to.x), y: CGFloat(f.to.y))))
+    }
+
+    var windowFill: AnyShapeStyle { Theme.fill(look.window) }
+    var sidebarFill: AnyShapeStyle { Theme.fill(look.sidebar) }
+    var cardFill: AnyShapeStyle { Theme.fill(look.card) }
+    var cardBorder: Color { Theme.color(look.cardBorder) }
 
     static func color(_ token: String) -> Color {
         let c = Themes.parse(token)

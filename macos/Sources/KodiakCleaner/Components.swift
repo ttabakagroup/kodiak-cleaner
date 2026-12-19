@@ -301,6 +301,7 @@ struct Card<Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(\.theme) private var theme
     @Environment(\.settingsShown) private var shown
+    @State private var hover: CGPoint?
 
     var body: some View {
         // Search Settings shows only the cards that hold the words (a card without a title always shows).
@@ -323,8 +324,16 @@ struct Card<Content: View>: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
-        .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.line, lineWidth: 1))
+        // Window Style (Windows 0.9.78): the card's fill and edge follow the style; Liquid Glass adds a soft light under the pointer.
+        .background(CardBackground(hover: hover))
+        .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.cardBorder, lineWidth: 1))
+        .onContinuousHover { phase in
+            guard theme.look.pointerLight != nil else { if hover != nil { hover = nil }; return }
+            switch phase {
+            case .active(let point): hover = point
+            case .ended: hover = nil
+            }
+        }
         .searchMark(title ?? "")
         .enterMotion(distance: 4)
     }
@@ -782,5 +791,28 @@ struct AdvancedSection<Content: View>: View {
             .accessibilityValue(open ? "Open" : "Closed")
             if open { Card { VStack(alignment: .leading, spacing: 12) { content } } }
         }
+    }
+}
+
+
+/// A card's background in the Window Style (Windows 0.9.78, Ted 2026-12-19): its fill, and with Liquid Glass a soft light that follows
+/// the pointer, drawn under the card's content so text stays as readable as on the card itself.
+struct CardBackground: View {
+    let hover: CGPoint?
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.radiusCard)
+        ZStack {
+            shape.fill(theme.cardFill)
+            if let hover, let light = theme.look.pointerLight {
+                Circle()
+                    .fill(RadialGradient(colors: [Theme.color(light), Theme.color(light).opacity(0)], center: .center, startRadius: 0, endRadius: 260))
+                    .frame(width: 520, height: 520)
+                    .position(hover)
+                    .allowsHitTesting(false)
+            }
+        }
+        .clipShape(shape)
     }
 }

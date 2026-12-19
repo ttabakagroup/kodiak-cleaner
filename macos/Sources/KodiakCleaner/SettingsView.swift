@@ -597,7 +597,7 @@ private struct AppearanceSettings: View {
     @State private var textSize = 100.0
 
     var body: some View {
-        PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion, size and text size.")
+        PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion, size, text size and window style.")
         Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings.") {
             HStack(spacing: 12) {
                 let scheme = model.scheme
@@ -688,6 +688,68 @@ private struct AppearanceSettings: View {
             }
             .onAppear { textSize = Double(model.settings.textSize) }
         }
+        // Window Style (Windows 0.9.78, Ted 2026-12-19, from Kodiak Snap): one tap on a tile; Glass Backdrop is the detail under it.
+        Card(title: "Window Style", subtitle: "How the windows, sidebar and cards are drawn. The glass styles let your desktop show softly through frosted panels; Liquid Glass adds rounder corners, bright edges and a soft light that follows the pointer. Text stays easy to read in every style.") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10, alignment: .top)], alignment: .leading, spacing: 10) {
+                ForEach(WindowLooks.styles, id: \.key) { style in windowStyleTile(style.key, style.name, style.about) }
+            }
+            Caption(model.plan.isSupporter && NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+                    ? "The glass styles are off while Reduce Transparency is on in System Settings > Accessibility > Display. Until then Gradient Glass shows as Gradient, and Glass and Liquid Glass as Solid."
+                    : "Glass, Gradient Glass and Liquid Glass come with a Supporter code.")
+            PickerRow(title: "Glass Backdrop", help: "What shows through the glass styles. Mica (the usual choice) is soft and tinted by your wallpaper; Acrylic blurs whatever is behind the window.") {
+                Picker("Glass Backdrop", selection: $model.settings.glassBackdrop) {
+                    ForEach(WindowLooks.backdrops, id: \.key) { Text($0.name).tag($0.key) }
+                }.labelsHidden().frame(width: 200)
+            }
+            .subSetting()
+            .disabled(!theme.isGlass)
+        }
+    }
+
+    private func windowStyleTile(_ key: String, _ name: String, _ about: String) -> some View {
+        let reduce = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+        let locked = WindowLooks.isGlass(key) && (!model.plan.isSupporter || reduce)
+        let chosen = model.settings.windowStyle == key && !locked
+        let paint = WindowLooks.paint(key, theme.tokens)
+        let glass = WindowLooks.isGlass(key)
+        return Button {
+            if locked {
+                if model.plan.isSupporter {
+                    model.tell("Reduce Transparency Is On", "The glass styles need Reduce Transparency off, in System Settings > Accessibility > Display.")
+                } else {
+                    model.tell("The Glass Styles Are for Supporters", "Glass, Gradient Glass and Liquid Glass are a thank-you for supporters. Enter a supporter code under Supporter to unlock them.")
+                }
+            } else {
+                model.settings.windowStyle = key
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                // The picture: what's behind (an accent blend for the glass styles, like a desktop), the window and a card on it.
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: 8).fill(glass
+                        ? AnyShapeStyle(LinearGradient(colors: [theme.accent, theme.primary], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        : AnyShapeStyle(theme.bg))
+                    UnevenRoundedRectangle(topLeadingRadius: 6).fill(Theme.fill(paint.window)).padding(.top, 8).padding(.leading, 8)
+                    RoundedRectangle(cornerRadius: key == "liquid-glass" ? 12 : 6).fill(Theme.fill(paint.card))
+                        .overlay(RoundedRectangle(cornerRadius: key == "liquid-glass" ? 12 : 6).strokeBorder(Theme.color(paint.cardBorder), lineWidth: 1))
+                        .padding(.top, 18).padding(.leading, 18).padding(.trailing, 14)
+                }
+                .frame(height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(theme.line, lineWidth: 1))
+                Text(name).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text).padding(.top, 4)
+                Caption(about)
+                if locked { Chip(text: model.plan.isSupporter ? "Reduce Transparency" : "Supporter", icon: "lock.fill") }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(chosen ? theme.accent : theme.controlBorder, lineWidth: chosen ? 2 : 1))
+            .opacity(locked ? 0.7 : 1)
+        }
+        .buttonStyle(TileStyle(radius: theme.radius))
+        .accessibilityLabel("\(name) window style\(locked ? ", locked" : "")")
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
     private func schemeTile(_ key: String) -> some View {

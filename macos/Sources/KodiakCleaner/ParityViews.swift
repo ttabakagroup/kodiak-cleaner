@@ -140,7 +140,7 @@ struct Sidebar: View {
         .padding(.bottom, 14)
         .frame(width: 220 * max(1, theme.scale))
         .frame(maxHeight: .infinity)
-        .background(theme.surface)
+        .background(Rectangle().fill(theme.sidebarFill))
         // The highlight cross-fades and the bar glides when another tool opens.
         .animation(motion ? Motion.sidebar : nil, value: model.page)
     }
