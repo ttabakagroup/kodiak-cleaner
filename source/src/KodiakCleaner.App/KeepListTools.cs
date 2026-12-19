@@ -179,7 +179,7 @@ public static class KeepListTools
         var off = Current.ToTurnOff(all);
         if (off.Count == 0)
         {
-            Dialogs.Info("Everything that starts with Windows is Allowed, set to Never Start or part of Windows, so there's nothing to turn off.", "Choose What Starts");
+            Dialogs.Info("Everything that starts with Windows is Allowed, watched by Startup Guard or part of Windows, so there's nothing to turn off.", "Choose What Starts");
             return false;
         }
         var names = string.Join("\n", off.Take(25).Select(c => $"• {c.Name} ({c.KindText})")) + (off.Count > 25 ? $"\n… and {off.Count - 25} more" : "");

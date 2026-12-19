@@ -7,7 +7,7 @@
             <StackPanel>
                 <TextBlock Text="Startup" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Programs that start when you sign in. Turning one off works like Task Manager's Disable and can be undone any time. Choose What Starts sets what may start and what never should, even if it puts itself back." />
+                           Text="Programs that start when you sign in. Turning one off works like Task Manager's Disable and can be undone any time. Choose What Starts sets what may start, and Startup Guard keeps off a program that keeps turning itself back on." />
             </StackPanel>
         </DockPanel>
 
@@ -21,7 +21,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Command="{Binding KeepListCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8"
-                    ToolTip="Choose what may start with Windows and what never should. One click turns off the rest (startup programs, startup tasks and services), never deleting anything.">
+                    ToolTip="Choose what may start with Windows. One click turns off the rest (startup programs, startup tasks and services), never deleting anything.">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Choose What Starts" />
@@ -91,7 +91,7 @@
                                 <MenuItem.Icon><TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                             <Separator />
-                            <MenuItem Header="Never Start" Command="{Binding StopRowCommand}">
+                            <MenuItem Header="Turn On Startup Guard" Command="{Binding StopRowCommand}">
                                 <MenuItem.Icon><TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="Remove From Startup" Command="{Binding RemoveRowCommand}">

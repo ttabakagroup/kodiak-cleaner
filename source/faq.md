@@ -62,7 +62,7 @@ Open Settings, General and, under Opening Kodiak Cleaner, pick a page in Open To
 
 ## How Do I Choose What Starts With Windows?
 
-Open Choose What Starts from Startup, Scheduled Tasks or Services. Tick Allowed for everything you want to start with Windows (Allow Everything That's On does it for all of them at once) and Never Start for anything that never should, then Turn Off the Rest turns off everything else in one click. Nothing is deleted, and each item is recorded with when and why it was turned off. After a week (or the days you pick) Kodiak Cleaner asks whether any should be turned back on.
+Open Choose What Starts from Startup, Scheduled Tasks or Services. Tick Allowed for everything you want to start with Windows (Allow Everything That's On does it for all of them at once), then Turn Off the Rest turns off everything else in one click. Nothing is deleted, and each item is recorded with when and why it was turned off. After a week (or the days you pick) Kodiak Cleaner asks whether any should be turned back on.
 
 ## How Do I Delete a File So It Can't Be Brought Back?
 
@@ -134,7 +134,7 @@ Add them to Settings, Cleaning, Cookies to Keep, such as google.com (which keeps
 
 ## How Do I Stop a Program That Keeps Starting With Windows?
 
-Some programs, like OneDrive, put themselves back in startup when they start or update, sometimes from a second place such as a scheduled task. Open Startup, click Choose What Starts and tick Never Start for it (or right-click it on the Startup page and choose Never Start). Hover the row to see every place it starts from, now and before; Came Back shows how many times it put itself back. Every place it starts from is turned off, and Startup Guard checks again each time you sign in and turns it off again if it put itself back. Under Advanced you can use only one of the two ways, remove the entries instead of turning them off, or close the program if it starts anyway. Untick Never Start to undo it. If the program has its own "Start with Windows" setting, turning that off too is the gentlest fix.
+Some programs, like OneDrive, put themselves back in startup when they start or update, sometimes from a second place such as a scheduled task. Turn it off first. If it comes back, open Startup, click Choose What Starts and tick Startup Guard for it (or right-click it on the Startup page and choose Turn On Startup Guard). Every place it starts from is turned off, and Startup Guard checks again each time you sign in and turns it off again if it put itself back. Untick Startup Guard to undo it. If the program has its own "Start with Windows" setting, turning that off too is the gentlest fix.
 
 ## How Do I Stop the Window Sliding Onto My Other Screen?
 

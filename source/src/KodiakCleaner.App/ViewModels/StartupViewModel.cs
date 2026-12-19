@@ -20,7 +20,7 @@ public sealed class StartupItemViewModel : ObservableObject
     public string Name => Item.Name;
     public string Command => Item.Command;
     public string Location => Item.Location;
-    public string Note => Item.FileMissing ? "Program not found" : Blocked ? "Set to never start"
+    public string Note => Item.FileMissing ? "Program not found" : Blocked ? "Startup Guard on"
         : Returned is not null ? "Came back after removal" : !Item.CanTurnOff ? "Remove only" : "";
 
     /// <summary>Its program is on the Stop It Coming Back list (Ted, 2026-12-18).</summary>
@@ -119,7 +119,7 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
         StartupGuard.Changed += () => { if (_loaded && !_reading) System.Windows.Application.Current?.Dispatcher.BeginInvoke(Refresh); };
     }
 
-    /// <summary>Right-click Never Start (Ted, 2026-12-19): stops the highlighted entries' programs everywhere they start from, both ways (or as Advanced says).</summary>
+    /// <summary>Right-click Turn On Startup Guard (Ted, 2026-12-19): stops the highlighted entries' programs everywhere they start from, both ways (or as Advanced says).</summary>
     public ICommand StopRowCommand { get; }
 
     private async Task StopRows()
@@ -131,13 +131,20 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
         try { programs = (await StartupGuard.ReadProgramsAsync()).Where(p => p.Places.Any(x => keys.Contains(x.Key))).ToList(); }
         finally { System.Windows.Input.Mouse.OverrideCursor = null; }
         if (programs.Count == 0) return;
-        var b = StartupGuard.Current;
-        if (!KeepListWindow.ConfirmNever(programs, b.NextWay, b.NextRemove, b.NextClose)) return;
-        KeepListWindow.Problems(StartupGuard.Block(programs, b.NextWay, b.NextRemove, b.NextClose).Where(o => !o.Done).Select(o => o.Text).ToList());
+        // Startup Guard only for programs that came back after being turned off or removed (Ted, 2026-12-19).
+        programs = programs.Where(p => p.CameBackBefore && StartupGuard.Current.Find(p.GroupKey) is null).ToList();
+        if (programs.Count == 0)
+        {
+            Dialogs.Info("Startup Guard is offered once a program turns itself back on after being turned off or removed. Turn it off first " +
+                         "(its switch, or Disable Selected); if it comes back, Startup Guard can keep it off.", "Startup Guard");
+            return;
+        }
+        if (!KeepListWindow.ConfirmGuard(programs)) return;
+        KeepListWindow.Problems(StartupGuard.Block(programs, BlockWay.Both, remove: false, closeIfRunning: false).Where(o => !o.Done).Select(o => o.Text).ToList());
         Refresh();
     }
 
-    /// <summary>Opens Choose What Starts (Ted, 2026-12-19; was the Keep List and Keep Programs Off): Allowed, Never Start, Turn Off the Rest.</summary>
+    /// <summary>Opens Choose What Starts (Ted, 2026-12-19; was the Keep List and Keep Programs Off): Allowed, Startup Guard, Turn Off the Rest.</summary>
     public ICommand KeepListCommand { get; }
 
     // Scheduled tasks that start a program with Windows (Ted, 0.8.89) are listed by Tools > Scheduled Tasks, not here (Ted, 0.9.37:

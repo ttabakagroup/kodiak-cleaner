@@ -6,10 +6,10 @@
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
-    <!-- Choose What Starts (Ted, 2026-12-19: one window instead of the Keep List and Keep Programs Off, with a check mark for "never
-         let this start"). Every startup program, startup task and service has two ticks: Allowed (it may start with Windows) and
-         Never Start (turned off everywhere it starts from, and Startup Guard turns it off again at sign-in if it puts itself back).
-         Turn Off the Rest turns off whatever is on and has neither tick. Code names (KeepList, StartupGuard) are unchanged. -->
+    <!-- Choose What Starts (Ted, 2026-12-19: one window instead of the Keep List and Keep Programs Off). Every startup program,
+         startup task and service has Allowed (it may start with Windows); a program that came back after being turned off or removed
+         also gets a Startup Guard tick (turned off everywhere it starts from, and again at every sign-in if it puts itself back).
+         Turn Off the Rest turns off whatever is on and not Allowed. Advanced keeps only two settings (Ted: "simplify it as much as possible"). -->
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -28,7 +28,7 @@
                 <TextBlock Text="Choose What Starts" Style="{StaticResource PageTitle}" FontSize="22" />
             </StackPanel>
             <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
-                       Text="Tick Allowed for what should start with Windows, and Never Start for what never should. Never Start turns a program off everywhere it starts from and keeps it off, even if it puts itself back. Turn Off the Rest turns off everything else that's on. Nothing is deleted, and every change can be undone here." />
+                       Text="Tick Allowed for what should start with Windows. Turn Off the Rest turns off everything else that's on. A program that turns itself back on after being turned off can get Startup Guard, which turns it off again whenever it comes back. Nothing is deleted, and every change can be undone here." />
         </StackPanel>
 
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,8">
@@ -61,33 +61,6 @@
             <Border x:Name="AdvancedCard" Style="{StaticResource Card}" Padding="20,4,20,16" Visibility="Collapsed">
                 <StackPanel>
                     <DockPanel Style="{StaticResource SettingRow}">
-                        <ComboBox x:Name="WayChoice" DockPanel.Dock="Right" MinWidth="300" VerticalAlignment="Center" SelectionChanged="Choice_Changed"
-                                  AutomationProperties.Name="How Never Start Works" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="How Never Start Works" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Both ways is recommended. Keep It Turned Off uses Windows' own off switch (programs usually rewrite their entry but leave that switch alone). Startup Guard is a small task that runs at every sign-in and turns the program off again wherever it put itself back."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox x:Name="RemoveSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Checked="Choice_Changed" Unchecked="Choice_Changed"
-                                  AutomationProperties.Name="Remove Its Entries Instead of Turning Them Off" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Remove Its Entries Instead of Turning Them Off" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="For Never Start. Deletes the entries (each one backed up first; put them back from History). Store apps' startup tasks can only be turned off. Run Once and policy entries have no off switch, so they're always removed."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox x:Name="CloseSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Checked="Choice_Changed" Unchecked="Choice_Changed"
-                                  AutomationProperties.Name="Close It If It Starts Anyway" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Close It If It Starts Anyway" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="For Never Start. When Startup Guard finds the program already open from a place it put itself back, it closes it. Leave off for programs you sometimes open yourself right after signing in."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox x:Name="TellSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Checked="Tell_Changed" Unchecked="Tell_Changed"
                                   AutomationProperties.Name="Tell Me When Startup Guard Stops Something" />
                         <StackPanel Margin="0,0,24,0">
@@ -105,15 +78,6 @@
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <DockPanel Style="{StaticResource SettingRow}">
-                        <CheckBox x:Name="GoneSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Checked="Gone_Changed" Unchecked="Gone_Changed"
-                                  AutomationProperties.Name="Show Programs No Longer in Startup" />
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Show Programs No Longer in Startup" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Programs that were removed from startup before. Tick Never Start to have Startup Guard turn one off if it ever puts itself back."
-                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </DockPanel>
                     <TextBlock x:Name="GuardStatus" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,16,0,0" />
                 </StackPanel>
             </Border>
@@ -121,13 +85,7 @@
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Click="Review_Click" ToolTip="Everything turned off from here, with when and why. Turn any of them back on.">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE81C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                        <TextBlock Text="Review Turned Off" />
-                    </StackPanel>
-                </Button>
-                <Button Click="Reports_Click" Margin="8,0,0,0" ToolTip="Opens the folder with Startup's reports, including Startup Guard's.">
+                <Button Click="Reports_Click" ToolTip="Opens the folder with Startup's reports, including Startup Guard's.">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Open Reports" />
@@ -149,10 +107,10 @@
                         <MenuItem Header="Allow to Start" Click="AllowRows_Click">
                             <MenuItem.Icon><TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
-                        <MenuItem Header="Never Start" Click="NeverRows_Click">
+                        <MenuItem Header="Turn On Startup Guard" Click="NeverRows_Click">
                             <MenuItem.Icon><TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
-                        <MenuItem Header="Clear Choice" Click="ClearRows_Click" />
+                        <MenuItem Header="Turn Off Startup Guard" Click="LetRows_Click" />
                         <Separator />
                         <MenuItem Header="Turn On" Click="TurnOn_Click">
                             <MenuItem.Icon><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
@@ -176,7 +134,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="Never Start" Width="110" MinWidth="110" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">
+                    <DataGridTemplateColumn Header="Startup Guard" Width="120" MinWidth="120" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding Never, Mode=OneWay}" IsEnabled="{Binding CanNever}" HorizontalAlignment="Center" Click="Never_Click"

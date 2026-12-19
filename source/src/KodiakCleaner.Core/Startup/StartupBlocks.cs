@@ -91,6 +91,22 @@ public sealed class StartupProgram
         }
     }
 
+    /// <summary>
+    /// Startup Guard is offered only for a program that keeps trying to start (Ted, 2026-12-19: "only be enabled for an app that it
+    /// knows has been attempting to start up consistently"): it came back after being turned off or removed, or is back under a
+    /// new entry after an old one was removed.
+    /// </summary>
+    public bool CameBackBefore => TimesReturned > 0 || (Now.Any() && Past.Any());
+
+    /// <summary>
+    /// Startup Guard's question (Ted, 2026-12-19): "Hey, it looks like this has already been turned off once before. Would you like
+    /// us to enable Startup Guard to prevent it from happening again?"
+    /// </summary>
+    public static string GuardQuestion(IReadOnlyList<StartupProgram> programs, string system) => programs.Count == 1
+        ? $"It looks like {programs[0].Name} was turned off or removed before and came back{(programs[0].TimesReturned > 1 ? $" {programs[0].CameBackText.ToLowerInvariant()}" : "")}. " +
+          $"Would you like to turn on Startup Guard to keep it from starting with {system} again?"
+        : $"It looks like these {programs.Count} programs were turned off or removed before and came back. Would you like to turn on Startup Guard to keep them from starting with {system} again?";
+
     public string CameBackText => TimesReturned switch { 0 => "", 1 => "Once", 2 => "Twice", var n => $"{n} times" };
 }
 

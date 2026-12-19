@@ -81,6 +81,24 @@ public sealed class StartupBlocksTests : IDisposable
     }
 
     [Fact]
+    public void Startup_guard_is_offered_only_for_programs_that_came_back()
+    {
+        StartupProgram P(params StartupPlace[] places)
+        {
+            var p = new StartupProgram { GroupKey = "exe:zoom.exe", Name = "Zoom" };
+            p.Places.AddRange(places);
+            return p;
+        }
+        var on = new StartupPlace("RUN|ZOOM", "Zoom", "Run", "zoom.exe", true, true, null, 0);
+        Assert.False(P(on).CameBackBefore);                                                // only on
+        Assert.False(P(on with { On = false }).CameBackBefore);                            // turned off, hasn't come back
+        Assert.True(P(on with { TimesReturned = 2 }).CameBackBefore);                      // came back twice
+        Assert.True(P(on, on with { Key = "RUN|OLD", Present = false }).CameBackBefore);    // back under a new entry
+        Assert.Equal("It looks like Zoom was turned off or removed before and came back twice. Would you like to turn on Startup Guard to keep it from starting with Windows again?",
+            StartupProgram.GuardQuestion(new[] { P(on with { TimesReturned = 2 }) }, "Windows"));
+    }
+
+    [Fact]
     public void Came_back_counts_add_up()
     {
         var history = new StartupHistory();

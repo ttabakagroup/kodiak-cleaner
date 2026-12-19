@@ -16,11 +16,14 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Every new removal on the Programs page must be recorded there. Back Up Settings copies it.
 - Programs: Product Code column (`ProgramItem.ProductCode`, the uninstall key's GUID) with right-click Copy Product Code and Copy Uninstall
   Command (`msiexec /x {GUID} /qn`, Windows Installer programs only) (Ted, 0.8.53).
-- Choose What Starts (Ted, 2026-12-19, 0.9.78: one window for the Keep List and Keep Programs Off, "a check mark" for never starting; `KeepListWindow`).
-  Each row has two plain check marks (Ted asked for check marks; an exception to "every setting is a switch"): Allowed = Keep List (`KeepList.Kept`),
-  Never Start = `StartupGuard.Block` of the row's program group (`StartupGuard.GroupOf`/`PlaceKeyOf`; services have no Never Start). Allowed on clears
-  Never Start and turns the item on; Never Start on clears Allowed. Turn Off the Rest = on, not Allowed. Never use the word "keep" for either list again.
-- Never Start's engine (Ted, 2026-12-18, 0.9.78): Core `Startup/StartupBlocks.cs` (`StartupGroups.Group` groups current entries,
+- Choose What Starts (Ted, 2026-12-19, 0.9.78: one window for the Keep List and Keep Programs Off; `KeepListWindow`). Two plain check-mark
+  columns (Ted asked for check marks; an exception to "every setting is a switch"): Allowed = Keep List (`KeepList.Kept`), Startup Guard =
+  `StartupGuard.Block(.., Both, false, false)` of the row's program group (`StartupGuard.GroupOf`/`PlaceKeyOf`). Startup Guard is enabled ONLY
+  for a program that came back (`StartupProgram.CameBackBefore`, or a Keep List record that came back) and asks `GuardQuestion` (Ted: "it looks
+  like this has already been turned off once before..."); services never. Allowed and Startup Guard exclude each other. Advanced has only Tell Me
+  and Ask About Turned-Off Items After (Ted: "simplify it as much as possible"; the way, remove and close options are gone from the window).
+  Never use the word "keep" for either list again.
+- Startup Guard's engine (Ted, 2026-12-18, 0.9.78): Core `Startup/StartupBlocks.cs` (`StartupGroups.Group` groups current entries,
   startup tasks and Startup History's removed records by program file name, never by shared hosts like rundll32/wscript (`StartupBlocks.SharedHosts`);
   `StartupBlocks` = Backups\Startup History\blocked.json; `Plan` decides turn off/remove). App `StartupGuard` (blocks, Unblock, sign-in task
   `<Id>\Startup Guard` running `/startupguard` at logon + 3 min, HighestAvailable only when made by an administrator copy; `SyncTask` in SyncAll,

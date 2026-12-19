@@ -146,7 +146,7 @@ public static class StartupGuard
         var outcomes = Run(Current.Plan(programs.SelectMany(p => p.Now), guardOnly: false));
         if (closeIfRunning) foreach (var p in programs) Close(Current.Find(p.GroupKey)!);
         SyncTaskNow();
-        Report("Never Start", outcomes, programs.Select(p => p.Name));
+        Report("Startup Guard", outcomes, programs.Select(p => p.Name));
         Changed?.Invoke();
         return outcomes;
     }
