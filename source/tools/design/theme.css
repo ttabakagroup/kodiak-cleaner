@@ -1,7 +1,7 @@
 /* Honey, Classic, Glacier and Lagoon themes, in that order. All pairs meet WCAG 2.2 AA (check with
    scripts/check_contrast.py). Honey is the free default; Classic via <html data-palette="classic">,
    Glacier via <html data-palette="glacier">, Lagoon via <html data-palette="lagoon">.
-   Light/dark follows the system unless <html data-theme="light|dusk|dark|night"> forces it. Dusk is the in-between mode:
+   Light/dark follows the system unless <html data-theme="light|medium|dark"> forces it. Medium is the in-between mode:
    each scheme's dark colors on mid-tone grounds, the text colors lightened only as far as they need to stay AA on them.
    Each dark token list appears twice on purpose: once for the system setting, once for manual Dark. */
 
@@ -51,8 +51,8 @@
   --on-success:#1E1815;
 }
 
-/* Honey dusk: the in-between mode, mid-tone grounds with light text, only when <html data-theme="dusk"> picks it */
-:root[data-theme="dusk"] {
+/* Honey medium: the in-between mode, mid-tone grounds with light text, only when <html data-theme="medium"> picks it */
+:root[data-theme="medium"] {
   color-scheme: dark; --good-badge:#37A05A; --bg:#463932; --surface:#57453D; --surface-alt:#4E3E35; --line:#695141;
   --row-alt:#4E3E35; --row-line:#695141; --column-divider:#695141; --text:#EDE6DC; --muted:#C2B6A9; --link:#FFC96C;
   --primary:#EDE6DC; --on-primary:#1E1815; --accent:#FFC96C; --accent-text:#FFC96C;
@@ -105,8 +105,8 @@
   --chip-bg:#23324D; --chip-text:#93BBFB; --brand-1:#F1F2F4; --brand-2:#60A5FA;
 }
 
-/* Classic dusk: the in-between mode, mid-tone grounds with light text, only when <html data-theme="dusk"> picks it */
-:root[data-palette="classic"][data-theme="dusk"] {
+/* Classic medium: the in-between mode, mid-tone grounds with light text, only when <html data-theme="medium"> picks it */
+:root[data-palette="classic"][data-theme="medium"] {
   color-scheme: dark; --good-badge:#37A05A; --bg:#3E4045; --surface:#484B52; --surface-alt:#51545C; --line:#585C63;
   --row-alt:#52555D; --row-hover:#363A42; --row-line:#62666F; --column-divider:#969FAD; --text:#F1F2F4;
   --muted:#C5CBD4; --link:#A6CEFF; --primary:#2563EB; --on-primary:#FFFFFF; --accent:#62A7FC; --accent-text:#ABD3FF;
@@ -158,8 +158,8 @@
   --chip-bg:#A9BDB4; --chip-text:#26301F; --brand-1:#EAEEEE; --brand-2:#EAEEEE;
 }
 
-/* Glacier dusk: the in-between mode, mid-tone grounds with light text, only when <html data-theme="dusk"> picks it */
-:root[data-palette="glacier"][data-theme="dusk"] {
+/* Glacier medium: the in-between mode, mid-tone grounds with light text, only when <html data-theme="medium"> picks it */
+:root[data-palette="glacier"][data-theme="medium"] {
   color-scheme: dark; --good-badge:#37A05A; --bg:#3F494E; --surface:#475258; --surface-alt:#424E52; --line:#56646B;
   --row-alt:#424E52; --row-line:#56646B; --column-divider:#56646B; --text:#ECF0F0; --muted:#C3C5BA; --link:#B7DEEF;
   --primary:#B7DEEF; --on-primary:#1E2528; --accent:#B7DEEF; --accent-text:#B7DEEF;
@@ -213,8 +213,8 @@
   --chip-bg:#12324A; --chip-text:#8EDCF5; --brand-1:#E8F1F8; --brand-2:#5CC6F2;
 }
 
-/* Lagoon dusk: the in-between mode, mid-tone grounds with light text, only when <html data-theme="dusk"> picks it */
-:root[data-palette="lagoon"][data-theme="dusk"] {
+/* Lagoon medium: the in-between mode, mid-tone grounds with light text, only when <html data-theme="medium"> picks it */
+:root[data-palette="lagoon"][data-theme="medium"] {
   color-scheme: dark; --good-badge:#37A05A; --bg:#28364C; --surface:#30415E; --surface-alt:#2B3C55; --line:#405878;
   --row-alt:#2B3C55; --row-hover:rgba(46,196,232,.18); --row-line:#405878; --column-divider:#405878; --text:#E8F1F8;
   --muted:#9FB3C8; --link:#6CD6FF; --primary:#6CD6FF; --on-primary:#0A1424; --accent:#2EC4E8; --accent-text:#6CD6FF;
@@ -223,17 +223,13 @@
   --danger:#FF8A80; --danger-bg:#C2362B; --danger-fg:#FFFFFF; --danger-border:#C2362B; --chip-bg:#345875;
   --chip-text:#8EDCF5; --brand-1:#E8F1F8; --brand-2:#6CD6FF;
 }
-/* Night: a blue-light filter look. Warm amber on near-black with almost no blue, the same colors in every scheme (corners and
-   fonts stay the scheme's own) and no accent color laid over it. Only when <html data-theme="night"> picks it; last, so it wins. */
-:root[data-theme="night"] {
-  color-scheme: dark; --good-badge:#37A05A; --bg:#17100A; --surface:#231911; --surface-alt:#1D150E; --line:#36281C;
-  --row-alt:#1D150E; --row-hover:rgba(232,150,60,.16); --row-line:#36281C; --column-divider:#36281C; --text:#EFD2A6;
-  --muted:#C2A27A; --link:#F2A65A; --primary:#F2A65A; --on-primary:#17100A; --accent:#E8963C; --accent-text:#F2A65A;
-  --accent-tint:rgba(232,150,60,.16); --success:#B8B04E; --on-success:#17100A; --toggle-on:#E8963C;
-  --control-border:#8C6C4A; --focus-ring:#F2A65A; --warn-bg:#3A1E12; --warn-text:#F5A27A; --warn-border:#3A1E12;
-  --danger:#F5927A; --danger-bg:#B4432E; --danger-fg:#FFE8C8; --danger-border:#B4432E; --chip-bg:#3D2A14;
-  --chip-text:#F2C27A; --brand-1:#EFD2A6; --brand-2:#F2A65A;
-}
+/* Night Light: a blue-light filter over light, medium or dark (<html data-night-light="1|2|3">, Gentle, Warm, Warmest), not a
+   theme of its own. Apps warm every token color in code (Windows Core NightLight, Linux themes.night_light, Mac
+   Themes.nightLight): green x0.93/0.86/0.77 and blue x0.83/0.70/0.53 (warm light at about 5000 K, 4300 K and 3400 K), then the
+   color brightened back toward its old luminance without changing hue, and text and control edges moved until each pair reads at
+   least as well as before or as AA asks. Pages without that code can use filter: sepia(.25) saturate(1.1) as a rough stand-in.
+   Title bars and header bars: the page background 7% darker in light, 35% darker in medium, 8% lighter on a near-black dark
+   page, with a line (--line) under them. */
 /* Shared component wiring */
 body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 var(--font); }
 h1,h2,h3 { font-weight:600; color:var(--text); } h2,h3 { font-family:var(--font-display); }

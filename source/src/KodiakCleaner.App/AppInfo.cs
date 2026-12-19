@@ -85,7 +85,7 @@ public static class AppInfo
         Supporter.PlanName,
         Integration.Kind switch { KodiakCleaner.Core.Util.InstallKind.Installed => "MSI installer", KodiakCleaner.Core.Util.InstallKind.Store => "Microsoft Store", _ => "portable ZIP" },
         Elevation.IsAdministrator,
-        $"{Settings.Current.Palette}, {Settings.Current.Theme switch { AppTheme.Light => "light", AppTheme.Dark => "dark", AppTheme.Dusk => "dusk", AppTheme.Night => "night", _ => "match device" }}");
+        $"{Settings.Current.Palette}, {Settings.Current.Theme switch { AppTheme.Light => "light", AppTheme.Dark => "dark", AppTheme.Medium => "medium", _ => "match device" }}");
 
     public static string? ReadResource(string name)
     {

@@ -4,17 +4,14 @@ using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
 
-/// <summary>
-/// Light or dark: Match Device (default), Light, Dusk, Dark or Night. Dusk (Ted, 2026-12-19) is the in-between mode: mid-tone colors,
-/// light text. Night (Ted, 2026-12-19) is a blue-light filter look: warm amber on near-black, the same in every scheme.
-/// </summary>
+/// <summary>Light, Medium or Dark: Match Device (default), Light, Medium or Dark. Medium (Ted, 2026-12-19, first called Dusk) is the
+/// in-between mode: mid-tone colors, light text. Night Light is a separate filter over any of them.</summary>
 public enum AppTheme
 {
     System,
     Light,
     Dark,
-    Dusk,
-    Night,
+    Medium,
 }
 
 /// <summary>Color scheme. Honey is the default and free; Classic, Glacier and Lagoon are Supporter themes.</summary>
@@ -240,6 +237,14 @@ public sealed class Settings
 
     // [Appearance]
     public AppTheme Theme { get; set; } = AppTheme.System;
+    /// <summary>Night Light (Ted, 2026-12-19): a blue-light filter over Light, Medium or Dark, keeping the color scheme. Core NightLight.</summary>
+    public bool NightLight { get; set; }
+    /// <summary>1 Gentle, 2 Warm (default), 3 Warmest.</summary>
+    public int NightLightWarmth { get; set; } = KodiakCleaner.Core.Appearance.NightLight.DefaultLevel;
+    /// <summary>Only between <see cref="NightLightFrom"/> and <see cref="NightLightTo"/> (hours, 0-23), when on.</summary>
+    public bool NightLightOnlyAtNight { get; set; }
+    public int NightLightFrom { get; set; } = KodiakCleaner.Core.Appearance.NightLight.DefaultFromHour;
+    public int NightLightTo { get; set; } = KodiakCleaner.Core.Appearance.NightLight.DefaultToHour;
     public Palette Palette { get; set; } = Palette.Honey;
     /// <summary>Optional accent color name (Windows, Blue, ...); "" keeps the color scheme's own accent.</summary>
     /// <summary>Logo dance and moving busy bars; off stops every animation (Ted, 0.8.10).</summary>
@@ -641,7 +646,17 @@ public sealed class Settings
         SettingsAToZ = string.Equals(ini.Get("General", "SettingsSort"), "AToZ", StringComparison.OrdinalIgnoreCase);
         ShowBetaNotice = ini.GetBool("General", "ShowBetaNotice", ShowBetaNotice);
 
-        Theme = Enum.TryParse<AppTheme>(ini.Get("Appearance", "Theme"), ignoreCase: true, out var t) && Enum.IsDefined(t) ? t : Theme;
+        var themeName = ini.Get("Appearance", "Theme");
+        // Review builds of 0.9.78 called Medium "Dusk" and had a Night mode, which is now Night Light over Dark.
+        if (string.Equals(themeName, "Dusk", StringComparison.OrdinalIgnoreCase)) themeName = nameof(AppTheme.Medium);
+        bool wasNightMode = string.Equals(themeName, "Night", StringComparison.OrdinalIgnoreCase);
+        if (wasNightMode) themeName = nameof(AppTheme.Dark);
+        Theme = Enum.TryParse<AppTheme>(themeName, ignoreCase: true, out var t) && Enum.IsDefined(t) ? t : Theme;
+        NightLight = wasNightMode || ini.GetBool("Appearance", "NightLight", NightLight);
+        NightLightWarmth = int.TryParse(ini.Get("Appearance", "NightLightWarmth"), out var warmth) && warmth is >= 1 and <= 3 ? warmth : NightLightWarmth;
+        NightLightOnlyAtNight = ini.GetBool("Appearance", "NightLightOnlyAtNight", NightLightOnlyAtNight);
+        NightLightFrom = int.TryParse(ini.Get("Appearance", "NightLightFrom"), out var from) && from is >= 0 and <= 23 ? from : NightLightFrom;
+        NightLightTo = int.TryParse(ini.Get("Appearance", "NightLightTo"), out var to) && to is >= 0 and <= 23 ? to : NightLightTo;
         Palette = Enum.TryParse<Palette>(ini.Get("Appearance", "Palette"), ignoreCase: true, out var pal) ? pal : Palette;
         Accent = AccentColors.Migrate(ini.Get("Appearance", "Accent") ?? Accent);
         Animations = ini.GetBool("Appearance", "Animations", Animations);
@@ -844,6 +859,11 @@ public sealed class Settings
         ini.Set("General", "ShowBetaNotice", ShowBetaNotice);
 
         ini.Set("Appearance", "Theme", Theme.ToString());
+        ini.Set("Appearance", "NightLight", NightLight);
+        ini.Set("Appearance", "NightLightWarmth", NightLightWarmth.ToString());
+        ini.Set("Appearance", "NightLightOnlyAtNight", NightLightOnlyAtNight);
+        ini.Set("Appearance", "NightLightFrom", NightLightFrom.ToString());
+        ini.Set("Appearance", "NightLightTo", NightLightTo.ToString());
         ini.Set("Appearance", "Palette", Palette.ToString());
         ini.Set("Appearance", "Accent", Accent);
         ini.Set("Appearance", "Animations", Animations);

@@ -707,7 +707,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Accent Color" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent, and the Windows swatch follows your Windows accent color. Night keeps its own warm colors, so the accent color comes back when you leave Night."
+                        <TextBlock Text="Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent, and the Windows swatch follows your Windows accent color."
                                    Style="{StaticResource IntroText}" />
                         <!-- One radio group: Tab enters it once, arrow keys move and pick (SwatchFocused). -->
                         <ItemsControl ItemsSource="{Binding Accents}" Margin="0,10,0,0" KeyboardNavigation.TabNavigation="Once"
@@ -827,11 +827,11 @@
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Text="Light or Dark" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="Match Device follows the app mode set in Windows. Dusk sits in between: softer mid-tone colors with light text, for when Light feels too bright and Dark too dark. Night is warm amber on black with almost no blue light, for late at night; it keeps its own colors instead of the accent color."
+                        <TextBlock Text="Light, Medium or Dark" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Match Device follows the app mode set in Windows. Medium sits in between: softer mid-tone colors with light text, for when Light feels too bright and Dark too dark."
                                    Style="{StaticResource IntroText}" />
                         <Border Style="{StaticResource SegmentHost}" Margin="0,12,0,0">
-                            <ItemsControl ItemsSource="{Binding Themes}" AutomationProperties.Name="Light or Dark">
+                            <ItemsControl ItemsSource="{Binding Themes}" AutomationProperties.Name="Light, Medium or Dark">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
@@ -864,6 +864,52 @@
                                 <TextBlock Text="Rainbow Progress" Style="{StaticResource SettingTitle}" />
                                 <TextBlock Text="A glowing rainbow border and a tint that fill the progress card of the disc and USB tools, like Disc Burner, USB Writer and Windows Image, as a job goes along (burning, writing USB drives, copying). With animations off, the colors stand still."
                                            Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <!-- Night Light (Ted, 2026-12-19): a blue-light filter over Light, Medium or Dark that keeps the color scheme. -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Night Light" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Cuts the blue light from every color in Kodiak Cleaner, like a warm bulb, to go easier on your eyes in the evening. It works over Light, Medium or Dark and keeps your color scheme and accent color, and text stays as readable as before."
+                                   Style="{StaticResource IntroText}" />
+                        <DockPanel Style="{StaticResource FirstSettingRow}">
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NightLight}" AutomationProperties.Name="Night Light" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Night Light" Style="{StaticResource SettingTitle}" />
+                                <TextBlock Text="Warmer colors with less blue light. Windows' own Night Light warms the whole screen; this one warms only Kodiak Cleaner." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding NightLight}">
+                            <Path Style="{StaticResource SubSettingArrow}" />
+                            <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding NightLightWarmths}" DisplayMemberPath="Label" SelectedValuePath="Gb"
+                                      SelectedValue="{Binding NightLightWarmth}" AutomationProperties.Name="Warmth" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Warmth" Style="{StaticResource SubSettingTitle}" />
+                                <TextBlock Text="Gentle takes off a little blue light, Warm (the usual choice) about a third, Warmest about half." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding NightLight}">
+                            <Path Style="{StaticResource SubSettingArrow}" />
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NightLightOnlyAtNight}" AutomationProperties.Name="Only at Night" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Only at Night" Style="{StaticResource SubSettingTitle}" />
+                                <TextBlock Text="Turns Night Light on and off by itself at the times below. Off keeps it on all the time." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding NightLightOnlyAtNight}">
+                            <Path Style="{StaticResource SubSettingArrow}" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ComboBox Style="{StaticResource SettingChoice}" ItemsSource="{Binding NightLightHours}" DisplayMemberPath="Label" SelectedValuePath="Gb"
+                                          SelectedValue="{Binding NightLightFrom}" AutomationProperties.Name="Night Light From" />
+                                <TextBlock Text="to" VerticalAlignment="Center" Margin="10,0" />
+                                <ComboBox Style="{StaticResource SettingChoice}" ItemsSource="{Binding NightLightHours}" DisplayMemberPath="Label" SelectedValuePath="Gb"
+                                          SelectedValue="{Binding NightLightTo}" AutomationProperties.Name="Night Light To" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="From and To" Style="{StaticResource SubSettingTitle}" />
+                                <TextBlock Text="9 PM to 7 AM at first." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>
                     </StackPanel>

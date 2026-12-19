@@ -909,6 +909,44 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Apply(value, v => S.TerminalBar = v);
     }
 
+    /// <summary>Night Light (Ted, 2026-12-19): a blue-light filter over Light, Medium or Dark.</summary>
+    public bool NightLight
+    {
+        get => S.NightLight;
+        set => Apply(value, v => { S.NightLight = v; ThemeManager.Apply(); });
+    }
+
+    public IReadOnlyList<LowSpaceOption> NightLightWarmths { get; } =
+        KodiakCleaner.Core.Appearance.NightLight.Levels.Select(l => new LowSpaceOption(l.Level, l.Name)).ToList();
+
+    public int NightLightWarmth
+    {
+        get => S.NightLightWarmth;
+        set { if (S.NightLightWarmth == value) return; S.NightLightWarmth = value; S.Save(); ThemeManager.Apply(); OnPropertyChanged(); }
+    }
+
+    public bool NightLightOnlyAtNight
+    {
+        get => S.NightLightOnlyAtNight;
+        set => Apply(value, v => { S.NightLightOnlyAtNight = v; ThemeManager.Apply(); });
+    }
+
+    /// <summary>The hours of the day for Only at Night's From and To, shown as 12 AM to 11 PM.</summary>
+    public IReadOnlyList<LowSpaceOption> NightLightHours { get; } =
+        Enumerable.Range(0, 24).Select(h => new LowSpaceOption(h, new DateTime(2000, 1, 1, h, 0, 0).ToString("h tt", System.Globalization.CultureInfo.InvariantCulture))).ToList();
+
+    public int NightLightFrom
+    {
+        get => S.NightLightFrom;
+        set { if (S.NightLightFrom == value) return; S.NightLightFrom = value; S.Save(); ThemeManager.Apply(); OnPropertyChanged(); }
+    }
+
+    public int NightLightTo
+    {
+        get => S.NightLightTo;
+        set { if (S.NightLightTo == value) return; S.NightLightTo = value; S.Save(); ThemeManager.Apply(); OnPropertyChanged(); }
+    }
+
     /// <summary>Warn Me When a Drive Is Almost Full (0.9.43): Off, or 5, 10, 20 or 50 GB free.</summary>
     public IReadOnlyList<LowSpaceOption> LowSpaceChoices { get; } =
         new[] { new LowSpaceOption(0, "Off") }.Concat(KodiakCleaner.Core.Util.LowSpace.ChoicesGb.Select(g => new LowSpaceOption(g, $"Under {g} GB Free"))).ToList();
@@ -1650,7 +1688,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             }));
 
         Themes.Clear();
-        foreach (var (label, theme) in new[] { ("Match Device", AppTheme.System), ("Light", AppTheme.Light), ("Dusk", AppTheme.Dusk), ("Dark", AppTheme.Dark), ("Night", AppTheme.Night) })
+        foreach (var (label, theme) in new[] { ("Match Device", AppTheme.System), ("Light", AppTheme.Light), ("Medium", AppTheme.Medium), ("Dark", AppTheme.Dark) })
             Themes.Add(new Choice<AppTheme>(label, theme, S.Theme == theme, t =>
             {
                 S.Theme = t;
