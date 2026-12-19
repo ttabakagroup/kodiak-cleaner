@@ -342,7 +342,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MinimizeToTray}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Minimize to System Tray" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Minimizing hides Kodiak Cleaner in the notification area by the clock. Click the tray icon to bring it back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Minimizing hides Kodiak Cleaner in the notification area by the clock. Click the tray icon to bring it back, and click it again to hide it." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>

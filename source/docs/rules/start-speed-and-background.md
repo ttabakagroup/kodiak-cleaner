@@ -1,4 +1,4 @@
-# Start, Speed and Background Work
+﻿# Start, Speed and Background Work
 
 Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: administrator rights, MSI install folder, launch count, Open As, Ready Tools, startup speed, early hand-off, loading screen task, single instance, background tasks, Time Guide, close prompt, self-guard.
 
@@ -86,3 +86,4 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
 - Hand-off policy (Ted, 2026-12-15, 0.9.76, audit 2026-12-05 item 6): `SingleInstance` answers each hand-off; an elevated copy
   declines work arguments (/clean, /schedule:, --autoclean, tool runs) from an unelevated sender (`HandOffPolicy`), which then
   runs them itself, so an unelevated program can't make the elevated copy clean. Showing the window is always accepted.
+- Tray icon left-click (Ted, 2026-12-19: "If I left-click the tray icon, can we make it minimize?"): it toggles like a taskbar button, Core `TrayClick`. Open and in front (an app window active, or the app lost the foreground within 1 s of the press, since pressing the icon activates the taskbar) -> `WindowState = Minimized` (OnStateChanged hides it in the tray when Minimize to System Tray is on); hidden, minimized or behind -> `Reopen`. A second click within Windows' double-click time is ignored, so a double-click is one click; there is no separate DoubleClick handler. Linux does the same in `ui/tray.py` (Activate); Mac menu bar icons open their menu on click (macOS convention), so Mac has no left-click toggle.

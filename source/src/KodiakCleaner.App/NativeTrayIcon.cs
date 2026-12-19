@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -247,6 +247,12 @@ public sealed class NativeTrayIcon : IDisposable
         var info = new LASTINPUTINFO { cbSize = Marshal.SizeOf<LASTINPUTINFO>() };
         return GetLastInputInfo(ref info) ? info.dwTime : null;
     }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDoubleClickTime();
+
+    /// <summary>Windows' double-click time in ms (500 unless the person changed it), so a double-click on the icon counts as one click.</summary>
+    public static int DoubleClickTime => (int)Math.Clamp(GetDoubleClickTime(), 200u, 900u);
 
     [DllImport("user32.dll")]
     internal static extern bool DestroyIcon(IntPtr handle);

@@ -1,4 +1,4 @@
-using KodiakCleaner.Core.Updates;
+﻿using KodiakCleaner.Core.Updates;
 using KodiakCleaner.Core.Util;
 using System.Windows;
 
@@ -6,7 +6,7 @@ namespace KodiakCleaner.App;
 
 /// <summary>
 /// The icon by the clock: "Minimize to System Tray" and "Close to System Tray" hide the window there, and Always Show the Tray Icon
-/// (Ted, 2026-12-06, on by default) keeps it the whole time Kodiak Cleaner runs. A click brings the window forward.
+/// (Ted, 2026-12-06, on by default) keeps it the whole time Kodiak Cleaner runs. A left-click shows or hides the window (Ted, 2026-12-19).
 /// </summary>
 public sealed class TrayIcon : IDisposable
 {
@@ -22,6 +22,7 @@ public sealed class TrayIcon : IDisposable
         _window = window;
         _window.StateChanged += OnStateChanged;
         _window.Closing += OnClosing;
+        Application.Current.Deactivated += OnAppDeactivated;
         Current = this;
         SyncWithSetting();
     }
@@ -69,6 +70,9 @@ public sealed class TrayIcon : IDisposable
         }
     }
 
+    // Pressing the tray icon makes the taskbar the foreground window, so this is when Kodiak Cleaner stopped being in front.
+    private void OnAppDeactivated(object? sender, EventArgs e) => _appDeactivated = Environment.TickCount;
+
     private WindowState _restoreState = WindowState.Normal;
 
     private void OnStateChanged(object? sender, EventArgs e)
@@ -113,8 +117,8 @@ public sealed class TrayIcon : IDisposable
             Application.Current.Shutdown();
         });
         var icon = _icon;
-        _icon.Click += () => Reopen(icon.LastClickTick);
-        _icon.DoubleClick += () => Reopen(icon.LastClickTick);
+        // Left-click shows or hides the window, like a taskbar button (Ted, 2026-12-19); a double-click counts as one click.
+        _icon.Click += () => LeftClicked(icon);
         _icon.RightClick += () =>
         {
             var steps = new SlowSteps(icon.LastClickTick);
@@ -276,6 +280,26 @@ public sealed class TrayIcon : IDisposable
         }
     }
 
+    private int? _lastLeftClick;
+    private int? _appDeactivated;
+
+    /// <summary>
+    /// A left-click on the tray icon: open and in front, the window minimizes (to the tray when Minimize to System Tray is on);
+    /// hidden, minimized or behind another window, it comes forward (Ted, 2026-12-19).
+    /// </summary>
+    private void LeftClicked(NativeTrayIcon icon)
+    {
+        var now = Environment.TickCount;
+        long sinceLast = _lastLeftClick is int last ? SlowOpen.Elapsed(last, now) : -1;
+        bool activeNow = Application.Current.Windows.OfType<Window>().Any(w => w.IsActive && w.IsVisible);
+        var action = TrayClick.Decide(_window.IsVisible, _window.WindowState == WindowState.Minimized,
+            TrayClick.WasInFront(activeNow, _appDeactivated, icon.LastPressArrived), sinceLast, NativeTrayIcon.DoubleClickTime);
+        if (action == TrayClickAction.Ignore) return;
+        _lastLeftClick = now;
+        if (action == TrayClickAction.Hide) _window.WindowState = WindowState.Minimized; // OnStateChanged hides it in the tray
+        else Reopen(icon.LastClickTick);
+    }
+
     /// <summary>Times each part of opening something, from the click (Ted, 2026-12-11), so a slow one shows in the log where the time went.</summary>
     private sealed class SlowSteps(int start)
     {
@@ -335,6 +359,7 @@ public sealed class TrayIcon : IDisposable
         if (Current == this) Current = null;
         _window.StateChanged -= OnStateChanged;
         _window.Closing -= OnClosing;
+        if (Application.Current is { } app) app.Deactivated -= OnAppDeactivated;
         if (_menu is not null) TrayMenuWindow.Close(_menu);
         if (_icon is null) return;
         _icon.Dispose();
