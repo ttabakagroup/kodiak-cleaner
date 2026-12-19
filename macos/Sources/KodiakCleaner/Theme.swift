@@ -8,8 +8,8 @@ import SwiftUI
 struct Theme {
     let scheme: String
     let dark: Bool
-    /// Dim (Windows 0.9.78): the softer light mode; `dark` stays false.
-    let dim: Bool
+    /// Dusk (Windows 0.9.78): the in-between mode; `dark` is true too, since its text is light.
+    let dusk: Bool
     let tokens: [String: String]
     let radius: CGFloat
     let radiusCard: CGFloat
@@ -21,13 +21,13 @@ struct Theme {
     let pagePadding: CGFloat
 
     init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28,
-         dim: Bool = false) {
+         dusk: Bool = false) {
         self.scheme = scheme
         self.scale = scale
         self.pagePadding = pagePadding
-        self.dark = dark
-        self.dim = dim && !dark
-        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, dim: dim && !dark)
+        self.dark = dark || dusk
+        self.dusk = dusk
+        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, dusk: dusk)
         let info = Themes.schemes[scheme] ?? Themes.schemes["honey"]!
         radius = info.radius
         radiusCard = info.radiusCard

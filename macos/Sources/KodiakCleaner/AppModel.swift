@@ -258,17 +258,17 @@ final class AppModel: ObservableObject {
         // Settings > Appearance > Size (Windows 0.9.61): Compact's smaller scale and Large's growth with the window on top of Text Size.
         let size = AppSize.parse(settings.appSize)
         let shownDark = forcedDark ?? dark
-        // Dim (Windows 0.9.78): picked outright, or by Match Device with Use Dim When the Mac Is Light while macOS is light.
-        let dim = !shownDark && forcedDark == nil && (settings.mode == "dim" || (settings.mode == "system" && settings.dimWhenLight))
+        // Dusk (Windows 0.9.78): the in-between mode, picked outright; the app's appearance is Dark then.
+        let dusk = forcedDark == nil && settings.mode == "dusk"
         return Theme(scheme: scheme, dark: shownDark, accent: settings.accent, systemAccent: systemAccent,
                      scale: CGFloat(settings.textSize) / 100 * CGFloat(AppSize.scale(size)) * CGFloat(size == "large" ? largeExtra : 1),
-                     pagePadding: CGFloat(AppSize.pagePadding(size)), dim: dim)
+                     pagePadding: CGFloat(AppSize.pagePadding(size)), dusk: dusk)
     }
 
     func applyAppearance() {
         switch settings.mode {
-        case "light", "dim": NSApp.appearance = NSAppearance(named: .aqua)
-        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark", "dusk": NSApp.appearance = NSAppearance(named: .darkAqua)
         default: NSApp.appearance = nil
         }
     }

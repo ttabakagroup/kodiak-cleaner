@@ -32,12 +32,12 @@ final class ThemeTests: XCTestCase {
     func testEverySchemeAndAccentPasses() {
         var checked = 0
         for scheme in Themes.schemeOrder {
-            for (dark, dim) in [(false, false), (false, true), (true, false)] {
+            for (dark, dusk) in [(false, false), (false, true), (true, false)] {
                 for accent in Themes.accentNames(scheme) {
                     let systems: [String?] = accent == Themes.systemAccent ? ["#007AFF", "#FFC600", "#8C8C8C", "#E0383E"] : [nil]
                     for system in systems {
-                        let table = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: system, dim: dim)
-                        XCTAssertEqual(failures(table), [], "\(scheme) \(dark ? "dark" : dim ? "dim" : "light") \(accent) \(system ?? "")")
+                        let table = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: system, dusk: dusk)
+                        XCTAssertEqual(failures(table), [], "\(scheme) \(dusk ? "dusk" : dark ? "dark" : "light") \(accent) \(system ?? "")")
                     }
                     checked += 1
                 }
@@ -80,21 +80,21 @@ final class ThemeTests: XCTestCase {
 
     func testEveryTokenDefined() {
         for scheme in Themes.schemeOrder {
-            for table in [Themes.schemes[scheme]!.light, Themes.table(scheme, dark: false, dim: true), Themes.schemes[scheme]!.dark] {
+            for table in [Themes.schemes[scheme]!.light, Themes.table(scheme, dark: true, dusk: true), Themes.schemes[scheme]!.dark] {
                 XCTAssertEqual(Set(table.keys), Set(Themes.tokens), scheme)
             }
         }
     }
 
-    /// Dim (Windows 0.9.78) has exactly the Windows and Linux editions' colors, darker grounds than Light and only known tokens.
-    func testDimMatchesTheOtherEditions() {
-        XCTAssertEqual(Themes.table("honey", dark: false, dim: true)["bg"], "#D1C9BE")
-        XCTAssertEqual(Themes.table("lagoon", dark: false, dim: true)["surface"], "#D2D8DD")
+    /// Dusk (Windows 0.9.78) has exactly the Windows and Linux editions' colors, grounds between Light's and Dark's, known tokens only.
+    func testDuskMatchesTheOtherEditions() {
+        XCTAssertEqual(Themes.table("honey", dark: true, dusk: true)["bg"], "#463932")
+        XCTAssertEqual(Themes.table("lagoon", dark: true, dusk: true)["surface"], "#30415E")
         for scheme in Themes.schemeOrder {
-            XCTAssertTrue(Set(Themes.dimColors[scheme]!.keys).isSubset(of: Set(Themes.tokens)), scheme)
-            let light = Themes.schemes[scheme]!.light, dim = Themes.table(scheme, dark: false, dim: true)
+            XCTAssertTrue(Set(Themes.duskColors[scheme]!.keys).isSubset(of: Set(Themes.tokens)), scheme)
+            let dark = Themes.schemes[scheme]!.dark, dusk = Themes.table(scheme, dark: true, dusk: true)
             for ground in ["bg", "surface", "surface_alt"] {
-                XCTAssertGreaterThan(Themes.contrast(dim[ground]!, "#FFFFFF"), Themes.contrast(light[ground]!, "#FFFFFF") + 0.3, "\(scheme) \(ground)")
+                XCTAssertGreaterThan(Themes.contrast(dusk[ground]!, "#000000"), Themes.contrast(dark[ground]!, "#000000") + 0.4, "\(scheme) \(ground)")
             }
         }
     }
