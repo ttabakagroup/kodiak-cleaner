@@ -1,4 +1,4 @@
-using KodiakCleaner.Core.Util;
+﻿using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.Core.Tests;
 
@@ -40,5 +40,18 @@ public class TrayClickTests
         var code = File.ReadAllText(Repo.File(["src", "KodiakCleaner.App", "TrayIcon.cs"]));
         Assert.Contains("_icon.Click += () => LeftClicked(icon)", code);
         Assert.DoesNotContain("_icon.DoubleClick += () => Reopen", code);
+    }
+
+    [Fact]
+    public void Clicking_the_tray_icon_setting_minimizes_unless_set_to_close()
+    {
+        Assert.Equal(TrayClickHides.Minimize, TrayClickOption.Parse(null));
+        Assert.Equal(TrayClickHides.Minimize, TrayClickOption.Parse("nonsense"));
+        Assert.Equal(TrayClickHides.Close, TrayClickOption.Parse("close"));
+        Assert.Equal(["Minimizes the Window", "Closes the Window"], TrayClickOption.All.Select(o => o.Label));
+        var code = File.ReadAllText(Repo.File(["src", "KodiakCleaner.App", "TrayIcon.cs"]));
+        Assert.Contains("TrayClickHides == TrayClickHides.Close) HideInTray()", code);
+        var settings = File.ReadAllText(Repo.File(["src", "KodiakCleaner.App", "Settings.cs"]));
+        Assert.Contains("ini.Set(\"General\", \"TrayClick\"", settings);
     }
 }

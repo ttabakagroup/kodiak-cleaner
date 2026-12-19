@@ -1353,6 +1353,23 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Apply(value, v => { S.AlwaysShowTrayIcon = v; TrayIcon.Current?.SyncWithSetting(); });
     }
 
+    /// <summary>Clicking the Tray Icon (Ted, 2026-12-19): Minimizes the Window or Closes the Window.</summary>
+    public IReadOnlyList<KodiakCleaner.Core.Util.TrayClickOption> TrayClickChoices => KodiakCleaner.Core.Util.TrayClickOption.All;
+
+    public KodiakCleaner.Core.Util.TrayClickHides TrayClickHides
+    {
+        get => S.TrayClickHides;
+        set
+        {
+            if (S.TrayClickHides == value) return;
+            S.TrayClickHides = value;
+            S.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SaveError));
+            OnPropertyChanged(nameof(HasSaveError));
+        }
+    }
+
     public bool MinimizeToTray
     {
         get => S.MinimizeToTray;

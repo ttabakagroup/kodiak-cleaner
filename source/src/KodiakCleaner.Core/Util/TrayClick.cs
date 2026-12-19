@@ -1,14 +1,37 @@
-namespace KodiakCleaner.Core.Util;
+﻿namespace KodiakCleaner.Core.Util;
 
 /// <summary>What a left-click on the tray icon does.</summary>
 public enum TrayClickAction
 {
     /// <summary>Bring the window forward (it was hidden in the tray, minimized, or behind another window).</summary>
     Show,
-    /// <summary>Minimize the window (to the tray when Minimize to System Tray is on).</summary>
+    /// <summary>Minimize or close the window, as Clicking the Tray Icon says (<see cref="TrayClickHides"/>).</summary>
     Hide,
     /// <summary>Nothing: the second click of a double-click, so one double-click doesn't show and hide again.</summary>
     Ignore,
+}
+
+/// <summary>What Clicking the Tray Icon does to an open window (Ted, 2026-12-19): Settings > General > System Tray.</summary>
+public enum TrayClickHides
+{
+    /// <summary>Minimizes it, into the tray when Minimize to System Tray is on (the default).</summary>
+    Minimize,
+    /// <summary>Closes it into the tray: the window goes and Kodiak Cleaner keeps running by the clock.</summary>
+    Close,
+}
+
+/// <summary>A Clicking the Tray Icon choice in Settings.</summary>
+public sealed record TrayClickOption(TrayClickHides Value, string Label)
+{
+    public static IReadOnlyList<TrayClickOption> All { get; } =
+    [
+        new(TrayClickHides.Minimize, "Minimizes the Window"),
+        new(TrayClickHides.Close, "Closes the Window"),
+    ];
+
+    /// <summary>The ini value read back; anything unknown is Minimize.</summary>
+    public static TrayClickHides Parse(string? value)
+        => Enum.TryParse<TrayClickHides>(value, true, out var v) && Enum.IsDefined(v) ? v : TrayClickHides.Minimize;
 }
 
 /// <summary>

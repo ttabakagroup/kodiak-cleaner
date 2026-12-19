@@ -55,10 +55,7 @@ public sealed class TrayIcon : IDisposable
             });
             return;
         }
-        Show();
-        MainWindowSize.Hiding(_window);
-        _window.Hide();
-        IdleMemory.WindowHidden();
+        HideInTray();
         // Shown once ever, the first time the window goes to the tray, not once per session (Ted, 2026-12-18).
         if (!_toldAboutTray && !Settings.Current.TrayReminderShown && _icon is not null && Settings.Current.Notices.Shows(NoticeTopic.StillRunning))
         {
@@ -72,6 +69,15 @@ public sealed class TrayIcon : IDisposable
 
     // Pressing the tray icon makes the taskbar the foreground window, so this is when Kodiak Cleaner stopped being in front.
     private void OnAppDeactivated(object? sender, EventArgs e) => _appDeactivated = Environment.TickCount;
+
+    /// <summary>The window goes into the tray (Close to System Tray, or Clicking the Tray Icon set to Closes the Window).</summary>
+    private void HideInTray()
+    {
+        Show();
+        MainWindowSize.Hiding(_window);
+        _window.Hide();
+        IdleMemory.WindowHidden();
+    }
 
     private WindowState _restoreState = WindowState.Normal;
 
@@ -296,8 +302,9 @@ public sealed class TrayIcon : IDisposable
             TrayClick.WasInFront(activeNow, _appDeactivated, icon.LastPressArrived), sinceLast, NativeTrayIcon.DoubleClickTime);
         if (action == TrayClickAction.Ignore) return;
         _lastLeftClick = now;
-        if (action == TrayClickAction.Hide) _window.WindowState = WindowState.Minimized; // OnStateChanged hides it in the tray
-        else Reopen(icon.LastClickTick);
+        if (action != TrayClickAction.Hide) Reopen(icon.LastClickTick);
+        else if (Settings.Current.TrayClickHides == TrayClickHides.Close) HideInTray(); // Clicking the Tray Icon: Closes the Window
+        else _window.WindowState = WindowState.Minimized; // OnStateChanged hides it in the tray with Minimize to System Tray
     }
 
     /// <summary>Times each part of opening something, from the click (Ted, 2026-12-11), so a slow one shows in the log where the time went.</summary>

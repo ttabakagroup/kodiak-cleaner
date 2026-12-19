@@ -15,6 +15,7 @@ the changes since your previous version, and About > See All Changes shows the f
 
 ### Improved
 - Left-clicking the tray icon now shows or hides Kodiak Cleaner, like its taskbar button: when the window is open and in front, a click minimizes it (into the tray when Minimize to System Tray is on), and when it's hidden, minimized or behind another window, a click brings it forward. A double-click counts as one click.
+- Settings > General > System Tray > Clicking the Tray Icon chooses what that click does to the open window: Minimizes the Window (the default) or Closes the Window, which closes it into the tray while Kodiak Cleaner keeps running.
 - Choose What Starts opens smoothly: it reads startup programs, scheduled tasks and services at the same time in the background, instead of pausing the window while every scheduled task was read. Scheduled Tasks and the Startup page read tasks in the background too, so they no longer stutter when they open or when Choose What Starts closes.
 - The "still running here" reminder by the clock now shows only once ever, the very first time you close the window to the tray, instead of once every time Kodiak Cleaner starts. To never see it at all, turn off Still Running in the Tray under Settings > General > Pop-Ups and Alerts > Notifications > Choose.
 

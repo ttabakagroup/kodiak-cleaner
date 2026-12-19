@@ -330,6 +330,16 @@
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
+                    <!-- Clicking the Tray Icon (Ted, 2026-12-19): minimize or close the open window. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding TrayClickChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding TrayClickHides}" AutomationProperties.Name="Clicking the Tray Icon" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Clicking the Tray Icon" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When the window is open and in front, a click on the tray icon minimizes it (into the tray when Minimize to System Tray is on) or closes it into the tray, where Kodiak Cleaner keeps running. When the window is hidden, minimized or behind another window, a click brings it back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloseToTray}" />
                         <StackPanel Margin="0,0,24,0">
@@ -342,7 +352,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MinimizeToTray}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Minimize to System Tray" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Minimizing hides Kodiak Cleaner in the notification area by the clock. Click the tray icon to bring it back, and click it again to hide it." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Minimizing hides Kodiak Cleaner in the notification area by the clock. Click the tray icon to bring it back." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
