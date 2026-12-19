@@ -69,7 +69,8 @@ public enum OwnFolders {
         guard Paths.expandTilde(path.trimmingCharacters(in: .whitespaces)).hasPrefix("/") else { return "That isn't a full folder path." }
         let full = Paths.real(normalize(path)), home = Paths.real(Paths.home)
         if full == home || !inside(full, home) { return "Pick a folder inside your home folder." }
-        let why = FileShredder.refusal(full)
+        // Already inside the home folder, so the system-folder check isn't needed (and a test home under /private would trip it).
+        let why = FileShredder.refusal(full, system: false)
         return why.replacingOccurrences(of: "shredded", with: "cleaned")
             .replacingOccurrences(of: "Use Drive Wiper.", with: "").trimmingCharacters(in: .whitespaces)
     }

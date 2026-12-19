@@ -40,7 +40,7 @@ public enum FileShredder {
     static func normalize(_ path: String) -> String { (path as NSString).standardizingPath }
 
     /// Why a file or folder can't be shredded, or "" when it can.
-    public static func refusal(_ path: String, keep: [String]? = nil, own: [String]? = nil) -> String {
+    public static func refusal(_ path: String, keep: [String]? = nil, own: [String]? = nil, system: Bool = true) -> String {
         guard path.hasPrefix("/") else { return "That isn't a full path." }
         let full = normalize(path)
         if full == "/" { return "A whole drive can't be shredded here. Use Drive Wiper." }
@@ -48,7 +48,7 @@ public enum FileShredder {
             let name = (folder as NSString).lastPathComponent
             return "\(name.isEmpty ? folder : name) itself can't be shredded, only the files inside it."
         }
-        for system in systemFolders where inside(full, system) { return "macOS and program files can't be shredded." }
+        for folder in systemFolders where system && inside(full, folder) { return "macOS and program files can't be shredded." }
         for folder in own ?? ownFolders() {
             let f = normalize(folder)
             if inside(full, f) || inside(f, full) { return "Kodiak Cleaner's own files can't be shredded." }

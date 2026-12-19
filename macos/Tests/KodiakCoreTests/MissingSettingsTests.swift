@@ -61,6 +61,7 @@ final class MissingSettingsTests: XCTestCase {
         OwnFolders.neverClean = [folder + "/safe"]
         let targets = Cleaner.catalog().filter { $0.group == OwnFolders.group }
         XCTAssertEqual(targets.count, 1)
+        guard targets.count == 1 else { return }
         XCTAssertTrue(targets[0].enabledByDefault)
         let finding = Cleaner.find(targets[0], keepRecent: true, running: nil)
         XCTAssertEqual(finding.files.map { ($0 as NSString).lastPathComponent }.sorted(), ["a.log", "b.log"])
