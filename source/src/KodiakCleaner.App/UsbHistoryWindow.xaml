@@ -4,7 +4,7 @@
         xmlns:views="clr-namespace:KodiakCleaner.App.Views"
         Title="USB Writer History" Width="1120" Height="680" MinWidth="640" MinHeight="420"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- USB Writer History (Ted, 2026-11-28): how long each job and each of its steps took, kept only on this PC. -->
     <DockPanel Margin="28,24">

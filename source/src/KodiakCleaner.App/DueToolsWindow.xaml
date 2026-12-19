@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Tools That Are Due" Width="720" Height="640" MinWidth="520" MinHeight="360"
         Icon="pack://application:,,,/Assets/app.ico" WindowStartupLocation="CenterScreen" Topmost="True"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Tools That Are Due (Ted, 2026-12-06): the watched tools that haven't run for their time, ticked, with Run Now. -->
     <DockPanel Margin="28,24">

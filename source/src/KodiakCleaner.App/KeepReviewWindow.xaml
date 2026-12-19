@@ -4,7 +4,7 @@
         xmlns:views="clr-namespace:KodiakCleaner.App.Views"
         Title="Review Turned Off" Width="760" Height="600" MinWidth="540" MinHeight="380"
         Icon="pack://application:,,,/Assets/app.ico" WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Keep List review (Ted, 2026-12-06): "These items may have changed in the past X days; would you like to re-enable them?" -->
     <DockPanel Margin="28,24">

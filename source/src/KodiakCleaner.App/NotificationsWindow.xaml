@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Notifications" Width="760" SizeToContent="Height" ResizeMode="NoResize"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Settings > General > Notifications > Change (Ted, 2026-12-10: a prompt rather than a toggle): how long a notice stays and which
          kinds Kodiak Cleaner shows by itself. 2026-12-14 (Ted): Show Notifications on top (one touch), a switch per kind of notification

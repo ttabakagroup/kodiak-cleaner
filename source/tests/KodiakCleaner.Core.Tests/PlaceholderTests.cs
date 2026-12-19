@@ -57,6 +57,7 @@ public class PlaceholderTests
         ["SettingsView.xaml: {Binding CliPageUsageWords}"] = "The fixed --page= usage line.",
         ["SettingsView.xaml: {Binding Accents}"] = "Fixed accent colors.",
         ["SettingsView.xaml: {Binding Palettes}"] = "Fixed color schemes.",
+        ["SettingsView.xaml: {Binding WindowLooks}"] = "Fixed window styles.",
         ["SettingsView.xaml: {Binding Themes}"] = "Fixed Light, Dark and Match Device choices.",
         ["SettingsView.xaml: {Binding Source={StaticResource GroupedSections}}"] = "Fixed Settings sections.",
         ["WiperView.xaml: {Binding HealthResults}"] = "Drive check verdicts in the progress card, hidden while empty.",

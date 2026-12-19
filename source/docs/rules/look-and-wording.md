@@ -49,6 +49,15 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Window, ContextMenu and ToolTip; Fredoka gets a 'tnum' feature from `tools/design/add_tabular_digits.py`; rerun it if the fonts are ever
   replaced). Nested corners are concentric: ThemeManager adds RadiusInner (segment highlight), RadiusRing (focus ring) and RadiusRingNav from
   the scheme's Radius (`Core/Appearance/Concentric`); use them instead of Radius for a shape drawn a few pixels inside or around another.
+- Window Style (Ted, 2026-12-19, from Kodiak Snap; Core `Appearance/WindowLook.cs`, `WindowLookTests`): Solid (default), Gradient,
+  and Supporter-only Glass, Gradient Glass, Liquid Glass ([Appearance] WindowStyle, GlassBackdrop Mica/Acrylic). ThemeManager adds
+  WindowBg (every window's root Background), SidebarBg, CardBg and CardBorder (the Card style) from the theme after the accent and
+  Night Light; never use Bg/Surface for those three again. Glass needs build 22621+, Transparency Effects on and High Contrast off
+  (`ThemeManager.GlassAvailable`; otherwise Gradient Glass shows Gradient, the rest Solid); ApplyTitleBar sets the DWM backdrop (38),
+  extends the frame and clears the HwndSource, and a window that can't keeps an opaque WindowBg. Every tint and see-through fill is
+  raised until Text and Muted read 4.5:1 over the lightest/darkest backdrop. Liquid Glass: Radius 18, RadiusCard 30, `Views/CardLight`
+  moves one radial brush on the card under the pointer. Linux draws Solid and Gradient only (glass shown locked); Mac uses
+  NSVisualEffectView (Mica = underWindowBackground, Acrylic = hudWindow).
   One filled (AccentButton) button per page or decision; the rest plain.
   Cards keep their 1px Line edge without a drop shadow: a WPF Effect on a card holding a table slows scrolling. `UiDetailsTests` checks these.
 - Icons (0.8.16): only from files already on the PC (`ProgramIcons`, `FileIcons`: exe icons via ExtractIconEx, others via SHGetFileInfo), never bundled brand logos;

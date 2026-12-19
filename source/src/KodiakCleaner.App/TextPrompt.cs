@@ -22,7 +22,7 @@ public static class TextPrompt
             Owner = Application.Current.MainWindow,
             ShowInTaskbar = false,
         };
-        window.SetResourceReference(Window.BackgroundProperty, "Bg");
+        window.SetResourceReference(Window.BackgroundProperty, "WindowBg");
         window.SetResourceReference(Window.ForegroundProperty, "Text");
         window.SetResourceReference(Window.FontFamilyProperty, "FontBody");
         window.FontSize = 14;

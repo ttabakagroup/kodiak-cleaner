@@ -4,7 +4,7 @@
         xmlns:views="clr-namespace:KodiakCleaner.App.Views"
         Title="Choose What Starts" Width="1180" Height="760" MinWidth="760" MinHeight="480"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Choose What Starts (Ted, 2026-12-19: one window instead of the Keep List and Keep Programs Off). Every startup program,
          startup task and service has Allowed (it may start with Windows); a program that came back after being turned off or removed

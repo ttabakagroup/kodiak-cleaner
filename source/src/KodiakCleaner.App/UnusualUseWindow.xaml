@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Is This Normal?" Width="760" Height="620" MinWidth="540" MinHeight="360"
         Icon="pack://application:,,,/Assets/app.ico" WindowStartupLocation="CenterScreen" Topmost="True"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Is This Normal? (Ted, 2026-12-07): programs using more than they usually do, each answered with That's Normal or Look Into It. -->
     <DockPanel Margin="28,24">

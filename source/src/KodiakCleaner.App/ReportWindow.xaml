@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Send a Report" Width="780" Height="760" MinWidth="560" MinHeight="520"
         Icon="pack://application:,,,/Assets/app.ico" WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Send Usage Report / Send Log Report (Ted, 2026-12-11): every word shown first, sent only when Send is pressed. -->
     <DockPanel Margin="28,24">

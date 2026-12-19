@@ -142,6 +142,69 @@ public sealed class PaletteChoice : ObservableObject
     }
 }
 
+/// <summary>
+/// A Window Style tile on the Appearance page (Ted, 2026-12-19, from Kodiak Snap): a small picture of the style in the colors now
+/// showing. The glass styles are locked (shown, not hidden) without a Supporter code or on a Windows that can't draw glass.
+/// </summary>
+public sealed class WindowLookChoice : ObservableObject
+{
+    private readonly Action<WindowLookChoice> _onPicked;
+
+    public WindowLookChoice(KodiakCleaner.Core.Appearance.WindowLook look, string name, string description, Action<WindowLookChoice> onPicked)
+    {
+        Look = look;
+        Name = name;
+        Description = description;
+        _onPicked = onPicked;
+        PickCommand = new RelayCommand(() => _onPicked(this));
+    }
+
+    public KodiakCleaner.Core.Appearance.WindowLook Look { get; }
+    public string Name { get; }
+    public string Description { get; }
+    public System.Windows.Input.ICommand PickCommand { get; }
+
+    public bool IsGlass => KodiakCleaner.Core.Appearance.WindowLooks.IsGlass(Look);
+    public bool IsLocked => IsGlass && ThemeManager.GlassUnavailableReason is not null;
+    /// <summary>The chip on a locked tile: Supporter without a code, otherwise Windows 11.</summary>
+    public string LockText => !Supporter.IsSupporter ? "Supporter" : "Windows 11";
+    public bool IsSelected => !IsLocked && Settings.Current.WindowLook == Look;
+
+    /// <summary>The tile's picture: what's behind the window (an accent blend for the glass styles, like a desktop), the window
+    /// itself and a card on it, in the style's own fills.</summary>
+    public System.Windows.Media.Brush Backdrop => Brush(IsGlass ? "Accent" : "Bg", IsGlass ? "Primary" : "Bg");
+    public System.Windows.Media.Brush Window => Paint().Window;
+    public System.Windows.Media.Brush Card => Paint().Card;
+    public System.Windows.Media.Brush CardBorder => Paint().Border;
+    public System.Windows.CornerRadius CardRadius => new(Look == KodiakCleaner.Core.Appearance.WindowLook.LiquidGlass ? 12 : 6);
+
+    private (System.Windows.Media.Brush Window, System.Windows.Media.Brush Card, System.Windows.Media.Brush Border) Paint()
+    {
+        var colors = new Dictionary<string, string>();
+        foreach (var key in new[] { "Bg", "Surface", "Accent", "Primary", "Line", "Text", "Muted" })
+            if (System.Windows.Application.Current?.TryFindResource(key) is System.Windows.Media.SolidColorBrush b) colors[key] = b.Color.ToString();
+        if (colors.Count < 7) return (System.Windows.Media.Brushes.Transparent, System.Windows.Media.Brushes.Transparent, System.Windows.Media.Brushes.Transparent);
+        var paint = KodiakCleaner.Core.Appearance.WindowLooks.Paint(Look, colors);
+        return (ThemeManager.Fill(paint.Window), ThemeManager.Fill(paint.Card), ThemeManager.Fill(KodiakCleaner.Core.Appearance.LookFill.Solid(paint.CardBorder)));
+    }
+
+    private static System.Windows.Media.Brush Brush(string a, string b)
+    {
+        var x = System.Windows.Application.Current?.TryFindResource(a) as System.Windows.Media.SolidColorBrush;
+        var y = System.Windows.Application.Current?.TryFindResource(b) as System.Windows.Media.SolidColorBrush;
+        if (x is null || y is null) return System.Windows.Media.Brushes.Transparent;
+        var g = new System.Windows.Media.LinearGradientBrush(x.Color, y.Color, 30);
+        g.Freeze();
+        return g;
+    }
+
+    public void Refresh()
+    {
+        foreach (var name in new[] { nameof(IsLocked), nameof(LockText), nameof(IsSelected), nameof(Backdrop), nameof(Window), nameof(Card), nameof(CardBorder) })
+            OnPropertyChanged(name);
+    }
+}
+
 /// <summary>An accent color swatch on the Appearance page. The empty name is the color scheme's own accent.</summary>
 public sealed class AccentChoice : ObservableObject
 {

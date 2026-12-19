@@ -4,7 +4,7 @@
         xmlns:views="clr-namespace:KodiakCleaner.App.Views"
         Title="Clean Everything" Width="820" Height="680" MinWidth="560" MinHeight="420"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Ted, 0.9.23: choose what Clean Everything cleans. The ticks are saved, and /deepcleaning uses them too; /deepcleaning /all uses the recommended list. -->
     <DockPanel Margin="28,24">

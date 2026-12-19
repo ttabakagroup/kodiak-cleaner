@@ -4,7 +4,7 @@
         Width="680" Height="660" MinWidth="560" MinHeight="360"
         Icon="pack://application:,,,/Assets/app.ico" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <DockPanel Margin="28,24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">

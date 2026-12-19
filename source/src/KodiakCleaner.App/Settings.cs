@@ -246,6 +246,11 @@ public sealed class Settings
     public int NightLightFrom { get; set; } = KodiakCleaner.Core.Appearance.NightLight.DefaultFromHour;
     public int NightLightTo { get; set; } = KodiakCleaner.Core.Appearance.NightLight.DefaultToHour;
     public Palette Palette { get; set; } = Palette.Honey;
+    /// <summary>Window Style (Ted, 2026-12-19, from Kodiak Snap): Solid (default), Gradient, or for Supporters on Windows 11 Glass,
+    /// Gradient Glass and Liquid Glass. [Appearance] WindowStyle. See Core <see cref="KodiakCleaner.Core.Appearance.WindowLooks"/>.</summary>
+    public KodiakCleaner.Core.Appearance.WindowLook WindowLook { get; set; } = KodiakCleaner.Core.Appearance.WindowLook.Solid;
+    /// <summary>Which Windows backdrop the glass styles show: Mica (default) or Acrylic. [Appearance] GlassBackdrop.</summary>
+    public KodiakCleaner.Core.Appearance.GlassBackdrop GlassBackdrop { get; set; } = KodiakCleaner.Core.Appearance.GlassBackdrop.Mica;
     /// <summary>Optional accent color name (Windows, Blue, ...); "" keeps the color scheme's own accent.</summary>
     /// <summary>Logo dance and moving busy bars; off stops every animation (Ted, 0.8.10).</summary>
     public bool Animations { get; set; } = true;
@@ -662,6 +667,8 @@ public sealed class Settings
         NightLightFrom = int.TryParse(ini.Get("Appearance", "NightLightFrom"), out var from) && from is >= 0 and <= 23 ? from : NightLightFrom;
         NightLightTo = int.TryParse(ini.Get("Appearance", "NightLightTo"), out var to) && to is >= 0 and <= 23 ? to : NightLightTo;
         Palette = Enum.TryParse<Palette>(ini.Get("Appearance", "Palette"), ignoreCase: true, out var pal) ? pal : Palette;
+        WindowLook = KodiakCleaner.Core.Appearance.WindowLooks.Parse(ini.Get("Appearance", "WindowStyle"), WindowLook);
+        GlassBackdrop = Enum.TryParse<KodiakCleaner.Core.Appearance.GlassBackdrop>(ini.Get("Appearance", "GlassBackdrop"), ignoreCase: true, out var gb) && Enum.IsDefined(gb) ? gb : GlassBackdrop;
         Accent = AccentColors.Migrate(ini.Get("Appearance", "Accent") ?? Accent);
         Animations = ini.GetBool("Appearance", "Animations", Animations);
         StrongDangerCues = ini.GetBool("Appearance", "StrongDangerWarnings", StrongDangerCues);
@@ -871,6 +878,8 @@ public sealed class Settings
         ini.Set("Appearance", "NightLightFrom", NightLightFrom.ToString());
         ini.Set("Appearance", "NightLightTo", NightLightTo.ToString());
         ini.Set("Appearance", "Palette", Palette.ToString());
+        ini.Set("Appearance", "WindowStyle", WindowLook.ToString());
+        ini.Set("Appearance", "GlassBackdrop", GlassBackdrop.ToString());
         ini.Set("Appearance", "Accent", Accent);
         ini.Set("Appearance", "Animations", Animations);
         ini.Set("Appearance", "StrongDangerWarnings", StrongDangerCues);

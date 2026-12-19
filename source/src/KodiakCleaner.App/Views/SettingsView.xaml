@@ -989,6 +989,80 @@
                         </DockPanel>
                     </StackPanel>
                 </Border>
+                <!-- Window Style (Ted, 2026-12-19, from Kodiak Snap): one tap on a tile; Glass Backdrop is the detail under it. -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Window Style" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="How the windows, sidebar and cards are drawn. The glass styles let your desktop show softly through frosted panels; Liquid Glass adds rounder corners, bright edges and a soft light that follows the pointer. Text stays easy to read in every style."
+                                   Style="{StaticResource IntroText}" />
+                        <ItemsControl ItemsSource="{Binding WindowLooks}" Margin="0,12,0,0" AutomationProperties.Name="Window Style">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource TileColumns}, ConverterParameter=150}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding PickCommand}" Margin="0,0,10,10" Padding="10" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                            VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Name}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}"
+                                                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Radius}" SnapsToDevicePixels="True">
+                                                                <ContentPresenter HorizontalAlignment="Stretch" />
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                                        <Setter Property="BorderThickness" Value="2" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsLocked}" Value="True">
+                                                        <Setter Property="Opacity" Value="0.7" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <StackPanel>
+                                            <!-- The picture: what's behind, the window in the style, and a card on it. -->
+                                            <Border Height="64" CornerRadius="8" Background="{Binding Backdrop}" BorderBrush="{DynamicResource Line}" BorderThickness="1" ClipToBounds="True">
+                                                <Border Margin="8,8,0,0" CornerRadius="6,0,0,0" Background="{Binding Window}">
+                                                    <Border Margin="10,10,14,0" CornerRadius="{Binding CardRadius}" Background="{Binding Card}" BorderBrush="{Binding CardBorder}" BorderThickness="1" />
+                                                </Border>
+                                            </Border>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource SettingTitle}" Margin="0,8,0,0" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                                     Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}">
+                                                <Border Style="{StaticResource Chip}" Padding="7,2,8,2">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="11" Margin="0,0,5,0" />
+                                                        <TextBlock Text="{Binding LockText}" FontSize="12" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Viewbox>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding WindowLookNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding GlassChosen}">
+                            <Path Style="{StaticResource SubSettingArrow}" />
+                            <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding GlassBackdrops}" DisplayMemberPath="Label" SelectedValuePath="Gb"
+                                      SelectedValue="{Binding GlassBackdrop}" AutomationProperties.Name="Glass Backdrop" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Glass Backdrop" Style="{StaticResource SubSettingTitle}" />
+                                <TextBlock Text="What shows through the glass styles. Mica (the usual choice) is soft and tinted by your wallpaper; Acrylic blurs whatever is behind the window." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </DataTemplate>
 

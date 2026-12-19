@@ -73,6 +73,7 @@ public static partial class ThemeManager
         NightLightOn = KodiakCleaner.Core.Appearance.NightLight.IsOn(s.NightLight, s.NightLightOnlyAtNight, s.NightLightFrom, s.NightLightTo, DateTime.Now);
         if (NightLightOn) WarmColors(theme, s.NightLightWarmth);
         ScheduleNightLight();
+        ApplyWindowLook(theme);
         AddConcentricRadii(theme);
         Application.Current.Resources.MergedDictionaries[0] = theme;
 
@@ -85,7 +86,8 @@ public static partial class ThemeManager
             SystemEvents.UserPreferenceChanged += (_, e) =>
             {
                 if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color &&
-                    (Settings.Current.Theme == AppTheme.System || Settings.Current.Accent == "Windows"))
+                    (Settings.Current.Theme == AppTheme.System || Settings.Current.Accent == "Windows" ||
+                     KodiakCleaner.Core.Appearance.WindowLooks.IsGlass(Settings.Current.WindowLook)))
                     Application.Current.Dispatcher.BeginInvoke(Apply);
             };
         }
@@ -128,6 +130,73 @@ public static partial class ThemeManager
         bool on = KodiakCleaner.Core.Appearance.NightLight.IsOn(s.NightLight, s.NightLightOnlyAtNight, s.NightLightFrom, s.NightLightTo, DateTime.Now);
         if (on != NightLightOn) Apply();
         else ScheduleNightLight();
+    }
+
+    /// <summary>
+    /// Window Style (Ted, 2026-12-19, from Kodiak Snap) actually showing: the glass styles need a Supporter code and Windows 11 that can
+    /// draw a backdrop (<see cref="GlassAvailable"/>); otherwise Gradient Glass falls back to Gradient and the rest to Solid.
+    /// </summary>
+    public static KodiakCleaner.Core.Appearance.WindowLook ActiveLook =>
+        KodiakCleaner.Core.Appearance.WindowLooks.Effective(Settings.Current.WindowLook, Supporter.IsSupporter, GlassAvailable);
+
+    public static bool IsGlass => KodiakCleaner.Core.Appearance.WindowLooks.IsGlass(ActiveLook);
+
+    /// <summary>Windows 11 22H2 (build 22621) or later, with Transparency Effects on and High Contrast off: Windows can draw Mica and
+    /// Acrylic behind a window (DWMWA_SYSTEMBACKDROP_TYPE).</summary>
+    public static bool GlassAvailable =>
+        Environment.OSVersion.Version.Build >= 22621 && !SystemParameters.HighContrast && TransparencyEffectsOn();
+
+    /// <summary>Why the glass styles can't be picked right now, or null when they can.</summary>
+    public static string? GlassUnavailableReason =>
+        !Supporter.IsSupporter ? "The glass styles come with a Supporter code."
+        : Environment.OSVersion.Version.Build < 22621 ? "The glass styles need Windows 11 (version 22H2 or later)."
+        : SystemParameters.HighContrast ? "The glass styles are off while High Contrast is on."
+        : !TransparencyEffectsOn() ? "The glass styles need Transparency Effects, under Windows Settings > Personalization > Colors."
+        : null;
+
+    private static bool TransparencyEffectsOn()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+        return key?.GetValue("EnableTransparency") is not int v || v != 0;
+    }
+
+    /// <summary>
+    /// The style's brushes: WindowBg (every window's background), SidebarBg, CardBg and CardBorder, made from the theme's colors
+    /// after the accent and Night Light, and for Liquid Glass rounder corners and the light that follows the pointer (CardLight).
+    /// </summary>
+    private static void ApplyWindowLook(ResourceDictionary theme)
+    {
+        var colors = new Dictionary<string, string>();
+        foreach (var key in theme.Keys.OfType<string>())
+            if (theme[key] is System.Windows.Media.SolidColorBrush b) colors[key] = b.Color.ToString();
+        var paint = KodiakCleaner.Core.Appearance.WindowLooks.Paint(ActiveLook, colors);
+        theme["WindowBg"] = Fill(paint.Window);
+        theme["SidebarBg"] = Fill(paint.Sidebar);
+        theme["CardBg"] = Fill(paint.Card);
+        theme["CardBorder"] = Fill(KodiakCleaner.Core.Appearance.LookFill.Solid(paint.CardBorder));
+        theme["CardLight"] = paint.PointerLightHex is { } light ? Fill(KodiakCleaner.Core.Appearance.LookFill.Solid(light)) : theme["CardBg"];
+        if (paint.Radius is double r) theme["Radius"] = new CornerRadius(r);
+        if (paint.RadiusCard is double rc) theme["RadiusCard"] = new CornerRadius(rc);
+        PointerLight = paint.PointerLight;
+    }
+
+    /// <summary>Liquid Glass: a soft light on the card under the pointer (Views/CardLight).</summary>
+    public static bool PointerLight { get; private set; }
+
+    /// <summary>A Core fill as a frozen WPF brush.</summary>
+    public static System.Windows.Media.Brush Fill(KodiakCleaner.Core.Appearance.LookFill fill)
+    {
+        static System.Windows.Media.Color C(string hex) => (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex);
+        System.Windows.Media.Brush brush;
+        if (fill.IsSolid) brush = new System.Windows.Media.SolidColorBrush(C(fill.Stops[0].Hex));
+        else
+        {
+            var g = new System.Windows.Media.LinearGradientBrush { StartPoint = new Point(fill.From.X, fill.From.Y), EndPoint = new Point(fill.To.X, fill.To.Y) };
+            foreach (var (hex, offset) in fill.Stops) g.GradientStops.Add(new System.Windows.Media.GradientStop(C(hex), offset));
+            brush = g;
+        }
+        brush.Freeze();
+        return brush;
     }
 
     /// <summary>
@@ -193,6 +262,9 @@ public static partial class ThemeManager
             text = ColorRef(fg.Color);
         }
         if (res?["Line"] is System.Windows.Media.SolidColorBrush line) border = ColorRef(line.Color);
+        // A glass style leaves the title bar to the backdrop, so it's frosted like the rest of the window.
+        bool glass = ApplyBackdrop(window, hwnd);
+        if (glass) caption = DwmDefaultColor;
         // DWMWA_BORDER_COLOR (34), DWMWA_CAPTION_COLOR (35) and DWMWA_TEXT_COLOR (36) are Windows 11 only; Windows 10 refuses them.
         DwmSetWindowAttribute(hwnd, 34, ref border, sizeof(int));
         DwmSetWindowAttribute(hwnd, 35, ref caption, sizeof(int));
@@ -203,6 +275,33 @@ public static partial class ThemeManager
             window.BorderThickness = new Thickness(0, 1, 0, 0);
         }
     }
+
+    /// <summary>
+    /// Glass styles: the window's own background goes see-through (its HwndSource clears to transparent and the frame is extended over
+    /// the whole window), and Windows draws Mica or Acrylic behind it (DWMWA_SYSTEMBACKDROP_TYPE 38: 1 none, 2 Mica, 3 Acrylic).
+    /// A window that can't (layered windows, or Windows refusing) keeps an opaque background of its own, so it never shows black.
+    /// </summary>
+    private static bool ApplyBackdrop(Window window, IntPtr hwnd)
+    {
+        bool want = IsGlass && !window.AllowsTransparency;
+        if (HwndSource.FromHwnd(hwnd) is not { CompositionTarget: { } target }) return false;
+        int type = !want ? 1 : Settings.Current.GlassBackdrop == KodiakCleaner.Core.Appearance.GlassBackdrop.Acrylic ? 3 : 2;
+        bool ok = Environment.OSVersion.Version.Build >= 22621 && DwmSetWindowAttribute(hwnd, 38, ref type, sizeof(int)) == 0;
+        var margins = want && ok ? new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 } : default;
+        if (Environment.OSVersion.Version.Build >= 22000) DwmExtendFrameIntoClientArea(hwnd, ref margins);
+        bool glass = want && ok;
+        target.BackgroundColor = glass ? System.Windows.Media.Color.FromArgb(0, 0, 0, 0) : SystemColors.WindowColor;
+        if (glass) window.Resources.Remove("WindowBg");
+        else if (IsGlass && Application.Current?.Resources["Bg"] is System.Windows.Media.Brush solid) window.Resources["WindowBg"] = solid;
+        else window.Resources.Remove("WindowBg");
+        return glass;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Margins { public int Left, Right, Top, Bottom; }
+
+    [LibraryImport("dwmapi.dll")]
+    private static partial int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref Margins margins);
 
     /// <summary>DWMWA_COLOR_DEFAULT: hands the title bar color back to Windows.</summary>
     private const int DwmDefaultColor = unchecked((int)0xFFFFFFFF);

@@ -169,6 +169,10 @@ The line at the bottom of each tool page says how long its jobs usually take and
 
 Kodiak Cleaner only changes what you pick. Registry fixes, startup entries, scheduled tasks and drivers are backed up before they are changed or removed, and found files go to the Recycle Bin where possible. Advanced Cleaning shows a warning every time it opens, and Drive Wiper asks three times before it erases a drive. Kodiak Cleaner is still being tested, so look over each list before you click, and keep your own backups of anything important.
 
+## What Do the Glass Window Styles Do?
+
+Settings > Appearance > Window Style changes how the windows, sidebar and cards are drawn. Solid is the usual look, and Gradient adds soft accent tints. Glass, Gradient Glass and Liquid Glass (with a Supporter code, on Windows 11) let your desktop show softly through frosted panels; Liquid Glass adds rounder corners, bright edges and a soft light that follows the pointer. Glass Backdrop picks Mica, soft and tinted by your wallpaper, or Acrylic, which blurs what's behind the window. Text stays easy to read in every style. The glass styles need Transparency Effects on in Windows Settings > Personalization > Colors, and High Contrast off.
+
 ## What Does Clean Everything Do?
 
 Clean Everything, on the Cleaner page, opens a list of every Cleaner item and registry check. Everything that's safe to clean starts ticked; items that cost you something you'd want to keep, such as saved passwords and open tabs, are marked Not Recommended with the reason. Change the ticks, then Save or Start Cleaning. It asks once before it starts, and your Cleaner page ticks come back afterwards. From a script, KodiakCleaner.exe /deepcleaning cleans the same ticks with no window.

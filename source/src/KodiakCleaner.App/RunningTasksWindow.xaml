@@ -4,7 +4,7 @@
         xmlns:views="clr-namespace:KodiakCleaner.App.Views"
         Title="Running Tasks" Width="640" Height="600" MinWidth="480" MinHeight="340"
         Icon="pack://application:,,,/Assets/app.ico" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <!-- Running Tasks (Ted, 2026-12-09): opening Kodiak Cleaner from the tray while something runs shows every task with its progress. -->
     <DockPanel Margin="28,24">

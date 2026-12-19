@@ -250,9 +250,10 @@
     </Style>
 
     <!-- Card container -->
+    <!-- Card container. CardBg and CardBorder follow Settings > Appearance > Window Style (ThemeManager.ApplyWindowLook). -->
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Surface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="Background" Value="{DynamicResource CardBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
         <Setter Property="Padding" Value="20" />

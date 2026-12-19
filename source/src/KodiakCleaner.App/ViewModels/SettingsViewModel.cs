@@ -159,6 +159,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             foreach (var a in Accents) a.Refresh(CurrentAccent);
             // Light or dark can change, so the scheme tiles' color strips follow.
             foreach (var p in Palettes) p.Refresh();
+            foreach (var l in WindowLooks) l.Refresh();
+            OnPropertyChanged(nameof(GlassChosen));
+            OnPropertyChanged(nameof(WindowLookNote));
         };
     }
 
@@ -1726,6 +1729,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         Palettes.Add(new PaletteChoice(Palette.Glacier, "Glacier", "Calm blue-grey", locked: !Supporter.IsSupporter, OnPalettePicked));
         Palettes.Add(new PaletteChoice(Palette.Lagoon, "Lagoon", "Deep blue and clear water", locked: !Supporter.IsSupporter, OnPalettePicked));
 
+        WindowLooks.Clear();
+        foreach (var (look, name, about) in KodiakCleaner.Core.Appearance.WindowLooks.All)
+            WindowLooks.Add(new WindowLookChoice(look, name, about, OnWindowLookPicked));
+
         BuildAccents();
     }
 
@@ -1749,6 +1756,48 @@ public sealed partial class SettingsViewModel : ObservableObject
         S.Accent = choice.Name;
         S.Save();
         ThemeManager.Apply();
+    }
+
+    /// <summary>Window Style tiles (Ted, 2026-12-19, from Kodiak Snap). A locked glass tile opens Supporter, or explains what Windows needs.</summary>
+    public ObservableCollection<WindowLookChoice> WindowLooks { get; } = new();
+
+    private void OnWindowLookPicked(WindowLookChoice choice)
+    {
+        if (choice.IsLocked)
+        {
+            if (!Supporter.IsSupporter) Open("supporter");
+            else Dialogs.Info(ThemeManager.GlassUnavailableReason ?? "");
+            return;
+        }
+        if (S.WindowLook == choice.Look) return;
+        S.WindowLook = choice.Look;
+        S.Save();
+        ThemeManager.Apply();
+        OnPropertyChanged(nameof(GlassChosen));
+    }
+
+    /// <summary>A glass style is showing, so Glass Backdrop applies (grayed out otherwise, never hidden).</summary>
+    public bool GlassChosen => ThemeManager.IsGlass;
+
+    /// <summary>What the glass styles need, under the tiles, or the usual help when they can be used.</summary>
+    public string WindowLookNote => ThemeManager.GlassUnavailableReason is { } why && Supporter.IsSupporter
+        ? why + " Until then Gradient Glass shows as Gradient, and Glass and Liquid Glass as Solid."
+        : "Glass, Gradient Glass and Liquid Glass need Windows 11 and come with a Supporter code.";
+
+    public IReadOnlyList<LowSpaceOption> GlassBackdrops { get; } =
+        KodiakCleaner.Core.Appearance.WindowLooks.Backdrops.Select(b => new LowSpaceOption((int)b.Backdrop, b.Name)).ToList();
+
+    public int GlassBackdrop
+    {
+        get => (int)S.GlassBackdrop;
+        set
+        {
+            if ((int)S.GlassBackdrop == value) return;
+            S.GlassBackdrop = (KodiakCleaner.Core.Appearance.GlassBackdrop)value;
+            S.Save();
+            ThemeManager.Apply();
+            OnPropertyChanged();
+        }
     }
 
     private void OnPalettePicked(PaletteChoice choice)
