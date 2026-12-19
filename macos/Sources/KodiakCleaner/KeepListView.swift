@@ -2,7 +2,7 @@ import KodiakCore
 import SwiftUI
 
 /// Choose What Starts windows (Ted, 2026-12-06 Keep List, 2026-12-19 Choose What Starts; the Windows edition's KeepListWindow,
-/// KeepReviewWindow and KeepListWatch, and the Linux edition's ui/keep_list.py): Allowed and Never Start per launch agent.
+/// KeepReviewWindow and KeepListWatch, and the Linux edition's ui/keep_list.py): Allowed and Startup Guard per launch agent.
 /// Rules in KodiakCore/KeepList.swift and StartupGuard.swift.
 @MainActor
 final class KeepListState: ObservableObject {
@@ -54,7 +54,7 @@ final class KeepListState: ObservableObject {
         return programs.first { $0.groupKey == g }
     }
 
-    /// Allowed on: Never Start comes off and, if it was turned off, it's turned back on. Off: it just leaves the list.
+    /// Allowed on: Startup Guard comes off and, if it was turned off, it's turned back on. Off: it just leaves the list.
     func setAllowed(_ chosen: [KeepList.Candidate], _ on: Bool) {
         guard !chosen.isEmpty else { return }
         for c in chosen { keep.keep(c, on, now: Date()) }
@@ -79,7 +79,7 @@ final class KeepListState: ObservableObject {
         }
     }
 
-    /// Never Start on: asks, then stops each program everywhere it starts from. Off: lets it start again.
+    /// Startup Guard on: asks, then stops each program everywhere it starts from. Off: lets it start again.
     func setNever(_ chosen: [StartupGuard.Program], _ on: Bool) {
         let blocks = ComebackState.shared.blocks
         let list = chosen.filter { (blocks.find($0.groupKey) != nil) != on }
@@ -158,7 +158,7 @@ struct KeepListView: View {
 
     private func status(_ c: KeepList.Candidate) -> String {
         if let p = state.program(c), let b = guardState.blocks.find(p.groupKey) {
-            return "Never Starts" + (b.timesStopped > 0 ? " (Back \(b.timesStopped)x)" : "")
+            return "Startup Guard On" + (b.timesStopped > 0 ? " (Stopped \(b.timesStopped)x)" : "")
         }
         return c.on ? "Starts by Itself" : "Turned Off"
     }
@@ -172,13 +172,13 @@ struct KeepListView: View {
         let items = state.items
         let off = state.keep.toTurnOff(items)
         let blocks = guardState.blocks
-        // Programs with no launch agent row (gone from startup, or only daemons and cron jobs): shown when set to Never Start, or
-        // gone ones with Show Programs No Longer in Startup.
+        // Programs with no launch agent row (gone from startup, or only daemons and cron jobs) show while Startup Guard watches them,
+        // so it can be turned off.
         let covered = Set(state.groupOf.values)
-        let gone = state.programs.filter { !covered.contains($0.groupKey) && (blocks.find($0.groupKey) != nil || ($0.now.isEmpty && !blocks.onlyComingBack)) }
+        let gone = state.programs.filter { !covered.contains($0.groupKey) && blocks.find($0.groupKey) != nil }
         VStack(alignment: .leading, spacing: 12) {
             Text("Choose What Starts").font(theme.display(22)).foregroundStyle(theme.text)
-            Text("Tick Allowed for what should start with this Mac, and Never Start for what never should. Never Start turns a program off everywhere it starts from and keeps it off, even if it puts itself back. Turn Off the Rest turns off everything else that's on. Nothing is deleted, and every change can be undone here. Launch daemons and Apple's own always start, so they aren't listed.")
+            Text("Tick Allowed for what should start with this Mac. Turn Off the Rest turns off everything else that's on. A program that turns itself back on after being turned off can get Startup Guard, which turns it off again whenever it comes back. Nothing is deleted, and every change can be undone here. Launch daemons and Apple's own always start, so they aren't listed.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button(off.isEmpty ? "Turn Off the Rest" : "Turn Off the Rest (\(off.count))") { state.askTurnOff(off) }
@@ -186,24 +186,10 @@ struct KeepListView: View {
                     .help("Turns off every launch agent that's on and isn't ticked Allowed. Asks first.")
                 Button("Allow Everything That's On") { state.keepAllOn() }.kcButton(.secondary).disabled(!state.loaded)
                 Caption(state.busy || guardState.busy ? "Changing…"
-                        : "\(items.filter { state.keep.isKept($0) }.count) allowed · \(blocks.programs.count) never start · \(off.count) not chosen and still on")
+                        : "\(items.filter { state.keep.isKept($0) }.count) allowed · \(off.count) not allowed and still on" + (blocks.programs.isEmpty ? "" : " · \(blocks.programs.count) with Startup Guard"))
                 Spacer()
             }
             AdvancedSection {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("How Never Start Works").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
-                    Caption("Both ways is recommended. Keep It Turned Off turns its entries off. Startup Guard runs when you log in and turns the program off again wherever it put itself back.")
-                    Segmented(options: StartupGuard.Way.allCases.map { ($0.rawValue, $0.label) },
-                              selection: Binding(get: { guardState.blocks.nextWay.rawValue },
-                                                 set: { guardState.blocks.nextWay = StartupGuard.Way(rawValue: $0) ?? .both; guardState.saveChoices() }))
-                        .fixedSize()
-                }
-                SwitchRow(title: "Remove Its Entries Instead of Turning Them Off",
-                          help: "For Never Start. Deletes your own launch agents and cron lines (each backed up first; put them back from History). Others are only turned off.",
-                          isOn: Binding(get: { guardState.blocks.nextRemove }, set: { guardState.blocks.nextRemove = $0; guardState.saveChoices() }))
-                SwitchRow(title: "Close It If It Starts Anyway",
-                          help: "For Never Start. When Startup Guard finds the program already open, it closes it. Leave off for programs you open yourself right after logging in.",
-                          isOn: Binding(get: { guardState.blocks.nextClose }, set: { guardState.blocks.nextClose = $0; guardState.saveChoices() }))
                 SwitchRow(title: "Tell Me When Startup Guard Stops Something",
                           help: "A notification names the program that put itself back. Every stop is also in the report.",
                           isOn: Binding(get: { guardState.blocks.tell }, set: { guardState.blocks.tell = $0; guardState.saveChoices() }))
@@ -215,9 +201,6 @@ struct KeepListView: View {
                                                  set: { state.keep.reviewDays = Int($0) ?? KeepList.defaultReviewDays; state.keep.save() }))
                         .fixedSize()
                 }
-                SwitchRow(title: "Show Programs No Longer in Startup",
-                          help: "Programs that were removed from startup before. Tick Never Start to have Startup Guard turn one off if it ever puts itself back.",
-                          isOn: Binding(get: { !guardState.blocks.onlyComingBack }, set: { guardState.blocks.onlyComingBack = !$0; guardState.saveChoices() }))
                 Caption(guardState.guardText)
             }
             HStack(spacing: 0) {
@@ -227,7 +210,7 @@ struct KeepListView: View {
                 Text("Came Back").frame(width: 80, alignment: .leading)
                 Text("Last Change").frame(maxWidth: .infinity, alignment: .leading)
                 Text("Allowed").frame(width: 70)
-                Text("Never Start").frame(width: 90)
+                Text("Startup Guard").frame(width: 110)
             }
             .font(theme.body(12, weight: .semibold)).foregroundStyle(theme.muted).padding(.horizontal, 12)
             ListBox {
@@ -250,9 +233,11 @@ struct KeepListView: View {
                         Toggle("Allowed: \(c.name)", isOn: Binding(get: { kept }, set: { state.setAllowed([c], $0) }))
                             .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 70)
                             .help("Allowed: it may start with this Mac.")
-                        Toggle("Never Start: \(c.name)", isOn: Binding(get: { never }, set: { v in if let p { state.setNever([p], v) } }))
-                            .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 90).disabled(p == nil)
-                            .help("Never Start: turned off everywhere it starts from, and kept off if it puts itself back.")
+                        let canGuard = p.map { never || $0.cameBackBefore || state.keep.latest(c.id)?.cameBack == true } ?? false
+                        Toggle("Startup Guard: \(c.name)", isOn: Binding(get: { never }, set: { v in if let p { state.setNever([p], v) } }))
+                            .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 110).disabled(!canGuard)
+                            .help(canGuard ? "Startup Guard: turned off everywhere it starts from, and again each time you log in if it comes back."
+                                  : "Startup Guard is offered once a program turns itself back on after being turned off or removed.")
                     }
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(index % 2 == 1 ? theme.rowAlt : Color.clear)
@@ -260,11 +245,10 @@ struct KeepListView: View {
                     .accessibilityElement(children: .contain)
                     .contextMenu {
                         Button("Allow to Start") { state.setAllowed([c], true) }
-                        if let p { Button("Never Start") { state.setNever([p], true) } }
-                        Button("Clear Choice") {
-                            state.setAllowed([c], false)
-                            if let p, never { state.setNever([p], false) }
+                        if let p, !never, p.cameBackBefore || state.keep.latest(c.id)?.cameBack == true {
+                            Button("Turn On Startup Guard") { state.setNever([p], true) }
                         }
+                        if let p, never { Button("Turn Off Startup Guard") { state.setNever([p], false) } }
                         Divider()
                         if !c.on { Button("Turn On") { state.apply([c], on: true, why: KeepList.whyYou) } }
                         if c.on { Button("Turn Off") { state.askTurnOff([c], why: KeepList.whyYou) } }
@@ -275,12 +259,12 @@ struct KeepListView: View {
                     HStack(spacing: 0) {
                         Text(p.name).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).frame(width: 220, alignment: .leading)
                         Text("").frame(width: 90)
-                        Text(never ? "Never Starts" : p.now.isEmpty ? "Not in Startup Now" : "Starts by Itself").font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 170, alignment: .leading)
+                        Text(never ? "Startup Guard On" : p.now.isEmpty ? "Not in Startup Now" : "Starts by Itself").font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 170, alignment: .leading)
                         Text(p.cameBackText).font(theme.body(12)).foregroundStyle(theme.text).frame(width: 80, alignment: .leading)
                         Spacer(minLength: 0).frame(maxWidth: .infinity)
                         Toggle("Allowed: \(p.name)", isOn: .constant(false)).toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 70).disabled(true)
-                        Toggle("Never Start: \(p.name)", isOn: Binding(get: { never }, set: { state.setNever([p], $0) }))
-                            .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 90)
+                        Toggle("Startup Guard: \(p.name)", isOn: Binding(get: { never }, set: { state.setNever([p], $0) }))
+                            .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 110)
                     }
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background((items.count + index) % 2 == 1 ? theme.rowAlt : Color.clear)
@@ -289,7 +273,7 @@ struct KeepListView: View {
             }
             .frame(minHeight: 240)
             HStack(spacing: 10) {
-                Caption("Neither tick: it stays as it is until you click Turn Off the Rest.")
+                Caption("Not ticked Allowed: it stays as it is until you click Turn Off the Rest.")
                 Spacer()
                 Button("Login Items") { openLink(AppModel.loginItemsURL) }.kcButton(.secondary)
                     .help("Apps added in System Settings' Login Items can only be turned off there")

@@ -3,7 +3,7 @@ import KodiakCore
 import SwiftUI
 import UserNotifications
 
-/// Never Start (Ted, 2026-12-18/19; the Windows edition's StartupGuard and Linux's ui/startup_guard.py), used by Choose What
+/// Startup Guard (Ted, 2026-12-18/19; the Windows edition's StartupGuard and Linux's ui/startup_guard.py), used by Choose What
 /// Starts (KeepListView) and the Triggers page's menus: turns a program off everywhere it starts from now, and Startup Guard turns
 /// it off again at every login. Rules in KodiakCore/StartupGuard.swift.
 @MainActor
@@ -37,40 +37,31 @@ final class ComebackState: ObservableObject {
 
     func saveChoices() { blocks.save() }
 
-    static func confirmText(_ programs: [StartupGuard.Program], way: StartupGuard.Way, remove: Bool, close: Bool) -> String {
+    static func confirmText(_ programs: [StartupGuard.Program]) -> String {
         let one = programs.count == 1
-        let they = one ? "it" : "they", them = one ? "it" : "them", themselves = one ? "itself" : "themselves", s = one ? "s" : ""
+        let they = one ? "it" : "they", them = one ? "it" : "them", s = one ? "s" : ""
         var names = programs.prefix(15).map { "• \($0.name): \($0.now.count) place\($0.now.count == 1 ? "" : "s") now" }.joined(separator: "\n")
         if programs.count > 15 { names += "\n…and \(programs.count - 15) more" }
-        let how = way == .turnOff
-            ? "Every place \(they) start\(s) from is turned off. Startup Guard won't watch \(them)."
-            : "Every place \(they) start\(s) from is turned off now, and Startup Guard turns \(them) off again at every login if \(they) put\(s) \(themselves) back."
-        let what = remove
-            ? " \(one ? "Its" : "Their") entries are removed instead (each backed up first, so you can put \(them) back from History)."
-            : " Nothing is deleted."
-        let closing = close ? " If \(they) start\(s) anyway, Startup Guard closes \(them)." : ""
-        return "\(names)\n\n\(how)\(what)\(closing)\n\nTip: if the program has its own \"Open at Login\" setting, turning that off too is the gentlest fix. Untick Never Start to undo this."
+        return "\(StartupGuard.guardQuestion(programs))\n\n\(names)\n\nEvery place \(they) start\(s) from is turned off now, and Startup Guard turns \(them) off again each time you log in if \(they) come\(s) back. Nothing is deleted.\n\nTip: if the program has its own \"Open at Login\" setting, turning that off too is the gentlest fix. Untick Startup Guard to undo this."
     }
 
-    /// Asks, then blocks (the window's button and the Triggers page's menus).
+    /// Asks, then has Startup Guard keep the programs off (Choose What Starts and the Triggers page's menus). Both ways, never
+    /// removing or closing anything (Ted, 2026-12-19: "simplify it as much as possible").
     func stop(_ programs: [StartupGuard.Program]) {
         guard !programs.isEmpty, !busy else { return }
-        let b = StartupGuard.Blocks.load()
-        let (way, remove, close) = (b.nextWay, b.nextRemove, b.nextClose)
-        let title = programs.count == 1 ? "Never Let This Program Start?" : "Never Let These \(programs.count) Programs Start?"
-        AppModel.shared.ask(DialogRequest(title: title, message: Self.confirmText(programs, way: way, remove: remove, close: close),
-                                          confirm: "Never Start", danger: remove) {
+        AppModel.shared.ask(DialogRequest(title: "Turn On Startup Guard?", message: Self.confirmText(programs),
+                                          confirm: "Turn On Startup Guard") {
             let state = ComebackState.shared
             state.busy = true
             let executable = Self.executable
             Task.detached(priority: .userInitiated) {
-                let problems = StartupGuard.block(programs, way: way, remove: remove, close: close, executable: executable)
+                let problems = StartupGuard.block(programs, way: .both, remove: false, close: false, executable: executable)
                 await MainActor.run {
                     let state = ComebackState.shared
                     state.busy = false
                     state.ticked = []
                     if !problems.isEmpty { AppModel.shared.tell("Some Didn't Change", problems.prefix(10).joined(separator: "\n")) }
-                    AppModel.shared.showNotice("\(programs.count == 1 ? programs[0].name : "\(programs.count) programs") will never start by \(programs.count == 1 ? "itself" : "themselves").", kind: .good)
+                    AppModel.shared.showNotice("Startup Guard is on for \(programs.count == 1 ? programs[0].name : "\(programs.count) programs").", kind: .good)
                     state.load()
                     KeepListState.shared.load()
                     AppModel.shared.loadTriggers()
@@ -83,9 +74,9 @@ final class ComebackState: ObservableObject {
         let chosen = programs.filter { blocks.find($0.groupKey) != nil }
         guard !chosen.isEmpty, !busy else { return }
         let who = chosen.count == 1 ? chosen[0].name : "these \(chosen.count) programs"
-        AppModel.shared.ask(DialogRequest(title: "Let It Start Again?",
+        AppModel.shared.ask(DialogRequest(title: "Turn Off Startup Guard?",
                                           message: "Startup Guard stops watching \(who) and the entries turned off are turned back on. Removed entries can be put back from History.",
-                                          confirm: "Let It Start Again") {
+                                          confirm: "Turn Off Startup Guard") {
             let state = ComebackState.shared
             state.busy = true
             let executable = Self.executable
@@ -103,23 +94,28 @@ final class ComebackState: ObservableObject {
         })
     }
 
-    /// The Triggers page's Never Start: the programs of these entries, with every place each starts from.
+    /// The Triggers page's Turn On Startup Guard: the programs of these entries, with every place each starts from.
     func stop(triggers: [Trigger]) {
         let keys = Set(triggers.map { StartupGuard.key($0) })
         guard !keys.isEmpty else { return }
         Task.detached(priority: .userInitiated) {
-            let programs = StartupGuard.readPrograms().filter { $0.places.contains { keys.contains($0.key) } }
-            await MainActor.run { ComebackState.shared.stop(programs) }
+            let blocks = StartupGuard.Blocks.load()
+            let programs = StartupGuard.readPrograms().filter { p in p.places.contains { keys.contains($0.key) } && p.cameBackBefore && blocks.find(p.groupKey) == nil }
+            await MainActor.run {
+                if programs.isEmpty {
+                    AppModel.shared.tell("Startup Guard", "Startup Guard is offered once a program turns itself back on after being turned off or removed. Turn it off first; if it comes back, Startup Guard can keep it off.")
+                } else { ComebackState.shared.stop(programs) }
+            }
         }
     }
 
     func status(_ p: StartupGuard.Program) -> String {
-        if let b = blocks.find(p.groupKey) { return "Never Starts" + (b.timesStopped > 0 ? " (Back \(b.timesStopped)x)" : "") }
+        if let b = blocks.find(p.groupKey) { return "Startup Guard On" + (b.timesStopped > 0 ? " (Stopped \(b.timesStopped)x)" : "") }
         return p.startsNow ? "Starts by Itself" : (p.now.isEmpty ? "Not Starting Now" : "Turned Off")
     }
 
     var guardText: String {
-        guard blocks.needsGuard else { return "Startup Guard is off: it turns on when something is set to Never Start." }
+        guard blocks.needsGuard else { return "Startup Guard is off: it turns on when you tick it for a program that came back." }
         let last = blocks.guardLastRan > 0
             ? "Last ran \(Date(timeIntervalSince1970: blocks.guardLastRan).formatted(date: .abbreviated, time: .shortened)): \(blocks.guardLastResult)"
             : "It hasn't run yet; it will at your next login."

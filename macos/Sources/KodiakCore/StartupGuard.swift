@@ -79,6 +79,9 @@ public enum StartupGuard {
         public var timesReturned: Int { places.reduce(0) { $0 + $1.timesReturned } }
         public var startsNow: Bool { places.contains { $0.present && $0.on } }
         public var keepsComingBack: Bool { timesReturned > 0 || now.count > 1 || (!now.isEmpty && !past.isEmpty) }
+        /// Startup Guard is offered only for a program that keeps trying to start (Ted, 2026-12-19): it came back after being
+        /// turned off or removed, or is back under a new entry after an old one was removed.
+        public var cameBackBefore: Bool { timesReturned > 0 || (!now.isEmpty && !past.isEmpty) }
 
         public var placesText: String {
             var order: [String] = [], counts: [String: Int] = [:]
@@ -295,6 +298,17 @@ public enum StartupGuard {
 
     // MARK: Doing it
 
+    /// Startup Guard's question (Ted, 2026-12-19: "it looks like this has already been turned off once before. Would you like
+    /// us to enable Startup Guard to prevent it from happening again?").
+    public static func guardQuestion(_ programs: [Program], system: String = "this Mac") -> String {
+        if programs.count == 1 {
+            let p = programs[0]
+            let times = p.timesReturned > 1 ? " \(p.cameBackText.lowercased())" : ""
+            return "It looks like \(p.name) was turned off or removed before and came back\(times). Would you like to turn on Startup Guard to keep it from starting with \(system) again?"
+        }
+        return "It looks like these \(programs.count) programs were turned off or removed before and came back. Would you like to turn on Startup Guard to keep them from starting with \(system) again?"
+    }
+
     public static func readPrograms() -> [Program] {
         group(Triggers.list(includeSystem: true, includeApple: false), history: Triggers.history())
     }
@@ -345,7 +359,7 @@ public enum StartupGuard {
         let (done, problems) = apply(blocks.plan(programs.flatMap(\.now), guardOnly: false), askAdmin: true)
         for p in programs { if let b = blocks.find(p.groupKey) { _ = closeProgram(b) } }
         let guardProblem = syncAgent(blocks, executable: executable)
-        report("Never Start", programs.map { "Blocked \($0.name)." } + done.map { describe($0, blocks) } + problems
+        report("Startup Guard", programs.map { "Blocked \($0.name)." } + done.map { describe($0, blocks) } + problems
                + (guardProblem.map { ["Startup Guard: " + $0] } ?? []))
         return problems + (guardProblem.map { ["Startup Guard: " + $0] } ?? [])
     }
