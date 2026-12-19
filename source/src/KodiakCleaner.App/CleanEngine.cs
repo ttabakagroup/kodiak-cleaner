@@ -29,6 +29,9 @@ public sealed class TargetRun
 
     public static string? RunningBlocker(CleanTarget t)
     {
+        // Skip Programs That Are Open off (Ted, 2026-12-19): plain files are cleaned while the program runs; whatever it holds open
+        // just fails and is counted. Browser edits change the browser's databases, so they always wait for it to close.
+        if (!Settings.Current.SkipOpenPrograms && t.Kind == CleanTargetKind.Files && t.Edit is null) return null;
         foreach (var name in t.BlockingProcesses)
         {
             var procs = Process.GetProcessesByName(name);
@@ -99,8 +102,9 @@ public sealed class TargetRun
     /// <summary>"1 file", "2 files".</summary>
     public static string Plural(long n, string noun) => $"{n:N0} {noun}{(n == 1 ? "" : "s")}";
 
+    /// <summary>Every Cleaner item, Your Own Folders' items included (Ted, 2026-12-19).</summary>
     public static IReadOnlyList<CleanTarget> Catalog() =>
-        CleanCatalog.Build(Settings.Current.TempMinAge, Settings.Current.RecycleBinMinAge);
+        CleanCatalog.Order(CleanCatalog.Build(Settings.Current.TempMinAge, Settings.Current.RecycleBinMinAge).Concat(OwnFolders.Targets()));
 }
 
 public static class AutoClean

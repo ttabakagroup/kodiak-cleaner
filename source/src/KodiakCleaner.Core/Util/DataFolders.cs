@@ -44,6 +44,68 @@ public sealed class DataFolders
         Reports = Path.Combine(Root, "Reports");
     }
 
+    /// <summary>
+    /// Why Kodiak Cleaner's files can't be moved to <paramref name="target"/> (Change, Settings › Backups, Ted 2026-12-19), or null.
+    /// The new place must be a full path outside the current folder, and not inside it either way round.
+    /// </summary>
+    public static string? MoveRefusal(string current, string? target)
+    {
+        if (string.IsNullOrWhiteSpace(target) || !Path.IsPathFullyQualified(target) || target.Contains('%')) return "That isn't a full folder path.";
+        var from = Path.TrimEndingDirectorySeparator(Path.GetFullPath(current));
+        var to = Path.TrimEndingDirectorySeparator(Path.GetFullPath(target));
+        if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return "They're already kept there.";
+        if (PathSafety.IsInside(to, from)) return "Pick a folder outside the one they're in now.";
+        if (PathSafety.IsInside(from, to)) return "Pick a folder that isn't around the one they're in now.";
+        return null;
+    }
+
+    /// <summary>
+    /// Moves every file from <paramref name="fromRoot"/> to <paramref name="toRoot"/>, keeping the folders inside. A file already at the
+    /// new place is kept and the old one stays where it was (nothing is overwritten); a file that can't be deleted after copying stays
+    /// too. Links and junctions are never followed. Empty folders left behind are removed. Returns how many moved and how many stayed.
+    /// </summary>
+    public static (int Moved, int Stayed) MoveAll(string fromRoot, string toRoot, CancellationToken ct = default)
+    {
+        int moved = 0, stayed = 0;
+        if (!Directory.Exists(fromRoot)) return (0, 0);
+        Directory.CreateDirectory(toRoot);
+        var dirs = new List<string>();
+        var pending = new Stack<string>();
+        pending.Push(fromRoot);
+        while (pending.Count > 0)
+        {
+            ct.ThrowIfCancellationRequested();
+            var dir = pending.Pop();
+            dirs.Add(dir);
+            DirectoryInfo info = new(dir);
+            List<FileSystemInfo> entries;
+            try { entries = info.EnumerateFileSystemInfos().ToList(); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { stayed++; continue; }
+            foreach (var entry in entries)
+            {
+                if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) { stayed++; continue; }
+                if (entry is DirectoryInfo) { pending.Push(entry.FullName); continue; }
+                var target = Path.Combine(toRoot, Path.GetRelativePath(fromRoot, entry.FullName));
+                try
+                {
+                    if (File.Exists(target)) { stayed++; continue; }
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    File.Copy(entry.FullName, target);
+                    File.SetLastWriteTimeUtc(target, entry.LastWriteTimeUtc);
+                    try { File.Delete(entry.FullName); moved++; }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { stayed++; }
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { stayed++; }
+            }
+        }
+        foreach (var dir in dirs.OrderByDescending(d => d.Length))
+        {
+            try { if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+        return (moved, stayed);
+    }
+
     /// <summary>Documents\Kodiak Cleaner for an installed copy.</summary>
     public static DataFolders Installed(string documents) => new(Path.Combine(documents, FolderName));
 

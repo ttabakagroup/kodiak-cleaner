@@ -79,15 +79,16 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
         CrashView.Refresh();
     }
 
-    private int _days = 30;
+    // Remembered, as on Linux and Mac (Ted, 2026-12-19).
+    private int _days = ToolMemory.Get("crashwake.days", 30) is 7 or 30 or 90 ? ToolMemory.Get("crashwake.days", 30) : 30;
     /// <summary>How far back the logs are read: 7, 30 or 90 days.</summary>
-    public int Days { get => _days; set { if (Set(ref _days, value)) { foreach (var p in new[] { nameof(Days7), nameof(Days30), nameof(Days90) }) OnPropertyChanged(p); _ = LoadAsync(report: true); } } }
+    public int Days { get => _days; set { if (Set(ref _days, value)) { ToolMemory.Put("crashwake.days", value); foreach (var p in new[] { nameof(Days7), nameof(Days30), nameof(Days90) }) OnPropertyChanged(p); _ = LoadAsync(report: true); } } }
     public bool Days7 { get => Days == 7; set { if (value) Days = 7; } }
     public bool Days30 { get => Days == 30; set { if (value) Days = 30; } }
     public bool Days90 { get => Days == 90; set { if (value) Days = 90; } }
 
-    private bool _showProgramCrashes = true;
-    public bool ShowProgramCrashes { get => _showProgramCrashes; set { if (Set(ref _showProgramCrashes, value)) CrashView.Refresh(); } }
+    private bool _showProgramCrashes = ToolMemory.Get("crashwake.programcrashes", true);
+    public bool ShowProgramCrashes { get => _showProgramCrashes; set { if (Set(ref _showProgramCrashes, value)) { ToolMemory.Put("crashwake.programcrashes", value); CrashView.Refresh(); } } }
 
     private bool _loaded;
     public void EnsureLoaded()

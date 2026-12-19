@@ -106,6 +106,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         AddCookieSiteCommand = new RelayCommand(AddCookieSite);
         RemoveCookieSiteCommand = new RelayCommand<string>(RemoveCookieSite);
         foreach (var site in S.CookiesToKeep) CookieSites.Add(site);
+        LoadOwnFolders();
         CheckForUpdatesCommand = new RelayCommand(CheckForUpdatesAsync, () => !IsCheckingUpdates);
         InstallUpdateCommand = new RelayCommand(InstallUpdateAsync, () => _available is not null && !IsCheckingUpdates);
         SeeWhatsNewCommand = new RelayCommand(() => ShowUpdateChanges(), () => _availableChanges is not null && !IsCheckingUpdates);
@@ -1335,13 +1336,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool TempOlderThan24h
     {
         get => S.TempOlderThan24h;
-        set => Apply(value, v => { S.TempOlderThan24h = v; _cleanerOptionsChanged(); });
+        set => Apply(value, v => { S.TempOlderThan24h = v; _cleanerOptionsChanged(); OnPropertyChanged(nameof(KeepsRecentFiles)); });
     }
 
     public bool RecycleBinOlderThan24h
     {
         get => S.RecycleBinOlderThan24h;
-        set => Apply(value, v => { S.RecycleBinOlderThan24h = v; _cleanerOptionsChanged(); });
+        set => Apply(value, v => { S.RecycleBinOlderThan24h = v; _cleanerOptionsChanged(); OnPropertyChanged(nameof(KeepsRecentFiles)); });
     }
 
     public bool PromptRegistryBackup
@@ -1815,7 +1816,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private void Reset()
     {
-        if (!Dialogs.Confirm("Restore all settings to their defaults? Your cleaner selections are reset too.")) return;
+        if (!Dialogs.Confirm("Use the default settings? Every setting goes back to how it was when Kodiak Cleaner was installed, and the Cleaner's ticks too. " +
+                             "Nothing is deleted: your backups, reports, logs, Supporter code, scheduled cleanings, Cleaner history and Your Own Folders stay.")) return;
         bool hadSkipUac = S.SkipUac, hadAdminAtSignIn = S.StartAsAdminAtSignIn;
         var wasSkipUac = hadSkipUac || hadAdminAtSignIn;
         Settings.Reset();
@@ -1842,6 +1844,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         MainViewModel.NotifySidebarSettingsChanged(); // the sidebar's width, lock and collapse follow the reset
         SortSections();
         BuildChoices();
+        LoadOwnFolders();
         _cleanerOptionsChanged();
         OnPropertyChanged(string.Empty);
     }

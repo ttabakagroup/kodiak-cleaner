@@ -319,13 +319,21 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
     public string SearchLabel => IsSimple ? "Find Duplicates" : "Search";
 
-    private DuplicatePlace _simplePlace = DuplicatePlace.MyFiles;
+    private DuplicatePlace _simplePlace = RememberedPlace();
+
+    /// <summary>Where Simple looked last time (Ted, 2026-12-19); A Folder only while that folder still exists.</summary>
+    private static DuplicatePlace RememberedPlace()
+    {
+        var place = ToolMemory.Get("duplicates.place", DuplicatePlace.MyFiles);
+        return place == DuplicatePlace.Folder && !Directory.Exists(ToolMemory.Get("duplicates.folder", "")) ? DuplicatePlace.MyFiles : place;
+    }
     public DuplicatePlace SimplePlace
     {
         get => _simplePlace;
         set
         {
             if (!Set(ref _simplePlace, value)) return;
+            ToolMemory.Put("duplicates.place", value);
             foreach (var n in new[] { nameof(LookInMyFiles), nameof(LookInAllDrives), nameof(LookInFolder) }) OnPropertyChanged(n);
             if (value == DuplicatePlace.Folder && string.IsNullOrEmpty(SimpleFolder)) PickSimpleFolder();
             CommandManager.InvalidateRequerySuggested();
@@ -335,8 +343,8 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     public bool LookInAllDrives { get => SimplePlace == DuplicatePlace.AllDrives; set { if (value) SimplePlace = DuplicatePlace.AllDrives; } }
     public bool LookInFolder { get => SimplePlace == DuplicatePlace.Folder; set { if (value) SimplePlace = DuplicatePlace.Folder; } }
 
-    private string _simpleFolder = "";
-    public string SimpleFolder { get => _simpleFolder; private set { if (Set(ref _simpleFolder, value)) { OnPropertyChanged(nameof(SimplePlaceText)); OnPropertyChanged(nameof(SimpleFolderCaption)); } } }
+    private string _simpleFolder = Directory.Exists(ToolMemory.Get("duplicates.folder", "")) ? ToolMemory.Get("duplicates.folder", "") : "";
+    public string SimpleFolder { get => _simpleFolder; private set { if (Set(ref _simpleFolder, value)) { ToolMemory.Put("duplicates.folder", value); OnPropertyChanged(nameof(SimplePlaceText)); OnPropertyChanged(nameof(SimpleFolderCaption)); } } }
 
     /// <summary>The A Folder card's caption: the picked folder, or what the choice means before one is picked.</summary>
     public string SimpleFolderCaption => string.IsNullOrEmpty(SimpleFolder) ? "One folder you pick, and the folders inside it." : SimpleFolder;
@@ -437,59 +445,59 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         return p.Equals(f, StringComparison.OrdinalIgnoreCase) || p.StartsWith(f + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     }
 
-    private string _minSizeMb = "1";
-    public string MinSizeMb { get => _minSizeMb; set => Set(ref _minSizeMb, value); }
+    private string _minSizeMb = ToolMemory.Get("duplicates.minsize", "1");
+    public string MinSizeMb { get => _minSizeMb; set { if (Set(ref _minSizeMb, value)) ToolMemory.Put("duplicates.minsize", value); } }
 
-    private bool _matchName;
-    public bool MatchName { get => _matchName; set => Set(ref _matchName, value); }
+    private bool _matchName = ToolMemory.Get("duplicates.matchname", false);
+    public bool MatchName { get => _matchName; set { if (Set(ref _matchName, value)) ToolMemory.Put("duplicates.matchname", value); } }
 
-    private bool _includeHidden;
-    public bool IncludeHidden { get => _includeHidden; set => Set(ref _includeHidden, value); }
+    private bool _includeHidden = ToolMemory.Get("duplicates.hidden", false);
+    public bool IncludeHidden { get => _includeHidden; set { if (Set(ref _includeHidden, value)) ToolMemory.Put("duplicates.hidden", value); } }
 
-    private bool _inDepth;
+    private bool _inDepth = ToolMemory.Get("duplicates.indepth", false);
     /// <summary>In-depth search: also find files that are alike without being identical.</summary>
     public bool InDepth
     {
         get => _inDepth;
-        set { if (Set(ref _inDepth, value)) OnPropertyChanged(nameof(Identical)); }
+        set { if (Set(ref _inDepth, value)) { OnPropertyChanged(nameof(Identical)); ToolMemory.Put("duplicates.indepth", value); } }
     }
     /// <summary>The other segment of the mode switch.</summary>
     public bool Identical { get => !InDepth; set => InDepth = !value; }
 
-    private bool _matchNames;
+    private bool _matchNames = ToolMemory.Get("duplicates.matchnames", false);
     /// <summary>In-depth: files with alike names count as similar even when their contents differ.</summary>
-    public bool MatchNames { get => _matchNames; set => Set(ref _matchNames, value); }
+    public bool MatchNames { get => _matchNames; set { if (Set(ref _matchNames, value)) ToolMemory.Put("duplicates.matchnames", value); } }
 
-    private string _minNameLikeness = "80";
+    private string _minNameLikeness = ToolMemory.Get("duplicates.namelikeness", "80");
     /// <summary>Lowest name likeness, in percent, for Match Similar Names.</summary>
-    public string MinNameLikeness { get => _minNameLikeness; set => Set(ref _minNameLikeness, value); }
+    public string MinNameLikeness { get => _minNameLikeness; set { if (Set(ref _minNameLikeness, value)) ToolMemory.Put("duplicates.namelikeness", value); } }
 
-    private bool _anyFileType;
-    public bool AnyFileType { get => _anyFileType; set => Set(ref _anyFileType, value); }
+    private bool _anyFileType = ToolMemory.Get("duplicates.anytype", false);
+    public bool AnyFileType { get => _anyFileType; set { if (Set(ref _anyFileType, value)) ToolMemory.Put("duplicates.anytype", value); } }
 
-    private bool _ignoreCopyMarks = true;
-    public bool IgnoreCopyMarks { get => _ignoreCopyMarks; set => Set(ref _ignoreCopyMarks, value); }
+    private bool _ignoreCopyMarks = ToolMemory.Get("duplicates.ignorecopymarks", true);
+    public bool IgnoreCopyMarks { get => _ignoreCopyMarks; set { if (Set(ref _ignoreCopyMarks, value)) ToolMemory.Put("duplicates.ignorecopymarks", value); } }
 
-    private bool _ignoreDates;
-    public bool IgnoreDates { get => _ignoreDates; set => Set(ref _ignoreDates, value); }
+    private bool _ignoreDates = ToolMemory.Get("duplicates.ignoredates", false);
+    public bool IgnoreDates { get => _ignoreDates; set { if (Set(ref _ignoreDates, value)) ToolMemory.Put("duplicates.ignoredates", value); } }
 
-    private bool _ignoreNumbers;
-    public bool IgnoreNumbers { get => _ignoreNumbers; set => Set(ref _ignoreNumbers, value); }
+    private bool _ignoreNumbers = ToolMemory.Get("duplicates.ignorenumbers", false);
+    public bool IgnoreNumbers { get => _ignoreNumbers; set { if (Set(ref _ignoreNumbers, value)) ToolMemory.Put("duplicates.ignorenumbers", value); } }
 
-    private bool _ignoreVersionWords = true;
-    public bool IgnoreVersionWords { get => _ignoreVersionWords; set => Set(ref _ignoreVersionWords, value); }
+    private bool _ignoreVersionWords = ToolMemory.Get("duplicates.ignoreversionwords", true);
+    public bool IgnoreVersionWords { get => _ignoreVersionWords; set { if (Set(ref _ignoreVersionWords, value)) ToolMemory.Put("duplicates.ignoreversionwords", value); } }
 
-    private string _extraWords = "";
+    private string _extraWords = ToolMemory.Get("duplicates.extrawords", "");
     /// <summary>The person's own words to leave out of names, separated by commas.</summary>
-    public string ExtraWords { get => _extraWords; set => Set(ref _extraWords, value); }
+    public string ExtraWords { get => _extraWords; set { if (Set(ref _extraWords, value)) ToolMemory.Put("duplicates.extrawords", value); } }
 
-    private string _namePatterns = "";
+    private string _namePatterns = ToolMemory.Get("duplicates.namepatterns", "");
     /// <summary>Name patterns, one per line (or separated by semicolons).</summary>
-    public string NamePatterns { get => _namePatterns; set => Set(ref _namePatterns, value); }
+    public string NamePatterns { get => _namePatterns; set { if (Set(ref _namePatterns, value)) ToolMemory.Put("duplicates.namepatterns", value); } }
 
-    private string _minLikeness = "60";
+    private string _minLikeness = ToolMemory.Get("duplicates.likeness", "60");
     /// <summary>Lowest likeness, in percent, for a pair of files to be listed as similar.</summary>
-    public string MinLikeness { get => _minLikeness; set => Set(ref _minLikeness, value); }
+    public string MinLikeness { get => _minLikeness; set { if (Set(ref _minLikeness, value)) ToolMemory.Put("duplicates.likeness", value); } }
 
     private bool _showSimilar;
     /// <summary>Which results are shown: identical sets or similar sets.</summary>

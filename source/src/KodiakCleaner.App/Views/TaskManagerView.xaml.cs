@@ -17,6 +17,8 @@ public partial class TaskManagerView : UserControl
             {
                 vm.SelectByPid = SelectByPid;
                 vm.SortChanged += ShowSortArrow;
+                vm.ColumnsChanged += ShowColumns;
+                ShowColumns();
             }
         };
     }
@@ -36,6 +38,15 @@ public partial class TaskManagerView : UserControl
         vm.SortBy(member);
         foreach (var c in ProcessGrid.Columns) c.SortDirection = null;
         e.Column.SortDirection = vm.SortDescending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+    }
+
+    /// <summary>Hides the columns turned off under Options › Columns (Ted, 2026-12-19).</summary>
+    private void ShowColumns()
+    {
+        if (Vm is not { } vm) return;
+        foreach (var c in ProcessGrid.Columns)
+            if (c.Header is string h && TaskManagerViewModel.HideableColumns.Contains(h))
+                c.Visibility = vm.IsColumnShown(h) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>A tile set the sort: the arrow moves to its column.</summary>

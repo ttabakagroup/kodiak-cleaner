@@ -1198,6 +1198,8 @@
 
     <!-- Data grid -->
     <Style TargetType="DataGrid">
+        <!-- Remember How Lists Are Sorted (Ted, 2026-12-19): every table keeps its last sort. -->
+        <Setter Property="views:SortMemory.IsEnabled" Value="True" />
         <Setter Property="AutoGenerateColumns" Value="False" />
         <Setter Property="CanUserAddRows" Value="False" />
         <Setter Property="CanUserDeleteRows" Value="False" />

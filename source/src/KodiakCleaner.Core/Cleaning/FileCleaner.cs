@@ -23,6 +23,8 @@ public static class FileCleaner
         var now = nowUtc ?? DateTime.UtcNow;
         var result = new AnalysisResult();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Never Clean (Settings › Cleaning › Your Own Folders): nothing in those folders is ever listed, whatever the item.
+        var neverClean = OwnFolders.NeverClean;
 
         foreach (var rule in rules)
         {
@@ -49,6 +51,7 @@ public static class FileCleaner
                 ct.ThrowIfCancellationRequested();
                 if (rule.Filter is { } filter && !Picked(filter, file.Path)) continue;
                 if (rule.MinAge is { } minAge && now - file.Newest < minAge) continue;
+                if (OwnFolders.IsProtected(file.Path, neverClean)) continue;
                 if (seen.Add(file.Path)) result.Files.Add(new FoundFile(file.Path, file.Size));
             }
 
@@ -62,6 +65,7 @@ public static class FileCleaner
                     {
                         // A program may have just made this folder to use it; respect the same age limit as files.
                         if (rule.MinAge is { } minAge && now - SafeCreationTime(d) < minAge) continue;
+                        if (OwnFolders.IsProtected(d, neverClean)) continue;
                         if (seen.Add(d)) result.CandidateDirectories.Add(d);
                     }
                 }

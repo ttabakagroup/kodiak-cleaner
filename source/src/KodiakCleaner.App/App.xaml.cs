@@ -45,6 +45,7 @@ public partial class App : Application
         RegistryBackup.BackupFolder = Settings.Data.Registry;
         // Reports, cleaning records and run logs older than Keep Reports and Logs For go (Ted, 2026-12-05), off the start-up path.
         _ = Task.Run(CleanReports.PruneNow);
+        _ = Task.Run(BackupKeep.PruneNow);
         var args = startArgs;
         // Started by the no-prompt task (Skip UAC or Start as Administrator Without Asking): Task Scheduler can't pass arguments,
         // so the start that ran it left them in a file (Ted, 2026-12-14). Only window-opening ones are ever taken.

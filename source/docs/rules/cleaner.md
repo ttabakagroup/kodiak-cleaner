@@ -36,7 +36,7 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   (`SystemTasks.RegistryLists`) are backed up to .reg before clearing. Left out on purpose: databases compaction, browsers' last download
   location and separate download history (Chromium's is in History, which Browsing History deletes; Firefox's sits with bookmarks in
   places.sqlite), tray icon cache (Explorer writes its copy back), Sticky Notes' notes, Notepad++ backups (unsaved work), WhatsApp's
-  storage (chat media), Custom Files and Folders.
+  storage (chat media). Custom folders came later as Your Own Folders (below).
 - Clean Everything (Ted, 0.9.14 Beta; reworked 0.9.23): `Core/Cleaning/DeepCleaning.cs`. `Ids` is the recommended list: every Cleaner item
   plus `RegistryId` ("registry" = Fix the Registry) except those in `LeftOut`, each with its reason (sign-ins, passwords, sessions, site
   choices, Telegram media, Prefetch, jump lists, event logs, shellbags, PATH, network passwords/usage, Wipe Free Space, CompactOS,
@@ -94,3 +94,12 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   reports and run logs are kept for `[General] KeepReportsDays` (Settings > Backups > Keep Reports and Logs For: 7/14/30/60/90, default and
   most 90; `ReportRetention`, by the date in the file name, pruned at start, after each record and on a change). The monthly activity log isn't
   part of it. Any new kind of cleaning must call `CleanReports.Finish` or `Record`.
+- Your Own Folders (Ted, 2026-12-19, missing-settings audit): Settings > Cleaning > Your Own Folders. Also Clean (`[Cleaning] AlsoClean`,
+  "path>pattern|...") makes one Cleaner item per folder (`OwnFolders.Targets`, group Your Own Folders, id `own.<hash of path+pattern>`, ticked when
+  added), added in `TargetRun.Catalog()` so the Cleaner, schedules, the tray, /autoclean and the command line all see them; not in Clean
+  Everything's recommended list. `OwnFolders.Refusal`: full path, at least two levels down (PathSafety), never Windows/program folders/the
+  profile's main folders themselves (FileShredder.Refusal) or the Backups folder. Never Clean (`[Cleaning] NeverClean`) is checked inside
+  `FileCleaner.Analyze` for every Files item, so nothing in it is ever listed. Use Defaults keeps both lists.
+- Skip Programs That Are Open (`[Cleaning] SkipOpenPrograms`, on, as Linux/Mac): off, `TargetRun.RunningBlocker` lets plain Files items run while
+  their program is open; BrowserEdit and Cookies-to-Keep edits still always wait. Keep Recent Files For (`[Advanced] KeepRecentDays` 1/7/30,
+  Core `RecentFiles`) sets both Keep Recent switches' age (ini keys TempOlderThan24h/RecycleBinOlderThan24h kept).

@@ -30,7 +30,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
         View = CollectionViewSource.GetDefaultView(Files);
         View.Filter = o => o is HashFileRow r && r.Matches(Filter);
         foreach (var kind in HashChecker.Kinds)
-            ShownKinds.Add(new Choice<HashKind>(HashChecker.Name(kind), kind, kind == HashKind.Sha256, ShowKind));
+            ShownKinds.Add(new Choice<HashKind>(HashChecker.Name(kind), kind, kind == _shownKind, ShowKind));
         AddFilesCommand = new RelayCommand(AddFiles);
         AddFolderCommand = new RelayCommand(AddFolder);
         LoadListCommand = new RelayCommand(LoadList);
@@ -77,13 +77,15 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
     /// <summary>Raised with the first file just added, so the view highlights it and opens all its details (Ted: drop a file, see everything).</summary>
     public event Action<HashFileRow>? Reveal;
 
-    private HashKind _shownKind = HashKind.Sha256;
+    // The type last shown is remembered (Ted, 2026-12-19).
+    private HashKind _shownKind = ToolMemory.Get("hash.kind", HashKind.Sha256);
     public HashKind ShownKind { get => _shownKind; private set => Set(ref _shownKind, value); }
     public string ShownKindName => HashChecker.Name(ShownKind);
 
     private void ShowKind(HashKind kind)
     {
         ShownKind = kind;
+        ToolMemory.Put("hash.kind", kind);
         OnPropertyChanged(nameof(ShownKindName));
         foreach (var f in Files) f.Shown = kind;
     }

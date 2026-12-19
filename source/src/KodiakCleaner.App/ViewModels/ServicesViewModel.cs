@@ -63,8 +63,9 @@ public sealed class ServicesViewModel : ObservableObject, IUnloadWhenIdle
     private string _filter = "";
     public string Filter { get => _filter; set { if (Set(ref _filter, value)) View.Refresh(); } }
 
-    private bool _showWindows;
-    public bool ShowWindows { get => _showWindows; set { if (Set(ref _showWindows, value)) { View.Refresh(); Count(); } } }
+    // Remembered (Ted, 2026-12-19).
+    private bool _showWindows = ToolMemory.Get("services.showwindows", false);
+    public bool ShowWindows { get => _showWindows; set { if (Set(ref _showWindows, value)) { ToolMemory.Put("services.showwindows", value); View.Refresh(); Count(); } } }
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }

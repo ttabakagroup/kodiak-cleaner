@@ -36,9 +36,18 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
 
     public LargeFilesViewModel()
     {
-        _root = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        // The folder, size and Show Up To are remembered (Ted, 2026-12-19); a folder that's gone falls back to the user folder.
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var saved = ToolMemory.Get("largefiles.folder", "");
+        _root = saved.Length > 0 && System.IO.Directory.Exists(saved) ? saved : home;
+        var minMb = ToolMemory.Get("largefiles.minmb", 100);
+        if (minMb is not (50 or 100 or 500 or 1024)) minMb = 100;
+        _minBytes = minMb * 1024L * 1024;
         foreach (var (label, mb) in new[] { ("50 MB", 50L), ("100 MB", 100L), ("500 MB", 500L), ("1 GB", 1024L) })
-            MinSizes.Add(new Choice<long>(label, mb * 1024 * 1024, mb == 100, v => _minBytes = v));
+            MinSizes.Add(new Choice<long>(label, mb * 1024 * 1024, mb == minMb, v => { _minBytes = v; ToolMemory.Put("largefiles.minmb", (int)(v / 1024 / 1024)); }));
+        _limit = LargeFileLimits.Normalize(ToolMemory.Get("largefiles.limit", LargeFileLimits.Default));
+        foreach (var n in LargeFileLimits.Choices)
+            Limits.Add(new Choice<int>(n.ToString("N0"), n, n == _limit, v => { _limit = v; ToolMemory.Put("largefiles.limit", v); }));
         BrowseCommand = new RelayCommand(Browse, () => !IsBusy);
         SearchCommand = new RelayCommand(SearchAsync, () => !IsBusy && !string.IsNullOrWhiteSpace(Root));
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
@@ -49,8 +58,11 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
 
     public ObservableCollection<LargeFileItem> Found { get; } = new();
     public ObservableCollection<Choice<long>> MinSizes { get; } = new();
-    private long _minBytes = 100L * 1024 * 1024;
-    private const int Limit = 500;
+    private long _minBytes;
+    /// <summary>Show Up To (Ted, 2026-12-19): how many of the biggest files a search lists; was fixed at 500.</summary>
+    public ObservableCollection<Choice<int>> Limits { get; } = new();
+    private int _limit;
+    private int Limit => _limit;
 
     public ICommand BrowseCommand { get; }
     public ICommand SearchCommand { get; }
@@ -66,7 +78,7 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
     public IReadOnlyList<LargeFileItem> Highlighted { get; set; } = Array.Empty<LargeFileItem>();
 
     private string _root;
-    public string Root { get => _root; set => Set(ref _root, value); }
+    public string Root { get => _root; set { if (Set(ref _root, value) && System.IO.Directory.Exists(value)) ToolMemory.Put("largefiles.folder", value); } }
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }

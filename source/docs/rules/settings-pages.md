@@ -48,3 +48,11 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   (Ted, 0.8.60), then `Donation.SupporterTurnsPromptOff` keeps Supporters' reminder off.
 - Settings footer, two lines: `Copyright © 2026 TED TABAKA.` then `Free and open source under the MIT License.`
   No Terms of Use link there (Ted removed it); Terms of Use and Privacy Policy are pages under Help.
+- Missing-settings audit (Ted, 2026-12-19, doc https://claude.ai/artifact/EvVUS7YufH1H7K4TyAySHK): Use Defaults is a LinkButton (E777) always in
+  view under the Settings list, running the same `Reset` as Reset to Default (which stays last in Advanced). Backups adds Keep Backups For
+  (`[General] KeepBackupsDays` 0/30/90/365, Core `BackupRetention`: pruned at start by `BackupKeep`, newest file per folder always kept) and
+  Where They're Kept > Change / Use Default (`[General] DataFolder`, `DataFolders.MoveAll` never overwrites, then restarts). Tools page starts
+  with Lists and Tables > Remember How Lists Are Sorted (`[Layout] RememberSorts`/`Sorts`, `Views/SortMemory` on every DataGrid through the
+  shared style; the key is the page plus x:Name or index; restored by invoking the heading click so pages with their own sorting keep it).
+  Tools' last choices go in `[Tool Choices]` through `ToolMemory` (duplicates.*, largefiles.*, crashwake.*, services.showwindows, hash.kind,
+  taskmanager.speed/hidden); Reset clears them. Drive Wiper deliberately remembers nothing.

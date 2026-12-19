@@ -540,6 +540,32 @@
                                                Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
+                            <!-- Update Speed (Ted, 2026-12-19). -->
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <ComboBox DockPanel.Dock="Right" MinWidth="170" VerticalAlignment="Center" ItemsSource="{Binding UpdateSpeedChoices}" DisplayMemberPath="Label"
+                                          SelectedValuePath="Speed" SelectedValue="{Binding UpdateSpeed}" AutomationProperties.Name="Update Speed" />
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Update Speed" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock Text="How often the numbers and the process list change. Paused holds them still, so a busy list is easier to read." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <!-- Columns (Ted, 2026-12-19): hide the process list's columns you don't need; Name always shows. -->
+                    <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Columns" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="The columns the process list shows. Name always shows." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                            <ItemsControl ItemsSource="{Binding Columns}" AutomationProperties.Name="Columns to Show">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Header}" IsChecked="{Binding IsShown}" Margin="0,4,20,4" MinWidth="110" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,16,0,0">

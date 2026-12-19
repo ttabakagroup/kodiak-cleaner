@@ -490,19 +490,29 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Keep Recent Files" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Files from the last day are often still in use or wanted back." Style="{StaticResource IntroText}" />
-                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                    <TextBlock Text="New files are often still in use or wanted back. Choose how new is too new to clean." Style="{StaticResource IntroText}" />
+                    <!-- Keep Recent Files For (Ted, 2026-12-19): was fixed at 24 hours. -->
+                    <DockPanel Style="{StaticResource FirstSettingRow}" IsEnabled="{Binding KeepsRecentFiles}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding KeepRecentChoices}" DisplayMemberPath="Label" SelectedValuePath="Days"
+                                  SelectedValue="{Binding KeepRecentDays}" AutomationProperties.Name="Keep Recent Files For" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Keep Recent Files For" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="How long the two switches below keep new files. 1 Day suits most people." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RecycleBinOlderThan24h}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Keep Recycle Bin Files From the Last 24 Hours" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Keeps anything you deleted today, in case you change your mind." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Keep Recent Recycle Bin Files" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Keeps anything you deleted recently, in case you change your mind." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TempOlderThan24h}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Keep Temp Files From the Last 24 Hours" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Keep Recent Temp Files" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Programs that are running may still need their newest temp files. Keeping recent ones is safer." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
@@ -538,6 +548,70 @@
                             <TextBlock Text="Ask Me First shows what's big and lets you back up, clean or stop. Back Up the Files First saves them in a ZIP in Backups\Big Cleanings, kept 7 days, then cleans. Don't Clean, Just Tell Me stops and says why. A cleaning without a window can't ask, so Ask Me First stops it and tells you." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- Skip Programs That Are Open (Ted, 2026-12-19, as Linux and Mac). -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SkipOpenPrograms}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Skip Programs That Are Open" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Leaves a browser or program alone while it's running, so nothing breaks. When off, its files are cleaned anyway and the ones it's using are skipped. A browser's history and downloads lists always wait for it to close." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <!-- Your Own Folders (Ted, 2026-12-19): Also Clean adds a folder to the Cleaner; Never Clean protects one from every item. -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Your Own Folders" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource IntroText}"
+                               Text="Folders of your own for the Cleaner. Each Also Clean folder becomes its own ticked item under Your Own Folders in the Cleaner. Nothing in a Never Clean folder is ever deleted by any Cleaner item." />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <Button DockPanel.Dock="Right" Content="Add Folder" Command="{Binding AddAlsoCleanCommand}" VerticalAlignment="Top"
+                                AutomationProperties.Name="Add a Folder to Also Clean" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Also Clean" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Every file in the folder and its subfolders is cleaned, like an old downloads or cache folder. Windows, program folders, Documents and the other main folders themselves can't be added, only folders inside them." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBox Text="{Binding AlsoCleanPattern, UpdateSourceTrigger=PropertyChanged}" Tag="Only files matching (optional), such as *.log" Margin="0,8,0,0" MaxWidth="360" HorizontalAlignment="Left"
+                                     AutomationProperties.Name="Only Files Matching" ToolTip="Leave empty to clean every file. Use * for any letters: *.log, old-*.txt." />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding AlsoCleanFolders}" Margin="0,2,0,8" views:Placeholder.Title="No Folders Yet"
+                                  views:Placeholder.Text="Add Folder puts a folder of your own in the Cleaner.">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4,0,0">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Remove"
+                                            Command="{Binding DataContext.RemoveAlsoCleanCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding Path, StringFormat=Remove {0}}" />
+                                    <TextBlock Text="{Binding Shown}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Shown}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <Button DockPanel.Dock="Right" Content="Add Folder" Command="{Binding AddNeverCleanCommand}" VerticalAlignment="Top"
+                                AutomationProperties.Name="Add a Folder to Never Clean" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Never Clean" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Files in these folders are never deleted, whatever is ticked: say, a program's cache you want to keep. The Recycle Bin and Windows tasks aren't affected." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding NeverCleanFolders}" Margin="0,2,0,0" views:Placeholder.Title="No Folders Yet"
+                                  views:Placeholder.Text="Add Folder keeps everything in a folder safe from the Cleaner.">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4,0,0">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Remove"
+                                            Command="{Binding DataContext.RemoveNeverCleanCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding StringFormat=Remove {0}}" />
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding OwnFoldersNote}" Style="{StaticResource Caption}" Foreground="{DynamicResource WarnText}" Margin="0,6,0,0"
+                               TextWrapping="Wrap" Visibility="{Binding HasOwnFoldersNote, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
             </Border>
             </StackPanel>
@@ -709,7 +783,7 @@
                 <StackPanel>
                     <TextBlock Text="Reset to Default" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource IntroText}"
-                               Text="Puts every setting back to how it was when Kodiak Cleaner was first installed, after you confirm, sidebar Favorites included. The start count for the support reminder starts again, so it can be turned off after 10 more starts (never shown to Supporters). Kept: your Supporter code, update bookkeeping, scheduled cleanings, Cleaner history, and every backup, report and log." />
+                               Text="Puts every setting back to how it was when Kodiak Cleaner was first installed, after you confirm, sidebar Favorites included. The start count for the support reminder starts again, so it can be turned off after 10 more starts (never shown to Supporters). Kept: your Supporter code, update bookkeeping, scheduled cleanings, Cleaner history, Your Own Folders, and every backup, report and log. Use Defaults under the Settings list does the same." />
                     <Button Command="{Binding ResetCommand}" HorizontalAlignment="Left" Margin="0,16,0,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -1092,6 +1166,16 @@
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
+                    <!-- Keep Backups For (Ted, 2026-12-19): backups were never deleted. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding KeepBackupsChoices}" DisplayMemberPath="Label" SelectedValuePath="Days"
+                                  SelectedValue="{Binding KeepBackupsDays}" AutomationProperties.Name="Keep Backups For" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Keep Backups For" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="How long the backups made before a change are kept: registry, startup, services, scheduled tasks, drivers and the rest. Older ones are deleted when Kodiak Cleaner starts, but the newest backup in each folder always stays. Forever never deletes any." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
                     <DockPanel Style="{StaticResource SettingRow}">
                         <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding KeepReportsChoices}" DisplayMemberPath="Label" SelectedValuePath="Days"
                                   SelectedValue="{Binding KeepReportsDays}" AutomationProperties.Name="Keep Reports and Logs For" />
@@ -1101,10 +1185,19 @@
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
+                    <!-- Change (Ted, 2026-12-19): moves everything to another folder, then restarts; Use Default moves it back. -->
                     <DockPanel Style="{StaticResource SettingRow}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Content="Use Default" Command="{Binding DefaultDataFolderCommand}" Margin="0,0,8,0"
+                                    Visibility="{Binding IsDataFolderMoved, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Move Backups, Logs and Reports Back to the Usual Folder" />
+                            <Button Content="Change" Command="{Binding ChangeDataFolderCommand}" AutomationProperties.Name="Change Where Backups, Logs and Reports Are Kept" />
+                        </StackPanel>
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Where They're Kept" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Caption}" FontFamily="Consolas" TextWrapping="Wrap" />
+                            <TextBlock Text="Change moves everything to a Kodiak Cleaner folder in the place you pick, such as another drive, then restarts Kodiak Cleaner." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding DataFolderStatus}" Style="{StaticResource Caption}" Foreground="{DynamicResource WarnText}" TextWrapping="Wrap"
+                                       Visibility="{Binding HasDataFolderStatus, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -1194,6 +1287,20 @@
              from the sidebar). The long list is the last card so the two short ones aren't buried under it. -->
         <DataTemplate x:Key="toolsPage">
             <StackPanel DataContext="{Binding Context}">
+            <!-- Lists and Tables (Ted, 2026-12-19): each table keeps the column it was sorted by. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Lists and Tables" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="How the tables in the tools behave, like Programs, Startup, Services and Task Manager." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RememberSorts}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Remember How Lists Are Sorted" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Click a column heading to sort a table, and it's sorted the same way next time. When off, every table starts in its usual order." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <!-- Ready Tools (Ted, 2026-12-10): tools got ready ahead of time so they open at once; Optimized Mode gets every tool ready and keeps
                  it ready. The details are greyed out (never hidden) while Optimized Mode covers them. -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
@@ -1591,6 +1698,16 @@
                 <!-- A divider with space on both sides sets Support Kodiak Cleaner and the privacy note apart from the pages
                      above, like the one over Settings and About in the main sidebar (Ted, 0.8.39). -->
                 <Border Height="1" Margin="12,4,12,14" Background="{DynamicResource Line}" />
+                <!-- Use Defaults (Ted, 2026-12-19: "a Use Defaults option to reset the app without clearing anything"): always in view, the
+                     same reset as Reset to Default at the end of Advanced. It asks first and deletes nothing. -->
+                <Button Style="{StaticResource LinkButton}" Command="{Binding UseDefaultsCommand}" HorizontalAlignment="Left" Margin="12,0,0,8"
+                        ToolTip="Puts every setting back to its default after you confirm. Backups, reports, logs, your Supporter code, schedules and Your Own Folders stay."
+                        AutomationProperties.Name="Use Defaults">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Use Defaults" />
+                    </StackPanel>
+                </Button>
                 <Button Style="{StaticResource LinkButton}" Command="{Binding SupportCommand}" HorizontalAlignment="Left" Margin="12,0,0,6"
                         Visibility="{Binding ShowSupportLink, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">

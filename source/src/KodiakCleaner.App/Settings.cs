@@ -63,6 +63,8 @@ public sealed class Settings
 
     private static DataFolders PickDataFolders()
     {
+        // Moved by the person (Settings › Backups › Where They're Kept › Change, Ted 2026-12-19): used while it can be written.
+        if (Current.DataFolder.Length > 0 && CanWrite(Current.DataFolder)) return new DataFolders(Current.DataFolder);
         if (!InstallKinds.UsesDocuments(Integration.Kind)) return new DataFolders(Folder);
         foreach (var place in new[] { Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.LocalApplicationData })
         {
@@ -81,6 +83,29 @@ public sealed class Settings
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         return new DataFolders(Folder);
+    }
+
+    /// <summary>True when a test file can be made and deleted in <paramref name="folder"/> (made if missing).</summary>
+    public static bool CanWrite(string folder)
+    {
+        try
+        {
+            if (!Path.IsPathFullyQualified(folder)) return false;
+            Directory.CreateDirectory(folder);
+            var probe = Path.Combine(folder, Path.GetRandomFileName());
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
+    }
+
+    /// <summary>The usual place, as if Where They're Kept had never been changed.</summary>
+    public static string DefaultDataRoot()
+    {
+        var saved = Current.DataFolder;
+        try { Current.DataFolder = ""; return PickDataFolders().Root; }
+        finally { Current.DataFolder = saved; }
     }
 
     /// <summary>Set when KodiakCleaner.ini could not be written; the Settings page shows a warning.</summary>
@@ -227,6 +252,39 @@ public sealed class Settings
     public List<string> NetworkRepairSteps { get; set; } = new();
     /// <summary>Cookies to Keep (0.9.43, <c>[Cleaning] CookiesToKeep</c>): sites whose cookies the Cleaner leaves alone.</summary>
     public List<string> CookiesToKeep { get; set; } = new();
+    /// <summary>Your Own Folders (Ted, 2026-12-19; <c>[Cleaning] AlsoClean</c>): folders added to the Cleaner, each its own item. Kept by Reset.</summary>
+    public List<KodiakCleaner.Core.Cleaning.OwnFolder> AlsoClean { get; set; } = new();
+    /// <summary>Never Clean (<c>[Cleaning] NeverClean</c>): folders the Cleaner never deletes anything in. Kept by Reset, since it protects files.</summary>
+    public List<string> NeverClean { get; set; } = new();
+    /// <summary>Skip Programs That Are Open (Ted, 2026-12-19, as Linux and Mac; <c>[Cleaning] SkipOpenPrograms</c>, on by default): off cleans a
+    /// program's files while it runs. Browser edits always wait for the browser to close.</summary>
+    public bool SkipOpenPrograms { get; set; } = true;
+    /// <summary>Keep Recent Files For (Ted, 2026-12-19; <c>[Advanced] KeepRecentDays</c>): 1 (default), 7 or 30 days, for both Keep Recent switches.</summary>
+    public int KeepRecentDays { get; set; } = KodiakCleaner.Core.Util.RecentFiles.DefaultDays;
+    /// <summary>Keep Backups For (Ted, 2026-12-19; <c>[General] KeepBackupsDays</c>): 0 = forever (default), 30, 90 or 365 days.</summary>
+    public int KeepBackupsDays { get; set; }
+    /// <summary>Where backups, logs and reports go when the person moved them (<c>[General] DataFolder</c>; "" = the usual place).</summary>
+    public string DataFolder { get; set; } = "";
+    /// <summary>Remember How Lists Are Sorted (Ted, 2026-12-19; <c>[Layout] RememberSorts</c>, on by default) and each table's last sort
+    /// (<c>[Layout] Sorts</c>, "programs=Name:A;services=Status:D").</summary>
+    public bool RememberSorts { get; set; } = true;
+    public Dictionary<string, string> Sorts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Each tool's last choices (Ted, 2026-12-19; <c>[Tool Choices]</c> "duplicates.minsize=1"): Duplicate Finder, Large Files,
+    /// Crash and Wake, Services, Hash Checker and Task Manager pick up where they were left. Reset to Default empties it.</summary>
+    public Dictionary<string, string> ToolChoices { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public string? Choice(string key) => ToolChoices.TryGetValue(key, out var v) ? v : null;
+    public bool Choice(string key, bool fallback) => Choice(key) switch { "1" => true, "0" => false, _ => fallback };
+    public int Choice(string key, int fallback) => int.TryParse(Choice(key), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : fallback;
+    /// <summary>Remembers a tool choice and saves (nothing written when it didn't change).</summary>
+    public void SetChoice(string key, string value)
+    {
+        if (Choice(key) == value) return;
+        ToolChoices[key] = value;
+        Save();
+    }
+    public void SetChoice(string key, bool value) => SetChoice(key, value ? "1" : "0");
+    public void SetChoice(string key, int value) => SetChoice(key, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
     /// <summary>Program Updates (0.9.43, <c>[Programs] UpdatesAllowed</c>): winget checks online, so off until the page's Turn On.</summary>
     public bool ProgramUpdatesAllowed { get; set; }
     /// <summary>Built-In Apps (0.9.43, <c>[Built-In Apps] Removed</c>): apps removed there, newest first, for Get It Again.</summary>
@@ -459,8 +517,15 @@ public sealed class Settings
     public string SupporterCode { get; set; } = "";
     public bool ShowSupporterBadge { get; set; } = true;
 
-    public TimeSpan? TempMinAge => TempOlderThan24h ? TimeSpan.FromHours(24) : null;
-    public TimeSpan? RecycleBinMinAge => RecycleBinOlderThan24h ? TimeSpan.FromHours(24) : null;
+    public TimeSpan? TempMinAge => TempOlderThan24h ? TimeSpan.FromDays(KeepRecentDays) : null;
+    public TimeSpan? RecycleBinMinAge => RecycleBinOlderThan24h ? TimeSpan.FromDays(KeepRecentDays) : null;
+
+    /// <summary>Hands Your Own Folders to Core, where the Cleaner reads them.</summary>
+    private void ShareOwnFolders()
+    {
+        KodiakCleaner.Core.Cleaning.OwnFolders.AlsoClean = AlsoClean.ToList();
+        KodiakCleaner.Core.Cleaning.OwnFolders.NeverClean = NeverClean.ToList();
+    }
 
     /// <summary>
     /// Why the settings file couldn't be read at start (locked by another copy for several seconds, or not allowed), or null.
@@ -562,6 +627,11 @@ public sealed class Settings
             // Kept: Startup Guard's task belongs to the blocked list in Startup History, not to a setting.
             StartupGuardTaskFor = Current.StartupGuardTaskFor,
             MoveKitLast = Current.MoveKitLast,
+            // Kept: Your Own Folders are the person's lists, and Never Clean protects files; Use Defaults never clears them.
+            AlsoClean = Current.AlsoClean,
+            NeverClean = Current.NeverClean,
+            // Kept: moving the folder back is its own button; Reset never moves files.
+            DataFolder = Current.DataFolder,
             DriveScanLast = Current.DriveScanLast,
             // Kept: when each tool last ran is a record, not a preference; the choices go back to their defaults.
             DueTools = Current.DueTools.KeepRecords(),
@@ -637,6 +707,16 @@ public sealed class Settings
         CookiesToKeep = (ini.Get("Cleaning", "CookiesToKeep") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(KodiakCleaner.Core.Cleaning.CookieKeep.Normalize).OfType<string>().Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
         KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
+        AlsoClean = KodiakCleaner.Core.Cleaning.OwnFolders.Parse(Unquote(ini.Get("Cleaning", "AlsoClean")));
+        NeverClean = KodiakCleaner.Core.Cleaning.OwnFolders.ParsePaths(Unquote(ini.Get("Cleaning", "NeverClean")));
+        ShareOwnFolders();
+        SkipOpenPrograms = ini.GetBool("Cleaning", "SkipOpenPrograms", SkipOpenPrograms);
+        KeepRecentDays = KodiakCleaner.Core.Util.RecentFiles.Normalize(ini.GetInt("Advanced", "KeepRecentDays", KeepRecentDays));
+        KeepBackupsDays = KodiakCleaner.Core.Util.BackupRetention.Normalize(ini.GetInt("General", "KeepBackupsDays", KeepBackupsDays));
+        DataFolder = Unquote(ini.Get("General", "DataFolder")) ?? "";
+        RememberSorts = ini.GetBool("Layout", "RememberSorts", RememberSorts);
+        Sorts = KodiakCleaner.Core.Util.ListSorts.Parse(ini.Get("Layout", "Sorts"));
+        ToolChoices = new(ini.Section("Tool Choices").Where(kv => kv.Key.Length > 0), StringComparer.OrdinalIgnoreCase);
         ProgramUpdatesAllowed = ini.GetBool("Programs", "UpdatesAllowed", false);
         RemovedApps = RemovedApp.ParseList(ini.Get("Built-In Apps", "Removed"));
         SidebarLocked = ini.GetBool("General", "SidebarLocked", SidebarLocked);
@@ -855,6 +935,16 @@ public sealed class Settings
         ini.Set("Programs", "UpdatesAllowed", ProgramUpdatesAllowed);
         ini.Set("Built-In Apps", "Removed", RemovedApp.FormatList(RemovedApps));
         KodiakCleaner.Core.Cleaning.CookieKeep.Sites = CookiesToKeep.ToList();
+        ini.Set("Cleaning", "AlsoClean", Quote(KodiakCleaner.Core.Cleaning.OwnFolders.Format(AlsoClean)));
+        ini.Set("Cleaning", "NeverClean", Quote(KodiakCleaner.Core.Cleaning.OwnFolders.FormatPaths(NeverClean)));
+        ShareOwnFolders();
+        ini.Set("Cleaning", "SkipOpenPrograms", SkipOpenPrograms);
+        ini.Set("Advanced", "KeepRecentDays", KeepRecentDays);
+        ini.Set("General", "KeepBackupsDays", KeepBackupsDays);
+        if (DataFolder.Length > 0) ini.Set("General", "DataFolder", Quote(DataFolder));
+        ini.Set("Layout", "RememberSorts", RememberSorts);
+        ini.Set("Layout", "Sorts", KodiakCleaner.Core.Util.ListSorts.Format(Sorts));
+        foreach (var (key, value) in ToolChoices.OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)) ini.Set("Tool Choices", key, value);
         ini.Set("General", "SidebarLocked", SidebarLocked);
         ini.Set("General", "SidebarCollapsed", SidebarCollapsed);
         ini.Set("General", "SidebarAdjustable", SidebarAdjustable);

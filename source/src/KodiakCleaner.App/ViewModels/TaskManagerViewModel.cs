@@ -192,6 +192,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
     {
         _navigate = navigate;
         _showInResourceWatch = showInResourceWatch;
+        foreach (var c in Columns) c.Owner = this;
         _flatList = Settings.Current.TaskManagerFlatList;
         EndCommand = new RelayCommand(() => EndAsync(tree: false), () => Targets().Count > 0);
         EndTreeCommand = new RelayCommand(() => EndAsync(tree: true), () => Targets().Count > 0);
@@ -310,6 +311,10 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
     /// <summary>From the sampler's thread: the extra reads (network, services) happen here too, then the page updates once.</summary>
     private void OnSample(LiveSnapshot snapshot)
     {
+        // Update Speed (Ted, 2026-12-19): Slow uses every third sample, Paused none after the first.
+        var oneIn = UpdateSpeeds.OneIn(UpdateSpeed);
+        var n = Interlocked.Increment(ref _samplesSeen);
+        if (n > 1 && (oneIn == 0 || n % oneIn != 0)) return;
         var connections = ProcessNetwork.List();
         var tcp = ProcessNetwork.TcpBytes(connections);
         var now = DateTime.UtcNow;
@@ -1110,6 +1115,42 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
         OnPropertyChanged(nameof(ReplaceTaskManager));
     }
 
+    // ---- Update Speed and Columns (Ted, 2026-12-19: every task manager people know has both) ----
+
+    private int _samplesSeen;
+    private UpdateSpeed _updateSpeed = ToolMemory.Get("taskmanager.speed", UpdateSpeeds.Default);
+    public UpdateSpeed UpdateSpeed
+    {
+        get => _updateSpeed;
+        set { if (Set(ref _updateSpeed, value)) { ToolMemory.Put("taskmanager.speed", value); OnPropertyChanged(nameof(IsPaused)); } }
+    }
+    public bool IsPaused => UpdateSpeed == UpdateSpeed.Paused;
+    public IReadOnlyList<SpeedOption> UpdateSpeedChoices { get; } =
+        Enum.GetValues<UpdateSpeed>().Select(s => new SpeedOption(s, UpdateSpeeds.Label(s))).ToList();
+
+    /// <summary>The process table's columns that can be hidden (Name always shows), with a tick each.</summary>
+    public static readonly string[] HideableColumns = ["CPU", "Description", "Disk", "GPU", "Memory", "Network", "Number", "Publisher", "Status"];
+    public ObservableCollection<ColumnChoice> Columns { get; } = new(HideableColumns.Select(c => new ColumnChoice(c, !HiddenColumnSet().Contains(c))));
+    /// <summary>Raised when a column is shown or hidden, so the view updates the table.</summary>
+    public event Action? ColumnsChanged;
+
+    private static HashSet<string> HiddenColumnSet() =>
+        ToolMemory.Get("taskmanager.hidden", "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    public bool IsColumnShown(string header) => Columns.FirstOrDefault(c => c.Header == header)?.IsShown ?? true;
+
+    public void SetColumnShown(string header, bool shown)
+    {
+        if (Columns.FirstOrDefault(c => c.Header == header) is not { } col || col.IsShown == shown) return;
+        col.IsShown = shown;
+    }
+
+    internal void ColumnToggled()
+    {
+        ToolMemory.Put("taskmanager.hidden", string.Join(",", Columns.Where(c => !c.IsShown).Select(c => c.Header)));
+        ColumnsChanged?.Invoke();
+    }
+
     public bool TrayReadout
     {
         get => Settings.Current.TaskManagerTrayReadout;
@@ -1170,3 +1211,20 @@ public sealed record PriorityChoice(ProcessPriority Value)
 
 /// <summary>The summary tile a Task Manager list is focused on.</summary>
 public enum UsageFocus { Cpu, Memory, Disk, Gpu, Net }
+
+/// <summary>One Update Speed choice.</summary>
+public sealed record SpeedOption(UpdateSpeed Speed, string Label);
+
+/// <summary>One Task Manager column with its Show tick (Ted, 2026-12-19).</summary>
+public sealed class ColumnChoice : ObservableObject
+{
+    public ColumnChoice(string header, bool shown) { Header = header; _isShown = shown; }
+    public string Header { get; }
+    private bool _isShown;
+    public bool IsShown
+    {
+        get => _isShown;
+        set { if (Set(ref _isShown, value)) Owner?.ColumnToggled(); }
+    }
+    internal TaskManagerViewModel? Owner { get; set; }
+}
