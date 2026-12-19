@@ -160,6 +160,7 @@ final class MissingSettingsTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: batch.folder + "/" + DuplicateMover.reportName))
         let found = DuplicateMover.batches(in: target)
         XCTAssertEqual(found.count, 1)
+        guard found.count == 1 else { return }
         XCTAssertEqual(DuplicateMover.restore(found[0]).restored, 1)
         XCTAssertTrue(FileManager.default.fileExists(atPath: b))
     }
