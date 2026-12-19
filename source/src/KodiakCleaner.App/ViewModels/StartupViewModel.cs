@@ -20,7 +20,7 @@ public sealed class StartupItemViewModel : ObservableObject
     public string Name => Item.Name;
     public string Command => Item.Command;
     public string Location => Item.Location;
-    public string Note => Item.FileMissing ? "Program not found" : Blocked ? "Kept off at startup"
+    public string Note => Item.FileMissing ? "Program not found" : Blocked ? "Set to never start"
         : Returned is not null ? "Came back after removal" : !Item.CanTurnOff ? "Remove only" : "";
 
     /// <summary>Its program is on the Stop It Coming Back list (Ted, 2026-12-18).</summary>
@@ -115,15 +115,11 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
         HistoryCommand = new RelayCommand(() => { if (StartupHistoryWindow.Show(null)) Refresh(); });
         OpenTasksCommand = new RelayCommand(() => ShowStartupTasks?.Invoke());
         KeepListCommand = new RelayCommand(() => { KeepListWindow.Show(null); Refresh(); });
-        ComebackCommand = new RelayCommand(() => { StartupComebackWindow.Open(null); Refresh(); });
         StopRowCommand = new RelayCommand(StopRows, () => Highlighted.Count > 0);
         StartupGuard.Changed += () => { if (_loaded && !_reading) System.Windows.Application.Current?.Dispatcher.BeginInvoke(Refresh); };
     }
 
-    /// <summary>Keeps Coming Back (Ted, 2026-12-18): programs grouped with every place they start from, now and before; Stop It Coming Back.</summary>
-    public ICommand ComebackCommand { get; }
-
-    /// <summary>Right-click Stop It Coming Back: stops the highlighted entries' programs everywhere they start from, both ways (or as Advanced says).</summary>
+    /// <summary>Right-click Never Start (Ted, 2026-12-19): stops the highlighted entries' programs everywhere they start from, both ways (or as Advanced says).</summary>
     public ICommand StopRowCommand { get; }
 
     private async Task StopRows()
@@ -136,12 +132,12 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
         finally { System.Windows.Input.Mouse.OverrideCursor = null; }
         if (programs.Count == 0) return;
         var b = StartupGuard.Current;
-        if (!StartupComebackWindow.Confirm(programs, b.NextWay, b.NextRemove, b.NextClose)) return;
-        StartupComebackWindow.Problems(StartupGuard.Block(programs, b.NextWay, b.NextRemove, b.NextClose).Where(o => !o.Done).Select(o => o.Text).ToList());
+        if (!KeepListWindow.ConfirmNever(programs, b.NextWay, b.NextRemove, b.NextClose)) return;
+        KeepListWindow.Problems(StartupGuard.Block(programs, b.NextWay, b.NextRemove, b.NextClose).Where(o => !o.Done).Select(o => o.Text).ToList());
         Refresh();
     }
 
-    /// <summary>Opens the Keep List (Ted, 2026-12-06): keep what should start with Windows, turn off the rest in one click.</summary>
+    /// <summary>Opens Choose What Starts (Ted, 2026-12-19; was the Keep List and Keep Programs Off): Allowed, Never Start, Turn Off the Rest.</summary>
     public ICommand KeepListCommand { get; }
 
     // Scheduled tasks that start a program with Windows (Ted, 0.8.89) are listed by Tools > Scheduled Tasks, not here (Ted, 0.9.37:

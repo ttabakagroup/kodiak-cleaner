@@ -36,9 +36,9 @@ public partial class KeepReviewWindow : Window
         _rows = records.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase).Select(r => new ReviewRow(r)).ToList();
         List.ItemsSource = _rows;
         var days = KeepListTools.Current.ReviewDays;
-        Heading.Text = everything ? "Turned Off by the Keep List" : _rows.Count == 1 ? "An Item to Review" : $"{_rows.Count} Items to Review";
+        Heading.Text = everything ? "Turned Off in Choose What Starts" : _rows.Count == 1 ? "An Item to Review" : $"{_rows.Count} Items to Review";
         Intro.Text = everything
-            ? "Everything the Keep List turned off, with when and why. Programs change over time and some may need to start with Windows again."
+            ? "Everything turned off in Choose What Starts, with when and why. Programs change over time and some may need to start with Windows again."
             : KeepList.ReviewIntro(days, _rows.Count);
         if (everything) { LaterButton.Content = "Close"; KeepListButton.Visibility = Visibility.Collapsed; }
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
@@ -99,7 +99,7 @@ public partial class KeepReviewWindow : Window
             if (offAgain.Count > 0) problems.AddRange(await KeepListTools.SetAsync(offAgain, false, "Turned itself back on; turned off again at the review"));
             KeepListTools.Current.MarkReviewed(_rows.Select(r => r.Record), DateTime.Now);
             KeepListTools.Save();
-            ActivityLog.Write("Keep List", $"Review: {on.Count} turned back on, {offAgain.Count} turned off again, {_rows.Count} reviewed.");
+            ActivityLog.Write("Choose What Starts", $"Review: {on.Count} turned back on, {offAgain.Count} turned off again, {_rows.Count} reviewed.");
             if (problems.Count > 0)
             {
                 if (!Elevation.IsAdministrator && problems.Any(p => p.Contains("administrator", StringComparison.OrdinalIgnoreCase)))

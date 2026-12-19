@@ -7,7 +7,7 @@
             <StackPanel>
                 <TextBlock Text="Startup" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Programs that start when you sign in. Turning one off works like Task Manager's Disable and can be undone any time. One that turns itself back on? Right-click it and choose Keep It Off at Startup." />
+                           Text="Programs that start when you sign in. Turning one off works like Task Manager's Disable and can be undone any time. Choose What Starts sets what may start and what never should, even if it puts itself back." />
             </StackPanel>
         </DockPanel>
 
@@ -21,10 +21,10 @@
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Command="{Binding KeepListCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8"
-                    ToolTip="Your Keep List: what should start with Windows. One click turns off the rest (startup programs, startup tasks and services), never deleting anything.">
+                    ToolTip="Choose what may start with Windows and what never should. One click turns off the rest (startup programs, startup tasks and services), never deleting anything.">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Keep List" />
+                    <TextBlock Text="Choose What Starts" />
                 </StackPanel>
             </Button>
                 <Button Command="{Binding DisableSelectedCommand}" Margin="0,0,8,8">
@@ -53,13 +53,6 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Startup Tasks" />
-                    </StackPanel>
-                </Button>
-                <Button Command="{Binding ComebackCommand}" Margin="8,0,0,8"
-                        ToolTip="Programs that turned themselves back on or start from more than one place, now or before. Turn them off and keep them off at every sign-in.">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                        <TextBlock Text="Keep Programs Off" />
                     </StackPanel>
                 </Button>
                 <Button Command="{Binding HistoryCommand}" Margin="8,0,0,8"
@@ -98,7 +91,7 @@
                                 <MenuItem.Icon><TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                             <Separator />
-                            <MenuItem Header="Keep It Off at Startup" Command="{Binding StopRowCommand}">
+                            <MenuItem Header="Never Start" Command="{Binding StopRowCommand}">
                                 <MenuItem.Icon><TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                             <MenuItem Header="Remove From Startup" Command="{Binding RemoveRowCommand}">

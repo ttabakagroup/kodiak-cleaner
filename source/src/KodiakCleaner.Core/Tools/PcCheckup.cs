@@ -118,8 +118,8 @@ public static class PcCheckup
         steps.Add("Empty the Recycle Bin, if Check My PC suggests it");
         steps.Add("Run the Cleaner with the items ticked on its page");
         steps.Add("Scan the registry and fix what it finds (backed up first)");
-        steps.Add(keepListSetUp ? "Turn off startup programs, tasks and services that aren't on your Keep List (never deleted)"
-                                : "Startup is left alone until you set up your Keep List (Startup > Keep List)");
+        steps.Add(keepListSetUp ? "Turn off startup programs, tasks and services that aren't allowed to start (never deleted)"
+                                : "Startup is left alone until you choose what may start (Startup > Choose What Starts)");
         steps.Add(admin ? "Optimize every drive (defragment hard drives, TRIM SSDs)" : "Optimizing drives is skipped: it needs administrator rights");
         return steps;
     }

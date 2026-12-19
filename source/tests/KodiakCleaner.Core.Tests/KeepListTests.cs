@@ -50,7 +50,7 @@ public class KeepListTests
         Assert.Empty(list.ToReview(Now.AddDays(6)));
         var due = Assert.Single(list.ToReview(Now.AddDays(7)));
         Assert.Equal(KeepList.WhyNotKept, due.Why);
-        Assert.Contains("Not on your Keep List", KeepList.Describe(due));
+        Assert.Contains("Not allowed to start", KeepList.Describe(due));
         list.MarkReviewed(new[] { due }, Now.AddDays(7));
         Assert.Empty(list.ToReview(Now.AddDays(30)));
     }
@@ -122,7 +122,7 @@ public class KeepListTests
     public void TuneUpLeavesStartupAloneUntilTheKeepListIsSetUp()
     {
         Assert.Contains(PcCheckup.TuneUpSteps(true, false), s => s.Contains("left alone"));
-        Assert.Contains(PcCheckup.TuneUpSteps(true, true), s => s.Contains("Keep List") && s.Contains("never deleted"));
+        Assert.Contains(PcCheckup.TuneUpSteps(true, true), s => s.Contains("allowed to start") && s.Contains("never deleted"));
         Assert.Contains(PcCheckup.TuneUpSteps(false, true), s => s.Contains("skipped"));
         Assert.StartsWith("Create a restore point", PcCheckup.TuneUpSteps(true, true)[0]);
     }

@@ -81,6 +81,26 @@ public static class StartupGuard
         return list;
     }
 
+    /// <summary>
+    /// Choose What Starts (Ted, 2026-12-19): groups the window's startup entries and startup tasks by program, with Startup History,
+    /// without reading them a second time.
+    /// </summary>
+    public static List<StartupProgram> GroupOf(IEnumerable<KeepCandidate> items)
+    {
+        var list = items.ToList();
+        var entries = list.Select(c => c.Handle).OfType<StartupItem>().ToList();
+        var tasks = list.Select(c => c.Handle).OfType<ScheduledTaskItem>().ToList();
+        return StartupGroups.Group(Combine(entries, tasks), StartupHistoryStore.Current.Records);
+    }
+
+    /// <summary>The Startup History key of a Choose What Starts row (null for a service), which is also its place's key in a group.</summary>
+    public static string? PlaceKeyOf(KeepCandidate c) => c.Handle switch
+    {
+        StartupItem s => StartupRecord.KeyOf(s),
+        ScheduledTaskItem t => StartupRecord.KeyOf(StartupHistoryStore.ItemOf(t)),
+        _ => null,
+    };
+
     /// <summary>Every program that starts with Windows now or did before, grouped, A to Z.</summary>
     public static async Task<List<StartupProgram>> ReadProgramsAsync()
     {
@@ -126,7 +146,7 @@ public static class StartupGuard
         var outcomes = Run(Current.Plan(programs.SelectMany(p => p.Now), guardOnly: false));
         if (closeIfRunning) foreach (var p in programs) Close(Current.Find(p.GroupKey)!);
         SyncTaskNow();
-        Report("Keep It Off at Startup", outcomes, programs.Select(p => p.Name));
+        Report("Never Start", outcomes, programs.Select(p => p.Name));
         Changed?.Invoke();
         return outcomes;
     }
@@ -317,7 +337,7 @@ public static class StartupGuard
     {
         var xml = TaskXml(Integration.LaunchPath, Arg, WindowsIdentity.GetCurrent().Name, Elevation.IsAdministrator,
             $"Starts {AppInfo.Name} without a window when you sign in to turn off programs you stopped from starting with Windows, if they put " +
-            $"themselves back. Change it in {AppInfo.Name} > Startup > Keep Programs Off.");
+            $"themselves back. Change it in {AppInfo.Name} > Startup > Choose What Starts.");
         var file = Path.Combine(Path.GetTempPath(), $"kodiakcleaner-guard-{Guid.NewGuid():N}.xml");
         try
         {

@@ -51,7 +51,7 @@ public sealed class KeepList
 {
     public const string FileName = "keep-list.json";
     public const string SomethingElse = "Something else";
-    public const string WhyNotKept = "Not on your Keep List";
+    public const string WhyNotKept = "Not allowed to start";
     public const string WhyYou = "You turned it off";
     public const int DefaultReviewDays = 7;
     /// <summary>The choices for "Ask me after"; 0 never asks.</summary>
@@ -202,7 +202,7 @@ public sealed class KeepList
         foreach (var r in records) r.Reviewed = now;
     }
 
-    /// <summary>"Turned off Dec 6, 2026 · Not on your Keep List" for a list row.</summary>
+    /// <summary>"Turned off Dec 6, 2026 · Not allowed to start" for a list row.</summary>
     public static string Describe(TurnedOffRecord r) =>
         r.CameBack ? $"Turned off {r.TurnedOff:MMM d}, then turned itself back on {r.TurnedBackOn:MMM d}"
         : r.IsOff ? $"Turned off {r.TurnedOff:MMM d, yyyy} · {r.Why}"

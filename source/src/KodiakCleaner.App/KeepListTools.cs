@@ -27,7 +27,7 @@ public static class KeepListTools
     public static void Save()
     {
         try { Current.Save(Folder); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ActivityLog.Write("Keep List", "Couldn't save the Keep List: " + e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ActivityLog.Write("Choose What Starts", "Couldn't save your choices: " + e.Message); }
     }
 
     /// <summary>
@@ -50,7 +50,7 @@ public static class KeepListTools
             // WMI can fail in many ways (a broken repository even throws TypeInitializationException); the other lists still show.
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                ActivityLog.Error("Keep List", e);
+                ActivityLog.Error("Choose What Starts", e);
                 return null;
             }
         });
@@ -74,7 +74,7 @@ public static class KeepListTools
         }
 
         var back = Current.Observe(list, DateTime.Now);
-        foreach (var r in back) ActivityLog.Write("Keep List", $"'{r.Name}' ({KeepList.KindText(r.Kind)}) turned itself back on.");
+        foreach (var r in back) ActivityLog.Write("Choose What Starts", $"'{r.Name}' ({KeepList.KindText(r.Kind)}) turned itself back on.");
         if (back.Count > 0) Save();
         return list.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
@@ -153,7 +153,7 @@ public static class KeepListTools
             }
             if (on) Current.NoteTurnedOn(c, now, keep);
             else Current.NoteTurnedOff(c, why, now, c.Kind == KeepKind.Service ? before : null);
-            ActivityLog.Write("Keep List", $"Turned {(on ? "on" : "off")} '{c.Name}' ({c.KindText}){(on ? "" : ": " + why)}");
+            ActivityLog.Write("Choose What Starts", $"Turned {(on ? "on" : "off")} '{c.Name}' ({c.KindText}){(on ? "" : ": " + why)}");
         }
         Save();
         Changed?.Invoke();
@@ -169,7 +169,7 @@ public static class KeepListTools
     public static void Keep(KeepCandidate c, bool keep)
     {
         Current.Keep(c, keep, DateTime.Now);
-        ActivityLog.Write("Keep List", $"{(keep ? "Kept" : "No longer keeping")} '{c.Name}' ({c.KindText})");
+        ActivityLog.Write("Choose What Starts", $"{(keep ? "Allowed" : "No longer allowed")} '{c.Name}' ({c.KindText})");
         Save();
     }
 
@@ -179,14 +179,14 @@ public static class KeepListTools
         var off = Current.ToTurnOff(all);
         if (off.Count == 0)
         {
-            Dialogs.Info("Everything that starts with Windows is on your Keep List or is part of Windows, so there's nothing to turn off.", "Keep List");
+            Dialogs.Info("Everything that starts with Windows is Allowed, set to Never Start or part of Windows, so there's nothing to turn off.", "Choose What Starts");
             return false;
         }
         var names = string.Join("\n", off.Take(25).Select(c => $"• {c.Name} ({c.KindText})")) + (off.Count > 25 ? $"\n… and {off.Count - 25} more" : "");
-        if (!Dialogs.Confirm($"Turn off {(off.Count == 1 ? "1 item that isn't" : $"{off.Count} items that aren't")} on your Keep List?\n\n{names}\n\n" +
+        if (!Dialogs.Confirm($"Turn off {(off.Count == 1 ? "1 item that isn't" : $"{off.Count} items that aren't")} ticked Allowed?\n\n{names}\n\n" +
                              "Nothing is deleted: each one is turned off and recorded with the date and why, so you can turn it back on from " +
-                             "the Keep List any time. Services are set to Manual, so a program that needs one can still start it.",
-                "Turn Off What's Not Kept")) return false;
+                             "Choose What Starts any time. Services are set to Manual, so a program that needs one can still start it.",
+                "Turn Off the Rest")) return false;
         var problems = await SetAsync(off, false, KeepList.WhyNotKept);
         if (problems.Count > 0)
         {

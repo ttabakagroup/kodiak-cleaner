@@ -215,15 +215,15 @@ public sealed class MainViewModel : ObservableObject
         done.Add(await Registry.ScanAndFixForTuneUpAsync());
         if (KeepListTools.Current.IsSetUp)
         {
-            say("Turning off startup items not on your Keep List…");
+            say("Turning off startup items that aren't allowed to start…");
             var all = await KeepListTools.ReadAsync();
             var off = KeepListTools.Current.ToTurnOff(all);
             var problems = off.Count == 0 ? new List<string>() : await KeepListTools.SetAsync(off, false, KodiakCleaner.Core.Startup.KeepList.WhyNotKept + " (Full Tune-Up)");
             done.Add(off.Count == 0 ? "found nothing to turn off at startup"
-                : $"turned off {off.Count - problems.Count} startup item{(off.Count - problems.Count == 1 ? "" : "s")} not on your Keep List" +
+                : $"turned off {off.Count - problems.Count} startup item{(off.Count - problems.Count == 1 ? "" : "s")} not allowed to start" +
                   (problems.Count > 0 ? $" ({problems.Count} need administrator rights)" : ""));
         }
-        else done.Add("left startup alone (no Keep List yet)");
+        else done.Add("left startup alone (nothing chosen in Choose What Starts yet)");
         say("Optimizing drives…");
         done.Add(await Optimize.OptimizeAllForTuneUpAsync());
         return done;

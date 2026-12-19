@@ -15,7 +15,7 @@
             </StackPanel>
             <TextBlock x:Name="Intro" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" />
             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
-                       Text="Tick what should start with Windows. Ticked items are turned back on and added to your Keep List; unticked ones stay off (or are turned off again if they turned themselves back on)." />
+                       Text="Tick what should start with Windows. Ticked items are turned back on and ticked Allowed; unticked ones stay off (or are turned off again if they turned themselves back on)." />
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
@@ -28,13 +28,13 @@
                     </StackPanel>
                 </Button>
             </StackPanel>
-            <Button Content="Open Keep List" HorizontalAlignment="Left" Click="KeepList_Click" x:Name="KeepListButton" />
+            <Button Content="Open Choose What Starts" HorizontalAlignment="Left" Click="KeepList_Click" x:Name="KeepListButton" />
         </DockPanel>
 
         <Border Style="{StaticResource Card}" Padding="8">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <ItemsControl x:Name="List" Padding="0,4" views:Placeholder.Title="Nothing Turned Off"
-                              views:Placeholder.Text="Startup programs, startup tasks and services the Keep List turned off show here.">
+                              views:Placeholder.Text="Startup programs, startup tasks and services turned off in Choose What Starts show here.">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="8,8">
