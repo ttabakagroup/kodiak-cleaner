@@ -1207,13 +1207,17 @@ public sealed class RememberedRule
 public sealed record PriorityChoice(ProcessPriority Value)
 {
     public string Label => ProcessRules.PriorityName(Value);
+    public override string ToString() => Label;
 }
 
 /// <summary>The summary tile a Task Manager list is focused on.</summary>
 public enum UsageFocus { Cpu, Memory, Disk, Gpu, Net }
 
 /// <summary>One Update Speed choice.</summary>
-public sealed record SpeedOption(UpdateSpeed Speed, string Label);
+public sealed record SpeedOption(UpdateSpeed Speed, string Label)
+{
+    public override string ToString() => Label;
+}
 
 /// <summary>One Task Manager column with its Show tick (Ted, 2026-12-19).</summary>
 public sealed class ColumnChoice : ObservableObject

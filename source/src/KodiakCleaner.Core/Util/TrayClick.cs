@@ -40,6 +40,9 @@ public enum TrayClickDoes
 /// <summary>A Clicking or Double-Clicking the Tray Icon choice in Settings.</summary>
 public sealed record TrayClickOption(TrayClickDoes Value, string Label)
 {
+    /// <summary>The label, so a closed drop-down shows it rather than the record text (Ted 2026-12-19).</summary>
+    public override string ToString() => Label;
+
     private static readonly TrayClickOption[] Shared =
     [
         new(TrayClickDoes.Minimize, "Minimizes the Window"),

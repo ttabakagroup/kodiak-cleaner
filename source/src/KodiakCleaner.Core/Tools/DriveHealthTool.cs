@@ -390,6 +390,7 @@ public sealed record DriveHealthSnapshot
     [JsonIgnore] public string TemperatureText => TemperatureC is { } t ? $"{t} °C" : "";
     [JsonIgnore] public string WearText => WearPercent is { } w ? $"{w}%" : "";
     [JsonIgnore] public string WhenText => When.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture);
+    public override string ToString() => WhenText;
     [JsonIgnore] public string ReasonsText => Reasons.Count == 0 ? DriveOutlookText.Summary(Outlook) : string.Join("\n", Reasons.Select(r => "•  " + r));
 }
 

@@ -39,6 +39,15 @@ public class UiDetailsTests
         Assert.Equal(2, Regex.Matches(controls, @"Property=""Typography\.NumeralAlignment"" Value=""Tabular""").Count); // menus and tooltips
     }
 
+    [Fact]
+    public void ClosedDropDownsShowTheDisplayMember()
+    {
+        // Ted 2026-12-19: the closed tray-click choices showed "TrayClickOption { Value = ... }". WPF hands
+        // DisplayMemberPath to the selection box only through ItemTemplateSelector.
+        var controls = Repo.Read("src", "KodiakCleaner.App", "Themes", "Controls.xaml");
+        Assert.Matches(@"Content=""\{TemplateBinding SelectionBoxItem\}""[^>]*ContentTemplateSelector=""\{TemplateBinding ItemTemplateSelector\}""", controls);
+    }
+
     [Theory]
     [InlineData(10, 5, 5)]
     [InlineData(6, 5, 2)]

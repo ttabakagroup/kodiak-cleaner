@@ -61,6 +61,8 @@ public class TrayClickTests
         Assert.Equal(["Minimizes the Window", "Closes the Window", "Only Opens the Window", "Runs the Cleaner", "Does Nothing"],
             TrayClickOption.Click.Select(o => o.Label));
         Assert.Equal("Same as One Click", TrayClickOption.DoubleClick[0].Label);
+        // A closed drop-down shows ToString, so it must be the label (Ted 2026-12-19 saw the record text).
+        Assert.All(TrayClickOption.DoubleClick, o => Assert.Equal(o.Label, o.ToString()));
         Assert.Equal(TrayClickOption.Click.Count + 1, TrayClickOption.DoubleClick.Count);
         Assert.Equal(TrayClickDoes.Minimize, TrayClickOption.ParseClick(null));
         Assert.Equal(TrayClickDoes.Minimize, TrayClickOption.ParseClick("SameAsClick")); // not a single-click choice
