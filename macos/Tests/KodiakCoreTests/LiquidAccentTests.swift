@@ -22,7 +22,7 @@ final class LiquidAccentTests: XCTestCase {
         }
     }
 
-    func testOffByDefaultAndPausedBySafeMode() {
-        XCTAssertFalse(Settings().liquidAccent)
+    func testOffByDefault() {
+        XCTAssertFalse(AppSettings().liquidAccent)
     }
 }
