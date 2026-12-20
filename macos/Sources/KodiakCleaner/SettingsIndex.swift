@@ -10,8 +10,6 @@ enum SettingsIndex {
         (.general, false, "Game Mode", "Holds pop-ups and scheduled work while a game is in front. A scheduled run waits up to 4 hours, then it's skipped until next time."),
         (.general, false, "Full-Screen Programs Count as Games", "Any app filling a whole screen, such as a film or a slide show, counts too."),
         (.general, false, "Games Installed by Game Stores", "Apps from Steam, Epic Games, GOG and other game stores, and apps the App Store lists under Games, count even in a window."),
-        (.general, false, "Always Count as Games", "Apps that always count as games, even in a window. Type * for any letters."),
-        (.general, false, "Never Count as Games", "Apps that never count, even full screen, such as a video call you want pop-ups during."),
         (.general, true, "Menu Bar", "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Show Running Tasks, Run Cleaner Now, Check for Updates and Quit."),
         (.general, false, "Always Show the Menu Bar Icon", "Keep the icon in the menu bar the whole time Kodiak Cleaner is running."),
         (.general, false, "Close to the Menu Bar", "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good."),

@@ -147,6 +147,10 @@ def check_settings_sorted(errors):
             errors.append(f"{name}: cards aren't A to Z: {cards}")
         for chunk in re.split(r"\bCard\(title: ", body):
             rows = re.findall(r'\bSwitchRow\(title: "([^"]+)"', chunk)
+            # A card's own on/off switch, named like the card (Game Mode, Night Light), leads; its sub-settings follow A to Z.
+            card = re.match(r'"([^"]+)"', chunk)
+            if rows and card and rows[0] == card.group(1):
+                rows = rows[1:]
             if rows != sorted(rows, key=str.lower):
                 errors.append(f"{name}: switches aren't A to Z: {rows}")
         checked += 1
