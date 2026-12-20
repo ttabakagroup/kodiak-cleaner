@@ -9,7 +9,7 @@
     <!-- Choose What Starts (Ted, 2026-12-19: one window instead of the Keep List and Keep Programs Off). Every startup program,
          startup task and service has Allowed (it may start with Windows); a program that came back after being turned off or removed
          also gets a Startup Guard tick (turned off everywhere it starts from, and again at every sign-in if it puts itself back).
-         Turn Off the Rest turns off whatever is on and not Allowed. Advanced keeps only two settings (Ted: "simplify it as much as possible"). -->
+         Turn Off the Rest turns off whatever is on and not Allowed. Advanced keeps only two settings (Ted: "simplify it as much as possible") and the allowed publishers (Ted, 2026-12-20). -->
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -78,6 +78,22 @@
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
+                    <StackPanel Margin="0,14,0,0">
+                        <TextBlock Text="Allowed Publishers" Style="{StaticResource SettingTitle}" />
+                        <TextBlock Text="Everything signed by these publishers may start with Windows and never asks when it's new. Kodiak apps are always allowed. To add one, right-click a program and choose Allow This Publisher."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        <ItemsControl x:Name="Publishers" Margin="0,6,0,0" MinHeight="28" views:Placeholder.Text="No publishers are allowed yet.">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,2">
+                                        <Button DockPanel.Dock="Right" Content="Remove" Click="RemovePublisher_Click" Margin="12,0,0,0"
+                                                AutomationProperties.Name="{Binding StringFormat=Remove {0}}" />
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                     <TextBlock x:Name="GuardStatus" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,16,0,0" />
                 </StackPanel>
             </Border>
@@ -107,6 +123,11 @@
                         <MenuItem Header="Allow to Start" Click="AllowRows_Click">
                             <MenuItem.Icon><TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
+                        <MenuItem Header="Allow This Publisher" Click="AllowPublisherRows_Click">
+                            <MenuItem.Icon><TextBlock Text="&#xE8FB;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Stop Allowing This Publisher" Click="StopPublisherRows_Click" />
+                        <Separator />
                         <MenuItem Header="Turn On Startup Guard" Click="NeverRows_Click">
                             <MenuItem.Icon><TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
@@ -123,6 +144,7 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" MinWidth="160" IsReadOnly="True" />
                     <DataGridTextColumn Header="Type" Binding="{Binding KindText}" Width="140" MinWidth="120" IsReadOnly="True" />
+                    <DataGridTextColumn Header="Publisher" Binding="{Binding Publisher}" Width="1.5*" MinWidth="130" IsReadOnly="True" />
                     <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="2*" MinWidth="170" IsReadOnly="True" />
                     <DataGridTextColumn Header="Came Back" Binding="{Binding CameBack}" Width="100" MinWidth="100" IsReadOnly="True" />
                     <DataGridTextColumn Header="Last Change" Binding="{Binding LastChange}" Width="2*" MinWidth="170" IsReadOnly="True" />
@@ -130,7 +152,7 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding Allowed, Mode=OneWay}" IsEnabled="{Binding CanAllow}" HorizontalAlignment="Center" Click="Allowed_Click"
-                                          AutomationProperties.Name="{Binding AllowedName}" ToolTip="Allowed: it may start with Windows." />
+                                          AutomationProperties.Name="{Binding AllowedName}" ToolTip="{Binding AllowedTip}" ToolTipService.ShowOnDisabled="True" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

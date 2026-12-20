@@ -27,8 +27,15 @@ public sealed class KeepRow : ObservableObject
     public string KindText => Gone ? "Not in Startup Now" : Candidate.KindText;
     public BlockedProgram? Block => Group is null ? null : StartupGuard.Current.Find(Group.GroupKey);
 
-    public bool Allowed => !Gone && KeepListTools.Current.IsKept(Candidate);
-    public bool CanAllow => !Candidate.IsWindows && !Gone;
+    public bool Allowed => !Gone && Block is null && KeepListTools.Current.IsKept(Candidate);
+    /// <summary>Allowed because of who made it (a Kodiak app or an allowed publisher), so its own tick can't be taken off here.</summary>
+    public bool AllowedByPublisher => Candidate.IsKodiak || KeepListTools.Current.IsAllowedPublisher(Candidate.Publisher);
+    public bool CanAllow => !Candidate.IsWindows && !Gone && !AllowedByPublisher;
+    public string Publisher => Candidate.IsWindows ? "Microsoft Windows" : Candidate.Publisher.Length > 0 ? Candidate.Publisher
+        : Candidate.IsKodiak ? "Kodiak" : Gone ? "" : "Unknown";
+    public string AllowedTip => Candidate.IsKodiak ? "A Kodiak app: always allowed."
+        : AllowedByPublisher ? $"Allowed because {Candidate.Publisher} is an allowed publisher. Remove it under Advanced to choose one by one."
+        : "Allowed: it may start with Windows.";
     public string AllowedName => "Allowed: " + Name;
 
     public bool Never => Block is not null;
@@ -40,6 +47,7 @@ public sealed class KeepRow : ObservableObject
         : Candidate.IsWindows ? "Part of Windows: always starts." : "Services can be turned off, but Startup Guard only watches programs.";
 
     public string Status => Candidate.IsWindows ? "Part of Windows"
+        : Candidate.IsKodiak ? "Kodiak App, Always Allowed"
         : Block is { } b ? "Startup Guard On" + (b.TimesStopped > 0 ? $" (Stopped {b.TimesStopped}x)" : "")
         : Gone ? "Not in Startup Now"
         : Candidate.On ? "Starts With Windows" : "Turned Off";
@@ -52,11 +60,14 @@ public sealed class KeepRow : ObservableObject
         $"{p.Location}: {p.Name} ({(p.Present ? p.On ? "starts now" : "turned off" : p.RemovedOn is { } r ? $"gone since {r:MMM d, yyyy}" : "gone")}" +
         (p.TimesReturned > 0 ? $", came back {p.TimesReturned}x" : "") + ")") +
         (g.Program.Length > 0 ? $"\nProgram: {g.Program}" : "") +
+        (Candidate.Publisher.Length > 0 ? $"\nPublisher: {Candidate.Publisher}" : "") +
         (Block is { } b ? $"\nStartup Guard on since {b.Blocked:MMM d, yyyy}. {b.StoppedText}." : ""));
 
     public void Refresh()
     {
         OnPropertyChanged(nameof(Allowed));
+        OnPropertyChanged(nameof(CanAllow));
+        OnPropertyChanged(nameof(AllowedTip));
         OnPropertyChanged(nameof(Never));
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(LastChange));
@@ -123,6 +134,41 @@ public partial class KeepListWindow : Window
         Grid.ItemsSource = _rows;
         Count();
         GuardText();
+        PublisherList();
+    }
+
+    /// <summary>Advanced: the allowed publishers, each with a Remove button (Ted, 2026-12-20).</summary>
+    private void PublisherList()
+    {
+        Publishers.ItemsSource = KeepListTools.Current.Publishers.ToList();
+    }
+
+    private void RemovePublisher_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: string publisher }) return;
+        KeepListTools.AllowPublisher(publisher, false);
+        RefreshRows();
+    }
+
+    private void AllowPublisherRows_Click(object sender, RoutedEventArgs e)
+    {
+        var publishers = _highlighted.Select(r => r.Candidate.Publisher).Where(p => p.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (publishers.Count == 0)
+        {
+            Dialogs.Info("These programs aren't signed, so there's no publisher to allow. Tick Allowed for each one instead.");
+            return;
+        }
+        foreach (var p in publishers) KeepListTools.AllowPublisher(p, true);
+        foreach (var r in _rows.Where(r => r.Never && KeepListTools.Current.IsAllowedPublisher(r.Candidate.Publisher)))
+            ActivityLog.Write("Choose What Starts", $"'{r.Name}' has Startup Guard and stays stopped, even though its publisher is allowed.");
+        RefreshRows();
+    }
+
+    private void StopPublisherRows_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var p in _highlighted.Select(r => r.Candidate.Publisher).Where(p => p.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
+            KeepListTools.AllowPublisher(p, false);
+        RefreshRows();
     }
 
     private void Count()
@@ -153,6 +199,7 @@ public partial class KeepListWindow : Window
         foreach (var r in _rows) r.Refresh();
         Count();
         GuardText();
+        PublisherList();
     }
 
     // ---- The two ticks ----

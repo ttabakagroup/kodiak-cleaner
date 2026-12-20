@@ -38,8 +38,13 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   `StartupHistoryStore.RecordTasksInBackground`, `StartupGuard.ReadCurrentAsync`/`EnforceAsync`, Scheduled Tasks' Refresh) and record on the
   main thread. `ScheduledTaskItem.Live` reopens the task on the main thread before a switch, backup or refresh there (no cross-apartment calls).
 - New startup programs (Ted, 0.8.53, `NewStartupWatch`): at start (after `Integration.SyncAll`) and every 10 minutes while running, entries not in
-  the Startup History (`StartupHistory.NotYetSeen`) pop up in `NewStartupWindow` with Keep/Disable/Delete each; Kodiak Cleaner's own entries are
+  the Startup History (`StartupHistory.NotYetSeen`) pop up in `NewStartupWindow` with Allow / Allow This Publisher / Turn Off / Delete each (never "keep"); Kodiak Cleaner's own entries are
   skipped and the first look only records. `[General] NotifyNewStartup` (default on) turns it off.
+- Allowed publishers and Kodiak apps (Ted, 2026-12-20): the publisher is the program file's checked signature (`ProgramPublisher` ->
+  `FileSignature`, offline), never its version text. `KeepList.Publishers` (keep-list.json) allows everything a publisher signed:
+  Choose What Starts ticks it Allowed (tick locked, Publisher column, Advanced > Allowed Publishers with Remove, right-click Allow This
+  Publisher / Stop Allowing This Publisher) and the new-program pop-up skips it. Kodiak apps (`KeepList.IsKodiakProgram`: file name starts
+  with Kodiak AND company Ted Tabaka or product "Kodiak ...") are always allowed and never pop up. Startup Guard still wins over both.
 - Programs actions (Uninstall, Repair, Rename, Delete Entry) are buttons and a right-click menu. Rename and Delete Entry
   back up the uninstall entry first; Delete Entry never touches program files. Tools are listed alphabetically.
 - Services (Ted, 2026-12-07, 0.9.54): right-click > Set Start Type, double-click or the Service Options button opens `ServiceOptionsWindow`

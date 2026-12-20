@@ -5,7 +5,8 @@
         Icon="pack://application:,,,/Assets/app.ico" WindowStartupLocation="CenterScreen" Topmost="True"
         Background="{DynamicResource WindowBg}" Foreground="{DynamicResource Text}"
         FontFamily="{DynamicResource FontBody}" FontSize="14" Typography.NumeralAlignment="Tabular" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
-    <!-- Pops up when programs have added themselves to startup: keep, disable or delete each one. -->
+    <!-- Pops up when programs have added themselves to startup: allow it, allow its publisher, turn it off or delete it (Ted, 2026-12-20).
+         Kodiak apps and programs from an allowed publisher never pop up. -->
     <DockPanel Margin="28,24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <StackPanel Orientation="Horizontal">
@@ -13,12 +14,12 @@
                 <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}" FontSize="22" />
             </StackPanel>
             <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
-                       Text="These now start when you sign in to Windows. Choose what to do with each one. Disable can be undone on the Startup page; Delete is backed up first and can be restored from Startup &gt; History. If a program has its own &quot;Start with Windows&quot; setting, turn that off in the program, or it may add itself back." />
+                       Text="These now start when you sign in to Windows. Allow lets it start; Allow This Publisher also lets everything from the same publisher start without asking. Turn Off can be undone on the Startup page; Delete is backed up first and can be restored from Startup &gt; History. Kodiak apps are always allowed." />
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Keep All" IsCancel="True" Click="KeepAll_Click" />
+                <Button Content="Allow All" Click="AllowAll_Click" ToolTip="Lets every one of these start with Windows." />
                 <Button Style="{StaticResource AccentButton}" IsDefault="True" Margin="0" Click="Apply_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -35,10 +36,11 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="0,6">
-                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Actions}" SelectedItem="{Binding Action}" MinWidth="120"
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Actions}" SelectedItem="{Binding Action}" MinWidth="190"
                                           VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.Name="{Binding Name}" />
                                 <StackPanel>
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource SettingTitle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding PublisherText}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" />
                                     <TextBlock Text="{Binding WhyBack}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
                                                Visibility="{Binding CameBack, Converter={StaticResource BoolToVis}}" />

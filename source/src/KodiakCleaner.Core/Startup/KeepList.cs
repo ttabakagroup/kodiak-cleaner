@@ -13,6 +13,10 @@ public enum KeepKind { Startup, Task, Service }
 public sealed record KeepCandidate(KeepKind Kind, string Key, string Name, string Program, bool On, bool IsWindows)
 {
     [JsonIgnore] public object? Handle { get; init; }
+    /// <summary>Who signed the program file (checked offline), "" when it isn't signed. Allowed publishers start without asking (Ted, 2026-12-20).</summary>
+    public string Publisher { get; init; } = "";
+    /// <summary>One of the Kodiak apps (Kodiak Cleaner, Kodiak Snap and the rest): always allowed, like Windows' own (Ted, 2026-12-20).</summary>
+    public bool IsKodiak { get; init; }
     public string Id => KeepList.IdOf(Kind, Key);
     public string KindText => KeepList.KindText(Kind);
 }
@@ -60,6 +64,8 @@ public sealed class KeepList
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     public List<string> Kept { get; set; } = new();
+    /// <summary>Allowed publishers (Ted, 2026-12-20): everything signed by one of these may start with Windows, now and when it's new.</summary>
+    public List<string> Publishers { get; set; } = new();
     public List<TurnedOffRecord> TurnedOff { get; set; } = new();
     /// <summary>Days after a turn-off before the review asks about it; 0 = don't ask.</summary>
     public int ReviewDays { get; set; } = DefaultReviewDays;
@@ -109,7 +115,43 @@ public sealed class KeepList
         File.Move(temp, path, overwrite: true);
     }
 
-    public bool IsKept(KeepCandidate c) => c.IsWindows || Kept.Contains(c.Id, StringComparer.OrdinalIgnoreCase);
+    public bool IsKept(KeepCandidate c) => c.IsWindows || c.IsKodiak || Kept.Contains(c.Id, StringComparer.OrdinalIgnoreCase) || IsAllowedPublisher(c.Publisher);
+
+    /// <summary>Allowed by its own tick (not because it's Windows', a Kodiak app or from an allowed publisher).</summary>
+    public bool IsKeptItself(KeepCandidate c) => Kept.Contains(c.Id, StringComparer.OrdinalIgnoreCase);
+
+    public bool IsAllowedPublisher(string? publisher) =>
+        !string.IsNullOrWhiteSpace(publisher) && Publishers.Contains(publisher.Trim(), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Adds the publisher to (or takes it off) the allowed publishers. Returns true when the list changed.</summary>
+    public bool AllowPublisher(string publisher, bool allow, DateTime now)
+    {
+        publisher = publisher.Trim();
+        if (publisher.Length == 0) return false;
+        var had = IsAllowedPublisher(publisher);
+        Publishers.RemoveAll(p => p.Equals(publisher, StringComparison.OrdinalIgnoreCase));
+        if (allow)
+        {
+            Publishers.Add(publisher);
+            Publishers.Sort(StringComparer.CurrentCultureIgnoreCase);
+        }
+        SetUp ??= now;
+        return had != allow;
+    }
+
+    /// <summary>
+    /// One of the Kodiak apps (Ted, 2026-12-20: "automatically whitelist any Kodiak app"): the program file's name starts with
+    /// "Kodiak" and its version information names Ted Tabaka as the company or a Kodiak product. Both have to match, so a program
+    /// that only calls itself Kodiak isn't let through.
+    /// </summary>
+    public static bool IsKodiakProgram(string? program, string? company, string? product)
+    {
+        if (string.IsNullOrWhiteSpace(program)) return false;
+        var file = (program.Replace('/', '\\').Split('\\').Last());
+        if (!file.StartsWith("Kodiak", StringComparison.OrdinalIgnoreCase)) return false;
+        return string.Equals(company?.Trim(), "Ted Tabaka", StringComparison.OrdinalIgnoreCase) ||
+               (product?.Trim().StartsWith("Kodiak ", StringComparison.OrdinalIgnoreCase) ?? false);
+    }
 
     public void Keep(KeepCandidate c, bool keep, DateTime now)
     {

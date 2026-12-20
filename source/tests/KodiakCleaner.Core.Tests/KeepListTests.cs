@@ -134,4 +134,41 @@ public class KeepListTests
         Assert.Equal("Recommended: Simple · Last used: Advanced",
             KodiakCleaner.Core.Util.ToolViews.Hint("wiper", new Dictionary<string, bool> { ["wiper"] = false }));
     }
+
+    [Fact]
+    public void AllowedPublishersLetEverythingTheySignedStart()
+    {
+        var list = new KeepList();
+        var zoom = C("Zoom") with { Publisher = "Zoom Video Communications, Inc." };
+        var other = C("Other") with { Publisher = "Someone Else" };
+        var unsigned = C("Unsigned");
+        Assert.False(list.IsKept(zoom));
+        Assert.True(list.AllowPublisher("  zoom video communications, inc. ", true, Now));
+        Assert.False(list.AllowPublisher("Zoom Video Communications, Inc.", true, Now)); // already allowed: no change, no duplicate
+        Assert.Single(list.Publishers);
+        Assert.True(list.IsKept(zoom));
+        Assert.False(list.IsKeptItself(zoom));
+        Assert.False(list.IsKept(other));
+        Assert.False(list.IsKept(unsigned));
+        Assert.False(list.IsAllowedPublisher(""));
+        Assert.Equal(new[] { other }, list.ToTurnOff(new[] { zoom, other, unsigned with { On = false } }));
+        Assert.True(list.AllowPublisher("Zoom Video Communications, Inc.", false, Now));
+        Assert.False(list.IsKept(zoom));
+    }
+
+    [Fact]
+    public void KodiakAppsAreAlwaysAllowed()
+    {
+        Assert.True(KeepList.IsKodiakProgram(@"C:\Program Files\Kodiak Snap\KodiakSnap.exe", "Ted Tabaka", "Kodiak Snap"));
+        Assert.True(KeepList.IsKodiakProgram(@"C:\Users\Ted\AppData\Local\Programs\Kodiak\KodiakPocket.exe", null, "Kodiak Pocket"));
+        Assert.False(KeepList.IsKodiakProgram(@"C:\Temp\KodiakSnap.exe", "Someone Else", "Totally Snap")); // only the name says Kodiak
+        Assert.False(KeepList.IsKodiakProgram(@"C:\Program Files\Snap\Snap.exe", "Ted Tabaka", "Kodiak Snap"));  // the file isn't a Kodiak one
+        Assert.False(KeepList.IsKodiakProgram("", "Ted Tabaka", "Kodiak Snap"));
+
+        var list = new KeepList();
+        var snap = C("Kodiak Snap") with { IsKodiak = true };
+        Assert.True(list.IsKept(snap));
+        Assert.Empty(list.ToTurnOff(new[] { snap }));
+        Assert.Equal(0, list.KeepAllOn(new[] { snap }, Now)); // nothing to add: it's allowed already
+    }
 }

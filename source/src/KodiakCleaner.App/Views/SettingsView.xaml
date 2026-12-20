@@ -215,7 +215,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyNewStartup}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Tell Me About New Startup Programs" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="If a program has added itself to startup, a pop-up lists it so you can keep, disable or delete it." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="If a program has added itself to startup, a pop-up lists it so you can allow it, allow its publisher, turn it off or delete it. Kodiak apps and programs from an allowed publisher don't ask." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />

@@ -25,7 +25,8 @@ public static class NewStartupWatch
         _ = CheckAsync();
     }
 
-    /// <summary>True for Kodiak Cleaner's own entries (Clean on Startup and the like), which never pop up.</summary>
+    /// <summary>True for Kodiak Cleaner's own entries (Clean on Startup and the like), which never pop up. Other Kodiak apps are
+    /// checked by their signature details in <see cref="KeepListTools.AllowedWithoutAsking"/>.</summary>
     private static bool IsOurs(StartupItem i) =>
         i.Name.StartsWith(AppInfo.ShortName, StringComparison.OrdinalIgnoreCase) || // every channel's ("Kodiak Cleaner Dev AutoClean")
         (i.Command.Contains(Integration.ExePath, StringComparison.OrdinalIgnoreCase) ||
@@ -45,6 +46,11 @@ public static class NewStartupWatch
             var firstLook = history.Records.Count == 0;
             var fresh = firstLook ? new List<StartupItem>() : history.NotYetSeen(items).Where(i => !IsOurs(i)).ToList();
             StartupHistoryStore.Record(items); // seen now, so they pop up only once
+            // Kodiak apps, programs allowed before and programs from an allowed publisher start without a question (Ted, 2026-12-20).
+            var quiet = await Task.Run(() => fresh.Select(i => (Item: i, Why: KeepListTools.AllowedWithoutAsking(i))).ToList());
+            foreach (var (item, why) in quiet.Where(q => q.Why is not null))
+                ActivityLog.Write("Startup", $"New in startup, allowed without asking ({why}): {item.Name} ({item.Location})");
+            fresh = quiet.Where(q => q.Why is null).Select(q => q.Item).ToList();
             if (fresh.Count == 0) return;
 
             ActivityLog.Write("Startup", $"New in startup: {string.Join(", ", fresh.Select(f => $"{f.Name} ({f.Location})"))}");

@@ -73,10 +73,35 @@ public static class KeepListTools
             list.Add(new KeepCandidate(KeepKind.Service, s.Name, s.DisplayName, s.Path, on, IsWindowsOrOurs(s.Path, windows)) { Handle = s });
         }
 
+        // Signatures take a moment each, so they're read away from the main thread too (the stutter fix above).
+        list = await Task.Run(() => list.Select(WithPublisher).ToList());
+
         var back = Current.Observe(list, DateTime.Now);
         foreach (var r in back) ActivityLog.Write("Choose What Starts", $"'{r.Name}' ({KeepList.KindText(r.Kind)}) turned itself back on.");
         if (back.Count > 0) Save();
         return list.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>Adds who signed the program and whether it's a Kodiak app (Ted, 2026-12-20). Windows' own need neither.</summary>
+    private static KeepCandidate WithPublisher(KeepCandidate c)
+    {
+        if (c.IsWindows || c.Program.Length == 0) return c;
+        var info = ProgramPublisher.Of(c.Program);
+        return c with { Publisher = info.Publisher, IsKodiak = info.IsKodiak };
+    }
+
+    /// <summary>
+    /// True when a new startup entry needs no question (Ted, 2026-12-20): it's a Kodiak app, it was allowed before, or its
+    /// publisher is allowed. The reason is returned for the activity log.
+    /// </summary>
+    public static string? AllowedWithoutAsking(StartupItem item)
+    {
+        var program = FileIcons.ProgramOf(item.Command);
+        var info = ProgramPublisher.Of(program);
+        if (info.IsKodiak) return "a Kodiak app";
+        if (Current.Kept.Contains(KeepList.IdOf(KeepKind.Startup, StartupRecord.KeyOf(item)), StringComparer.OrdinalIgnoreCase)) return "allowed before";
+        if (Current.IsAllowedPublisher(info.Publisher)) return "allowed publisher " + info.Publisher;
+        return null;
     }
 
     private static bool IsWindowsOrOurs(string program, string windows) =>
@@ -166,6 +191,15 @@ public static class KeepListTools
         s is ServiceStart.Automatic or ServiceStart.AutomaticDelayed ? s : ServiceStart.Automatic;
 
     /// <summary>Keeps or stops keeping one item.</summary>
+    /// <summary>Allows (or stops allowing) everything signed by <paramref name="publisher"/> (Ted, 2026-12-20).</summary>
+    public static void AllowPublisher(string publisher, bool allow)
+    {
+        if (!Current.AllowPublisher(publisher, allow, DateTime.Now)) return;
+        ActivityLog.Write("Choose What Starts", $"{(allow ? "Allowed publisher" : "No longer allowed publisher")} '{publisher.Trim()}'");
+        Save();
+        Changed?.Invoke();
+    }
+
     public static void Keep(KeepCandidate c, bool keep)
     {
         Current.Keep(c, keep, DateTime.Now);
