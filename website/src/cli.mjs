@@ -147,7 +147,7 @@ export const cliPages = [
 /** Settings pages --page= opens, A to Z by name (CommandLineHelp.SettingsPages). */
 export const cliSettingsPages = [
   ["advanced", "Advanced"], ["appearance", "Appearance"], ["application", "Application"], ["cleaning", "Cleaning"],
-  ["commandline", "Command Line"], ["feedback", "Contact &amp; Feedback"], ["faq", "FAQ"], ["general", "General"],
+  ["commandline", "Command Line"], ["feedback", "Contact &amp; Feedback"], ["faq", "FAQ"], ["general", "General"], ["guards", "Guards &amp; Lock"],
   ["privacy", "Privacy Policy"], ["backups", "Registry"], ["supporter", "Supporter"], ["terms", "Terms of Use"],
   ["tools", "Tools"], ["undo", "Undo Center"], ["updates", "Updates"], ["story", "Why It Was Made"],
 ];
