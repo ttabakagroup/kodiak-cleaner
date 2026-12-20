@@ -782,13 +782,25 @@ private struct AppearanceSettings: View {
 
     var body: some View {
         PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion, size, text size and window style.")
-        Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings.") {
+        Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent, macOS follows the accent color in System Settings, and + adds any color you like (right-click one of yours to remove it).") {
             HStack(spacing: 12) {
                 let scheme = model.scheme
                 let current = Themes.effectiveAccent(scheme, model.settings.accent)
-                ForEach(Themes.accentNames(scheme), id: \.self) { name in
+                ForEach(Themes.accentNames(scheme, custom: model.settings.customAccents), id: \.self) { name in
                     swatch(name, scheme: scheme, chosen: current == name)
                 }
+                // The + at the end (Windows 0.9.78, Ted 2026-12-20): adds a swatch of any color.
+                Button { model.sheet = .addColor } label: {
+                    ZStack {
+                        Circle().fill(theme.surface).frame(width: 30, height: 30)
+                        Circle().strokeBorder(theme.controlBorder, style: StrokeStyle(lineWidth: 1, dash: [3, 2])).frame(width: 30, height: 30)
+                        Image(systemName: "plus").font(.system(size: 12, weight: .semibold)).foregroundStyle(theme.text)
+                    }
+                    .frame(width: 40, height: 40)
+                }
+                .buttonStyle(TileStyle(radius: 20))
+                .help("Add a Color")
+                .accessibilityLabel("Add a Color")
             }
         }
         Card(title: "Color Scheme", subtitle: "The colors of every page and window. Honey is free; Classic, Glacier and Lagoon come with a Supporter code.") {
@@ -988,7 +1000,7 @@ private struct AppearanceSettings: View {
 
     private func swatch(_ name: String, scheme: String, chosen: Bool) -> some View {
         let own = Themes.schemeSwatch[scheme]
-        let title = name.isEmpty ? (own != nil ? "Theme Accent (\(own!))" : "Theme Accent") : name
+        let title = CustomAccents.isCustom(name) ? "Your Color \(name)" : name.isEmpty ? (own != nil ? "Theme Accent (\(own!))" : "Theme Accent") : name
         let hex = Themes.swatchColor(name, scheme: scheme, dark: theme.dark, systemAccentColor: model.systemAccent, medium: theme.medium)
         let color = Theme.color(hex)
         // The mark on a swatch uses whichever of the surface or text color stands out more on it.
@@ -1011,6 +1023,16 @@ private struct AppearanceSettings: View {
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(chosen ? .isSelected : [])
+        .contextMenu {
+            // Right-click one of your own colors: Remove This Color (the scheme's own accent takes over if it was in use).
+            if CustomAccents.isCustom(name) {
+                Button("Remove This Color") {
+                    let (colors, accent) = CustomAccents.remove(model.settings.customAccents, name, current: model.settings.accent)
+                    model.settings.customAccents = colors
+                    model.settings.accent = accent
+                }
+            }
+        }
     }
 }
 

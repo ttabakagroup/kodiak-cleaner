@@ -79,7 +79,7 @@ enum SettingsIndex {
         (.tools, false, "Read the Lists Again", "Reads the lists of tools you aren't looking at again on a schedule, so they stay current. Never while a tool is working or the Mac is on battery."),
         (.tools, false, "Ready the Tools You Use Most", "Up to six: the page Kodiak Cleaner opens to, the tools you open most lately, then your Favorites. Optimized Mode covers every tool."),
         (.tools, false, "Unused Tools Give Back Memory", "A tool you haven't opened for this long lets go of its list. Your likely tools stay ready, and anything a tool is still doing or holding for you stays. Optimized Mode keeps every tool."),
-        (.appearance, true, "Accent Color", "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings."),
+        (.appearance, true, "Accent Color", "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent, macOS follows the accent color in System Settings, and + adds any color you like (right-click one of yours to remove it)."),
         (.appearance, true, "Color Scheme", "The colors of every page and window. Honey is free; Classic, Glacier and Lagoon come with a Supporter code."),
         (.appearance, true, "Danger Warnings", "How loudly Kodiak Cleaner marks steps that delete or erase things."),
         (.appearance, false, "Strong Danger Warnings", "Makes risky steps stand out (on at first): Clean Everything turns red, Advanced Cleaning gets a red frame, and danger warnings and questions before deleting get black-and-yellow stripes. Drive Wiper's Entire Drive always shows them, because it erases whole drives."),

@@ -117,7 +117,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), errorOffer(title: String, message: String, ids: [String]), errorReports, errorReport(text: String, summary: String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports, kodiakLock(LockRequest)
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), errorOffer(title: String, message: String, ids: [String]), errorReports, errorReport(text: String, summary: String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports, kodiakLock(LockRequest), addColor
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -141,6 +141,7 @@ enum SheetKind: Identifiable, Equatable {
         case .kodiakLock(let request): return "lock-\(request.id)"
         case .errorOffer(_, _, let ids): return "error-offer-\(ids.joined(separator: ","))"
         case .errorReports: return "error-reports"
+        case .addColor: return "add-color"
         case .errorReport(_, let summary): return "error-report-\(summary)"
         }
     }

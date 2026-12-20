@@ -152,6 +152,8 @@ public struct AppSettings: Codable, Equatable {
     /// "system", "light", "medium" or "dark". Medium (Windows 0.9.78) is the in-between mode: mid-tone colors, light text.
     public var mode = "system"
     public var accent = ""
+    /// Your own colors from the + after the accent swatches (Windows 0.9.78, Ted 2026-12-20): #RRGGBB, at most 8.
+    public var customAccents: [String] = []
     public var animations = true
     /// Animation Speed (Ted 2026-12-20, from Kodiak Snap): fast, medium or slow (AnimationSpeed). Follow System Animation
     /// Effects: on, Reduce Motion in System Settings also turns the animations off.
@@ -354,6 +356,7 @@ public struct AppSettings: Codable, Equatable {
         scheme = get(.scheme, d.scheme)
         mode = get(.mode, d.mode)
         accent = get(.accent, d.accent)
+        customAccents = CustomAccents.clean(get(.customAccents, d.customAccents))
         animations = get(.animations, d.animations)
         animationSpeed = AnimationSpeed.normalize(get(.animationSpeed, d.animationSpeed))
         followSystemAnimations = get(.followSystemAnimations, d.followSystemAnimations)
@@ -453,6 +456,8 @@ public struct AppSettings: Codable, Equatable {
         // The person's own game lists stay too (as Windows' Reset).
         fresh.gameModeAlways = gameModeAlways
         fresh.gameModeNever = gameModeNever
+        // Your own accent colors are kept too (as Windows' Use Defaults).
+        fresh.customAccents = customAccents
         // Kodiak Lock stays, so Use Defaults can't be used to get round it.
         fresh.lockOn = lockOn
         fresh.lockHash = lockHash

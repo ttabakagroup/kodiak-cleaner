@@ -125,11 +125,12 @@ public enum Themes {
     /// A scheme whose own accent is one of the swatches (Classic is blue) hides that duplicate swatch.
     public static let schemeSwatch = ["classic": "Blue"]
 
-    public static func accentNames(_ scheme: String) -> [String] {
-        [""] + [systemAccent] + accents.map(\.0).filter { $0 != schemeSwatch[scheme] }
+    public static func accentNames(_ scheme: String, custom: [String] = []) -> [String] {
+        [""] + [systemAccent] + accents.map(\.0).filter { $0 != schemeSwatch[scheme] } + custom
     }
 
     public static func effectiveAccent(_ scheme: String, _ accent: String) -> String {
+        if CustomAccents.isCustom(accent) { return CustomAccents.normalize(accent)! }
         let accent = renamedAccents[accent] ?? accent
         if accent == systemAccent { return accent }
         if !accents.contains(where: { $0.0 == accent }) || accent == schemeSwatch[scheme] { return "" }
@@ -297,6 +298,7 @@ public enum Themes {
         let accent = effectiveAccent(scheme, accent)
         let base: String? = accent.isEmpty ? nil
             : accent == systemAccent ? (systemAccentColor ?? defaultSystemAccent)
+            : CustomAccents.isCustom(accent) ? accent
             : accents.first(where: { $0.0 == accent })?.1
         if let base {
             table.merge(accentTokens(base, table: table, dark: dark)) { _, new in new }

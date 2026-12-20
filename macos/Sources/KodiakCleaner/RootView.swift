@@ -157,6 +157,7 @@ struct MainLayout: View {
                 case .report(let kind): ReportView(kind: kind)
                 case .errorOffer(let title, let message, let ids): ErrorOfferView(title: title, message: message, ids: ids)
                 case .errorReports: ErrorReportsView()
+                case .addColor: AccentPickerView()
                 case .errorReport(let text, let summary): ReportView(kind: UsageReport.error, fixedText: text, fixedSummary: summary)
                 case .cleanEverything: CleanEverythingView()
                 case .dueTools: DueToolsView()
