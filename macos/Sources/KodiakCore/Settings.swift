@@ -170,6 +170,8 @@ public struct AppSettings: Codable, Equatable {
     public var gameModeNever: [String] = []
     /// Night Light (Windows 0.9.78, Ted 2026-12-19): a blue-light filter over light, medium or dark. Warmth 1 Gentle, 2 Warm, 3 Warmest;
     /// Only at Night shows it between the two hours (0-23).
+    /// Liquid Glass Accent (Ted, 2026-12-20, as Windows 0.9.78): glass buttons, switches, chips and card edges in the accent color.
+    public var liquidAccent = false
     public var nightLight = false
     public var nightLightWarmth = 2
     public var nightLightOnlyAtNight = false
@@ -370,6 +372,7 @@ public struct AppSettings: Codable, Equatable {
         gameModeStores = get(.gameModeStores, d.gameModeStores)
         gameModeAlways = GameMode.clean(get(.gameModeAlways, d.gameModeAlways))
         gameModeNever = GameMode.clean(get(.gameModeNever, d.gameModeNever))
+        liquidAccent = get(.liquidAccent, d.liquidAccent)
         nightLight = get(.nightLight, d.nightLight)
         nightLightWarmth = min(3, max(1, get(.nightLightWarmth, d.nightLightWarmth)))
         nightLightOnlyAtNight = get(.nightLightOnlyAtNight, d.nightLightOnlyAtNight)

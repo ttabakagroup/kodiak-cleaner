@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "Sources"
-THEME_FILES = {"Themes.swift", "WindowLook.swift", "Theme.swift"}
+THEME_FILES = {"Themes.swift", "WindowLook.swift", "Theme.swift", "LiquidAccent.swift"}
 
 SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "per",
                "the", "to", "vs", "via", "with"}

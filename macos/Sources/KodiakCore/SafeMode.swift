@@ -37,6 +37,7 @@ public enum SafeMode {
         Item(id: "windowStyle", name: "Window Style", place: "Settings > Appearance", safe: "solid",
              read: { $0.windowStyle }, write: { $0.windowStyle = $1 }),
         flag("animations", "Animations", "Settings > Appearance", \.animations),
+        flag("liquidAccent", "Liquid Glass Accent", "Settings > Appearance", \.liquidAccent),
         flag("nightLight", "Night Light", "Settings > Appearance", \.nightLight),
         Item(id: "textSize", name: "Text Size", place: "Settings > Appearance", safe: "100",
              read: { String($0.textSize) }, write: { $0.textSize = Int($1) ?? 100 }),

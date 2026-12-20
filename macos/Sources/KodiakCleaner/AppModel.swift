@@ -343,7 +343,7 @@ final class AppModel: ObservableObject {
                      pagePadding: CGFloat(AppSize.pagePadding(size)), medium: medium, nightLight: nightLightLevel,
                      windowStyle: WindowLooks.effective(settings.windowStyle, supporter: plan.isSupporter,
                                                         glassAvailable: !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency),
-                     glassBackdrop: settings.glassBackdrop)
+                     glassBackdrop: settings.glassBackdrop, liquidAccent: settings.liquidAccent)
     }
 
     func applyAppearance() {

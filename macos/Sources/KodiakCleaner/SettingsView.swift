@@ -819,6 +819,9 @@ private struct AppearanceSettings: View {
                 .help("Add a Color")
                 .accessibilityLabel("Add a Color")
             }
+            // Liquid Glass Accent (Windows 0.9.78, Ted 2026-12-20): "available in any color, just a toggle to enable it".
+            SwitchRow(title: "Liquid Glass Accent", help: "Buttons, switches, chips and card edges become clear, pearly glass tinted with your accent color, whichever color it is. Works with every Window Style; text stays easy to read.",
+                      isOn: $model.settings.liquidAccent)
         }
         Card(title: "Color Scheme", subtitle: "The colors of every page and window. Honey is free; Classic, Glacier and Lagoon come with a Supporter code.") {
             // Two tiles to a line (Ted, 0.8.15).

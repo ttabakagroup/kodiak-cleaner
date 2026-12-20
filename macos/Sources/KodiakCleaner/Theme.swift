@@ -25,9 +25,12 @@ struct Theme {
     /// Glass Backdrop: "mica" or "acrylic".
     let glassBackdrop: String
     var isGlass: Bool { WindowLooks.isGlass(windowStyle) }
+    /// Liquid Glass Accent (Windows 0.9.78): the glass for buttons, switches, chips and card edges, or nil with the switch off.
+    let glass: LiquidAccent.Glass?
 
     init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28,
-         medium: Bool = false, nightLight: Int = 0, windowStyle: String = "solid", glassBackdrop: String = "mica") {
+         medium: Bool = false, nightLight: Int = 0, windowStyle: String = "solid", glassBackdrop: String = "mica",
+         liquidAccent: Bool = false) {
         self.scheme = scheme
         self.scale = scale
         self.pagePadding = pagePadding
@@ -39,6 +42,7 @@ struct Theme {
         self.windowStyle = windowStyle
         self.glassBackdrop = glassBackdrop
         look = WindowLooks.paint(windowStyle, tokens)
+        glass = liquidAccent ? LiquidAccent.paint(tokens, dark: dark || medium) : nil
         radius = look.radius.map { CGFloat($0) } ?? info.radius
         radiusCard = look.radiusCard.map { CGFloat($0) } ?? info.radiusCard
         displayFont = info.displayFont
@@ -56,6 +60,18 @@ struct Theme {
     var sidebarFill: AnyShapeStyle { Theme.fill(look.sidebar) }
     var cardFill: AnyShapeStyle { Theme.fill(look.card) }
     var cardBorder: Color { Theme.color(look.cardBorder) }
+
+    /// Liquid Glass Accent fills: top to bottom (tinted or clear glass) and the knob's pearl (top left to bottom right).
+    static func glassFill(_ stops: [String], at: [CGFloat] = [0, 0.6, 1]) -> AnyShapeStyle {
+        AnyShapeStyle(LinearGradient(stops: zip(stops, at).map { Gradient.Stop(color: color($0), location: $1) }, startPoint: .top, endPoint: .bottom))
+    }
+
+    /// The glass rim: lit at the top left, pearl at the bottom right.
+    var glassRim: AnyShapeStyle {
+        guard let glass else { return AnyShapeStyle(Color.clear) }
+        return AnyShapeStyle(LinearGradient(colors: [Theme.color(glass.rimHigh), Theme.color(glass.edge), Theme.color(glass.rimLow)],
+                                            startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
 
     static func color(_ token: String) -> Color {
         let c = Themes.parse(token)
