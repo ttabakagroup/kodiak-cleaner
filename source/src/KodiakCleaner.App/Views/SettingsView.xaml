@@ -1020,8 +1020,26 @@
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Animations}" />
                             <StackPanel Margin="0,0,24,0">
                                 <TextBlock Text="Animations" Style="{StaticResource SettingTitle}" />
-                                <TextBlock Text="Off stops every animation, including the logo dance and moving progress bars. Animations also stay off when animation effects are turned off in Windows."
+                                <TextBlock Text="Off stops every animation, including the logo dance and moving progress bars."
                                            Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <!-- Animation Speed and Follow Windows Animation Effects (Ted, 2026-12-20, from Kodiak Snap): only with Animations on. -->
+                        <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding Animations}">
+                            <Path Style="{StaticResource SubSettingArrow}" />
+                            <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding AnimationSpeedChoices}"
+                                      SelectedItem="{Binding AnimationSpeed}" AutomationProperties.Name="Animation Speed" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Animation Speed" Style="{StaticResource SubSettingTitle}" />
+                                <TextBlock Text="How long pages, pop-ups, switches and the sidebar take to move. Medium is as it always was; nothing ever bounces." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding Animations}">
+                            <Path Style="{StaticResource SubSettingArrow}" />
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding FollowWindowsAnimations}" AutomationProperties.Name="Follow Windows Animation Effects" />
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="Follow Windows Animation Effects" Style="{StaticResource SubSettingTitle}" />
+                                <TextBlock Text="When animation effects are off in Windows (Settings, Accessibility, Visual Effects), Kodiak Cleaner's stay off too. Turn this off to keep them on anyway." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>
                         <Border Style="{StaticResource RowDivider}" />

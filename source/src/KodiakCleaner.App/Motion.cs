@@ -19,7 +19,10 @@ public sealed class Motion : INotifyPropertyChanged
         if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation)) Refresh();
     };
 
-    public bool Enabled => Settings.Current.Animations && SystemParameters.ClientAreaAnimation;
+    public bool Enabled => Settings.Current.Animations && (SystemParameters.ClientAreaAnimation || !Settings.Current.FollowWindowsAnimations);
+
+    /// <summary>Animation Speed (Ted, 2026-12-20, from Kodiak Snap): how long motions take compared with Medium (Fast 0.7, Slow 1.5).</summary>
+    public double Speed => KodiakCleaner.Core.Appearance.AnimationSpeed.Factor(Settings.Current.AnimationSpeed);
 
     /// <summary>Rainbow Progress on Archives and Discs progress cards (Settings › Appearance, on by default; still when animations are off).</summary>
     public bool Rainbow => Settings.Current.RainbowProgress;

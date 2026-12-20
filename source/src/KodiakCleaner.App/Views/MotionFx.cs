@@ -27,10 +27,14 @@ public static class MotionFx
 {
     /// <summary>How many cards on a page rise in one after another; the rest simply appear with the page.</summary>
     public const int MaxStagger = 8;
-    public static readonly TimeSpan EnterTime = TimeSpan.FromMilliseconds(320);
-    public static readonly TimeSpan FadeTime = TimeSpan.FromMilliseconds(240);
-    public static readonly TimeSpan StaggerStep = TimeSpan.FromMilliseconds(30);
-    public static readonly TimeSpan GlideTime = TimeSpan.FromMilliseconds(260);
+    // Animation Speed (Ted, 2026-12-20, from Kodiak Snap): every time here is the Medium time, scaled by Motion.Instance.Speed.
+    public static TimeSpan EnterTime => Ms(320);
+    public static TimeSpan FadeTime => Ms(240);
+    public static TimeSpan StaggerStep => Ms(30);
+    public static TimeSpan GlideTime => Ms(260);
+
+    /// <summary>A Medium time in milliseconds at the chosen Animation Speed (Fast, Medium or Slow).</summary>
+    public static TimeSpan Ms(double ms) => TimeSpan.FromMilliseconds(ms * Motion.Instance.Speed);
 
     /// <summary>Starts quickly and settles gently into place, never past it (no bounce: Ted, 2026-12-07).</summary>
     public static IEasingFunction Glide { get; } = Freeze(new QuarticEase { EasingMode = EasingMode.EaseOut });
@@ -66,7 +70,7 @@ public static class MotionFx
         foreach (var card in Cards(page))
         {
             if (i >= MaxStagger) break;
-            Rise(card, TimeSpan.FromMilliseconds(30 + StaggerStep.TotalMilliseconds * i), 4);
+            Rise(card, Ms(30) + StaggerStep * i, 4);
             i++;
         }
     }
@@ -133,7 +137,7 @@ public static class MotionFx
         content.RenderTransform = scale;
         var grow = new DoubleAnimation(0.98, 1, GlideTime) { EasingFunction = Glide };
         grow.Completed += (_, _) => { scale.BeginAnimation(ScaleTransform.ScaleXProperty, null); scale.BeginAnimation(ScaleTransform.ScaleYProperty, null); content.RenderTransform = Transform.Identity; };
-        content.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = Soft, FillBehavior = FillBehavior.Stop });
+        content.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Ms(180)) { EasingFunction = Soft, FillBehavior = FillBehavior.Stop });
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
     }
@@ -152,7 +156,7 @@ public static class MotionFx
         if (travel <= 0) return;
         var shift = new TranslateTransform(box.IsChecked == true ? -travel : travel, 0);
         knob.RenderTransform = shift;
-        var slide = new DoubleAnimation(shift.X, 0, TimeSpan.FromMilliseconds(220)) { EasingFunction = Glide };
+        var slide = new DoubleAnimation(shift.X, 0, Ms(220)) { EasingFunction = Glide };
         slide.Completed += (_, _) => { shift.BeginAnimation(TranslateTransform.XProperty, null); knob.RenderTransform = Transform.Identity; };
         shift.BeginAnimation(TranslateTransform.XProperty, slide);
     }
@@ -197,7 +201,7 @@ public static class MotionFx
         var scale = new ScaleTransform(0.4, 0.4);
         dot.RenderTransformOrigin = new Point(0.5, 0.5);
         dot.RenderTransform = scale;
-        var grow = new DoubleAnimation(0.4, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = Glide };
+        var grow = new DoubleAnimation(0.4, 1, Ms(220)) { EasingFunction = Glide };
         grow.Completed += (_, _) => { scale.BeginAnimation(ScaleTransform.ScaleXProperty, null); scale.BeginAnimation(ScaleTransform.ScaleYProperty, null); dot.RenderTransform = Transform.Identity; };
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
@@ -235,7 +239,7 @@ public static class MotionFx
 
     private static void Animate(ScaleTransform scale, double to, int ms, IEasingFunction ease, Action? done)
     {
-        var a = new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = ease };
+        var a = new DoubleAnimation(to, Ms(ms)) { EasingFunction = ease };
         if (done is not null) a.Completed += (_, _) =>
         {
             if (scale.ScaleX != to && Math.Abs(scale.ScaleX - to) > 0.001) return; // pressed again meanwhile

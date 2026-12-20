@@ -335,6 +335,10 @@ public sealed class Settings
     /// <summary>Optional accent color name (Windows, Blue, ...); "" keeps the color scheme's own accent.</summary>
     /// <summary>Logo dance and moving busy bars; off stops every animation (Ted, 0.8.10).</summary>
     public bool Animations { get; set; } = true;
+    /// <summary>Animation Speed (Ted, 2026-12-20, from Kodiak Snap; <c>[Appearance] AnimationSpeed</c>): Fast, Medium (default) or Slow.</summary>
+    public string AnimationSpeed { get; set; } = KodiakCleaner.Core.Appearance.AnimationSpeed.Medium;
+    /// <summary>Follow Windows Animation Effects (<c>[Appearance] FollowWindowsAnimations</c>, on): off plays animations even when Windows' are off.</summary>
+    public bool FollowWindowsAnimations { get; set; } = true;
     /// <summary>Rainbow Progress (Ted, 2026-11-28): the glowing border and fill on Archives and Discs progress cards.</summary>
     public bool RainbowProgress { get; set; } = true;
     /// <summary>Strong Danger Warnings (Ted, 2026-12-06): red buttons, hazard stripes and red frames on risky cleaning actions.
@@ -796,6 +800,8 @@ public sealed class Settings
         GlassBackdrop = Enum.TryParse<KodiakCleaner.Core.Appearance.GlassBackdrop>(ini.Get("Appearance", "GlassBackdrop"), ignoreCase: true, out var gb) && Enum.IsDefined(gb) ? gb : GlassBackdrop;
         Accent = AccentColors.Migrate(ini.Get("Appearance", "Accent") ?? Accent);
         Animations = ini.GetBool("Appearance", "Animations", Animations);
+        AnimationSpeed = KodiakCleaner.Core.Appearance.AnimationSpeed.Normalize(ini.Get("Appearance", "AnimationSpeed"));
+        FollowWindowsAnimations = ini.GetBool("Appearance", "FollowWindowsAnimations", FollowWindowsAnimations);
         StrongDangerCues = ini.GetBool("Appearance", "StrongDangerWarnings", StrongDangerCues);
         if (!Version.TryParse(LastSeenVersion, out var seen) || seen < DangerOnSince) StrongDangerCues = true;
         RainbowProgress = ini.GetBool("Appearance", "RainbowProgress", RainbowProgress);
@@ -1029,6 +1035,8 @@ public sealed class Settings
         ini.Set("Appearance", "GlassBackdrop", GlassBackdrop.ToString());
         ini.Set("Appearance", "Accent", Accent);
         ini.Set("Appearance", "Animations", Animations);
+        ini.Set("Appearance", "AnimationSpeed", AnimationSpeed);
+        ini.Set("Appearance", "FollowWindowsAnimations", FollowWindowsAnimations);
         ini.Set("Appearance", "StrongDangerWarnings", StrongDangerCues);
         ini.Set("Appearance", "RainbowProgress", RainbowProgress);
         ini.Set("Appearance", "TextSize", TextSize);

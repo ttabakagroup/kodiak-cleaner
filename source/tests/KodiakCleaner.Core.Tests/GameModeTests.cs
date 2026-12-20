@@ -97,3 +97,25 @@ public class GameModeTests
         Assert.True(InstallKinds.TrayTip("Kodiak Cleaner Dev", "0.9.100 Beta", InstallKind.Store).Length < 128); // NOTIFYICONDATA's szTip
     }
 }
+
+/// <summary>Animation Speed (Ted, 2026-12-20, from Kodiak Snap): three speeds, Medium as before, nothing else accepted.</summary>
+public class AnimationSpeedTests
+{
+    [Fact]
+    public void Fast_is_quicker_Slow_is_longer_and_Medium_is_unchanged()
+    {
+        Assert.Equal(1.0, KodiakCleaner.Core.Appearance.AnimationSpeed.Factor("Medium"));
+        Assert.True(KodiakCleaner.Core.Appearance.AnimationSpeed.Factor("fast") < 1);
+        Assert.True(KodiakCleaner.Core.Appearance.AnimationSpeed.Factor("Slow") > 1);
+        Assert.Equal("Medium", KodiakCleaner.Core.Appearance.AnimationSpeed.Normalize("Spring"));
+        Assert.Equal("Medium", KodiakCleaner.Core.Appearance.AnimationSpeed.Normalize(null));
+    }
+
+    [Fact]
+    public void Every_page_motion_time_goes_through_the_speed()
+    {
+        var fx = File.ReadAllText(Repo.File("src", "KodiakCleaner.App", "Views", "MotionFx.cs"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(fx, @"TimeSpan\.FromMilliseconds\("));
+        Assert.Contains("Motion.Instance.Speed", fx);
+    }
+}

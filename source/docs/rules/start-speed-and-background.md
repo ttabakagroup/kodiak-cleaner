@@ -97,3 +97,6 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   the same rules (Linux: _NET_WM_STATE_FULLSCREEN on X11 plus Feral GameMode; Mac: a full-screen window of the front app).
 - Copy label (Ted, 2026-12-20, as Kodiak Snap): the tray tooltip is `InstallKinds.TrayTip` ("Kodiak Cleaner 0.9.78 Beta (Installed)") and
   About shows `CopyLabel` as a chip beside the channel.
+- Animation Speed (Ted, 2026-12-20, from Kodiak Snap): Settings > Appearance > Motion > Animation Speed (Fast 0.7x / Medium / Slow 1.5x,
+  Core `AnimationSpeed`, `[Appearance] AnimationSpeed`) scales every `MotionFx` time through `MotionFx.Ms`; Follow Windows Animation Effects
+  (`[Appearance] FollowWindowsAnimations`, on) lets Animations play while Windows' are off. Snap's Spring style is not offered (no overshoot).

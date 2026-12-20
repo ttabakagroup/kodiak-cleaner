@@ -25,6 +25,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - Settings > Tools > Lists and Tables > Remember How Lists Are Sorted (on): click a column heading to sort a table, and it's sorted the same way next time.
 - Large Files: Show Up To 500, 1,000 or 5,000 files (it always stopped at 500).
 - Game Mode (Settings > General, on): while a game or another full-screen program is in front, Kodiak Cleaner steps aside. Pop-ups and notifications wait until the game ends, and so do scheduled cleanings, Drive Health's scheduled scans, the automatic move kit, Scheduled Update Check, Tools That Are Due and update installs. Games from Steam, Epic, GOG, Xbox, Ubisoft, EA, Riot, Battle.net, Amazon and itch count even in a window; Always Count as Games and Never Count as Games take programs of your own.
+- Settings > Appearance > Motion: Animation Speed (Fast, Medium or Slow) and Follow Windows Animation Effects (on), to keep Kodiak Cleaner's animations even when Windows' are off.
 - The tray icon's tooltip and About now say which copy is running: Kodiak Cleaner 0.9.78 Beta (Installed), (Portable) or (Microsoft Store).
 
 ### Improved

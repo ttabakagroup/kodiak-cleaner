@@ -1400,6 +1400,29 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Apply(value, v => { S.Animations = v; Motion.Instance.Refresh(); });
     }
 
+    /// <summary>Animation Speed (Ted, 2026-12-20, from Kodiak Snap): Fast, Medium or Slow.</summary>
+    public IReadOnlyList<string> AnimationSpeedChoices { get; } = KodiakCleaner.Core.Appearance.AnimationSpeed.Choices;
+
+    public string AnimationSpeed
+    {
+        get => S.AnimationSpeed;
+        set
+        {
+            value = KodiakCleaner.Core.Appearance.AnimationSpeed.Normalize(value);
+            if (S.AnimationSpeed == value) return;
+            S.AnimationSpeed = value;
+            S.Save();
+            Motion.Instance.Refresh();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool FollowWindowsAnimations
+    {
+        get => S.FollowWindowsAnimations;
+        set => Apply(value, v => { S.FollowWindowsAnimations = v; Motion.Instance.Refresh(); });
+    }
+
     public bool StrongDangerCues
     {
         get => S.StrongDangerCues;
