@@ -34,22 +34,22 @@
                     <TextBlock Text="{Binding BitLockerTitle}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
                 </StackPanel>
                 <TextBlock Text="{Binding BitLockerText}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,8,0,12" />
-                <WrapPanel>
-                    <Button Command="{Binding BitLockerPageCommand}" Margin="0,0,10,0"
+                <tc:GapWrapPanel>
+                    <Button Command="{Binding BitLockerPageCommand}" Margin="0,0,12,0"
                             ToolTip="Windows' own BitLocker page: back up the key to a USB drive, a file, a printout or your Microsoft account, or turn BitLocker off.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8A7;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Open BitLocker Settings" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding ResumeBitLockerCommand}" Margin="0,0,10,0"
+                    <Button Command="{Binding ResumeBitLockerCommand}" Margin="0,0,12,0"
                             Visibility="{Binding IsBitLockerSuspended, Converter={StaticResource BoolToVis}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Resume BitLocker" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding ShowRecoveryKeyCommand}" Margin="0,0,10,0"
+                    <Button Command="{Binding ShowRecoveryKeyCommand}" Margin="0,0,12,0"
                             ToolTip="Shows the 48-digit recovery key to write down, copy or save to a USB drive. Kodiak Cleaner never keeps it.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8D7;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -64,7 +64,7 @@
                             <TextBlock Text="Suspend BitLocker" />
                         </StackPanel>
                     </Button>
-                </WrapPanel>
+                </tc:GapWrapPanel>
             </StackPanel>
         </Border>
 
@@ -80,7 +80,7 @@
                 <DockPanel>
                     <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding DriverLinks}" Margin="0,12,0,0">
                         <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            <ItemsPanelTemplate><tc:GapWrapPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -157,7 +157,7 @@
                 <ItemsControl ItemsSource="{Binding SimpleRemovals}" Margin="0,14,0,0" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"
                               tc:Placeholder.Text="No graphics or Realtek audio driver was found. Click Refresh to look again.">
                     <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        <ItemsPanelTemplate><tc:GapWrapPanel /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -227,7 +227,7 @@
                     </StackPanel>
                 </DockPanel>
 
-                <WrapPanel Margin="0,14,0,0">
+                <tc:GapWrapPanel Margin="0,14,0,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,28,6">
                         <TextBlock Text="Back Up Driver Packages" Style="{StaticResource SettingTitle}" VerticalAlignment="Center" Margin="0,0,10,0" />
                         <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding BackUpPackages}" AutomationProperties.Name="Back Up Driver Packages"
@@ -243,7 +243,7 @@
                         <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WindowsUpdateDrivers}" AutomationProperties.Name="Let Windows Update Install Drivers"
                                   ToolTip="Turn this off before cleaning so Windows doesn't put an old driver back while you install the new one. Turn it on again afterward." />
                     </StackPanel>
-                </WrapPanel>
+                </tc:GapWrapPanel>
             </StackPanel>
         </Border>
 

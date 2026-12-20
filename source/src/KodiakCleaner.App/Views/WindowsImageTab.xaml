@@ -25,7 +25,7 @@
         </Border>
         <Border Style="{StaticResource Card}" Padding="8">
             <DockPanel>
-                <WrapPanel DockPanel.Dock="Top" Margin="8,4,0,8">
+                <local:GapWrapPanel DockPanel.Dock="Top" Margin="8,4,0,8">
                     <!-- A to Z (Ted's rule). -->
                     <Button Command="{Binding AddDriversCommand}" ToolTip="Adds every driver (.inf) in a folder to the highlighted edition, so Windows installed from it has them from the start.">
                         <StackPanel Orientation="Horizontal">
@@ -57,7 +57,7 @@
                             <TextBlock Text="Split for FAT32…" />
                         </StackPanel>
                     </Button>
-                </WrapPanel>
+                </local:GapWrapPanel>
                 <DataGrid ItemsSource="{Binding Editions}" SelectedItem="{Binding Edition}" IsReadOnly="True" CanUserSortColumns="False"
                           local:Placeholder.Title="No Image Open" local:Placeholder.Action="Open Image" local:Placeholder.Command="{Binding OpenCommand}"
                           local:Placeholder.Text="The editions in a Windows image show here after you open an install.wim, install.esd, install.swm or Windows ISO.">

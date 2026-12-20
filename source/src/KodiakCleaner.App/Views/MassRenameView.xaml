@@ -107,7 +107,7 @@
                                  FontFamily="Consolas" ToolTip="{Binding TokenHelp}" />
                         <TextBlock Text="Select a part to add it where the cursor is:" Style="{StaticResource Caption}" Margin="0,6,0,6" />
                         <!-- A to Z. -->
-                        <WrapPanel>
+                        <views:GapWrapPanel>
                             <Button Style="{StaticResource LinkButton}" Content="Date Created" Tag="{}{created}" Click="InsertToken" Margin="0,0,12,4" />
                             <Button Style="{StaticResource LinkButton}" Content="Date Modified" Tag="{}{modified}" Click="InsertToken" Margin="0,0,12,4" />
                             <Button Style="{StaticResource LinkButton}" Content="Date Taken" Tag="{}{taken}" Click="InsertToken" Margin="0,0,12,4" />
@@ -115,14 +115,14 @@
                             <Button Style="{StaticResource LinkButton}" Content="Folder Name" Tag="{}{folder}" Click="InsertToken" Margin="0,0,12,4" />
                             <Button Style="{StaticResource LinkButton}" Content="Name" Tag="{}{name}" Click="InsertToken" Margin="0,0,12,4" />
                             <Button Style="{StaticResource LinkButton}" Content="Number" Tag="{}{num}" Click="InsertToken" Margin="0,0,12,4" />
-                        </WrapPanel>
+                        </views:GapWrapPanel>
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
                                    Text="{}{name:1-5} keeps characters 1 to 5, {num:3} pads to 3 digits, {modified:yyyy-MM-dd HH.mm} picks the date format. Point at the pattern for every part." />
                         <!-- Room under the heading for the focus ring of the first example. -->
                         <TextBlock Text="Examples" Style="{StaticResource SettingTitle}" Margin="0,10,0,6" />
                         <ItemsControl ItemsSource="{Binding Examples}">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                <ItemsPanelTemplate><views:GapWrapPanel /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -219,7 +219,7 @@
                                     <TextBlock Text="Undo Last Rename" />
                                 </StackPanel>
                             </Button>
-                            <Button Command="{Binding OpenReportsCommand}" Margin="8,0,0,0" ToolTip="Every rename and undo saves a report here">
+                            <Button Command="{Binding OpenReportsCommand}" Margin="12,0,0,0" ToolTip="Every rename and undo saves a report here">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                     <TextBlock Text="Open Reports" />

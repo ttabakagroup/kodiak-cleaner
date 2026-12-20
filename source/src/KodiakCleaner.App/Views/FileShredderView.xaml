@@ -16,7 +16,7 @@
                         <TextBlock Text="Add Folder…" />
                     </StackPanel>
                 </Button>
-                <Button Command="{Binding AddFilesCommand}" Margin="8,0,0,0">
+                <Button Command="{Binding AddFilesCommand}" Margin="12,0,0,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Add Files…" />
@@ -34,13 +34,13 @@
             <StackPanel>
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Command="{Binding OpenReportsCommand}" Margin="0,0,8,0" ToolTip="Every shred saves a report here">
+                        <Button Command="{Binding OpenReportsCommand}" Margin="0,0,12,0" ToolTip="Every shred saves a report here">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                 <TextBlock Text="Open Reports" />
                             </StackPanel>
                         </Button>
-                        <Button Content="Stop" Command="{Binding StopCommand}" Margin="0,0,8,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                        <Button Content="Stop" Command="{Binding StopCommand}" Margin="0,0,12,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
                         <Button Command="{Binding ShredCommand}" Style="{StaticResource AccentButton}" Margin="0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -96,7 +96,7 @@
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Content="Remove from List" Command="{Binding RemoveCommand}" Margin="0,0,8,0" />
+                        <Button Content="Remove from List" Command="{Binding RemoveCommand}" Margin="0,0,12,0" />
                         <Button Content="Clear List" Command="{Binding ClearCommand}" Margin="0" />
                     </StackPanel>
                     <TextBlock Text="Files and Folders to Shred" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />

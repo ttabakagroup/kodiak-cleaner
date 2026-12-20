@@ -17,7 +17,7 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button Content="Close" IsCancel="True" Click="Close_Click" />
                 <Button Style="{StaticResource AccentButton}" Margin="0" Click="Restore_Click"
                         ToolTip="Puts the ticked tasks (or the selected one) back in Task Scheduler.">

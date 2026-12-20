@@ -30,7 +30,7 @@
                 Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnBorder}" BorderThickness="1">
             <TextBlock x:Name="CautionText" TextWrapping="Wrap" Foreground="{DynamicResource WarnText}" />
         </Border>
-        <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0" />
+        <views:GapWrapPanel x:Name="Buttons" HorizontalAlignment="Right" Margin="0,22,0,0" />
     </StackPanel>
     </StackPanel>
 </Window>

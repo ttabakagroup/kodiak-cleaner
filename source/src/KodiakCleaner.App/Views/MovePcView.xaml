@@ -91,8 +91,8 @@
                     <TextBlock Text="Save Kits To" Style="{StaticResource SectionTitle}" />
                     <DockPanel Margin="0,8,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Open Folder" Command="{Binding OpenFolderCommand}" Margin="0,0,8,0" />
-                            <Button Content="Ask Each Time" Command="{Binding AskEachTimeCommand}" Margin="0,0,8,0" />
+                            <Button Content="Open Folder" Command="{Binding OpenFolderCommand}" Margin="0,0,12,0" />
+                            <Button Content="Ask Each Time" Command="{Binding AskEachTimeCommand}" Margin="0,0,12,0" />
                             <Button Content="Choose Folder…" Command="{Binding ChooseFolderCommand}" Margin="0" />
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
@@ -136,7 +136,7 @@
                 <StackPanel>
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Open a Kit…" Command="{Binding OpenCommand}" Margin="0,0,8,0" />
+                            <Button Content="Open a Kit…" Command="{Binding OpenCommand}" Margin="0,0,12,0" />
                             <Button Command="{Binding RestoreAllCommand}" Style="{StaticResource AccentButton}" Margin="0"
                                     ToolTip="Adds the Wi-Fi networks, puts the backups in place and restores Kodiak Cleaner's settings">
                                 <StackPanel Orientation="Horizontal">
@@ -152,24 +152,24 @@
                     </DockPanel>
                     <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                     <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding RestoreResult}" TextWrapping="Wrap" Margin="0,4,0,0" MinHeight="20" />
-                    <WrapPanel Margin="0,8,0,0">
-                        <Button Command="{Binding OpenRecordCommand}" Margin="0,0,8,0" ToolTip="Everything the old PC had, in your browser">
+                    <views:GapWrapPanel Margin="0,8,0,0">
+                        <Button Command="{Binding OpenRecordCommand}" Margin="0,0,12,0" ToolTip="Everything the old PC had, in your browser">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                 <TextBlock Text="Open the Full Record" />
                             </StackPanel>
                         </Button>
-                        <Button Content="Add the Wi-Fi Networks Only" Command="{Binding AddWifiCommand}" Margin="0,0,8,0" />
+                        <Button Content="Add the Wi-Fi Networks Only" Command="{Binding AddWifiCommand}" Margin="0,0,12,0" />
                         <Button Command="{Binding OpenReportsCommand}" Margin="0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                 <TextBlock Text="Open Reports" />
                             </StackPanel>
                         </Button>
-                    </WrapPanel>
+                    </views:GapWrapPanel>
                     <DockPanel Margin="0,8,0,0" Visibility="{Binding HasKey, Converter={StaticResource BoolToVis}}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Copy Key" Command="{Binding CopyKeyCommand}" Margin="0,0,8,0" />
+                            <Button Content="Copy Key" Command="{Binding CopyKeyCommand}" Margin="0,0,12,0" />
                             <Button Content="Open Activation Settings" Command="{Binding OpenActivationCommand}" Margin="0" />
                         </StackPanel>
                         <TextBlock VerticalAlignment="Center">

@@ -18,7 +18,7 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button Content="Allow All" Click="AllowAll_Click" ToolTip="Lets every one of these start with Windows." />
                 <Button Style="{StaticResource AccentButton}" IsDefault="True" Margin="0" Click="Apply_Click">
                     <StackPanel Orientation="Horizontal">

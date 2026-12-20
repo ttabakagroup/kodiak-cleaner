@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
@@ -6,6 +6,7 @@ the changes since your previous version, and About > See All Changes shows the f
 ## [0.9.78 Beta] - 2026-12-18
 
 ### New
+- Settings > About > Report a Problem, right under the update check: Send Error Report (shows every word first and sends it to Ted only when you press Send), Save as ZIP and Send Feedback.
 - Safe Mode (Settings > Advanced > Safe Mode): Restart in Safe Mode opens Kodiak Cleaner with the settings that draw effects or run in the background paused for that run (Window Style, Animations, Night Light, Rainbow Progress, Text Size, Snap the Window to Screen Edges, Ready the Tools You Use Most, Game Mode, Guard My Choices, new startup program alerts, the moving cleaning icon, Resource Watch, Hidden Activity checks and the CPU readout by the clock). Your settings are kept: Restart Normally turns them all back on, and Paused Settings lets you keep any of them off. The ones you changed since Kodiak Cleaner last closed normally are listed first as the likely cause. Start in Safe Mode keeps every start in Safe Mode until you turn it off. After Kodiak Cleaner closes unexpectedly, its pop-up offers Restart in Safe Mode, and two closes in a row while starting turn Safe Mode on by themselves (Turn On Safe Mode After Crashes). Safe Mode never changes anything in Windows. /safemode starts it from the command line or a shortcut.
 - Guard My Choices (Settings > Guards & Lock, on): like Startup Guard, for your other choices. Privacy Guard turns a privacy switch you turned on back on when Windows or an update turns it off. Built-In Apps Guard removes again an app you removed that a Windows update brought back (Get It Again lets it stay). Hosts File Guard tells you when another program changes the hosts file and offers Put It Back. Browser Guard tells you about a new browser extension, home page, start page or search engine. They look while Kodiak Cleaner is open or in the tray; each can be turned off on its own, and Open Reports shows what they did.
 - Kodiak Lock (Settings > Guards & Lock > Lock Risky Tools): pick a PIN or password, and Drive Wiper, Driver Cleaner, File Shredder, Programs, Registry and Settings ask for it before they open, or for Windows Hello where it's set up. Choose the tools, Lock Again After (Right Away to 1 hour, or until Kodiak Cleaner closes), Change PIN and Lock Now. Turning it off or unlocking a tool asks for the PIN first, and from the command line a locked tool can only list. It keeps people who share the PC out of the risky tools; it isn't a replacement for your Windows password.
@@ -41,6 +42,9 @@ the changes since your previous version, and About > See All Changes shows the f
 - Settings > Cleaning > Safety > Skip Programs That Are Open (on, as before): turn it off to clean a program's files while it's running; files it's using are skipped. A browser's history and download lists always wait for it to close.
 - Tools remember their choices between runs: Duplicate Finder's where to look, minimum size, name and likeness options; Large Files' folder and size; Crash and Wake History's time span and program crashes; Services' Show Windows Services; and Hash Checker's type shown.
 - The "still running here" reminder by the clock now shows only once ever, the very first time you close the window to the tray, instead of once every time Kodiak Cleaner starts. To never see it at all, turn off Still Running in the Tray under Settings > General > Pop-Ups and Alerts > Notifications > Choose.
+
+### Look
+- More room between buttons everywhere: buttons sit further apart, and a row of buttons that wraps in a narrow window leaves space between the rows instead of stacking them on top of each other. Pop-up buttons wrap the same way, and the Close and Save as ZIP buttons in Error Reports no longer stretch.
 
 ## [0.9.77 Beta] - 2026-12-17
 

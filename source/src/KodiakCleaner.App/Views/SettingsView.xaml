@@ -62,7 +62,7 @@
         <app:SectionTemplateSelector x:Key="SectionSelector" />
 
         <!-- Command Line page: a command shown word by word, so a long one wraps between words and never right after a slash. -->
-        <ItemsPanelTemplate x:Key="CodeWordsPanel"><WrapPanel /></ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="CodeWordsPanel"><views:GapWrapPanel /></ItemsPanelTemplate>
         <DataTemplate x:Key="CodeWord">
             <TextBlock Text="{Binding}" FontFamily="Consolas" Margin="0,0,8,0" />
         </DataTemplate>
@@ -537,7 +537,7 @@
                     <TextBlock Style="{StaticResource IntroText}"
                                Text="Sites you stay signed in to when the Cleaner clears a browser's cookies. Their cookies are left alone and every other site's are removed. A site keeps its subdomains too: google.com keeps mail.google.com. With no sites here, Cookies removes them all." />
                     <DockPanel Margin="0,12,0,0">
-                        <Button DockPanel.Dock="Right" Content="Add Site" Command="{Binding AddCookieSiteCommand}" Margin="8,0,0,0" IsDefault="False" />
+                        <Button DockPanel.Dock="Right" Content="Add Site" Command="{Binding AddCookieSiteCommand}" Margin="12,0,0,0" IsDefault="False" />
                         <TextBox Text="{Binding NewCookieSite, UpdateSourceTrigger=PropertyChanged}" Tag="A site, such as google.com"
                                  AutomationProperties.Name="Site to Keep Cookies For">
                             <TextBox.InputBindings>
@@ -747,7 +747,7 @@
                     <DockPanel Style="{StaticResource FirstSettingRow}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <!-- The same animated button as About (Ted, 2026-12-06): checks, then installs; See What's New keeps its place. -->
-                            <Button Content="See What's New" Command="{Binding SeeWhatsNewCommand}" Margin="0,0,8,0"
+                            <Button Content="See What's New" Command="{Binding SeeWhatsNewCommand}" Margin="0,0,12,0"
                                     Visibility="{Binding HasUpdateChanges, Converter={StaticResource BoolToVisHidden}}" />
                             <views:UpdateButton Command="{Binding UpdateButtonCommand}" Content="{Binding UpdateButtonText}" Phase="{Binding UpdatePhase}"
                                                 Progress="{Binding UpdateProgress}" Width="250" Margin="0"
@@ -872,7 +872,7 @@
                                 <TextBlock Text="Restart Normally" />
                             </StackPanel>
                         </Button>
-                        <Button Content="Paused Settings" Command="{Binding PausedSettingsCommand}" Margin="8,0,0,0"
+                        <Button Content="Paused Settings" Command="{Binding PausedSettingsCommand}" Margin="12,0,0,0"
                                 Visibility="{Binding InSafeMode, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                     <DockPanel Style="{StaticResource FirstSettingRow}">
@@ -919,7 +919,7 @@
                         <ItemsControl ItemsSource="{Binding Accents}" Margin="0,10,0,0" KeyboardNavigation.TabNavigation="Once"
                                       KeyboardNavigation.DirectionalNavigation="Cycle" RadioButton.GotKeyboardFocus="SwatchFocused">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                <ItemsPanelTemplate><views:GapWrapPanel /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -1339,7 +1339,7 @@
                     <!-- Change (Ted, 2026-12-19): moves everything to another folder, then restarts; Use Default moves it back. -->
                     <DockPanel Style="{StaticResource SettingRow}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                            <Button Content="Use Default" Command="{Binding DefaultDataFolderCommand}" Margin="0,0,8,0"
+                            <Button Content="Use Default" Command="{Binding DefaultDataFolderCommand}" Margin="0,0,12,0"
                                     Visibility="{Binding IsDataFolderMoved, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Move Backups, Logs and Reports Back to the Usual Folder" />
                             <Button Content="Change" Command="{Binding ChangeDataFolderCommand}" AutomationProperties.Name="Change Where Backups, Logs and Reports Are Kept" />
                         </StackPanel>
@@ -1411,7 +1411,7 @@
                     <TextBlock Text="{Binding SettingsFileNote}" Style="{StaticResource IntroText}" />
                     <DockPanel Style="{StaticResource FirstSettingRow}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Restore Settings" Command="{Binding RestoreSettingsCommand}" Margin="0,0,8,0" />
+                            <Button Content="Restore Settings" Command="{Binding RestoreSettingsCommand}" Margin="0,0,12,0" />
                             <Button Content="Back Up Settings" Command="{Binding BackUpSettingsCommand}" Margin="0" />
                         </StackPanel>
                         <StackPanel Margin="0,0,24,0">
@@ -1831,7 +1831,7 @@
                 <StackPanel>
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,0,0,0">
-                            <Button Content="Check Now" Command="{Binding CheckGuardsNowCommand}" Margin="0,0,8,0" IsEnabled="{Binding GuardMyChoices}"
+                            <Button Content="Check Now" Command="{Binding CheckGuardsNowCommand}" Margin="0,0,12,0" IsEnabled="{Binding GuardMyChoices}"
                                     AutomationProperties.Name="Check Every Guard Now" />
                             <Button Command="{Binding OpenGuardReportsCommand}" AutomationProperties.Name="Open Reports">
                                 <StackPanel Orientation="Horizontal">
@@ -1884,7 +1884,7 @@
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding LockRiskyTools}">
                         <Path Style="{StaticResource SubSettingArrow}" />
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                            <Button Content="Lock Now" Command="{Binding LockNowCommand}" Margin="0,0,8,0" AutomationProperties.Name="Lock Now" />
+                            <Button Content="Lock Now" Command="{Binding LockNowCommand}" Margin="0,0,12,0" AutomationProperties.Name="Lock Now" />
                             <Button Content="Change PIN" Command="{Binding ChangePinCommand}" AutomationProperties.Name="Change the PIN or Password" />
                         </StackPanel>
                         <StackPanel Margin="0,0,24,0">

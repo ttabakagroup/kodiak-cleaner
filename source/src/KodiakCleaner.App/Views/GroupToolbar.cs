@@ -211,7 +211,7 @@ public sealed class GroupToolbar : ContentControl
             ToolbarLayout.More => BuildMore(),
             ToolbarLayout.Scroll => BuildScroll(),
             ToolbarLayout.Rail => BuildRail(),
-            _ => BuildInline(new WrapPanel()),
+            _ => BuildInline(new GapWrapPanel()),
         };
         if (Parent is FrameworkElement host)
         {
@@ -228,10 +228,10 @@ public sealed class GroupToolbar : ContentControl
         var row = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var g in Groups)
         {
-            g.Button.Margin = new Thickness(0, 0, 8, 0);
+            g.Button.Margin = new Thickness(0, 0, 12, 0);
             row.Children.Add(g.Button);
             if (g.IsCommand) continue;
-            var wrap = new WrapPanel();
+            var wrap = new GapWrapPanel();
             foreach (var item in g.Items) wrap.Children.Add(item);
             var card = new Border { Padding = new Thickness(10, 10, 4, 10), Child = wrap };
             card.SetResourceReference(StyleProperty, "Card");
@@ -494,7 +494,7 @@ public sealed class GroupToolbar : ContentControl
     private void FitPopups()
     {
         foreach (var g in Groups)
-            if (g.Popup?.Child is Border { Child: WrapPanel wrap }) wrap.MaxWidth = Math.Max(280, ActualWidth - 16);
+            if (g.Popup?.Child is Border { Child: GapWrapPanel wrap }) wrap.MaxWidth = Math.Max(280, ActualWidth - 16);
     }
 
     /// <summary>Under its group button, moved left as far as needed to keep the panel inside the toolbar (so it never hangs off the

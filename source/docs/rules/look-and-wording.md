@@ -138,3 +138,8 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
 - README screenshots live in `docs/images/` (never shipped in packages); retake them when pages change.
 - Clipboard copies go through `ClipboardHelper` (retries, then a plain message), never `Clipboard.SetText`.
 - Same corners in every scheme (Ted, 2026-12-20): every theme dictionary has Radius 10 and RadiusCard 16 (Honey's); a scheme changes only colors (`SameCornersInEverySchemeTests`). Only Window Style's Liquid Glass changes corners.
+- Room between buttons (Ted, 2026-12-20: "add more negative space between buttons ... no buttons overlap or appear overly consolidated"):
+  buttons sit 12 apart (the Button style's right margin is 12; never 4/6/8 between buttons), every wrapping row is `views:GapWrapPanel`
+  (never WrapPanel: its wrapped rows touched), which leaves 12 between rows and none below the last, so buttons in it need no bottom
+  margin. Pop-up buttons wrap the same way. A right-docked Close/main pair in a window's bottom row is `VerticalAlignment="Bottom"`
+  so it never stretches when the left buttons wrap. `SpacingTests` checks all three.

@@ -18,9 +18,9 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button Content="Export…" Click="Export_Click" ToolTip="Saves every job and step as a CSV file for a spreadsheet." />
-                <Button Content="Close" IsCancel="True" Click="Close_Click" Margin="8,0,0,0" />
+                <Button Content="Close" IsCancel="True" Click="Close_Click" Margin="12,0,0,0" />
             </StackPanel>
             <StackPanel Orientation="Horizontal">
                 <Button Click="Remove_Click" ToolTip="Removes the selected jobs from this history. Their logs stay in Reports.">
@@ -29,8 +29,8 @@
                         <TextBlock Text="Remove Selected" />
                     </StackPanel>
                 </Button>
-                <Button Content="Clear All" Click="Clear_Click" Margin="8,0,0,0" ToolTip="Removes every job from this history." />
-                <Button x:Name="OpenLogButton" Content="Open Log" Click="OpenLog_Click" Margin="8,0,0,0" ToolTip="Every step of the selected job, in its log." />
+                <Button Content="Clear All" Click="Clear_Click" Margin="12,0,0,0" ToolTip="Removes every job from this history." />
+                <Button x:Name="OpenLogButton" Content="Open Log" Click="OpenLog_Click" Margin="12,0,0,0" ToolTip="Every step of the selected job, in its log." />
             </StackPanel>
         </DockPanel>
 

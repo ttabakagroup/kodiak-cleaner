@@ -19,7 +19,7 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button x:Name="LaterButton" Content="Ask Me Later" IsCancel="True" Click="Later_Click" />
                 <Button Style="{StaticResource AccentButton}" IsDefault="True" Margin="0" Click="Done_Click">
                     <StackPanel Orientation="Horizontal">

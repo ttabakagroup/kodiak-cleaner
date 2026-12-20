@@ -37,7 +37,7 @@
 
         <!-- Moving around. -->
         <Border DockPanel.Dock="Top" Style="{StaticResource StepCard}" Padding="12,10" IsEnabled="{Binding HasSource}">
-            <WrapPanel>
+            <local:GapWrapPanel>
                 <Button Command="{Binding FirstCommand}" ToolTip="First Sector"><TextBlock Text="&#xE892;" Style="{StaticResource Icon}" FontSize="14" /></Button>
                 <Button Command="{Binding PreviousCommand}" ToolTip="Previous Sector"><TextBlock Text="&#xE76B;" Style="{StaticResource Icon}" FontSize="14" /></Button>
                 <TextBox Text="{Binding GoTo, UpdateSourceTrigger=PropertyChanged}" Width="140" Margin="0,0,8,0" VerticalContentAlignment="Center" AutomationProperties.Name="Sector Number"
@@ -48,7 +48,7 @@
                 <ComboBox x:Name="JumpBox" ItemsSource="{Binding Jumps}" DisplayMemberPath="Label" Width="260" AutomationProperties.Name="Jump To" ToolTip="Jump to a sector worth a look"
                           SelectionChanged="JumpBox_SelectionChanged" />
                 <TextBlock Text="{Binding PositionText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="16,0,0,0" />
-            </WrapPanel>
+            </local:GapWrapPanel>
         </Border>
 
         <Grid>

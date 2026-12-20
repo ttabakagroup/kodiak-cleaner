@@ -17,7 +17,7 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button Content="Keep Everything" IsCancel="True" Click="Keep_Click" />
                 <Button x:Name="RemoveButton" Style="{StaticResource AccentButton}" Margin="0" Click="Remove_Click">
                     <StackPanel Orientation="Horizontal">

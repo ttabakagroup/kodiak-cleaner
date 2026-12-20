@@ -280,33 +280,33 @@
                                             Visibility="{Binding IsCritical, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="Part of Windows: it can't be ended or paused" />
                                     </Border>
-                                    <WrapPanel Margin="0,12,0,0">
-                                        <Button Command="{Binding OpenLocationCommand}" Margin="0,0,8,8">
+                                    <views:GapWrapPanel Margin="0,12,0,0">
+                                        <Button Command="{Binding OpenLocationCommand}" Margin="0,0,12,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                                 <TextBlock Text="Open File Location" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Command="{Binding SuspendCommand}" Margin="0,0,8,8" ToolTip="Pauses it until you resume it.">
+                                        <Button Command="{Binding SuspendCommand}" Margin="0,0,12,0" ToolTip="Pauses it until you resume it.">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                                 <TextBlock Text="Suspend" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Command="{Binding ResumeCommand}" Margin="0,0,8,8" ToolTip="Lets it run again.">
+                                        <Button Command="{Binding ResumeCommand}" Margin="0,0,12,0" ToolTip="Lets it run again.">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                                 <TextBlock Text="Resume" />
                                             </StackPanel>
                                         </Button>
-                                        <Button Command="{Binding SearchOnlineCommand}" Margin="0,0,8,8"
+                                        <Button Command="{Binding SearchOnlineCommand}" Margin="0,0,12,0"
                                                 ToolTip="Opens a web search for this program's name in your browser. Nothing is sent until you click.">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                                 <TextBlock Text="Search Online" />
                                             </StackPanel>
                                         </Button>
-                                    </WrapPanel>
+                                    </views:GapWrapPanel>
 
                                     <TextBlock Text="Description" Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding DetailDescription, Mode=OneWay}" Style="{StaticResource FieldValue}" />
@@ -336,10 +336,10 @@
                                     <StackPanel Visibility="{Binding HasStartup, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="Startup" Style="{StaticResource FieldLabel}" />
                                         <TextBlock Text="{Binding DetailStartup}" TextWrapping="Wrap" />
-                                        <WrapPanel Margin="0,4,0,0">
+                                        <views:GapWrapPanel Margin="0,4,0,0">
                                             <Button Style="{StaticResource LinkButton}" Content="Open Startup" Command="{Binding OpenStartupCommand}" Margin="0,0,16,0" />
                                             <Button Style="{StaticResource LinkButton}" Content="Measure with Boot Timer" Command="{Binding OpenBootTimerCommand}" />
-                                        </WrapPanel>
+                                        </views:GapWrapPanel>
                                     </StackPanel>
 
                                     <!-- Recent use (this page's own five minutes) and the longer history Resource Watch keeps. -->
@@ -381,7 +381,7 @@
                                     <ItemsControl ItemsSource="{Binding Cores}" Margin="0,8,0,0" IsEnabled="{Binding CanSetCores}"
                                                   views:Placeholder.Text="The processor cores show here once a process is picked.">
                                         <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                            <ItemsPanelTemplate><views:GapWrapPanel /></ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -389,10 +389,10 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <WrapPanel Margin="0,4,0,0">
-                                        <Button Content="Use These Cores" Command="{Binding ApplyCoresCommand}" Margin="0,0,8,8" />
-                                        <Button Content="Tick All" Command="{Binding AllCoresCommand}" Margin="0,0,8,8" />
-                                    </WrapPanel>
+                                    <views:GapWrapPanel Margin="0,4,0,0">
+                                        <Button Content="Use These Cores" Command="{Binding ApplyCoresCommand}" Margin="0,0,12,0" />
+                                        <Button Content="Tick All" Command="{Binding AllCoresCommand}" Margin="0,0,12,0" />
+                                    </views:GapWrapPanel>
                                     <DockPanel Style="{StaticResource SettingRow}" Margin="0,6,0,0">
                                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RememberCores}"
                                                   AutomationProperties.Name="Remember These Cores for This Program" />
@@ -558,7 +558,7 @@
                             <TextBlock Text="The columns the process list shows. Name always shows." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,8" />
                             <ItemsControl ItemsSource="{Binding Columns}" AutomationProperties.Name="Columns to Show">
                                 <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    <ItemsPanelTemplate><views:GapWrapPanel /></ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>

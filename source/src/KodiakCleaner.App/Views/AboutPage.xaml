@@ -26,22 +26,22 @@
                             </Border>
                         </StackPanel>
                         <!-- When this copy was first used and last updated, from Update History (Ted, 2026-12-01). -->
-                        <WrapPanel Margin="0,4,0,0">
+                        <views:GapWrapPanel Margin="0,4,0,0">
                             <TextBlock Text="{Binding InstalledText}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <Button Content="Update History" Command="{Binding ShowUpdateHistoryCommand}" Style="{StaticResource LinkButton}"
-                                    FontSize="12" Margin="4,0,0,0" Padding="4,0" VerticalAlignment="Center"
+                                    FontSize="12" Margin="12,0,0,0" Padding="4,0" VerticalAlignment="Center"
                                     AutomationProperties.Name="Show Kodiak Cleaner's Update History" />
-                        </WrapPanel>
+                        </views:GapWrapPanel>
                         <TextBlock Text="{Binding Slogan}" Style="{StaticResource SectionTitle}" Foreground="{DynamicResource AccentText}"
                                    TextWrapping="Wrap" Margin="0,12,0,0" />
                         <TextBlock Text="A small, honest Windows cleaner: no telemetry, no ads, no bundled offers and no background services."
                                    TextWrapping="Wrap" Margin="0,6,0,0" />
-                        <WrapPanel Margin="0,8,0,0">
+                        <views:GapWrapPanel Margin="0,8,0,0">
                             <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center"
                                        Text="By Ted Tabaka, independent developer." />
                             <Button Content="Why It Was Made" Command="{Binding OpenStoryCommand}" Style="{StaticResource LinkButton}"
-                                    FontSize="12" Margin="4,0,0,0" Padding="4,0" VerticalAlignment="Center" />
-                        </WrapPanel>
+                                    FontSize="12" Margin="12,0,0,0" Padding="4,0" VerticalAlignment="Center" />
+                        </views:GapWrapPanel>
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -70,6 +70,44 @@
                 </DockPanel>
             </Border>
 
+            <!-- Report a Problem (Ted, 2026-12-20): right under Check for Updates. Send Error Report shows every word first and sends
+                 only on Send; Save as ZIP makes a file to attach; Send Feedback opens the Contact Us form. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEBE8;" Style="{StaticResource Icon}" Margin="0,0,10,0" />
+                        <TextBlock Text="Report a Problem" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ErrorSummary}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                    <TextBlock Text="Send Error Report shows every word first and sends it to Ted only when you press Send. It never includes your files, folder names, user name or PC name."
+                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <views:GapWrapPanel Margin="0,16,0,0">
+                        <Button Command="{Binding SendErrorReportCommand}"
+                                ToolTip="Shows a report of every recorded error, then sends it to Ted when you press Send.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE724;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Send Error Report" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding SaveErrorZipCommand}"
+                                ToolTip="Saves a report of every recorded error as a ZIP on your Desktop and shows it.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Save as ZIP" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding SendFeedbackCommand}" Margin="0"
+                                ToolTip="Opens the Contact Us form on the website in your browser.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8BD;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Send Feedback" />
+                            </StackPanel>
+                        </Button>
+                    </views:GapWrapPanel>
+                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ReportStatus}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
             <!-- Your Plan -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <DockPanel>
@@ -88,11 +126,11 @@
             <ContentControl Content="{Binding CurrentRelease}" ContentTemplate="{StaticResource ReleaseTemplate}" Focusable="False" />
             <!-- All Changes Since the Start (0.9.0 Beta): the changelog started fresh with the Beta; this small link also shows the
                  Dev builds' history, bundled with the app. -->
-            <WrapPanel Margin="0,0,0,16">
+            <views:GapWrapPanel Margin="0,0,0,16">
                 <Button Content="See All Changes" Command="{Binding SeeAllChangesCommand}" VerticalAlignment="Center" />
                 <Button Content="All Changes Since the Start" Command="{Binding AllChangesSinceStartCommand}" Style="{StaticResource LinkButton}"
-                        FontSize="12" Margin="8,0,0,0" Padding="4,0" VerticalAlignment="Center" />
-            </WrapPanel>
+                        FontSize="12" Margin="12,0,0,0" Padding="4,0" VerticalAlignment="Center" />
+            </views:GapWrapPanel>
 
             <!-- Privacy -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
@@ -133,11 +171,11 @@
                 <StackPanel>
                     <TextBlock Text="Learn More" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="A quick tour of Kodiak Cleaner, its website, and its project page, where the source code lives." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                    <WrapPanel Margin="0,12,0,0">
-                        <Button Content="Getting Started" Command="{Binding GettingStartedCommand}" Margin="0,0,8,0" />
-                        <Button Content="Website" Command="{Binding WebsiteCommand}" Margin="0,0,8,0" />
-                        <Button Content="Project Page" Command="{Binding ProjectPageCommand}" Margin="0,0,8,0" />
-                    </WrapPanel>
+                    <views:GapWrapPanel Margin="0,12,0,0">
+                        <Button Content="Getting Started" Command="{Binding GettingStartedCommand}" Margin="0,0,12,0" />
+                        <Button Content="Website" Command="{Binding WebsiteCommand}" Margin="0,0,12,0" />
+                        <Button Content="Project Page" Command="{Binding ProjectPageCommand}" Margin="0,0,12,0" />
+                    </views:GapWrapPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

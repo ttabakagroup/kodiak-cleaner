@@ -273,7 +273,7 @@
 
                 <!-- Address bar: Up, the folder shown, and what's open. -->
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}">
-                    <Button DockPanel.Dock="Left" Command="{Binding UpCommand}" ToolTip="Up One Folder (Backspace)" Padding="10,6" Margin="0,0,8,0" VerticalAlignment="Top">
+                    <Button DockPanel.Dock="Left" Command="{Binding UpCommand}" ToolTip="Up One Folder (Backspace)" Padding="10,6" Margin="0,0,12,0" VerticalAlignment="Top">
                         <TextBlock Text="&#xE74A;" Style="{StaticResource Icon}" FontSize="14" />
                     </Button>
                     <!-- What's open: beside the path, or under it when the page is narrow (ArchivesView.Panes_SizeChanged), never cut off. -->
@@ -296,7 +296,7 @@
                         <TextBlock Text="Open an archive or disc image to see what's inside, or drop one anywhere on this page. New makes an empty one to add files to."
                                    TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Muted}" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
-                            <Button Style="{StaticResource AccentButton}" Command="{Binding OpenCommand}" Margin="0,0,10,0" ToolTip="Opens an archive or disc image (Ctrl+O).">
+                            <Button Style="{StaticResource AccentButton}" Command="{Binding OpenCommand}" Margin="0,0,12,0" ToolTip="Opens an archive or disc image (Ctrl+O).">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Open…" VerticalAlignment="Center" />
@@ -357,7 +357,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" Margin="{Binding Indent}" HorizontalAlignment="Left">
-                                                <Button Width="22" Height="22" MinWidth="0" MinHeight="0" Padding="0" Margin="0,0,4,0" Focusable="False" BorderThickness="0" Background="Transparent"
+                                                <Button Width="22" Height="22" MinWidth="0" MinHeight="0" Padding="0" Margin="0,0,12,0" Focusable="False" BorderThickness="0" Background="Transparent"
                                                         Command="{Binding DataContext.ToggleFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                         ToolTip="Show or Hide Subfolders" AutomationProperties.Name="Show or Hide Subfolders">
                                                     <TextBlock Text="{Binding Arrow}" Style="{StaticResource Icon}" FontSize="10" />

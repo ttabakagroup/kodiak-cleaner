@@ -18,7 +18,7 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button Content="Ask Me Tomorrow" IsCancel="True" Click="Later_Click" />
                 <Button x:Name="MainButton" Style="{StaticResource AccentButton}" IsDefault="True" Margin="0" Click="Look_Click">
                     <StackPanel Orientation="Horizontal">

@@ -17,36 +17,36 @@
                            Style="{StaticResource Caption}" Margin="0,6,0,0" />
                 <TextBlock Text="Feedback isn't set up in this build yet." Foreground="{DynamicResource WarnText}" Margin="0,8,0,0"
                            Visibility="{Binding IsNotConfigured, Converter={StaticResource BoolToVis}}" />
-                <WrapPanel Margin="0,14,0,0">
-                    <Button Command="{Binding SendFeedbackCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,8">
+                <views:GapWrapPanel Margin="0,14,0,0">
+                    <Button Command="{Binding SendFeedbackCommand}" Style="{StaticResource AccentButton}" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8BD;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Send Feedback" />
                         </StackPanel>
                     </Button>
                     <!-- Report a Problem (2026-12-10, was Report a Bug): copies the problem report and opens the form in one click. -->
-                    <Button Command="{Binding ReportProblemCommand}" Margin="0,0,8,8"
+                    <Button Command="{Binding ReportProblemCommand}" Margin="0,0,12,0"
                             ToolTip="Copies a short problem report (version, Windows and recent errors, never your files or name) and opens the Contact Us form. Paste it in and press Send Message.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEBE8;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Report a Problem" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding RequestFeatureCommand}" Margin="0,0,8,8">
+                    <Button Command="{Binding RequestFeatureCommand}" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE82F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Request a Feature" />
                         </StackPanel>
                     </Button>
                     <!-- Security (Ted, 0.8.24): replaces the small "report a security problem privately" link. Goes privately to Ted through the form. -->
-                    <Button Command="{Binding ReportSecurityCommand}" Margin="0,0,8,8"
+                    <Button Command="{Binding ReportSecurityCommand}" Margin="0,0,12,0"
                             ToolTip="Report a security problem privately through the Contact Us form. Please don't post security problems in public issues.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Security" />
                         </StackPanel>
                     </Button>
-                </WrapPanel>
+                </views:GapWrapPanel>
                 <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
             </StackPanel>
         </Border>
@@ -58,22 +58,22 @@
                 <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ErrorSummary}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 <TextBlock Text="A report holds only what's needed to fix the error, never your files, folder names, user name or PC name. Save as ZIP makes a file you can attach to an email or the Contact Us form."
                            Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                <WrapPanel Margin="0,14,0,0">
-                    <Button Command="{Binding SaveErrorsCommand}" Margin="0,0,8,8"
+                <views:GapWrapPanel Margin="0,14,0,0">
+                    <Button Command="{Binding SaveErrorsCommand}" Margin="0,0,12,0"
                             ToolTip="Saves a report of every recorded error as a ZIP on your Desktop and shows it.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Save Error Report as ZIP" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding OpenErrorsCommand}" Margin="0,0,8,8"
+                    <Button Command="{Binding OpenErrorsCommand}" Margin="0,0,12,0"
                             ToolTip="Lists every recorded error, with Copy, Save as ZIP, Send and Delete.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEBE8;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Open Error Reports" />
                         </StackPanel>
                     </Button>
-                </WrapPanel>
+                </views:GapWrapPanel>
             </StackPanel>
         </Border>
 
@@ -84,22 +84,22 @@
                 <TextBlock Text="{Binding ReportIntro}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 <TextBlock Text="Each button opens the whole report first. Nothing is sent until you press Send, and nothing is ever sent on its own."
                            Style="{StaticResource Caption}" Margin="0,6,0,0" />
-                <WrapPanel Margin="0,14,0,0">
-                    <Button Command="{Binding SendUsageCommand}" Margin="0,0,8,8"
+                <views:GapWrapPanel Margin="0,14,0,0">
+                    <Button Command="{Binding SendUsageCommand}" Margin="0,0,12,0"
                             ToolTip="Shows a report of which pages and tools you use and how often, with your version and Windows, and sends it to Ted when you press Send.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE9D2;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Send Usage Report" />
                         </StackPanel>
                     </Button>
-                    <Button Command="{Binding SendLogCommand}" Margin="0,0,8,8"
+                    <Button Command="{Binding SendLogCommand}" Margin="0,0,12,0"
                             ToolTip="Shows the recent errors from the activity log (and, under Advanced, whole logs) and sends them to Ted when you press Send.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE9F9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                             <TextBlock Text="Send Log Report" />
                         </StackPanel>
                     </Button>
-                </WrapPanel>
+                </views:GapWrapPanel>
             </StackPanel>
         </Border>
 
@@ -126,7 +126,7 @@
                 <TextBlock Text="&#xE735;&#xE735;&#xE735;&#xE735;&#xE735;" Style="{StaticResource Icon}" Foreground="{DynamicResource Accent}" FontSize="20" Margin="0,8,0,0" HorizontalAlignment="Left" />
                 <TextBlock Text="{Binding RateText}" TextWrapping="Wrap" Margin="0,4,0,0" />
                 <DockPanel Margin="0,12,0,0">
-                    <Button DockPanel.Dock="Left" Command="{Binding StarCommand}" VerticalAlignment="Top" Margin="0,0,8,0"
+                    <Button DockPanel.Dock="Left" Command="{Binding StarCommand}" VerticalAlignment="Top" Margin="0,0,12,0"
                             Visibility="{Binding ShowStar, Converter={StaticResource BoolToVis}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE734;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />

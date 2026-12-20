@@ -43,7 +43,7 @@ public sealed class DriveInfoButton : Button
         ToolTip = "Shows the picked drive's letter, name, disk number, make, model and serial number, so you know exactly which drive it is.";
         AutomationProperties.SetName(this, "Drive Info");
 
-        _copy = new Button { Content = "Copy", IsEnabled = false, Margin = new Thickness(8, 0, 0, 0) };
+        _copy = new Button { Content = "Copy", IsEnabled = false, Margin = new Thickness(12, 0, 0, 0) };
         _copy.Click += (_, _) => { if (_text.Length > 0) ClipboardHelper.TryCopy(_text); };
         var more = new Button { Content = "More Details…", ToolTip = "Health, every partition and the disk errors Windows logged." };
         more.Click += (_, _) => { _popup!.IsOpen = false; if (Disk is { } disk) DriveDetailsWindow.Show(disk); };

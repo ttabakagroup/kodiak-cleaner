@@ -521,7 +521,7 @@
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
-                            <WrapPanel Margin="0,14,0,0" IsEnabled="{Binding FormatEnabled}" Style="{StaticResource GrayWhenOff}">
+                            <tc:GapWrapPanel Margin="0,14,0,0" IsEnabled="{Binding FormatEnabled}" Style="{StaticResource GrayWhenOff}">
                                 <StackPanel Margin="0,0,28,8">
                                     <TextBlock Text="Partition Style" Style="{StaticResource SettingTitle}" Margin="0,0,0,6" />
                                     <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
@@ -587,7 +587,7 @@
                                                Margin="0,4,0,0" TextWrapping="Wrap" MaxWidth="360" HorizontalAlignment="Left"
                                                Visibility="{Binding NameDrive, Converter={StaticResource BoolToVis}}" />
                                 </StackPanel>
-                            </WrapPanel>
+                            </tc:GapWrapPanel>
                             <TextBlock Text="GPT suits drives over 2 TB and modern PCs; MBR suits older PCs and devices. NTFS for Windows, exFAT to share with Macs, TVs and cameras, FAT32 for old devices (drives up to 32 GB)."
                                        Style="{StaticResource GrayCaption}" TextWrapping="Wrap" IsEnabled="{Binding FormatEnabled}" />
                         </StackPanel>
@@ -659,7 +659,7 @@
                             </ContentControl>
 
                             <!-- Progress and Stop are in the wipe's own card at the top of the page. -->
-                            <WrapPanel Margin="0,18,0,0">
+                            <tc:GapWrapPanel Margin="0,18,0,0">
                                 <Button Command="{Binding WipeCommand}" Style="{StaticResource DangerButton}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -674,7 +674,7 @@
                                         <TextBlock Text="Open Reports" />
                                     </StackPanel>
                                 </Button>
-                            </WrapPanel>
+                            </tc:GapWrapPanel>
                         </StackPanel>
                     </Border>
 

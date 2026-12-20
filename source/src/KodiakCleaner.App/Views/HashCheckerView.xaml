@@ -168,7 +168,7 @@
                                         <DataTemplate>
                                             <DockPanel Margin="0,1">
                                                 <TextBlock DockPanel.Dock="Left" Text="{Binding Label}" Width="72" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" />
-                                                <Button Focusable="False" DockPanel.Dock="Right" Margin="6,0,0,0" Padding="8,2" ToolTip="Copy" VerticalAlignment="Center"
+                                                <Button Focusable="False" DockPanel.Dock="Right" Margin="12,0,0,0" Padding="8,2" ToolTip="Copy" VerticalAlignment="Center"
                                                         Command="{Binding DataContext.CopyOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                                     <TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="13" />
                                                 </Button>

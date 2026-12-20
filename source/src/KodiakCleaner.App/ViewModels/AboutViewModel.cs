@@ -18,6 +18,28 @@ public sealed class AboutViewModel : ObservableObject
         OpenSupporterCommand = new RelayCommand(() => _settings.Open("supporter"));
         OpenFeedbackCommand = new RelayCommand(() => _settings.Open("feedback"));
         OpenStoryCommand = new RelayCommand(() => _settings.Open("story"));
+        // Report a Problem (Ted, 2026-12-20: "a send-error reporter or feedback option in the About section, just below Check for
+        // Updates"). Send Error Report opens the same preview as everywhere else; nothing goes until Send is pressed there.
+        SendErrorReportCommand = new RelayCommand(() =>
+        {
+            var all = KodiakCleaner.Core.Util.ErrorLog.LoadAll();
+            if (all.Count == 0) { ReportStatus = "No errors recorded, so there's no error report to send. Use Send Feedback to tell Ted what happened."; return; }
+            ReportStatus = "";
+            ErrorReports.Send(all);
+        });
+        SaveErrorZipCommand = new RelayCommand(() =>
+        {
+            var all = KodiakCleaner.Core.Util.ErrorLog.LoadAll();
+            if (all.Count == 0) { ReportStatus = "No errors recorded, so there's nothing to save."; return; }
+            if (ErrorReports.SaveZip(all) is { } path) ReportStatus = $"Saved {System.IO.Path.GetFileName(path)} on your Desktop, with {all.Count:N0} error(s).";
+        });
+        SendFeedbackCommand = new RelayCommand(() =>
+        {
+            var link = FeedbackLinks.Build(FeedbackKind.Feedback, AppInfo.Feedback, AppInfo.Details);
+            if (link is null) { _settings.Open("feedback"); return; }
+            Shell.OpenUrl(link);
+            ReportStatus = "The Contact Us form opened in your browser.";
+        });
         GettingStartedCommand = new RelayCommand(() => WelcomeWindow.ShowFor(Application.Current.MainWindow));
         PrivacyPolicyCommand = new RelayCommand(() =>
         {
@@ -37,6 +59,24 @@ public sealed class AboutViewModel : ObservableObject
     }
 
     public string Name => AppInfo.Name;
+
+    public ICommand SendErrorReportCommand { get; }
+    public ICommand SaveErrorZipCommand { get; }
+    public ICommand SendFeedbackCommand { get; }
+
+    /// <summary>How many errors are recorded, read each time the page asks (the same line as Contact &amp; Feedback's Error Reports).</summary>
+    public string ErrorSummary
+    {
+        get
+        {
+            var n = KodiakCleaner.Core.Util.ErrorLog.LoadAll().Count;
+            return n == 0 ? $"No errors recorded. If something goes wrong inside {AppInfo.Name} or one of its tools, you can send Ted a report from here."
+                : n == 1 ? "One error recorded on this PC, ready to send." : $"{n:N0} errors recorded on this PC, ready to send.";
+        }
+    }
+
+    private string _reportStatus = "";
+    public string ReportStatus { get => _reportStatus; set { _reportStatus = value; OnPropertyChanged(); OnPropertyChanged(nameof(ErrorSummary)); } }
 
     /// <summary>Opens Update History on Kodiak Cleaner's own records (set by the main window).</summary>
     public Action? ShowUpdateHistory { get; set; }

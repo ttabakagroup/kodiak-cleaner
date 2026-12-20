@@ -34,7 +34,7 @@
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,8">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="TurnOffButton" Style="{StaticResource AccentButton}" Click="TurnOff_Click" Margin="0,0,8,0"
+                    <Button x:Name="TurnOffButton" Style="{StaticResource AccentButton}" Click="TurnOff_Click" Margin="0,0,12,0"
                             ToolTip="Turns off everything that starts with Windows and isn't ticked Allowed or part of Windows. Asks first.">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -100,14 +100,14 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button Click="Reports_Click" ToolTip="Opens the folder with Startup's reports, including Startup Guard's.">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Open Reports" />
                     </StackPanel>
                 </Button>
-                <Button Content="Close" IsCancel="True" Margin="8,0,0,0" Click="Close_Click" />
+                <Button Content="Close" IsCancel="True" Margin="12,0,0,0" Click="Close_Click" />
             </StackPanel>
             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
                        Text="Not ticked Allowed: it stays as it is until you click Turn Off the Rest." />

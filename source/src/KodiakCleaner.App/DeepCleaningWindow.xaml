@@ -18,7 +18,7 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <Button Content="Cancel" IsCancel="True" Click="Cancel_Click" />
                 <Button Content="Save" Click="Save_Click" ToolTip="Save these ticks without cleaning. /deepcleaning uses them too." />
                 <Button x:Name="StartButton" Style="{StaticResource AccentButton}" Margin="0" Click="Start_Click">

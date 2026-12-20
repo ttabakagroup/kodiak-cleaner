@@ -55,7 +55,7 @@ public partial class MessageWindow : Window
         for (int i = 0; i < buttons.Count; i++)
         {
             var index = i;
-            var b = new Button { Content = buttons[i], MinWidth = 96, Margin = new Thickness(0, 0, i == buttons.Count - 1 ? 0 : 10, 0) };
+            var b = new Button { Content = buttons[i], MinWidth = 96, Margin = new Thickness(0, 0, i == buttons.Count - 1 ? 0 : 12, 0) };
             // On a warning, Yes is shown as the risky choice (even as the default); otherwise the default button is the highlighted one.
             if (kind is MessageKind.Warning or MessageKind.Danger && buttons.Count > 1 && buttons[i] == "Yes") b.Style = (Style)FindResource("DangerButton");
             else if (index == defaultButton) b.Style = (Style)FindResource("AccentButton");

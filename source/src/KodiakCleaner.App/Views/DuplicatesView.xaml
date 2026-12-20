@@ -220,30 +220,30 @@
                 <!-- Simple's one action: the ticked copies to the Recycle Bin. -->
                 <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,12"
                         Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
-                    <WrapPanel>
-                        <Button Command="{Binding DeleteCommand}" Style="{StaticResource AccentButton}" Margin="0,0,8,0">
+                    <views:GapWrapPanel>
+                        <Button Command="{Binding DeleteCommand}" Style="{StaticResource AccentButton}" Margin="0,0,12,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                 <TextBlock Text="{Binding SimpleRemoveLabel}" />
                             </StackPanel>
                         </Button>
-                        <Button Content="Untick All" Command="{Binding ClearSelectionCommand}" Margin="0,0,8,0" />
+                        <Button Content="Untick All" Command="{Binding ClearSelectionCommand}" Margin="0,0,12,0" />
                         <Button Content="Tick the Extra Copies Again" Command="{Binding KeepOriginalCommand}" />
-                    </WrapPanel>
+                    </views:GapWrapPanel>
                 </Border>
                 <!-- Actions: choosing and checking copies on the first row, removing and restoring on the second. -->
                 <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,12"
                         Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Actions" Style="{StaticResource SectionTitle}" />
-                        <WrapPanel Margin="0,4,0,0">
-                            <Button Content="Keep Original" Command="{Binding KeepOriginalCommand}" Margin="0,6,8,0"
+                        <views:GapWrapPanel Margin="0,4,0,0">
+                            <Button Content="Keep Original" Command="{Binding KeepOriginalCommand}" Margin="0,6,12,0"
                                     ToolTip="Tick every copy except the likely original in each set (marked Likely the original): the one without &quot;Copy&quot; or (1) in its name, outside Downloads, and the oldest. Nothing is removed yet." />
-                            <Button Content="Keep Newest" Command="{Binding SelectAllButNewestCommand}" Margin="0,6,8,0"
+                            <Button Content="Keep Newest" Command="{Binding SelectAllButNewestCommand}" Margin="0,6,12,0"
                                     ToolTip="Tick every copy except the newest one in each identical set. Nothing is removed yet." />
-                            <Button Content="Keep Oldest" Command="{Binding SelectAllButOldestCommand}" Margin="0,6,8,0"
+                            <Button Content="Keep Oldest" Command="{Binding SelectAllButOldestCommand}" Margin="0,6,12,0"
                                     ToolTip="Tick every copy except the oldest one in each identical set. Nothing is removed yet." />
-                            <Button Content="Clear" Command="{Binding ClearSelectionCommand}" Margin="0,6,8,0" />
+                            <Button Content="Clear" Command="{Binding ClearSelectionCommand}" Margin="0,6,12,0" />
                             <Button Command="{Binding VerifyCommand}" Margin="0,6,0,0"
                                     ToolTip="Read every listed file again in full and compare SHA-256 hashes to confirm which are identical">
                                 <StackPanel Orientation="Horizontal">
@@ -251,9 +251,9 @@
                                     <TextBlock Text="Verify Hashes" />
                                 </StackPanel>
                             </Button>
-                        </WrapPanel>
+                        </views:GapWrapPanel>
                         <Border Height="1" Background="{DynamicResource Line}" Margin="0,12,0,6" />
-                        <WrapPanel>
+                        <views:GapWrapPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,6,12,0">
                                 <TextBlock Text="Remove To" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <Border Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
@@ -264,7 +264,7 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
-                            <Button Command="{Binding DeleteCommand}" Margin="0,6,8,0">
+                            <Button Command="{Binding DeleteCommand}" Margin="0,6,12,0">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                                     <TextBlock Text="{Binding RemoveLabel}" />
@@ -276,7 +276,7 @@
                                     <TextBlock Text="Restore…" />
                                 </StackPanel>
                             </Button>
-                        </WrapPanel>
+                        </views:GapWrapPanel>
                         <DockPanel Margin="0,8,0,0" Visibility="{Binding MoveToFolder, Converter={StaticResource BoolToVis}}">
                             <Button DockPanel.Dock="Right" Content="Change Folder…" Style="{StaticResource LinkButton}" Command="{Binding ChooseMoveFolderCommand}" Margin="12,0,0,0" />
                             <TextBlock Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding MoveFolder}" VerticalAlignment="Center">

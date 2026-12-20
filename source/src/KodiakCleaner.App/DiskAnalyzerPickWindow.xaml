@@ -103,8 +103,8 @@
                     <DockPanel x:Name="DrivePanel">
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                             <StackPanel x:Name="DriveButtons" DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Content="Select All" Padding="12,4" Margin="8,0,0,0" Click="SelectAll_Click" />
-                                <Button Content="Clear" Padding="12,4" Margin="8,0,0,0" Click="Clear_Click" />
+                                <Button Content="Select All" Padding="12,4" Margin="12,0,0,0" Click="SelectAll_Click" />
+                                <Button Content="Clear" Padding="12,4" Margin="12,0,0,0" Click="Clear_Click" />
                             </StackPanel>
                             <TextBlock x:Name="DriveHint" Style="{StaticResource Caption}" VerticalAlignment="Center" TextWrapping="Wrap" />
                         </DockPanel>
@@ -152,11 +152,11 @@
                         <TextBlock Text="Your Folders" Style="{StaticResource SettingTitle}" Margin="0,18,0,8" />
                         <ItemsControl x:Name="Places">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                <ItemsPanelTemplate><views:GapWrapPanel /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Button Tag="{Binding Path}" Click="Place_Click" Margin="0,0,8,8" Padding="12,5" ToolTip="{Binding Path}">
+                                    <Button Tag="{Binding Path}" Click="Place_Click" Margin="0,0,12,12" Padding="12,5" ToolTip="{Binding Path}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="13" Foreground="{DynamicResource AccentText}" Margin="0,0,6,0" />
                                             <TextBlock Text="{Binding Name}" />
