@@ -119,3 +119,20 @@ public class AnimationSpeedTests
         Assert.Contains("Motion.Instance.Speed", fx);
     }
 }
+
+/// <summary>Ted, 2026-12-20: "changing the color schemes doesn't affect the rounded corners". Every scheme, in every mode, has
+/// the same corner radii; only colors change between schemes (Window Style's Liquid Glass is a style, not a scheme).</summary>
+public class SameCornersInEverySchemeTests
+{
+    [Fact]
+    public void Every_color_scheme_file_has_the_same_radii()
+    {
+        var folder = Repo.File("src", "KodiakCleaner.App", "Themes");
+        var radii = Directory.GetFiles(folder, "*.xaml").Where(f => !f.EndsWith("Controls.xaml", StringComparison.Ordinal))
+            .Select(f => (File: Path.GetFileName(f), Radii: string.Join(";", System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f),
+                @"<CornerRadius x:Key=""(\w+)"">([^<]*)</CornerRadius>").Select(m => m.Groups[1].Value + "=" + m.Groups[2].Value))))
+            .ToList();
+        Assert.Equal(12, radii.Count);
+        Assert.All(radii, r => Assert.Equal("Radius=10;RadiusCard=16", r.Radii));
+    }
+}

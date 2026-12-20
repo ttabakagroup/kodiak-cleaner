@@ -132,3 +132,4 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
 - Every window uses `UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"` for crisp text (0.8.27).
 - README screenshots live in `docs/images/` (never shipped in packages); retake them when pages change.
 - Clipboard copies go through `ClipboardHelper` (retries, then a plain message), never `Clipboard.SetText`.
+- Same corners in every scheme (Ted, 2026-12-20): every theme dictionary has Radius 10 and RadiusCard 16 (Honey's); a scheme changes only colors (`SameCornersInEverySchemeTests`). Only Window Style's Liquid Glass changes corners.

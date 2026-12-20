@@ -40,12 +40,12 @@
     <SolidColorBrush x:Key="Brand1" Color="#1B1F24" />
     <SolidColorBrush x:Key="Brand2" Color="#2563EB" />
     <SolidColorBrush x:Key="FocusRing" Color="#2563EB" />
-    <CornerRadius x:Key="Radius">8</CornerRadius>
-    <CornerRadius x:Key="RadiusCard">10</CornerRadius>
+    <CornerRadius x:Key="Radius">10</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">16</CornerRadius>
     <!-- Soft ring around a focused text box. -->
     <SolidColorBrush x:Key="FocusGlow" Color="#2E2563EB" />
     <!-- Fredoka for all text in every color scheme (Ted, 0.9.7): Regular and SemiBold are built in, so bold text is the real
-         SemiBold face and switching schemes changes only colors and corners, never sizes. -->
+         SemiBold face and switching schemes changes only colors, never sizes or corners (same radii in every scheme, Ted 2026-12-20). -->
     <FontFamily x:Key="FontDisplay">pack://application:,,,/Assets/Fonts/#Fredoka</FontFamily>
     <FontFamily x:Key="FontBody">pack://application:,,,/Assets/Fonts/#Fredoka</FontFamily>
 </ResourceDictionary>
