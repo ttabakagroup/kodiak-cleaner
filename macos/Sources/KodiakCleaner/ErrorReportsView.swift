@@ -17,7 +17,11 @@ enum ErrorReports {
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 8) {
             ErrorLog.readCrashReports()
             let closings = ErrorLog.unseenClosings()
-            guard !closings.isEmpty else { return }
+            guard !closings.isEmpty else {
+                // No crash report, but the last start never got going: Safe Mode alone is offered (Ted 2026-12-20).
+                DispatchQueue.main.async { SafeModeApp.offerAfterStartingCrash(model) }
+                return
+            }
             DispatchQueue.main.async { offerWhenFree(model, closings) }
         }
     }
@@ -32,8 +36,10 @@ enum ErrorReports {
         let message = closings.count == 1
             ? "Kodiak Cleaner closed unexpectedly on \(ErrorLog.local(closings[0].whenUtc)). Nothing else was changed."
             : "Kodiak Cleaner closed unexpectedly \(closings.count) times since you last used it. Nothing else was changed."
-        model.sheet = .errorOffer(title: "Kodiak Cleaner Closed Unexpectedly", message: message, ids: closings.map(\.id))
+        model.sheet = .errorOffer(title: closedTitle, message: message, ids: closings.map(\.id))
     }
+
+    static let closedTitle = "Kodiak Cleaner Closed Unexpectedly"
 
     static func records(_ ids: [String]) -> [ErrorLog.Record] {
         let all = ErrorLog.loadAll()
@@ -73,6 +79,7 @@ struct ErrorOfferView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @State private var status = ""
+    private var offerSafeMode: Bool { title == ErrorReports.closedTitle && !SafeMode.active }
 
     var body: some View {
         let records = ErrorReports.records(ids)
@@ -84,8 +91,15 @@ struct ErrorOfferView: View {
             Text(message).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             Text("An error report was saved on this Mac. It holds only what's needed to fix it, never your files, folder names, user name or computer name. Send Error Report shows you every word, then sends it to Ted when you press Send. Copy Error Report puts it on the clipboard for the Contact Us form, and Save as ZIP makes a file you can attach.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            // After a crash (Ted 2026-12-20, as Windows 0.9.78): Restart in Safe Mode comes first, for one run with the risky settings paused.
+            if offerSafeMode {
+                Text(SafeModeApp.offerLine).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            }
             Text(status).font(theme.body(12)).foregroundStyle(theme.text).frame(height: 18, alignment: .leading)
             HStack(spacing: 8) {
+                if offerSafeMode {
+                    Button("Restart in Safe Mode") { model.sheet = nil; SafeModeApp.restartInSafeMode() }.kcButton(.secondary)
+                }
                 Spacer()
                 Button("Close") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 Button("Save as ZIP") { status = ErrorReports.saveZip(records) }.kcButton(.secondary)

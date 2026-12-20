@@ -109,6 +109,10 @@ struct MainLayout: View {
             Sidebar()
             Rectangle().fill(theme.line).frame(width: 1)
             VStack(spacing: 0) {
+                // Safe Mode (Ted 2026-12-20, as Windows 0.9.78): why, what's paused, Restart Normally.
+                if SafeMode.active {
+                    SafeModeBar().padding(.horizontal, theme.pagePadding).padding(.top, 12)
+                }
                 // Kodiak Cleaner's own update (Windows 0.9.61).
                 if model.showUpdateBanner {
                     UpdateBannerView().padding(.horizontal, theme.pagePadding).padding(.top, 12)
@@ -158,6 +162,7 @@ struct MainLayout: View {
                 case .errorOffer(let title, let message, let ids): ErrorOfferView(title: title, message: message, ids: ids)
                 case .errorReports: ErrorReportsView()
                 case .addColor: AccentPickerView()
+                case .safeMode: SafeModeView()
                 case .errorReport(let text, let summary): ReportView(kind: UsageReport.error, fixedText: text, fixedSummary: summary)
                 case .cleanEverything: CleanEverythingView()
                 case .dueTools: DueToolsView()

@@ -117,7 +117,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), errorOffer(title: String, message: String, ids: [String]), errorReports, errorReport(text: String, summary: String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports, kodiakLock(LockRequest), addColor
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), errorOffer(title: String, message: String, ids: [String]), errorReports, errorReport(text: String, summary: String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports, kodiakLock(LockRequest), addColor, safeMode
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -142,6 +142,7 @@ enum SheetKind: Identifiable, Equatable {
         case .errorOffer(_, _, let ids): return "error-offer-\(ids.joined(separator: ","))"
         case .errorReports: return "error-reports"
         case .addColor: return "add-color"
+        case .safeMode: return "safe-mode"
         case .errorReport(_, let summary): return "error-report-\(summary)"
         }
     }
@@ -179,7 +180,8 @@ final class AppModel: ObservableObject {
             if settings.optimizedMode != oldValue.optimizedMode || settings.readyAhead != oldValue.readyAhead {
                 ReadyToolsRunner.shared.settingsChanged()
             }
-            if settings != oldValue { settings.save() }
+            // Safe Mode (Ted 2026-12-20): the paused settings' real values are what's saved.
+            if settings != oldValue { SafeMode.saveable(settings).save() }
         }
     }
     @Published var page: Page = .home {
@@ -281,7 +283,9 @@ final class AppModel: ObservableObject {
     @Published var history: [Triggers.HistoryEntry] = []
 
     init() {
-        settings = AppSettings.load()
+        var loaded = AppSettings.load()
+        SafeModeApp.begin(&loaded)   // Safe Mode (Ted 2026-12-20, as Windows 0.9.78): the risky settings paused for this start
+        settings = loaded
         settings.applyToCore()
         AppModel.keepReports(settings.keepReportsDays)
         AppModel.keepBackups(settings.keepBackupsDays)
@@ -774,6 +778,7 @@ final class AppModel: ObservableObject {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
             startDueWatch()
+            SafeModeApp.settleLater()   // a minute in, this start counts as one that got going
             ErrorReports.install(self)   // error reports: crashes since last time are offered once (Ted 2026-12-20, as Windows 0.9.78)
             NewStartupState.shared.start()   // New Startup Programs: a minute after start, then every 10 minutes (Ted 2026-12-20)
             UnusualUseWatch.shared.start()

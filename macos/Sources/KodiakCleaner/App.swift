@@ -262,6 +262,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Quitting during a task asks Pause and Resume Later, Cancel Task and Close or Keep Running first (CloseGuard, Ted
     /// 2026-12-16). A free space wipe stops and removes its filler files before Kodiak Cleaner quits; a whole drive must be
     /// stopped first.
+    func applicationWillTerminate(_ notification: Notification) {
+        MainActor.assumeIsolated { SafeModeApp.willTerminate() }   // Safe Mode's marker: a normal quit, then any restart asked for
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard MainActor.assumeIsolated({ CloseGuard.mayQuit() }) else { return .terminateCancel }
         let quit = MainActor.assumeIsolated { WiperModel.shared.shouldQuit() }

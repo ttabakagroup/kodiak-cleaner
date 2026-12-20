@@ -451,6 +451,23 @@ private struct ApplicationSettings: View {
                 }
             }
         }
+        // Safe Mode (Ted, 2026-12-20, as Windows 0.9.78 Settings > Advanced and Linux 0.8.52): one touch to restart with the risky settings
+        // paused, the Start in Safe Mode switch, and Safe Mode by itself after start-up crashes. Rules in KodiakCore/SafeMode.swift.
+        Card(title: "Safe Mode", subtitle: "Kodiak Cleaner's own Safe Mode, not the Mac's. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first.") {
+            HStack(spacing: 8) {
+                if SafeMode.active {
+                    Button("Restart Normally") { SafeModeApp.restartNormally(model) }.kcButton(.primary)
+                } else {
+                    Button("Restart in Safe Mode") { SafeModeApp.restartInSafeMode() }.kcButton(.primary)
+                }
+                Button("Paused Settings") { model.sheet = .safeMode }.kcButton(.secondary)
+                    .disabled(!SafeMode.active)
+            }
+            SwitchRow(title: "Start in Safe Mode", help: "Every start is in Safe Mode until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts.",
+                      isOn: $model.settings.startInSafeMode)
+            SwitchRow(title: "Turn On Safe Mode After Crashes", help: "When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start is in Safe Mode by itself. After any other unexpected close it asks first.",
+                      isOn: $model.settings.safeModeAfterCrashes)
+        }
         Card(title: "Your Settings", subtitle: "All settings are saved in one file in your own Library folder.") {
             PickerRow(title: "Back Up Settings", help: "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first.") {
                 HStack(spacing: 8) {

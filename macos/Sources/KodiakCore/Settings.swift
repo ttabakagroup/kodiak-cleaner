@@ -161,6 +161,9 @@ public struct AppSettings: Codable, Equatable {
     public var followSystemAnimations = true
     /// Game Mode (Ted 2026-12-20, from Kodiak Snap; rules in GameMode.swift): pop-ups and scheduled runs wait while a game plays.
     public var gameMode = true
+    /// Safe Mode (Ted 2026-12-20, as Windows 0.9.78 [Safe Mode] Always / AfterCrashes).
+    public var startInSafeMode = false
+    public var safeModeAfterCrashes = true
     public var gameModeFullScreen = true
     public var gameModeStores = true
     public var gameModeAlways: [String] = []
@@ -361,6 +364,8 @@ public struct AppSettings: Codable, Equatable {
         animationSpeed = AnimationSpeed.normalize(get(.animationSpeed, d.animationSpeed))
         followSystemAnimations = get(.followSystemAnimations, d.followSystemAnimations)
         gameMode = get(.gameMode, d.gameMode)
+        startInSafeMode = get(.startInSafeMode, d.startInSafeMode)
+        safeModeAfterCrashes = get(.safeModeAfterCrashes, d.safeModeAfterCrashes)
         gameModeFullScreen = get(.gameModeFullScreen, d.gameModeFullScreen)
         gameModeStores = get(.gameModeStores, d.gameModeStores)
         gameModeAlways = GameMode.clean(get(.gameModeAlways, d.gameModeAlways))

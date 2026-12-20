@@ -230,3 +230,11 @@ closeTaskChoice, pausedKeepDays, resumePausedRightAway. Cancel calls each page's
 in `CloseGuard.pausable` (PausedTasksTests checks): Analyzing, the ToolScan pages (`resumePending` + `.resumesScan`) and Hash Checker
 (`HashState.saveForLater`/`resume`). Paused Tasks.json in Application Support; `CloseGuard.offer` asks Resume | Not Now | Forget
 Them at start. Never make a changing or removing task pausable. Drive Wiper's whole-drive question (WiperModel.shouldQuit) still runs after.
+
+## Safe Mode
+Ted 2026-12-20 (as Windows 0.9.78 Core SafeMode/App SafeModeRun and Linux 0.8.52 core/safe_mode.py): KodiakCore/SafeMode.swift (items by
+key path, pause/saveable/decide, SafeModeRun marker files Safe Mode/Last Run.json + Settings That Worked.json in appSupport; SafeModeTests)
+and SafeModeView.swift (SafeModeApp: begin in AppModel.init, settle after 60 s, willTerminate = normal quit + restart through a /bin/sh
+waiter; SafeModeBar; SafeModeView sheet). AppModel saves `SafeMode.saveable(settings)` so paused values are never written. Never pause a
+macOS registration (login item, launch agents). A new effect or background setting goes into `SafeMode.items` on all three editions.
+
