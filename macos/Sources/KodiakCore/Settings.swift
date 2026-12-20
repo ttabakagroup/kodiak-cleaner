@@ -209,6 +209,16 @@ public struct AppSettings: Codable, Equatable {
     /// new services and programs that run on and off (30, 60 or 90 days).
     public var resourceHiddenActivity = true
     public var resourceNewServiceDays = 30
+    /// Guard My Choices (Ted 2026-12-20, as Windows 0.9.78; Guards.swift): on, with the guards turned off one by one.
+    public var guardMyChoices = true
+    public var guardsOff: [String] = []
+    /// Kodiak Lock: off until a PIN is set; only the PBKDF2 hash is kept. lockTools nil = the defaults; lockRelock in minutes
+    /// (0 Right Away, -1 When Kodiak Cleaner Closes); Touch ID or the Mac's password can unlock too. Use Defaults keeps all of it.
+    public var lockOn = false
+    public var lockHash = ""
+    public var lockTools: [String]? = nil
+    public var lockRelock = 5
+    public var lockUseTouchID = true
     // Supporter
     public var supporterCode = ""
     public var showBadge = true
@@ -359,6 +369,13 @@ public struct AppSettings: Codable, Equatable {
         nightLightTo = min(23, max(0, get(.nightLightTo, d.nightLightTo)))
         windowStyle = WindowLooks.effective(get(.windowStyle, d.windowStyle), supporter: true)
         glassBackdrop = get(.glassBackdrop, d.glassBackdrop) == "acrylic" ? "acrylic" : "mica"
+        guardMyChoices = get(.guardMyChoices, d.guardMyChoices)
+        guardsOff = ChoiceGuards.clean(get(.guardsOff, d.guardsOff))
+        lockOn = get(.lockOn, d.lockOn)
+        lockHash = get(.lockHash, d.lockHash)
+        lockTools = (try? c.decodeIfPresent([String].self, forKey: .lockTools)) ?? nil
+        lockRelock = KodiakLock.relockChoices.contains { $0.minutes == get(.lockRelock, d.lockRelock) } ? get(.lockRelock, d.lockRelock) : KodiakLock.defaultRelock
+        lockUseTouchID = get(.lockUseTouchID, d.lockUseTouchID)
         supporterCode = get(.supporterCode, d.supporterCode)
         showBadge = get(.showBadge, d.showBadge)
         preview = get(.preview, d.preview)
@@ -436,6 +453,12 @@ public struct AppSettings: Codable, Equatable {
         // The person's own game lists stay too (as Windows' Reset).
         fresh.gameModeAlways = gameModeAlways
         fresh.gameModeNever = gameModeNever
+        // Kodiak Lock stays, so Use Defaults can't be used to get round it.
+        fresh.lockOn = lockOn
+        fresh.lockHash = lockHash
+        fresh.lockTools = lockTools
+        fresh.lockRelock = lockRelock
+        fresh.lockUseTouchID = lockUseTouchID
         return fresh
     }
 

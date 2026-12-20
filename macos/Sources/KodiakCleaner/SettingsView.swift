@@ -3,7 +3,7 @@ import KodiakCore
 import SwiftUI
 
 /// Settings, with its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact & Feedback, then
-/// Protect (Application, Undo Center), then Help
+/// Protect (Application, Guards & Lock, Undo Center), then Help
 /// (Changelog, Privacy Policy, Terms of Use), and Developer last in development builds.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -22,6 +22,7 @@ struct SettingsView: View {
             (.feedback, "Contact & Feedback", "envelope"),
             (nil, "Protect", ""),
             (.application, "Application", "folder"),
+            (.guards, "Guards & Lock", "lock.shield"),
             (.undo, "Undo Center", "arrow.uturn.backward.circle"),
             (nil, "Help", ""),
             (.changelog, "Changelog", "clock.arrow.circlepath"),
@@ -195,6 +196,7 @@ struct SettingsView: View {
         case .supporter: SupporterSettings()
         case .feedback: FeedbackSettings()
         case .application: ApplicationSettings()
+        case .guards: GuardsSettings()
         case .undo: UndoView(embedded: true)
         case .changelog:
             PageHeader(title: "Changelog", subtitle: "Every change, newest first.")

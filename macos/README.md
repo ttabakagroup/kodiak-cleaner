@@ -96,6 +96,7 @@ The Dev build isn't signed with an Apple Developer ID or notarized yet, so the f
 - Cleaning never needs your administrator password. Launch daemon changes ask for it through macOS's own prompt, once per batch, and so does Drive Wiper if diskutil needs it for a drive.
 - Safari, Mail and the Trash need Full Disk Access, which you grant (and can take back) in System Settings.
 - Settings and Triggers History live in ~/Library/Application Support/Kodiak Cleaner.
+- **Guards & Lock:** Guard My Choices puts back a privacy switch something turned off, asks before keeping a hosts file another program changed, and tells you about new browser extensions and changed home pages or search engines. Kodiak Lock asks for a PIN or password (or Touch ID) before the risky tools open; it keeps people who share the Mac out and isn't a replacement for your account password. Forgot the PIN? Quit Kodiak Cleaner, delete the `lockOn` and `lockHash` lines in `~/Library/Application Support/Kodiak Cleaner/Settings.json`, and open it again: the lock is off.
 
 ## Look and Feel
 

@@ -352,7 +352,9 @@ enum ToolCommand {
             guard chosen.count == wanted.count else { return fail("No switch by that ID (--privacyswitches lists them).") }
         }
         let on = action == "on" || action == "all-on"
-        let problems = chosen.map { PrivacySwitches.set($0, on: on) }.filter { !$0.isEmpty }
+        let answers = chosen.map { ($0, PrivacySwitches.set($0, on: on)) }
+        for (s, problem) in answers where problem.isEmpty { GuardState.recordPrivacy(s.id, on: on) }   // the choice Privacy Guard keeps
+        let problems = answers.map(\.1).filter { !$0.isEmpty }
         PrivacySwitches.restarts(chosen).forEach(PrivacySwitches.restart)
         for s in chosen { print("\(s.title): \(on ? "On" : "Off (default back)")") }
         problems.forEach { FileHandle.standardError.write(Data(($0 + "\n").utf8)) }
@@ -609,6 +611,11 @@ enum ToolCommand {
     static func run(_ argv: [String]) -> Int32 {
         if argv.contains("--help-tools") { print(helpText()); return ok }
         guard let a = parse(argv), let tool = tools[a.key] else { return fail("No tool named. Run KodiakCleaner --help-tools.") }
+        // Kodiak Lock (Ted 2026-12-20, as Windows 0.9.78): a locked tool can only list from the command line.
+        let saved = AppSettings.load()
+        if KodiakLock.cliRefused(a.key, words: a.words, on: saved.lockOn, hash: saved.lockHash, locked: KodiakLock.read(saved.lockTools)) {
+            return fail("\(KodiakLock.title(a.key)) is locked with Kodiak Lock, so it can only list from the command line. Open it in Kodiak Cleaner's window and type your PIN.")
+        }
         return MainActor.assumeIsolated { tool.0(a) }
     }
 }

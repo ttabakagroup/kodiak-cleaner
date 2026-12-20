@@ -33,6 +33,7 @@ final class PrivacySwitchesState: ObservableObject {
         let title = what ?? (changing.count == 1 ? "Turned \(value ? "On" : "Off") \(changing[0].title)" : value ? "Turn On Switches" : "Turn Off Switches")
         Task.detached(priority: .userInitiated) {
             let answers = changing.map { ($0.title, PrivacySwitches.set($0, on: value)) }
+            for (s, answer) in zip(changing, answers) where answer.1.isEmpty { GuardState.recordPrivacy(s.id, on: value) }   // Privacy Guard keeps it
             let problems = answers.map(\.1).filter { !$0.isEmpty }
             PrivacySwitches.restarts(changing).forEach(PrivacySwitches.restart)
             let found = Set(PrivacySwitches.all.filter { PrivacySwitches.isOn($0) }.map(\.id))

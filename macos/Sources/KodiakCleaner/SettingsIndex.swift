@@ -109,6 +109,12 @@ enum SettingsIndex {
         (.tools, false, "Remind Me When Tools Are Due", "A pop-up lists the tools that haven't run within their period, at most once a day, with Run Now."),
         (.tools, false, "Run Them Automatically", "Tools that are due run by themselves in the background instead, and a notice says what ran."),
         (.tools, false, "See What's Due Now", "Lists the tools that are due now, with Run Now."),
+        (.guards, true, "Guard My Choices", "Like Startup Guard, for your other choices: when another program or a macOS update undoes something you chose in Kodiak Cleaner, a guard puts it back or tells you."),
+        (.guards, false, "Guard My Choices", "Every guard here, while Kodiak Cleaner is open or in the menu bar. They look a minute after it starts and then every 10 minutes. Each one only acts on choices made in Kodiak Cleaner, and its first look only notes what's there."),
+        (.guards, true, "Kodiak Lock", "Asks for a PIN or password, or Touch ID, before the tools that erase or remove things open."),
+        (.guards, false, "Lock Risky Tools", ""),
+        (.guards, false, "Change PIN", "Asks for the PIN or password you use now, then a new one. Lock Now locks every tool again straight away."),
+        (.guards, false, "Lock Again After", "One unlock opens every locked tool until then. Right Away asks each time you open one."),
     ]
 
     /// The first card or switch whose name or help holds every word, or nil.
@@ -130,7 +136,7 @@ enum SettingsIndex {
             .map { SettingsFilter.Entry(isCard: $0.isCard, title: $0.title, text: $0.text) }, related: related)
     }
 
-    static let pageTitles: [SettingsPage: String] = [.general: "General", .cleaning: "Cleaning", .triggers: "Triggers", .tools: "Tools", .updates: "Updates", .appearance: "Appearance", .supporter: "Supporter", .application: "Application"]
+    static let pageTitles: [SettingsPage: String] = [.general: "General", .cleaning: "Cleaning", .triggers: "Triggers", .tools: "Tools", .updates: "Updates", .appearance: "Appearance", .supporter: "Supporter", .application: "Application", .guards: "Guards & Lock"]
 
     /// What the Settings search lists (SettingsSearch, as the Windows edition): each page, each switch with its card,
     /// and each card with no switches in it.

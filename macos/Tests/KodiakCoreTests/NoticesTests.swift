@@ -86,7 +86,7 @@ final class NoticesTests: XCTestCase {
                        "On, except Drive Almost Full and Updates; they stay until you close them or Kodiak Cleaner restarts.")
         XCTAssertEqual(Notices.summary(NoticeChoices(clearWhenAway: false, keepWarnings: true)),
                        "Every notification is on; they hide by themselves after 2 minutes. Warnings stay until you close them.")
-        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: 30, off: [.cleaningSafety, .driveSpace, .resourceWatch, .dueTools], clearWhenAway: false)),
+        XCTAssertEqual(Notices.summary(NoticeChoices(seconds: 30, off: [.cleaningSafety, .driveSpace, .guards, .resourceWatch, .dueTools], clearWhenAway: false)),
                        "Only Drive Health Problems and Updates are on; they hide by themselves after 30 seconds.")
     }
 
@@ -98,7 +98,7 @@ final class NoticesTests: XCTestCase {
         XCTAssertEqual(s.noticesOff, [])
         // A kind turned off with the old switches stays off.
         let old = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"noticeInfo": false}"#.utf8))
-        XCTAssertEqual(old.noticesOff, ["updates"])
+        XCTAssertEqual(old.noticesOff, ["guards", "updates"])
     }
 
     func testMenuBarAnswerTitles() {

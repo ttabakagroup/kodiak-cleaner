@@ -3,6 +3,8 @@
 ## [0.8.45 Dev] - 2026-12-18
 
 ### New
+- Guard My Choices (Settings > Guards & Lock), as the Windows edition 0.9.78: the Startup Guard idea for your other choices. Privacy Guard turns a privacy switch you turned on back on when macOS or an update turns it off; Hosts File Guard tells you when another program changes the hosts file and offers Keep the Change or Put It Back; Browser Guard tells you when a browser gets a new extension, home page, start page or search engine. One switch for all of them, one for each guard, Check Now and Open Reports. They look a minute after Kodiak Cleaner starts and every 10 minutes while it's open or in the menu bar.
+- Kodiak Lock (Settings > Guards & Lock): Lock Risky Tools asks for a PIN or password, or Touch ID, before Drive Wiper, File Shredder, Programs and Settings open (Privacy Switches and Startup can be ticked too). Lock Again After, Lock Now, Change PIN and Unlock With Touch ID. Only a salted hash is kept. From the command line a locked tool can only list.
 - New startup programs (as Windows): when a launch agent is new since the last look, a pop-up lists it with Allow, Allow This Publisher, Turn Off or Delete. Settings > General > Tell Me About New Startup Programs turns it off.
 - Allowed publishers: Allow This Publisher lets everything signed by the same developer start without asking. The publisher is read from the app's checked code signature. Choose What Starts has a Publisher column, Allow This Publisher on the right-click menu and Advanced > Allowed Publishers.
 - Kodiak apps are always allowed: they never pop up as new startup programs and Turn Off the Rest leaves them alone.

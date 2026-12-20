@@ -166,6 +166,7 @@ struct MainLayout: View {
                 case .serviceOptions: ServiceOptionsView()
                 case .notifications: NotificationsView()
                 case .cleaningReports: CleaningReportsView()
+                case .kodiakLock(let request): LockView(request: request)
                 }
             }
             .environmentObject(model)

@@ -92,7 +92,7 @@ enum Page: String, CaseIterable {
 }
 
 enum SettingsPage: String, CaseIterable {
-    case general, cleaning, triggers, tools, updates, appearance, supporter, feedback, application, undo, changelog, privacy, terms, developer
+    case general, cleaning, triggers, tools, updates, appearance, supporter, feedback, application, guards, undo, changelog, privacy, terms, developer
 }
 
 /// A themed pop-up. Risky choices use the danger style, and Cancel stays the default.
@@ -117,7 +117,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports, kodiakLock(LockRequest)
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -138,6 +138,7 @@ enum SheetKind: Identifiable, Equatable {
         case .triggersHistory: return "history"
         case .typedCheck(let check): return "check-\(check.id)"
         case .report(let kind): return "report-\(kind)"
+        case .kodiakLock(let request): return "lock-\(request.id)"
         }
     }
 }
@@ -180,11 +181,26 @@ final class AppModel: ObservableObject {
     @Published var page: Page = .home {
         // Last Page Used (Open To): remembers the page while that's the choice.
         didSet {
+            // Kodiak Lock (Ted 2026-12-20, as Windows 0.9.78): a locked tool asks for the PIN first; the page you're on stays until then.
+            if page != oldValue && !lockPassing && LockGate.needsPin(page.rawValue) {
+                let wanted = page
+                page = oldValue
+                LockGate.open(wanted.rawValue) { [weak self] in
+                    guard let self else { return }
+                    self.lockPassing = true
+                    self.page = wanted
+                    self.lockPassing = false
+                }
+                return
+            }
+            if page != oldValue { LockGate.left(oldValue.rawValue) }
             if settings.openTo == OpenTo.lastPage && Page.tools.contains(page) && settings.lastPage != page.rawValue { settings.lastPage = page.rawValue }
             if page != oldValue && !AppModel.isAutomatedRun { UsageReport.count("pages", page.rawValue) }   // Usage Report counts (only sent by the person)
             ReadyToolsRunner.shared.visited(page)   // Ready Tools counts the visit (Windows 0.9.63)
         }
     }
+    /// True while a page opens after its Kodiak Lock PIN was typed.
+    private var lockPassing = false
     /// Search Settings: the card or switch to scroll to and mark for a moment.
     @Published var settingsFocus: String?
     /// The words Search Settings looked for: the page shows only what matches until Show All or another page (Windows 0.9.55).
@@ -710,7 +726,8 @@ final class AppModel: ObservableObject {
     /// The Open To page, or the Cleaner when it's a hidden tool or Last Page Used has nothing yet.
     func startPage() -> Page {
         let choice = OpenTo.decide(openToKey, lastUsed: settings.lastPage, running: 0, showRunningFirst: false)
-        if let key = choice.page, let found = Page(rawValue: key), Page.tools.contains(found), !settings.hiddenTools.contains(key) { return found }
+        if let key = choice.page, let found = Page(rawValue: key), Page.tools.contains(found), !settings.hiddenTools.contains(key),
+           !LockGate.needsPin(key) { return found }   // a locked tool waits until you open it
         return .cleaner
     }
 
@@ -751,6 +768,7 @@ final class AppModel: ObservableObject {
             NewStartupState.shared.start()   // New Startup Programs: a minute after start, then every 10 minutes (Ted 2026-12-20)
             UnusualUseWatch.shared.start()
             HiddenActivityWatch.shared.start()
+            ChoiceGuardWatch.shared.start()   // Guard My Choices: a minute after start, then every 10 minutes (Windows 0.9.78)
             RunningTasks.startWatching()   // times each job for the Time Guide (Windows 0.9.57.3)
             ReadyToolsRunner.shared.start()   // gets the likely tools' lists ready (Windows 0.9.63)
             // Once per version: tries the newer tools' reading parts and saves the results (Windows 0.9.76 First Run Check).

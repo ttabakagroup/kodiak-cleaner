@@ -188,6 +188,7 @@ public enum HostsFile {
             try newText.write(toFile: staged, atomically: true, encoding: .utf8)
             defer { try? FileManager.default.removeItem(atPath: staged) }
             let (ok, message) = Triggers.runAsAdmin(commands(staged: staged))
+            if ok { GuardState.recordHosts(newText) }   // the copy Hosts File Guard keeps
             return (ok, ok ? "Hosts file saved." : message)
         } catch {
             return (false, error.localizedDescription)

@@ -9,7 +9,7 @@ public enum NoticeKind: String, Codable, Sendable {
 /// What a notification is about (Ted 2026-12-14, Windows 0.9.75: "show specific notifications ... such as showing Updates
 /// notifications or not"). Each has its own switch in Settings > General > Notifications; `Notices.topics` lists them A to Z.
 public enum NoticeTopic: String, CaseIterable, Sendable {
-    case cleaningSafety = "cleaning-safety", driveSpace = "drive-space", driveHealth = "drive-health", resourceWatch = "resource-watch",
+    case cleaningSafety = "cleaning-safety", driveSpace = "drive-space", driveHealth = "drive-health", guards, resourceWatch = "resource-watch",
          dueTools = "due-tools", updates
 }
 
@@ -73,6 +73,8 @@ public enum Notices {
                         caption: "A drive dropped below the free space picked in Warn Me When a Drive Is Almost Full.", badge: .warning),
         NoticeTopicInfo(topic: .driveHealth, label: "Drive Health Problems",
                         caption: "A scheduled Drive Health scan found a drive that needs a look. Best left on.", badge: .warning),
+        NoticeTopicInfo(topic: .guards, label: "Guard My Choices",
+                        caption: "A guard put back something you chose, or found a change to the hosts file or a browser to look at.", badge: .info),
         NoticeTopicInfo(topic: .resourceWatch, label: "Resource Watch Alerts",
                         caption: "A program is using more than usual, or Hidden Activity found a crypto miner or a hidden process.", badge: .warning),
         NoticeTopicInfo(topic: .dueTools, label: "Tools That Are Due",

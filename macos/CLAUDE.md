@@ -185,6 +185,14 @@ RunningTasks.current() reads each page's busy state: a new long job must be adde
 ## Resource Watch Hidden Activity
 Core `HiddenActivity.swift` (pure: miners, AI list, unseen use, ShortRuns, runs files, OnAndOff, explain, findHidden, newServices, OwnUseGuard, report HTML), app `HiddenActivityView.swift` (HiddenActivityWatch reads launchctl/lsof/codesign off the main thread; checks 2 min after start and every 6 h) and the ResourceRecorder in `ResourceWatchView.swift`. Same design as Windows `HiddenActivity*` and Linux `core/hidden_activity.py`; change all three together. Rows whose program starts with "_" (like `_unseen`) are special and skipped by program lists and trends.
 
+## Guards & Lock
+Ted 2026-12-20 (as Windows 0.9.78 and Linux 0.8.52): KodiakCore/Guards.swift (ChoiceGuards, GuardState in Backups/Guards/guards.json,
+HostsGuard, BrowserGuard, KodiakLock with CommonCrypto PBKDF2 in the Windows/Linux hash format; GuardsTests) and GuardsView.swift
+(ChoiceGuardWatch: 60 s then every 10 min; LockGate in AppModel.page's didSet and startPage; LockView sheet with Touch ID / Mac password
+through LAContext .deviceOwnerAuthentication; GuardsSettings, indexed by tools/make_settings_index.py). Privacy choices are recorded by
+PrivacySwitchesState.set and the command line, hosts by HostsFile.save. Use Defaults keeps the lock* settings; a change that weakens the
+lock asks the PIN (LockGate.confirmChange). Locked tools refuse command-line changes (ToolCommand.run). No Built-In Apps Guard on Mac.
+
 ## Signing
 Dev builds are ad-hoc signed (Apple silicon needs a signature to run), not notarized, so Gatekeeper asks the person to use
 Open Anyway in Privacy & Security the first time. A Developer ID certificate and notarization (Ted's Apple Developer account,
