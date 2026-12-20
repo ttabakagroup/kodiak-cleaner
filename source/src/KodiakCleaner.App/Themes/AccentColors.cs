@@ -7,7 +7,7 @@ namespace KodiakCleaner.App;
 
 /// <summary>
 /// Accent colors (Ted's standard, free for everyone): the scheme's own accent, Windows, Blue, Teal, Green, Purple, Pink,
-/// Orange and Slate. An accent recolors buttons, switches, links, highlights and the focus ring; everything else stays with
+/// Orange and Slate, plus colors of your own from the + swatch (#RRGGBB). An accent recolors buttons, switches, links, highlights and the focus ring; everything else stays with
 /// the Honey, Classic, Glacier or Lagoon scheme. Shades come from <see cref="AccentShades"/>, so every theme and mode passes WCAG 2.2 AA.
 /// </summary>
 public static class AccentColors
@@ -19,7 +19,8 @@ public static class AccentColors
     /// <summary>Saved names from before 0.8.31, when Slate was called Graphite.</summary>
     public static string Migrate(string name) => name == "Graphite" ? "Slate" : name;
 
-    public static bool IsKnown(string name) => Names.Contains(name);
+    /// <summary>A built-in or Windows swatch name, or a custom color saved as #RRGGBB (the + swatch, Ted 2026-12-20).</summary>
+    public static bool IsKnown(string name) => CustomAccents.IsCustom(name) || Names.Contains(name);
 
     /// <summary>The swatches a scheme shows after its own accent: its own color isn't repeated (Classic has no second Blue).</summary>
     public static IReadOnlyList<string> NamesFor(Palette palette) =>
@@ -51,10 +52,18 @@ public static class AccentColors
 
     private static AccentShadeSet? ShadesFor(string name, ResourceDictionary theme, bool dark)
     {
-        var baseHex = name == "Windows" ? WindowsAccentHex() : AccentShades.Swatches.FirstOrDefault(s => s.Name == name).Hex;
-        if (baseHex is null) return null;
-        return AccentShades.For(baseHex, new AccentGround(Hex(theme["Bg"]), Hex(theme["Surface"]), Hex(theme["SurfaceAlt"]), dark));
+        var baseHex = name == "Windows" ? WindowsAccentHex()
+            : CustomAccents.IsCustom(name) ? CustomAccents.Normalize(name)
+            : AccentShades.Swatches.FirstOrDefault(s => s.Name == name).Hex;
+        return baseHex is null ? null : ShadesOf(baseHex, theme, dark);
     }
+
+    /// <summary>The shades any color gives in a scheme and mode (the + color picker's preview uses it).</summary>
+    public static AccentShadeSet ShadesOf(string baseHex, ResourceDictionary theme, bool dark) =>
+        AccentShades.For(baseHex, new AccentGround(Hex(theme["Bg"]), Hex(theme["Surface"]), Hex(theme["SurfaceAlt"]), dark));
+
+    /// <summary>A brush for a #RRGGBB the color picker made (colors stay out of the app's own files).</summary>
+    public static SolidColorBrush BrushFromHex(string hex) => Freeze(Parse(CustomAccents.Normalize(hex) ?? CustomAccents.FromHsl(0, 0, 0)));
 
     /// <summary>The Windows accent as #RRGGBB, or null when Windows doesn't report one (the swatch is hidden then). Local only.</summary>
     private static string? WindowsAccentHex()

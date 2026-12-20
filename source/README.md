@@ -68,7 +68,7 @@ It is private first, local first, and built with security as a top priority. Rea
 - **Installed or portable.** Use the MSI installer or run the portable version from any folder, even a USB drive.
 - **Local first.** Settings live in a plain `KodiakCleaner.ini` file next to the program; backups, the activity log and exported reports go in `Documents\Kodiak Cleaner`. Nothing goes in AppData.
 - **No ads, no tracking.** No telemetry, analytics, crash reports or upsells. It only goes online when you ask: to check for updates, or to send a report you've read first.
-- **Your look.** Four color schemes (Honey free, Classic, Glacier and Lagoon for supporters), seven accent colors or your Windows accent (free for everyone, adjusted so text stays readable), light or dark mode.
+- **Your look.** Four color schemes (Honey free, Classic, Glacier and Lagoon for supporters), seven accent colors, your Windows accent or any color you pick with + (free for everyone, adjusted so text stays readable), light or dark mode.
 
 ## Download
 
@@ -514,7 +514,7 @@ Every setting is a switch and is saved straight away. Pages are A to Z under eac
 | Area | What's there |
 |------|--------------|
 | **Advanced** | Always start as administrator, and skip the User Account Control prompt (installed copies only). |
-| **Appearance** | Honey, Classic, Glacier or Lagoon color scheme, an optional accent color, Match Device, Light, Medium (in between) or Dark, Night Light (a blue-light filter over any of them: Gentle, Warm or Warmest, all the time or only at night), an Animations switch, and a Text Size slider (80% to 200%, on top of Windows' display scaling). |
+| **Appearance** | Honey, Classic, Glacier or Lagoon color scheme, an optional accent color (a swatch, your Windows accent or any color you add with +), Match Device, Light, Medium (in between) or Dark, Night Light (a blue-light filter over any of them: Gentle, Warm or Warmest, all the time or only at night), an Animations switch, and a Text Size slider (80% to 200%, on top of Windows' display scaling). |
 | **Cleaning** | Clean when Windows starts, ask before cleaning, and keep recent temp and Recycle Bin files from the last 24 hours. |
 | **Command Line** | Every command-line switch, exit code and `--page=` key, with a Copy button for each example (see [Command Line](#command-line)). |
 | **Contact & Feedback** | Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. Send Usage Report and Send Log Report show a whole report (which tools you use and how often, or recent errors and, under Advanced, whole logs) and send it to Ted only when you press Send. |

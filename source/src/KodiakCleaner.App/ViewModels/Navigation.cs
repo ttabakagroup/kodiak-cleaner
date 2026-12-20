@@ -208,19 +208,30 @@ public sealed class WindowLookChoice : ObservableObject
 /// <summary>An accent color swatch on the Appearance page. The empty name is the color scheme's own accent.</summary>
 public sealed class AccentChoice : ObservableObject
 {
+    /// <summary>The name of the + entry at the end of the row, which opens the color picker instead of being a color.</summary>
+    public const string AddName = "+";
+
     private readonly Action<AccentChoice> _onPicked;
 
-    public AccentChoice(string name, string label, Action<AccentChoice> onPicked)
+    public AccentChoice(string name, string label, Action<AccentChoice> onPicked, Action<AccentChoice>? onRemove = null)
     {
         Name = name;
         Label = label;
         _onPicked = onPicked;
+        AddCommand = new RelayCommand(() => _onPicked(this));
+        RemoveCommand = new RelayCommand(() => onRemove?.Invoke(this));
     }
 
     public string Name { get; }
     public string Label { get; }
+    /// <summary>The + at the end: a button that opens the color picker, not a swatch.</summary>
+    public bool IsAdd => Name == AddName;
+    /// <summary>A color of your own (#RRGGBB): its right-click menu has Remove This Color.</summary>
+    public bool IsCustom => KodiakCleaner.Core.Appearance.CustomAccents.IsCustom(Name);
+    public System.Windows.Input.ICommand AddCommand { get; }
+    public System.Windows.Input.ICommand RemoveCommand { get; }
 
-    public System.Windows.Media.Brush? Brush => Name == "" ? ThemeManager.SchemeAccent
+    public System.Windows.Media.Brush? Brush => IsAdd ? null : Name == "" ? ThemeManager.SchemeAccent
         : ThemeManager.SchemeColors is { } scheme ? AccentColors.BrushOf(Name, scheme, ThemeManager.IsDark) : null;
 
     private bool _isSelected;

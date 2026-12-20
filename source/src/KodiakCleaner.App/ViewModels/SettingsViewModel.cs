@@ -254,8 +254,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private static string CurrentAccent => AccentColors.Effective(S.Accent, ThemeManager.ActivePalette);
 
-    /// <summary>The scheme's own accent always comes first, then Windows and the swatches.</summary>
-    private static IEnumerable<string> AccentNames => AccentColors.NamesFor(ThemeManager.ActivePalette).Prepend("");
+    /// <summary>The scheme's own accent always comes first, then Windows, the swatches, your own colors and the + that adds one.</summary>
+    private static IEnumerable<string> AccentNames =>
+        AccentColors.NamesFor(ThemeManager.ActivePalette).Prepend("").Concat(S.CustomAccents).Append(AccentChoice.AddName);
 
     /// <summary>Opens a settings page by key ("about", "feedback", ...).</summary>
     public void Open(string key)
@@ -1772,16 +1773,51 @@ public sealed partial class SettingsViewModel : ObservableObject
             {
                 "" => own is null ? "Theme Accent" : $"Theme Accent ({own})",
                 "Windows" => "Windows Accent",
+                AccentChoice.AddName => "Add a Color",
+                _ when CustomAccents.IsCustom(name) => $"Your Color {name}",
                 _ => name,
-            }, OnAccentPicked));
+            }, OnAccentPicked, RemoveCustomAccent));
         foreach (var a in Accents) a.Refresh(CurrentAccent);
     }
 
     private void OnAccentPicked(AccentChoice choice)
     {
+        if (choice.IsAdd)
+        {
+            AddCustomAccent();
+            return;
+        }
         if (S.Accent == choice.Name) return;
         S.Accent = choice.Name;
         S.Save();
+        ThemeManager.Apply();
+    }
+
+    /// <summary>
+    /// The + after the swatches (Ted, 2026-12-20: "a plus button at the end of the accent color to let users create a swatch of any desired
+    /// color"): pick any color, and it becomes a swatch of its own and the accent in use, in one go.
+    /// </summary>
+    private void AddCustomAccent()
+    {
+        var start = CustomAccents.IsCustom(S.Accent) ? S.Accent
+            : System.Windows.Application.Current.TryFindResource("Accent") is System.Windows.Media.SolidColorBrush b ? $"#{b.Color.R:X2}{b.Color.G:X2}{b.Color.B:X2}" : null;
+        if (AccentPickerWindow.Pick(start) is not { } picked) return;
+        var color = CustomAccents.Add(S.CustomAccents, picked);
+        if (color is null) return;
+        S.Accent = color;
+        S.Save();
+        ActivityLog.Write("Settings", $"Accent Color: added your own color {color}.");
+        BuildAccents();
+        ThemeManager.Apply();
+    }
+
+    /// <summary>Right-click a color of your own > Remove This Color. When it was in use, the scheme's own accent takes over.</summary>
+    private void RemoveCustomAccent(AccentChoice choice)
+    {
+        if (!choice.IsCustom) return;
+        S.Accent = CustomAccents.Remove(S.CustomAccents, choice.Name, S.Accent);
+        S.Save();
+        BuildAccents();
         ThemeManager.Apply();
     }
 

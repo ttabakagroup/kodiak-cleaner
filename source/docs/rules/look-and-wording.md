@@ -10,6 +10,11 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Purple, Pink, Orange, Slate) are free and adjusted per theme and mode; swatches are 28px with a ring and a checkmark when chosen.
   The scheme's own accent is always the first swatch (Ted, 0.8.32); a built-in swatch of the same color (`AccentShades.SchemeSwatch`:
   Classic = Blue) is hidden in that scheme and a saved choice of it means the scheme's own accent.
+  Your own colors (Ted, 2026-12-20: "a plus button at the end of the accent color to let users create a swatch of any desired color"): the last
+  entry in the swatch row is + (`AccentChoice.AddName`, `SwatchAdd` style), which opens `AccentPickerWindow` (Hue/Strength/Brightness `ColorSlider`s,
+  Color Code box, live Button/switch/link preview from `AccentColors.ShadesOf`, Add Color). Core `CustomAccents` keeps up to 8 as #RRGGBB in
+  [Appearance] CustomAccents (kept by Use Defaults); a custom accent is saved in Accent as its #RRGGBB. Right-click one: Remove This Color (the
+  scheme's own accent takes over if it was in use). Shades still go through `AccentShades.For`, so any color passes AA. Linux and Mac have the same.
 - About is its own sidebar entry under Settings (Ted's choice), not a page inside the Settings sidebar.
 - Slogan (`AppInfo.Slogan`, Ted's exact words): "Not a Crap Cleaner. A Cleaner App, Built Around What Matters."
 - `why-it-was-made.md` is Ted's own story. Change its wording only when Ted asks (0.8.4: light edit, no em dashes, "Kodiak Cleaner"

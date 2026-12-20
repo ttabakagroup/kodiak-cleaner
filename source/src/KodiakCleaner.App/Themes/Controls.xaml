@@ -633,6 +633,45 @@
         </Setter>
     </Style>
 
+    <!-- Color slider (Add a Color, Ted 2026-12-20): the track is the colors it moves through (Background, set by AccentPickerWindow);
+         the thumb is a ring so it shows on any color. Same keys as the Slider above. -->
+    <Style x:Key="ColorSlider" TargetType="Slider">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Height="24" Background="Transparent">
+                        <Border Height="12" CornerRadius="6" VerticalAlignment="Center" Margin="9,0" Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderPart}" Background="Transparent" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource SliderPart}" Background="Transparent" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid Width="20" Height="20">
+                                                <Ellipse Stroke="{DynamicResource Text}" StrokeThickness="2" Fill="Transparent" />
+                                                <Ellipse Margin="2" Stroke="{DynamicResource Surface}" StrokeThickness="2" />
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- On/off switch (a CheckBox underneath) -->
     <Style x:Key="ToggleSwitch" TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand" />
@@ -695,6 +734,30 @@
                             <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
                             <Setter TargetName="Ring" Property="Opacity" Value="1" />
                             <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The + after the accent swatches (Ted, 2026-12-20): same 36px spot as a swatch, a dashed ring and a plus, so it reads as "add". -->
+    <Style x:Key="SwatchAdd" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Width="36" Height="36" Background="Transparent">
+                        <Ellipse x:Name="Ring" Stroke="{DynamicResource Text}" StrokeThickness="2" Visibility="Hidden" Opacity="0.4" />
+                        <Ellipse Width="28" Height="28" Stroke="{DynamicResource ControlBorder}" StrokeThickness="1" StrokeDashArray="3,2" Fill="{DynamicResource Surface}" />
+                        <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Foreground="{DynamicResource Text}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
