@@ -227,7 +227,7 @@ private struct GeneralSettings: View {
                 Button("Open Privacy Settings") { openLink(AppModel.fullDiskAccessURL) }.kcButton(.secondary)
             }
         }
-        Card(title: "Menu Bar", subtitle: "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Run Cleaner Now and Quit (the Windows edition's tray icon).") {
+        Card(title: "Menu Bar", subtitle: "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Show Running Tasks, Run Cleaner Now, Check for Updates and Quit.") {
             SwitchRow(title: "Always Show the Menu Bar Icon", help: "Keep the icon in the menu bar the whole time Kodiak Cleaner is running.",
                       isOn: $model.settings.showMenuBarIcon)
             SwitchRow(title: "Close to the Menu Bar", help: "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good.",
@@ -645,7 +645,7 @@ private struct ToolsSettings: View {
                           if !on { model.settings.sorts = [:] }
                       }))
         }
-        Card(title: "Simple and Advanced Views", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting.") {
+        Card(title: "Simple and Advanced Views", subtitle: "Drive Health, Drive Wiper, Duplicate Finder, Mass Rename, USB Writer and Resource Watch's Hidden Activity have a Simple view that does the usual job in one click, and an Advanced view with every setting.") {
             PickerRow(title: "Open Tools In", help: "Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple).") {
                 Segmented(options: ToolViews.openInChoices,
                           selection: Binding(get: { ToolViews.normalizeOpenIn(model.settings.openToolsIn) }, set: { model.settings.openToolsIn = $0 }))

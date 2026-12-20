@@ -6,7 +6,7 @@ import KodiakCore
 enum SettingsIndex {
     static let entries: [(page: SettingsPage, isCard: Bool, title: String, text: String)] = [
         (.general, true, "Full Disk Access", "macOS keeps Safari, Mail and the Trash private. To clean them, allow Kodiak Cleaner under Full Disk Access in Privacy & Security, then open Kodiak Cleaner again. Everything else works without it."),
-        (.general, true, "Menu Bar", "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Run Cleaner Now and Quit (the Windows edition's tray icon)."),
+        (.general, true, "Menu Bar", "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Show Running Tasks, Run Cleaner Now, Check for Updates and Quit."),
         (.general, false, "Always Show the Menu Bar Icon", "Keep the icon in the menu bar the whole time Kodiak Cleaner is running."),
         (.general, false, "Close to the Menu Bar", "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good."),
         (.general, false, "Minimize to the Menu Bar", "Minimizing hides Kodiak Cleaner in the menu bar instead of the Dock. Click its icon and choose Open Kodiak Cleaner to bring it back."),
@@ -62,7 +62,7 @@ enum SettingsIndex {
         (.triggers, false, "Show System Triggers", "Includes launch agents and daemons that run for all users, and the system's shell files."),
         (.tools, true, "Lists and Tables", "How lists such as Task Manager are shown."),
         (.tools, false, "Remember How Lists Are Sorted", "Each list opens sorted the way you left it. Off, lists start in their usual order."),
-        (.tools, true, "Simple and Advanced Views", "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting."),
+        (.tools, true, "Simple and Advanced Views", "Drive Health, Drive Wiper, Duplicate Finder, Mass Rename, USB Writer and Resource Watch's Hidden Activity have a Simple view that does the usual job in one click, and an Advanced view with every setting."),
         (.tools, false, "Open Tools In", "Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple)."),
         (.tools, true, "Time Guide", "While a tool runs, the line at the bottom of its page says what it's doing now and how long that usually takes. Kodiak Cleaner also times each job on this Mac, so it can show your own average and, after a run, whether it was faster or slower than usual. The times stay on this Mac in Logs/Step Times.csv."),
         (.tools, false, "Show How Long Tools Take", "A line at the bottom of each tool page with how long its jobs usually take, your average and how the last run compared. The X at the end of that line hides it; turn it back on here."),
