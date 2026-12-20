@@ -100,3 +100,14 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
 - Animation Speed (Ted, 2026-12-20, from Kodiak Snap): Settings > Appearance > Motion > Animation Speed (Fast 0.7x / Medium / Slow 1.5x,
   Core `AnimationSpeed`, `[Appearance] AnimationSpeed`) scales every `MotionFx` time through `MotionFx.Ms`; Follow Windows Animation Effects
   (`[Appearance] FollowWindowsAnimations`, on) lets Animations play while Windows' are off. Snap's Spring style is not offered (no overshoot).
+- Safe Mode (Ted, 2026-12-20: "a safe mode option that disables specific settings that may have caused the crash ... a 'Start in Safe
+  Mode' toggle"). Core `Util/SafeMode` (+ `SafeModeTests`), App `SafeModeRun`, `SafeModeWindow`, banner `SafeModeBanner` in MainWindow,
+  Settings > Advanced > Safe Mode (`[Safe Mode] Always` off, `AfterCrashes` on). Only the window start takes part (`SafeModeRun.Begin` right
+  after the single-instance claim): Data\Safe Mode\Last Run.ini is marked open at start, Settled after 60 s, closed in `App.OnExit`; a normal
+  close outside Safe Mode copies KodiakCleaner.ini to Settings That Worked.ini. Two starts in a row that closed before settling start in Safe
+  Mode by themselves; any unexpected close adds Restart in Safe Mode (first button) to the closed-unexpectedly offer, or asks alone when there's
+  no error record but the start never settled. Safe Mode re-reads the settings with `SafeMode.WindowsItems` set to their safe values
+  (`Settings.LoadSafe`); `Settings.Write` puts the real values back (`SafeMode.WriteBack`) unless Keep It Off is ticked or the person changed
+  it in Safe Mode, so nothing is lost. Never pause a Windows registration, and never run `Integration.SyncAll` in Safe Mode (a test checks
+  the list). /safemode (also --safe-mode) is taken off the arguments before anything else sees them; Restart as Administrator keeps it.
+  New settings that draw effects or run in the background belong in `WindowsItems` (and Linux `SAFE_ITEMS`, Mac `SafeMode.items`).

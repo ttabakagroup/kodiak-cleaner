@@ -20,6 +20,7 @@ public static class Elevation
         try
         {
             var args = RestartedArg + (page is { Length: > 0 } ? $" {Integration.PageArgPrefix}{page}" : "");
+            if (KodiakCleaner.Core.Util.SafeMode.Active) args += " " + KodiakCleaner.Core.Util.SafeMode.Args[0]; // stays in Safe Mode
             Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = true, Verb = "runas" });
             Application.Current.Shutdown();
         }

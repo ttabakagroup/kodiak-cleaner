@@ -494,6 +494,10 @@ public sealed class Settings
 
     /// <summary>Start Kodiak Cleaner When Windows Starts (Ted, 2026-11-27, for Resource Watch): one HKCU Run entry, off by default.</summary>
     public bool StartWithWindows { get; set; }
+    /// <summary>Safe Mode (Ted, 2026-12-20; <c>[Safe Mode] Always</c>): every start pauses the settings in Core <see cref="KodiakCleaner.Core.Util.SafeMode"/>. Off.</summary>
+    public bool StartInSafeMode { get; set; }
+    /// <summary>Turn On Safe Mode After Crashes (<c>[Safe Mode] AfterCrashes</c>, on): two starts in a row that closed while starting turn it on.</summary>
+    public bool SafeModeAfterCrashes { get; set; } = true;
     /// <summary>Start as Administrator Without Asking (Ted, 2026-12-14): the sign-in start goes through the no-prompt task
     /// (<see cref="Integration.SyncNoPromptTask"/>), so Windows doesn't ask. Installed (MSI) copy only; off by default.</summary>
     public bool StartAsAdminAtSignIn { get; set; }
@@ -570,6 +574,22 @@ public sealed class Settings
         if (read.Ok) s.Read(IniFile.Parse(read.Text));
         LoadProblem = read.Ok ? null : read.Problem;
         Current = s;
+    }
+
+    /// <summary>
+    /// Safe Mode (Ted, 2026-12-20): reads the settings file again with the settings Core <see cref="KodiakCleaner.Core.Util.SafeMode"/>
+    /// lists paused, and returns what was paused. <paramref name="worked"/> is the copy from the last normal close (marks likely causes).
+    /// </summary>
+    public static List<KodiakCleaner.Core.Util.PausedSetting> LoadSafe(IniFile? worked)
+    {
+        var read = SettingsFile.Read(FilePath);
+        if (!read.Ok) return [];
+        var ini = IniFile.Parse(read.Text);
+        var paused = KodiakCleaner.Core.Util.SafeMode.Pause(ini, KodiakCleaner.Core.Util.SafeMode.WindowsItems, worked);
+        var s = new Settings();
+        s.Read(ini);
+        Current = s;
+        return paused;
     }
 
     /// <summary>Restore Settings (0.9.43) copied a backup over the settings file and restarts: nothing may write over it now.</summary>
@@ -894,6 +914,8 @@ public sealed class Settings
         JumpList = ini.GetBool("Advanced", "JumpList", JumpList);
         KeepActivityLog = ini.GetBool("Advanced", "KeepActivityLog", KeepActivityLog);
         StartWithWindows = ini.GetBool("General", "StartWithWindows", StartWithWindows);
+        StartInSafeMode = ini.GetBool("Safe Mode", "Always", StartInSafeMode);
+        SafeModeAfterCrashes = ini.GetBool("Safe Mode", "AfterCrashes", SafeModeAfterCrashes);
         StartAsAdminAtSignIn = ini.GetBool("General", "StartAsAdminAtSignIn", StartAsAdminAtSignIn);
         StartAs = Enum.TryParse<StartMode>(ini.Get("General", "StartAs"), true, out var startAs) && Enum.IsDefined(startAs) ? startAs
             : ini.GetBool("General", "StartInTray", true) ? StartMode.Tray : StartMode.Minimized;
@@ -1116,6 +1138,8 @@ public sealed class Settings
         ini.Set("Advanced", "JumpList", JumpList);
         ini.Set("Advanced", "KeepActivityLog", KeepActivityLog);
         ini.Set("General", "StartWithWindows", StartWithWindows);
+        ini.Set("Safe Mode", "Always", StartInSafeMode);
+        ini.Set("Safe Mode", "AfterCrashes", SafeModeAfterCrashes);
         ini.Set("General", "StartAsAdminAtSignIn", StartAsAdminAtSignIn);
         ini.Set("General", "StartAs", StartAs.ToString());
         ini.Set("General", "OpenAs", OpenAs.ToString());
@@ -1154,6 +1178,8 @@ public sealed class Settings
         DueTools.Write(ini);
         Usage.Write(ini);
         foreach (var schedule in Schedules) schedule.Write(ini);
+        // Safe Mode (Ted, 2026-12-20): the paused settings keep their real values in the file; only this run has them off.
+        if (KodiakCleaner.Core.Util.SafeMode.Active) KodiakCleaner.Core.Util.SafeMode.WriteBack(ini, KodiakCleaner.Core.Util.SafeMode.Paused);
         return ini;
     }
 

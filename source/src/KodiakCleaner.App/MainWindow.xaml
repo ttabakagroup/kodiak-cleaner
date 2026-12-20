@@ -334,6 +334,25 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
+            <!-- Safe Mode (Ted, 2026-12-20): while it's on, why and how many settings are paused; Restart Normally is the one touch out. -->
+            <Border x:Name="SafeModeBar" DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+                    Padding="20,10" DataContext="{Binding Source={x:Static app:SafeModeBanner.Current}}"
+                    Visibility="{Binding Show, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Safe Mode">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Margin="16,0,0,0" VerticalAlignment="Center"
+                            Command="{Binding RestartNormallyCommand}" ToolTip="Close Kodiak Cleaner and open it again with your settings." AutomationProperties.Name="Restart Normally">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" Foreground="{DynamicResource OnPrimary}" />
+                            <TextBlock Text="Restart Normally" />
+                        </StackPanel>
+                    </Button>
+                    <Button DockPanel.Dock="Right" Content="Paused Settings" Margin="16,0,0,0" VerticalAlignment="Center"
+                            Command="{Binding DetailsCommand}" ToolTip="See what is paused and keep any of it off." />
+                    <TextBlock DockPanel.Dock="Left" Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource AccentText}"
+                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+                </DockPanel>
+            </Border>
             <!-- Kodiak Cleaner's own update (UpdateFlow, Ted 2026-12-10): what it is doing now in full words, a thin progress bar
                  along the top while it checks, downloads or checks the download, and Restart to Update beside Dismiss once it's
                  ready. Dismiss only hides it; a download carries on and the banner comes back with Restart to Update. -->

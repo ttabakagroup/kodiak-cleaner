@@ -47,21 +47,29 @@ public static class ErrorReports
             try { ReadWindowsLog(); }
             catch (Exception e) { ActivityLog.Write("Error", "Couldn't read Windows' Application log for crashes: " + e.Message); }
             var closings = ErrorLog.UnseenClosings();
-            if (closings.Count == 0) return;
+            if (closings.Count == 0)
+            {
+                // No error record, but the last start never got going (Windows' own record can be missing): Safe Mode alone is offered.
+                if (SafeModeRun.LastRunCrashedWhileStarting && !SafeMode.Active)
+                    dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => WhenShown(OfferSafeModeOnly));
+                return;
+            }
             dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => OfferWhenShown(closings));
         });
     }
 
-    private static void OfferWhenShown(List<ErrorRecord> closings)
+    private static void OfferWhenShown(List<ErrorRecord> closings) => WhenShown(() => OfferAfterClosing(closings));
+
+    private static void WhenShown(Action offer)
     {
         var w = Application.Current?.MainWindow;
         if (w is null) return;
-        if (w.IsVisible && w.WindowState != WindowState.Minimized) { OfferAfterClosing(closings); return; }
+        if (w.IsVisible && w.WindowState != WindowState.Minimized) { offer(); return; }
         // Started in the tray: asked the first time the window is opened, never as a surprise pop-up over other work.
         void Once(object? s, EventArgs e)
         {
             w.Activated -= Once;
-            w.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => OfferAfterClosing(closings));
+            w.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, offer);
         }
         w.Activated += Once;
     }
@@ -101,14 +109,24 @@ public static class ErrorReports
         var message = closings.Count == 1
             ? $"{AppInfo.Name} closed unexpectedly on {closings[0].WhenText}. Nothing else was changed."
             : $"{AppInfo.Name} closed unexpectedly {closings.Count} times since you last used it. Nothing else was changed.";
-        Offer("Kodiak Cleaner Closed Unexpectedly", message, closings);
+        Offer("Kodiak Cleaner Closed Unexpectedly", message, closings, offerSafeMode: !SafeMode.Active);
+    }
+
+    /// <summary>The last start closed while starting and nothing was recorded: Restart in Safe Mode or Keep Going (Ted, 2026-12-20).</summary>
+    private static void OfferSafeModeOnly()
+    {
+        int pick = Dialogs.Choose(MessageKind.Question, "Kodiak Cleaner Closed Unexpectedly",
+            $"{AppInfo.Name} closed unexpectedly while it was starting last time. Nothing else was changed.\n\n" +
+            "Restart in Safe Mode pauses the settings that draw effects or run in the background, for one run, so you can see whether one of them is the cause. Nothing is lost.",
+            null, ["Restart in Safe Mode", "Keep Going"], 0, 1);
+        if (pick == 0) SafeModeRun.RestartInSafeMode();
     }
 
     /// <summary>
     /// The buttons every error pop-up offers: Send Error Report (shows every word first), Copy Error Report, Save as ZIP, Close.
     /// <paramref name="records"/> are the errors the report is about.
     /// </summary>
-    public static void Offer(string heading, string message, IReadOnlyList<ErrorRecord> records)
+    public static void Offer(string heading, string message, IReadOnlyList<ErrorRecord> records, bool offerSafeMode = false)
     {
         bool canSend = AppInfo.Feedback.IsConfigured;
         message += "\n\nAn error report was saved on this PC. It holds only what's needed to fix it, never your files, folder names, user name or PC name. " +
@@ -118,7 +136,18 @@ public static class ErrorReports
         var buttons = canSend
             ? new[] { "Send Error Report", "Copy Error Report", "Save as ZIP", "Close" }
             : new[] { "Copy Error Report", "Save as ZIP", "Close" };
+        // After a crash (Ted, 2026-12-20): Restart in Safe Mode comes first, for one run with the risky settings paused.
+        if (offerSafeMode)
+        {
+            message += "\n\nRestart in Safe Mode pauses the settings that draw effects or run in the background, for one run, so you can see whether one of them is the cause.";
+            buttons = ["Restart in Safe Mode", .. buttons];
+        }
         int pick = Dialogs.Choose(MessageKind.Problem, heading, message, null, buttons, 0, buttons.Length - 1);
+        if (offerSafeMode)
+        {
+            if (pick == 0) { SafeModeRun.RestartInSafeMode(); return; }
+            pick--;
+        }
         if (!canSend) pick++;
         switch (pick)
         {

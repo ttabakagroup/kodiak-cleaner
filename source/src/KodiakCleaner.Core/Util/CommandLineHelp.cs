@@ -259,7 +259,7 @@ public static partial class CommandLineHelp
 
     /// <summary>The --tray, --silent, --minimized and --window switches (Ted, 2026-12-01).</summary>
     public const string OpenNote =
-        "Add --tray (or --silent) to open Kodiak Cleaner straight to the system tray with nothing on screen, --minimized to open it minimized on the taskbar, or --window for a normal window, whatever Settings > General > Open Kodiak Cleaner As says. When Kodiak Cleaner is already open, these leave it as it is.";
+        "Add --tray (or --silent) to open Kodiak Cleaner straight to the system tray with nothing on screen, --minimized to open it minimized on the taskbar, or --window for a normal window, whatever Settings > General > Open Kodiak Cleaner As says. When Kodiak Cleaner is already open, these leave it as it is. Add /safemode to open it in Safe Mode for that start, with the settings that draw effects or run in the background paused (Settings > Advanced > Safe Mode).";
 
     /// <summary>A command split at its spaces (a quoted name stays one piece's worth of words, which is fine to wrap between).</summary>
     public static IReadOnlyList<string> Words(string command) => command.Split(' ', StringSplitOptions.RemoveEmptyEntries);

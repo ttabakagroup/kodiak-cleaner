@@ -852,6 +852,45 @@
                     </DockPanel>
                 </StackPanel>
             </Border>
+            <!-- Safe Mode (Ted, 2026-12-20): one touch to restart with the risky settings paused, the Start in Safe Mode switch, and the
+                 automatic start after crashes. Core SafeMode lists what it pauses. -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Safe Mode" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource IntroText}"
+                               Text="Kodiak Cleaner's own Safe Mode, not Windows Safe Mode. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first." />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Command="{Binding RestartInSafeModeCommand}" Visibility="{Binding InSafeMode, Converter={StaticResource NotVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Restart in Safe Mode" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding RestartNormallyCommand}" Visibility="{Binding InSafeMode, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Restart Normally" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Paused Settings" Command="{Binding PausedSettingsCommand}" Margin="8,0,0,0"
+                                Visibility="{Binding InSafeMode, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartInSafeMode}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Start in Safe Mode" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Every start is in Safe Mode until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SafeModeAfterCrashes}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Turn On Safe Mode After Crashes" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start is in Safe Mode by itself. After any other unexpected close it asks first." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <!-- Reset to Default (Ted, 0.8.59): moved here from the old Developer page. Always the last card. -->
             <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>

@@ -48,6 +48,9 @@ public partial class App : Application
         _ = Task.Run(CleanReports.PruneNow);
         _ = Task.Run(BackupKeep.PruneNow);
         var args = startArgs;
+        // Safe Mode's switch (/safemode, Ted 2026-12-20) belongs to the window start only; taken off so no command sees it.
+        bool safeAsked = args.Any(SafeMode.IsArg);
+        args = args.Where(a => !SafeMode.IsArg(a)).ToArray();
         // Started by the no-prompt task (Skip UAC or Start as Administrator Without Asking): Task Scheduler can't pass arguments,
         // so the start that ran it left them in a file (Ted, 2026-12-14). Only window-opening ones are ever taken.
         if (Elevation.IsAdministrator && args.Contains(Integration.ElevatedArg, StringComparer.OrdinalIgnoreCase))
@@ -187,6 +190,8 @@ public partial class App : Application
             return;
         }
 
+        // Safe Mode (Ted, 2026-12-20): decided now that this start has the PC to itself, before the theme is read from the settings.
+        SafeModeRun.Begin(safeAsked);
         ActivityLog.Write("Start", $"{AppInfo.Name} {AppInfo.VersionName} started" +
             $" ({(Elevation.IsAdministrator ? "as administrator" : "as a standard user")}, {KodiakCleaner.Core.Util.InstallKinds.Describe(Integration.Kind)})");
         UpdateHistoryService.NoteStart(); // Kodiak Cleaner's own updates for Update History (Ted, 2026-12-01)
@@ -229,7 +234,9 @@ public partial class App : Application
 
         // Windows registrations (startup entry, Recycle Bin menu, jump list, scheduled cleanings) are checked once the
         // window is drawn, so they never hold up the first paint (0.8.47).
-        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Integration.SyncAll);
+        // Never in Safe Mode: it changes nothing outside Kodiak Cleaner, and the paused settings must not reach Windows.
+        if (!SafeMode.Active) Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, Integration.SyncAll);
+        SafeModeRun.MarkSettledLater();
         // One line with the memory in use once start-up has settled, so a PC's own numbers can be read from its log (review, 2026-12-06).
         _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => IdleMemory.LogNow("Memory 30 s after start"));
         // Once per version: tries the newer tools' reading parts and saves the results (Ted, 2026-12-16).
@@ -325,6 +332,7 @@ public partial class App : Application
         _tray?.Dispose();
         TaskManagerTools.Stop();
         UpdateService.InstallPendingOnExit();
+        SafeModeRun.CleanExit();
         base.OnExit(e);
     }
 

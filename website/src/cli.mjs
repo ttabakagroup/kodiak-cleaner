@@ -76,6 +76,7 @@ export const cliOpen = [
   ["--silent", "The same as <code>--tray</code> when it's used on its own. (Added to a command such as <code>/clean</code>, <code>/silent</code> means a run with no output and no icon instead.)"],
   ["--minimized", "Opens minimized on the taskbar."],
   ["--window", "Opens a normal window, even when Open Kodiak Cleaner As is set to the tray or minimized."],
+  ["/safemode", "Opens in Safe Mode for that start: the settings that draw effects or run in the background are paused, and Restart Normally brings them back (Settings &gt; Advanced &gt; Safe Mode). Linux: <code>--safe-mode</code>."],
 ];
 
 export const exitCodes = [
