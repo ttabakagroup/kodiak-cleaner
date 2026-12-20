@@ -235,7 +235,9 @@ public static class SafeMode
 
     public static string ValueText(string v) => Same(v, "1") ? "On" : Same(v, "0") ? "Off"
         : int.TryParse(v, out var n) && n >= 50 && n <= 300 ? n + "%"
-        : v switch { "GradientGlass" => "Gradient Glass", "LiquidGlass" => "Liquid Glass", _ => v };
+        : !int.TryParse(v, out _) && Enum.TryParse<Appearance.WindowLook>(v, true, out var look) && Enum.IsDefined(look)
+            ? Appearance.WindowLooks.All.First(a => a.Look == look).Name
+            : v;
 
     private static string Count(int n, string word) => n == 1 ? $"1 {word}" : $"{n} {word}s";
 }

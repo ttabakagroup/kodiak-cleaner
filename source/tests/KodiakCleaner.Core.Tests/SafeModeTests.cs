@@ -136,6 +136,7 @@ public class SafeModeTests : IDisposable
         Assert.Contains("2 times in a row", SafeMode.BannerText(SafeReason.CrashedWhileStarting, 1, 0));
         Assert.Contains("Nothing needed pausing", SafeMode.BannerText(SafeReason.Asked, 0, 0));
         Assert.Equal("Liquid Glass", SafeMode.ValueText("LiquidGlass"));
+        Assert.Equal("Gradient", SafeMode.ValueText("gradient"));
         Assert.Equal("On", SafeMode.ValueText("1"));
         Assert.Equal("150%", SafeMode.ValueText("150"));
     }
