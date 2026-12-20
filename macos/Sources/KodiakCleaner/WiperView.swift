@@ -370,8 +370,8 @@ struct TypedCheckView: View {
             }
             if !check.message.isEmpty {
                 Text(check.message).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
             }
-                .textSelection(.enabled)
             TextField("", text: $typed).kcField().focused($focused)
                 .accessibilityLabel("Type \(check.expected)")
             HStack(spacing: 8) {
