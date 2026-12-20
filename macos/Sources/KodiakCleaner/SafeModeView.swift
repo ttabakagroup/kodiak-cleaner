@@ -170,7 +170,7 @@ struct SafeModeView: View {
                             }
                         }
                         .padding(10)
-                        .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.card))
+                        .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surface))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
