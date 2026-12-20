@@ -31,7 +31,7 @@
                     </Button>
                 </StackPanel>
                 <Button Content="Change Reminders" HorizontalAlignment="Left" Click="Settings_Click"
-                        ToolTip="Settings &gt; General &gt; Tools That Are Due: how often each tool should run, or turn the pop-up off." />
+                        ToolTip="Settings &gt; Tools &gt; Reminders for Tools That Are Due: how often each tool should run, or turn the pop-up off." />
             </DockPanel>
         </StackPanel>
 

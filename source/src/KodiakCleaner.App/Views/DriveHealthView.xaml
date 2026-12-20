@@ -167,7 +167,7 @@
                                   SelectionChanged="Drives_SelectionChanged" PreviewMouseRightButtonDown="Drives_PreviewMouseRightButtonDown"
                                   IsReadOnly="True" AutoGenerateColumns="False" PreviewMouseWheel="Inner_PreviewMouseWheel"
                                   views:Placeholder.Title="No Drives Yet"
-                                  views:Placeholder.Text="Your drives show here after you click Check Drives.">
+                                  views:Placeholder.Text="Your drives show here after you click Scan for Drive Health.">
                             <DataGrid.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="Save Report" Command="{Binding SaveReportCommand}">

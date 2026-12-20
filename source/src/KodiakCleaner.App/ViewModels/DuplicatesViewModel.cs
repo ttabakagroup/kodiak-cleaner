@@ -312,12 +312,16 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
             if (!Set(ref _simple, value)) return;
             OnPropertyChanged(nameof(IsAdvanced));
             OnPropertyChanged(nameof(SearchLabel));
+            OnPropertyChanged(nameof(ResultsPlaceholder));
             ToolView.Remember("duplicates", value);
             CommandManager.InvalidateRequerySuggested();
         }
     }
     public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
     public string SearchLabel => IsSimple ? "Find Duplicates" : "Search";
+
+    /// <summary>The empty results table names the button that is on screen (Find Duplicates in Simple, Search in Advanced).</summary>
+    public string ResultsPlaceholder => $"Sets of duplicate files show here after you click {SearchLabel}.";
 
     private DuplicatePlace _simplePlace = RememberedPlace();
 

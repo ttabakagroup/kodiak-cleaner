@@ -65,7 +65,7 @@
                 </DataGrid>
             </Border>
             <TextBlock x:Name="Empty" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-                       Text="No moved duplicates here yet. Choose Move to a Folder on the Duplicate Finder page, and the files you move show here." />
+                       Text="No moved duplicates here yet. On the Duplicate Finder page, set Remove To to A Folder, and the files you move show here." />
         </Grid>
     </DockPanel>
 </Window>

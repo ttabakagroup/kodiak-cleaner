@@ -321,12 +321,12 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="System Tray" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Kodiak Cleaner's icon in the notification area by the clock. Right-click it for Run Cleaner Now, Fix Registry Issues Now and Exit." Style="{StaticResource IntroText}" />
+                    <TextBlock Text="Kodiak Cleaner's icon in the notification area by the clock. Right-click it for Open Kodiak Cleaner, Show Running Tasks, Run Cleaner Now, Fix Registry Issues Now, Check for Updates and Exit." Style="{StaticResource IntroText}" />
                     <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AlwaysShowTrayIcon}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Always Show the Tray Icon" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Keep the icon by the clock the whole time Kodiak Cleaner is running; click it to bring the window forward. When off, the icon only shows while Kodiak Cleaner is hidden there." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Keep the icon by the clock the whole time Kodiak Cleaner is running; clicking it does what Clicking the Tray Icon below says. When off, the icon only shows while Kodiak Cleaner is hidden there." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
@@ -406,7 +406,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding JumpList}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Jump List Tasks" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Right-click Kodiak Cleaner on the taskbar or Start menu to jump straight to Run Cleaner, Registry, Startup and the tools." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Right-click Kodiak Cleaner on the taskbar or Start menu to jump straight to Run Cleaner, the Cleaner, Registry, Startup, Duplicate Finder and System Restore." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
@@ -1404,7 +1404,7 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Simple and Advanced Views" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Drive Health, Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename and USB Writer have a Simple view that does the usual job in one click, and an Advanced view with every setting. Each tool shows which view is recommended and which you used last, next to its switch." Style="{StaticResource IntroText}" />
+                    <TextBlock Text="Drive Health, Duplicate Finder, Drive Wiper, Driver Cleaner, Mass Rename, USB Writer and Resource Watch's Hidden Activity have a Simple view that does the usual job in one click, and an Advanced view with every setting. Each tool shows which view is recommended and which you used last, next to its switch." Style="{StaticResource IntroText}" />
                     <DockPanel Style="{StaticResource FirstSettingRow}">
                         <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" VerticalAlignment="Center">
                             <ItemsControl ItemsSource="{Binding OpenToolsInChoices}">

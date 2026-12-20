@@ -385,7 +385,7 @@ public partial class MainWindow : Window
             menu.Items.Add(MenuEntry("Unpin from Favorites", "\uE77A", true, () => _vm.Unpin(page)));
             menu.Items.Add(new System.Windows.Controls.Separator());
             // A to Z has no order of its own to change; the tooltip says where to switch it.
-            var why = _vm.FavoritesAToZ ? "Favorites are shown A to Z. Choose Default Order in Settings › General to move them." : null;
+            var why = _vm.FavoritesAToZ ? "Favorites are shown A to Z. Choose Default Order in Settings › Tools › Sidebar to move them." : null;
             menu.Items.Add(MenuEntry("Move Up", "\uE74A", _vm.CanMoveFavorite(page, -1), () => Move(page, -1), why));
             menu.Items.Add(MenuEntry("Move Down", "\uE74B", _vm.CanMoveFavorite(page, 1), () => Move(page, 1), why));
         }

@@ -324,7 +324,7 @@ public static class DiscBurner
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArchiveException) { disc = null; }
             if (disc is null) { ct.WaitHandle.WaitOne(2000); ct.ThrowIfCancellationRequested(); }
         }
-        if (disc is null) throw new ArchiveException("Windows didn't show the burned disc to check it. Eject it, put it back in, and use Verify Disc.");
+        if (disc is null) throw new ArchiveException("Windows didn't show the burned disc to check it. Eject it and put it back in, then open it in File Explorer to see that the files are there.");
         using (disc)
         using (var image = new FileStream(isoPath, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
         {
