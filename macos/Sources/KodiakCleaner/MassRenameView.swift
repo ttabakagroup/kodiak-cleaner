@@ -169,7 +169,7 @@ struct MassRenameView: View {
         VStack(alignment: .leading, spacing: 12) {
             SimpleHeader(title: "Mass Rename", subtitle: "Rename many files at once by a pattern. Every new name is shown first, and Undo Last Rename puts the old names back.",
                          key: "rename", simple: $state.simple)
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Text("Folder").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                 Text(Paths.display(state.folder)).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -201,7 +201,7 @@ struct MassRenameView: View {
                 }
             }
             .tickDragOutline(drag, theme: theme)
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Rename") { state.rename() }.kcButton(.primary).disabled(state.working || state.ready == 0)
                 Button("Undo Last Rename") { state.undo() }.kcButton(.secondary).disabled(state.working || !state.canUndo)
                 OpenReportsButton(tool: "Mass Rename", help: "Every rename and undo saves a report here")

@@ -68,7 +68,7 @@ struct HomeView: View {
                 WarnBox(text: "\(AppInfo.name) is beta software: use it at your own risk. Analyze before you clean and keep your own backups of anything important.")
             }
             Card(title: "Start Here", subtitle: "Two pages do the work. Both show you everything before they change anything.") {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Button("Open the Cleaner") { model.page = .cleaner }.kcButton(.primary)
                     Button("Look at Triggers") { model.page = .triggers }.kcButton(.secondary)
                     Button("About") { model.page = .about }.kcButton(.secondary)
@@ -90,6 +90,50 @@ struct HomeView: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// About > Report a Problem (Ted, 2026-12-20, as Windows 0.9.78: "a send-error reporter or feedback option in the About section, just
+/// below Check for Updates"). Send Error Report opens the same preview as everywhere else; nothing goes until Send there.
+struct ReportProblemCard: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.theme) private var theme
+    @State private var status = ""
+
+    private var countText: String {
+        let n = ErrorLog.loadAll().count
+        return n == 0 ? "No errors recorded. If something goes wrong inside \(AppInfo.name) or one of its tools, you can send Ted a report from here."
+            : n == 1 ? "One error recorded on this Mac, ready to send." : "\(n) errors recorded on this Mac, ready to send."
+    }
+
+    var body: some View {
+        Card(title: "Report a Problem") {
+            Text(countText).font(theme.body(13)).foregroundStyle(theme.text)
+            Caption("Send Error Report shows every word first and sends it to Ted only when you press Send. It never includes your files, folder names, user name or Mac name.")
+            HStack(spacing: 12) {
+                Button("Send Error Report") {
+                    let records = ErrorLog.loadAll()
+                    if records.isEmpty { status = "No errors recorded, so there's no error report to send. Use Send Feedback to tell Ted what happened."; return }
+                    status = ""
+                    model.sheet = .errorReport(text: ErrorLog.reportText(records), summary: ErrorReports.summary(records))
+                }
+                    .kcButton(.secondary)
+                    .help("Shows a report of every recorded error, then sends it to Ted when you press Send.")
+                Button("Save as ZIP") {
+                    let records = ErrorLog.loadAll()
+                    status = records.isEmpty ? "No errors recorded, so there's nothing to save." : ErrorReports.saveZip(records)
+                }
+                    .kcButton(.secondary)
+                    .help("Saves a report of every recorded error as a ZIP on your Desktop and shows it.")
+                Button("Send Feedback") {
+                    openLink(Feedback.link(kind: "feedback"))
+                    status = "The Contact Us form opened in your browser."
+                }
+                    .kcButton(.secondary)
+                    .help("Opens the Contact Us form on the website in your browser.")
+            }
+            if !status.isEmpty { Caption(status) }
         }
     }
 }
@@ -127,6 +171,7 @@ struct AboutView: View {
                     }
                 }
             }
+            ReportProblemCard()
             Card(title: "Your Plan") {
                 HStack(spacing: 10) {
                     Text(model.plan.name).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
@@ -160,12 +205,12 @@ struct AboutView: View {
                 Caption("\(AppInfo.name) is free and open source under the MIT License. Copyright © 2026 Ted Tabaka.")
             }
             Card(title: "Learn More") {
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Button("Website") { openLink(AppInfo.homepageURL) }.kcButton(.secondary)
                     Button("Source Code") { openLink(AppInfo.projectURL) }.kcButton(.secondary)
                     Button("Downloads") { openLink(AppInfo.releasesURL) }.kcButton(.secondary)
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Button("Contact & Feedback") { model.showSettings(.feedback) }.kcButton(.secondary)
                     Button("Report a Problem") { model.notice = model.reportProblem() }.kcButton(.secondary)
                     Button("Request a Feature") { openLink(Feedback.link(kind: "idea")) }.kcButton(.secondary)

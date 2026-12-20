@@ -39,7 +39,7 @@ struct DialogView: View {
                 .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.warnBg))
                 .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.danger, lineWidth: 2))
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Spacer()
                 if let cancel = request.cancel {
                     Button(cancel) { model.dialog = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
@@ -129,7 +129,7 @@ struct DonationView: View {
                       help: Donation.promptCaption(launchCount: model.settings.launchCount, isSupporter: model.plan.isSupporter),
                       isOn: Binding(get: { canOptOut && dontShowAgain }, set: { dontShowAgain = canOptOut && $0 }))
                 .disabled(!canOptOut)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Spacer()
                 Button("Not Now") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 Button("Support on Ko-fi") {
@@ -152,7 +152,7 @@ struct DonationBanner: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: "heart.fill").foregroundStyle(theme.accentText).accessibilityHidden(true)
             Text(Donation.bannerText).font(theme.body(13)).foregroundStyle(theme.text)
                 .fixedSize(horizontal: false, vertical: true)
@@ -192,7 +192,7 @@ struct ChangesView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Spacer()
                 if previous != nil && !full { Button("View Full Changelog") { full = true }.kcButton(.secondary) }
                 Button("Close") { model.sheet = nil }.kcButton(.primary).keyboardShortcut(.defaultAction)

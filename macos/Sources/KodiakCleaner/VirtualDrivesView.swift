@@ -81,7 +81,7 @@ struct VirtualDrivesView: View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Virtual Drives", subtitle: "Use a disk image as if it were a real disc or drive, without writing it to anything. macOS does the mounting, and Unmount takes it away again.")
             Card(title: "Mount an Image") {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Caption("DMG, ISO, IMG, CDR and sparse images. macOS mounts them itself, read-only, so no password is needed.")
                     Spacer()
                     Button { state.load() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.kcButton(.secondary)
@@ -89,7 +89,7 @@ struct VirtualDrivesView: View {
                 }
             }
             Card(title: "Mounted Images") {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Button { openDrive(chosen) } label: { Label("Open Drive", systemImage: "folder") }.kcButton(.secondary)
                         .disabled(!chosen.contains { !$0.mountPoints.isEmpty })
                     Button { state.eject(chosen) } label: { Label("Unmount", systemImage: "eject") }.kcButton(.secondary)

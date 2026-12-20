@@ -202,7 +202,7 @@ struct KeepListView: View {
             Text("Choose What Starts").font(theme.display(22)).foregroundStyle(theme.text)
             Text("Tick Allowed for what should start with this Mac. Turn Off the Rest turns off everything else that's on. A program that turns itself back on after being turned off can get Startup Guard, which turns it off again whenever it comes back. Nothing is deleted, and every change can be undone here. Launch daemons and Apple's own always start, so they aren't listed.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button(off.isEmpty ? "Turn Off the Rest" : "Turn Off the Rest (\(off.count))") { state.askTurnOff(off) }
                     .kcButton(.primary).disabled(off.isEmpty || state.busy)
                     .help("Turns off every launch agent that's on and isn't ticked Allowed. Asks first.")
@@ -315,7 +315,7 @@ struct KeepListView: View {
                 }
             }
             .frame(minHeight: 240)
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Caption("Not ticked Allowed: it stays as it is until you click Turn Off the Rest.")
                 Spacer()
                 Button("Login Items") { openLink(AppModel.loginItemsURL) }.kcButton(.secondary)
@@ -360,7 +360,7 @@ struct KeepReviewView: View {
                 if records.isEmpty { Caption("Nothing to look at.").padding(20) }
             }
             .frame(minHeight: 180)
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Open Choose What Starts") { model.sheet = .keepList }.kcButton(.secondary)
                 Spacer()
                 Button("Ask Me Later") {

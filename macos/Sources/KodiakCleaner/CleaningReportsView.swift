@@ -20,7 +20,7 @@ struct CleaningReportsView: View {
         let rows = CleaningReports.rows(records)
         let numbers = Dictionary(records.sorted { $0.started < $1.started }.enumerated().map { ($1.started, $0 + 1) }, uniquingKeysWith: { a, _ in a })
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
+            HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Cleaning Reports").font(theme.display(22)).foregroundStyle(theme.text)
                     Caption("Every cleaning, from the Cleaner page, schedules, Clean When You Sign In and the command line: when it ran and what it removed.")

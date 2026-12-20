@@ -210,7 +210,7 @@ struct CheckupView: View {
     var body: some View {
         PageScroll {
             PageHeader(title: "Check My Mac", subtitle: "A quick look at what keeps this Mac fast and healthy. Checking changes nothing; Fix What It Can acts only after you say yes.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button { model.fullTuneUp(results) } label: { Label("Full Tune-Up", systemImage: "star.fill") }
                     .kcButton(.primary).disabled(checking)
                 Button(checking ? "Checking…" : "Check Again") { model.runCheckup(report: true) }.kcButton(.secondary).disabled(checking)
@@ -358,7 +358,7 @@ struct SystemInfoView: View {
     var body: some View {
         PageScroll {
             PageHeader(title: "System Information", subtitle: "A quick look at this Mac. Nothing leaves it, and no names or serial numbers are read.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Copy All") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(SystemInfo.asText(sections), forType: .string)
@@ -439,7 +439,7 @@ struct CleanEverythingView: View {
             }
             .frame(minHeight: 320)
             .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
-            HStack {
+            HStack(spacing: 12) {
                 Spacer()
                 Button("Cancel") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 Button("Clean Everything") {

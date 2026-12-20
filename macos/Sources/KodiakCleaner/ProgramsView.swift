@@ -93,7 +93,7 @@ struct ProgramsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Programs", subtitle: "The apps on this Mac. Uninstall moves an app to the Trash, then shows the files it left in your Library.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
                 Spacer()
                 Button("History") { state.history = Programs.history(); state.showHistory = true }.kcButton(.secondary)
@@ -192,7 +192,7 @@ struct LeftoversView: View {
                 }
             }
             .frame(minHeight: 260)
-            HStack {
+            HStack(spacing: 12) {
                 Text("\(plural(state.leftoverTicked.count, "item")) ticked (\(formatBytes(bytes)))").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                 Spacer()
                 Button("Keep Them") { state.showLeftovers = false }.kcButton(.secondary).keyboardShortcut(.cancelAction)

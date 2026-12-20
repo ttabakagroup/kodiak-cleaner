@@ -96,7 +96,7 @@ struct ErrorOfferView: View {
                 Text(SafeModeApp.offerLine).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             }
             Text(status).font(theme.body(12)).foregroundStyle(theme.text).frame(height: 18, alignment: .leading)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 if offerSafeMode {
                     Button("Restart in Safe Mode") { model.sheet = nil; SafeModeApp.restartInSafeMode() }.kcButton(.secondary)
                 }
@@ -154,7 +154,7 @@ struct ErrorReportsView: View {
             .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surfaceAlt))
             .accessibilityLabel("The Error Report")
             Text(status).font(theme.body(12)).foregroundStyle(theme.text).frame(height: 18, alignment: .leading)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Button("Copy Error Report", action: copy).kcButton(.secondary).disabled(chosen.isEmpty)
                 Button("Send Error Report", action: send).kcButton(.secondary).disabled(chosen.isEmpty)
                 Button("Delete") { askDelete() }.kcButton(.danger).disabled(chosen.isEmpty)

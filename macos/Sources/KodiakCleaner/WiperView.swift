@@ -55,7 +55,7 @@ struct WiperView: View {
                     Caption("One pass of zeros over the free space, enough for any modern drive. Advanced has more passes.")
                 }
                 if !wiper.driveNote.isEmpty { WarnBox(text: wiper.driveNote).padding(.top, 6) }
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Button { wiper.wipeClicked() } label: { Label(wiper.entireDrive ? "Wipe Entire Drive" : "Wipe", systemImage: "xmark.bin") }
                         .kcButton(.danger).disabled(!wiper.canWipe)
                     if wiper.busy { Button("Stop") { wiper.stopClicked() }.kcButton(.secondary).disabled(wiper.stopping && !wiper.entireDrive) }
@@ -374,7 +374,7 @@ struct TypedCheckView: View {
             }
             TextField("", text: $typed).kcField().focused($focused)
                 .accessibilityLabel("Type \(check.expected)")
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Spacer()
                 Button("Cancel") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 Button(check.confirm) {

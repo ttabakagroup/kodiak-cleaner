@@ -139,7 +139,7 @@ struct SchedulesView: View {
 
     private func card(_ schedule: Schedule) -> some View {
         Card(title: schedule.name, subtitle: Schedules.describe(schedule)) {
-            HStack(alignment: .center, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Caption(plural(schedule.items.count, "item") + (schedule.enabled ? Schedules.nextRun(schedule).map {
                         ". Next: \($0.formatted(date: .abbreviated, time: .shortened))."
@@ -230,7 +230,7 @@ struct ScheduleEditor: View {
             }
             .frame(minHeight: 220)
             let problems = Schedules.problems(schedule)
-            HStack {
+            HStack(spacing: 12) {
                 if let first = problems.first { Caption(first) }
                 Spacer()
                 Button("Cancel") { state.editing = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)

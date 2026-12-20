@@ -62,7 +62,7 @@ struct RightClickMenuView: View {
         let ticked = state.tickedEntries
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Right-Click Menu Cleanup", subtitle: "What apps and you add to Finder's right-click menu: Finder extensions and Quick Actions. Turn off the ones you never use; nothing is deleted, and each one can be turned back on.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Show Entries for Everyone") { state.showEveryone.toggle() }.kcButton(state.showEveryone ? .accent : .secondary)
                     .accessibilityAddTraits(state.showEveryone ? .isSelected : [])
                     .help("Also list Apple's extensions and the Quick Actions installed for every account (they aren't changed here)")
@@ -119,7 +119,7 @@ struct RightClickMenuView: View {
                     }
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Turn Off") { state.set(ticked, on: false) }.kcButton(.primary).disabled(!ticked.contains { $0.on } || state.busy)
                 Button("Turn On") { state.set(ticked, on: true) }.kcButton(.secondary).disabled(!ticked.contains { !$0.on } || state.busy)
                 Spacer()

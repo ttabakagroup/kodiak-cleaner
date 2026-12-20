@@ -262,7 +262,7 @@ struct LockView: View {
             Text(request.settingUp ? "At least \(KodiakLock.minLength) characters: numbers, letters or both. " + KodiakLock.honest
                  : "Forgot it? The README explains how to turn Kodiak Lock off without it.")
                 .font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 if !request.settingUp && model.settings.lockUseTouchID && canUseMac {
                     Button("Use Touch ID") { useMac() }.kcButton(.secondary)
                         .help("Touch ID, or your Mac's own password where there's no Touch ID")
@@ -427,7 +427,7 @@ struct GuardsSettings: View {
             SwitchRow(title: "Lock Risky Tools", help: lockStatus + " " + KodiakLock.honest, isOn: lockSwitch)
             Group {
                 PickerRow(title: "Change PIN", help: "Asks for the PIN or password you use now, then a new one. Lock Now locks every tool again straight away.") {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 12) {
                         Button("Lock Now") { LockGate.lockNow(); model.showNotice("Kodiak Lock locked every tool again.") }.kcButton(.secondary)
                         Button("Change PIN") {
                             LockGate.confirmChange("change the PIN") {

@@ -134,7 +134,7 @@ struct ScanBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Image(systemName: "folder").foregroundStyle(theme.muted).accessibilityHidden(true)
                 Text(Paths.display(scan.folder)).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                     .lineLimit(1).truncationMode(.middle)
@@ -271,7 +271,7 @@ struct LargeFilesView: View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Large Files", subtitle: "The biggest files in a folder, largest first. Hidden files and other drives are skipped.")
             ScanBar(scan: state) { scan() }
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Caption("At least:")
                 Segmented(options: LargeFilesView.sizes.map { ("\($0.0)", $0.1) },
                           selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
@@ -340,7 +340,7 @@ struct EmptyFoldersView: View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Empty Folders", subtitle: "Folders with nothing in them. Your own folders, your Library, hidden folders, apps and system folders are never offered.")
             ScanBar(scan: state, verb: "Search") { scan() }
-            HStack {
+            HStack(spacing: 12) {
                 // Find and Remove (the Windows edition's one-click audit): search, tick every empty folder, one question.
                 Button { scan(thenRemove: true) } label: { Label("Find and Remove", systemImage: "trash") }
                     .kcButton(.primary).disabled(state.working)
@@ -442,7 +442,7 @@ struct DuplicatesView: View {
                 Spacer()
             }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 if !state.groups.isEmpty {
                     Caption("\(plural(state.groups.count, "group")), \(formatBytes(wasted)) in extra copies.")
                 }
@@ -598,7 +598,7 @@ struct DuplicatesView: View {
                         Button("Change Folder…") { pickFolder() }.kcButton(.secondary)
                     }
                 }
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     if state.working {
                         Button("Stop") { state.stop() }.kcButton(.danger)
                     } else {

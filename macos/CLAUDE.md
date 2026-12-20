@@ -31,6 +31,8 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   bundle, not /Volumes or AppTranslocation); otherwise Download and Open opens the DMG to drag in. `ActivityLog` (Logs/Kodiak Cleaner yyyy-MM.log, 12 kept) notes update checks and errors;
   Report a Problem (`ProblemReport`, `AppModel.reportProblem`) copies details + up to 15 recent error lines (home, computer and
   user names replaced) and opens the form on Bug Report. Never send it from the app.
+- Room between buttons (Ted, 2026-12-20, as Windows' SpacingTests): a row of two or more buttons is HStack(spacing: 12) or more
+  (tests/check_source.py checks it). About > Report a Problem (`ReportProblemCard`) sits right under Check for Updates.
 - Error reports (Ted, 2026-12-20, standing rule for every app, as Windows 0.9.78 / Linux 0.8.52): KodiakCore/ErrorLog.swift keeps one
   JSON record per error in Logs/Errors (always on; newest 100, 90 days; same mistake within a day counted once). Records: every
   `ActivityLog.error` whose error isn't Cocoa/POSIX/URL/OSStatus (caught), Objective-C exceptions (crash, NSSetUncaughtExceptionHandler),

@@ -206,7 +206,7 @@ struct TaskManagerView: View {
                     Caption(state.list.isEmpty ? "Reading the programs running now…" : "No programs match.").padding(20)
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 let chosen = shown.first { $0.pid == state.selected }
                 Button("End Task") { if let chosen { state.end(chosen, force: false) } }.kcButton(.danger).disabled(chosen == nil)
                 Button("Force End") { if let chosen { state.end(chosen, force: true) } }.kcButton(.secondary).disabled(chosen == nil)

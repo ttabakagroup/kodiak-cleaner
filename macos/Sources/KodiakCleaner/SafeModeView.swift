@@ -106,7 +106,7 @@ struct SafeModeBar: View {
 
     var body: some View {
         let paused = SafeMode.stillPaused
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: "shield.lefthalf.filled").foregroundStyle(theme.accentText).accessibilityHidden(true)
             Text(SafeMode.bannerText(SafeMode.reason, paused: paused.count, likely: paused.filter(\.changedRecently).count))
                 .font(theme.body(13)).foregroundStyle(theme.text)
@@ -176,7 +176,7 @@ struct SafeModeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(minHeight: 120, maxHeight: 360)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Spacer()
                 Button("Close") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 if SafeMode.active {

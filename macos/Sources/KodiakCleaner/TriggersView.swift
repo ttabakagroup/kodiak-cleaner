@@ -18,7 +18,7 @@ struct TriggersView: View {
             } else {
                 PageHeader(title: "Triggers", subtitle: "Everything that starts by itself on this Mac. Every change is backed up first.")
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 SearchField(text: $model.triggerSearch, focusRequest: model.findRequest)
                 Segmented(options: [("all", "All"), ("look", "Needs a Look"), ("off", "Turned Off")], selection: $model.triggerFilter)
                 Spacer()
@@ -30,7 +30,7 @@ struct TriggersView: View {
                 Button("Refresh") { model.loadTriggers() }.kcButton(.secondary)
             }
             list
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 if let working = model.working {
                     ProgressView().controlSize(.small)
                     Text(working).font(theme.body(13)).foregroundStyle(theme.text)
@@ -260,7 +260,7 @@ struct TriggersHistoryView: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(model.history) { entry in
-                        HStack(spacing: 10) {
+                        HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(TriggersHistoryView.actionNames[entry.action]!): \(entry.name)")
                                     .font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
@@ -281,7 +281,7 @@ struct TriggersHistoryView: View {
                 }
             }
             .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
-            HStack {
+            HStack(spacing: 12) {
                 Button("Open History Folder") { model.openFolder(Paths.triggersHistory) }.kcButton(.secondary)
                 Spacer()
                 Button("Close") { model.sheet = nil }.kcButton(.primary).keyboardShortcut(.defaultAction)

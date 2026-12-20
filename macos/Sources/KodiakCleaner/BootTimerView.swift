@@ -59,7 +59,7 @@ struct BootTimerView: View {
                 }
                 .frame(width: 320)
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Text("Started With the Mac").font(theme.display(17)).foregroundStyle(theme.text)
                 Spacer()
                 LabeledSwitch(title: "Include Your Programs", isOn: $state.includeYours)

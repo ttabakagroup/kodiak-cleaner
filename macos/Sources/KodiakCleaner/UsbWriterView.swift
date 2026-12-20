@@ -401,7 +401,7 @@ struct UsbWriterView: View {
                     drivePicker
                     Caption(UsbWriter.driveText(state.target, mode: state.mode, foundAny: !state.drives.isEmpty) + extraProblem)
                         .multilineTextAlignment(.center)
-                    HStack(spacing: 6) {
+                    HStack(spacing: 12) {
                         Button("Refresh") { state.load() }.kcButton(.link)
                         Button("Drive Details") { state.details() }.kcButton(.link)
                         Button("Factory Defaults…") { state.factoryDefaults() }.kcButton(.link)
@@ -488,7 +488,7 @@ struct UsbWriterView: View {
                     .labelsHidden()
                 }
                 Text(mode == .clone ? "Target" : "Device").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     drivePicker
                     Button { state.load() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.kcButton(.secondary)
                     Button("Drive Details") { state.details() }.kcButton(.secondary)
@@ -623,7 +623,7 @@ struct UsbHistoryView: View {
                     rows: rows, empty: "Nothing made here yet. Each drive you write shows up here.", selection: $selection,
                     menu: { keys in [("Copy", true, { copy(keys) }), ("Remove", true, { remove(keys) })] })
                 .frame(minHeight: 260)
-            HStack {
+            HStack(spacing: 12) {
                 Button("Export…") { export() }.kcButton(.secondary)
                 Button("Remove Selected") { remove(Array(selection)) }.kcButton(.secondary).disabled(selection.isEmpty)
                 Button("Clear All") {

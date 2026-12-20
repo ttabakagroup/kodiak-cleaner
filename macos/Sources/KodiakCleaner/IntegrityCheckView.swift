@@ -149,7 +149,7 @@ struct IntegrityCheckView: View {
             VStack(alignment: .leading, spacing: 14) {
                 PageHeader(title: "Integrity Check", subtitle: "Check macOS's own protection, your drives and apps for damage, using macOS's own tools. Checking only reads.")
                 Card(title: "Check and Repair", subtitle: "Runs every check below, one after another, and saves a report.") {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 12) {
                         Button { state.checkEverything() } label: { Label("Check Everything", systemImage: "checkmark.shield") }.kcButton(.primary).disabled(!state.busy.isEmpty)
                         Button { state.openReports() } label: { Label("Open Reports", systemImage: "folder") }.kcButton(.secondary)
                         Spacer()
@@ -185,7 +185,7 @@ struct IntegrityCheckView: View {
 
     private var fileSystemCard: some View {
         checkCard("filesystem", "Drive File System", "Checks the startup disk's file system with diskutil verifyVolume, read-only. A problem is fixed with First Aid in macOS Recovery.",
-                  buttons: AnyView(HStack(spacing: 8) {
+                  buttons: AnyView(HStack(spacing: 12) {
                       Button("Check") { state.checkDisk() }.kcButton(.secondary).disabled(state.busy.contains("filesystem"))
                       if state.found.contains(where: IntegrityCheck.needsAdmin) {
                           Button("Check as Administrator") { state.checkDisk(asAdministrator: true) }.kcButton(.secondary).disabled(state.busy.contains("filesystem"))
@@ -195,7 +195,7 @@ struct IntegrityCheckView: View {
 
     private var healthCard: some View {
         checkCard("health", "Drive Health", "What each drive's own self-monitoring says. Drive Health has the details and the surface test.",
-                  buttons: AnyView(HStack(spacing: 8) {
+                  buttons: AnyView(HStack(spacing: 12) {
                       Button("Check") { state.checkHealth() }.kcButton(.secondary).disabled(state.busy.contains("health"))
                       Button { AppModel.shared.page = .drivehealth } label: { Label("Open Drive Health", systemImage: "internaldrive") }.kcButton(.secondary)
                   })) {

@@ -42,7 +42,7 @@ struct ExtensionsView: View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Browser Extensions",
                        subtitle: "The extensions in each browser on this Mac, with their versions and whether they're on, so you can spot ones you don't recognize.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
                 Button("Turned Off Only") { state.offOnly.toggle() }.kcButton(state.offOnly ? .accent : .secondary)
                     .accessibilityAddTraits(state.offOnly ? .isSelected : [])

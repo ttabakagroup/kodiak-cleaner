@@ -170,7 +170,7 @@ struct ShredderView: View {
 
     var body: some View {
         PageScroll {
-            HStack(alignment: .top) {
+            HStack(alignment: .top, spacing: 12) {
                 PageHeader(title: "File Shredder", subtitle: "Delete files so they can't be brought back. Drop files or folders here, add them, or right-click them in Finder.")
                 Spacer()
                 // Same order as Windows (audit 2026-12-15).
@@ -193,7 +193,7 @@ struct ShredderView: View {
                 }
                 ProgressView(value: state.fraction).tint(theme.accent).opacity(state.working ? 1 : 0)
             }
-            HStack {
+            HStack(spacing: 12) {
                 Text("Files and Folders to Shred").font(theme.display(17)).foregroundStyle(theme.text)
                 Spacer()
                 Button("Remove from List") { state.remove(state.selection) }.kcButton(.secondary).disabled(state.selection.isEmpty || state.working)

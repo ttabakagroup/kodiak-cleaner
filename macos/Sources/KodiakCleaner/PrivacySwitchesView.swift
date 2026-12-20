@@ -68,7 +68,7 @@ struct PrivacySwitchesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Privacy Switches", subtitle: "macOS's own privacy choices from several Settings panels in one list. A ticked switch is the private choice; untick it to put macOS's default back. Only your account changes, so no password is needed.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Make Everything Private") { state.makeEverythingPrivate() }.kcButton(.primary).disabled(state.busy || state.allOn)
                 Button("Put the Defaults Back") { state.putDefaultsBack() }.kcButton(.secondary).disabled(state.busy || state.on.isEmpty)
                 OpenReportsButton(tool: "Privacy Switches", help: "Every change saves a report here")

@@ -320,7 +320,7 @@ struct ArchivesView: View {
                 Spacer()
             }
             if let group = state.openGroup {
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     switch group {
                     case "file":
                         Menu {
@@ -498,7 +498,7 @@ private struct NameSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(naming.title).font(theme.display(17)).foregroundStyle(theme.text)
             TextField("Name", text: $text).textFieldStyle(.roundedBorder).frame(width: 340).onSubmit(done)
-            HStack {
+            HStack(spacing: 12) {
                 Spacer()
                 Button("Cancel") { dismiss() }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 Button("OK") { done() }.kcButton(.primary).disabled(ArchiveEditor.validName(text) == nil)

@@ -125,7 +125,7 @@ struct RunningTasksView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                HStack {
+                HStack(spacing: 12) {
                     Button("Change What Opens") { model.sheet = nil; model.settingsPage = .general; model.page = .settings }.kcButton(.secondary)
                     Spacer()
                     Button("Close") { model.sheet = nil }.kcButton(.primary).keyboardShortcut(.defaultAction)

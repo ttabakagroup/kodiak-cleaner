@@ -37,7 +37,7 @@ struct NoticeBar: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             NoticeBadge(kind: model.noticeKind)
             Text(text).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -167,7 +167,7 @@ struct NotificationsView: View {
                 .padding(.trailing, 12)
             }
             .frame(maxHeight: 560)
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Use Recommended") { show(NoticeChoices()) }.kcButton(.secondary)
                 Spacer()
                 Button("Cancel") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)

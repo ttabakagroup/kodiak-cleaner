@@ -185,7 +185,7 @@ struct NetworkRepairView: View {
                         }
                     }
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Button("Select All") { state.ticked = Set(NetworkRepair.steps.map(\.key)) }.kcButton(.secondary)
                     Button("Use Recommended") { state.ticked = Set(NetworkRepair.recommended) }.kcButton(.secondary)
                 }

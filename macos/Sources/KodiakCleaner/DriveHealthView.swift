@@ -342,7 +342,7 @@ struct DriveHealthView: View {
                     Caption(ToolViews.hint("drivehealth", last: ["drivehealth": !model.settings.driveHealthAdvanced]))
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button { state.scan() } label: { Label("Scan for Drive Health", systemImage: "stethoscope") }
                     .kcStepButton(.primary).disabled(state.busy)
                 Button("Deep Scan") { state.askDeep() }.kcStepButton(.secondary).disabled(state.busy || state.scannable.isEmpty)
@@ -385,7 +385,7 @@ struct DriveHealthView: View {
                     WarnBox(text: DriveHealth.changeSummary(last, s), icon: "xmark.octagon.fill")
                 }
                 if !s.estimate.isEmpty { Caption(s.estimate) }
-                HStack {
+                HStack(spacing: 12) {
                     Button("Details") { state.selected = s.key; model.settings.driveHealthAdvanced = true }.kcButton(.secondary)
                     Button("Save Report") { state.saveReport((s, history)) }.kcButton(.secondary)
                     Button("Open Reports") { DriveHealthState.open(DriveHealth.reportsFolder) }.kcButton(.secondary).help("Reports and each drive's history are kept here")
@@ -440,7 +440,7 @@ struct DriveHealthView: View {
                 Text((s.reasons.isEmpty ? "" : "•  ") + r).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             }
             if !s.estimate.isEmpty { Caption(s.estimate) }
-            HStack {
+            HStack(spacing: 12) {
                 Button("Save Report") { state.saveReport((s, history)) }.kcButton(.secondary)
                 Button("Open Reports") { DriveHealthState.open(DriveHealth.reportsFolder) }.kcButton(.secondary).help("Reports and each drive's history are kept here")
                 Spacer()
@@ -482,7 +482,7 @@ struct DriveHealthView: View {
                   }, empty: "No bad blocks found.", selected: nil) { _ in }
         }
         Card(title: "Speed Test", subtitle: "Writes one test file into the drive's free space, reads it back and times small random reads, then deletes it. Takes under a minute and needs no password.") {
-            HStack {
+            HStack(spacing: 12) {
                 Button("Run Speed Test") { state.speedTest(s) }.kcButton(.secondary).disabled(state.busy || s.device.isEmpty)
                 if state.speedRunning { Button("Stop") { state.stopSpeed() }.kcButton(.secondary) }
                 Spacer()
@@ -492,7 +492,7 @@ struct DriveHealthView: View {
             }
         }
         Card(title: "Self-Tests", subtitle: "The drive tests itself while you keep working. Short takes about 2 minutes, Extended an hour or more. Needs smartctl.") {
-            HStack {
+            HStack(spacing: 12) {
                 Button("Short Test") { state.selfTest("short", s) }.kcButton(.secondary)
                 Button("Extended Test") { state.selfTest("long", s) }.kcButton(.secondary)
                 Button("Stop Self-Test") { state.selfTest("stop", s) }.kcButton(.secondary)

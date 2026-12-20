@@ -88,7 +88,7 @@ struct FontsView: View {
         let shown = state.visible
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Fonts", subtitle: "The fonts on this Mac, each shown in its own letters. Fonts you added and don't use can go to the Trash; fonts that came with macOS stay.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
                 Button("Show Fonts for Everyone") { state.showAll.toggle() }.kcButton(state.showAll ? .accent : .secondary)
                     .accessibilityAddTraits(state.showAll ? .isSelected : [])

@@ -97,7 +97,7 @@ struct ReportView: View {
             }
             Text(status).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(2).truncationMode(.tail)
                 .frame(height: 36, alignment: .topLeading)
-            HStack {
+            HStack(spacing: 12) {
                 Button("Copy") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)

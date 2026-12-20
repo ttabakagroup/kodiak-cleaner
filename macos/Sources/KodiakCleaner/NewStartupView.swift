@@ -127,7 +127,7 @@ struct NewStartupView: View {
                 }
             }
             .frame(minHeight: 200)
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Open Triggers") { state.finish(); model.page = .triggers }.kcButton(.secondary)
                 Spacer()
                 Button("Allow All") { state.allowAll() }.kcButton(.secondary).help("Lets every one of these start when you log in.")

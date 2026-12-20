@@ -200,7 +200,7 @@ struct ResourceWatchView: View {
                 SwitchRow(title: "Warn Me About Unusual Use",
                           help: "Half a minute after Kodiak Cleaner starts and every hour after, asks about programs using far more than in the two weeks before, like a driver writing 30 GB an hour.",
                           isOn: $model.settings.resourceUnusual)
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Caption("That's Normal remembers a program's level, so it's only asked about again if it climbs well past it.")
                     Spacer()
                     Button("Forget What's Normal") { forget() }.kcButton(.secondary)

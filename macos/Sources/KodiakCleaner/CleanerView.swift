@@ -54,7 +54,7 @@ struct CleanerView: View {
     }
 
     private var toolbar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             SearchField(text: $model.cleanerSearch, focusRequest: model.findRequest)
             Menu {
                 ForEach(sortOptions, id: \.0) { key, label in
@@ -134,7 +134,7 @@ struct CleanerView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             if let working = model.working {
                 ProgressView().controlSize(.small)
                 Text(working).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1)

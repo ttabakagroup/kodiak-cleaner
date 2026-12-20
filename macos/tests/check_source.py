@@ -186,8 +186,30 @@ def check_no_email(errors):
             errors.append(f"Email address in {path.relative_to(ROOT)}; use the contact form link instead")
 
 
+def check_button_room(errors):
+    """Room between buttons (Ted, 2026-12-20, as Windows' SpacingTests): a row holding two or more buttons sits 12 apart, and About
+    offers Report a Problem right under Check for Updates."""
+    import re
+    for path in swift_files():
+        text = path.read_text()
+        for m in re.finditer(r"HStack\((?:alignment: [.\w]+, )?spacing: ([1-9]|1[01])\) \{", text):
+            i, depth = m.end(), 1
+            while depth and i < len(text):
+                depth += (text[i] == "{") - (text[i] == "}")
+                i += 1
+            inner = re.sub(r"(VStack|HStack|Menu|ForEach)[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "", text[m.end():i])
+            if len(re.findall(r"\bButton\(|\bButton \{", inner)) >= 2:
+                line = text[:m.start()].count("\n") + 1
+                errors.append(f"{path.name}:{line}: buttons side by side sit 12 apart (HStack(spacing: 12))")
+    about = (ROOT / "Sources" / "KodiakCleaner" / "HomeAbout.swift").read_text()
+    body = about[about.index("struct AboutView"):]
+    if not (body.index("UpdateButtonView()") < body.index("ReportProblemCard()") < body.index('Card(title: "Your Plan")')):
+        errors.append("About: Report a Problem goes right under Check for Updates")
+
+
 def main():
     errors = []
+    check_button_room(errors)
     labels = check_title_case(errors)
     check_colors(errors)
     check_no_network(errors)

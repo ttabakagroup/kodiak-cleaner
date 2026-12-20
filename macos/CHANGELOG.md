@@ -3,6 +3,7 @@
 ## [0.8.45 Dev] - 2026-12-18
 
 ### New
+- About > Report a Problem, right under Check for Updates: Send Error Report (shows every word first and sends it to Ted only when you press Send), Save as ZIP and Send Feedback, as the Windows edition 0.9.78.
 - Safe Mode (Settings > Application), as the Windows edition 0.9.78: Restart in Safe Mode starts Kodiak Cleaner once with the settings that draw effects or run in the background paused (Window Style, Animations, Night Light, Text Size, window snapping, Ready Tools, Game Mode, Guard My Choices, new startup program pop-ups and Resource Watch), so you can find what makes it close unexpectedly. Your settings are kept: a bar at the top says why it's in Safe Mode, Paused Settings lists each one with the ones changed just before the problem first and Keep It Off, and Restart Normally brings the rest back. Start in Safe Mode makes every start a Safe Mode start, and Turn On Safe Mode After Crashes (on) starts in Safe Mode by itself after two starts in a row that closed unexpectedly. After an unexpected close, the pop-up offers Restart in Safe Mode too. From Terminal: --safe-mode.
 - Accent Color: any color you like, as the Windows edition 0.9.78. The + after the swatches opens Add a Color with Hue, Strength and Brightness sliders (or type a Color Code) and a live preview; your color becomes a swatch of its own (up to 8, right-click one to remove it). Where a color would make text or buttons hard to read in a scheme, it's made a little darker or lighter there.
 - Guard My Choices (Settings > Guards & Lock), as the Windows edition 0.9.78: the Startup Guard idea for your other choices. Privacy Guard turns a privacy switch you turned on back on when macOS or an update turns it off; Hosts File Guard tells you when another program changes the hosts file and offers Keep the Change or Put It Back; Browser Guard tells you when a browser gets a new extension, home page, start page or search engine. One switch for all of them, one for each guard, Check Now and Open Reports. They look a minute after Kodiak Cleaner starts and every 10 minutes while it's open or in the menu bar.
@@ -32,6 +33,7 @@
 - Even spacing everywhere: a status line or note with nothing to say yet no longer leaves a blank gap between the items around it.
 - Every color scheme now has the same rounded corners (Honey's), so changing the scheme changes only the colors.
 - Tools remember your choices between starts: Duplicate Finder's place, folders, minimum size and hidden files; Large Files' folder and size, with a new Show Up To (500, 1,000 or 5,000 files); Hash Checker's hash; Task Manager's sort, a new Update Speed (Every 2 Seconds, Every 6 Seconds or Paused) and Columns; Resource Watch's sort. Settings > Tools > Remember How Lists Are Sorted turns the sort memory off.
+- More room between buttons everywhere: buttons side by side sit 12 apart, as on Windows and Linux.
 
 ## [0.8.44 Dev] - 2026-12-17
 

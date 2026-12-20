@@ -137,7 +137,7 @@ struct UnusualUseView: View {
             }
             .frame(minHeight: 200)
             .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
-            HStack {
+            HStack(spacing: 12) {
                 Button("Change Warnings") { close { model.page = .resources } }.kcButton(.secondary)
                     .help("Resource Watch: turn these warnings off, or forget what you marked as normal.")
                 Spacer()

@@ -51,7 +51,7 @@ struct AccentPickerView: View {
                     (hue, strength, brightness) = CustomAccents.toHSL(hex)
                     brightness = min(max(brightness, 5), 95)
                 }
-            HStack {
+            HStack(spacing: 12) {
                 Spacer()
                 Button("Cancel") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 Button("Add Color") { add() }.kcButton(.primary).keyboardShortcut(.defaultAction)

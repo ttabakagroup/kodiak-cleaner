@@ -95,7 +95,7 @@ struct DueToolsView: View {
             .frame(minHeight: 180)
             .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
             LabeledCheckbox(title: "Run Them Automatically, Without Asking", isOn: $auto)
-            HStack {
+            HStack(spacing: 12) {
                 Button("Change Reminders") { close { model.settingsPage = .tools; model.page = .settings } }.kcButton(.secondary)
                 Spacer()
                 Button("Remind Me Tomorrow") { close {} }.kcButton(.secondary).keyboardShortcut(.cancelAction)

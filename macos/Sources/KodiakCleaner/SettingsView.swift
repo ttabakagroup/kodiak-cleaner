@@ -434,7 +434,7 @@ private struct ApplicationSettings: View {
                 }.labelsHidden().frame(width: 200)
             }
             PickerRow(title: "Where They're Kept", help: Paths.display(Paths.data)) {
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     if !model.settings.dataFolder.isEmpty {
                         Button("Use Default") { moveData(to: Paths.appSupport) }.kcButton(.secondary)
                             .help(Paths.display(Paths.appSupport))
@@ -454,7 +454,7 @@ private struct ApplicationSettings: View {
         // Safe Mode (Ted, 2026-12-20, as Windows 0.9.78 Settings > Advanced and Linux 0.8.52): one touch to restart with the risky settings
         // paused, the Start in Safe Mode switch, and Safe Mode by itself after start-up crashes. Rules in KodiakCore/SafeMode.swift.
         Card(title: "Safe Mode", subtitle: "Kodiak Cleaner's own Safe Mode, not the Mac's. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first.") {
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 if SafeMode.active {
                     Button("Restart Normally") { SafeModeApp.restartNormally(model) }.kcButton(.primary)
                 } else {
@@ -470,7 +470,7 @@ private struct ApplicationSettings: View {
         }
         Card(title: "Your Settings", subtitle: "All settings are saved in one file in your own Library folder.") {
             PickerRow(title: "Back Up Settings", help: "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first.") {
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Button("Restore Settings") {
                         guard let newest = AppSettings.newestBackup() else {
                             model.tell("No Settings Backup Yet", "Use Back Up Settings first.")
@@ -1116,7 +1116,7 @@ private struct SupporterSettings: View {
                     .foregroundStyle(theme.text)
             }
             TextField("Supporter Code", text: $code, prompt: Text("e.g. eyJpZCI6Ij…")).kcField()
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Button("Apply Code") {
                     let (result, _) = Supporter.verify(code)
                     if result == .valid {
@@ -1188,7 +1188,7 @@ private struct FeedbackSettings: View {
             }
             Text("Tell us what's working, what isn't, and what you'd like next. Missing a feature you'd like? Let us know and we'll look into it.")
                 .font(theme.body(13)).foregroundStyle(theme.text)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 // As Windows: only Send Feedback is filled; Report a Problem (was Report a Bug, 2026-12-10) also copies a short report.
                 Button("Send Feedback") { openLink(Feedback.link(kind: "feedback")) }.kcButton(.primary)
                 Button("Report a Problem") { status = model.reportProblem() }.kcButton(.secondary)
@@ -1216,7 +1216,7 @@ private struct FeedbackSettings: View {
                  : count == 1 ? "One error recorded on this Mac." : "\(count) errors recorded on this Mac.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             Caption("A report holds only what's needed to fix the error, never your files, folder names, user name or computer name. Save as ZIP makes a file you can attach to an email or the Contact Us form.")
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Button("Save Error Report as ZIP") {
                     let all = ErrorLog.loadAll()
                     errorStatus = all.isEmpty ? "No errors recorded, so there's nothing to save." : ErrorReports.saveZip(all)
@@ -1241,7 +1241,7 @@ private struct FeedbackSettings: View {
             Text("Want to help shape Kodiak Cleaner? Send Ted a usage report (which tools you use and how often) or a log report (the errors it logged) straight from here. You see every word before it goes, and it never includes your files, folders, name or anything that was found.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             Caption("Each button opens the whole report first. Nothing is sent until you press Send, and nothing is ever sent on its own.")
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Button("Send Usage Report") { model.sheet = .report(UsageReport.usage) }.kcButton(.secondary)
                     .help("Shows a report of which pages and tools you use and how often, with your version and macOS, and sends it to Ted when you press Send.")
                 Button("Send Log Report") { model.sheet = .report(UsageReport.log) }.kcButton(.secondary)
