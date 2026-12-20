@@ -62,7 +62,7 @@
             <StackPanel>
                 <TextBlock Text="Task Manager" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="What's running and what it uses: processes and what started them, network connections, and which program is holding a file open. Numbers update every 5 seconds while this page is open; Update Speed changes that." />
+                           Text="What's running and what it uses: processes and what started them, network connections, and which program is holding a file open. Numbers update every 2 seconds while this page is open; Update Speed changes that." />
             </StackPanel>
         </DockPanel>
 
@@ -72,7 +72,7 @@
                 <ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
             </Grid.ColumnDefinitions>
             <ToggleButton Grid.Column="0" Style="{StaticResource TileToggle}" IsChecked="{Binding FocusCpu}"
-                          ToolTip="Processor use of the whole PC over the last five minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Processor">
+                          ToolTip="Processor use of the whole PC over the last few minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Processor">
                 <StackPanel>
                     <TextBlock Text="Processor" Style="{StaticResource Caption}" />
                     <TextBlock Text="{Binding CpuTotal}" FontSize="18" Margin="0,2,0,4" />
@@ -81,7 +81,7 @@
                 </StackPanel>
             </ToggleButton>
             <ToggleButton Grid.Column="1" Style="{StaticResource TileToggle}" IsChecked="{Binding FocusMemory}"
-                          ToolTip="Memory in use over the last five minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Memory">
+                          ToolTip="Memory in use over the last few minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Memory">
                 <StackPanel>
                     <TextBlock Text="Memory" Style="{StaticResource Caption}" />
                     <TextBlock Text="{Binding MemoryTotal}" FontSize="18" Margin="0,2,0,4" TextTrimming="CharacterEllipsis" />
@@ -90,7 +90,7 @@
                 </StackPanel>
             </ToggleButton>
             <ToggleButton Grid.Column="2" Style="{StaticResource TileToggle}" IsChecked="{Binding FocusDisk}"
-                          ToolTip="Reading and writing by every process over the last five minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Disk">
+                          ToolTip="Reading and writing by every process over the last few minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Disk">
                 <StackPanel>
                     <TextBlock Text="Disk" Style="{StaticResource Caption}" />
                     <TextBlock Text="{Binding DiskTotal}" FontSize="18" Margin="0,2,0,4" />
@@ -99,7 +99,7 @@
                 </StackPanel>
             </ToggleButton>
             <ToggleButton Grid.Column="3" Style="{StaticResource TileToggle}" IsChecked="{Binding FocusGpu}"
-                          ToolTip="The busiest graphics engine over the last five minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Graphics">
+                          ToolTip="The busiest graphics engine over the last few minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Graphics">
                 <StackPanel>
                     <TextBlock Text="Graphics" Style="{StaticResource Caption}" />
                     <TextBlock Text="{Binding GpuTotal}" FontSize="18" Margin="0,2,0,4" />
@@ -108,7 +108,7 @@
                 </StackPanel>
             </ToggleButton>
             <ToggleButton Grid.Column="4" Style="{StaticResource TileToggle}" IsChecked="{Binding FocusNet}"
-                          ToolTip="Network traffic (as administrator) or open connections over the last five minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Network">
+                          ToolTip="Network traffic (as administrator) or open connections over the last few minutes. Click to show only the processes using it, busiest first; click again to show all." AutomationProperties.Name="Show What Uses Network">
                 <StackPanel>
                     <TextBlock Text="Network" Style="{StaticResource Caption}" />
                     <TextBlock Text="{Binding NetTotal}" FontSize="18" Margin="0,2,0,4" TextTrimming="CharacterEllipsis" />
@@ -471,7 +471,7 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="1.5*" />
                                 <DataGridTextColumn Header="Number" Binding="{Binding Pid}" Width="80" />
-                                <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" Width="*" />
+                                <DataGridTextColumn Header="Type" Binding="{Binding Kind}" Width="*" />
                                 <DataGridTextColumn Header="Location" Binding="{Binding Path}" Width="2*" />
                             </DataGrid.Columns>
                         </DataGrid>

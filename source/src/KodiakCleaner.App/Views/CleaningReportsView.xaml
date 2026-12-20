@@ -75,8 +75,8 @@
                             <DataGridTextColumn Header="Started From" Binding="{Binding From}" Width="1.2*" MinWidth="150" />
                             <DataGridTextColumn Header="Freed" Binding="{Binding Freed}" SortMemberPath="Bytes" Width="100" />
                             <DataGridTextColumn Header="Items" Binding="{Binding ItemCount}" Width="70" />
-                            <!-- Compared With Usual (Ted, 2026-12-06): this cleaning against the median of the ones before it. -->
-                            <DataGridTemplateColumn Header="Compared With Usual" Width="150" SortMemberPath="Bytes">
+                            <!-- Compared with Usual (Ted, 2026-12-06): this cleaning against the median of the ones before it. -->
+                            <DataGridTemplateColumn Header="Compared with Usual" Width="150" SortMemberPath="Bytes">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding CompareText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">

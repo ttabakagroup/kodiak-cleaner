@@ -99,20 +99,24 @@ public static class ListSorts
 }
 
 /// <summary>
-/// Task Manager's Update Speed (Ted, 2026-12-19): how often its numbers and lists change. They come from the one shared sampler
-/// (every 5 seconds, <see cref="Tools.ResourceWatch.ResourceWatcher.Interval"/>), so Slow uses every third sample and Paused none.
+/// Task Manager's Update Speed (Ted, 2026-12-19; the same four choices on Windows, Linux and Mac, Ted 2026-12-20): how often its numbers
+/// and lists change. While the page is open it asks the shared sampler for a snapshot every <see cref="BaseSeconds"/> and shows one in
+/// <see cref="OneIn"/>. Every 2 Seconds is the usual choice; the own-use guard can still slow it down when Kodiak Cleaner gets busy.
 /// </summary>
-public enum UpdateSpeed { Normal, Slow, Paused }
+public enum UpdateSpeed { Fast, Normal, Slow, Paused }
 
 public static class UpdateSpeeds
 {
     public const UpdateSpeed Default = UpdateSpeed.Normal;
+    /// <summary>Seconds between the snapshots the page asks for while it's open.</summary>
+    public static int BaseSeconds(UpdateSpeed s) => s == UpdateSpeed.Fast ? 1 : 2;
     /// <summary>Samples used: 1 in this many (0 = none).</summary>
-    public static int OneIn(UpdateSpeed s) => s switch { UpdateSpeed.Normal => 1, UpdateSpeed.Slow => 3, _ => 0 };
+    public static int OneIn(UpdateSpeed s) => s switch { UpdateSpeed.Fast or UpdateSpeed.Normal => 1, UpdateSpeed.Slow => 3, _ => 0 };
     public static string Label(UpdateSpeed s) => s switch
     {
-        UpdateSpeed.Normal => "Every 5 Seconds",
-        UpdateSpeed.Slow => "Every 15 Seconds",
+        UpdateSpeed.Fast => "Every Second",
+        UpdateSpeed.Normal => "Every 2 Seconds",
+        UpdateSpeed.Slow => "Every 6 Seconds",
         _ => "Paused",
     };
     public static UpdateSpeed Parse(string? text) => Enum.TryParse<UpdateSpeed>(text, true, out var s) && Enum.IsDefined(s) ? s : Default;

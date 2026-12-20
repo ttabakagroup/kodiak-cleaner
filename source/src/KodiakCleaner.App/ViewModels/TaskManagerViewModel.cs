@@ -56,9 +56,9 @@ public sealed class ProcessRow : ObservableObject
     public string GpuText => Gpu < 0.05 ? "" : Gpu.ToString(Gpu < 10 ? "0.0" : "0", CultureInfo.CurrentCulture) + "%";
     public string NetText => Net is { } n ? TaskManagerViewModel.Rate(n) : Connections == 0 ? "" : Connections == 1 ? "1 connection" : $"{Connections} connections";
 
-    /// <summary>Recent processor and memory samples for the details pane's graphs (5 minutes at one sample every 5 seconds).</summary>
-    public RollingValues CpuHistory { get; } = new(60);
-    public RollingValues MemoryHistory { get; } = new(60);
+    /// <summary>Recent processor and memory samples for the details pane's graphs (5 minutes at Every 2 Seconds).</summary>
+    public RollingValues CpuHistory { get; } = new(RollingValues.GraphPoints);
+    public RollingValues MemoryHistory { get; } = new(RollingValues.GraphPoints);
 
     public void Update(LiveProcess p, double? net, int connections)
     {
@@ -114,6 +114,9 @@ public sealed class ProcessRow : ObservableObject
 /// <summary>A fixed number of the latest values, oldest first, for the small graphs.</summary>
 public sealed class RollingValues
 {
+    /// <summary>Points in each Task Manager graph: 5 minutes at Every 2 Seconds, the usual Update Speed.</summary>
+    public const int GraphPoints = 150;
+
     private readonly double[] _values;
     private int _start, _count;
     public RollingValues(int capacity) => _values = new double[capacity];
@@ -175,7 +178,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
     private readonly Action<string> _navigate;
     private readonly Dictionary<(int, long), ProcessRow> _rows = new();
     private readonly SystemUsage _usage = new();
-    private IDisposable? _subscription;
+    private ResourceWatcher.LiveSubscription? _subscription;
     private Dictionary<int, List<ServiceInProcess>> _services = new();
     private DateTime _servicesRead = DateTime.MinValue;
     private Dictionary<int, (ulong Sent, ulong Received)>? _lastTcp;
@@ -249,7 +252,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
         if (visible && _subscription is null)
         {
             _usage.CpuPercent();
-            _subscription = TaskManagerTools.Watcher.Subscribe(OnSample);
+            _subscription = TaskManagerTools.Watcher.Subscribe(OnSample, Every);
         }
         else if (!visible && _subscription is not null)
         {
@@ -289,11 +292,11 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
     public string GpuTotal { get => _gpuTotal; private set => Set(ref _gpuTotal, value); }
     public string NetTotal { get => _netTotal; private set => Set(ref _netTotal, value); }
     public string ProcessCount { get => _processCount; private set => Set(ref _processCount, value); }
-    public RollingValues CpuGraph { get; } = new(60);
-    public RollingValues MemoryGraph { get; } = new(60);
-    public RollingValues DiskGraph { get; } = new(60);
-    public RollingValues GpuGraph { get; } = new(60);
-    public RollingValues NetGraph { get; } = new(60);
+    public RollingValues CpuGraph { get; } = new(RollingValues.GraphPoints);
+    public RollingValues MemoryGraph { get; } = new(RollingValues.GraphPoints);
+    public RollingValues DiskGraph { get; } = new(RollingValues.GraphPoints);
+    public RollingValues GpuGraph { get; } = new(RollingValues.GraphPoints);
+    public RollingValues NetGraph { get; } = new(RollingValues.GraphPoints);
     private int _graphVersion;
     /// <summary>Changes after every sample so the graphs redraw.</summary>
     public int GraphVersion { get => _graphVersion; private set => Set(ref _graphVersion, value); }
@@ -311,7 +314,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
     /// <summary>From the sampler's thread: the extra reads (network, services) happen here too, then the page updates once.</summary>
     private void OnSample(LiveSnapshot snapshot)
     {
-        // Update Speed (Ted, 2026-12-19): Slow uses every third sample, Paused none after the first.
+        // Update Speed (Ted, 2026-12-19/20): Every Second and Every 2 Seconds use each sample, Every 6 Seconds every third, Paused none after the first.
         var oneIn = UpdateSpeeds.OneIn(UpdateSpeed);
         var n = Interlocked.Increment(ref _samplesSeen);
         if (n > 1 && (oneIn == 0 || n % oneIn != 0)) return;
@@ -1122,9 +1125,17 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
     public UpdateSpeed UpdateSpeed
     {
         get => _updateSpeed;
-        set { if (Set(ref _updateSpeed, value)) { ToolMemory.Put("taskmanager.speed", value); OnPropertyChanged(nameof(IsPaused)); } }
+        set
+        {
+            if (!Set(ref _updateSpeed, value)) return;
+            ToolMemory.Put("taskmanager.speed", value);
+            OnPropertyChanged(nameof(IsPaused));
+            if (_subscription is not null) _subscription.Every = Every;
+        }
     }
     public bool IsPaused => UpdateSpeed == UpdateSpeed.Paused;
+    /// <summary>How often the open page asks for a snapshot (Paused asks for nothing extra).</summary>
+    private TimeSpan? Every => UpdateSpeed == UpdateSpeed.Paused ? null : TimeSpan.FromSeconds(UpdateSpeeds.BaseSeconds(UpdateSpeed));
     public IReadOnlyList<SpeedOption> UpdateSpeedChoices { get; } =
         Enum.GetValues<UpdateSpeed>().Select(s => new SpeedOption(s, UpdateSpeeds.Label(s))).ToList();
 

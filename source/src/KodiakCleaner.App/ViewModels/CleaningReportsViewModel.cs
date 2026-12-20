@@ -38,7 +38,7 @@ public sealed class CleaningRunRow
         : "Cleaned";
     public string Details => DetailText.Lines(("What", What), ("When", WhenText), ("Started From", From),
         (Record.ScanOnly ? "Would Free" : "Freed", $"{ByteSize.Format(Record.Bytes)} from {TargetRun.Plural(Record.Files, "file")}"),
-        ("Result", Result), ("Compared With Usual", CompareText), ("Run As Administrator", Record.Administrator ? "Yes" : "No"),
+        ("Result", Result), ("Compared with Usual", CompareText), ("Run As Administrator", Record.Administrator ? "Yes" : "No"),
         ("Problems", string.Join("\n", Record.Problems)));
 
     public static string SourceText(CleaningSource s) => s switch

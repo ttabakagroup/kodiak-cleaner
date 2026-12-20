@@ -239,7 +239,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" Width="140" />
+                            <DataGridTextColumn Header="Type" Binding="{Binding Kind}" Width="140" />
                             <DataGridTemplateColumn Header="Impact" Width="80" SortMemberPath="ImpactLevel">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>

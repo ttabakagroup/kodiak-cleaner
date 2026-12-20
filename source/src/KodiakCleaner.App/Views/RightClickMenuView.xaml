@@ -58,7 +58,7 @@
                     <DataGridTextColumn Header="Name" Binding="{Binding Title}" Width="2*" />
                     <DataGridTextColumn Header="Entry Name" Binding="{Binding EntryName}" Width="1.5*" />
                     <DataGridTextColumn Header="Shows On" Binding="{Binding Place}" Width="*" />
-                    <DataGridTextColumn Header="Kind" Binding="{Binding KindText}" Width="Auto" />
+                    <DataGridTextColumn Header="Type" Binding="{Binding KindText}" Width="Auto" />
                     <DataGridTextColumn Header="From" Binding="{Binding Source}" Width="Auto" />
                     <DataGridTextColumn Header="Program File" Binding="{Binding File}" Width="2*" />
                     <DataGridTemplateColumn Header="On" Width="80" CanUserResize="False" HeaderStyle="{StaticResource CheckColumnHeader}">

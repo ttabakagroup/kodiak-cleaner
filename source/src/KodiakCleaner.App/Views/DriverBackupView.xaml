@@ -120,7 +120,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Device" Binding="{Binding Description}" SortMemberPath="Description" Width="3*" />
                         <DataGridTextColumn Header="Maker" Binding="{Binding Provider}" Width="2*" />
-                        <DataGridTextColumn Header="Kind" Binding="{Binding ClassName}" Width="*" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding ClassName}" Width="*" />
                         <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="Auto" MinWidth="110" />
                         <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="Auto" MinWidth="100" />
                         <DataGridTextColumn Header="Package" Binding="{Binding PublishedName}" Width="Auto" MinWidth="100" />

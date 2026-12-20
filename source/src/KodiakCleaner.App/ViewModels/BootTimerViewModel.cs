@@ -24,7 +24,7 @@ public sealed class BootItemViewModel : ObservableObject
     public string Processor => Item.CpuMs > 0 ? BootTimer.Format(TimeSpan.FromMilliseconds(Item.CpuMs)) : "";
     public string Disk => Item.DiskBytes > 0 ? ByteSize.Format(Item.DiskBytes) : "";
     public string Delay => Item.DelayMs > 0 ? BootTimer.Format(TimeSpan.FromMilliseconds(Item.DelayMs)) : "";
-    public string Details => DetailText.Lines(("Name", Name), ("Kind", Kind), ("Program", Item.Path), ("Startup Entry", Item.StartupName),
+    public string Details => DetailText.Lines(("Name", Name), ("Type", Kind), ("Program", Item.Path), ("Startup Entry", Item.StartupName),
         ("Started", Started), ("Processor Time", Processor), ("Disk Read and Written", Disk), ("Windows Measured a Delay Of", Delay), ("Impact", Impact));
 
     private System.Windows.Media.ImageSource? _icon;

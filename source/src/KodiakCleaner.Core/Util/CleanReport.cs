@@ -192,7 +192,7 @@ public static class CleanReportWriter
 
     private static IEnumerable<(string Name, string Value)> Facts(CleanReport r)
     {
-        yield return ("Kind", r.ScanOnly ? "Scan only: nothing was changed" : "Cleaning");
+        yield return ("Type", r.ScanOnly ? "Scan only: nothing was changed" : "Cleaning");
         yield return ("Started", r.Started.ToString("dddd, d MMMM yyyy, HH:mm:ss"));
         yield return ("Took", Duration(r.Finished - r.Started));
         if (r.Command.Length > 0) yield return ("Command", r.Command);

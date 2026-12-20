@@ -45,6 +45,12 @@ public sealed class ResourceWatcher : IDisposable
     private DateTime _lastMinuteWrite, _lastProgramsSave;
     private bool _lastSeenDirty;
     private TimeSpan _interval = Interval;
+    /// <summary>What the own-use guard allows: <see cref="Interval"/> normally, longer while Kodiak Cleaner itself is busy.</summary>
+    private TimeSpan _guardInterval = Interval;
+    private readonly List<LiveSubscription> _live = new();
+
+    /// <summary>The quickest a live page may ask for (Task Manager's Every Second).</summary>
+    public static readonly TimeSpan FastestInterval = TimeSpan.FromSeconds(1);
     private readonly int _ownPid = Environment.ProcessId;
 
     /// <summary>Minute rows are written in batches this often (fewer, larger writes; at most this much is lost if the PC loses power).</summary>
@@ -127,30 +133,85 @@ public sealed class ResourceWatcher : IDisposable
         }
     }
 
-    /// <summary>Live numbers for a page (Task Manager, Resource Watch's own Now view). Dispose the result to stop.</summary>
-    public IDisposable Subscribe(Action<LiveSnapshot> onSample)
+    /// <summary>
+    /// Live numbers for a page (Task Manager, Resource Watch's own Now view). Dispose the result to stop. Set
+    /// <see cref="LiveSubscription.Every"/> to sample faster than every 5 seconds while the page is open (Task Manager's Update
+    /// Speed, Ted 2026-12-20); the own-use guard still slows everything down when Kodiak Cleaner itself gets busy.
+    /// </summary>
+    public LiveSubscription Subscribe(Action<LiveSnapshot> onSample, TimeSpan? every = null)
     {
+        var sub = new LiveSubscription(this, onSample, every);
         lock (_lock)
         {
             Sampled += onSample;
             _subscribers++;
+            _live.Add(sub);
+            ApplyIntervalLocked();
             UpdateTimer();
         }
-        return new Unsubscriber(() =>
-        {
-            lock (_lock)
-            {
-                Sampled -= onSample;
-                _subscribers--;
-                UpdateTimer();
-            }
-        });
+        return sub;
     }
 
-    private sealed class Unsubscriber(Action a) : IDisposable
+    /// <summary>How often snapshots are taken now.</summary>
+    public TimeSpan CurrentInterval { get { lock (_lock) return _interval; } }
+
+    /// <summary>The interval to use: the guard's when it has slowed down, otherwise the quickest a live page asked for (never under 1 s).</summary>
+    public static TimeSpan Effective(TimeSpan guard, IEnumerable<TimeSpan?> wanted)
     {
-        private Action? _a = a;
-        public void Dispose() { _a?.Invoke(); _a = null; }
+        if (guard > Interval) return guard;
+        var quickest = wanted.Where(w => w is not null).Select(w => w!.Value).DefaultIfEmpty(Interval).Min();
+        return quickest < FastestInterval ? FastestInterval : quickest < guard ? quickest : guard;
+    }
+
+    private void ApplyIntervalLocked()
+    {
+        var want = Effective(_guardInterval, _live.Select(l => l.Every));
+        if (want == _interval) return;
+        _interval = want;
+        _timer?.Change(_interval, _interval);
+    }
+
+    public sealed class LiveSubscription : IDisposable
+    {
+        private ResourceWatcher? _owner;
+        private readonly Action<LiveSnapshot> _onSample;
+        private TimeSpan? _every;
+
+        internal LiveSubscription(ResourceWatcher owner, Action<LiveSnapshot> onSample, TimeSpan? every)
+        {
+            _owner = owner;
+            _onSample = onSample;
+            _every = every;
+        }
+
+        /// <summary>How often this page wants a snapshot; null takes the usual 5 seconds.</summary>
+        public TimeSpan? Every
+        {
+            get => _every;
+            set
+            {
+                if (_owner is not { } o) return;
+                lock (o._lock)
+                {
+                    _every = value;
+                    o.ApplyIntervalLocked();
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_owner is not { } o) return;
+            _owner = null;
+            lock (o._lock)
+            {
+                o.Sampled -= _onSample;
+                o._subscribers--;
+                o._live.Remove(this);
+                o.ApplyIntervalLocked();
+                o.UpdateTimer();
+            }
+        }
     }
 
     private void UpdateTimer()
@@ -263,10 +324,10 @@ public sealed class ResourceWatcher : IDisposable
             _gpu.Dispose();
             _gpu = null;
         }
-        if (d.Interval != _interval)
+        if (d.Interval != _guardInterval)
         {
-            _interval = d.Interval;
-            _timer?.Change(_interval, _interval);
+            _guardInterval = d.Interval;
+            ApplyIntervalLocked();
         }
         return d.TrimMemory;
     }

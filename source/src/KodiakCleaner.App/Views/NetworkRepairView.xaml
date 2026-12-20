@@ -113,7 +113,7 @@
                           ItemsSource="{Binding Adapters}" PreviewMouseWheel="Inner_PreviewMouseWheel" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="300">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Adapter" Binding="{Binding Name}" SortMemberPath="Name" Width="*" />
-                        <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" Width="Auto" MinWidth="90" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Kind}" Width="Auto" MinWidth="90" />
                         <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="Auto" MinWidth="110" />
                         <DataGridTextColumn Header="Addresses" Binding="{Binding Addresses}" Width="*" />
                         <DataGridTextColumn Header="Router" Binding="{Binding Gateway}" Width="Auto" MinWidth="120" />

@@ -155,7 +155,7 @@
                                 <TextBox Text="{Binding Step, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
                         </Grid>
-                        <TextBlock Text="Number In Order Of" Style="{StaticResource SettingTitle}" Margin="0,10,0,4" />
+                        <TextBlock Text="Number in Order Of" Style="{StaticResource SettingTitle}" Margin="0,10,0,4" />
                         <ComboBox ItemsSource="{Binding OrderChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Order}" />
                         <TextBlock Text="Only ticked files are numbered." Style="{StaticResource Caption}" Margin="0,4,0,0" />
 
