@@ -918,6 +918,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     /// <summary>Night Light (Ted, 2026-12-19): a blue-light filter over Light, Medium or Dark.</summary>
+    /// <summary>Liquid Glass Accent (Ted, 2026-12-20): glass buttons, switches, chips and card edges in the accent color.</summary>
+    public bool LiquidAccent
+    {
+        get => S.LiquidAccent;
+        set => Apply(value, v => { S.LiquidAccent = v; ThemeManager.Apply(); });
+    }
+
     public bool NightLight
     {
         get => S.NightLight;

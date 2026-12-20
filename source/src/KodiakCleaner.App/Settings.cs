@@ -354,6 +354,10 @@ public sealed class Settings
     public string Accent { get; set; } = "";
     /// <summary>Colors added with the + after the accent swatches, as #RRGGBB in the order added (Ted, 2026-12-20). [Appearance] CustomAccents.</summary>
     public List<string> CustomAccents { get; set; } = new();
+
+    /// <summary>Liquid Glass Accent (Ted, 2026-12-20): buttons, switches, chips and card edges as clear, pearly glass in the accent color.
+    /// [Appearance] LiquidAccent. Core <see cref="KodiakCleaner.Core.Appearance.LiquidAccent"/>.</summary>
+    public bool LiquidAccent { get; set; }
     /// <summary>Text Size in percent (Ted, 2026-10-24): every window scaled by it, on top of Windows' display scaling. See <see cref="TextScale"/>.</summary>
     public int TextSize { get; set; } = KodiakCleaner.Core.Util.TextSize.Default;
     /// <summary>Settings › Appearance › Size (Ted, 2026-12-10): Compact, Medium (default) or Large, [Appearance] Size.</summary>
@@ -824,6 +828,7 @@ public sealed class Settings
         GlassBackdrop = Enum.TryParse<KodiakCleaner.Core.Appearance.GlassBackdrop>(ini.Get("Appearance", "GlassBackdrop"), ignoreCase: true, out var gb) && Enum.IsDefined(gb) ? gb : GlassBackdrop;
         Accent = AccentColors.Migrate(ini.Get("Appearance", "Accent") ?? Accent);
         CustomAccents = KodiakCleaner.Core.Appearance.CustomAccents.Parse(ini.Get("Appearance", "CustomAccents"));
+        LiquidAccent = ini.GetBool("Appearance", "LiquidAccent", LiquidAccent);
         Animations = ini.GetBool("Appearance", "Animations", Animations);
         AnimationSpeed = KodiakCleaner.Core.Appearance.AnimationSpeed.Normalize(ini.Get("Appearance", "AnimationSpeed"));
         FollowWindowsAnimations = ini.GetBool("Appearance", "FollowWindowsAnimations", FollowWindowsAnimations);
@@ -1062,6 +1067,7 @@ public sealed class Settings
         ini.Set("Appearance", "GlassBackdrop", GlassBackdrop.ToString());
         ini.Set("Appearance", "Accent", Accent);
         ini.Set("Appearance", "CustomAccents", KodiakCleaner.Core.Appearance.CustomAccents.Format(CustomAccents));
+        ini.Set("Appearance", "LiquidAccent", LiquidAccent);
         ini.Set("Appearance", "Animations", Animations);
         ini.Set("Appearance", "AnimationSpeed", AnimationSpeed);
         ini.Set("Appearance", "FollowWindowsAnimations", FollowWindowsAnimations);

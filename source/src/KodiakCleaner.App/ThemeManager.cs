@@ -74,6 +74,7 @@ public static partial class ThemeManager
         if (NightLightOn) WarmColors(theme, s.NightLightWarmth);
         ScheduleNightLight();
         ApplyWindowLook(theme);
+        ApplyLiquidAccent(theme, s.LiquidAccent);
         AddConcentricRadii(theme);
         Application.Current.Resources.MergedDictionaries[0] = theme;
 
@@ -178,6 +179,26 @@ public static partial class ThemeManager
         if (paint.Radius is double r) theme["Radius"] = new CornerRadius(r);
         if (paint.RadiusCard is double rc) theme["RadiusCard"] = new CornerRadius(rc);
         PointerLight = paint.PointerLight;
+    }
+
+    /// <summary>
+    /// Liquid Glass Accent (Ted, 2026-12-20): with the switch on, PrimaryFill, ButtonFill, ToggleOnFill, KnobOn, ChipFill, SegmentOnFill
+    /// and their edges are Core <see cref="KodiakCleaner.Core.Appearance.LiquidAccent"/>'s glass, and the card edge its pearly rim;
+    /// with it off (or High Contrast on) each is the solid color it replaces, so Controls.xaml always has them.
+    /// </summary>
+    private static void ApplyLiquidAccent(ResourceDictionary theme, bool on)
+    {
+        on = on && !SystemParameters.HighContrast;
+        if (!on)
+        {
+            foreach (var (key, off) in KodiakCleaner.Core.Appearance.LiquidAccent.Keys) theme[key] = theme[off];
+            return;
+        }
+        var colors = new Dictionary<string, string>();
+        foreach (var key in theme.Keys.OfType<string>())
+            if (theme[key] is System.Windows.Media.SolidColorBrush b) colors[key] = b.Color.ToString();
+        foreach (var (key, fill) in KodiakCleaner.Core.Appearance.LiquidAccent.Paint(colors, IsDark)) theme[key] = Fill(fill);
+        theme["CardBorder"] = Fill(KodiakCleaner.Core.Appearance.LiquidAccent.CardEdge(colors, IsDark));
     }
 
     /// <summary>Liquid Glass: a soft light on the card under the pointer (Views/CardLight).</summary>

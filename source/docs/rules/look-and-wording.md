@@ -1,4 +1,4 @@
-# Look, Wording and Pop-Ups
+﻿# Look, Wording and Pop-Ups
 
 Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: colors, themes, Title Case, names, logo, sidebar, window size, accessibility, text size, pop-ups, menus, notices' look.
 
@@ -15,6 +15,11 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Color Code box, live Button/switch/link preview from `AccentColors.ShadesOf`, Add Color). Core `CustomAccents` keeps up to 8 as #RRGGBB in
   [Appearance] CustomAccents (kept by Use Defaults); a custom accent is saved in Accent as its #RRGGBB. Right-click one: Remove This Color (the
   scheme's own accent takes over if it was in use). Shades still go through `AccentShades.For`, so any color passes AA. Linux and Mac have the same.
+- Liquid Glass Accent (Ted, 2026-12-20: "available in any color, just a toggle"): a switch under the accent swatches, [Appearance] LiquidAccent.
+  Controls.xaml draws buttons, switches, chips and picked segments from ButtonFill/ButtonEdge, PrimaryFill/PrimaryEdge, ToggleOnFill/ToggleOnEdge/KnobOn,
+  ChipFill and SegmentOnFill (never Primary/Surface directly); ThemeManager.ApplyLiquidAccent sets them to the solid colors, or with the switch on to
+  Core `LiquidAccent`'s see-through gradients (labels 4.5:1, knob 3:1, `LiquidAccentTests`) plus a pearly CardBorder. Separate from Window Style's
+  Liquid Glass. Off under High Contrast. Linux (themes.liquid_accent) and Mac (Themes.liquidAccent) use the same numbers.
 - About is its own sidebar entry under Settings (Ted's choice), not a page inside the Settings sidebar.
 - Slogan (`AppInfo.Slogan`, Ted's exact words): "Not a Crap Cleaner. A Cleaner App, Built Around What Matters."
 - `why-it-was-made.md` is Ted's own story. Change its wording only when Ted asks (0.8.4: light edit, no em dashes, "Kodiak Cleaner"

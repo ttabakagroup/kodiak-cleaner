@@ -260,9 +260,11 @@
     </Style>
 
     <!-- Buttons -->
+    <!-- ButtonFill/ButtonEdge, PrimaryFill/PrimaryEdge, ToggleOnFill/ToggleOnEdge/KnobOn, ChipFill and SegmentOnFill are the solid colors
+         they're named after, or glass with Settings > Appearance > Liquid Glass Accent on (ThemeManager.ApplyLiquidAccent). -->
     <Style TargetType="Button">
-        <Setter Property="Background" Value="{DynamicResource Surface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="Background" Value="{DynamicResource ButtonFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonEdge}" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="Padding" Value="16,7" />
@@ -296,17 +298,17 @@
 
     <!-- Primary button: Chestnut (Honey) / Ice (Glacier); the border lights up in the accent on hover. -->
     <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{DynamicResource Primary}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryEdge}" />
         <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource Primary}" />
+                <Setter Property="Background" Value="{DynamicResource PrimaryFill}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{DynamicResource Primary}" />
+                <Setter Property="Background" Value="{DynamicResource PrimaryFill}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -693,9 +695,9 @@
                             <Setter Property="Opacity" Value="0.45" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource ToggleOn}" />
-                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource ToggleOn}" />
-                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Surface}" />
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource ToggleOnFill}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource ToggleOnEdge}" />
+                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource KnobOn}" />
                             <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0" />
                         </Trigger>
@@ -781,7 +783,7 @@
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceAlt}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Surface}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SegmentOnFill}" />
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
@@ -807,7 +809,7 @@
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceAlt}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Surface}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SegmentOnFill}" />
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
@@ -827,7 +829,7 @@
 
     <!-- Chip / badge ("Supporter", "Dev", "Supporter Theme") -->
     <Style x:Key="Chip" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource ChipBg}" />
+        <Setter Property="Background" Value="{DynamicResource ChipFill}" />
         <Setter Property="CornerRadius" Value="{DynamicResource Radius}" />
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="VerticalAlignment" Value="Center" />
