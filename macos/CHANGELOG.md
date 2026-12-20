@@ -1,6 +1,6 @@
 # Kodiak Cleaner for Mac Changelog
 
-## [0.8.45 Dev] - 2026-12-18
+## [0.8.45 Dev] - 2026-12-20
 
 ### New
 - About > Report a Problem, right under Check for Updates: Send Error Report (shows every word first and sends it to Ted only when you press Send), Save as ZIP and Send Feedback, as the Windows edition 0.9.78.

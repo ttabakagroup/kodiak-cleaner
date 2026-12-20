@@ -1,6 +1,6 @@
 # Kodiak Cleaner for Mac Privacy Policy
 
-**Effective date:** December 14, 2026
+**Effective date:** December 20, 2026
 
 Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This policy explains exactly what it does with your information. The short version: nothing leaves your Mac unless you choose to send a report, after reading every word of it.
 
@@ -8,6 +8,7 @@ Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This pol
 
 - Your settings are saved in `~/Library/Application Support/Kodiak Cleaner/Settings.json`.
 - Triggers History and its backup copies are saved in `~/Library/Application Support/Kodiak Cleaner/Backups`.
+- Error reports, in `Logs/Errors`, keep each error inside Kodiak Cleaner or one of its tools (and a crash of Kodiak Cleaner itself): when, which tool, the error and where in Kodiak Cleaner's code, and the last few pages and tools you opened. Your home folder, user name, computer name, other file and folder names, email addresses and network addresses are removed before it's saved. The newest 100 are kept, for 90 days. They are never sent anywhere unless you send an Error Report yourself; Copy Error Report and Save as ZIP only put it on your clipboard or Desktop.
 - Each cleaning's total and the amount each item freed are saved in `Cleaning Records` (the newest 200) to compare cleanings with the usual amount. When Big Cleaning Safeguard backs up a big cleaning first, its files go in one ZIP in `Backups/Big Cleanings`, readable only by you, and are deleted after 7 days.
 - Step times: how long each tool's jobs took (the job's name, the date and the seconds, never your files) are kept in `Logs/Step Times.csv` so the Time Guide can show your averages. The newest 5000 stay. Delete the file to clear them.
 - Paused tasks: written only when you quit Kodiak Cleaner with Pause and Resume Later, in `~/Library/Application Support/Kodiak Cleaner/Paused Tasks.json`: which tool, the task, how far it got and what it needs to carry on (the folder it was scanning, and for Hash Checker the files and hashes already worked out). Removed once resumed or forgotten, and forgotten after 7 days unless you change that in Settings > General > Running Tasks.
@@ -24,11 +25,11 @@ Kodiak Cleaner for Mac is made by Ted Tabaka, an independent developer. This pol
 
 ## What Is Never Collected
 
-Kodiak Cleaner for Mac has no telemetry, analytics, crash reporting, ads or accounts. It never sends anything about you, your Mac or what it finds on its own.
+Kodiak Cleaner for Mac has no telemetry, analytics, automatic crash reporting, ads or accounts. It never sends anything about you, your Mac or what it finds on its own.
 
-## Usage Reports and Log Reports
+## Usage Reports, Log Reports and Error Reports
 
-Settings > Contact & Feedback > Send a Report Directly lets you send Ted a usage report or a log report, only if you want to. Each button first shows the whole report, every word that would be sent. A usage report holds your Kodiak Cleaner version, macOS version, a few settings (on or off, never paths or names) and the usage counts above. A log report holds your version, macOS and the errors from the activity log in the last 14 days, and under Advanced this month's whole activity log. Your home folder, user name and computer name are replaced first; your files, folders and anything that was found are never included. You can add a note and, if you'd like a reply, your email address. Nothing is sent until you press Send. The report then goes over HTTPS to the Kodiak Cleaner website, which emails it to Ted and keeps nothing itself. To have a report you sent deleted, ask through the contact form.
+Settings > Contact & Feedback > Send a Report Directly lets you send Ted a usage report or a log report, and Send Error Report (there, in About > Report a Problem and in the pop-up shown after an error) an error report, only if you want to. Each button first shows the whole report, every word that would be sent. A usage report holds your Kodiak Cleaner version, macOS version, a few settings (on or off, never paths or names) and the usage counts above. A log report holds your version, macOS and the errors from the activity log in the last 14 days, and under Advanced this month's whole activity log. Your home folder, user name and computer name are replaced first; your files, folders and anything that was found are never included. An error report holds only the errors you chose from Error Reports (or the one the pop-up names), as described above, with your version and macOS. You can add a note and, if you'd like a reply, your email address. Nothing is sent until you press Send. The report then goes over HTTPS to the Kodiak Cleaner website, which emails it to Ted and keeps nothing itself. To have a report you sent deleted, ask through the contact form.
 
 ## Going Online
 
