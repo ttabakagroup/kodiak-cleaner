@@ -15,12 +15,14 @@ final class KeepListState: ObservableObject {
     /// Choose What Starts (Ted, 2026-12-19): programs grouped with every place they start from, and which program each row is.
     @Published var programs: [StartupGuard.Program] = []
     @Published var groupOf: [String: String] = [:]
+    /// Who signed each program (Ted, 2026-12-20), read in the background when the list loads.
+    @Published var publisherInfo: [String: Publishers.Info] = [:]
     var lastLook: Date?
 
     /// Screenshots only: sample rows instead of this Mac's launch agents.
     var sample: [KeepList.Candidate]?
 
-    var items: [KeepList.Candidate] { sample ?? KeepList.candidates(triggers) }
+    var items: [KeepList.Candidate] { sample ?? KeepList.candidates(triggers, publishers: publisherInfo) }
 
     func load(then: (() -> Void)? = nil) {
         Task.detached(priority: .userInitiated) {
@@ -30,14 +32,17 @@ final class KeepListState: ObservableObject {
             for g in programs { for p in g.now where byPlace[p.key] == nil { byPlace[p.key] = g.groupKey } }
             var groupOf: [String: String] = [:]
             for t in found { if let c = KeepList.candidate(t), let g = byPlace[StartupGuard.key(t)] { groupOf[c.id] = g } }
+            let info = Dictionary(found.filter { KeepList.candidate($0) != nil }.map { ($0.program, Publishers.of($0.program)) },
+                                  uniquingKeysWith: { a, _ in a })
             await MainActor.run {
                 let state = KeepListState.shared
+                state.publisherInfo = info
                 state.triggers = found
                 state.programs = programs
                 state.groupOf = groupOf
                 ComebackState.shared.blocks = StartupGuard.Blocks.load()
                 state.keep = KeepList.load()
-                if !state.keep.observe(KeepList.candidates(found), now: Date()).isEmpty { state.keep.save() }
+                if !state.keep.observe(KeepList.candidates(found, publishers: info), now: Date()).isEmpty { state.keep.save() }
                 state.loaded = true
                 then?()
             }
@@ -92,6 +97,19 @@ final class KeepListState: ObservableObject {
         } else {
             ComebackState.shared.letStart(list)
         }
+    }
+
+    /// Allow This Publisher (Ted, 2026-12-20): everything the publisher signed may start, now and when it's new.
+    func allowPublishers(_ chosen: [String], _ on: Bool) {
+        let list = Array(Set(chosen.filter { !$0.isEmpty }))
+        guard !list.isEmpty else {
+            AppModel.shared.tell("No Publisher", "These programs aren't signed, so there's no publisher to allow. Tick Allowed for each one instead.")
+            return
+        }
+        for p in list where keep.allowPublisher(p, on, now: Date()) {
+            ActivityLog.log("Choose What Starts", "\(on ? "Allowed publisher" : "No longer allowed publisher") '\(p)'")
+        }
+        keep.save()
     }
 
     func keepAllOn() {
@@ -160,12 +178,16 @@ struct KeepListView: View {
         if let p = state.program(c), let b = guardState.blocks.find(p.groupKey) {
             return "Startup Guard On" + (b.timesStopped > 0 ? " (Stopped \(b.timesStopped)x)" : "")
         }
+        if c.isKodiak { return "Kodiak App, Always Allowed" }
         return c.on ? "Starts by Itself" : "Turned Off"
     }
 
+    private func byPublisher(_ c: KeepList.Candidate) -> Bool { c.isKodiak || state.keep.isAllowedPublisher(c.publisher) }
+
     private func hover(_ c: KeepList.Candidate) -> String {
-        guard let p = state.program(c) else { return c.program }
-        return p.places.map { "\($0.location): \($0.name) (\($0.present && $0.on ? "starts now" : $0.present ? "turned off" : "gone"))" }.joined(separator: "\n")
+        let publisher = c.publisher.isEmpty ? "" : "\nPublisher: \(c.publisher)"
+        guard let p = state.program(c) else { return c.program + publisher }
+        return p.places.map { "\($0.location): \($0.name) (\($0.present && $0.on ? "starts now" : $0.present ? "turned off" : "gone"))" }.joined(separator: "\n") + publisher
     }
 
     var body: some View {
@@ -201,11 +223,24 @@ struct KeepListView: View {
                                                  set: { state.keep.reviewDays = Int($0) ?? KeepList.defaultReviewDays; state.keep.save() }))
                         .fixedSize()
                 }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Allowed Publishers").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                    Caption("Everything signed by these publishers may start with this Mac and never asks when it's new. Kodiak apps are always allowed. To add one, right-click a program and choose Allow This Publisher.")
+                    if state.keep.allowedPublishers.isEmpty { Caption("No publishers are allowed yet.") }
+                    ForEach(state.keep.allowedPublishers, id: \.self) { p in
+                        HStack {
+                            Text(p).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1)
+                            Spacer()
+                            Button("Remove") { state.allowPublishers([p], false) }.kcButton(.secondary).accessibilityLabel("Remove \(p)")
+                        }
+                    }
+                }
                 Caption(guardState.guardText)
             }
             HStack(spacing: 0) {
                 Text("Name").frame(width: 220, alignment: .leading)
                 Text("For").frame(width: 90, alignment: .leading)
+                Text("Publisher").frame(width: 150, alignment: .leading)
                 Text("Status").frame(width: 170, alignment: .leading)
                 Text("Came Back").frame(width: 80, alignment: .leading)
                 Text("Last Change").frame(maxWidth: .infinity, alignment: .leading)
@@ -220,19 +255,23 @@ struct KeepListView: View {
                     Caption("Nothing of yours starts by itself. Launch daemons and Apple's own always start.").padding(20)
                 }
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, c in
-                    let kept = state.keep.isKept(c)
                     let p = state.program(c)
                     let never = p.map { blocks.find($0.groupKey) != nil } ?? false
+                    let kept = !never && state.keep.isKept(c)
+                    let locked = byPublisher(c)
                     HStack(spacing: 0) {
                         Text(c.name).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).frame(width: 220, alignment: .leading)
                         Text(c.kind == Trigger.Kind.userAgent.rawValue ? "You" : "All Users").font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 90, alignment: .leading)
+                        Text(c.publisher.isEmpty ? (c.isKodiak ? "Kodiak" : "Unknown") : c.publisher).font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1).frame(width: 150, alignment: .leading)
                         Text(status(c)).font(theme.body(12)).foregroundStyle(c.on ? theme.text : theme.muted).lineLimit(1).frame(width: 170, alignment: .leading)
                         Text(p?.cameBackText ?? "").font(theme.body(12)).foregroundStyle(theme.text).frame(width: 80, alignment: .leading)
                         Text(state.keep.latest(c.id).map(KeepList.describe) ?? "").font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Toggle("Allowed: \(c.name)", isOn: Binding(get: { kept }, set: { state.setAllowed([c], $0) }))
-                            .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 70)
-                            .help("Allowed: it may start with this Mac.")
+                            .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 70).disabled(locked)
+                            .help(c.isKodiak ? "A Kodiak app: always allowed."
+                                  : locked ? "Allowed because \(c.publisher) is an allowed publisher. Remove it under Advanced to choose one by one."
+                                  : "Allowed: it may start with this Mac.")
                         let canGuard = p.map { never || $0.cameBackBefore || state.keep.latest(c.id)?.cameBack == true } ?? false
                         Toggle("Startup Guard: \(c.name)", isOn: Binding(get: { never }, set: { v in if let p { state.setNever([p], v) } }))
                             .toggleStyle(KCCheckboxStyle()).labelsHidden().frame(width: 110).disabled(!canGuard)
@@ -245,6 +284,9 @@ struct KeepListView: View {
                     .accessibilityElement(children: .contain)
                     .contextMenu {
                         Button("Allow to Start") { state.setAllowed([c], true) }
+                        Button("Allow This Publisher") { state.allowPublishers([c.publisher], true) }
+                        if state.keep.isAllowedPublisher(c.publisher) { Button("Stop Allowing This Publisher") { state.allowPublishers([c.publisher], false) } }
+                        Divider()
                         if let p, !never, p.cameBackBefore || state.keep.latest(c.id)?.cameBack == true {
                             Button("Turn On Startup Guard") { state.setNever([p], true) }
                         }
@@ -259,6 +301,7 @@ struct KeepListView: View {
                     HStack(spacing: 0) {
                         Text(p.name).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).frame(width: 220, alignment: .leading)
                         Text("").frame(width: 90)
+                        Text("").frame(width: 150)
                         Text(never ? "Startup Guard On" : p.now.isEmpty ? "Not in Startup Now" : "Starts by Itself").font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 170, alignment: .leading)
                         Text(p.cameBackText).font(theme.body(12)).foregroundStyle(theme.text).frame(width: 80, alignment: .leading)
                         Spacer(minLength: 0).frame(maxWidth: .infinity)
@@ -282,7 +325,7 @@ struct KeepListView: View {
             }
         }
         .padding(24)
-        .frame(width: 1080, height: 680)
+        .frame(width: 1180, height: 700)
         .background(theme.bg)
         .onAppear { if state.sample == nil { state.load() } }
     }

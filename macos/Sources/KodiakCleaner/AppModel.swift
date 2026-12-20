@@ -117,7 +117,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -128,6 +128,7 @@ enum SheetKind: Identifiable, Equatable {
         case .keepList: return "keep-list"
         case .cleaningReports: return "cleaning-reports"
         case .keepReview: return "keep-review"
+        case .newStartup: return "new-startup"
         case .usbHistory: return "usb-history"
         case .beta: return "beta"
         case .donation: return "donation"
@@ -747,6 +748,7 @@ final class AppModel: ObservableObject {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
             startDueWatch()
+            NewStartupState.shared.start()   // New Startup Programs: a minute after start, then every 10 minutes (Ted 2026-12-20)
             UnusualUseWatch.shared.start()
             HiddenActivityWatch.shared.start()
             RunningTasks.startWatching()   // times each job for the Time Guide (Windows 0.9.57.3)

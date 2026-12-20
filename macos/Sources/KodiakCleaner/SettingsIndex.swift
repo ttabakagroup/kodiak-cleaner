@@ -19,6 +19,7 @@ enum SettingsIndex {
         (.general, false, "Remind Me to Support Kodiak Cleaner at Startup", ""),
         (.general, false, "Show the Beta Notice at Startup", "Reminds you this is test software each time it opens."),
         (.general, false, "Show What's New After Updates", "Opens the list of changes the first time a new version starts."),
+        (.general, false, "Tell Me About New Startup Programs", "If a program has added itself to startup, a pop-up lists it so you can allow it, allow its publisher, turn it off or delete it. Kodiak apps and programs from an allowed publisher don't ask."),
         (.general, false, "Warn Me When a Drive Is Almost Full", "If a drive drops below the amount you pick here, a notification says so once; click it to open the Cleaner. A small drive is warned about when less than a fifth of it is free."),
         (.general, true, "Running Tasks", "What happens when you quit Kodiak Cleaner while a tool is still scanning, checking or cleaning."),
         (.general, false, "Ask Before Closing During a Task", "Kodiak Cleaner doesn't quit in the middle of a task. It asks first: Pause and Resume Later saves where a scan or check is and carries on the next time it opens, Cancel Task and Close stops it cleanly, and Keep Running leaves it open. Tasks that are changing things, like cleaning or wiping, can't be paused."),

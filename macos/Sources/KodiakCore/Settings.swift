@@ -6,6 +6,8 @@ public struct AppSettings: Codable, Equatable {
     // General
     public var showBetaNotice = true
     public var showWhatsNew = true
+    /// Tell Me About New Startup Programs (Ted, 2026-12-20; Windows NotifyNewStartup): a pop-up for launch agents that are new.
+    public var notifyNewStartup = true
     /// The menu bar icon (the Windows edition's system tray icon, Ted 2026-12-06): on at first.
     public var showMenuBarIcon = true
     /// Close to the Menu Bar (the Windows edition's Close to System Tray): closing the window keeps Kodiak Cleaner running.
@@ -214,6 +216,7 @@ public struct AppSettings: Codable, Equatable {
         }
         showBetaNotice = get(.showBetaNotice, d.showBetaNotice)
         showWhatsNew = get(.showWhatsNew, d.showWhatsNew)
+        notifyNewStartup = get(.notifyNewStartup, d.notifyNewStartup)
         showMenuBarIcon = get(.showMenuBarIcon, d.showMenuBarIcon)
         closeToMenuBar = get(.closeToMenuBar, d.closeToMenuBar)
         minimizeToMenuBar = get(.minimizeToMenuBar, d.minimizeToMenuBar)

@@ -14,10 +14,15 @@ public struct KeepList: Codable, Equatable, Sendable {
         public var program: String
         public var on: Bool
         public var isSystem: Bool
+        /// Who signed the program (Publishers.swift, checked signature); "" when unsigned. Allowed publishers start without asking.
+        public var publisher = ""
+        /// One of the Kodiak apps (Ted, 2026-12-20): always allowed, like Apple's own.
+        public var isKodiak = false
         public var id: String { KeepList.idOf(kind, key) }
 
-        public init(kind: String, key: String, name: String, program: String, on: Bool, isSystem: Bool) {
+        public init(kind: String, key: String, name: String, program: String, on: Bool, isSystem: Bool, publisher: String = "", isKodiak: Bool = false) {
             self.kind = kind; self.key = key; self.name = name; self.program = program; self.on = on; self.isSystem = isSystem
+            self.publisher = publisher; self.isKodiak = isKodiak
         }
     }
 
@@ -47,6 +52,8 @@ public struct KeepList: Codable, Equatable, Sendable {
     public static let reviewChoices = [3, 7, 14, 30, 0]
 
     public var kept: [String] = []
+    /// Allowed publishers (Ted, 2026-12-20). Optional so a keep-list.json from before still loads.
+    public var publishers: [String]?
     public var turnedOff: [TurnedOff] = []
     public var reviewDays = KeepList.defaultReviewDays
     public var setUp: Double?
@@ -78,7 +85,38 @@ public struct KeepList: Codable, Equatable, Sendable {
 
     // MARK: The list
 
-    public func isKept(_ c: Candidate) -> Bool { c.isSystem || kept.contains { $0.uppercased() == c.id } }
+    public func isKept(_ c: Candidate) -> Bool { c.isSystem || c.isKodiak || isKeptItself(c) || isAllowedPublisher(c.publisher) }
+
+    /// Allowed by its own tick, not because it's Apple's, a Kodiak app or from an allowed publisher.
+    public func isKeptItself(_ c: Candidate) -> Bool { kept.contains { $0.uppercased() == c.id } }
+
+    public var allowedPublishers: [String] { publishers ?? [] }
+
+    public func isAllowedPublisher(_ publisher: String) -> Bool {
+        let p = publisher.trimmingCharacters(in: .whitespaces).lowercased()
+        return !p.isEmpty && allowedPublishers.contains { $0.trimmingCharacters(in: .whitespaces).lowercased() == p }
+    }
+
+    /// Adds the publisher to (or takes it off) the allowed publishers. Returns true when the list changed.
+    @discardableResult
+    public mutating func allowPublisher(_ publisher: String, _ allow: Bool, now: Date) -> Bool {
+        let p = publisher.trimmingCharacters(in: .whitespaces)
+        guard !p.isEmpty else { return false }
+        let had = isAllowedPublisher(p)
+        var list = allowedPublishers.filter { $0.trimmingCharacters(in: .whitespaces).lowercased() != p.lowercased() }
+        if allow { list.append(p) }
+        publishers = list.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        if setUp == nil { setUp = now.timeIntervalSince1970 }
+        return had != allow
+    }
+
+    /// One of the Kodiak apps (Ted, 2026-12-20): the program (or its app) is named Kodiak AND its app's bundle identifier is a
+    /// Kodiak one (app.kodiak...). A program that only calls itself Kodiak isn't let through.
+    public static func isKodiakProgram(_ program: String, bundleID: String?) -> Bool {
+        let parts = program.split(separator: "/").map(String.init)
+        let named = parts.contains { $0.lowercased().hasPrefix("kodiak") && ($0.hasSuffix(".app") || $0 == parts.last) }
+        return named && (bundleID?.lowercased().hasPrefix("app.kodiak") ?? false)
+    }
 
     public mutating func keep(_ c: Candidate, _ keep: Bool, now: Date) {
         kept.removeAll { $0.uppercased() == c.id }
@@ -195,8 +233,14 @@ public struct KeepList: Codable, Equatable, Sendable {
         return Candidate(kind: t.kind.rawValue, key: t.label, name: t.name, program: t.program, on: on, isSystem: false)
     }
 
-    public static func candidates(_ triggers: [Trigger]) -> [Candidate] {
-        triggers.compactMap(candidate).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    public static func candidates(_ triggers: [Trigger], publishers: [String: Publishers.Info] = [:]) -> [Candidate] {
+        triggers.compactMap(candidate).map { c in
+            var c = c
+            // Kodiak Cleaner's own agents (Startup Guard is already left out) are always allowed.
+            if let info = publishers[c.program] { c.publisher = info.publisher; c.isKodiak = info.isKodiak }
+            if c.key.lowercased().hasPrefix("app.kodiakcleaner.") { c.isKodiak = true }
+            return c
+        }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     /// Turns candidates on or off through Triggers.change (backed up and in Triggers History; never deleted) and records each

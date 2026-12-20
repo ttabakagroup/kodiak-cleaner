@@ -276,6 +276,8 @@ private struct GeneralSettings: View {
             }
             SwitchRow(title: "Show What's New After Updates", help: "Opens the list of changes the first time a new version starts.",
                       isOn: $model.settings.showWhatsNew)
+            SwitchRow(title: "Tell Me About New Startup Programs", help: "If a program has added itself to startup, a pop-up lists it so you can allow it, allow its publisher, turn it off or delete it. Kodiak apps and programs from an allowed publisher don't ask.",
+                      isOn: $model.settings.notifyNewStartup)
             PickerRow(title: "Warn Me When a Drive Is Almost Full", help: "If a drive drops below the amount you pick here, a notification says so once; click it to open the Cleaner. A small drive is warned about when less than a fifth of it is free.") {
                 Picker("Warn Me When a Drive Is Almost Full", selection: Binding(get: { LowSpace.normalize(model.settings.lowSpaceGB) },
                                                                                 set: { model.settings.lowSpaceGB = $0 })) {
