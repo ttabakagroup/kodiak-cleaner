@@ -108,6 +108,7 @@ public static class SafeMode
     [
         new("Appearance", "WindowStyle", "Solid", "Solid", "Window Style", "Settings › Appearance"),
         new("Appearance", "Animations", "0", "1", "Animations", "Settings › Appearance"),
+        new("Appearance", "LiquidAccent", "0", "0", "Liquid Glass Accent", "Settings › Appearance"),
         new("Appearance", "NightLight", "0", "0", "Night Light", "Settings › Appearance"),
         new("Appearance", "RainbowProgress", "0", "1", "Rainbow Progress", "Settings › Appearance"),
         new("Appearance", "TextSize", "100", "100", "Text Size", "Settings › Appearance"),
