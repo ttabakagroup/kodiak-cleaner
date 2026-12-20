@@ -94,7 +94,7 @@
                 <Button DockPanel.Dock="Right" Content="Show Advanced Cleaning" Command="{Binding ToggleAdvancedCommand}" Margin="12,0,0,0" />
                 <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource AccentText}"
                            VerticalAlignment="Center" Margin="0,0,10,0" />
-                <TextBlock Text="{Binding AdvancedHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBlock tc:Gaps.HideWhenEmpty="True" Text="{Binding AdvancedHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
 

@@ -51,7 +51,7 @@
                     <views:TaskClock Margin="0,6,0,0" />
                     <DockPanel Margin="0,4,0,0" MinHeight="24">
                         <Button DockPanel.Dock="Right" Content="Open File Location" Command="{Binding ShowKitCommand}" Margin="12,0,0,0" />
-                        <TextBlock Text="{Binding MakeResult}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding MakeResult}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </DockPanel>
                 </StackPanel>
             </Border>
@@ -147,11 +147,11 @@
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="On Your New PC" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="{Binding KitSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding KitSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
                     </DockPanel>
                     <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
-                    <TextBlock Text="{Binding RestoreResult}" TextWrapping="Wrap" Margin="0,4,0,0" MinHeight="20" />
+                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding RestoreResult}" TextWrapping="Wrap" Margin="0,4,0,0" MinHeight="20" />
                     <WrapPanel Margin="0,8,0,0">
                         <Button Command="{Binding OpenRecordCommand}" Margin="0,0,8,0" ToolTip="Everything the old PC had, in your browser">
                             <StackPanel Orientation="Horizontal">

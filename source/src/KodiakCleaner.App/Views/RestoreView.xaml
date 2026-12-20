@@ -65,7 +65,7 @@
                             <Button Content="Configure…" Command="{Binding OpenProtectionCommand}" Margin="0" />
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" />
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
                                        Text="Make one right before a big install: Windows keeps these until it needs the space, much longer than Point-in-Time Restore's 72 hours." />
                             <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
@@ -153,7 +153,7 @@
                             </StackPanel>
                             <StackPanel Margin="0,0,24,0">
                                 <TextBlock Text="Point-in-Time Restore" Style="{StaticResource SectionTitle}" />
-                                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                 <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
                                            Visibility="{Binding SetByOrganization, Converter={StaticResource BoolToVis}}"
                                            Text="Your organization manages these settings, so they can't be changed here." />

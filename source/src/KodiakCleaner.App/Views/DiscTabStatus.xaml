@@ -50,7 +50,7 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Open Log" Command="{Binding OpenLastLogCommand}" Margin="12,0,0,0" VerticalAlignment="Center"
                             Visibility="{Binding HasLog, Converter={StaticResource BoolToVis}}" ToolTip="Every step of the last run and the exact error, if any." />
-                    <TextBlock Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock local:Gaps.HideWhenEmpty="True" Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
                 <local:RainbowProgress Part="Done" Margin="-15,-11" Visibility="{Binding JustDone, Converter={StaticResource BoolToVis}}" />
             </Grid>

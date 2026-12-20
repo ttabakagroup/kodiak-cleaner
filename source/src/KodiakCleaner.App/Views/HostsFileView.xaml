@@ -53,7 +53,7 @@
             </Button>
         </DockPanel>
 
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <TextBlock views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Top" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,12" />
 
         <Border Style="{StaticResource Card}" Padding="8">
             <DataGrid x:Name="Grid" views:Placeholder.Title="No Entries"

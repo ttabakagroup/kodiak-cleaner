@@ -42,7 +42,7 @@
                 </StackPanel>
                 <StackPanel>
                     <TextBlock Text="Mount an Image" Style="{StaticResource SectionTitle}" Margin="0,0,0,4" />
-                    <TextBlock Text="{Binding DrivesSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    <TextBlock local:Gaps.HideWhenEmpty="True" Text="{Binding DrivesSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                 </StackPanel>
             </DockPanel>
         </Border>

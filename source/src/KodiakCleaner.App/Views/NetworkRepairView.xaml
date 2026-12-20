@@ -34,7 +34,7 @@
                     </Button>
                     <StackPanel>
                         <TextBlock Text="Your Connection" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     </StackPanel>
                 </DockPanel>
                 <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
@@ -42,7 +42,7 @@
                 <DockPanel Margin="0,8,0,0" MinHeight="24">
                     <Button DockPanel.Dock="Right" Content="Restart Now" Command="{Binding RestartCommand}" Margin="12,0,0,0"
                             Visibility="{Binding RestartNeeded, Converter={StaticResource BoolToVis}}" />
-                    <TextBlock Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
             </StackPanel>
         </Border>
@@ -135,7 +135,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="0,6">
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding Result}" Style="{StaticResource Caption}" Width="220" TextWrapping="Wrap" Margin="12,2,0,0" />
+                                <TextBlock views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Right" Text="{Binding Result}" Style="{StaticResource Caption}" Width="220" TextWrapping="Wrap" Margin="12,2,0,0" />
                                 <!-- The box sits beside the text (not around it), so the explanations wrap: the CheckBox template lays content out unbounded. -->
                                 <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsChecked}" VerticalAlignment="Top" Margin="0,1,8,0"
                                           AutomationProperties.Name="{Binding Title}" />

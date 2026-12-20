@@ -68,7 +68,7 @@
                     Visibility="{Binding CanStop, Converter={StaticResource BoolToVis}}" />
         </DockPanel>
 
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,8" />
+        <TextBlock views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,8" />
         <ProgressBar DockPanel.Dock="Top" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,0,0,12"
                      IsIndeterminate="{Binding HasPercent, Converter={StaticResource Not}}"
                      Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
@@ -107,7 +107,7 @@
                             </DockPanel>
                             <TextBlock Text="Quick Scan reads what each drive reports about itself in a few seconds. Deep Scan also reads every sector, to find places that can't be read. Neither writes anything to your drives."
                                        TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-                            <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding ScanNotice}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource WarnText}"
                                        Visibility="{Binding HasScanNotice, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
@@ -122,14 +122,14 @@
                                        Foreground="{DynamicResource AccentText}" />
                             <TextBlock Text="Scheduled Scans" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
                         </DockPanel>
-                        <TextBlock Text="{Binding ScheduleSummary}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="30,4,0,0" />
+                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ScheduleSummary}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="30,4,0,0" />
 
                         <DockPanel Style="{StaticResource SettingRow}" Margin="30,12,0,0">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding QuickScheduled}"
                                       AutomationProperties.Name="Quick Scan on a Schedule" />
                             <StackPanel Margin="0,0,24,0">
                                 <TextBlock Text="Quick Scan on a Schedule" Style="{StaticResource SettingTitle}" />
-                                <TextBlock Text="{Binding QuickScheduleNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding QuickScheduleNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>
                         <WrapPanel Margin="30,8,0,0" IsEnabled="{Binding QuickScheduled}">
@@ -144,7 +144,7 @@
                                       IsEnabled="{Binding CanScheduleDeep}" AutomationProperties.Name="Deep Scan on a Schedule" />
                             <StackPanel Margin="0,0,24,0">
                                 <TextBlock Text="Deep Scan on a Schedule" Style="{StaticResource SettingTitle}" />
-                                <TextBlock Text="{Binding DeepScheduleNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding DeepScheduleNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </DockPanel>
                         <WrapPanel Margin="30,8,0,0" IsEnabled="{Binding DeepScheduled}">
@@ -229,7 +229,7 @@
                         </WrapPanel>
                         <StackPanel>
                             <TextBlock Text="New Drive Errors" FontWeight="SemiBold" Foreground="{DynamicResource WarnText}" />
-                            <TextBlock Text="{Binding ChangesSummary}" TextWrapping="Wrap" Foreground="{DynamicResource WarnText}" Margin="0,4,0,0" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ChangesSummary}" TextWrapping="Wrap" Foreground="{DynamicResource WarnText}" Margin="0,4,0,0" />
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -356,7 +356,7 @@
                                        Foreground="{DynamicResource AccentText}" />
                             <TextBlock Text="Changes Since the Last Check" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
                         </DockPanel>
-                        <TextBlock Text="{Binding ChangesSummary}" TextWrapping="Wrap" Margin="30,8,0,10" />
+                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ChangesSummary}" TextWrapping="Wrap" Margin="30,8,0,10" />
                         <DataGrid ItemsSource="{Binding Changes}" IsReadOnly="True" AutoGenerateColumns="False" MaxHeight="300"
                                   PreviewMouseWheel="Inner_PreviewMouseWheel"
                                   views:Placeholder.Title="Nothing Changed"

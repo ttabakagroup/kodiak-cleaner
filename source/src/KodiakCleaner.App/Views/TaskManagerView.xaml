@@ -169,7 +169,7 @@
 
                     <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" TextWrapping="Wrap" Margin="8,4,8,8" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Top" Text="{Binding Summary}" TextWrapping="Wrap" Margin="8,4,8,8" />
                             <DataGrid x:Name="ProcessGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsReadOnly="True"
                                       views:Placeholder.Title="Reading What's Running" views:Placeholder.Text="Processes show here a few seconds after the page opens."
                                       VirtualizingPanel.ScrollUnit="Pixel" CanUserSortColumns="True" Sorting="Grid_Sorting"
@@ -350,7 +350,7 @@
                                     <TextBlock Text="Memory, last five minutes" Style="{StaticResource FieldLabel}" />
                                     <views:UsageGraph Height="40" Values="{Binding SelectedGraphs.MemoryHistory}" Version="{Binding GraphVersion}" Maximum="0"
                                                       Stroke="{DynamicResource Primary}" Fill="{DynamicResource AccentTint}" />
-                                    <TextBlock Text="{Binding HistoryNote}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" />
+                                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding HistoryNote}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" />
                                     <views:UsageGraph Height="40" Values="{Binding LongCpu}" Capacity="360" Maximum="100"
                                                       Stroke="{DynamicResource Primary}" Fill="{DynamicResource AccentTint}"
                                                       Visibility="{Binding HasLongHistory, Converter={StaticResource BoolToVis}}" />
@@ -452,7 +452,7 @@
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                             <TextBlock Text="{Binding LockTarget}" FontFamily="Consolas" FontSize="12" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding LockSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding LockSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                             <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                             <!-- What it is doing now and how long that usually takes (Ted, 2026-12-09). -->
                             <views:TaskClock Margin="0,6,0,0" />
@@ -486,7 +486,7 @@
                 <Border Style="{StaticResource Card}" Padding="8">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
-                            <TextBlock Text="{Binding ConnectionSummary}" TextWrapping="Wrap" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ConnectionSummary}" TextWrapping="Wrap" />
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
                                        Visibility="{Binding NetworkNeedsAdmin, Converter={StaticResource BoolToVis}}"
                                        Text="How much each program sends and receives is measured only when Kodiak Cleaner runs as administrator." />
@@ -529,7 +529,7 @@
                                           Command="{Binding ToggleReplaceCommand}" AutomationProperties.Name="Open with Ctrl+Shift+Esc" />
                                 <StackPanel Margin="0,0,24,0">
                                     <TextBlock Text="Open with Ctrl+Shift+Esc" Style="{StaticResource SettingTitle}" />
-                                    <TextBlock Text="{Binding ReplaceNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ReplaceNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                 </StackPanel>
                             </DockPanel>
                             <DockPanel Style="{StaticResource SettingRow}">

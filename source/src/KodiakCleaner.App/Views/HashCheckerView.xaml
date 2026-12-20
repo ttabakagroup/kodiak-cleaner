@@ -46,7 +46,7 @@
                     </StackPanel>
                     <TextBlock Text="Expected Hashes" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Bottom" Text="{Binding ListSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock local:Gaps.HideWhenEmpty="True" DockPanel.Dock="Bottom" Text="{Binding ListSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 <TextBox Text="{Binding ExpectedText, UpdateSourceTrigger=PropertyChanged, Delay=250}" AcceptsReturn="True" TextWrapping="NoWrap"
                          FontFamily="Consolas" FontSize="12" MinHeight="64" MaxHeight="110" VerticalContentAlignment="Top"
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
@@ -92,7 +92,7 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock local:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="8,0,8,8">
                     <TextBlock Text="{Binding SearchSummary}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
@@ -181,7 +181,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <TextBlock Text="{Binding CheckDetails}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <TextBlock local:Gaps.HideWhenEmpty="True" Text="{Binding CheckDetails}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
                             </StackPanel>
                             </Border>
                         </DataTemplate>

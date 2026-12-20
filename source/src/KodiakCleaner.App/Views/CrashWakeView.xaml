@@ -31,7 +31,7 @@
                     </Button>
                     <StackPanel>
                         <TextBlock Text="What Happened" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         <TextBlock Text="{Binding LastWake}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                     </StackPanel>
                 </DockPanel>
@@ -113,7 +113,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
                 <DockPanel Visibility="{Binding ShowAwake, Converter={StaticResource BoolToVis}}">
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding AwakeNote}" TextWrapping="Wrap" Margin="8,4,8,8" />
+                    <TextBlock views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Top" Text="{Binding AwakeNote}" TextWrapping="Wrap" Margin="8,4,8,8" />
                     <DataGrid x:Name="AwakeGrid" views:Placeholder.Title="Nothing Keeping It Awake" views:Placeholder.Text="Programs, drivers and services that keep the PC or screen awake right now show here."
                               ItemsSource="{Binding Awake}" IsReadOnly="True" AutoGenerateColumns="False">
                         <DataGrid.Columns>

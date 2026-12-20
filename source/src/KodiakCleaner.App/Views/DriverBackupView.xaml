@@ -30,13 +30,13 @@
                         </StackPanel>
                     </Button>
                     <StackPanel>
-                        <TextBlock Text="{Binding Summary}" Style="{StaticResource SectionTitle}" TextWrapping="Wrap" />
+                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" Style="{StaticResource SectionTitle}" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding LastBackup}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                     </StackPanel>
                 </DockPanel>
                 <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                 <views:TaskClock Margin="0,6,0,0" />
-                <TextBlock Text="{Binding Result}" TextWrapping="Wrap" MinHeight="20" Margin="0,4,0,0" />
+                <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Result}" TextWrapping="Wrap" MinHeight="20" Margin="0,4,0,0" />
             </StackPanel>
         </Border>
 

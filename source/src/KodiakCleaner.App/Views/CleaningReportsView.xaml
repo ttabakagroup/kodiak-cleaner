@@ -47,7 +47,7 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                         <TextBlock Text="Cleanings" Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                     </StackPanel>
                     <DataGrid views:Placeholder.Title="No Cleanings Yet"
                               views:Placeholder.Text="Each cleaning shows here once it has run: from the Cleaner page, a schedule, the tray icon, Windows startup or the command line. If you searched or filtered, nothing matches."
@@ -148,7 +148,7 @@
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="{Binding ItemsTitle}" Style="{StaticResource SectionTitle}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding ItemsSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ItemsSummary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                             <TextBlock Text="{Binding Problems}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,4,0,0"
                                        Visibility="{Binding HasProblems, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>

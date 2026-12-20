@@ -30,7 +30,7 @@
                     <Button DockPanel.Dock="Left" Command="{Binding RefreshDrivesCommand}" ToolTip="Refresh Drives" VerticalAlignment="Center" Margin="0,0,16,0">
                         <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" />
                     </Button>
-                    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
                 <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                 <views:TaskClock Margin="0,6,0,0" />
@@ -67,7 +67,7 @@
                     <TextBlock DockPanel.Dock="Right" Text="{Binding TickedText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
                     <views:SearchBox Text="{Binding Search}" Placeholder="Search by name or folder" />
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Result}" TextWrapping="Wrap" Margin="8,8,8,4" />
+                <TextBlock views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Bottom" Text="{Binding Result}" TextWrapping="Wrap" Margin="8,8,8,4" />
                 <DataGrid x:Name="Grid" views:Placeholder.Title="No Deleted Files Listed" views:Placeholder.Action="Find Deleted Files"
                           views:Placeholder.Command="{Binding ScanCommand}"
                           views:Placeholder.Text="Deleted files show here after you click Find Deleted Files, with their chance of coming back."

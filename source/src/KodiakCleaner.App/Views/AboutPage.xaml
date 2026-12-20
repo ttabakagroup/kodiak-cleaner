@@ -101,7 +101,7 @@
                         <TextBlock Text="&#xE72E;" Style="{StaticResource Icon}" Margin="0,0,10,0" />
                         <TextBlock Text="Privacy" Style="{StaticResource SectionTitle}" />
                     </StackPanel>
-                    <TextBlock Text="{Binding PrivacySummary}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding PrivacySummary}" TextWrapping="Wrap" Margin="0,10,0,0" />
                     <Button Content="Privacy Policy" Command="{Binding PrivacyPolicyCommand}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="-8,8,0,0" />
                 </StackPanel>
             </Border>
@@ -151,7 +151,7 @@
                 </StackPanel>
             </Button>
             <TextBlock Text="{Binding ChangelogHeading}" Style="{StaticResource SectionTitle}" />
-            <TextBlock Text="{Binding ChangelogNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12" />
+            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ChangelogNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12" />
             <ItemsControl ItemsSource="{Binding ShownReleases}" ItemTemplate="{StaticResource ReleaseTemplate}" Focusable="False" />
         </StackPanel>
     </Grid>

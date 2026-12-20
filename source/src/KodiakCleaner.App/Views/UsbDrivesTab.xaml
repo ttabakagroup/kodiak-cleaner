@@ -456,7 +456,7 @@
                                     <RadioButton GroupName="UsbStart" Style="{StaticResource Segment}" Content="Small (1 MB)" IsChecked="{Binding SmallStart}" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="{Binding StartChoiceNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock local:Gaps.HideWhenEmpty="True" Text="{Binding StartChoiceNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                         </StackPanel>
                         <DockPanel Style="{StaticResource SettingRow}">
                             <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding QuickFormat}" AutomationProperties.Name="Quick Format" />

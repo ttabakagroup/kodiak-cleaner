@@ -99,7 +99,7 @@
             </Border.Style>
             <StackPanel>
                 <TextBlock Text="Timing This Start" Style="{StaticResource SectionTitle}" Margin="0,0,0,8" />
-                <TextBlock Text="{Binding Progress}" TextWrapping="Wrap" />
+                <TextBlock tc:Gaps.HideWhenEmpty="True" Text="{Binding Progress}" TextWrapping="Wrap" />
                 <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsMeasuring, Converter={StaticResource BoolToVisHidden}}" />
                 <tc:TaskClock Margin="0,6,0,0" />
             </StackPanel>
@@ -211,7 +211,7 @@
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="What Slowed the Start" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock tc:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         </StackPanel>
                     </DockPanel>
                     <DataGrid tc:Placeholder.Title="No Timing Yet" tc:Placeholder.Text="Programs that slowed the start show here after you click Restart and Time." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="True"

@@ -136,3 +136,26 @@ public class SameCornersInEverySchemeTests
         Assert.All(radii, r => Assert.Equal("Radius=10;RadiusCard=16", r.Radii));
     }
 }
+
+/// <summary>Even spacing (Ted, 2026-12-20): a status line that wraps and can be empty collapses while empty
+/// (Gaps.HideWhenEmpty), unless it binds its own Visibility or keeps a fixed slot (MinHeight), so it never leaves a blank gap.</summary>
+public class EvenSpacingTests
+{
+    [Fact]
+    public void EmptyStatusLinesLeaveNoGap()
+    {
+        var app = Repo.File("src", "KodiakCleaner.App");
+        var tag = new System.Text.RegularExpressions.Regex(
+            "<TextBlock [^>]*Text=\"\\{Binding [A-Za-z.]*(Summary|Status|StatusText|Note|Message|Hint|Progress|Result|Info|Detail|Details)\\}\"[^>]*>");
+        var bad = new List<string>();
+        foreach (var file in Directory.GetFiles(app, "*.xaml", SearchOption.AllDirectories))
+        {
+            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") || file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")) continue;
+            foreach (System.Text.RegularExpressions.Match m in tag.Matches(File.ReadAllText(file)))
+                if (m.Value.Contains("TextWrapping=\"Wrap\"") && !m.Value.Contains("Gaps.HideWhenEmpty") && !m.Value.Contains("Visibility=")
+                    && !m.Value.Contains("MinHeight="))
+                    bad.Add($"{Path.GetFileName(file)}: {m.Value}");
+        }
+        Assert.True(bad.Count == 0, "Add Gaps.HideWhenEmpty=\"True\":\n" + string.Join("\n", bad));
+    }
+}

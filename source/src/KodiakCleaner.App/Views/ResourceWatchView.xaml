@@ -186,7 +186,7 @@
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="Programs" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         </StackPanel>
                     </DockPanel>
                     <DataGrid views:Placeholder.Title="Nothing Recorded Yet"
