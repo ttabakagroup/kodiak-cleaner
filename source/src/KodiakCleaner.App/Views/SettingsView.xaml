@@ -1818,7 +1818,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LockRiskyTools}" AutomationProperties.Name="Lock Risky Tools" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Lock Risky Tools" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="{Binding LockStatus}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding LockStatus}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding LockHonest}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
