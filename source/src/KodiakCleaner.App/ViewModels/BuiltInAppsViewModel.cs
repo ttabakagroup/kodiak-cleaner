@@ -18,12 +18,24 @@ public sealed class BuiltInAppsViewModel : ObservableObject, ILoadOnFirstVisit
     {
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
         RemoveCommand = new RelayCommand<IList>(items => { if (!IsBusy && items is not null) _ = RemoveAsync(items.OfType<StoreApp>().ToList()); });
-        ReinstallCommand = new RelayCommand<RemovedApp>(r => { if (r is not null) Process.Start(new ProcessStartInfo(BuiltInApps.StoreLink(r.FamilyName)) { UseShellExecute = true }); });
+        ReinstallCommand = new RelayCommand<RemovedApp>(GetAgain);
         foreach (var r in Settings.Current.RemovedApps) Removed.Add(r);
     }
 
     public ObservableCollection<StoreApp> Apps { get; } = new();
     public ObservableCollection<RemovedApp> Removed { get; } = new();
+
+    /// <summary>Get It Again opens the app's Store page; the app leaves Removed Apps, so Built-In Apps Guard lets it come back.</summary>
+    private void GetAgain(RemovedApp? r)
+    {
+        if (r is null) return;
+        Process.Start(new ProcessStartInfo(BuiltInApps.StoreLink(r.FamilyName)) { UseShellExecute = true });
+        Settings.Current.RemovedApps.RemoveAll(x => x.FamilyName == r.FamilyName);
+        Settings.Current.Save();
+        Removed.Remove(r);
+        OnPropertyChanged(nameof(HasRemoved));
+        ActivityLog.Write("Built-In Apps", $"Getting {r.Title} again from the Microsoft Store; Built-In Apps Guard leaves it alone now.");
+    }
     public ICommand RefreshCommand { get; }
     /// <summary>Takes the grid's highlighted rows.</summary>
     public ICommand RemoveCommand { get; }

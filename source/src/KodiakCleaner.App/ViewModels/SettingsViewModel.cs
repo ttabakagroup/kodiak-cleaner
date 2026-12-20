@@ -127,6 +127,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         Add("supporter", "Supporter", "\uEB51", "Personalize", "Say thanks and unlock a few extras.", SupporterPage);
         // Backups (Ted, 2026-12-16): the Registry page and Application became one page; its key stays "application" (--page=backups opens it too).
         Add("application", "Backups", "\uE8F1", "Protect", "Registry backups, your settings, backups, logs and reports, and how long they're kept.", this);
+        // Guards and Lock (Ted, 2026-12-20): Guard My Choices and Kodiak Lock.
+        Add("guards", "Guards & Lock", "\uEA18", "Protect", "Guards that put back what other programs change, and a PIN or password for the risky tools.", this);
         Add("undo", "Undo Center", "\uE7A7", "Protect", "Every way to put back what Kodiak Cleaner changed, with how many backups each holds.", Undo);
         Add("faq", "FAQ", "\uE897", "Help", "Plain answers to common questions about Kodiak Cleaner.", Faq);
         Add("commandline", "Command Line", "\uE756", "Help", "Run Kodiak Cleaner from Command Prompt, PowerShell or a script, with no window.", this);

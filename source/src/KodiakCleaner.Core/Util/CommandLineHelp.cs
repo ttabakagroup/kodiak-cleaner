@@ -216,6 +216,7 @@ public static partial class CommandLineHelp
         new("feedback", "Settings > Contact & Feedback"),
         new("faq", "Settings > FAQ"),
         new("general", "Settings > General"),
+        new("guards", "Settings > Guards & Lock"),
         new("privacy", "Settings > Privacy Policy"),
         new("supporter", "Settings > Supporter"),
         new("terms", "Settings > Terms of Use"),

@@ -125,6 +125,17 @@ public sealed class Settings
     public bool ShowWhatsNewAfterUpdate { get; set; } = true;
     /// <summary>Pop up when new startup programs appear, with Keep, Disable or Delete for each (Ted, 0.8.53).</summary>
     public bool NotifyNewStartup { get; set; } = true;
+    /// <summary>Guard My Choices (Ted, 2026-12-20): one switch for every guard; <see cref="GuardsOff"/> are the ones turned off in Advanced.</summary>
+    public bool GuardMyChoices { get; set; } = true;
+    public HashSet<KodiakCleaner.Core.Guards.GuardKind> GuardsOff { get; set; } = new();
+    public bool GuardOn(KodiakCleaner.Core.Guards.GuardKind kind) => GuardMyChoices && !GuardsOff.Contains(kind);
+    /// <summary>Kodiak Lock (Ted, 2026-12-20): Lock Risky Tools, the PIN's salted hash (never the PIN), the locked tools and Lock Again After.</summary>
+    public bool LockOn { get; set; }
+    public string? LockHash { get; set; }
+    public List<string> LockTools { get; set; } = KodiakCleaner.Core.Guards.KodiakLock.DefaultTools.ToList();
+    public int LockRelock { get; set; } = KodiakCleaner.Core.Guards.KodiakLock.DefaultRelock;
+    /// <summary>Unlock With Windows Hello (on by default; only offered when Windows Hello is set up).</summary>
+    public bool LockUseHello { get; set; } = true;
     /// <summary>The Time Guide line at the bottom of each tool page (Ted, 2026-12-09).</summary>
     public bool ShowTimeGuide { get; set; } = true;
     /// <summary>Settings › General › Running Tasks (Ted, 2026-12-16): closing during a task asks Pause and Resume Later, Cancel
@@ -637,6 +648,12 @@ public sealed class Settings
             DueTools = Current.DueTools.KeepRecords(),
             // Kept: usage counts are a record; Clear Usage Counts in Send Usage Report resets them.
             Usage = Current.Usage,
+            // Kept: Kodiak Lock is turned off only with its PIN, so Use Defaults can't be used to get around it.
+            LockOn = Current.LockOn,
+            LockHash = Current.LockHash,
+            LockTools = Current.LockTools,
+            LockRelock = Current.LockRelock,
+            LockUseHello = Current.LockUseHello,
         };
         Current.Save();
     }
@@ -651,6 +668,14 @@ public sealed class Settings
         CommandLinePathEntry = ini.Get("General", "CommandLinePathEntry") is { Length: > 0 } entry ? entry : null;
         ShowWhatsNewAfterUpdate = ini.GetBool("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         NotifyNewStartup = ini.GetBool("General", "NotifyNewStartup", NotifyNewStartup);
+        GuardMyChoices = ini.GetBool("Guards", "On", GuardMyChoices);
+        GuardsOff = KodiakCleaner.Core.Guards.ChoiceGuards.ReadOff(ini.Get("Guards", "Off"));
+        LockHash = ini.Get("Kodiak Lock", "Hash") is { Length: > 0 } lockHash ? lockHash : null;
+        LockOn = ini.GetBool("Kodiak Lock", "On", LockOn) && LockHash is not null;
+        LockTools = KodiakCleaner.Core.Guards.KodiakLock.Read(ini.Get("Kodiak Lock", "Tools"));
+        var relock = ini.GetInt("Kodiak Lock", "LockAgainAfter", LockRelock);
+        LockRelock = KodiakCleaner.Core.Guards.KodiakLock.RelockChoices.Any(c => c.Minutes == relock) ? relock : KodiakCleaner.Core.Guards.KodiakLock.DefaultRelock;
+        LockUseHello = ini.GetBool("Kodiak Lock", "UseWindowsHello", LockUseHello);
         ShowTimeGuide = ini.GetBool("General", "ShowTimeGuide", ShowTimeGuide);
         AskBeforeClosingTask = ini.GetBool("General", "AskBeforeClosingTask", AskBeforeClosingTask);
         CloseTaskChoice = Enum.TryParse<KodiakCleaner.Core.Util.CloseChoice>(ini.Get("General", "CloseTaskChoice"), true, out var closeChoice)
@@ -889,6 +914,13 @@ public sealed class Settings
         if (CommandLinePathEntry is not null) ini.Set("General", "CommandLinePathEntry", CommandLinePathEntry);
         ini.Set("General", "ShowWhatsNewAfterUpdate", ShowWhatsNewAfterUpdate);
         ini.Set("General", "NotifyNewStartup", NotifyNewStartup);
+        ini.Set("Guards", "On", GuardMyChoices);
+        ini.Set("Guards", "Off", KodiakCleaner.Core.Guards.ChoiceGuards.SaveOff(GuardsOff));
+        ini.Set("Kodiak Lock", "On", LockOn);
+        ini.Set("Kodiak Lock", "Hash", LockHash ?? "");
+        ini.Set("Kodiak Lock", "Tools", KodiakCleaner.Core.Guards.KodiakLock.Save(LockTools));
+        ini.Set("Kodiak Lock", "LockAgainAfter", LockRelock);
+        ini.Set("Kodiak Lock", "UseWindowsHello", LockUseHello);
         ini.Set("General", "ShowTimeGuide", ShowTimeGuide);
         ini.Set("General", "AskBeforeClosingTask", AskBeforeClosingTask);
         ini.Set("General", "CloseTaskChoice", CloseTaskChoice.ToString());

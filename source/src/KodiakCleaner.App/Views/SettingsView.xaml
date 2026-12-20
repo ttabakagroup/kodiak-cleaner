@@ -1673,6 +1673,113 @@
             </StackPanel>
         </DataTemplate>
 
+        <!-- Guards & Lock (Ted, 2026-12-20): Guard My Choices (one switch, each guard under it) and Kodiak Lock. -->
+        <DataTemplate x:Key="guardsPage">
+            <StackPanel DataContext="{Binding Context}">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,0,0,0">
+                            <Button Content="Check Now" Command="{Binding CheckGuardsNowCommand}" Margin="0,0,8,0" IsEnabled="{Binding GuardMyChoices}"
+                                    AutomationProperties.Name="Check Every Guard Now" />
+                            <Button Command="{Binding OpenGuardReportsCommand}" AutomationProperties.Name="Open Reports">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                    <TextBlock Text="Open Reports" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Guard My Choices" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Like Startup Guard, for your other choices: when another program or a Windows update undoes something you chose in Kodiak Cleaner, a guard puts it back or tells you." Style="{StaticResource IntroText}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GuardMyChoices}" AutomationProperties.Name="Guard My Choices" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Guard My Choices" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Every guard below, while Kodiak Cleaner is open or in the tray. They look a minute after it starts and then every 10 minutes. Each one only acts on choices made here, and its first look only notes what's there."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Guards}" IsEnabled="{Binding GuardMyChoices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Style="{StaticResource SubSettingRow}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding Title}" />
+                                    <StackPanel Margin="0,0,24,0">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource SubSettingTitle}" />
+                                        <TextBlock Text="{Binding What}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Kodiak Lock" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Asks for a PIN or password, or Windows Hello, before the tools that erase or remove things open." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LockRiskyTools}" AutomationProperties.Name="Lock Risky Tools" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Lock Risky Tools" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="{Binding LockStatus}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding LockHonest}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding LockRiskyTools}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Content="Lock Now" Command="{Binding LockNowCommand}" Margin="0,0,8,0" AutomationProperties.Name="Lock Now" />
+                            <Button Content="Change PIN" Command="{Binding ChangePinCommand}" AutomationProperties.Name="Change the PIN or Password" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Change PIN" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Asks for the PIN or password you use now, then a new one. Lock Now locks every tool again straight away." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding LockRiskyTools}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding RelockChoices}" DisplayMemberPath="Label" SelectedValuePath="Minutes"
+                                  SelectedValue="{Binding LockRelock}" AutomationProperties.Name="Lock Again After" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Lock Again After" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="One unlock opens every locked tool until then. Right Away asks each time you open one." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding LockRiskyTools}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <StackPanel Margin="0,0,0,0">
+                            <TextBlock Text="Locked Tools" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Untick a tool to let it open without the PIN; that asks for the PIN first. From the command line a locked tool can only list." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding LockTools}" Margin="0,8,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsLocked}" Margin="0,4,12,4" AutomationProperties.Name="{Binding Title}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding LockRiskyTools}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LockUseHello}" AutomationProperties.Name="Unlock With Windows Hello" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Unlock With Windows Hello" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Where Windows Hello is set up (face, fingerprint or its PIN), it opens by itself when a tool is locked. The PIN or password always works too." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            </StackPanel>
+        </DataTemplate>
+
         <DataTemplate x:Key="feedbackPage"><views:FeedbackPage DataContext="{Binding Context}" /></DataTemplate>
         <DataTemplate x:Key="supporterPage"><views:SupporterPage DataContext="{Binding Context}" /></DataTemplate>
         <DataTemplate x:Key="undoPage"><views:UndoCenterView DataContext="{Binding Context}" /></DataTemplate>

@@ -40,7 +40,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="0,4,0,0">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Get It Again"
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Get It Again" ToolTip="Opens its Microsoft Store page and takes it off this list, so Built-In Apps Guard lets it stay."
                                         Command="{Binding DataContext.ReinstallCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
                                         AutomationProperties.Name="{Binding Title, StringFormat=Get {0} Again}" />
                                 <TextBlock VerticalAlignment="Center">

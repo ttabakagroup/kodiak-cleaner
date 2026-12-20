@@ -932,12 +932,46 @@ public sealed class MainViewModel : ObservableObject
         if (page is not null) page.IsSelected = true;
     }
 
+    /// <summary>
+    /// Kodiak Lock (Ted, 2026-12-20): a locked tool doesn't open. The sidebar goes back to the page you were on, the PIN pop-up asks,
+    /// and the tool opens once it's given. Leaving a locked tool tells <see cref="LockGate"/> (Right Away locks it again).
+    /// </summary>
+    private bool _restoringPage;
+
+    private bool LockedOut(NavPage page)
+    {
+        // Going back to the page already on screen (the sidebar putting it back) never asks: it's open already.
+        if (_restoringPage || page.Content == CurrentContent) return false;
+        var key = PageByKey.FirstOrDefault(p => p.Value == page.Content).Key;
+        var leaving = CurrentKey;
+        if (key is null || !LockGate.IsLocked(key))
+        {
+            if (leaving is not null && leaving != key) LockGate.Left(leaving);
+            return false;
+        }
+        // At start (Open To a locked tool) there's no page yet: the Cleaner shows instead.
+        var back = AllPages.FirstOrDefault(p => p.Content == CurrentContent && p != page) ?? AllPages.FirstOrDefault(p => p.Content == Cleaner);
+        System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
+        {
+            page.IsSelected = false;
+            if (back is not null)
+            {
+                _restoringPage = true;
+                try { back.IsSelected = false; back.IsSelected = true; }
+                finally { _restoringPage = false; }
+            }
+            if (LockGate.Open(key)) page.IsSelected = true;
+        }, System.Windows.Threading.DispatcherPriority.Background);
+        return true;
+    }
+
     private void FollowUpdatePage() =>
         UpdateFlow.Current.OnUpdatePage = CurrentContent == SettingsPage.About
             || (CurrentContent == SettingsPage && UpdateBanner.IsUpdatePage(SettingsPage.CurrentSection?.Key));
 
     private void OnNavigated(NavPage page)
     {
+        if (LockedOut(page)) return;
         foreach (var p in AllPages)
             if (p != page) p.IsSelected = false;
         CurrentContent = page.Content;

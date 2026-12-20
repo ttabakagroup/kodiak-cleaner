@@ -76,7 +76,7 @@ public sealed class HostsFileViewModel : ObservableObject, ILoadOnFirstVisit
 
     public void EnsureLoaded() => Load();
 
-    private static string ReadText() => File.Exists(HostsFile.DefaultPath) ? File.ReadAllText(HostsFile.DefaultPath) : "";
+    internal static string ReadText() => File.Exists(HostsFile.DefaultPath) ? File.ReadAllText(HostsFile.DefaultPath) : "";
 
     private void Load()
     {
@@ -94,6 +94,23 @@ public sealed class HostsFileViewModel : ObservableObject, ILoadOnFirstVisit
         }
     }
 
+    /// <summary>Backs up <paramref name="before"/>, writes <paramref name="after"/>, logs it and empties the DNS cache. Hosts File Guard
+    /// then takes the new file as yours. Throws IOException or UnauthorizedAccessException when Windows refuses.</summary>
+    internal static void WriteFile(string before, string after, string what)
+    {
+        Directory.CreateDirectory(Settings.Data.HostsFile);
+        File.WriteAllText(Path.Combine(Settings.Data.HostsFile, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_hosts.txt"), before, HostsFile.FileEncoding);
+        File.WriteAllText(HostsFile.DefaultPath, after, HostsFile.FileEncoding);
+        ActivityLog.Write("Hosts File", what);
+        try
+        {
+            using var p = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "ipconfig.exe"), "/flushdns")
+            { CreateNoWindow = true, UseShellExecute = false });
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException) { }
+        ChoiceGuard.HostsSaved(after);
+    }
+
     /// <summary>Backs up, writes the changed text and flushes the name cache. False when it couldn't (the message says why).</summary>
     private bool Save(Func<string, string> change, string what)
     {
@@ -103,16 +120,7 @@ public sealed class HostsFileViewModel : ObservableObject, ILoadOnFirstVisit
             var before = ReadText();
             var after = change(before);
             if (after == before) return true;
-            Directory.CreateDirectory(Settings.Data.HostsFile);
-            File.WriteAllText(Path.Combine(Settings.Data.HostsFile, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_hosts.txt"), before, HostsFile.FileEncoding);
-            File.WriteAllText(HostsFile.DefaultPath, after, HostsFile.FileEncoding);
-            ActivityLog.Write("Hosts File", what);
-            try
-            {
-                using var p = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "ipconfig.exe"), "/flushdns")
-                { CreateNoWindow = true, UseShellExecute = false });
-            }
-            catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException) { }
+            WriteFile(before, after, what);
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

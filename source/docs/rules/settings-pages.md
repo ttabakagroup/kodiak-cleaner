@@ -56,3 +56,9 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   shared style; the key is the page plus x:Name or index; restored by invoking the heading click so pages with their own sorting keep it).
   Tools' last choices go in `[Tool Choices]` through `ToolMemory` (duplicates.*, largefiles.*, crashwake.*, services.showwindows, hash.kind,
   taskmanager.speed/hidden); Reset clears them. Drive Wiper deliberately remembers nothing.
+- Guards & Lock (key guards, Protect; Ted 2026-12-20, thread "Explore guard features for other tools"): Guard My Choices card (one switch
+  `[Guards] On`, each guard a sub-setting, `[Guards] Off` keys; Core `ChoiceGuards`, App `ChoiceGuard`, state in Backups\Guards\guards.json,
+  reports under Reports\Guard My Choices, notices kind Guard My Choices) and Kodiak Lock card (Lock Risky Tools `[Kodiak Lock]` On/Hash/Tools/
+  LockAgainAfter/UseWindowsHello; PBKDF2 hash only, never the PIN; `LockGate` in MainViewModel.OnNavigated and tool commands; every change
+  that weakens it asks the PIN; Use Defaults keeps it). Guards only act on choices made in Kodiak Cleaner and a guard's first look only records.
+  Windows Hello is called through raw WinRT COM (`WindowsHello`, IIDs from Core `WinRtIid`), no SDK projection. Linux and Mac have the same page.

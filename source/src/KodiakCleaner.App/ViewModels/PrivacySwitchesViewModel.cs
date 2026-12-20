@@ -135,7 +135,8 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
         return ok;
     }
 
-    private static bool Write(PrivacySwitch sw, bool on)
+    /// <summary>Writes one switch after a backup. <paramref name="byGuard"/>: Privacy Guard putting your choice back (no pop-up on failure).</summary>
+    internal static bool Write(PrivacySwitch sw, bool on, bool byGuard = false)
     {
         try
         {
@@ -154,11 +155,13 @@ public sealed class PrivacySwitchesViewModel : ObservableObject, ILoadOnFirstVis
                     key.SetValue(v.Name, data, v.Kind);
                 }
             }
-            ActivityLog.Write("Privacy Switches", $"{sw.Title}: {(on ? "on" : "off (Windows' default)")}");
+            ActivityLog.Write("Privacy Switches", $"{sw.Title}: {(on ? "on" : "off (Windows' default)")}{(byGuard ? " (put back by Privacy Guard)" : "")}");
+            if (!byGuard) ChoiceGuard.ChosePrivacy(sw.Id, on); // your choice now: Privacy Guard keeps it
             return true;
         }
         catch (Exception e) when (e is SecurityException or UnauthorizedAccessException or System.IO.IOException)
         {
+            if (byGuard) { ActivityLog.Write("Privacy Guard", $"Couldn't put {sw.Title} back: {e.Message}"); return false; }
             Dialogs.Error($"Windows didn't allow this change: {e.Message}", "Couldn't Change the Setting");
             return false;
         }

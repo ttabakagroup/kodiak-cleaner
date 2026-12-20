@@ -70,7 +70,7 @@ public static class BrowserExtensions
                     var version = Str(root, "version") ?? Path.GetFileName(versionDir);
                     if (root.TryGetProperty("theme", out _)) name += " (theme)";
                     var icon = BestIcon(root);
-                    yield return new BrowserExtension(browser, DisplayProfile(profileName), id, name, version,
+                    yield return new BrowserExtension(browser, ProfileName(profileName), id, name, version,
                         states.TryGetValue(id, out var on) ? on : null, versionDir,
                         icon is null ? null : Path.Combine(versionDir, icon.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)));
                 }
@@ -198,7 +198,8 @@ public static class BrowserExtensions
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException) { return null; }
     }
 
-    private static string DisplayProfile(string folder) => folder == "Default" ? "Default profile" : folder;
+    /// <summary>How a Chromium profile folder is shown ("Default profile", "Profile 2").</summary>
+    public static string ProfileName(string folder) => folder == "Default" ? "Default profile" : folder;
 
     private static Version ParseVersion(string text) => Version.TryParse(text.Split('_')[0], out var v) ? v : new Version(0, 0);
 

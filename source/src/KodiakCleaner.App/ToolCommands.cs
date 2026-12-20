@@ -62,11 +62,21 @@ public static partial class Cli
         int at = Array.FindIndex(args, a => IsToolSwitch(a) && Switch(a).Name.Equals(key, StringComparison.OrdinalIgnoreCase));
         var words = args.Skip(at + 1).Where(a => !IsToolSwitch(a) && !a.StartsWith("--", StringComparison.Ordinal)).ToList();
         var t = new ToolArgs { Key = key, Words = words, Switches = switches, Silent = silent };
+        // Kodiak Lock (Ted, 2026-12-20): a locked tool only lists from the command line; anything that changes something is refused.
+        if (words.Count > 0 && LockedCommand(key) is { } locked)
+            return Fail(BadArgs, $"{locked} is locked with Kodiak Lock, so it can only list from the command line. Open it in Kodiak Cleaner's window and type your PIN.");
         // No window here: async work must not try to come back to the (blocked) main thread, so it runs without its context.
         var context = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(null);
         try { return Dispatch(key, t); }
         finally { SynchronizationContext.SetSynchronizationContext(context); }
+    }
+
+    /// <summary>The locked tool's name when the command's tool (or the page it's a tab of) is locked, else null.</summary>
+    private static string? LockedCommand(string key)
+    {
+        var page = key switch { "builtinapps" or "programupdates" => "apps", "hosts" => "privacyswitches", _ => key };
+        return LockGate.Covers(page) ? LockGate.TitleOf(page) : null;
     }
 
     private static int Dispatch(string key, ToolArgs t)

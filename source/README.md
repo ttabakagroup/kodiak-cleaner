@@ -407,7 +407,7 @@ Settings pages open the same way:
 | `commandline` | Settings > Command Line | `undo` | Settings > Undo Center |
 | `faq` | Settings > FAQ | `updates` | Settings > Updates |
 | `feedback` | Settings > Contact & Feedback | `story` | Settings > Why It Was Made |
-| `general` | Settings > General | | |
+| `general` | Settings > General | `guards` | Settings > Guards & Lock |
 | `privacy` | Settings > Privacy Policy | | |
 
 The installer and Kodiak Cleaner itself also use a few switches you don't need to type (`--uninstall-user`, `--uninstall-system`, `--elevated`, `/elevated`, `--restarted` and `--updated`).

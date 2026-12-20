@@ -28,6 +28,7 @@ public enum NoticeTopic
     StillRunning,
     DueTools,
     Updates,
+    Guards,
 }
 
 /// <summary>One kind of notification as the Notifications pop-up lists it: its saved key, name, what it covers and its badge.</summary>
@@ -87,6 +88,8 @@ public static class Notices
             "A drive dropped below the free space picked in Warn Me When a Drive Is Almost Full.", NoticeKind.Warning),
         new(NoticeTopic.DriveHealth, "drive-health", "Drive Health Problems",
             "A scheduled Drive Health scan found a drive that needs a look. Best left on.", NoticeKind.Warning),
+        new(NoticeTopic.Guards, "guards", "Guard My Choices",
+            "A guard put back something you chose, or found a change to the hosts file or a browser to look at.", NoticeKind.Info),
         new(NoticeTopic.ResourceWatch, "resource-watch", "Resource Watch Alerts",
             "A program is using more than usual, or Hidden Activity found a crypto miner or a hidden process.", NoticeKind.Warning),
         new(NoticeTopic.StartupReview, "startup-review", "Startup Items to Review",

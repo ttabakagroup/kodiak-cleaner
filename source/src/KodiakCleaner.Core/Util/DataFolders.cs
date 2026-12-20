@@ -9,6 +9,7 @@
 ///   Backups\Big Cleanings\     a ZIP of the files a big cleaning removes, when Big Cleaning Safeguard backs up first (kept 7 days)
 ///   Backups\Drivers\           driver packages exported before Driver Cleaner removes them
 ///   Backups\Event Logs\        Windows event logs saved before they are cleared
+///   Backups\Guards\            what Guard My Choices remembers: privacy switches you chose, the hosts file, browser pages
 ///   Backups\Hosts File\        a copy of the hosts file before the Hosts File tab saves a change
 ///   Backups\Mass Rename\       the last rename, so Undo Last Rename can put the old names back
 ///   Backups\Programs History\  what the Programs page removed, and how to put it back
@@ -25,7 +26,7 @@
 public sealed class DataFolders
 {
     public const string FolderName = "Kodiak Cleaner";
-    public const string BigCleaningsName = "Big Cleanings", DriversName = "Drivers", EventLogsName = "Event Logs", HostsFileName = "Hosts File", MassRenameName = "Mass Rename",
+    public const string BigCleaningsName = "Big Cleanings", DriversName = "Drivers", EventLogsName = "Event Logs", GuardsName = "Guards", HostsFileName = "Hosts File", MassRenameName = "Mass Rename",
         ProgramsHistoryName = "Programs History", RegistryName = "Registry", ScheduledTasksName = "Scheduled Tasks",
         SettingsName = "Settings", StartupHistoryName = "Startup History";
 
@@ -34,7 +35,7 @@ public sealed class DataFolders
     /// nothing saves into a Backups folder missing from here, so the list can't fall behind a new tool.
     /// </summary>
     public static readonly string[] BackupKinds =
-        [BigCleaningsName, DriversName, EventLogsName, HostsFileName, MassRenameName, ProgramsHistoryName, RegistryName, ScheduledTasksName, SettingsName, StartupHistoryName];
+        [BigCleaningsName, DriversName, EventLogsName, GuardsName, HostsFileName, MassRenameName, ProgramsHistoryName, RegistryName, ScheduledTasksName, SettingsName, StartupHistoryName];
 
     public DataFolders(string root)
     {
@@ -127,6 +128,7 @@ public sealed class DataFolders
     public string ScheduledTasks => Path.Combine(Backups, ScheduledTasksName);
     public string Settings => Path.Combine(Backups, SettingsName);
     public string StartupHistory => Path.Combine(Backups, StartupHistoryName);
+    public string Guards => Path.Combine(Backups, GuardsName);
 
     /// <summary>The folders Kodiak Cleaner creates, A to Z.</summary>
     public IEnumerable<string> All => new[] { EventLogs, ProgramsHistory, Registry, Settings, StartupHistory, Logs, Reports };

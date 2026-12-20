@@ -92,6 +92,10 @@ Right-click it in the sidebar and pick Hide from Sidebar, or turn its switch off
 
 Click a list or table (or Tab to it) and start typing, just like in File Explorer. Kodiak Cleaner jumps to the first entry whose name starts with what you typed and highlights it: type "goo" quickly to reach Google Chrome. Wait a second and the next letter starts a new name. Press the same letter again to step through every entry starting with it. Nothing is hidden or filtered, so use the search box above a list to narrow it down instead. It works in the sidebar too: with a page focused, type a tool's name to move to it, then press Space or Enter to open it. Typing in a search box or another text box is never taken over, and Space on its own still ticks the highlighted entries.
 
+## How Do I Lock the Risky Tools With a PIN?
+
+Settings > Guards & Lock > Lock Risky Tools asks you to pick a PIN or password, then asks for it (or for Windows Hello, where it's set up) before Drive Wiper, Driver Cleaner, File Shredder, Programs, Registry and Settings open. Under it you choose the tools, Lock Again After (Right Away to 1 hour, or until Kodiak Cleaner closes) and Lock Now. Only a scrambled copy of the PIN is kept, never the PIN itself. Forgot it? Close Kodiak Cleaner, delete the lines under [Kodiak Lock] in KodiakCleaner.ini (beside KodiakCleaner.exe, or Program Files\Kodiak Cleaner for the installed copy) and start it again. That's also why Kodiak Lock keeps people who share the PC out of the risky tools but isn't a replacement for your Windows password.
+
 ## How Do I Make Kodiak Cleaner Take Less Room?
 
 Under Settings, Appearance, pick a Size. Compact draws everything a little smaller with tighter page edges, keeping the spacing between things, so every tool fits a small laptop screen or a smaller window. Medium is the normal size. Large does the opposite: everything is at least 15% bigger than Medium, and it grows with the window up to 150%, so a big or maximized window is filled. Size works together with Text Size.
@@ -139,6 +143,10 @@ Some programs, like OneDrive, put themselves back in startup when they start or 
 ## How Do I Stop the Window Sliding Onto My Other Screen?
 
 Snap the Window to Screen Edges (Settings > General > Window) is on unless you turned it off. Drag the window, or one of its edges, close to the edge of the screen and it snaps onto it and stays there; push well past the edge to move it to another screen, or hold Shift while dragging to move it freely. To keep it on its screen unless you hold Shift, set Moving to Another Screen to Only While Holding Shift.
+
+## How Do I Stop Windows Undoing My Choices?
+
+Settings > Guards & Lock > Guard My Choices (on by default) watches the choices you make in Kodiak Cleaner while it's open or in the tray. Privacy Guard turns a privacy switch you turned on back on when Windows or an update turns it off. Built-In Apps Guard removes again an app you removed that a Windows update brought back (Get It Again lets it stay). Hosts File Guard tells you when another program changes the hosts file and offers Put It Back. Browser Guard tells you about a new browser extension, home page, start page or search engine. Each guard can be turned off under it, and what they did is in Open Reports.
 
 ## How Do I Undo a Change?
 
