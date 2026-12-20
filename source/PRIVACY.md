@@ -1,4 +1,4 @@
-# Kodiak Cleaner Privacy Policy
+﻿# Kodiak Cleaner Privacy Policy
 
 **Effective date:** December 14, 2026
 
@@ -9,17 +9,18 @@ Kodiak Cleaner is a free Windows cleaner made by Ted Tabaka, an independent deve
 - No accounts, analytics, telemetry, ads or automatic crash reports.
 - Settings, backups, logs and reports stay on your PC, in the places listed below.
 - Kodiak Cleaner goes online only when you ask it to or turn on a feature that does, such as checking for updates.
-- The only thing it ever sends about your PC is a Usage Report or Log Report that you read in full and send yourself.
+- The only thing it ever sends about your PC is a Usage Report, Log Report or Error Report that you read in full and send yourself.
 
 ## What Kodiak Cleaner Collects
 
-Nothing, unless you choose to send a report. Kodiak Cleaner has no accounts, no analytics, no telemetry, no automatic crash reporting and no ads. It never sends information about you, your computer or what you clean on its own. The only exception is a Usage Report or Log Report that you open, read in full and send yourself (see Feedback below).
+Nothing, unless you choose to send a report. Kodiak Cleaner has no accounts, no analytics, no telemetry, no automatic crash reporting and no ads. It never sends information about you, your computer or what you clean on its own. The only exception is a Usage Report, Log Report or Error Report that you open, read in full and send yourself (see Feedback below).
 
 ## What Stays on Your Computer
 
 - **Settings** are saved in KodiakCleaner.ini, next to KodiakCleaner.exe.
 - **Backups** are saved in the Kodiak Cleaner folder in your Documents (the portable version keeps them beside KodiakCleaner.exe), in Backups, with a folder for each kind: Big Cleanings (a ZIP of the files a big cleaning removes, saved first when Big Cleaning Safeguard is set to back up, and deleted after 7 days), Drivers (copies of the driver packages Driver Cleaner removes, so they can be installed again), Event Logs (copies of Windows logs saved before they are cleared), Guards (what Guard My Choices remembers so it can notice changes: the privacy switches you turned on, a copy of the hosts file, and each browser's extension list, home page, start pages and search engine), Hosts File (a copy of Windows' hosts file saved before the Hosts File tab changes it), Mass Rename (the old and new names of your last rename, so Undo Last Rename can put them back), Programs History (what the Programs page removed), Registry (a .reg file before every registry change), Scheduled Tasks (a copy of each scheduled task, as Task Scheduler would export it, saved before Kodiak Cleaner deletes or replaces it), Settings (backups you make under Settings) and Startup History (the startup entries Kodiak Cleaner has seen, with copies of startup shortcuts so removed ones can be put back). They are only read on your PC.
 - **The activity log**, in the Logs folder beside Backups, notes what Kodiak Cleaner did (cleanings, registry fixes, backups, startup and program changes, errors) with counts, sizes and item names, never the contents of your files. One file is kept per month, for a year. You can turn it off under Settings, Backups, Keep an Activity Log. It is never sent anywhere, unless you tick it into a Log Report and press Send.
+- **Error reports**, in Logs\Errors, keep each error inside Kodiak Cleaner or one of its tools (and any crash Windows logged for Kodiak Cleaner itself): when, which tool, the error and where in Kodiak Cleaner's code, and the last few pages and tools you opened. Your user folder, user name, PC name, other file and folder names, email addresses and network addresses are removed before it's saved. The newest 100 are kept, for 90 days. They are never sent anywhere unless you send an Error Report yourself; Copy Error Report and Save as ZIP only put it on your clipboard or Desktop.
 - **Usage counts**, in KodiakCleaner.ini under [Usage], count how many times you open each page, run each tool, clean and start Kodiak Cleaner, and since when. They're only ever sent inside a Usage Report you choose to send, and Clear Usage Counts in that window resets them.
 - **Step times**, in Logs\Step Times.csv, keep how long each step of each tool took on this PC (the step's name, the drive it worked on such as "C: SSD 500 GB", the date and the seconds), so tools can show your own average and compare each run with it. The newest 5000 are kept. It is never sent anywhere. You can open it under Settings, Tools, Time Guide.
 - **Paused tasks**, in Paused Tasks.json in the Kodiak Cleaner folder, are written only when you close Kodiak Cleaner with Pause and Resume Later: which tool, the task, how far it got, and what it needs to carry on (the folders or drive it was scanning, and for Hash Checker the files and the hashes already worked out). It is removed once the tasks are resumed or forgotten, and forgotten after 7 days unless you change that under Settings, General, Running Tasks. It is never sent anywhere.
@@ -84,6 +85,7 @@ These are the only things Kodiak Cleaner itself ever sends, and only when you as
 
 - **A Usage Report** holds your Kodiak Cleaner version, Windows version, plan, install type and theme, a few settings (such as text size, which page it opens to and how updates are checked), how many times you've started Kodiak Cleaner, opened each page, run each tool and cleaned, and since when it has counted. It never holds file or folder names, your user name, your PC's name or anything you cleaned.
 - **A Log Report** holds the same facts plus the error lines from the last 14 days of the activity log. Under Advanced you can also tick this month's whole activity log or the newest run log. Before they're shown, your user folder, user name and PC name are replaced; the lines can still name other folders and items that were cleaned, which is why you see them all before sending.
+- **An Error Report** holds only the errors you chose from Error Reports (or the one the pop-up names), as described above, with the same facts about your copy.
 - You can add a note and, if you'd like a reply, an email address.
 
 A report goes over HTTPS to www.kodiakcleaner.app, which emails it to Ted Tabaka (through Resend, the email service the Contact Us form uses) and keeps nothing itself. Ted keeps reports only as long as he needs them to improve Kodiak Cleaner and never shares or sells them. To have a report deleted, ask through the Contact Us form.

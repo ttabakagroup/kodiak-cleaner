@@ -73,7 +73,7 @@ test("not set up says so and sends nothing", async () => {
 test("control characters are dropped and the attachment is dated", async () => {
   const { data } = validate({ ...good, note: "a\u0000b\u0007c" });
   assert.equal(data.note, "abc");
-  assert.equal(Object.keys(KINDS).join(), "usage,log");
+  assert.equal(Object.keys(KINDS).join(), "usage,log,error");
   assert.equal(base64("é"), Buffer.from("é").toString("base64"));
   const mail = buildEmail(data, { from: "f", to: "t" }, new Date("2026-12-11T10:20:00Z"));
   assert.match(mail.attachments[0].filename, /2026-12-11-10-20/);

@@ -1,4 +1,4 @@
-<Window x:Class="KodiakCleaner.App.ReportWindow"
+﻿<Window x:Class="KodiakCleaner.App.ReportWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Send a Report" Width="780" Height="760" MinWidth="560" MinHeight="520"
@@ -30,7 +30,7 @@
             <DockPanel Margin="0,10,0,0">
                 <CheckBox x:Name="ShowAdvanced" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
                           AutomationProperties.Name="Advanced" Checked="Advanced_Changed" Unchecked="Advanced_Changed" />
-                <TextBlock Text="Advanced" Style="{StaticResource SettingTitle}" VerticalAlignment="Center" />
+                <TextBlock x:Name="AdvancedTitle" Text="Advanced" Style="{StaticResource SettingTitle}" VerticalAlignment="Center" />
             </DockPanel>
             <Border x:Name="AdvancedPanel" Style="{StaticResource Card}" Margin="0,8,0,0" Padding="16,12" Visibility="Collapsed">
                 <StackPanel>

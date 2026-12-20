@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Input;
 using KodiakCleaner.Core.About;
 
@@ -24,10 +24,30 @@ public sealed class FeedbackViewModel : ObservableObject
         StarCommand = new RelayCommand(() => Shell.OpenUrl(AppInfo.ProjectUrl));
         SendUsageCommand = new RelayCommand(() => SendReports.OpenUsage());
         SendLogCommand = new RelayCommand(() => SendReports.OpenLog());
+        OpenErrorsCommand = new RelayCommand(() => { ErrorReportsWindow.Open(); OnPropertyChanged(nameof(ErrorSummary)); });
+        SaveErrorsCommand = new RelayCommand(() =>
+        {
+            var all = KodiakCleaner.Core.Util.ErrorLog.LoadAll();
+            if (all.Count == 0) { Status = "No errors recorded, so there's nothing to save."; return; }
+            if (ErrorReports.SaveZip(all) is { } path) Status = $"Saved {System.IO.Path.GetFileName(path)} on your Desktop, with {all.Count:N0} error(s).";
+        });
     }
 
     /// <summary>Send a Report Directly (Ted, 2026-12-11): opt-in reports straight to Ted, each one read in full first.</summary>
     public string ReportIntro => $"Want to help shape {AppInfo.Name}? Send Ted a usage report (which tools you use and how often) or a log report (the errors it logged) straight from here. You see every word before it goes, and it never includes your files, folders, name or anything you cleaned.";
+    /// <summary>Error Reports (Ted, 2026-12-20): how many errors are recorded, read each time the page asks.</summary>
+    public string ErrorSummary
+    {
+        get
+        {
+            var n = KodiakCleaner.Core.Util.ErrorLog.LoadAll().Count;
+            return n == 0
+                ? $"No errors recorded. If something goes wrong inside {AppInfo.Name} or one of its tools, it's saved here so you can send Ted a report."
+                : n == 1 ? "One error recorded on this PC." : $"{n:N0} errors recorded on this PC.";
+        }
+    }
+    public ICommand OpenErrorsCommand { get; }
+    public ICommand SaveErrorsCommand { get; }
     public ICommand SendUsageCommand { get; }
     public ICommand SendLogCommand { get; }
 

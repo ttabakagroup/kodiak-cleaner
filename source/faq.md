@@ -42,7 +42,7 @@ Yes. Check My PC, Drive Health, Integrity Check and Registry each have a time, s
 
 ## Does Kodiak Cleaner Send Anything Online?
 
-Not unless you ask. Kodiak Cleaner sends nothing on its own, shows no ads and has no tracking. If you'd like to help, Send Usage Report and Send Log Report under Settings, Contact & Feedback show you every word of a report and send it to Ted only when you press Send. Otherwise it only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
+Not unless you ask. Kodiak Cleaner sends nothing on its own, shows no ads and has no tracking. If you'd like to help, Send Usage Report, Send Log Report and Send Error Report under Settings, Contact & Feedback show you every word of a report and send it to Ted only when you press Send. Otherwise it only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
 
 ## How Do I Back Up My Drivers?
 
@@ -119,6 +119,10 @@ Open Move to a New PC under Tools on your old PC and click Make a Move Kit. It s
 ## How Do I Pin a Tool to Favorites?
 
 Right-click any page in the sidebar and pick Pin to Favorites, or drag it up into Favorites. Favorites stay at the top of the sidebar while the Tools list below them scrolls. Drag a favorite or a tool to a new place in its list, or right-click it and pick Move Up or Move Down; drag a favorite down into Tools to unpin it. The entry you drag is outlined, and the list it will land in is tinted. Reset Tools Order, under the last tool, puts Favorites back to Cleaner, Registry, Startup and Programs in that order (any other pinned tools go back to Tools) and the tools back in A to Z order. Under Settings, Tools, Favorites Order shows favorites in your own order or A to Z, and Restore Default Order puts Cleaner, Registry, Startup and Programs back at the top.
+
+## How Do I Report an Error to Ted?
+
+When something goes wrong inside Kodiak Cleaner or one of its tools, it saves an error report on your PC and the pop-up offers Send Error Report, Copy Error Report and Save as ZIP. If Kodiak Cleaner ever closes unexpectedly, it offers the same the next time it starts (it also checks Windows' own log for crashes). Every error is listed under Settings, Contact & Feedback, Error Reports, where Save Error Report as ZIP makes one file you can attach to an email or the Contact Us form. A report holds only what's needed to fix the error: when it happened, which tool, the error, where in Kodiak Cleaner's code, and the last few pages you opened. Your files, folder names, user name, PC name, email and network addresses are removed, and nothing is sent unless you press Send.
 
 ## How Do I See What a Cleaning Removed?
 
@@ -203,7 +207,7 @@ Open Update History under Tools. It lists every install, update and removal of y
 
 ## Where Are My Backups, Logs and Reports?
 
-An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Resource Watch's history is in the Resource Watch folder there, and Update History's in the Update History folder. Settings, Backups, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.
+An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a portable copy keeps them beside KodiakCleaner.exe. Resource Watch's history is in the Resource Watch folder there, Update History's in the Update History folder and error reports in Logs\Errors. Settings, Backups, Backups, Logs and Reports has an Open Folder button. Uninstalling Kodiak Cleaner asks whether to delete them.
 
 ## Why Did My PC Crash, Restart or Wake Up?
 

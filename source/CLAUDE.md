@@ -20,6 +20,20 @@ privacy first, local first, security paramount, convenient, practical and useful
   `Donation.CountLaunch`); cleanings come from Cleaning Reports' records. A Usage Report holds `AppInfo.Details`, counts and choice-only
   settings (`SendReports.SettingsList`), never paths, names or codes. Log Report = recent errors; Advanced adds this month's activity log and
   the newest run log (newest lines kept, 190,000 characters at most). Linux and Mac have the same window and endpoint.
+- Error reports (Ted, 2026-12-20, a standing rule for every app: "if the app or system detects an error caused by Kodiak Cleaner or one of
+  its tools, it should log the error and allow the user to copy it for submission ... only the specific information related to the error ...
+  no data that could compromise the user's privacy ... as a zip file"). Core `ErrorLog` keeps one JSON record per error in Logs\Errors (always
+  on, even with the activity log off; newest 100, 90 days; the same mistake within a day is counted on one record). What records: every
+  unhandled error (`Dialogs.Problem`, kind Unhandled), background crashes (`App.OnBackgroundCrash`, Crash), unobserved task errors, every
+  `ActivityLog.Error` whose exception `IsUnexpected` (Caught; pass `ErrorKind` to record others), and Kodiak Cleaner's own Application Error /
+  Application Hang / .NET Runtime events in Windows' Application log (`SystemCrashes`, read 8 s after start since Logs\Errors\checked.txt).
+  A record holds tool, what it was doing, type, message, causes, code locations (method + IL offset, no source paths), the last 12 pages
+  and tools opened (`ErrorLog.Step`, memory only), version, Windows and admin. `ErrorPrivacy.Clean` runs on every text: user folder, user name,
+  PC name, any non-system path (kept as drive + <folder>\<file>.ext), email and IPv4 addresses. Every error pop-up uses `ErrorReports.Offer`:
+  Send Error Report (ReportWindow kind "error", preview + Send), Copy Error Report, Save as ZIP (Desktop, Error Report.txt + errors.json,
+  shown in Explorer), Close. A crash is offered once at the next start (`UnseenClosings`, after the window is shown). Settings > Contact &
+  Feedback > Error Reports: Save Error Report as ZIP + Open Error Reports (`ErrorReportsWindow`: table, multi-select, right-click, preview,
+  Copy/Send/Delete/Open Folder). Never send one on its own; `ErrorLogTests` checks the privacy cleaning. Linux and Mac have the same.
 - No remote resources (CDNs, web fonts). Fredoka Regular + SemiBold and its OFL are bundled (`Assets/Fonts`); icons are Segoe Fluent Icons from Windows.
 - Settings go in `KodiakCleaner.ini` next to the exe, always read and written through Core `SettingsFile` (Ted, 0.9.35: written locked, read with retries, so a copy starting mid-save never takes defaults; when it can't be read, `Settings.LoadProblem` blocks `Save` and `Integration.SyncAll`, so defaults never turn off Windows registrations). Backups and logs go in `Settings.Data` (`DataFolders`, Ted 0.8.36):
   `Documents\Kodiak Cleaner` for an installed copy (AppData\Local\Kodiak Cleaner only if Documents can't be written), beside

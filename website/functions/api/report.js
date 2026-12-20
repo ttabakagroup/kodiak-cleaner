@@ -11,7 +11,7 @@
 
 import { settings, explainMailError } from "./contact.js";
 
-export const KINDS = { usage: "Usage Report", log: "Log Report" };
+export const KINDS = { usage: "Usage Report", log: "Log Report", error: "Error Report" };
 export const PLATFORMS = ["Windows", "Linux", "Mac"];
 export const LIMITS = { report: 200_000, note: 2000, email: 254, version: 40, summary: 2000, os: 200 };
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;

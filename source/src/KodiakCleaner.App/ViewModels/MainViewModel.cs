@@ -423,6 +423,9 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>The key of the page on screen (Apps and Privacy Switches by their page, not their tab).</summary>
     private string? CurrentKey => CurrentContent is null ? null : PageByKey.FirstOrDefault(p => p.Value == CurrentContent).Key;
 
+    /// <summary>The title of the page on screen ("Disk Analyzer"), for error reports; null before the first page.</summary>
+    public string? CurrentTitle => CurrentKey is { Length: > 0 } k ? TitleOf(k) : null;
+
     /// <summary>The sidebar entry of the page running a task (its name and icon in the Running Tasks pop-up).</summary>
     public NavPage? PageFor(RunningTask task) => PageOf(task);
 
@@ -995,6 +998,7 @@ public sealed class MainViewModel : ObservableObject
         (page.Content as ILoadOnFirstVisit)?.EnsureLoaded();
         if (page.Key.Length > 0)
         {
+            KodiakCleaner.Core.Util.ErrorLog.Step($"Opened {page.Title}"); // Steps Before It in an error report (Ted, 2026-12-20), in memory only
             Settings.Current.Usage.CountPage(page.Key, DateTime.UtcNow); // Pages Opened for a Usage Report (Ted, 2026-12-11); Visited saves soon after
             ReadyToolsService.Visited(page.Key);
         }

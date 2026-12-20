@@ -28,6 +28,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - Settings > Appearance > Motion: Animation Speed (Fast, Medium or Slow) and Follow Windows Animation Effects (on), to keep Kodiak Cleaner's animations even when Windows' are off.
 - Every color scheme now has the same rounded corners (Honey's): switching between Honey, Classic, Glacier and Lagoon changes only colors, so buttons, cards and fields keep their shape.
 - The tray icon's tooltip and About now say which copy is running: Kodiak Cleaner 0.9.78 Beta (Installed), (Portable) or (Microsoft Store).
+- Error reports: when something goes wrong inside Kodiak Cleaner or one of its tools, it's saved on your PC with a report you can send in one click. The pop-up offers Send Error Report (you see every word first), Copy Error Report and Save as ZIP, ready to attach to an email or the Contact Us form. If Kodiak Cleaner ever closes unexpectedly, or Windows reports that it crashed or stopped responding, the next start offers the same. Settings > Contact & Feedback > Error Reports lists every error, with Save Error Report as ZIP. A report holds only what's needed to fix the error (when, which tool, the error, where in the code and the last few pages opened); your files, folder names, user name, PC name, email and network addresses are removed. Nothing is ever sent on its own.
 
 ### Improved
 - Even spacing everywhere: a status line with nothing to say yet no longer leaves a blank gap between the items around it (about 80 status lines across the tools and Settings).

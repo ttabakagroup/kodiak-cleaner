@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net.Http;
 using System.Windows;
 using KodiakCleaner.Core.About;
@@ -133,6 +133,8 @@ public static class SendReports
     private static string Scrub(string text) => ProblemReport.Scrub(text,
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.UserName, Environment.MachineName);
 
+    private static string Name(string kind) => kind switch { ReportPayload.Usage => "Usage", ReportPayload.Error => "Error", _ => "Log" };
+
     /// <summary>Sends what the window shows. Logged either way (the log names the kind, never the text).</summary>
     public static async Task<ReportResult> SendAsync(string kind, string report, string note, string email, string summary)
     {
@@ -140,8 +142,8 @@ public static class SendReports
             note.Trim(), email.Trim(), report);
         var result = await ReportSender.SendAsync(Http, payload).ConfigureAwait(true);
         ActivityLog.Write("Feedback", result.Ok
-            ? $"{(kind == ReportPayload.Usage ? "Usage" : "Log")} Report sent to www.kodiakcleaner.app ({report.Length:N0} characters), after the preview."
-            : $"{(kind == ReportPayload.Usage ? "Usage" : "Log")} Report not sent: {result.Message}");
+            ? $"{Name(kind)} Report sent to www.kodiakcleaner.app ({report.Length:N0} characters), after the preview."
+            : $"{Name(kind)} Report not sent: {result.Message}");
         return result;
     }
 }

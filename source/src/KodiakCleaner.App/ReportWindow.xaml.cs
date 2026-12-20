@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using KodiakCleaner.Core.About;
 
 namespace KodiakCleaner.App;
@@ -11,22 +11,32 @@ public partial class ReportWindow : Window
 {
     private static ReportWindow? _open;
     private readonly string _kind;
+    private readonly string? _errorText, _errorSummary;
     private bool _sending, _sent;
 
-    private ReportWindow(string kind)
+    /// <summary>An error report (Ted, 2026-12-20): the text is fixed, made by <see cref="ErrorReports"/> from the chosen errors.</summary>
+    private ReportWindow(string errorText, string summary) : this(ReportPayload.Error, errorText, summary) { }
+
+    private ReportWindow(string kind, string? errorText = null, string? errorSummary = null)
     {
+        _errorText = errorText;
+        _errorSummary = errorSummary;
         InitializeComponent();
         _kind = kind;
         bool usage = kind == ReportPayload.Usage;
-        Title = usage ? "Send a Usage Report" : "Send a Log Report";
+        bool error = kind == ReportPayload.Error;
+        Title = usage ? "Send a Usage Report" : error ? "Send an Error Report" : "Send a Log Report";
         Heading.Text = Title;
         HeadingIcon.Text = usage ? "" : "";
-        Intro.Text = usage
+        Intro.Text = error
+            ? $"Send Ted the error report so it can be fixed: when it happened, which tool, the error and where in {AppInfo.Name}'s code, and the last few pages you opened. Add what you were doing in the note if you can."
+            : usage
             ? $"Help Ted see which tools people use and how often, so {AppInfo.Name} gets better where it matters. It holds your version, Windows, a few settings and how many times you've opened each page and run each tool. Never your files, folders, name or anything you cleaned."
             : $"Send Ted the details needed to fix a problem: your version and Windows, and the errors {AppInfo.Name} logged in the last 14 days. Under Advanced you can add this month's whole activity log or the newest run log.";
         LogOptions.Visibility = usage ? Visibility.Collapsed : Visibility.Visible;
         UsageOptions.Visibility = usage ? Visibility.Visible : Visibility.Collapsed;
-        NewestRun.IsEnabled = !usage && SendReports.HasRunLog;
+        NewestRun.IsEnabled = !usage && !error && SendReports.HasRunLog;
+        if (error) ShowAdvanced.Visibility = AdvancedTitle.Visibility = Visibility.Collapsed; // nothing to add: the report is only about these errors
         Refresh();
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
         Loaded += (_, _) => Note.Focus();
@@ -46,8 +56,22 @@ public partial class ReportWindow : Window
         _open.Activate();
     }
 
+    /// <summary>Opens the window with an error report; any other report window closes.</summary>
+    public static void OpenError(string text, string summary)
+    {
+        _open?.Close();
+        _open = new ReportWindow(text, summary);
+        var owner = Application.Current?.MainWindow;
+        if (owner is { IsVisible: true } && owner != _open) _open.Owner = owner;
+        else _open.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        _open.Closed += (_, _) => _open = null;
+        _open.Show();
+        _open.Activate();
+    }
+
     private void Refresh()
     {
+        if (_errorText is not null) { Preview.Text = _errorText; Preview.ScrollToHome(); return; }
         Preview.Text = _kind == ReportPayload.Usage
             ? SendReports.UsageText()
             : SendReports.LogText(WholeMonth.IsChecked == true, NewestRun.IsChecked == true);
@@ -94,7 +118,7 @@ public partial class ReportWindow : Window
         Status.Text = "Sending…";
         try
         {
-            var summary = _kind == ReportPayload.Usage ? SendReports.UsageSummary() : "";
+            var summary = _kind == ReportPayload.Usage ? SendReports.UsageSummary() : _errorSummary ?? "";
             var result = await SendReports.SendAsync(_kind, Preview.Text, Note.Text, Email.Text, summary);
             Status.Text = result.Message;
             if (result.Ok)

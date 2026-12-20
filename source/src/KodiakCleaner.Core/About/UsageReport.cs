@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -246,7 +246,7 @@ public sealed record ReportPayload(
     [property: JsonPropertyName("email")] string Email,
     [property: JsonPropertyName("report")] string Report)
 {
-    public const string Usage = "usage", Log = "log";
+    public const string Usage = "usage", Log = "log", Error = "error";
 }
 
 /// <summary>The answer: sent, or why not (in words to show).</summary>

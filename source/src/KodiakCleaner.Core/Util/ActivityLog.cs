@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 
 namespace KodiakCleaner.Core.Util;
 
@@ -46,7 +46,18 @@ public static class ActivityLog
         }
     }
 
-    public static void Error(string area, Exception e) => Write(area, ErrorText(e));
+    /// <summary>
+    /// Logs an error. A mistake inside Kodiak Cleaner itself (<see cref="IsUnexpected"/>) also goes in the error log, which stays on
+    /// even when this log is off, so the person can copy or save an error report for it (Ted, 2026-12-20).
+    /// </summary>
+    public static void Error(string area, Exception e) => Error(area, e, IsUnexpected(e) ? ErrorKind.Caught : null);
+
+    /// <summary>Logs an error and, when <paramref name="record"/> is set, records it in the error log as that kind.</summary>
+    public static void Error(string area, Exception e, ErrorKind? record, string? doing = null)
+    {
+        Write(area, ErrorText(e));
+        if (record is { } kind) ErrorLog.Record(e, kind, area == "Error" ? null : area, doing);
+    }
 
     /// <summary>
     /// The error's type and message, plus the first few code locations (method names only) for an unexpected one, so a bug

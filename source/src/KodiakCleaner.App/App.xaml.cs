@@ -42,6 +42,7 @@ public partial class App : Application
             return;
         }
         Settings.PrepareDataFolders();
+        ErrorReports.Start(); // every error from here on can become an error report (Ted, 2026-12-20)
         RegistryBackup.BackupFolder = Settings.Data.Registry;
         // Reports, cleaning records and run logs older than Keep Reports and Logs For go (Ted, 2026-12-05), off the start-up path.
         _ = Task.Run(CleanReports.PruneNow);
@@ -219,6 +220,7 @@ public partial class App : Application
         }
         QuietUpdateWatch.NoticeAfterStart(_tray); // "updated itself to 0.9.x" after Install Right Away When Running as Administrator
         ResourceWatchService.Notifier = _tray;
+        ErrorReports.CheckAfterStart(Dispatcher); // Windows' own crash records + "closed unexpectedly" offer (Ted, 2026-12-20)
         WindowStatus.Start(); // /status can see the window and what its tools are doing (Ted, 2026-12-03)
         // Resource Watch records only while Kodiak Cleaner runs (Ted, 2026-11-27); started once the window is drawn.
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, ResourceWatchService.StartIfOn);
@@ -338,7 +340,8 @@ public partial class App : Application
     {
         try
         {
-            if (e.ExceptionObject is Exception ex) ActivityLog.Error("Error", ex);
+            // Recorded as a closing, so the next start offers the error report (Ted, 2026-12-20).
+            if (e.ExceptionObject is Exception ex) ActivityLog.Error("Error", ex, KodiakCleaner.Core.Util.ErrorKind.Crash);
             else ActivityLog.Write("Error", "A background task stopped with an unknown error.");
         }
         catch (Exception) { } // the process is ending anyway; never throw from here
@@ -348,6 +351,6 @@ public partial class App : Application
     private static void OnUnobservedTask(object? sender, UnobservedTaskExceptionEventArgs e)
     {
         e.SetObserved();
-        foreach (var ex in e.Exception.Flatten().InnerExceptions) ActivityLog.Error("Error", ex);
+        foreach (var ex in e.Exception.Flatten().InnerExceptions) ActivityLog.Error("Error", ex, KodiakCleaner.Core.Util.ErrorKind.Caught);
     }
 }

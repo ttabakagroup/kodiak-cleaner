@@ -40,7 +40,7 @@ Kodiak Cleaner is provided "as is", without warranty of any kind. To the fullest
 
 ## Privacy
 
-Kodiak Cleaner works on your computer. It has no accounts, analytics, telemetry or ads, and never sends information about you on its own. It goes online only when you ask it to or turn on a feature that does: checking for updates, downloading an image or program update you picked, or sending a Usage Report or Log Report after you've read every word of it. The Kodiak Cleaner Privacy Policy explains each one.
+Kodiak Cleaner works on your computer. It has no accounts, analytics, telemetry or ads, and never sends information about you on its own. It goes online only when you ask it to or turn on a feature that does: checking for updates, downloading an image or program update you picked, or sending a Usage Report, Log Report or Error Report after you've read every word of it. The Kodiak Cleaner Privacy Policy explains each one.
 
 ## Supporting Kodiak Cleaner
 
