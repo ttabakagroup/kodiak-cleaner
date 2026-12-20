@@ -31,6 +31,13 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   bundle, not /Volumes or AppTranslocation); otherwise Download and Open opens the DMG to drag in. `ActivityLog` (Logs/Kodiak Cleaner yyyy-MM.log, 12 kept) notes update checks and errors;
   Report a Problem (`ProblemReport`, `AppModel.reportProblem`) copies details + up to 15 recent error lines (home, computer and
   user names replaced) and opens the form on Bug Report. Never send it from the app.
+- Error reports (Ted, 2026-12-20, standing rule for every app, as Windows 0.9.78 / Linux 0.8.52): KodiakCore/ErrorLog.swift keeps one
+  JSON record per error in Logs/Errors (always on; newest 100, 90 days; same mistake within a day counted once). Records: every
+  `ActivityLog.error` whose error isn't Cocoa/POSIX/URL/OSStatus (caught), Objective-C exceptions (crash, NSSetUncaughtExceptionHandler),
+  and macOS crash reports ~/Library/Logs/DiagnosticReports/KodiakCleaner*.ips since Logs/Errors/checked.txt (system). Steps from page
+  changes (memory only). `ErrorLog.clean` removes home, user, computer, non-system paths, emails and IPv4. ErrorReportsView.swift:
+  ErrorOfferView (Send Error Report -> ReportView kind "error", Copy, Save as ZIP to the Desktop, Close), the next-start offer once
+  no other sheet shows, ErrorReportsView (KCTable, right-click, preview, Delete through DialogRequest), Settings card. Never send on its own.
 - The one exception to "no nags" is the support reminder (Ted, 2026-10-10; same as Windows 0.8.55): see Interface.
   Nothing else may ask for money or nag.
 - No remote resources. Fredoka Regular + SemiBold (with the OFL) are bundled and registered for this process only; every color scheme uses Fredoka for all text (Ted, 0.8.16); icons are SF Symbols or the apps' own icons.

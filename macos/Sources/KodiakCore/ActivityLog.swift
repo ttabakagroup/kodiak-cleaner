@@ -24,8 +24,16 @@ public enum ActivityLog {
         }
     }
 
+    /// Logs an error. One that isn't the system refusing (a file in use, no permission, no network) is a mistake inside Kodiak
+    /// Cleaner, so it also goes in the error log with a report to send (Ted, 2026-12-20, as Windows' IsUnexpected).
     public static func error(_ area: String, _ error: Error) {
         log("Error", "Error: \(area): \(String(describing: type(of: error))): \(error.localizedDescription)")
+        if isUnexpected(error) { ErrorLog.record(error, kind: ErrorLog.caught, tool: area) }
+    }
+
+    public static func isUnexpected(_ error: Error) -> Bool {
+        let domain = (error as NSError).domain
+        return ![NSCocoaErrorDomain, NSPOSIXErrorDomain, NSURLErrorDomain, NSOSStatusErrorDomain].contains(domain)
     }
 
     static func prune() {

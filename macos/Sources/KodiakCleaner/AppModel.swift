@@ -117,7 +117,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports, kodiakLock(LockRequest)
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), errorOffer(title: String, message: String, ids: [String]), errorReports, errorReport(text: String, summary: String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports, kodiakLock(LockRequest)
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -139,6 +139,9 @@ enum SheetKind: Identifiable, Equatable {
         case .typedCheck(let check): return "check-\(check.id)"
         case .report(let kind): return "report-\(kind)"
         case .kodiakLock(let request): return "lock-\(request.id)"
+        case .errorOffer(_, _, let ids): return "error-offer-\(ids.joined(separator: ","))"
+        case .errorReports: return "error-reports"
+        case .errorReport(_, let summary): return "error-report-\(summary)"
         }
     }
 }
@@ -196,6 +199,11 @@ final class AppModel: ObservableObject {
             if page != oldValue { LockGate.left(oldValue.rawValue) }
             if settings.openTo == OpenTo.lastPage && Page.tools.contains(page) && settings.lastPage != page.rawValue { settings.lastPage = page.rawValue }
             if page != oldValue && !AppModel.isAutomatedRun { UsageReport.count("pages", page.rawValue) }   // Usage Report counts (only sent by the person)
+            if page != oldValue {
+                let title = page.title
+                ErrorLog.step("Opened \(title)")   // Steps Before It in an error report (memory only)
+                ErrorLog.currentTool = { title }
+            }
             ReadyToolsRunner.shared.visited(page)   // Ready Tools counts the visit (Windows 0.9.63)
         }
     }
@@ -765,6 +773,7 @@ final class AppModel: ObservableObject {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
             startDueWatch()
+            ErrorReports.install(self)   // error reports: crashes since last time are offered once (Ted 2026-12-20, as Windows 0.9.78)
             NewStartupState.shared.start()   // New Startup Programs: a minute after start, then every 10 minutes (Ted 2026-12-20)
             UnusualUseWatch.shared.start()
             HiddenActivityWatch.shared.start()

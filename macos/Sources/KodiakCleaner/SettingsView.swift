@@ -1137,6 +1137,7 @@ private struct FeedbackSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @State private var status = ""
+    @State private var errorStatus = ""
 
     var body: some View {
         PageHeader(title: "Contact & Feedback", subtitle: "Questions, bugs and ideas go straight to Ted.")
@@ -1168,6 +1169,25 @@ private struct FeedbackSettings: View {
                 NSPasteboard.general.setString(Feedback.details(), forType: .string)
             }
             .kcButton(.secondary)
+        }
+        // Error Reports (Ted, 2026-12-20, as Windows 0.9.78 and Linux 0.8.52): recorded errors, ready to save as a ZIP, copy or send.
+        Card(title: "Error Reports") {
+            let count = ErrorLog.loadAll().count
+            Text(count == 0 ? "No errors recorded. If something goes wrong inside Kodiak Cleaner or one of its tools, it's saved here so you can send Ted a report."
+                 : count == 1 ? "One error recorded on this Mac." : "\(count) errors recorded on this Mac.")
+                .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            Caption("A report holds only what's needed to fix the error, never your files, folder names, user name or computer name. Save as ZIP makes a file you can attach to an email or the Contact Us form.")
+            HStack(spacing: 8) {
+                Button("Save Error Report as ZIP") {
+                    let all = ErrorLog.loadAll()
+                    errorStatus = all.isEmpty ? "No errors recorded, so there's nothing to save." : ErrorReports.saveZip(all)
+                }
+                .kcButton(.secondary)
+                .help("Saves a report of every recorded error as a ZIP on your Desktop and shows it.")
+                Button("Open Error Reports") { model.sheet = .errorReports }.kcButton(.secondary)
+                    .help("Lists every recorded error, with Copy, Save as ZIP, Send and Delete.")
+            }
+            if !errorStatus.isEmpty { Caption(errorStatus) }
         }
         Card(title: "Rate Kodiak Cleaner") {
             Text("★★★★★").foregroundStyle(theme.accentText).accessibilityLabel("Five stars")

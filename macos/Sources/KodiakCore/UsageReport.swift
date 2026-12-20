@@ -11,7 +11,7 @@ public enum UsageReport {
     public static let endpoint = URL(string: "https://www.kodiakcleaner.app/api/report")!
     public static let maxLog = 190_000
     public static let maxNote = 2000
-    public static let usage = "usage", log = "log"
+    public static let usage = "usage", log = "log", error = "error"
 
     // MARK: Counts
 
