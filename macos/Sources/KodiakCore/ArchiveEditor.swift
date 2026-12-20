@@ -88,7 +88,7 @@ public enum ArchiveEditor {
         return base + ending(format)
     }
 
-    public static var logFolder: String { Paths.appSupport + "/Logs/Archives" }
+    public static var logFolder: String { Paths.data + "/Logs/Archives" }
 
     /// One line in the Archives log (Tools > Logs): what was saved or extracted, never file contents.
     public static func log(_ line: String) {

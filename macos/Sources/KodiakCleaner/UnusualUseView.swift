@@ -34,6 +34,7 @@ final class UnusualUseWatch: ObservableObject {
         let model = AppModel.shared
         let s = model.settings
         guard !checking, s.resourceWatch, showAll || s.resourceUnusual else { return }
+        if !showAll, GameModeWatch.playing != nil { return }   // Game Mode: a game uses lots on purpose
         checking = true
         let (normal, asked, trusted) = (s.resourceNormal, s.resourceAsked, s.resourceTrusted)
         Task.detached(priority: .utility) {
@@ -136,7 +137,7 @@ struct UnusualUseView: View {
             }
             .frame(minHeight: 200)
             .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
-            HStack {
+            HStack(spacing: 12) {
                 Button("Change Warnings") { close { model.page = .resources } }.kcButton(.secondary)
                     .help("Resource Watch: turn these warnings off, or forget what you marked as normal.")
                 Spacer()

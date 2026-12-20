@@ -3,7 +3,7 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [0.9.78 Beta] - 2026-12-18
+## [0.9.78 Beta] - 2026-12-20
 
 ### New
 - Settings > About > Report a Problem, right under the update check: Send Error Report (shows every word first and sends it to Ted only when you press Send), Save as ZIP and Send Feedback.

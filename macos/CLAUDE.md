@@ -31,10 +31,24 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   bundle, not /Volumes or AppTranslocation); otherwise Download and Open opens the DMG to drag in. `ActivityLog` (Logs/Kodiak Cleaner yyyy-MM.log, 12 kept) notes update checks and errors;
   Report a Problem (`ProblemReport`, `AppModel.reportProblem`) copies details + up to 15 recent error lines (home, computer and
   user names replaced) and opens the form on Bug Report. Never send it from the app.
+- Room between buttons (Ted, 2026-12-20, as Windows' SpacingTests): a row of two or more buttons is HStack(spacing: 12) or more
+  (tests/check_source.py checks it). About > Report a Problem (`ReportProblemCard`) sits right under Check for Updates.
+- Error reports (Ted, 2026-12-20, standing rule for every app, as Windows 0.9.78 / Linux 0.8.52): KodiakCore/ErrorLog.swift keeps one
+  JSON record per error in Logs/Errors (always on; newest 100, 90 days; same mistake within a day counted once). Records: every
+  `ActivityLog.error` whose error isn't Cocoa/POSIX/URL/OSStatus (caught), Objective-C exceptions (crash, NSSetUncaughtExceptionHandler),
+  and macOS crash reports ~/Library/Logs/DiagnosticReports/KodiakCleaner*.ips since Logs/Errors/checked.txt (system). Steps from page
+  changes (memory only). `ErrorLog.clean` removes home, user, computer, non-system paths, emails and IPv4. ErrorReportsView.swift:
+  ErrorOfferView (Send Error Report -> ReportView kind "error", Copy, Save as ZIP to the Desktop, Close), the next-start offer once
+  no other sheet shows, ErrorReportsView (KCTable, right-click, preview, Delete through DialogRequest), Settings card. Never send on its own.
 - The one exception to "no nags" is the support reminder (Ted, 2026-10-10; same as Windows 0.8.55): see Interface.
   Nothing else may ask for money or nag.
 - No remote resources. Fredoka Regular + SemiBold (with the OFL) are bundled and registered for this process only; every color scheme uses Fredoka for all text (Ted, 0.8.16); icons are SF Symbols or the apps' own icons.
 - Settings: `~/Library/Application Support/Kodiak Cleaner/Settings.json`. Backups and Triggers History: `.../Backups`.
+  Where They're Kept (missing-settings audit 2026-12-19, `MoreSettings.swift`): `Paths.data` (dataOverride, set by
+  `AppSettings.applyToCore()` in main and AppModel) holds `Paths.dataFolders` (Backups, Logs, Reports, Cleaning Records,
+  Drive Health Logs, Resource Watch); settings, schedules and other state stay in appSupport. New data goes under Paths.data.
+  Also there: OwnFolders (Also Clean items ranked after the apps, Never Clean checked by find and removeFiles), KeepRecent,
+  BackupRetention, UpdateEvery, toolChoices/choice()/AppModel.remember, sorts/rememberSort. DuplicateMover = Remove To a folder.
 - The Cleaner only removes files inside the home folder and the person's own temporary folder (`Cleaner.allowed`), never
   follows links, skips sockets, pipes and devices, and leaves the folders the patterns point at in place. Every pattern starts
   with `~/` or `$TMPDIR` (a test checks). Nothing in the Cleaner needs the administrator password.
@@ -63,6 +77,13 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   Remove: only the person's own launch agents and cron lines.
 - Every change goes through `Triggers.record` with a backup copy first (`Triggers.backup`); History restores it. New change
   types must do the same.
+- Choose What Starts (Ted, 2026-12-19, as Windows 0.9.78 / Linux 0.8.52; KeepListView): Allowed (Keep List) and Startup Guard check marks
+  per launch agent; Startup Guard only for programs that came back (Program.cameBackBefore), Advanced only Tell Me + Ask After; never call
+  either list "keep" in user text again. Startup Guard's engine (Ted, 2026-12-18): KodiakCore/StartupGuard.swift (tested) groups agents,
+  daemons and cron jobs by program (`matchName`: app name, else file name; shells stay per entry), now and past (History backups).
+  Blocks in Triggers History/blocked.json. Startup Guard = launch agent app.kodiakcleaner.startup-guard (RunAtLoad) running
+  `--startup-guard` (two looks 180 s apart, never asks for a password). Triggers loading runs `enforce(signIn: false, askAdmin: false)`.
+  SMAppService Login Items can't be changed by apps: the window links to System Settings.
 - Notes: missing program, temporary/Downloads/hidden folder, downloads or unpacks code and runs it, changed in the last 7 days
   (all count toward Needs a Look), and "starts again whenever it stops" (information only).
 - Hover details (Ted, 0.8.3; same as Windows 0.8.63): each row's `.help` is `DetailText.lines(item.detailFields)`, one
@@ -173,6 +194,14 @@ RunningTasks.current() reads each page's busy state: a new long job must be adde
 ## Resource Watch Hidden Activity
 Core `HiddenActivity.swift` (pure: miners, AI list, unseen use, ShortRuns, runs files, OnAndOff, explain, findHidden, newServices, OwnUseGuard, report HTML), app `HiddenActivityView.swift` (HiddenActivityWatch reads launchctl/lsof/codesign off the main thread; checks 2 min after start and every 6 h) and the ResourceRecorder in `ResourceWatchView.swift`. Same design as Windows `HiddenActivity*` and Linux `core/hidden_activity.py`; change all three together. Rows whose program starts with "_" (like `_unseen`) are special and skipped by program lists and trends.
 
+## Guards & Lock
+Ted 2026-12-20 (as Windows 0.9.78 and Linux 0.8.52): KodiakCore/Guards.swift (ChoiceGuards, GuardState in Backups/Guards/guards.json,
+HostsGuard, BrowserGuard, KodiakLock with CommonCrypto PBKDF2 in the Windows/Linux hash format; GuardsTests) and GuardsView.swift
+(ChoiceGuardWatch: 60 s then every 10 min; LockGate in AppModel.page's didSet and startPage; LockView sheet with Touch ID / Mac password
+through LAContext .deviceOwnerAuthentication; GuardsSettings, indexed by tools/make_settings_index.py). Privacy choices are recorded by
+PrivacySwitchesState.set and the command line, hosts by HostsFile.save. Use Defaults keeps the lock* settings; a change that weakens the
+lock asks the PIN (LockGate.confirmChange). Locked tools refuse command-line changes (ToolCommand.run). No Built-In Apps Guard on Mac.
+
 ## Signing
 Dev builds are ad-hoc signed (Apple silicon needs a signature to run), not notarized, so Gatekeeper asks the person to use
 Open Anyway in Privacy & Security the first time. A Developer ID certificate and notarization (Ted's Apple Developer account,
@@ -203,3 +232,11 @@ closeTaskChoice, pausedKeepDays, resumePausedRightAway. Cancel calls each page's
 in `CloseGuard.pausable` (PausedTasksTests checks): Analyzing, the ToolScan pages (`resumePending` + `.resumesScan`) and Hash Checker
 (`HashState.saveForLater`/`resume`). Paused Tasks.json in Application Support; `CloseGuard.offer` asks Resume | Not Now | Forget
 Them at start. Never make a changing or removing task pausable. Drive Wiper's whole-drive question (WiperModel.shouldQuit) still runs after.
+
+## Safe Mode
+Ted 2026-12-20 (as Windows 0.9.78 Core SafeMode/App SafeModeRun and Linux 0.8.52 core/safe_mode.py): KodiakCore/SafeMode.swift (items by
+key path, pause/saveable/decide, SafeModeRun marker files Safe Mode/Last Run.json + Settings That Worked.json in appSupport; SafeModeTests)
+and SafeModeView.swift (SafeModeApp: begin in AppModel.init, settle after 60 s, willTerminate = normal quit + restart through a /bin/sh
+waiter; SafeModeBar; SafeModeView sheet). AppModel saves `SafeMode.saveable(settings)` so paused values are never written. Never pause a
+macOS registration (login item, launch agents). A new effect or background setting goes into `SafeMode.items` on all three editions.
+

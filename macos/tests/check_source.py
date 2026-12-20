@@ -11,12 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "Sources"
-THEME_FILES = {"Themes.swift", "Theme.swift"}
+THEME_FILES = {"Themes.swift", "WindowLook.swift", "Theme.swift", "LiquidAccent.swift"}
 
 SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "per",
                "the", "to", "vs", "via", "with"}
 # Phrasal verbs whose small word is part of the verb and so capitalized ("Look Into It", as Windows' Is This Normal?).
-PHRASAL_VERBS = {("look", "into"), ("run", "on")}
+PHRASAL_VERBS = {("look", "into"), ("run", "on"), ("turn", "on"), ("turn", "off")}
 # Names that keep their own spelling.
 LOWERCASE_NAMES = {"npm", "pip", "macOS", "e.g", "cron", "zsh", "eyJpZCI6Ij"}
 
@@ -147,6 +147,10 @@ def check_settings_sorted(errors):
             errors.append(f"{name}: cards aren't A to Z: {cards}")
         for chunk in re.split(r"\bCard\(title: ", body):
             rows = re.findall(r'\bSwitchRow\(title: "([^"]+)"', chunk)
+            # A card's own on/off switch, named like the card (Game Mode, Night Light), leads; its sub-settings follow A to Z.
+            card = re.match(r'"([^"]+)"', chunk)
+            if rows and card and rows[0] == card.group(1):
+                rows = rows[1:]
             if rows != sorted(rows, key=str.lower):
                 errors.append(f"{name}: switches aren't A to Z: {rows}")
         checked += 1
@@ -182,8 +186,30 @@ def check_no_email(errors):
             errors.append(f"Email address in {path.relative_to(ROOT)}; use the contact form link instead")
 
 
+def check_button_room(errors):
+    """Room between buttons (Ted, 2026-12-20, as Windows' SpacingTests): a row holding two or more buttons sits 12 apart, and About
+    offers Report a Problem right under Check for Updates."""
+    import re
+    for path in swift_files():
+        text = path.read_text()
+        for m in re.finditer(r"HStack\((?:alignment: [.\w]+, )?spacing: ([1-9]|1[01])\) \{", text):
+            i, depth = m.end(), 1
+            while depth and i < len(text):
+                depth += (text[i] == "{") - (text[i] == "}")
+                i += 1
+            inner = re.sub(r"(VStack|HStack|Menu|ForEach)[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "", text[m.end():i])
+            if len(re.findall(r"\bButton\(|\bButton \{", inner)) >= 2:
+                line = text[:m.start()].count("\n") + 1
+                errors.append(f"{path.name}:{line}: buttons side by side sit 12 apart (HStack(spacing: 12))")
+    about = (ROOT / "Sources" / "KodiakCleaner" / "HomeAbout.swift").read_text()
+    body = about[about.index("struct AboutView"):]
+    if not (body.index("UpdateButtonView()") < body.index("ReportProblemCard()") < body.index('Card(title: "Your Plan")')):
+        errors.append("About: Report a Problem goes right under Check for Updates")
+
+
 def main():
     errors = []
+    check_button_room(errors)
     labels = check_title_case(errors)
     check_colors(errors)
     check_no_network(errors)

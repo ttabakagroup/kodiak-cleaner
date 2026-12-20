@@ -123,7 +123,7 @@ struct ServiceOptionsView: View {
             Text(items.count == 1 ? "\(items[0].label) · \(items[0].needsAdmin ? "System" : "Yours")" : items.prefix(6).map(\.name).joined(separator: ", "))
                 .font(theme.body(13)).foregroundStyle(theme.muted).lineLimit(2)
             Card(title: "Status") {
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Caption(states.count < items.count ? "Reading…" : Set(states.map(\.text)).sorted().joined(separator: " · "))
                     Spacer()
                     Button { state.act("start") } label: { Label("Start", systemImage: "play.fill") }.kcButton(.secondary)
@@ -157,7 +157,7 @@ struct ServiceOptionsView: View {
                 }
             }
             .frame(minHeight: 22)
-            HStack {
+            HStack(spacing: 12) {
                 Spacer()
                 Button("Close") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)
                 Button { state.save() } label: { Label("Set Start Type", systemImage: "checkmark") }

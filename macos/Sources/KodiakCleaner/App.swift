@@ -7,16 +7,25 @@ import SwiftUI
 enum Launcher {
     static func main() {
         let arguments = CommandLine.arguments
+        // Where They're Kept, Your Own Folders and Keep Recent apply to every run, with or without a window.
+        if !arguments.contains("--self-test") { AppSettings.load().applyToCore() }
         if arguments.contains("--self-test") {
             exit(SelfTest.run() ? 0 : 1)
         }
         if DriveHealthSchedule.wants(arguments) {
+            // Game Mode: a scheduled scan waits while a game plays (up to 4 hours, then it's skipped).
+            guard GameModeWatch.waitWhilePlaying("The scheduled Drive Health scan", settings: AppSettings.load()) else { exit(0) }
             exit(DriveHealthHeadless.run(arguments))
         }
         if ToolCommand.wants(arguments) {
             exit(ToolCommand.run(arguments))
         }
+        if StartupGuardHeadless.wants(arguments) {
+            exit(StartupGuardHeadless.run())
+        }
         if Headless.wants(arguments) {
+            if arguments.contains("--run-schedule"),
+               !GameModeWatch.waitWhilePlaying("The scheduled cleaning", settings: AppSettings.load()) { exit(0) }
             exit(Headless.run(arguments))
         }
         // Finder's Shred with Kodiak Cleaner (Windows 0.9.76's --shred=): the files go on the File Shredder's list, never
@@ -87,7 +96,7 @@ final class MenuBarIcon: NSObject, NSMenuDelegate {
             } else {
                 item.button?.title = "KC"
             }
-            item.button?.toolTip = AppInfo.shortName
+            item.button?.toolTip = AppInfo.trayTip()
             item.button?.setAccessibilityLabel(AppInfo.shortName)
             let menu = NSMenu()
             // The Windows tray menu's order: Open, Show Running Tasks, a line, Run Cleaner Now, a line, Exit (Quit on a Mac).
@@ -253,6 +262,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Quitting during a task asks Pause and Resume Later, Cancel Task and Close or Keep Running first (CloseGuard, Ted
     /// 2026-12-16). A free space wipe stops and removes its filler files before Kodiak Cleaner quits; a whole drive must be
     /// stopped first.
+    func applicationWillTerminate(_ notification: Notification) {
+        MainActor.assumeIsolated { SafeModeApp.willTerminate() }   // Safe Mode's marker: a normal quit, then any restart asked for
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard MainActor.assumeIsolated({ CloseGuard.mayQuit() }) else { return .terminateCancel }
         let quit = MainActor.assumeIsolated { WiperModel.shared.shouldQuit() }

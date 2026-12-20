@@ -273,7 +273,7 @@ struct HiddenActivityView: View {
                                                      set: { model.settings.resourceNewServiceDays = Int($0) ?? 30; watch.check() }))
                     }
                     Caption("Each new launchd daemon or agent, the program it runs and its process now. They start with the Mac or at sign-in and daemons run with full rights, so one you don't recognise is worth a look.")
-                    HiddenTable(columns: [("Service", nil), ("Added", 110), ("Kind", 110), ("State", 150), ("Signed By", 200), ("Program", 220)],
+                    HiddenTable(columns: [("Service", nil), ("Added", 110), ("Type", 110), ("State", 150), ("Signed By", 200), ("Program", 220)],
                                 rows: (r?.newServices ?? []).map { [$0.label, $0.added.formatted(date: .abbreviated, time: .omitted), $0.kind,
                                                                     $0.pid > 0 ? "Running, process \($0.pid)" : $0.loaded ? "Loaded" : "Not loaded",
                                                                     $0.signer.isEmpty ? "Not signed" : $0.signer, $0.program] },

@@ -40,6 +40,9 @@ enum Reports {
 
 struct ReportView: View {
     var kind: String
+    /// An error report (Ted, 2026-12-20): fixed text made from the chosen errors, no Advanced.
+    var fixedText: String? = nil
+    var fixedSummary = ""
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @State private var text = ""
@@ -52,7 +55,8 @@ struct ReportView: View {
     @State private var sent = false
 
     private var usage: Bool { kind == UsageReport.usage }
-    private var title: String { usage ? "Send a Usage Report" : "Send a Log Report" }
+    private var error: Bool { fixedText != nil }
+    private var title: String { usage ? "Send a Usage Report" : error ? "Send an Error Report" : "Send a Log Report" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -60,7 +64,9 @@ struct ReportView: View {
                 LogoView(size: 36)
                 Text(title).font(theme.display(20)).foregroundStyle(theme.text)
             }
-            Text(usage
+            Text(error
+                 ? "Send Ted the error report so it can be fixed: when it happened, which tool, the error and where in Kodiak Cleaner's code, and the last few pages you opened. Add what you were doing in the note if you can."
+                 : usage
                  ? "Help Ted see which tools people use and how often, so Kodiak Cleaner gets better where it matters. It holds your version, system, a few settings and how many times you've opened each page and run each tool. Never your files, folders, name or anything that was found."
                  : "Send Ted the details needed to fix a problem: your version and system, and the errors Kodiak Cleaner logged in the last 14 days. Under Advanced you can add this month's whole activity log.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
@@ -77,8 +83,8 @@ struct ReportView: View {
                 .onChange(of: note) { _, value in if value.count > UsageReport.maxNote { note = String(value.prefix(UsageReport.maxNote)) } }
             Text("Your Email, Only If You'd Like a Reply (Optional)").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
             TextField("Your Email for a Reply", text: $email, prompt: Text("name@example.com")).kcField().disabled(sent)
-            SwitchRow(title: "Advanced", help: usage ? "Clear the usage counts." : "Add more of the log.", isOn: $advanced)
-            if advanced {
+            if !error { SwitchRow(title: "Advanced", help: usage ? "Clear the usage counts." : "Add more of the log.", isOn: $advanced) }
+            if advanced && !error {
                 if usage {
                     HStack(spacing: 12) {
                         Caption("The counts are kept only in Usage.json on this Mac. Clear Usage Counts starts them again from zero.")
@@ -91,7 +97,7 @@ struct ReportView: View {
             }
             Text(status).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(2).truncationMode(.tail)
                 .frame(height: 36, alignment: .topLeading)
-            HStack {
+            HStack(spacing: 12) {
                 Button("Copy") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
@@ -111,6 +117,7 @@ struct ReportView: View {
     }
 
     private func refresh() {
+        if let fixedText { text = fixedText; return }
         text = usage ? Reports.usageText(model.settings) : Reports.logText(wholeMonth: wholeMonth)
     }
 
@@ -130,10 +137,10 @@ struct ReportView: View {
 
     private func send() {
         let payload = UsageReport.Payload(kind: kind, version: AppInfo.versionName, os: AppInfo.osDescription,
-                                          summary: usage ? Reports.usageSummary(model.settings) : "", note: note, email: email, report: text)
+                                          summary: usage ? Reports.usageSummary(model.settings) : fixedSummary, note: note, email: email, report: text)
         sending = true
         status = "Sending…"
-        let name = usage ? "Usage" : "Log"
+        let name = usage ? "Usage" : error ? "Error" : "Log"
         Task {
             let (ok, message) = await UsageReport.send(payload)
             ActivityLog.log("Feedback", ok ? "\(name) report sent." : "\(name) report not sent: \(message)")

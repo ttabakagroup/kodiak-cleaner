@@ -48,7 +48,7 @@ public final class StepTimes: @unchecked Sendable {
         public init(average: Double, last: Double, runs: Int) { self.average = average; self.last = last; self.runs = runs }
     }
 
-    public static var defaultPath: String { Paths.appSupport + "/Logs/Step Times.csv" }
+    public static var defaultPath: String { Paths.data + "/Logs/Step Times.csv" }
     public static let shared = StepTimes(path: defaultPath)
 
     public let path: String?

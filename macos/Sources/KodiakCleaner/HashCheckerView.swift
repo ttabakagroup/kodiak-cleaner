@@ -21,7 +21,12 @@ final class HashState: ObservableObject {
     @Published var rows: [Row] = []
     @Published var expectedText = ""
     @Published var listFolder: String?
-    @Published var kind = "sha256"
+    // The hash shown is remembered between starts (missing-settings audit, as Windows and Linux).
+    @Published var kind = HashState.savedKind() { didSet { AppModel.shared.remember("hash.kind", kind) } }
+    static func savedKind() -> String {
+        let saved = AppModel.shared.settings.choice("hash.kind", "sha256")
+        return HashChecker.kinds.contains(saved) ? saved : "sha256"
+    }
     @Published var ticked: Set<String> = []
     @Published var search = ""
     @Published var working = false
@@ -152,7 +157,7 @@ struct HashCheckerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Hash Checker", subtitle: "Work out a file's MD5, SHA-1, SHA-256, SHA-384 and SHA-512, and check files against a list of hashes. Drop files here, or a .sha256 or .md5 list.")
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Button("Add Files…") { pick(folders: false) }.kcButton(.secondary)
                 Button("Add Folder…") { pick(folders: true) }.kcButton(.secondary)
                 Button("Load List…") { pick(folders: false) }.kcButton(.secondary).help("A .sha256, .md5 or SHA256SUMS file")
@@ -192,7 +197,7 @@ struct HashCheckerView: View {
             .tickDragOutline(drag, theme: theme)
             .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(dropping ? theme.accent : .clear, lineWidth: 2))
             if state.working || !state.progress.isEmpty {
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     if state.working { ProgressView().controlSize(.small) }
                     Caption(state.progress)
                     Spacer()
@@ -237,7 +242,7 @@ struct HashCheckerView: View {
         let ticked = state.ticked.contains(row.path)
         let digest = row.hashes?.hashes[state.kind]
         let check = state.check(row)
-        return HStack(spacing: 10) {
+        return HStack(spacing: 12) {
             Toggle(row.name, isOn: Binding(get: { ticked }, set: { tick([row.path], $0) })).toggleStyle(KCCheckboxStyle()).labelsHidden()
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.name).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)

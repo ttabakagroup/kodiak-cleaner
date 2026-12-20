@@ -75,8 +75,8 @@ public enum ToolViews {
     /// Full Tune-Up (the Windows edition's PcCheckup.TuneUpSteps): what one click does, in order. The Keep List step runs
     /// only once the Keep List has been set up (it would otherwise turn off every launch agent).
     public static func tuneUpSteps(trashSuggested: Bool, keepListSetUp: Bool) -> [String] {
-        var steps = [keepListSetUp ? "Turn off launch agents that aren't on your Keep List (never deleted)"
-                                   : "Startup is left alone until you set up your Keep List (Triggers > Keep List)"]
+        var steps = [keepListSetUp ? "Turn off launch agents that aren't allowed to start (never deleted)"
+                                   : "Startup is left alone until you choose what may start (Triggers > Choose What Starts)"]
         if trashSuggested { steps.append("Empty the Trash, as Check My Mac suggests") }
         steps.append("Run the Cleaner with the items ticked on its page")
         return steps

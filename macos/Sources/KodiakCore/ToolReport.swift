@@ -8,7 +8,7 @@ import Foundation
 public enum ToolReport {
 
     public static func folder(_ tool: String, base: String? = nil) -> String {
-        (base ?? Paths.appSupport + "/Reports") + "/" + tool
+        (base ?? Paths.data + "/Reports") + "/" + tool
     }
 
     static func stamp(_ when: Date, _ format: String) -> String {
@@ -44,7 +44,7 @@ public enum ToolReport {
     /// Every tool's folder in Reports (at start and when the setting changes). Returns how many went.
     @discardableResult
     public static func pruneAll(now: Date = Date(), days: Int, base: String? = nil) -> Int {
-        let reports = base ?? Paths.appSupport + "/Reports"
+        let reports = base ?? Paths.data + "/Reports"
         let folders = ((try? FileManager.default.contentsOfDirectory(atPath: reports)) ?? []).map { reports + "/" + $0 }
         return folders.reduce(0) { $0 + prune($1, now: now, days: days) }
     }

@@ -104,7 +104,7 @@ struct HostsFileView: View {
         let shown = state.visible
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Hosts File", subtitle: "Block a site on this Mac by sending its name to 0.0.0.0, or send a name to another computer. Every other line of /etc/hosts stays as it was, and a copy is kept before each change.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
                 Spacer()
                 Button("Open Backups Folder") {
@@ -162,7 +162,7 @@ struct HostsFileView: View {
                     Caption(state.entries.isEmpty ? "No entries yet. Add one above." : "Nothing matches. Clear the search.").padding(20)
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Turn On") { state.setOn(true) }.kcButton(.secondary).disabled(state.ticked.isEmpty || state.busy)
                 Button("Turn Off") { state.setOn(false) }.kcButton(.secondary).disabled(state.ticked.isEmpty || state.busy)
                 Button("Remove") { state.remove() }.kcButton(.danger).disabled(state.ticked.isEmpty || state.busy)

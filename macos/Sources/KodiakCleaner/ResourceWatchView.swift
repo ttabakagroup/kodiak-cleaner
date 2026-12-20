@@ -127,7 +127,13 @@ final class ResourceRecorder: ObservableObject {
 final class ResourceWatchState: ObservableObject {
     static let shared = ResourceWatchState()
     @Published var period = "day"
-    @Published var order = "cpu"
+    // Remember How Lists Are Sorted (Settings > Tools > Lists and Tables).
+    @Published var order = ResourceWatchState.savedOrder() { didSet { AppModel.shared.rememberSort("resources", order) } }
+    static func savedOrder() -> String {
+        let fallback = "cpu"
+        let saved = AppModel.shared.settings.sort("resources", fallback)
+        return saved == "memory" ? saved : fallback
+    }
     @Published var found: [String: ResourceWatch.Summary] = [:]
     @Published var loaded = false
     /// Look Into It (Is This Normal?): the program to highlight in the list.
@@ -174,7 +180,7 @@ struct ResourceWatchView: View {
     private func programsPart(_ programs: [(String, ResourceWatch.Summary)], _ total: ResourceWatch.Summary?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Card(title: "Watching") {
-                SwitchRow(title: "Watch While Kodiak Cleaner Is Open", help: "Notes every 5 seconds how much each program uses. Nothing leaves this Mac.",
+                SwitchRow(title: "Watch Resource Use", help: "Notes every 5 seconds how much each program uses. Nothing leaves this Mac.",
                           isOn: Binding(get: { model.settings.resourceWatch }, set: { on in
                               model.settings.resourceWatch = on
                               if on { recorder.start() } else { recorder.stop() }
@@ -194,7 +200,7 @@ struct ResourceWatchView: View {
                 SwitchRow(title: "Warn Me About Unusual Use",
                           help: "Half a minute after Kodiak Cleaner starts and every hour after, asks about programs using far more than in the two weeks before, like a driver writing 30 GB an hour.",
                           isOn: $model.settings.resourceUnusual)
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Caption("That's Normal remembers a program's level, so it's only asked about again if it climbs well past it.")
                     Spacer()
                     Button("Forget What's Normal") { forget() }.kcButton(.secondary)
@@ -228,7 +234,7 @@ struct ResourceWatchView: View {
                 }
                 if programs.isEmpty {
                     Caption(!state.loaded ? "Reading the history…" : recorder.running ? "Watching. The first numbers show within a minute."
-                            : "Nothing recorded for this time yet. Turn on Watch While Kodiak Cleaner Is Open and leave it open for a while.")
+                            : "Nothing recorded for this time yet. Turn on Watch Resource Use and leave it open for a while.")
                         .padding(20)
                 }
             }
@@ -282,7 +288,7 @@ struct ResourceWatchView: View {
 
     private func checkNow() {
         guard model.settings.resourceWatch else {
-            model.tell("Is This Normal?", "Turn on Watch While Kodiak Cleaner Is Open first: the check compares each program with the history Resource Watch keeps.")
+            model.tell("Is This Normal?", "Turn on Watch Resource Use first: the check compares each program with the history Resource Watch keeps.")
             return
         }
         UnusualUseWatch.shared.check(showAll: true)

@@ -1,6 +1,6 @@
 ﻿# Kodiak Cleaner Privacy Policy
 
-**Effective date:** December 14, 2026
+**Effective date:** December 20, 2026
 
 Kodiak Cleaner is a free Windows cleaner made by Ted Tabaka, an independent developer. This policy explains exactly what Kodiak Cleaner does with information. In short: everything stays on your computer unless you choose to send a report.
 

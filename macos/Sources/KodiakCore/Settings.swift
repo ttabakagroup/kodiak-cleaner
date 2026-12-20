@@ -6,6 +6,8 @@ public struct AppSettings: Codable, Equatable {
     // General
     public var showBetaNotice = true
     public var showWhatsNew = true
+    /// Tell Me About New Startup Programs (Ted, 2026-12-20; Windows NotifyNewStartup): a pop-up for launch agents that are new.
+    public var notifyNewStartup = true
     /// The menu bar icon (the Windows edition's system tray icon, Ted 2026-12-06): on at first.
     public var showMenuBarIcon = true
     /// Close to the Menu Bar (the Windows edition's Close to System Tray): closing the window keeps Kodiak Cleaner running.
@@ -36,6 +38,15 @@ public struct AppSettings: Codable, Equatable {
     /// Settings > Application > Keep Reports and Logs For (Ted 2026-12-16, as Windows [General] KeepReportsDays): 7, 14, 30, 60
     /// or 90 days for each tool's reports and the Cleaning Reports records (ReportRetention).
     public var keepReportsDays = ReportRetention.defaultDays
+    /// Keep Backups For (missing-settings audit, Ted 2026-12-19, as Windows and Linux): 0 = Forever, 30, 90 or 365 days.
+    public var keepBackupsDays = BackupRetention.forever
+    /// Where They're Kept: the folder backups, logs and reports were moved to ("" = Application Support).
+    public var dataFolder = ""
+    /// Remember How Lists Are Sorted (Settings > Tools > Lists and Tables) and each list's sort ("taskmanager" = "cpu").
+    public var rememberSorts = true
+    public var sorts: [String: String] = [:]
+    /// Tools' choices kept between starts ("duplicates.minsize" = "1048576").
+    public var toolChoices: [String: String] = [:]
     /// The Settings list's Sort By: "default" (General first, as listed) or "a-z" (Ted, 2026-10-23).
     public var settingsSort = "default"
     /// The Settings search (SettingsSearch, Ted 2026-12-09, as the Windows edition's [Settings Search]): each section on or
@@ -102,6 +113,8 @@ public struct AppSettings: Codable, Equatable {
     /// Check for Updates (2026-12-10, as the Windows and Linux editions): off until turned on; at most once a day at start.
     public var checkUpdatesAutomatically = false
     public var lastUpdateCheck: Double = 0
+    /// How Often to Check (as Windows): UpdateEvery keys, Daily at first.
+    public var updateEvery = "daily"
     public var dueDays: [String: Int] = [:]
     public var dueQuietUntil: Double? = nil
     public var lowSpaceWarned: [String] = []
@@ -109,6 +122,15 @@ public struct AppSettings: Codable, Equatable {
     public var confirmBeforeCleaning = true
     public var skipOpenPrograms = true
     public var keepRecentTempFiles = true
+    /// Keep Recent Files For (1, 7 or 30 days) and Keep Recent Trash Files (missing-settings audit).
+    public var keepRecentDays = 1
+    public var keepRecentTrashFiles = false
+    /// Your Own Folders: Also Clean folders (each its own Cleaner item) and Never Clean folders.
+    public var alsoClean: [OwnFolder] = []
+    public var neverClean: [String] = []
+    /// Duplicate Finder's Remove To: "trash" or "folder", and the folder (DuplicateMover), as Windows and Linux.
+    public var duplicateRemoveTo = "trash"
+    public var duplicateMoveFolder = ""
     /// The ticked Cleaner items; nil until the person changes them (then the defaults apply).
     public var selected: [String]? = nil
     public var sortBy = "default"
@@ -127,10 +149,38 @@ public struct AppSettings: Codable, Equatable {
     public var showSystemTriggers = true
     // Appearance
     public var scheme = "honey"
-    /// "system", "light" or "dark"
+    /// "system", "light", "medium" or "dark". Medium (Windows 0.9.78) is the in-between mode: mid-tone colors, light text.
     public var mode = "system"
     public var accent = ""
+    /// Your own colors from the + after the accent swatches (Windows 0.9.78, Ted 2026-12-20): #RRGGBB, at most 8.
+    public var customAccents: [String] = []
     public var animations = true
+    /// Animation Speed (Ted 2026-12-20, from Kodiak Snap): fast, medium or slow (AnimationSpeed). Follow System Animation
+    /// Effects: on, Reduce Motion in System Settings also turns the animations off.
+    public var animationSpeed = "medium"
+    public var followSystemAnimations = true
+    /// Game Mode (Ted 2026-12-20, from Kodiak Snap; rules in GameMode.swift): pop-ups and scheduled runs wait while a game plays.
+    public var gameMode = true
+    /// Safe Mode (Ted 2026-12-20, as Windows 0.9.78 [Safe Mode] Always / AfterCrashes).
+    public var startInSafeMode = false
+    public var safeModeAfterCrashes = true
+    public var gameModeFullScreen = true
+    public var gameModeStores = true
+    public var gameModeAlways: [String] = []
+    public var gameModeNever: [String] = []
+    /// Night Light (Windows 0.9.78, Ted 2026-12-19): a blue-light filter over light, medium or dark. Warmth 1 Gentle, 2 Warm, 3 Warmest;
+    /// Only at Night shows it between the two hours (0-23).
+    /// Liquid Glass Accent (Ted, 2026-12-20, as Windows 0.9.78): glass buttons, switches, chips and card edges in the accent color.
+    public var liquidAccent = false
+    public var nightLight = false
+    public var nightLightWarmth = 2
+    public var nightLightOnlyAtNight = false
+    public var nightLightFrom = 21
+    public var nightLightTo = 7
+    /// Window Style (Windows 0.9.78, Ted 2026-12-19, from Kodiak Snap): solid, gradient, glass, gradient-glass or liquid-glass
+    /// (WindowLooks.swift), and the glass styles' backdrop, mica or acrylic.
+    public var windowStyle = "solid"
+    public var glassBackdrop = "mica"
     /// Text Size, percent of the normal size, 80 to 200 (as the Windows edition).
     public var textSize = 100
     /// Size: compact, medium or large (Windows 0.9.61 [Appearance] Size, Ted 2026-12-10; AppSize.swift).
@@ -166,6 +216,16 @@ public struct AppSettings: Codable, Equatable {
     /// new services and programs that run on and off (30, 60 or 90 days).
     public var resourceHiddenActivity = true
     public var resourceNewServiceDays = 30
+    /// Guard My Choices (Ted 2026-12-20, as Windows 0.9.78; Guards.swift): on, with the guards turned off one by one.
+    public var guardMyChoices = true
+    public var guardsOff: [String] = []
+    /// Kodiak Lock: off until a PIN is set; only the PBKDF2 hash is kept. lockTools nil = the defaults; lockRelock in minutes
+    /// (0 Right Away, -1 When Kodiak Cleaner Closes); Touch ID or the Mac's password can unlock too. Use Defaults keeps all of it.
+    public var lockOn = false
+    public var lockHash = ""
+    public var lockTools: [String]? = nil
+    public var lockRelock = 5
+    public var lockUseTouchID = true
     // Supporter
     public var supporterCode = ""
     public var showBadge = true
@@ -183,6 +243,7 @@ public struct AppSettings: Codable, Equatable {
         }
         showBetaNotice = get(.showBetaNotice, d.showBetaNotice)
         showWhatsNew = get(.showWhatsNew, d.showWhatsNew)
+        notifyNewStartup = get(.notifyNewStartup, d.notifyNewStartup)
         showMenuBarIcon = get(.showMenuBarIcon, d.showMenuBarIcon)
         closeToMenuBar = get(.closeToMenuBar, d.closeToMenuBar)
         minimizeToMenuBar = get(.minimizeToMenuBar, d.minimizeToMenuBar)
@@ -198,6 +259,18 @@ public struct AppSettings: Codable, Equatable {
         pausedKeepDays = PausedTasks.normalizeKeep(get(.pausedKeepDays, d.pausedKeepDays))
         resumePausedRightAway = get(.resumePausedRightAway, d.resumePausedRightAway)
         keepReportsDays = ReportRetention.normalize(get(.keepReportsDays, d.keepReportsDays))
+        keepBackupsDays = BackupRetention.normalize(get(.keepBackupsDays, d.keepBackupsDays))
+        dataFolder = get(.dataFolder, d.dataFolder)
+        rememberSorts = get(.rememberSorts, d.rememberSorts)
+        sorts = get(.sorts, d.sorts)
+        toolChoices = get(.toolChoices, d.toolChoices)
+        updateEvery = UpdateEvery.normalize(get(.updateEvery, d.updateEvery))
+        keepRecentDays = KeepRecent.normalize(get(.keepRecentDays, d.keepRecentDays))
+        keepRecentTrashFiles = get(.keepRecentTrashFiles, d.keepRecentTrashFiles)
+        alsoClean = get(.alsoClean, d.alsoClean)
+        neverClean = get(.neverClean, d.neverClean)
+        duplicateRemoveTo = get(.duplicateRemoveTo, d.duplicateRemoveTo) == "folder" ? "folder" : "trash"
+        duplicateMoveFolder = get(.duplicateMoveFolder, d.duplicateMoveFolder)
         settingsSort = get(.settingsSort, d.settingsSort)
         searchShowRecent = get(.searchShowRecent, d.searchShowRecent)
         searchShowMostChanged = get(.searchShowMostChanged, d.searchShowMostChanged)
@@ -288,13 +361,41 @@ public struct AppSettings: Codable, Equatable {
         scheme = get(.scheme, d.scheme)
         mode = get(.mode, d.mode)
         accent = get(.accent, d.accent)
+        customAccents = CustomAccents.clean(get(.customAccents, d.customAccents))
         animations = get(.animations, d.animations)
+        animationSpeed = AnimationSpeed.normalize(get(.animationSpeed, d.animationSpeed))
+        followSystemAnimations = get(.followSystemAnimations, d.followSystemAnimations)
+        gameMode = get(.gameMode, d.gameMode)
+        startInSafeMode = get(.startInSafeMode, d.startInSafeMode)
+        safeModeAfterCrashes = get(.safeModeAfterCrashes, d.safeModeAfterCrashes)
+        gameModeFullScreen = get(.gameModeFullScreen, d.gameModeFullScreen)
+        gameModeStores = get(.gameModeStores, d.gameModeStores)
+        gameModeAlways = GameMode.clean(get(.gameModeAlways, d.gameModeAlways))
+        gameModeNever = GameMode.clean(get(.gameModeNever, d.gameModeNever))
+        liquidAccent = get(.liquidAccent, d.liquidAccent)
+        nightLight = get(.nightLight, d.nightLight)
+        nightLightWarmth = min(3, max(1, get(.nightLightWarmth, d.nightLightWarmth)))
+        nightLightOnlyAtNight = get(.nightLightOnlyAtNight, d.nightLightOnlyAtNight)
+        nightLightFrom = min(23, max(0, get(.nightLightFrom, d.nightLightFrom)))
+        nightLightTo = min(23, max(0, get(.nightLightTo, d.nightLightTo)))
+        windowStyle = WindowLooks.effective(get(.windowStyle, d.windowStyle), supporter: true)
+        glassBackdrop = get(.glassBackdrop, d.glassBackdrop) == "acrylic" ? "acrylic" : "mica"
+        guardMyChoices = get(.guardMyChoices, d.guardMyChoices)
+        guardsOff = ChoiceGuards.clean(get(.guardsOff, d.guardsOff))
+        lockOn = get(.lockOn, d.lockOn)
+        lockHash = get(.lockHash, d.lockHash)
+        lockTools = (try? c.decodeIfPresent([String].self, forKey: .lockTools)) ?? nil
+        lockRelock = KodiakLock.relockChoices.contains { $0.minutes == get(.lockRelock, d.lockRelock) } ? get(.lockRelock, d.lockRelock) : KodiakLock.defaultRelock
+        lockUseTouchID = get(.lockUseTouchID, d.lockUseTouchID)
         supporterCode = get(.supporterCode, d.supporterCode)
         showBadge = get(.showBadge, d.showBadge)
         preview = get(.preview, d.preview)
         previewName = get(.previewName, d.previewName)
         if !Themes.schemeOrder.contains(scheme) { scheme = "honey" }
-        if !["system", "light", "dark"].contains(mode) { mode = "system" }
+        // Review builds of 0.8.45 called Medium "dusk" and had a Night mode, which is now Night Light over Dark.
+        if mode == "dusk" { mode = "medium" }
+        if mode == "night" { mode = "dark"; nightLight = true }
+        if !["system", "light", "medium", "dark"].contains(mode) { mode = "system" }
     }
 
     public static func load(from path: String = Paths.settingsFile) -> AppSettings {
@@ -356,6 +457,39 @@ public struct AppSettings: Codable, Equatable {
         fresh.moveKitFolder = moveKitFolder
         fresh.moveKitEvery = moveKitEvery
         fresh.moveKitLast = moveKitLast
+        // Use Defaults never deletes or moves anything: Your Own Folders and where the data folder is stay.
+        fresh.alsoClean = alsoClean
+        fresh.neverClean = neverClean
+        fresh.dataFolder = dataFolder
+        // The person's own game lists stay too (as Windows' Reset).
+        fresh.gameModeAlways = gameModeAlways
+        fresh.gameModeNever = gameModeNever
+        // Your own accent colors are kept too (as Windows' Use Defaults).
+        fresh.customAccents = customAccents
+        // Kodiak Lock stays, so Use Defaults can't be used to get round it.
+        fresh.lockOn = lockOn
+        fresh.lockHash = lockHash
+        fresh.lockTools = lockTools
+        fresh.lockRelock = lockRelock
+        fresh.lockUseTouchID = lockUseTouchID
         return fresh
     }
+
+    /// Hands the settings the Cleaner and the data folders read to KodiakCore (at start, after each change and in headless runs).
+    public func applyToCore() {
+        CookieKeep.sites = cookiesToKeep
+        OwnFolders.alsoClean = alsoClean
+        OwnFolders.neverClean = neverClean
+        KeepRecent.days = KeepRecent.normalize(keepRecentDays)
+        KeepRecent.keepTrash = keepRecentTrashFiles
+        Paths.dataOverride = Paths.usableDataFolder(dataFolder)
+    }
+
+    /// A tool's remembered choice, or the fallback.
+    public func choice(_ key: String, _ fallback: String) -> String { toolChoices[key] ?? fallback }
+    public func choice(_ key: String, _ fallback: Int) -> Int { toolChoices[key].flatMap { Int($0) } ?? fallback }
+    public func choice(_ key: String, _ fallback: Bool) -> Bool { toolChoices[key].map { $0 == "true" } ?? fallback }
+
+    /// A list's remembered sort, while Remember How Lists Are Sorted is on.
+    public func sort(_ key: String, _ fallback: String) -> String { rememberSorts ? (sorts[key] ?? fallback) : fallback }
 }

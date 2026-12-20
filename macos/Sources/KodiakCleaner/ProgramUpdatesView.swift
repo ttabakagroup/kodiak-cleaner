@@ -77,7 +77,7 @@ struct ProgramUpdatesView: View {
                     }.kcButton(.primary)
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button { state.update(state.upgrades) } label: { Label("Update All", systemImage: "arrow.down.circle") }
                     .kcButton(.primary).disabled(!allowed || state.busy || state.upgrades.isEmpty)
                 Button("Update Selected") { state.update(ticked) }.kcButton(.secondary).disabled(!allowed || state.busy || ticked.isEmpty)

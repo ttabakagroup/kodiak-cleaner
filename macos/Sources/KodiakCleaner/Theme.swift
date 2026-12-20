@@ -8,6 +8,8 @@ import SwiftUI
 struct Theme {
     let scheme: String
     let dark: Bool
+    /// Medium (Windows 0.9.78): the in-between mode; `dark` is true too, since its text is light.
+    let medium: Bool
     let tokens: [String: String]
     let radius: CGFloat
     let radiusCard: CGFloat
@@ -17,18 +19,58 @@ struct Theme {
     let scale: CGFloat
     /// Page edge padding: tighter at Settings > Appearance > Size > Compact (Windows 0.9.61).
     let pagePadding: CGFloat
+    /// Settings > Appearance > Window Style as drawn (Windows 0.9.78): its fills for the window, sidebar and cards.
+    let windowStyle: String
+    let look: WindowLooks.Paint
+    /// Glass Backdrop: "mica" or "acrylic".
+    let glassBackdrop: String
+    var isGlass: Bool { WindowLooks.isGlass(windowStyle) }
+    /// Liquid Glass Accent (Windows 0.9.78): the glass for buttons, switches, chips and card edges, or nil with the switch off.
+    let glass: LiquidAccent.Glass?
 
-    init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28) {
+    init(scheme: String, dark: Bool, accent: String, systemAccent: String?, scale: CGFloat = 1, pagePadding: CGFloat = 28,
+         medium: Bool = false, nightLight: Int = 0, windowStyle: String = "solid", glassBackdrop: String = "mica",
+         liquidAccent: Bool = false) {
         self.scheme = scheme
         self.scale = scale
         self.pagePadding = pagePadding
-        self.dark = dark
-        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent)
+        self.dark = dark || medium
+        self.medium = medium
+        tokens = Themes.tokensFor(scheme, dark: dark, accent: accent, systemAccentColor: systemAccent, medium: medium,
+                                  nightLight: nightLight)
         let info = Themes.schemes[scheme] ?? Themes.schemes["honey"]!
-        radius = info.radius
-        radiusCard = info.radiusCard
+        self.windowStyle = windowStyle
+        self.glassBackdrop = glassBackdrop
+        look = WindowLooks.paint(windowStyle, tokens)
+        glass = liquidAccent ? LiquidAccent.paint(tokens, dark: dark || medium) : nil
+        radius = look.radius.map { CGFloat($0) } ?? info.radius
+        radiusCard = look.radiusCard.map { CGFloat($0) } ?? info.radiusCard
         displayFont = info.displayFont
         bodyFont = info.bodyFont
+    }
+
+    /// A Window Style fill as a SwiftUI style: a color or a linear gradient.
+    static func fill(_ f: WindowLooks.Fill) -> AnyShapeStyle {
+        if f.isSolid { return AnyShapeStyle(color(f.stops[0].color)) }
+        return AnyShapeStyle(LinearGradient(stops: f.stops.map { Gradient.Stop(color: color($0.color), location: CGFloat($0.at)) },
+                                            startPoint: UnitPoint(x: CGFloat(f.from.x), y: CGFloat(f.from.y)), endPoint: UnitPoint(x: CGFloat(f.to.x), y: CGFloat(f.to.y))))
+    }
+
+    var windowFill: AnyShapeStyle { Theme.fill(look.window) }
+    var sidebarFill: AnyShapeStyle { Theme.fill(look.sidebar) }
+    var cardFill: AnyShapeStyle { Theme.fill(look.card) }
+    var cardBorder: Color { Theme.color(look.cardBorder) }
+
+    /// Liquid Glass Accent fills: top to bottom (tinted or clear glass) and the knob's pearl (top left to bottom right).
+    static func glassFill(_ stops: [String], at: [CGFloat] = [0, 0.6, 1]) -> AnyShapeStyle {
+        AnyShapeStyle(LinearGradient(stops: zip(stops, at).map { Gradient.Stop(color: color($0), location: $1) }, startPoint: .top, endPoint: .bottom))
+    }
+
+    /// The glass rim: lit at the top left, pearl at the bottom right.
+    var glassRim: AnyShapeStyle {
+        guard let glass else { return AnyShapeStyle(Color.clear) }
+        return AnyShapeStyle(LinearGradient(colors: [Theme.color(glass.rimHigh), Theme.color(glass.edge), Theme.color(glass.rimLow)],
+                                            startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 
     static func color(_ token: String) -> Color {
@@ -45,6 +87,8 @@ struct Theme {
     var rowHover: Color { self["row_hover"] }
     var rowLine: Color { self["row_line"] }
     var line: Color { self["line"] }
+    /// The title bar's color: the page a step darker, or lighter on a near-black page (Ted, 2026-12-19).
+    var titleBarHex: String { Themes.titleBarShade(tokens["bg"] ?? tokens["surface"] ?? "", dark: dark) }
     var text: Color { self["text"] }
     var muted: Color { self["muted"] }
     var link: Color { self["link"] }

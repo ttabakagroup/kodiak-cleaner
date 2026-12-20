@@ -56,8 +56,9 @@ private struct KCButtonBody: View {
             .frame(minWidth: step ? 170 : nil, minHeight: step ? 44 : nil)
             .frame(maxWidth: fullWidth || isNav ? .infinity : nil, alignment: isNav ? .leading : .center)
             .foregroundStyle(colors.fg)
-            .background(RoundedRectangle(cornerRadius: theme.radius).fill(colors.bg))
-            .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(colors.border, lineWidth: colors.border == .clear ? 0 : 1))
+            .background(RoundedRectangle(cornerRadius: theme.radius).fill(glassFill ?? AnyShapeStyle(colors.bg)))
+            .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(colors.border, lineWidth: colors.border == .clear || glassFill != nil ? 0 : 1))
+            .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(theme.glassRim, lineWidth: glassFill != nil ? 1.5 : 0))
             .overlay(FocusRing(radius: theme.radius, shown: focused))
             .opacity(enabled ? (configuration.isPressed ? 0.82 : 1) : 0.45)
             .scaleEffect(configuration.isPressed && motion && kind != .link ? 0.97 : 1)
@@ -68,6 +69,16 @@ private struct KCButtonBody: View {
     }
 
     private var isNav: Bool { if case .nav = kind { return true } else { return false } }
+
+    /// Liquid Glass Accent (Windows 0.9.78): filled and plain buttons as glass; danger, accent, nav and links keep their look.
+    private var glassFill: AnyShapeStyle? {
+        guard let glass = theme.glass else { return nil }
+        switch kind {
+        case .primary: return Theme.glassFill(glass.primary)
+        case .secondary: return Theme.glassFill(glass.clear, at: [0, 0.65, 1])
+        default: return nil
+        }
+    }
 
     private var palette: (bg: Color, fg: Color, border: Color) {
         switch kind {
@@ -123,9 +134,18 @@ private struct KCSwitch: View {
         let on = configuration.isOn
         Button { configuration.isOn.toggle() } label: {
             ZStack(alignment: on ? .trailing : .leading) {
-                Capsule().fill(on ? theme.toggleOn : theme.surfaceAlt)
-                Capsule().strokeBorder(on ? theme.toggleOn : theme.controlBorder, lineWidth: 1.5)
-                Circle().fill(on ? theme.surface : theme.controlBorder).frame(width: 16, height: 16).padding(3)
+                if on, let glass = theme.glass {
+                    // Liquid Glass Accent (Windows 0.9.78): tinted glass track, lit rim and a pearly knob.
+                    Capsule().fill(Theme.glassFill(glass.toggle))
+                    Capsule().strokeBorder(theme.glassRim, lineWidth: 1.5)
+                    Circle().fill(LinearGradient(stops: zip(glass.knob + [glass.knob[0]], glass.knob.count > 1 ? [CGFloat(0), 0.45, 0.75, 1] : [CGFloat(0), 1])
+                                    .map { Gradient.Stop(color: Theme.color($0), location: $1) }, startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 16, height: 16).padding(3)
+                } else {
+                    Capsule().fill(on ? theme.toggleOn : theme.surfaceAlt)
+                    Capsule().strokeBorder(on ? theme.toggleOn : theme.controlBorder, lineWidth: 1.5)
+                    Circle().fill(on ? theme.surface : theme.controlBorder).frame(width: 16, height: 16).padding(3)
+                }
             }
             .frame(width: 40, height: 22)
             .animation(motion ? Motion.knob : nil, value: on)
@@ -301,6 +321,7 @@ struct Card<Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(\.theme) private var theme
     @Environment(\.settingsShown) private var shown
+    @State private var hover: CGPoint?
 
     var body: some View {
         // Search Settings shows only the cards that hold the words (a card without a title always shows).
@@ -323,8 +344,18 @@ struct Card<Content: View>: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
-        .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.line, lineWidth: 1))
+        // Window Style (Windows 0.9.78): the card's fill and edge follow the style; Liquid Glass adds a soft light under the pointer.
+        .background(CardBackground(hover: hover))
+        .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.cardBorder, lineWidth: theme.glass == nil ? 1 : 0))
+        // Liquid Glass Accent (Windows 0.9.78): a pearly rim, lit at the top left.
+        .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.glassRim, lineWidth: theme.glass == nil ? 0 : 1.5))
+        .onContinuousHover { phase in
+            guard theme.look.pointerLight != nil else { if hover != nil { hover = nil }; return }
+            switch phase {
+            case .active(let point): hover = point
+            case .ended: hover = nil
+            }
+        }
         .searchMark(title ?? "")
         .enterMotion(distance: 4)
     }
@@ -377,13 +408,17 @@ extension ChoiceCard where Extra == EmptyView {
     }
 }
 
+/// Help text and status lines. An empty one takes no room at all, so it never leaves a blank gap between the items around it
+/// (Ted, 2026-12-20: no overlaps, even spacing; as Windows' Gaps.HideWhenEmpty and the Linux labels).
 struct Caption: View {
     var text: String
     init(_ text: String) { self.text = text }
     @Environment(\.theme) private var theme
 
     var body: some View {
-        Text(text).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true)
+        if !text.isEmpty {
+            Text(text).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
@@ -426,7 +461,7 @@ struct Chip: View {
         }
         .foregroundStyle(theme.chipText)
         .padding(.horizontal, 8).padding(.vertical, 3)
-        .background(Capsule().fill(theme.chipBg))
+        .background(Capsule().fill(theme.glass.map { Theme.glassFill($0.chip, at: [0, 1]) } ?? AnyShapeStyle(theme.chipBg)))
     }
 }
 
@@ -782,5 +817,28 @@ struct AdvancedSection<Content: View>: View {
             .accessibilityValue(open ? "Open" : "Closed")
             if open { Card { VStack(alignment: .leading, spacing: 12) { content } } }
         }
+    }
+}
+
+
+/// A card's background in the Window Style (Windows 0.9.78, Ted 2026-12-19): its fill, and with Liquid Glass a soft light that follows
+/// the pointer, drawn under the card's content so text stays as readable as on the card itself.
+struct CardBackground: View {
+    let hover: CGPoint?
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.radiusCard)
+        ZStack {
+            shape.fill(theme.cardFill)
+            if let hover, let light = theme.look.pointerLight {
+                Circle()
+                    .fill(RadialGradient(colors: [Theme.color(light), Theme.color(light).opacity(0)], center: .center, startRadius: 0, endRadius: 260))
+                    .frame(width: 520, height: 520)
+                    .position(hover)
+                    .allowsHitTesting(false)
+            }
+        }
+        .clipShape(shape)
     }
 }

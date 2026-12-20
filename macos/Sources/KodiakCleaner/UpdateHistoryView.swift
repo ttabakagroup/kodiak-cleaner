@@ -52,7 +52,7 @@ struct UpdateHistoryView: View {
         let shown = state.visible
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Update History", subtitle: "Every macOS update, App Store app and installer package this Mac installed, newest first, so you can see what changed before a problem started.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
                 Picker("Source", selection: $state.source) {
                     Text("All Sources").tag("all")

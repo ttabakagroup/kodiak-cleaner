@@ -567,8 +567,8 @@ public enum DriveHealth {
     // MARK: Logs (one per drive, hash-chained)
 
     public static let logName = "History.jsonl"
-    public static var logsFolder: String { Paths.appSupport + "/Drive Health Logs" }
-    public static var reportsFolder: String { Paths.appSupport + "/Reports/Drive Health" }
+    public static var logsFolder: String { Paths.data + "/Drive Health Logs" }
+    public static var reportsFolder: String { Paths.data + "/Reports/Drive Health" }
 
     public static func logKey(_ model: String, _ serial: String) -> String {
         let s = serial.trimmingCharacters(in: .whitespaces)

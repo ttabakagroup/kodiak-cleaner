@@ -11,7 +11,25 @@ final class TaskManagerState: ObservableObject {
     @Published var list: [RunningProcess] = []
     @Published var search = ""
     @Published var mineOnly = true
-    @Published var order = "cpu"
+    // Remembered between starts (missing-settings audit, Ted 2026-12-19, as Windows and Linux): Sort By, Update Speed and the
+    // columns shown.
+    @Published var order = TaskManagerState.savedOrder() { didSet { AppModel.shared.rememberSort("taskmanager", order) } }
+    @Published var speed = UpdateSpeed.normalize(AppModel.shared.settings.choice("taskmanager.speed", "normal")) {
+        didSet { AppModel.shared.remember("taskmanager.speed", speed) }
+    }
+    @Published var hidden = Set(AppModel.shared.settings.choice("taskmanager.hidden", "").split(separator: ",").map(String.init)
+        .filter { TaskManagerState.hideable.contains($0) }) {
+        didSet { AppModel.shared.remember("taskmanager.hidden", hidden.sorted().joined(separator: ",")) }
+    }
+    /// Columns that can be hidden: every one but Name, A to Z.
+    static let hideable = ["Disk", "Memory", "Priority", "Process ID", "Processor", "User"]
+    static func savedOrder() -> String {
+        let fallback = "cpu"
+        let saved = AppModel.shared.settings.sort("taskmanager", fallback)
+        return orders.contains { $0.0 == saved } ? saved : "cpu"
+    }
+    func shows(_ column: String) -> Bool { !hidden.contains(column) }
+    private var samples = 0
     @Published var paused = false
     @Published var selected: Int32?
     @Published var memory: (used: Int64, total: Int64) = (0, 0)
@@ -31,8 +49,8 @@ final class TaskManagerState: ObservableObject {
     func start() {
         refresh()
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
-            Task { @MainActor in TaskManagerState.shared.refresh() }
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            Task { @MainActor in TaskManagerState.shared.refresh(fromTimer: true) }
         }
     }
 
@@ -41,8 +59,14 @@ final class TaskManagerState: ObservableObject {
         timer = nil
     }
 
-    func refresh() {
+    func refresh(fromTimer: Bool = false) {
         guard !paused, !reading else { return }
+        if fromTimer {
+            // Update Speed: reads one tick in N (Every 2 Seconds: one in two); Paused shows only the first.
+            let every = UpdateSpeed.oneIn(speed)
+            samples += 1
+            if every == 0 || (every > 1 && samples % every != 0) { return }
+        }
         reading = true
         let wantLinks = tile == "net"
         Task.detached(priority: .utility) {
@@ -134,7 +158,7 @@ struct TaskManagerView: View {
     var body: some View {
         let shown = state.visible
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Task Manager", subtitle: "The programs running now and how much each one uses. Click a tile to list what uses it most. End Task asks a program to quit; Force End stops it at once.")
+            PageHeader(title: "Task Manager", subtitle: "The programs running now and how much each one uses. Click a tile to list what uses it most. End Task asks a program to quit; Force End stops it at once. Numbers update every 2 seconds; Update Speed changes that.")
             HStack(spacing: 10) {
                 ForEach(TaskManagerState.tiles, id: \.0) { key, title in tile(key, title) }
             }
@@ -146,6 +170,18 @@ struct TaskManagerView: View {
                 }
                 .font(theme.body(13)).fixedSize().disabled(state.tile != nil)
                 Spacer()
+                Picker("Update Speed", selection: $state.speed) {
+                    ForEach(UpdateSpeed.choices, id: \.0) { Text($0.1).tag($0.0) }
+                }
+                .font(theme.body(13)).fixedSize()
+                Menu("Columns") {
+                    ForEach(TaskManagerState.hideable, id: \.self) { column in
+                        Toggle(column, isOn: Binding(get: { state.shows(column) }, set: { on in
+                            if on { state.hidden.remove(column) } else { state.hidden.insert(column) }
+                        }))
+                    }
+                }
+                .menuStyle(.button).kcButton(.secondary).fixedSize().help("Choose which columns show")
                 Toggle("Pause", isOn: $state.paused).toggleStyle(KCCheckboxStyle()).help("Stops updating the numbers so the list holds still")
                 Chip(text: plural(state.list.count, "process", "processes"))
             }
@@ -154,12 +190,12 @@ struct TaskManagerView: View {
             }
             HStack(spacing: 0) {
                 Text("Name").frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 32)
-                Text("Process ID").frame(width: 90, alignment: .leading)
-                Text("User").frame(width: 100, alignment: .leading)
-                Text("Processor").frame(width: 90, alignment: .trailing)
-                Text("Memory").frame(width: 100, alignment: .trailing)
-                Text("Disk").frame(width: 100, alignment: .trailing)
-                Text("Priority").frame(width: 110, alignment: .leading).padding(.leading, 16)
+                if state.shows("Process ID") { Text("Process ID").frame(width: 90, alignment: .leading) }
+                if state.shows("User") { Text("User").frame(width: 100, alignment: .leading) }
+                if state.shows("Processor") { Text("Processor").frame(width: 90, alignment: .trailing) }
+                if state.shows("Memory") { Text("Memory").frame(width: 100, alignment: .trailing) }
+                if state.shows("Disk") { Text("Disk").frame(width: 100, alignment: .trailing) }
+                if state.shows("Priority") { Text("Priority").frame(width: 110, alignment: .leading).padding(.leading, 16) }
             }
             .font(theme.body(12, weight: .semibold)).foregroundStyle(theme.muted).padding(.horizontal, 12)
             ListBox {
@@ -170,7 +206,7 @@ struct TaskManagerView: View {
                     Caption(state.list.isEmpty ? "Reading the programs running now…" : "No programs match.").padding(20)
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 let chosen = shown.first { $0.pid == state.selected }
                 Button("End Task") { if let chosen { state.end(chosen, force: false) } }.kcButton(.danger).disabled(chosen == nil)
                 Button("Force End") { if let chosen { state.end(chosen, force: true) } }.kcButton(.secondary).disabled(chosen == nil)
@@ -234,13 +270,25 @@ struct TaskManagerView: View {
             .frame(width: 18, height: 18).padding(.trailing, 14).accessibilityHidden(true)
             Text(p.name).font(theme.body(13, weight: selected ? .semibold : .regular)).foregroundStyle(theme.text).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(String(p.pid)).font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 90, alignment: .leading)
-            Text(p.user).font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1).frame(width: 100, alignment: .leading)
-            Text(String(format: "%.1f%%", p.cpu)).font(theme.body(12)).foregroundStyle(theme.text).monospacedDigit().frame(width: 90, alignment: .trailing)
-            Text(formatBytes(p.memory)).font(theme.body(12)).foregroundStyle(theme.text).monospacedDigit().frame(width: 100, alignment: .trailing)
-            Text(state.diskRates[p.pid].map { formatBytes(Int64($0)) + "/s" } ?? "").font(theme.body(12)).foregroundStyle(theme.text)
-                .monospacedDigit().frame(width: 100, alignment: .trailing)
-            Text(Processes.priorityLabel(p.nice)).font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 110, alignment: .leading).padding(.leading, 16)
+            if state.shows("Process ID") {
+                Text(String(p.pid)).font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 90, alignment: .leading)
+            }
+            if state.shows("User") {
+                Text(p.user).font(theme.body(12)).foregroundStyle(theme.muted).lineLimit(1).frame(width: 100, alignment: .leading)
+            }
+            if state.shows("Processor") {
+                Text(String(format: "%.1f%%", p.cpu)).font(theme.body(12)).foregroundStyle(theme.text).monospacedDigit().frame(width: 90, alignment: .trailing)
+            }
+            if state.shows("Memory") {
+                Text(formatBytes(p.memory)).font(theme.body(12)).foregroundStyle(theme.text).monospacedDigit().frame(width: 100, alignment: .trailing)
+            }
+            if state.shows("Disk") {
+                Text(state.diskRates[p.pid].map { formatBytes(Int64($0)) + "/s" } ?? "").font(theme.body(12)).foregroundStyle(theme.text)
+                    .monospacedDigit().frame(width: 100, alignment: .trailing)
+            }
+            if state.shows("Priority") {
+                Text(Processes.priorityLabel(p.nice)).font(theme.body(12)).foregroundStyle(theme.muted).frame(width: 110, alignment: .leading).padding(.leading, 16)
+            }
         }
         .padding(.horizontal, 12).padding(.vertical, 5)
         .background(selected ? theme.accentTint : alternate ? theme.rowAlt : Color.clear)

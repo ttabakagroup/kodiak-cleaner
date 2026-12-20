@@ -156,7 +156,7 @@ struct NetworkRepairView: View {
                 Spacer()
                 Button("Refresh") { state.load() }.kcButton(.secondary).disabled(state.reading)
             }
-            KCTable(columns: [("Adapter", 0), ("Kind", 90), ("Status", 110), ("Addresses", 200), ("Router", 120), ("DNS Servers", 160)],
+            KCTable(columns: [("Adapter", 0), ("Type", 90), ("Status", 110), ("Addresses", 200), ("Router", 120), ("DNS Servers", 160)],
                     rows: state.found.map { a in (a.service, [a.service, a.kind, a.status, a.addresses.joined(separator: ", "), a.router, a.dns.joined(separator: ", ")]) },
                     empty: state.reading ? "Reading your network adapters…" : "Your network adapters, their addresses and router show here when the page opens.",
                     selection: $state.selection,
@@ -185,7 +185,7 @@ struct NetworkRepairView: View {
                         }
                     }
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Button("Select All") { state.ticked = Set(NetworkRepair.steps.map(\.key)) }.kcButton(.secondary)
                     Button("Use Recommended") { state.ticked = Set(NetworkRepair.recommended) }.kcButton(.secondary)
                 }

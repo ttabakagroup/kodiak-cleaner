@@ -51,6 +51,17 @@ public enum AppInfo {
         return Build(version: "0.8.0", channel: "dev", release: false, packaged: false)
     }
 
+    /// Which copy this is (Ted 2026-12-20, from Kodiak Snap; as Windows' Installed/Portable): Installed in an Applications
+    /// folder, Portable anywhere else (the ZIP), Source when run from the source folder. Shown in the menu bar tip and About.
+    public static func copyLabel(path: String = Bundle.main.bundlePath, packaged: Bool = build.packaged) -> String {
+        guard packaged else { return "Source" }
+        return path.hasPrefix("/Applications/") || path.contains("/Applications/") ? "Installed" : "Portable"
+    }
+
+    public static func trayTip(path: String = Bundle.main.bundlePath, packaged: Bool = build.packaged) -> String {
+        "\(shortName) \(versionName) (\(copyLabel(path: path, packaged: packaged)))"
+    }
+
     public static func channelLabel(_ channel: String? = nil) -> String {
         channelLabels[channel ?? build.channel] ?? "Dev"
     }

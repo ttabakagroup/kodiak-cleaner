@@ -3,7 +3,7 @@ import KodiakCore
 import SwiftUI
 
 /// Settings, with its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact & Feedback, then
-/// Protect (Application, Undo Center), then Help
+/// Protect (Application, Guards & Lock, Undo Center), then Help
 /// (Changelog, Privacy Policy, Terms of Use), and Developer last in development builds.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -22,6 +22,7 @@ struct SettingsView: View {
             (.feedback, "Contact & Feedback", "envelope"),
             (nil, "Protect", ""),
             (.application, "Application", "folder"),
+            (.guards, "Guards & Lock", "lock.shield"),
             (.undo, "Undo Center", "arrow.uturn.backward.circle"),
             (nil, "Help", ""),
             (.changelog, "Changelog", "clock.arrow.circlepath"),
@@ -141,6 +142,13 @@ struct SettingsView: View {
                         }
                     }
                 }
+                // Use Defaults (Ted 2026-12-19, as Windows and Linux): always in sight; it deletes nothing.
+                if !searching {
+                    Button { useDefaults(model) } label: { Label("Use Defaults", systemImage: "arrow.counterclockwise").labelStyle(SidebarLabelStyle()) }
+                        .kcButton(.nav(selected: false))
+                        .help("Put every setting back to its default. Nothing is deleted.")
+                        .padding(.top, 12)
+                }
                 Spacer()
             }
             .padding(.horizontal, 12).padding(.vertical, 18)
@@ -188,6 +196,7 @@ struct SettingsView: View {
         case .supporter: SupporterSettings()
         case .feedback: FeedbackSettings()
         case .application: ApplicationSettings()
+        case .guards: GuardsSettings()
         case .undo: UndoView(embedded: true)
         case .changelog:
             PageHeader(title: "Changelog", subtitle: "Every change, newest first.")
@@ -220,7 +229,23 @@ private struct GeneralSettings: View {
                 Button("Open Privacy Settings") { openLink(AppModel.fullDiskAccessURL) }.kcButton(.secondary)
             }
         }
-        Card(title: "Menu Bar", subtitle: "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Run Cleaner Now and Quit (the Windows edition's tray icon).") {
+        // Game Mode (Ted 2026-12-20, as Windows' General > Game Mode): one switch, the details as sub-settings.
+        Card(title: "Game Mode", subtitle: "While you play a game, or anything else fills the screen, Kodiak Cleaner stays out of the way. Pop-ups wait until you're done, and scheduled cleanings, Drive Health scans and Tools That Are Due wait too.") {
+            SwitchRow(title: "Game Mode", help: "Holds pop-ups and scheduled work while a game is in front. A scheduled run waits up to 4 hours, then it's skipped until next time.",
+                      isOn: $model.settings.gameMode)
+            Group {
+                SwitchRow(title: "Full-Screen Programs Count as Games", help: "Any app filling a whole screen, such as a film or a slide show, counts too.",
+                          isOn: $model.settings.gameModeFullScreen)
+                    .subSetting()
+                SwitchRow(title: "Games Installed by Game Stores", help: "Apps from Steam, Epic Games, GOG and other game stores, and apps the App Store lists under Games, count even in a window.",
+                          isOn: $model.settings.gameModeStores)
+                    .subSetting()
+                list("Always Count as Games", help: "Apps that always count as games, even in a window. Type * for any letters.", names: $model.settings.gameModeAlways)
+                list("Never Count as Games", help: "Apps that never count, even full screen, such as a video call you want pop-ups during.", names: $model.settings.gameModeNever)
+            }
+            .disabled(!model.settings.gameMode)
+        }
+        Card(title: "Menu Bar", subtitle: "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Show Running Tasks, Run Cleaner Now, Check for Updates and Quit.") {
             SwitchRow(title: "Always Show the Menu Bar Icon", help: "Keep the icon in the menu bar the whole time Kodiak Cleaner is running.",
                       isOn: $model.settings.showMenuBarIcon)
             SwitchRow(title: "Close to the Menu Bar", help: "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good.",
@@ -269,6 +294,8 @@ private struct GeneralSettings: View {
             }
             SwitchRow(title: "Show What's New After Updates", help: "Opens the list of changes the first time a new version starts.",
                       isOn: $model.settings.showWhatsNew)
+            SwitchRow(title: "Tell Me About New Startup Programs", help: "If a program has added itself to startup, a pop-up lists it so you can allow it, allow its publisher, turn it off or delete it. Kodiak apps and programs from an allowed publisher don't ask.",
+                      isOn: $model.settings.notifyNewStartup)
             PickerRow(title: "Warn Me When a Drive Is Almost Full", help: "If a drive drops below the amount you pick here, a notification says so once; click it to open the Cleaner. A small drive is warned about when less than a fifth of it is free.") {
                 Picker("Warn Me When a Drive Is Almost Full", selection: Binding(get: { LowSpace.normalize(model.settings.lowSpaceGB) },
                                                                                 set: { model.settings.lowSpaceGB = $0 })) {
@@ -335,9 +362,48 @@ private struct GeneralSettings: View {
             .disabled(!model.settings.snapToEdges)
         }
     }
+
+    @ViewBuilder
+    private func list(_ title: String, help: String, names: Binding<[String]>) -> some View {
+        PickerRow(title: title, help: help) {
+            Button("Add Program") {
+                let panel = NSOpenPanel()
+                panel.canChooseFiles = true
+                panel.canChooseDirectories = false
+                panel.allowsMultipleSelection = true
+                panel.directoryURL = URL(fileURLWithPath: "/Applications")
+                panel.prompt = "Add"
+                guard panel.runModal() == .OK else { return }
+                names.wrappedValue = GameMode.clean(names.wrappedValue + panel.urls.map(\.lastPathComponent))
+            }.kcButton(.secondary)
+        }
+        .subSetting()
+        if names.wrappedValue.isEmpty {
+            Caption("No programs yet.").subSetting()
+        }
+        ForEach(names.wrappedValue, id: \.self) { name in
+            HStack(spacing: 10) {
+                Text(name).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)
+                Spacer()
+                Button("Remove") { names.wrappedValue.removeAll { $0 == name } }.kcButton(.secondary)
+            }
+            .subSetting()
+        }
+    }
 }
 
 /// Application (Windows 0.9.57's Settings > Application): where Kodiak Cleaner keeps its files, your settings, and Reset.
+/// Use Defaults and Reset All Settings: every setting back to its default, nothing deleted.
+@MainActor
+private func useDefaults(_ model: AppModel) {
+    model.ask(DialogRequest(title: "Use the Default Settings?",
+                            message: "Every setting goes back to its default, and the start count for the support reminder starts again. Nothing is deleted: your backups, reports, logs, supporter code, scheduled cleanings, cleaning history, Triggers History and Your Own Folders stay.",
+                            confirm: "Use Defaults", danger: false) {
+        model.settings = model.settings.reset()
+        model.applyAppearance()
+    })
+}
+
 private struct ApplicationSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
@@ -346,18 +412,65 @@ private struct ApplicationSettings: View {
         PageHeader(title: "Application", subtitle: "Your settings, backups and history, and where they're kept.")
         // Open Folder beside the title, where they're kept underneath (as Windows, Ted 2026-12-14).
         Card(title: "Backups, Logs and Reports", subtitle: "Settings, backups and history stay in your own Library folder.",
-             titleButton: ("Open Folder", { model.openFolder(Paths.backups) })) {
+             titleButton: ("Open Folder", { model.openFolder(Paths.data) })) {
+            PickerRow(title: "Keep Backups For", help: "How long settings, Hosts File, Network Repair, Triggers and other backups are kept. Older ones are deleted when Kodiak Cleaner starts; the newest of each kind always stays. Forever keeps them all.") {
+                Picker("Keep Backups For", selection: Binding(get: { BackupRetention.normalize(model.settings.keepBackupsDays) }, set: { days in
+                    guard days != model.settings.keepBackupsDays else { return }
+                    if days == BackupRetention.forever { model.settings.keepBackupsDays = days; return }
+                    model.ask(DialogRequest(title: "Keep Backups For",
+                                            message: "Delete backups older than \(BackupRetention.label(days).lowercased())? The newest backup of each kind always stays.",
+                                            confirm: "Delete Older Backups", danger: true,
+                                            caution: "Undo Center can't put back what a deleted backup held.") {
+                        model.settings.keepBackupsDays = days
+                    })
+                })) {
+                    ForEach(BackupRetention.choices, id: \.self) { Text(BackupRetention.label($0)).tag($0) }
+                }.labelsHidden().frame(width: 200)
+            }
             PickerRow(title: "Keep Reports and Logs For", help: "How long Kodiak Cleaner keeps each tool's reports (Open Reports on each tool) and the record of each cleaning (Cleaner, Cleaning Reports). Older ones are deleted when Kodiak Cleaner starts and when the next one is saved; nothing is kept longer than 90 days. The monthly activity log isn't affected.") {
                 Picker("Keep Reports and Logs For", selection: Binding(get: { ReportRetention.normalize(model.settings.keepReportsDays) },
                                                                       set: { model.settings.keepReportsDays = $0 })) {
                     ForEach(ReportRetention.choices, id: \.self) { Text(ReportRetention.label($0)).tag($0) }
                 }.labelsHidden().frame(width: 200)
             }
-            fileRow("Where Backups Are Kept", Paths.backups, button: false)
+            PickerRow(title: "Where They're Kept", help: Paths.display(Paths.data)) {
+                HStack(spacing: 12) {
+                    if !model.settings.dataFolder.isEmpty {
+                        Button("Use Default") { moveData(to: Paths.appSupport) }.kcButton(.secondary)
+                            .help(Paths.display(Paths.appSupport))
+                    }
+                    Button("Change…") {
+                        let panel = NSOpenPanel()
+                        panel.canChooseDirectories = true
+                        panel.canChooseFiles = false
+                        panel.canCreateDirectories = true
+                        panel.prompt = "Choose"
+                        if panel.runModal() == .OK, let url = panel.url { moveData(to: url.path + "/Kodiak Cleaner") }
+                    }
+                    .kcButton(.secondary).help("Move them to another folder, such as another drive")
+                }
+            }
+        }
+        // Safe Mode (Ted, 2026-12-20, as Windows 0.9.78 Settings > Advanced and Linux 0.8.52): one touch to restart with the risky settings
+        // paused, the Start in Safe Mode switch, and Safe Mode by itself after start-up crashes. Rules in KodiakCore/SafeMode.swift.
+        Card(title: "Safe Mode", subtitle: "Kodiak Cleaner's own Safe Mode, not the Mac's. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first.") {
+            HStack(spacing: 12) {
+                if SafeMode.active {
+                    Button("Restart Normally") { SafeModeApp.restartNormally(model) }.kcButton(.primary)
+                } else {
+                    Button("Restart in Safe Mode") { SafeModeApp.restartInSafeMode() }.kcButton(.primary)
+                }
+                Button("Paused Settings") { model.sheet = .safeMode }.kcButton(.secondary)
+                    .disabled(!SafeMode.active)
+            }
+            SwitchRow(title: "Start in Safe Mode", help: "Every start is in Safe Mode until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts.",
+                      isOn: $model.settings.startInSafeMode)
+            SwitchRow(title: "Turn On Safe Mode After Crashes", help: "When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start is in Safe Mode by itself. After any other unexpected close it asks first.",
+                      isOn: $model.settings.safeModeAfterCrashes)
         }
         Card(title: "Your Settings", subtitle: "All settings are saved in one file in your own Library folder.") {
             PickerRow(title: "Back Up Settings", help: "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first.") {
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Button("Restore Settings") {
                         guard let newest = AppSettings.newestBackup() else {
                             model.tell("No Settings Backup Yet", "Use Back Up Settings first.")
@@ -386,17 +499,29 @@ private struct ApplicationSettings: View {
             }
             fileRow("Settings File", Paths.appSupport)
         }
-        Card(title: "Reset to Default", subtitle: "Puts every setting back to how it was at first. Your supporter code and history stay.") {
-            Button("Reset All Settings") {
-                model.ask(DialogRequest(title: "Reset All Settings?",
-                                        message: "Every setting goes back to its default, and the start count for the support reminder starts again. Your supporter code, cleaning history and Triggers History stay.",
-                                        confirm: "Reset", danger: true) {
-                    model.settings = model.settings.reset()
-                    model.applyAppearance()
-                })
-            }
+        Card(title: "Reset to Default", subtitle: "Puts every setting back to how it was at first. Nothing is deleted: your supporter code, history, backups and Your Own Folders stay. Use Defaults at the bottom of the Settings list does the same.") {
+            Button("Reset All Settings") { useDefaults(model) }
             .kcButton(.danger)
         }
+    }
+
+    /// Where They're Kept: moves Backups, Logs, Reports and the other data folders, then uses the new place.
+    private func moveData(to target: String) {
+        let current = Paths.data
+        let why = DataFolder.moveRefusal(from: current, to: target)
+        guard why.isEmpty else { model.tell("Can't Move Them There", why); return }
+        model.ask(DialogRequest(title: "Move Backups, Logs and Reports?",
+                                message: "Everything in \(Paths.display(current)) that Kodiak Cleaner keeps (backups, logs and reports) moves to \(Paths.display(target)). Nothing is deleted. Close other tools that are running first.",
+                                confirm: "Move") {
+            Task.detached(priority: .userInitiated) {
+                let result = DataFolder.moveAll(from: current, to: target, only: Paths.dataFolders)
+                await MainActor.run {
+                    model.settings.dataFolder = Paths.real(target) == Paths.real(Paths.appSupport) ? "" : target
+                    ActivityLog.log("Settings", "Moved backups, logs and reports to \(target) (\(result.moved) files).")
+                    if result.stayed > 0 { model.tell("Some Files Stayed", "\(result.stayed) files couldn't be moved and are still in \(Paths.display(current)).") }
+                }
+            }
+        })
     }
 
     private func fileRow(_ title: String, _ path: String, button: Bool = true) -> some View {
@@ -409,12 +534,15 @@ private struct ApplicationSettings: View {
             if button { Button("Show in Finder") { model.openFolder(path) }.kcButton(.secondary) }
         }
     }
+
 }
+
 
 private struct CleaningSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @State private var newSite = ""
+    @State private var newPattern = ""
 
     private func addSite() {
         guard let site = CookieKeep.normalize(newSite) else {
@@ -456,9 +584,18 @@ private struct CleaningSettings: View {
                 }
             }
         }
-        Card(title: "Keep Recent Files", subtitle: "Files the Cleaner leaves alone because something may still be using them.") {
-            SwitchRow(title: "Keep Temporary Files from the Last Day", help: "Apps that are running may still need them.",
+        Card(title: "Keep Recent Files", subtitle: "Files the Cleaner leaves alone because something may still be using them, or you may still want them back.") {
+            PickerRow(title: "Keep Recent Files For", help: "How new a file must be for the switches below to keep it.") {
+                Picker("Keep Recent Files For", selection: Binding(get: { KeepRecent.normalize(model.settings.keepRecentDays) },
+                                                                  set: { model.settings.keepRecentDays = $0 })) {
+                    ForEach(KeepRecent.choices, id: \.self) { Text(KeepRecent.label($0)).tag($0) }
+                }.labelsHidden().frame(width: 140)
+            }
+            .disabled(!model.settings.keepRecentTempFiles && !model.settings.keepRecentTrashFiles)
+            SwitchRow(title: "Keep Recent Temp Files", help: "Temporary files and logs newer than Keep Recent Files For stay. Apps that are running may still need them.",
                       isOn: $model.settings.keepRecentTempFiles)
+            SwitchRow(title: "Keep Recent Trash Files", help: "Things you moved to the Trash more recently than Keep Recent Files For stay there, in case you want them back.",
+                      isOn: $model.settings.keepRecentTrashFiles)
         }
         Card(title: "Safety", subtitle: "Checks before anything is removed.") {
             SwitchRow(title: "Ask Before Cleaning", help: "Shows what will be removed and waits for you to agree.",
@@ -483,6 +620,62 @@ private struct CleaningSettings: View {
         Card(title: "What Kodiak Cleaner Touches", subtitle: "Only files in your own home folder and your own temporary folder. Nothing on the rest of the Mac, and never anything that needs your administrator password. Links are removed, never followed.") {
             EmptyView()
         }
+        // Your Own Folders (missing-settings audit, Ted 2026-12-19, as Windows and Linux).
+        Card(title: "Your Own Folders", subtitle: "Add folders for the Cleaner to empty, or folders it must never touch.") {
+            PickerRow(title: "Also Clean", help: "Each folder becomes its own Cleaner item. It empties the folder and the folders inside it, or only the files matching the pattern you type first. Folders must be inside your home folder.") {
+                HStack(spacing: 8) {
+                    TextField("Files to Clean", text: $newPattern, prompt: Text("Every file, or e.g. *.log")).kcField().frame(width: 200)
+                    Button("Add Folder") {
+                        guard let path = pickFolder() else { return }
+                        let why = OwnFolders.refusal(path)
+                        guard why.isEmpty else { model.tell("Can't Clean That Folder", why); return }
+                        let pattern = newPattern.trimmingCharacters(in: .whitespaces)
+                        model.settings.alsoClean = OwnFolders.adding(OwnFolder(path: path, pattern: pattern.isEmpty ? "*" : pattern), to: model.settings.alsoClean)
+                        newPattern = ""
+                    }.kcButton(.secondary)
+                }
+            }
+            if model.settings.alsoClean.isEmpty {
+                Caption("No folders yet. Add one and it shows in the Cleaner, under Your Own Folders, ticked.")
+            }
+            ForEach(model.settings.alsoClean, id: \.self) { folder in
+                HStack(spacing: 10) {
+                    Text("\(Paths.display(folder.path))  (\(OwnFolders.shownPattern(folder.pattern)))").font(theme.body(13)).foregroundStyle(theme.text)
+                        .lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("Remove") { model.settings.alsoClean.removeAll { $0 == folder } }.kcButton(.secondary)
+                        .help("Stop cleaning this folder")
+                }
+            }
+            PickerRow(title: "Never Clean", help: "Nothing in these folders is deleted by any Cleaner item, even ones that would normally reach them.") {
+                Button("Add Folder") {
+                    guard let path = pickFolder() else { return }
+                    if !model.settings.neverClean.contains(path) { model.settings.neverClean.append(path) }
+                }.kcButton(.secondary)
+            }
+            if model.settings.neverClean.isEmpty {
+                Caption("No folders yet. Nothing in a folder listed here is ever deleted by the Cleaner.")
+            }
+            ForEach(model.settings.neverClean, id: \.self) { path in
+                HStack(spacing: 10) {
+                    Text(Paths.display(path)).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("Remove") { model.settings.neverClean.removeAll { $0 == path } }.kcButton(.secondary)
+                        .help("Let the Cleaner clean here again")
+                }
+            }
+            Caption("Use Defaults keeps both lists.")
+        }
+    }
+
+    private func pickFolder() -> String? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: Paths.home)
+        panel.prompt = "Choose"
+        return panel.runModal() == .OK ? panel.url?.path : nil
     }
 }
 
@@ -511,7 +704,15 @@ private struct ToolsSettings: View {
         PageHeader(title: "Tools", subtitle: "How tools open, when they remind you, and the sidebar: grouping and which tools show.")
         ReadyToolsSettings()
         DueToolsCard()
-        Card(title: "Simple and Advanced Views", subtitle: "Drive Health, Drive Wiper, Duplicate Finder and Mass Rename have a Simple view that does the usual job in one click, and an Advanced view with every setting.") {
+        // Lists and Tables (missing-settings audit, as Windows and Linux): each list's sort kept between starts.
+        Card(title: "Lists and Tables", subtitle: "How lists such as Task Manager are shown.") {
+            SwitchRow(title: "Remember How Lists Are Sorted", help: "Each list opens sorted the way you left it. Off, lists start in their usual order.",
+                      isOn: Binding(get: { model.settings.rememberSorts }, set: { on in
+                          model.settings.rememberSorts = on
+                          if !on { model.settings.sorts = [:] }
+                      }))
+        }
+        Card(title: "Simple and Advanced Views", subtitle: "Drive Health, Drive Wiper, Duplicate Finder, Mass Rename, USB Writer and Resource Watch's Hidden Activity have a Simple view that does the usual job in one click, and an Advanced view with every setting.") {
             PickerRow(title: "Open Tools In", help: "Recommended opens them in Simple; Last Used opens each one the way you left it (a tool you haven't opened yet starts in Simple).") {
                 Segmented(options: ToolViews.openInChoices,
                           selection: Binding(get: { ToolViews.normalizeOpenIn(model.settings.openToolsIn) }, set: { model.settings.openToolsIn = $0 }))
@@ -587,6 +788,9 @@ private struct ReadyToolsSettings: View {
 }
 
 private struct AppearanceSettings: View {
+    /// 0-23 as 12 AM to 11 PM, as the Windows and Linux editions show the Night Light hours.
+    static func hourLabel(_ hour: Int) -> String { "\(hour % 12 == 0 ? 12 : hour % 12) \(hour < 12 ? "AM" : "PM")" }
+
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     /// The largest scheme tile text panel, so every panel is drawn that size (Ted, 0.8.16).
@@ -594,15 +798,30 @@ private struct AppearanceSettings: View {
     @State private var textSize = 100.0
 
     var body: some View {
-        PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion, size and text size.")
-        Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent; macOS follows the accent color in System Settings.") {
+        PageHeader(title: "Appearance", subtitle: "Colors, danger warnings, light or dark, motion, size, text size and window style.")
+        Card(title: "Accent Color", subtitle: "Recolors buttons, switches, links and highlights. The first swatch keeps the color scheme's own accent, macOS follows the accent color in System Settings, and + adds any color you like (right-click one of yours to remove it).") {
             HStack(spacing: 12) {
                 let scheme = model.scheme
                 let current = Themes.effectiveAccent(scheme, model.settings.accent)
-                ForEach(Themes.accentNames(scheme), id: \.self) { name in
+                ForEach(Themes.accentNames(scheme, custom: model.settings.customAccents), id: \.self) { name in
                     swatch(name, scheme: scheme, chosen: current == name)
                 }
+                // The + at the end (Windows 0.9.78, Ted 2026-12-20): adds a swatch of any color.
+                Button { model.sheet = .addColor } label: {
+                    ZStack {
+                        Circle().fill(theme.surface).frame(width: 30, height: 30)
+                        Circle().strokeBorder(theme.controlBorder, style: StrokeStyle(lineWidth: 1, dash: [3, 2])).frame(width: 30, height: 30)
+                        Image(systemName: "plus").font(.system(size: 12, weight: .semibold)).foregroundStyle(theme.text)
+                    }
+                    .frame(width: 40, height: 40)
+                }
+                .buttonStyle(TileStyle(radius: 20))
+                .help("Add a Color")
+                .accessibilityLabel("Add a Color")
             }
+            // Liquid Glass Accent (Windows 0.9.78, Ted 2026-12-20): "available in any color, just a toggle to enable it".
+            SwitchRow(title: "Liquid Glass Accent", help: "Buttons, switches, chips and card edges become clear, pearly glass tinted with your accent color, whichever color it is. Works with every Window Style; text stays easy to read.",
+                      isOn: $model.settings.liquidAccent)
         }
         Card(title: "Color Scheme", subtitle: "The colors of every page and window. Honey is free; Classic, Glacier and Lagoon come with a Supporter code.") {
             // Two tiles to a line (Ted, 0.8.15).
@@ -625,12 +844,55 @@ private struct AppearanceSettings: View {
                       help: "Makes risky steps stand out (on at first): Clean Everything turns red, Advanced Cleaning gets a red frame, and danger warnings and questions before deleting get black-and-yellow stripes. Drive Wiper's Entire Drive always shows them, because it erases whole drives.",
                       isOn: $model.settings.strongDangerWarnings)
         }
-        Card(title: "Light or Dark", subtitle: "Match Device follows the appearance set in macOS.") {
-            Segmented(options: [("system", "Match Device"), ("light", "Light"), ("dark", "Dark")], selection: $model.settings.mode)
+        Card(title: "Light, Medium or Dark", subtitle: "Match Device follows the appearance set in macOS. Medium sits in between: softer mid-tone colors with light text, for when Light feels too bright and Dark too dark.") {
+            Segmented(options: [("system", "Match Device"), ("light", "Light"), ("medium", "Medium"), ("dark", "Dark")], selection: $model.settings.mode)
         }
         Card(title: "Motion", subtitle: "Movement on screen: pages sliding in, switches gliding and progress that moves.") {
             SwitchRow(title: "Animations", help: "Fades and slides between pages. Turn off for a calmer, faster feel.",
                       isOn: $model.settings.animations)
+            Group {
+                PickerRow(title: "Animation Speed", help: "How quickly things move. Medium is the usual speed.") {
+                    Picker("Animation Speed", selection: $model.settings.animationSpeed) {
+                        ForEach(AnimationSpeed.choices, id: \.self) { Text(AnimationSpeed.label($0)).tag($0) }
+                    }.labelsHidden().frame(width: 200)
+                }
+                .subSetting()
+                SwitchRow(title: "Follow System Animation Effects",
+                          help: "When Reduce Motion is on in System Settings > Accessibility > Display, Kodiak Cleaner's animations stay off too.",
+                          isOn: $model.settings.followSystemAnimations)
+                    .subSetting()
+            }
+            .disabled(!model.settings.animations)
+        }
+        // Night Light (Windows 0.9.78, Ted 2026-12-19): a blue-light filter over Light, Medium or Dark that keeps the scheme.
+        Card(title: "Night Light", subtitle: "Cuts the blue light from every color in Kodiak Cleaner, like a warm bulb, to go easier on your eyes in the evening. It works over Light, Medium or Dark and keeps your color scheme and accent color, and text stays as readable as before.") {
+            SwitchRow(title: "Night Light", help: "Warmer colors with less blue light. macOS Night Shift warms the whole screen; this one warms only Kodiak Cleaner.",
+                      isOn: $model.settings.nightLight)
+            Group {
+                PickerRow(title: "Warmth", help: "Gentle takes off a little blue light, Warm (the usual choice) about a third, Warmest about half.") {
+                    Picker("Warmth", selection: $model.settings.nightLightWarmth) {
+                        ForEach(Themes.nightLightLevels, id: \.0) { Text($0.1).tag($0.0) }
+                    }.labelsHidden().frame(width: 200)
+                }
+                .subSetting()
+                SwitchRow(title: "Only at Night", help: "Turns Night Light on and off by itself at the times below. Off keeps it on all the time.",
+                          isOn: $model.settings.nightLightOnlyAtNight)
+                    .subSetting()
+                PickerRow(title: "From and To", help: "9 PM to 7 AM at first.") {
+                    HStack(spacing: 10) {
+                        Picker("Night Light From", selection: $model.settings.nightLightFrom) {
+                            ForEach(0..<24, id: \.self) { Text(Self.hourLabel($0)).tag($0) }
+                        }.labelsHidden().frame(width: 110)
+                        Text("to")
+                        Picker("Night Light To", selection: $model.settings.nightLightTo) {
+                            ForEach(0..<24, id: \.self) { Text(Self.hourLabel($0)).tag($0) }
+                        }.labelsHidden().frame(width: 110)
+                    }
+                }
+                .subSetting()
+                .disabled(!model.settings.nightLightOnlyAtNight)
+            }
+            .disabled(!model.settings.nightLight)
         }
         // Size (Windows 0.9.61, Ted 2026-12-10): Compact for small screens, Medium as laid out, Large grows with the window.
         Card(title: "Size", subtitle: "How much room Kodiak Cleaner takes. Medium suits most screens.") {
@@ -655,6 +917,68 @@ private struct AppearanceSettings: View {
             }
             .onAppear { textSize = Double(model.settings.textSize) }
         }
+        // Window Style (Windows 0.9.78, Ted 2026-12-19, from Kodiak Snap): one tap on a tile; Glass Backdrop is the detail under it.
+        Card(title: "Window Style", subtitle: "How the windows, sidebar and cards are drawn. The glass styles let your desktop show softly through frosted panels; Liquid Glass adds rounder corners, bright edges and a soft light that follows the pointer. Text stays easy to read in every style.") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10, alignment: .top)], alignment: .leading, spacing: 10) {
+                ForEach(WindowLooks.styles, id: \.key) { style in windowStyleTile(style.key, style.name, style.about) }
+            }
+            Caption(model.plan.isSupporter && NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+                    ? "The glass styles are off while Reduce Transparency is on in System Settings > Accessibility > Display. Until then Gradient Glass shows as Gradient, and Glass and Liquid Glass as Solid."
+                    : "Glass, Gradient Glass and Liquid Glass come with a Supporter code.")
+            PickerRow(title: "Glass Backdrop", help: "What shows through the glass styles. Mica (the usual choice) is soft and tinted by your wallpaper; Acrylic blurs whatever is behind the window.") {
+                Picker("Glass Backdrop", selection: $model.settings.glassBackdrop) {
+                    ForEach(WindowLooks.backdrops, id: \.key) { Text($0.name).tag($0.key) }
+                }.labelsHidden().frame(width: 200)
+            }
+            .subSetting()
+            .disabled(!theme.isGlass)
+        }
+    }
+
+    private func windowStyleTile(_ key: String, _ name: String, _ about: String) -> some View {
+        let reduce = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+        let locked = WindowLooks.isGlass(key) && (!model.plan.isSupporter || reduce)
+        let chosen = model.settings.windowStyle == key && !locked
+        let paint = WindowLooks.paint(key, theme.tokens)
+        let glass = WindowLooks.isGlass(key)
+        return Button {
+            if locked {
+                if model.plan.isSupporter {
+                    model.tell("Reduce Transparency Is On", "The glass styles need Reduce Transparency off, in System Settings > Accessibility > Display.")
+                } else {
+                    model.tell("The Glass Styles Are for Supporters", "Glass, Gradient Glass and Liquid Glass are a thank-you for supporters. Enter a supporter code under Supporter to unlock them.")
+                }
+            } else {
+                model.settings.windowStyle = key
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                // The picture: what's behind (an accent blend for the glass styles, like a desktop), the window and a card on it.
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: 8).fill(glass
+                        ? AnyShapeStyle(LinearGradient(colors: [theme.accent, theme.primary], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        : AnyShapeStyle(theme.bg))
+                    UnevenRoundedRectangle(topLeadingRadius: 6).fill(Theme.fill(paint.window)).padding(.top, 8).padding(.leading, 8)
+                    RoundedRectangle(cornerRadius: key == "liquid-glass" ? 12 : 6).fill(Theme.fill(paint.card))
+                        .overlay(RoundedRectangle(cornerRadius: key == "liquid-glass" ? 12 : 6).strokeBorder(Theme.color(paint.cardBorder), lineWidth: 1))
+                        .padding(.top, 18).padding(.leading, 18).padding(.trailing, 14)
+                }
+                .frame(height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(theme.line, lineWidth: 1))
+                Text(name).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text).padding(.top, 4)
+                Caption(about)
+                if locked { Chip(text: model.plan.isSupporter ? "Reduce Transparency" : "Supporter", icon: "lock.fill") }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: theme.radius).fill(theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(chosen ? theme.accent : theme.controlBorder, lineWidth: chosen ? 2 : 1))
+            .opacity(locked ? 0.7 : 1)
+        }
+        .buttonStyle(TileStyle(radius: theme.radius))
+        .accessibilityLabel("\(name) window style\(locked ? ", locked" : "")")
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
     private func schemeTile(_ key: String) -> some View {
@@ -686,7 +1010,7 @@ private struct AppearanceSettings: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: 96, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: theme.radius).fill(LinearGradient(
-                colors: Themes.schemePreview(key, dark: theme.dark).map { Theme.color($0) }, startPoint: .leading, endPoint: .trailing)))
+                colors: Themes.schemePreview(key, dark: theme.dark, medium: theme.medium).map { Theme.color($0) }, startPoint: .leading, endPoint: .trailing)))
             .overlay(RoundedRectangle(cornerRadius: theme.radius).strokeBorder(chosen ? theme.accent : theme.controlBorder, lineWidth: chosen ? 2 : 1))
         }
         .buttonStyle(TileStyle(radius: theme.radius))
@@ -696,8 +1020,8 @@ private struct AppearanceSettings: View {
 
     private func swatch(_ name: String, scheme: String, chosen: Bool) -> some View {
         let own = Themes.schemeSwatch[scheme]
-        let title = name.isEmpty ? (own != nil ? "Theme Accent (\(own!))" : "Theme Accent") : name
-        let hex = Themes.swatchColor(name, scheme: scheme, dark: theme.dark, systemAccentColor: model.systemAccent)
+        let title = CustomAccents.isCustom(name) ? "Your Color \(name)" : name.isEmpty ? (own != nil ? "Theme Accent (\(own!))" : "Theme Accent") : name
+        let hex = Themes.swatchColor(name, scheme: scheme, dark: theme.dark, systemAccentColor: model.systemAccent, medium: theme.medium)
         let color = Theme.color(hex)
         // The mark on a swatch uses whichever of the surface or text color stands out more on it.
         let mark = Themes.contrast(theme.tokens["surface"]!, hex) >= Themes.contrast(theme.tokens["text"]!, hex) ? theme.surface : theme.text
@@ -719,6 +1043,16 @@ private struct AppearanceSettings: View {
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(chosen ? .isSelected : [])
+        .contextMenu {
+            // Right-click one of your own colors: Remove This Color (the scheme's own accent takes over if it was in use).
+            if CustomAccents.isCustom(name) {
+                Button("Remove This Color") {
+                    let (colors, accent) = CustomAccents.remove(model.settings.customAccents, name, current: model.settings.accent)
+                    model.settings.customAccents = colors
+                    model.settings.accent = accent
+                }
+            }
+        }
     }
 }
 
@@ -761,7 +1095,7 @@ private struct SupporterSettings: View {
         if Supporter.publicKey.isTest { Chip(text: "Test Signing Key in Use", icon: "hammer") }
         HStack(alignment: .top, spacing: 14) {
             Card(title: "Free") {
-                Text("Free forever").font(theme.body(13, weight: .medium)).foregroundStyle(theme.accentText)
+                Text("Free Forever").font(theme.body(13, weight: .medium)).foregroundStyle(theme.accentText)
                 ForEach(["Every cleaning feature", "Every Triggers feature", "The Honey color scheme", "All accent colors"], id: \.self) {
                     Label($0, systemImage: "checkmark").foregroundStyle(theme.text)
                 }
@@ -785,7 +1119,7 @@ private struct SupporterSettings: View {
                     .foregroundStyle(theme.text)
             }
             TextField("Supporter Code", text: $code, prompt: Text("e.g. eyJpZCI6Ij…")).kcField()
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Button("Apply Code") {
                     let (result, _) = Supporter.verify(code)
                     if result == .valid {
@@ -821,14 +1155,22 @@ private struct UpdatesSettings: View {
 
     var body: some View {
         PageHeader(title: "Updates", subtitle: "Get new versions of Kodiak Cleaner from kodiakcleaner.app.")
-        Card(title: "Updates", subtitle: "Kodiak Cleaner only goes online when you click Check for Updates, or once a day at start-up when Check for Updates Automatically is on. It reads one small file from kodiakcleaner.app; downloads are checked against their SHA-256 and Ted's signature before they're used.") {
+        Card(title: "Updates", subtitle: "Kodiak Cleaner only goes online when you click Check for Updates, or as often as you pick when Check for Updates Automatically is on. It reads one small file from kodiakcleaner.app; downloads are checked against their SHA-256 and Ted's signature before they're used.") {
             HStack(spacing: 14) {
                 Caption(model.updateStatus.isEmpty ? "You have \(AppInfo.versionName)." : model.updateStatus)
                 Spacer()
                 UpdateButtonView()   // follows every download and animates while it runs (Windows 0.9.61)
             }
-            SwitchRow(title: "Check for Updates Automatically", help: "Looks once a day when Kodiak Cleaner starts and tells you when a new version is out.",
+            SwitchRow(title: "Check for Updates Automatically", help: "Looks when Kodiak Cleaner starts, or while it's open, and tells you when a new version is out.",
                       isOn: $model.settings.checkUpdatesAutomatically)
+            PickerRow(title: "How Often to Check", help: "On Startup checks each time Kodiak Cleaner starts. The others check at start or while it's open, once that long has passed since the last check.") {
+                Picker("How Often to Check", selection: Binding(get: { UpdateEvery.normalize(model.settings.updateEvery) },
+                                                               set: { model.settings.updateEvery = $0 })) {
+                    ForEach(UpdateEvery.choices, id: \.0) { Text($0.1).tag($0.0) }
+                }.labelsHidden().frame(width: 180)
+            }
+            .subSetting()
+            .disabled(!model.settings.checkUpdatesAutomatically)
         }
     }
 }
@@ -837,6 +1179,7 @@ private struct FeedbackSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
     @State private var status = ""
+    @State private var errorStatus = ""
 
     var body: some View {
         PageHeader(title: "Contact & Feedback", subtitle: "Questions, bugs and ideas go straight to Ted.")
@@ -848,7 +1191,7 @@ private struct FeedbackSettings: View {
             }
             Text("Tell us what's working, what isn't, and what you'd like next. Missing a feature you'd like? Let us know and we'll look into it.")
                 .font(theme.body(13)).foregroundStyle(theme.text)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 // As Windows: only Send Feedback is filled; Report a Problem (was Report a Bug, 2026-12-10) also copies a short report.
                 Button("Send Feedback") { openLink(Feedback.link(kind: "feedback")) }.kcButton(.primary)
                 Button("Report a Problem") { status = model.reportProblem() }.kcButton(.secondary)
@@ -869,6 +1212,25 @@ private struct FeedbackSettings: View {
             }
             .kcButton(.secondary)
         }
+        // Error Reports (Ted, 2026-12-20, as Windows 0.9.78 and Linux 0.8.52): recorded errors, ready to save as a ZIP, copy or send.
+        Card(title: "Error Reports") {
+            let count = ErrorLog.loadAll().count
+            Text(count == 0 ? "No errors recorded. If something goes wrong inside Kodiak Cleaner or one of its tools, it's saved here so you can send Ted a report."
+                 : count == 1 ? "One error recorded on this Mac." : "\(count) errors recorded on this Mac.")
+                .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            Caption("A report holds only what's needed to fix the error, never your files, folder names, user name or computer name. Save as ZIP makes a file you can attach to an email or the Contact Us form.")
+            HStack(spacing: 12) {
+                Button("Save Error Report as ZIP") {
+                    let all = ErrorLog.loadAll()
+                    errorStatus = all.isEmpty ? "No errors recorded, so there's nothing to save." : ErrorReports.saveZip(all)
+                }
+                .kcButton(.secondary)
+                .help("Saves a report of every recorded error as a ZIP on your Desktop and shows it.")
+                Button("Open Error Reports") { model.sheet = .errorReports }.kcButton(.secondary)
+                    .help("Lists every recorded error, with Copy, Save as ZIP, Send and Delete.")
+            }
+            if !errorStatus.isEmpty { Caption(errorStatus) }
+        }
         Card(title: "Rate Kodiak Cleaner") {
             Text("★★★★★").foregroundStyle(theme.accentText).accessibilityLabel("Five stars")
             Caption("If Kodiak Cleaner has earned it, please star it on GitHub. There's no store listing yet.")
@@ -882,7 +1244,7 @@ private struct FeedbackSettings: View {
             Text("Want to help shape Kodiak Cleaner? Send Ted a usage report (which tools you use and how often) or a log report (the errors it logged) straight from here. You see every word before it goes, and it never includes your files, folders, name or anything that was found.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             Caption("Each button opens the whole report first. Nothing is sent until you press Send, and nothing is ever sent on its own.")
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Button("Send Usage Report") { model.sheet = .report(UsageReport.usage) }.kcButton(.secondary)
                     .help("Shows a report of which pages and tools you use and how often, with your version and macOS, and sends it to Ted when you press Send.")
                 Button("Send Log Report") { model.sheet = .report(UsageReport.log) }.kcButton(.secondary)

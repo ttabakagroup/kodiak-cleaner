@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import KodiakCore
 import SwiftUI
 
@@ -60,9 +61,22 @@ class ToolScan: ObservableObject {
 
 @MainActor final class LargeFilesState: ToolScan {
     static let shared = LargeFilesState()
-    @Published var minimum: Int64 = 100 * FileTools.mb
+    // Remembered between starts (missing-settings audit, as Windows and Linux): the folder, the size and Show Up To.
+    @Published var minimum: Int64 = 100 * FileTools.mb { didSet { AppModel.shared.remember("largefiles.minsize", "\(minimum)") } }
+    @Published var limit = 1000 { didSet { AppModel.shared.remember("largefiles.limit", "\(limit)") } }
     @Published var files: [FoundFile] = []
     @Published var ticked: Set<String> = []
+    private var folderWatch: AnyCancellable?
+
+    override init() {
+        super.init()
+        let settings = AppModel.shared.settings
+        minimum = Int64(settings.choice("largefiles.minsize", "\(100 * FileTools.mb)")) ?? 100 * FileTools.mb
+        limit = LargeFileLimits.normalize(settings.choice("largefiles.limit", 1000))
+        let saved = settings.choice("largefiles.folder", "")
+        if !saved.isEmpty && FileManager.default.fileExists(atPath: saved) { folder = saved }
+        folderWatch = $folder.dropFirst().sink { AppModel.shared.remember("largefiles.folder", $0) }
+    }
 }
 
 @MainActor final class EmptyFoldersState: ToolScan {
@@ -73,19 +87,33 @@ class ToolScan: ObservableObject {
 
 @MainActor final class DuplicatesState: ToolScan {
     static let shared = DuplicatesState()
-    @Published var minimum: Int64 = FileTools.mb
-    @Published var skipHidden = true
+    // Remembered between starts (missing-settings audit, as Windows and Linux): Advanced's size and hidden files, where Simple
+    // looks and its folder, and Advanced's folder. Simple always searches with its own picks (1 MB, no hidden files).
+    @Published var minimum: Int64 = FileTools.mb { didSet { AppModel.shared.remember("duplicates.minsize", "\(minimum)") } }
+    @Published var skipHidden = true { didSet { AppModel.shared.remember("duplicates.hidden", skipHidden ? "true" : "false") } }
     @Published var groups: [DuplicateGroup] = []
     @Published var ticked: Set<String> = []
     /// Simple (the Windows edition's one-click audit): where to look, then Find Duplicates; identical files 1 MB and up,
     /// no hidden files, the likely original kept and the rest ticked, always to the Trash.
-    @Published var simple = true { didSet { if simple { minimum = FileTools.mb; skipHidden = true } } }
-    @Published var place = "home"          // "home", "drives" or "folder"
-    @Published var simpleFolder = Paths.home
+    @Published var simple = true
+    @Published var place = "home" { didSet { AppModel.shared.remember("duplicates.place", place) } }   // "home", "drives" or "folder"
+    @Published var simpleFolder = Paths.home { didSet { AppModel.shared.remember("duplicates.simplefolder", simpleFolder) } }
+    private var folderWatch: AnyCancellable?
 
     override init() {
         super.init()
         simple = AppModel.shared.startsSimple("duplicates")
+        let settings = AppModel.shared.settings
+        minimum = Int64(settings.choice("duplicates.minsize", "\(FileTools.mb)")) ?? FileTools.mb
+        skipHidden = settings.choice("duplicates.hidden", true)
+        let savedPlace = settings.choice("duplicates.place", "home")
+        place = ["home", "drives", "folder"].contains(savedPlace) ? savedPlace : "home"
+        let savedSimple = settings.choice("duplicates.simplefolder", "")
+        if !savedSimple.isEmpty && FileManager.default.fileExists(atPath: savedSimple) { simpleFolder = savedSimple }
+        if place == "folder" && simpleFolder == Paths.home { place = "home" }
+        let saved = settings.choice("duplicates.folder", "")
+        if !saved.isEmpty && FileManager.default.fileExists(atPath: saved) { folder = saved }
+        folderWatch = $folder.dropFirst().sink { AppModel.shared.remember("duplicates.folder", $0) }
     }
 }
 
@@ -106,7 +134,7 @@ struct ScanBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Image(systemName: "folder").foregroundStyle(theme.muted).accessibilityHidden(true)
                 Text(Paths.display(scan.folder)).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                     .lineLimit(1).truncationMode(.middle)
@@ -243,16 +271,21 @@ struct LargeFilesView: View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Large Files", subtitle: "The biggest files in a folder, largest first. Hidden files and other drives are skipped.")
             ScanBar(scan: state) { scan() }
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Caption("At least:")
                 Segmented(options: LargeFilesView.sizes.map { ("\($0.0)", $0.1) },
                           selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
+                // Show Up To (missing-settings audit, as Windows and Linux): how many of the biggest files the list shows.
+                Caption("Show up to:").padding(.leading, 8)
+                Picker("Show Up To", selection: $state.limit) {
+                    ForEach(LargeFileLimits.choices, id: \.self) { Text("\($0.formatted()) Files").tag($0) }
+                }.labelsHidden().fixedSize()
                 Spacer()
-                Button("Select All") { state.ticked = Set(state.files.map(\.path)) }.kcButton(.secondary).disabled(state.files.isEmpty)
+                Button("Select All") { state.ticked = Set(state.files.prefix(state.limit).map(\.path)) }.kcButton(.secondary).disabled(state.files.isEmpty)
                 Button("Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
             }
             ListBox {
-                ForEach(Array(state.files.enumerated()), id: \.element.id) { index, file in
+                ForEach(Array(state.files.prefix(state.limit).enumerated()), id: \.element.id) { index, file in
                     TickRow(id: file.path, ticked: state.ticked.contains(file.path), title: file.name,
                             detail: "\(Paths.display(file.folder)) · \(Date(timeIntervalSince1970: file.modified).formatted(date: .abbreviated, time: .omitted))",
                             trailing: formatBytes(file.size), alternate: index % 2 == 1, toggle: { on in tick([file.path], on) },
@@ -261,6 +294,9 @@ struct LargeFilesView: View {
                 }
                 if state.files.isEmpty {
                     Caption(state.working ? "Looking for large files…" : state.scanned ? "No files that big here." : "Pick a folder and press Scan.").padding(20)
+                }
+                if state.files.count > state.limit {
+                    Caption("Showing the \(state.limit.formatted()) largest of \(state.files.count.formatted()) files.").padding(12)
                 }
             }
             .tickDragOutline(drag, theme: theme)
@@ -304,7 +340,7 @@ struct EmptyFoldersView: View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Empty Folders", subtitle: "Folders with nothing in them. Your own folders, your Library, hidden folders, apps and system folders are never offered.")
             ScanBar(scan: state, verb: "Search") { scan() }
-            HStack {
+            HStack(spacing: 12) {
                 // Find and Remove (the Windows edition's one-click audit): search, tick every empty folder, one question.
                 Button { scan(thenRemove: true) } label: { Label("Find and Remove", systemImage: "trash") }
                     .kcButton(.primary).disabled(state.working)
@@ -376,6 +412,7 @@ struct EmptyFoldersView: View {
 
 struct DuplicatesView: View {
     @ObservedObject var state = DuplicatesState.shared
+    @ObservedObject private var app = AppModel.shared   // Remove To lives in the settings
     @StateObject private var drag = TickDrag()
     @Environment(\.theme) private var theme
     static let sizes: [(Int64, String)] = [(1, "Any Size"), (FileTools.mb, "1 MB"), (10 * FileTools.mb, "10 MB"),
@@ -405,7 +442,7 @@ struct DuplicatesView: View {
                 Spacer()
             }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 if !state.groups.isEmpty {
                     Caption("\(plural(state.groups.count, "group")), \(formatBytes(wasted)) in extra copies.")
                 }
@@ -445,21 +482,23 @@ struct DuplicatesView: View {
                 }
             }
             .tickDragOutline(drag, theme: theme)
+            if !state.simple { removeToRow }
             TickFooter(text: "\(plural(state.ticked.count, "copy", "copies")) ticked") {
-                Button(state.simple ? "Remove Extra Copies" : "Move to Trash") {
+                if !state.simple {
+                    Button("Restore…") { restoreMoved() }.kcButton(.secondary)
+                        .help("Put copies moved to a folder back where they were")
+                }
+                Button(state.simple ? "Remove Extra Copies" : toFolder ? "Move to Folder" : "Move to Trash") {
                     let (paths, keptBack) = FileTools.removableDuplicates(state.groups, chosen: state.ticked)
                     if keptBack > 0 {
                         AppModel.shared.showNotice("Every copy of \(plural(keptBack, "file")) was ticked, so the newest copy of each stays.")
                     }
                     let sizes = Dictionary(state.groups.flatMap { g in g.files.map { ($0.path, g.size) } }, uniquingKeysWith: { a, _ in a })
-                    confirmTrash(paths, bytes: paths.reduce(Int64(0)) { $0 + (sizes[$1] ?? 0) }, what: "file") { gone in
-                        state.groups = state.groups.compactMap { group in
-                            var g = group
-                            g.files.removeAll { gone.contains($0.path) }
-                            return g.files.count > 1 ? g : nil
-                        }
-                        state.ticked.subtract(gone)
+                    if !state.simple && toFolder {
+                        moveToFolder(paths)
+                        return
                     }
+                    confirmTrash(paths, bytes: paths.reduce(Int64(0)) { $0 + (sizes[$1] ?? 0) }, what: "file") { gone in removed(gone) }
                 }
                 .kcButton(.danger).disabled(state.ticked.isEmpty || state.working)
             }
@@ -470,6 +509,75 @@ struct DuplicatesView: View {
 
     private func tick(_ ids: [String], _ on: Bool) {
         if on { state.ticked.formUnion(ids) } else { state.ticked.subtract(ids) }
+    }
+
+    private func removed(_ gone: Set<String>) {
+        state.groups = state.groups.compactMap { group in
+            var g = group
+            g.files.removeAll { gone.contains($0.path) }
+            return g.files.count > 1 ? g : nil
+        }
+        state.ticked.subtract(gone)
+    }
+
+    // Remove To (as Windows and Linux): the Trash, or a folder with a report and Restore.
+    private var toFolder: Bool { AppModel.shared.settings.duplicateRemoveTo == "folder" }
+
+    private var removeToRow: some View {
+        HStack(spacing: 8) {
+            Caption("Remove to:")
+            Segmented(options: [("trash", "Trash"), ("folder", "A Folder")],
+                      selection: Binding(get: { AppModel.shared.settings.duplicateRemoveTo }, set: { value in
+                          AppModel.shared.settings.duplicateRemoveTo = value
+                          if value == "folder" && AppModel.shared.settings.duplicateMoveFolder.isEmpty { chooseMoveFolder() }
+                      }))
+            if toFolder {
+                let folder = AppModel.shared.settings.duplicateMoveFolder
+                Caption(folder.isEmpty ? "No folder chosen yet" : Paths.display(folder)).lineLimit(1).truncationMode(.middle)
+                Button("Choose…") { chooseMoveFolder() }.kcButton(.secondary)
+            }
+            Spacer()
+        }
+    }
+
+    private func chooseMoveFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Choose"
+        if panel.runModal() == .OK, let url = panel.url { AppModel.shared.settings.duplicateMoveFolder = url.path }
+    }
+
+    private func moveToFolder(_ paths: [String]) {
+        let target = AppModel.shared.settings.duplicateMoveFolder
+        guard !target.isEmpty, FileManager.default.fileExists(atPath: target) else { chooseMoveFolder(); return }
+        let chosen = Set(paths)
+        let files = state.groups.flatMap(\.files).filter { chosen.contains($0.path) }
+        let kept = DuplicateMover.keptCopies(state.groups, moving: chosen)
+        AppModel.shared.ask(DialogRequest(title: "Move \(plural(files.count, "file")) to a Folder?",
+                                          message: "They move to a new Duplicates folder in \(Paths.display(target)), with a report of where each was. Restore puts them back.",
+                                          confirm: "Move", danger: false) {
+            let (batch, failed) = DuplicateMover.move(files, to: target, kept: kept)
+            removed(Set(batch.moves.map(\.source)))
+            ActivityLog.log("Duplicate Finder", "Moved \(plural(batch.moves.count, "file")) to \(batch.folder)")
+            if !failed.isEmpty { AppModel.shared.tell("Some Files Weren't Moved", "\(plural(failed.count, "file")) stayed where they were.") }
+        })
+    }
+
+    private func restoreMoved() {
+        let target = AppModel.shared.settings.duplicateMoveFolder
+        guard let batch = DuplicateMover.batches(in: target).first(where: { $0.moves.contains { $0.restored.isEmpty } }) else {
+            AppModel.shared.tell("Nothing to Restore", "No copies moved to a folder are waiting to go back.")
+            return
+        }
+        let waiting = batch.moves.filter { $0.restored.isEmpty }.count
+        AppModel.shared.ask(DialogRequest(title: "Restore \(plural(waiting, "file"))?",
+                                          message: "The copies moved on \(batch.moved) go back where they were.", confirm: "Restore", danger: false) {
+            let (count, failed) = DuplicateMover.restore(batch)
+            AppModel.shared.showNotice("Put back \(plural(count, "file")).\(failed.isEmpty ? "" : " \(plural(failed.count, "file")) couldn't go back.")")
+        })
     }
 
     /// Simple's Where to Look: My Files, Every Drive or A Folder, then Find Duplicates.
@@ -490,7 +598,7 @@ struct DuplicatesView: View {
                         Button("Change Folder…") { pickFolder() }.kcButton(.secondary)
                     }
                 }
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     if state.working {
                         Button("Stop") { state.stop() }.kcButton(.danger)
                     } else {

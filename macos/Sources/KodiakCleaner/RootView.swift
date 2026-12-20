@@ -1,3 +1,4 @@
+import AppKit
 import KodiakCore
 import SwiftUI
 
@@ -10,11 +11,75 @@ struct Themed<Content: View>: View {
 
     var body: some View {
         let theme = model.theme(dark: colorScheme == .dark)
-        content
+        // The title bar stands apart from the page in every mode (Ted, 2026-12-19): a step darker (lighter on near-black) and a line.
+        VStack(spacing: 0) {
+            Rectangle().fill(theme.line).frame(height: 1)
+            content
+        }
+            // Window Style (Windows 0.9.78): the window's fill, over macOS's frosted material for the glass styles, reaching up
+            // under the title bar so it's frosted too.
+            .background(WindowBackground().ignoresSafeArea())
+            .background(TitleBarColor(hex: theme.titleBarHex, glass: theme.isGlass))
             .environment(\.theme, theme)
             .tint(theme.accent)
-            .environment(\.motion, model.settings.animations && !reduceMotion && !Motion.still)
-            .transaction { if !model.settings.animations { $0.animation = nil } }
+            .environment(\.motion, motionOn)
+            .transaction { if !motionOn { $0.animation = nil } }
+    }
+
+    /// Animations on, unless Follow System Animation Effects is on and Reduce Motion is (or a screenshot run). Also hands the
+    /// Animation Speed to Motion.
+    private var motionOn: Bool {
+        Motion.speed = AnimationSpeed.factor(model.settings.animationSpeed)
+        return model.settings.animations && !(model.settings.followSystemAnimations && reduceMotion) && !Motion.still
+    }
+}
+
+/// The window's background in the Window Style: its fill, and for the glass styles macOS's own material behind it (Glass Backdrop:
+/// Mica is the soft window-background material, Acrylic the more see-through HUD material).
+struct WindowBackground: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ZStack {
+            if theme.isGlass { FrostedMaterial(acrylic: theme.glassBackdrop == "acrylic") }
+            Rectangle().fill(theme.windowFill)
+        }
+    }
+}
+
+struct FrostedMaterial: NSViewRepresentable {
+    let acrylic: Bool
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+        view.material = acrylic ? .hudWindow : .underWindowBackground
+    }
+}
+
+/// Colors the window's title bar: the window is drawn under a transparent title bar, in the title bar shade. With a glass style the
+/// window is see-through and its content (the frosted background) reaches under the title bar.
+struct TitleBarColor: NSViewRepresentable {
+    let hex: String
+    var glass = false
+
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        let c = Themes.parse(hex)
+        let color = NSColor(srgbRed: c.r / 255, green: c.g / 255, blue: c.b / 255, alpha: 1)
+        DispatchQueue.main.async {
+            guard let window = view.window else { return }
+            window.titlebarAppearsTransparent = true
+            window.isOpaque = !glass
+            window.backgroundColor = glass ? .clear : color
+            if glass { window.styleMask.insert(.fullSizeContentView) } else { window.styleMask.remove(.fullSizeContentView) }
+        }
     }
 }
 
@@ -44,6 +109,10 @@ struct MainLayout: View {
             Sidebar()
             Rectangle().fill(theme.line).frame(width: 1)
             VStack(spacing: 0) {
+                // Safe Mode (Ted 2026-12-20, as Windows 0.9.78): why, what's paused, Restart Normally.
+                if SafeMode.active {
+                    SafeModeBar().padding(.horizontal, theme.pagePadding).padding(.top, 12)
+                }
                 // Kodiak Cleaner's own update (Windows 0.9.61).
                 if model.showUpdateBanner {
                     UpdateBannerView().padding(.horizontal, theme.pagePadding).padding(.top, 12)
@@ -69,9 +138,7 @@ struct MainLayout: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(theme.bg)
         }
-        .background(theme.bg)
         // Settings > Appearance > Size > Large grows everything with the window (Windows 0.9.61).
         .background(GeometryReader { g in
             Color.clear
@@ -92,16 +159,23 @@ struct MainLayout: View {
                 case .donation: DonationView()
                 case .typedCheck(let check): TypedCheckView(check: check)
                 case .report(let kind): ReportView(kind: kind)
+                case .errorOffer(let title, let message, let ids): ErrorOfferView(title: title, message: message, ids: ids)
+                case .errorReports: ErrorReportsView()
+                case .addColor: AccentPickerView()
+                case .safeMode: SafeModeView()
+                case .errorReport(let text, let summary): ReportView(kind: UsageReport.error, fixedText: text, fixedSummary: summary)
                 case .cleanEverything: CleanEverythingView()
                 case .dueTools: DueToolsView()
                 case .keepList: KeepListView()
                 case .keepReview: KeepReviewView()
+                case .newStartup: NewStartupView()
                 case .usbHistory: UsbHistoryView()
                 case .unusualUse: UnusualUseView()
                 case .runningTasks: RunningTasksView()
                 case .serviceOptions: ServiceOptionsView()
                 case .notifications: NotificationsView()
                 case .cleaningReports: CleaningReportsView()
+                case .kodiakLock(let request): LockView(request: request)
                 }
             }
             .environmentObject(model)

@@ -92,7 +92,7 @@ enum Page: String, CaseIterable {
 }
 
 enum SettingsPage: String, CaseIterable {
-    case general, cleaning, triggers, tools, updates, appearance, supporter, feedback, application, undo, changelog, privacy, terms, developer
+    case general, cleaning, triggers, tools, updates, appearance, supporter, feedback, application, guards, undo, changelog, privacy, terms, developer
 }
 
 /// A themed pop-up. Risky choices use the danger style, and Cancel stays the default.
@@ -117,7 +117,7 @@ struct DialogRequest: Identifiable {
 }
 
 enum SheetKind: Identifiable, Equatable {
-    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), cleanEverything, dueTools, keepList, keepReview, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports
+    case beta, whatsNew(previous: String), changelog, notifications, triggersHistory, donation, typedCheck(TypedCheck), report(String), errorOffer(title: String, message: String, ids: [String]), errorReports, errorReport(text: String, summary: String), cleanEverything, dueTools, keepList, keepReview, newStartup, usbHistory, unusualUse, runningTasks, serviceOptions, cleaningReports, kodiakLock(LockRequest), addColor, safeMode
     var id: String {
         switch self {
         case .dueTools: return "due-tools"
@@ -128,6 +128,7 @@ enum SheetKind: Identifiable, Equatable {
         case .keepList: return "keep-list"
         case .cleaningReports: return "cleaning-reports"
         case .keepReview: return "keep-review"
+        case .newStartup: return "new-startup"
         case .usbHistory: return "usb-history"
         case .beta: return "beta"
         case .donation: return "donation"
@@ -137,6 +138,12 @@ enum SheetKind: Identifiable, Equatable {
         case .triggersHistory: return "history"
         case .typedCheck(let check): return "check-\(check.id)"
         case .report(let kind): return "report-\(kind)"
+        case .kodiakLock(let request): return "lock-\(request.id)"
+        case .errorOffer(_, _, let ids): return "error-offer-\(ids.joined(separator: ","))"
+        case .errorReports: return "error-reports"
+        case .addColor: return "add-color"
+        case .safeMode: return "safe-mode"
+        case .errorReport(_, let summary): return "error-report-\(summary)"
         }
     }
 }
@@ -151,7 +158,19 @@ final class AppModel: ObservableObject {
             // A Supporter (a code just entered, or the Developer page's preview) never gets the support reminder.
             if settings.showDonationPrompt && plan.isSupporter { settings.showDonationPrompt = false }
             if settings.selected != oldValue.selected { selectedCache = nil }
-            if settings.cookiesToKeep != oldValue.cookiesToKeep { CookieKeep.sites = settings.cookiesToKeep }
+            if settings.cookiesToKeep != oldValue.cookiesToKeep || settings.alsoClean != oldValue.alsoClean
+                || settings.neverClean != oldValue.neverClean || settings.keepRecentDays != oldValue.keepRecentDays
+                || settings.keepRecentTrashFiles != oldValue.keepRecentTrashFiles || settings.dataFolder != oldValue.dataFolder {
+                settings.applyToCore()
+            }
+            // Your Own Folders: the Cleaner's list follows Also Clean at once, and a folder just added is ticked.
+            if settings.alsoClean != oldValue.alsoClean {
+                let before = Set(targets.map(\.id))
+                targets = Cleaner.available()
+                let added = targets.map(\.id).filter { $0.hasPrefix(OwnFolders.idPrefix) && !before.contains($0) }
+                if !added.isEmpty, let chosen = settings.selected { settings.selected = Array(Set(chosen).union(added)).sorted() }
+            }
+            if settings.keepBackupsDays != oldValue.keepBackupsDays { AppModel.keepBackups(settings.keepBackupsDays) }
             if settings.keepReportsDays != oldValue.keepReportsDays { AppModel.keepReports(settings.keepReportsDays) }
             if settings.showMenuBarIcon != oldValue.showMenuBarIcon { MenuBarIcon.shared.update(settings.showMenuBarIcon) }
             // As on Windows: turning on Close to the Menu Bar also starts Kodiak Cleaner in the menu bar at login.
@@ -161,17 +180,38 @@ final class AppModel: ObservableObject {
             if settings.optimizedMode != oldValue.optimizedMode || settings.readyAhead != oldValue.readyAhead {
                 ReadyToolsRunner.shared.settingsChanged()
             }
-            if settings != oldValue { settings.save() }
+            // Safe Mode (Ted 2026-12-20): the paused settings' real values are what's saved.
+            if settings != oldValue { SafeMode.saveable(settings).save() }
         }
     }
     @Published var page: Page = .home {
         // Last Page Used (Open To): remembers the page while that's the choice.
         didSet {
+            // Kodiak Lock (Ted 2026-12-20, as Windows 0.9.78): a locked tool asks for the PIN first; the page you're on stays until then.
+            if page != oldValue && !lockPassing && LockGate.needsPin(page.rawValue) {
+                let wanted = page
+                page = oldValue
+                LockGate.open(wanted.rawValue) { [weak self] in
+                    guard let self else { return }
+                    self.lockPassing = true
+                    self.page = wanted
+                    self.lockPassing = false
+                }
+                return
+            }
+            if page != oldValue { LockGate.left(oldValue.rawValue) }
             if settings.openTo == OpenTo.lastPage && Page.tools.contains(page) && settings.lastPage != page.rawValue { settings.lastPage = page.rawValue }
             if page != oldValue && !AppModel.isAutomatedRun { UsageReport.count("pages", page.rawValue) }   // Usage Report counts (only sent by the person)
+            if page != oldValue {
+                let title = page.title
+                ErrorLog.step("Opened \(title)")   // Steps Before It in an error report (memory only)
+                ErrorLog.currentTool = { title }
+            }
             ReadyToolsRunner.shared.visited(page)   // Ready Tools counts the visit (Windows 0.9.63)
         }
     }
+    /// True while a page opens after its Kodiak Lock PIN was typed.
+    private var lockPassing = false
     /// Search Settings: the card or switch to scroll to and mark for a moment.
     @Published var settingsFocus: String?
     /// The words Search Settings looked for: the page shows only what matches until Show All or another page (Windows 0.9.55).
@@ -190,6 +230,20 @@ final class AppModel: ObservableObject {
     @Published var showDonationBanner = false
     /// Fixes the look for screenshots (nil follows Light or Dark).
     @Published var forcedDark: Bool?
+    /// Night Light's warmth showing now (0 when off); the minute timer in startup() updates it when Only at Night switches.
+    @Published var nightLightShown = 0
+    private var nightLightTimer: Timer?
+    private var updateTimer: Timer?
+
+    /// Night Light (Windows 0.9.78): its warmth when it shows now, always or only between its hours; 0 when off.
+    var nightLightLevel: Int {
+        Themes.nightLightOn(enabled: settings.nightLight, onlyAtNight: settings.nightLightOnlyAtNight, from: settings.nightLightFrom,
+                            to: settings.nightLightTo, hour: Calendar.current.component(.hour, from: Date())) ? settings.nightLightWarmth : 0
+    }
+
+    func refreshNightLight() {
+        if nightLightShown != nightLightLevel { nightLightShown = nightLightLevel }
+    }
 
     // Cleaner
     @Published var targets: [CleanTarget] = []
@@ -224,12 +278,17 @@ final class AppModel: ObservableObject {
     @Published var triggerFilter = "all"
     @Published var triggerSearch = ""
     @Published var triggersLoaded = false
+    /// Entries a Stop It Coming Back block covers (their Stopped Coming Back chip).
+    @Published var blockedTriggerKeys: Set<String> = []
     @Published var history: [Triggers.HistoryEntry] = []
 
     init() {
-        settings = AppSettings.load()
-        CookieKeep.sites = settings.cookiesToKeep
+        var loaded = AppSettings.load()
+        SafeModeApp.begin(&loaded)   // Safe Mode (Ted 2026-12-20, as Windows 0.9.78): the risky settings paused for this start
+        settings = loaded
+        settings.applyToCore()
         AppModel.keepReports(settings.keepReportsDays)
+        AppModel.keepBackups(settings.keepBackupsDays)
         targets = Cleaner.available()
         NotificationCenter.default.addObserver(forName: NSColor.systemColorsDidChangeNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in AppModel.shared.systemAccent = Theme.systemAccentHex() }
@@ -247,6 +306,28 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Keep Backups For (missing-settings audit, as Windows and Linux): older backups go at start and when the setting changes;
+    /// the newest of each kind always stays.
+    static func keepBackups(_ days: Int) {
+        let days = BackupRetention.normalize(days)
+        guard days != BackupRetention.forever else { return }
+        let folder = Paths.backups
+        Task.detached(priority: .utility) {
+            let gone = BackupRetention.prune(folder, days: days)
+            if gone > 0 { ActivityLog.log("Backups", "Deleted \(gone) backup file(s) older than \(BackupRetention.label(days).lowercased()) (Keep Backups For). The newest in each folder was kept.") }
+        }
+    }
+
+    /// Remembers a tool's choice between starts (missing-settings audit).
+    func remember(_ key: String, _ value: String) {
+        if settings.toolChoices[key] != value { settings.toolChoices[key] = value }
+    }
+
+    /// Remember How Lists Are Sorted: saves a list's sort while the setting is on.
+    func rememberSort(_ key: String, _ value: String) {
+        if settings.rememberSorts && settings.sorts[key] != value { settings.sorts[key] = value }
+    }
+
     var plan: Supporter.Plan { Supporter.Plan(settings: settings) }
     /// The scheme in use: Classic, Glacier and Lagoon fall back to Honey without a supporter code.
     var scheme: String { plan.scheme(settings.scheme) }
@@ -254,15 +335,21 @@ final class AppModel: ObservableObject {
     func theme(dark: Bool) -> Theme {
         // Settings > Appearance > Size (Windows 0.9.61): Compact's smaller scale and Large's growth with the window on top of Text Size.
         let size = AppSize.parse(settings.appSize)
-        return Theme(scheme: scheme, dark: forcedDark ?? dark, accent: settings.accent, systemAccent: systemAccent,
+        let shownDark = forcedDark ?? dark
+        // Medium (Windows 0.9.78): the in-between mode, picked outright; the app's appearance is Dark then.
+        let medium = forcedDark == nil && settings.mode == "medium"
+        return Theme(scheme: scheme, dark: shownDark, accent: settings.accent, systemAccent: systemAccent,
                      scale: CGFloat(settings.textSize) / 100 * CGFloat(AppSize.scale(size)) * CGFloat(size == "large" ? largeExtra : 1),
-                     pagePadding: CGFloat(AppSize.pagePadding(size)))
+                     pagePadding: CGFloat(AppSize.pagePadding(size)), medium: medium, nightLight: nightLightLevel,
+                     windowStyle: WindowLooks.effective(settings.windowStyle, supporter: plan.isSupporter,
+                                                        glassAvailable: !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency),
+                     glassBackdrop: settings.glassBackdrop, liquidAccent: settings.liquidAccent)
     }
 
     func applyAppearance() {
         switch settings.mode {
         case "light": NSApp.appearance = NSAppearance(named: .aqua)
-        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        case "dark", "medium": NSApp.appearance = NSAppearance(named: .darkAqua)
         default: NSApp.appearance = nil
         }
     }
@@ -652,7 +739,8 @@ final class AppModel: ObservableObject {
     /// The Open To page, or the Cleaner when it's a hidden tool or Last Page Used has nothing yet.
     func startPage() -> Page {
         let choice = OpenTo.decide(openToKey, lastUsed: settings.lastPage, running: 0, showRunningFirst: false)
-        if let key = choice.page, let found = Page(rawValue: key), Page.tools.contains(found), !settings.hiddenTools.contains(key) { return found }
+        if let key = choice.page, let found = Page(rawValue: key), Page.tools.contains(found), !settings.hiddenTools.contains(key),
+           !LockGate.needsPin(key) { return found }   // a locked tool waits until you open it
         return .cleaner
     }
 
@@ -678,6 +766,10 @@ final class AppModel: ObservableObject {
         applyAppearance()
         guard !startedUp else { return }
         startedUp = true
+        nightLightShown = nightLightLevel
+        nightLightTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            DispatchQueue.main.async { self?.refreshNightLight() }
+        }
         // Open Tools In: Drive Health keeps its own last view (driveHealthAdvanced); Simple or Advanced overrides it.
         if settings.openToolsIn != "last" { settings.driveHealthAdvanced = settings.openToolsIn == "advanced" }
         if !AppModel.isAutomatedRun {
@@ -686,14 +778,29 @@ final class AppModel: ObservableObject {
             startLowSpaceChecks()
             if settings.resourceWatch { ResourceRecorder.shared.start() }
             startDueWatch()
+            SafeModeApp.settleLater()   // a minute in, this start counts as one that got going
+            ErrorReports.install(self)   // error reports: crashes since last time are offered once (Ted 2026-12-20, as Windows 0.9.78)
+            NewStartupState.shared.start()   // New Startup Programs: a minute after start, then every 10 minutes (Ted 2026-12-20)
             UnusualUseWatch.shared.start()
             HiddenActivityWatch.shared.start()
+            ChoiceGuardWatch.shared.start()   // Guard My Choices: a minute after start, then every 10 minutes (Windows 0.9.78)
             RunningTasks.startWatching()   // times each job for the Time Guide (Windows 0.9.57.3)
             ReadyToolsRunner.shared.start()   // gets the likely tools' lists ready (Windows 0.9.63)
             // Once per version: tries the newer tools' reading parts and saves the results (Windows 0.9.76 First Run Check).
             DispatchQueue.main.asyncAfter(deadline: .now() + FirstRunCheck.delaySeconds) { FirstRunCheck.runIfNew(AppInfo.version) }
-            if UpdateCheck.isDue(enabled: settings.checkUpdatesAutomatically, lastCheck: settings.lastUpdateCheck) {
+            if UpdateEvery.isDue(enabled: settings.checkUpdatesAutomatically, every: settings.updateEvery,
+                                 lastCheck: settings.lastUpdateCheck, atStart: true) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 30) { self.checkForUpdates(quiet: true) }
+            }
+            // How Often to Check (Every Hour and the rest): looks again while Kodiak Cleaner stays open.
+            updateTimer = Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { [weak self] _ in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    if UpdateEvery.isDue(enabled: self.settings.checkUpdatesAutomatically, every: self.settings.updateEvery,
+                                         lastCheck: self.settings.lastUpdateCheck, atStart: false) {
+                        self.checkForUpdates(quiet: true)
+                    }
+                }
             }
             let quick = settings.driveHealthQuick, kitEvery = settings.moveKitEvery, kitFolder = settings.moveKitFolder
             DispatchQueue.global(qos: .utility).async {   // keep the quick-scan and automatic-kit launch agents in step with the settings
@@ -1008,10 +1115,15 @@ final class AppModel: ObservableObject {
         let includeSystem = settings.showSystemTriggers
         let includeApple = !settings.hideProtected
         Task.detached(priority: .userInitiated) {
+            // Anything stopped from coming back that put itself back is turned off again first (no password prompt here).
+            let notice = StartupGuard.enforce(signIn: false, askAdmin: false)
             let items = Triggers.list(includeSystem: includeSystem, includeApple: includeApple)
             let history = Triggers.history()
+            let blocked = StartupGuard.blockedKeys(items, StartupGuard.Blocks.load())
             await MainActor.run {
                 let model = AppModel.shared
+                if let notice { model.showNotice(notice) }
+                model.blockedTriggerKeys = blocked
                 model.triggers = items
                 model.history = history
                 model.triggerSelection = model.triggerSelection.filter { id in items.contains { $0.id == id } }

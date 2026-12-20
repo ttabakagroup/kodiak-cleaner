@@ -257,7 +257,7 @@ struct MovePcView: View {
     private var make: some View {
         VStack(alignment: .leading, spacing: 14) {
             Card(title: "On Your Old PC", subtitle: "Saves one ZIP with the full record of this Mac (Everything on This PC), your Wi-Fi network names, a list of your apps and Kodiak Cleaner's settings and backups. Nothing is uploaded.") {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Button("Make a Move Kit") { state.make() }.kcButton(.primary).disabled(state.making)
                     OpenReportsButton(tool: "Move to a New PC", help: "Every kit, restore and Wi-Fi add saves a report here (never passwords)")
                     if state.making { ProgressView().controlSize(.small) }
@@ -273,7 +273,7 @@ struct MovePcView: View {
                 SwitchRow(title: "Include Kodiak Cleaner's Settings and Backups",
                           help: "Your settings plus the hosts file, network, programs and triggers backups, so Restore Everything puts them on the new computer.",
                           isOn: $model.settings.moveKitKodiak)
-                HStack(alignment: .center, spacing: 8) {
+                HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Save Kits To").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                         Text(model.settings.moveKitFolder.isEmpty ? "Ask Each Time" : Paths.display(model.settings.moveKitFolder)).font(theme.body(13)).foregroundStyle(theme.text)
@@ -305,7 +305,7 @@ struct MovePcView: View {
     private var open: some View {
         VStack(alignment: .leading, spacing: 14) {
             Card(title: "On Your New PC") {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Button("Open a Kit…") { state.choose() }.kcButton(.secondary)
                     Button("Restore Everything") { state.restoreAll() }.kcButton(.primary)
                         .disabled(!(state.kit?.canRestore ?? false) || state.adding || state.restoring)
@@ -315,7 +315,7 @@ struct MovePcView: View {
                     Spacer(minLength: 0)
                 }
                 if !state.restoreStatus.isEmpty { Text(state.restoreStatus).font(theme.body(13)).foregroundStyle(theme.text) }
-                HStack(spacing: 8) {
+                HStack(spacing: 12) {
                     Button("Open the Full Record") { state.openRecord() }.kcButton(.secondary).disabled(!(state.kit?.hasRecord ?? false))
                         .help("Everything the old computer had, in your browser")
                     Button("Add the Wi-Fi Networks Only") { state.addWifi() }.kcButton(.secondary).disabled(state.kit?.wifi.isEmpty ?? true || state.adding || state.restoring)

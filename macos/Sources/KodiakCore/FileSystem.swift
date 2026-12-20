@@ -13,7 +13,21 @@ public enum Paths {
 
     public static var appSupport: String { home + "/Library/Application Support/Kodiak Cleaner" }
     public static var settingsFile: String { appSupport + "/Settings.json" }
-    public static var backups: String { appSupport + "/Backups" }
+    /// Where They're Kept (missing-settings audit, Ted 2026-12-19): backups, logs and reports live here, in Application Support
+    /// unless the person moved them (Settings > Application). Settings, schedules and other state stay in Application Support.
+    nonisolated(unsafe) public static var dataOverride: String? = nil
+    public static var data: String { dataOverride ?? appSupport }
+    /// The folders that move with Where They're Kept.
+    public static let dataFolders = ["Backups", "Logs", "Reports", "Cleaning Records", "Drive Health Logs", "Resource Watch"]
+    public static var backups: String { data + "/Backups" }
+
+    /// The moved folder while it's there and can be written, else nil (Application Support).
+    public static func usableDataFolder(_ folder: String) -> String? {
+        guard !folder.isEmpty else { return nil }
+        var isDir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: folder, isDirectory: &isDir) && isDir.boolValue
+            && FileManager.default.isWritableFile(atPath: folder) ? folder : nil
+    }
     public static var triggersHistory: String { backups + "/Triggers History" }
 
     public static func expandTilde(_ path: String) -> String {

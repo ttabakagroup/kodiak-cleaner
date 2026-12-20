@@ -33,6 +33,7 @@ final class PrivacySwitchesState: ObservableObject {
         let title = what ?? (changing.count == 1 ? "Turned \(value ? "On" : "Off") \(changing[0].title)" : value ? "Turn On Switches" : "Turn Off Switches")
         Task.detached(priority: .userInitiated) {
             let answers = changing.map { ($0.title, PrivacySwitches.set($0, on: value)) }
+            for (s, answer) in zip(changing, answers) where answer.1.isEmpty { GuardState.recordPrivacy(s.id, on: value) }   // Privacy Guard keeps it
             let problems = answers.map(\.1).filter { !$0.isEmpty }
             PrivacySwitches.restarts(changing).forEach(PrivacySwitches.restart)
             let found = Set(PrivacySwitches.all.filter { PrivacySwitches.isOn($0) }.map(\.id))
@@ -67,7 +68,7 @@ struct PrivacySwitchesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Privacy Switches", subtitle: "macOS's own privacy choices from several Settings panels in one list. A ticked switch is the private choice; untick it to put macOS's default back. Only your account changes, so no password is needed.")
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Button("Make Everything Private") { state.makeEverythingPrivate() }.kcButton(.primary).disabled(state.busy || state.allOn)
                 Button("Put the Defaults Back") { state.putDefaultsBack() }.kcButton(.secondary).disabled(state.busy || state.on.isEmpty)
                 OpenReportsButton(tool: "Privacy Switches", help: "Every change saves a report here")

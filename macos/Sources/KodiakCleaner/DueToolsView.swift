@@ -45,6 +45,11 @@ extension AppModel {
         DueTools.startTracking()
         let due = DueTools.find(settings, runs: DueTools.loadRuns(), includeNew: includeNew).filter { watchedDueTools.contains($0.tool.key) }
         guard !due.isEmpty else { return due }
+        // Game Mode: Tools That Are Due wait while a game plays (the next look runs them).
+        if !fromSettings, let game = GameModeWatch.playing {
+            ActivityLog.log("Game Mode", "Tools That Are Due wait while \(game) plays.")
+            return due
+        }
         if settings.dueAutoRun && !fromSettings {
             let names = due.map(\.tool.name)
             runDueTools(due.map(\.tool.key))
@@ -90,7 +95,7 @@ struct DueToolsView: View {
             .frame(minHeight: 180)
             .background(RoundedRectangle(cornerRadius: theme.radiusCard).fill(theme.surface))
             LabeledCheckbox(title: "Run Them Automatically, Without Asking", isOn: $auto)
-            HStack {
+            HStack(spacing: 12) {
                 Button("Change Reminders") { close { model.settingsPage = .tools; model.page = .settings } }.kcButton(.secondary)
                 Spacer()
                 Button("Remind Me Tomorrow") { close {} }.kcButton(.secondary).keyboardShortcut(.cancelAction)

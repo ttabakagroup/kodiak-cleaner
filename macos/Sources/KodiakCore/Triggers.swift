@@ -536,7 +536,7 @@ extension Trigger {
         let information: String = notes.filter { !$0.look }.map { $0.text }.joined(separator: "; ")
         return [
             ("Name", name),
-            ("Kind", group),
+            ("Type", group),
             ("Label", shownLabel),
             ("Program", Paths.display(program)),
             ("Command", fullCommand),
