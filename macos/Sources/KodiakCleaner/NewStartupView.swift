@@ -43,8 +43,12 @@ final class NewStartupState: ObservableObject {
                     state.items.append(c)
                     state.choice[c.id] = NewStartup.allow
                 }
-                let model = AppModel.shared
-                if model.sheet == nil && model.dialog == nil { model.sheet = .newStartup }
+                let open = {
+                    let model = AppModel.shared
+                    if model.sheet == nil && model.dialog == nil && !NewStartupState.shared.items.isEmpty { model.sheet = .newStartup }
+                }
+                // Game Mode: the question waits until the game ends.
+                if !GameModeWatch.hold("new startup", open) { open() }
             }
         }
     }

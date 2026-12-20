@@ -6,6 +6,12 @@ import KodiakCore
 enum SettingsIndex {
     static let entries: [(page: SettingsPage, isCard: Bool, title: String, text: String)] = [
         (.general, true, "Full Disk Access", "macOS keeps Safari, Mail and the Trash private. To clean them, allow Kodiak Cleaner under Full Disk Access in Privacy & Security, then open Kodiak Cleaner again. Everything else works without it."),
+        (.general, true, "Game Mode", "While you play a game, or anything else fills the screen, Kodiak Cleaner stays out of the way. Pop-ups wait until you're done, and scheduled cleanings, Drive Health scans and Tools That Are Due wait too."),
+        (.general, false, "Game Mode", "Holds pop-ups and scheduled work while a game is in front. A scheduled run waits up to 4 hours, then it's skipped until next time."),
+        (.general, false, "Full-Screen Programs Count as Games", "Any app filling a whole screen, such as a film or a slide show, counts too."),
+        (.general, false, "Games Installed by Game Stores", "Apps from Steam, Epic Games, GOG and other game stores, and apps the App Store lists under Games, count even in a window."),
+        (.general, false, "Always Count as Games", "Apps that always count as games, even in a window. Type * for any letters."),
+        (.general, false, "Never Count as Games", "Apps that never count, even full screen, such as a video call you want pop-ups during."),
         (.general, true, "Menu Bar", "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Show Running Tasks, Run Cleaner Now, Check for Updates and Quit."),
         (.general, false, "Always Show the Menu Bar Icon", "Keep the icon in the menu bar the whole time Kodiak Cleaner is running."),
         (.general, false, "Close to the Menu Bar", "Closing the window keeps Kodiak Cleaner running in the menu bar. Click its icon and choose Open Kodiak Cleaner to bring the window back, or Quit Kodiak Cleaner to close it for good."),
@@ -82,6 +88,8 @@ enum SettingsIndex {
         (.appearance, true, "Light, Medium or Dark", "Match Device follows the appearance set in macOS. Medium sits in between: softer mid-tone colors with light text, for when Light feels too bright and Dark too dark."),
         (.appearance, true, "Motion", "Movement on screen: pages sliding in, switches gliding and progress that moves."),
         (.appearance, false, "Animations", "Fades and slides between pages. Turn off for a calmer, faster feel."),
+        (.appearance, false, "Animation Speed", "How quickly things move. Medium is the usual speed."),
+        (.appearance, false, "Follow System Animation Effects", "When Reduce Motion is on in System Settings > Accessibility > Display, Kodiak Cleaner's animations stay off too."),
         (.appearance, true, "Night Light", "Cuts the blue light from every color in Kodiak Cleaner, like a warm bulb, to go easier on your eyes in the evening. It works over Light, Medium or Dark and keeps your color scheme and accent color, and text stays as readable as before."),
         (.appearance, false, "Night Light", "Warmer colors with less blue light. macOS Night Shift warms the whole screen; this one warms only Kodiak Cleaner."),
         (.appearance, false, "Warmth", "Gentle takes off a little blue light, Warm (the usual choice) about a third, Warmest about half."),

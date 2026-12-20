@@ -22,8 +22,15 @@ struct Themed<Content: View>: View {
             .background(TitleBarColor(hex: theme.titleBarHex, glass: theme.isGlass))
             .environment(\.theme, theme)
             .tint(theme.accent)
-            .environment(\.motion, model.settings.animations && !reduceMotion && !Motion.still)
-            .transaction { if !model.settings.animations { $0.animation = nil } }
+            .environment(\.motion, motionOn)
+            .transaction { if !motionOn { $0.animation = nil } }
+    }
+
+    /// Animations on, unless Follow System Animation Effects is on and Reduce Motion is (or a screenshot run). Also hands the
+    /// Animation Speed to Motion.
+    private var motionOn: Bool {
+        Motion.speed = AnimationSpeed.factor(model.settings.animationSpeed)
+        return model.settings.animations && !(model.settings.followSystemAnimations && reduceMotion) && !Motion.still
     }
 }
 

@@ -34,6 +34,7 @@ final class UnusualUseWatch: ObservableObject {
         let model = AppModel.shared
         let s = model.settings
         guard !checking, s.resourceWatch, showAll || s.resourceUnusual else { return }
+        if !showAll, GameModeWatch.playing != nil { return }   // Game Mode: a game uses lots on purpose
         checking = true
         let (normal, asked, trusted) = (s.resourceNormal, s.resourceAsked, s.resourceTrusted)
         Task.detached(priority: .utility) {

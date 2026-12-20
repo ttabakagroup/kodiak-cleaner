@@ -13,6 +13,8 @@ enum Launcher {
             exit(SelfTest.run() ? 0 : 1)
         }
         if DriveHealthSchedule.wants(arguments) {
+            // Game Mode: a scheduled scan waits while a game plays (up to 4 hours, then it's skipped).
+            guard GameModeWatch.waitWhilePlaying("The scheduled Drive Health scan", settings: AppSettings.load()) else { exit(0) }
             exit(DriveHealthHeadless.run(arguments))
         }
         if ToolCommand.wants(arguments) {
@@ -22,6 +24,8 @@ enum Launcher {
             exit(StartupGuardHeadless.run())
         }
         if Headless.wants(arguments) {
+            if arguments.contains("--run-schedule"),
+               !GameModeWatch.waitWhilePlaying("The scheduled cleaning", settings: AppSettings.load()) { exit(0) }
             exit(Headless.run(arguments))
         }
         // Finder's Shred with Kodiak Cleaner (Windows 0.9.76's --shred=): the files go on the File Shredder's list, never
@@ -92,7 +96,7 @@ final class MenuBarIcon: NSObject, NSMenuDelegate {
             } else {
                 item.button?.title = "KC"
             }
-            item.button?.toolTip = AppInfo.shortName
+            item.button?.toolTip = AppInfo.trayTip()
             item.button?.setAccessibilityLabel(AppInfo.shortName)
             let menu = NSMenu()
             // The Windows tray menu's order: Open, Show Running Tasks, a line, Run Cleaner Now, a line, Exit (Quit on a Mac).

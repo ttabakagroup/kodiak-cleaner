@@ -15,16 +15,18 @@ extension EnvironmentValues {
 
 enum Motion {
     static let still = CommandLine.arguments.contains("--screenshots") || CommandLine.arguments.contains("--self-test")
-    static func glide(_ seconds: Double) -> Animation { Animation.timingCurve(0.25, 1, 0.5, 1, duration: seconds) }
-    static let pressIn = glide(0.09)
-    static let pressOut = glide(0.2)
-    static let knob = glide(0.22)
-    static let rise = glide(0.32)
-    static let fade = glide(0.24)
-    static let pop = glide(0.26)
-    static let dot = glide(0.22)
+    /// Animation Speed (Settings > Appearance): 0.7 fast, 1 medium, 1.5 slow; every time below is scaled by it.
+    nonisolated(unsafe) static var speed = 1.0
+    static func glide(_ seconds: Double) -> Animation { Animation.timingCurve(0.25, 1, 0.5, 1, duration: seconds * speed) }
+    static var pressIn: Animation { glide(0.09) }
+    static var pressOut: Animation { glide(0.2) }
+    static var knob: Animation { glide(0.22) }
+    static var rise: Animation { glide(0.32) }
+    static var fade: Animation { glide(0.24) }
+    static var pop: Animation { glide(0.26) }
+    static var dot: Animation { glide(0.22) }
     /// The sidebar: the highlight cross-fades and the accent bar glides to the new tool.
-    static let sidebar = glide(0.26)
+    static var sidebar: Animation { glide(0.26) }
 
     /// When the shown page last changed, and how many cards have entered since.
     @MainActor static var pageEntered = Date.distantPast
@@ -64,7 +66,7 @@ struct EnterMotion: ViewModifier {
         var delay = 0.0
         if !page {
             guard let index = Motion.nextCard() else { return }
-            delay = 0.03 + 0.03 * Double(index)
+            delay = (0.03 + 0.03 * Double(index)) * Motion.speed
         }
         var still = Transaction()
         still.disablesAnimations = true

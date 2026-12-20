@@ -115,6 +115,7 @@ struct AboutView: View {
                     Text(AppInfo.name).font(theme.display(30)).foregroundStyle(theme.text)
                     HStack(spacing: 8) {
                         Chip(text: AppInfo.versionName)
+                        Chip(text: AppInfo.copyLabel())
                         if model.plan.isSupporter && model.settings.showBadge { Chip(text: model.plan.badgeText, icon: "heart.fill") }
                     }
                     Text(AppInfo.slogan).font(theme.body(14)).foregroundStyle(theme.muted)

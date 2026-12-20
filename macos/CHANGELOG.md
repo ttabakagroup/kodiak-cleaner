@@ -18,9 +18,13 @@
 - Where They're Kept can move Kodiak Cleaner's backups, logs and reports to another folder (Change…), and back (Use Default). Settings stay in Application Support.
 - Keep Recent Files For (1 Day, 1 Week or 1 Month) and a new Keep Recent Trash Files switch that leaves things you trashed recently in the Trash.
 - Settings > Updates > How Often to Check, as the Windows edition: On Startup, Every Hour, Every 4 Hours, Daily, Every 3 Days, Weekly, Twice a Month or Monthly.
+- Game Mode (Settings > General), on at first, as the Windows edition 0.9.78: while a game, or any app filling the screen, is in front, pop-ups and notices wait until it ends, and scheduled cleanings, Drive Health scans and Tools That Are Due wait too (up to 4 hours, then that run is skipped). Sub-settings: Full-Screen Programs Count as Games, Games Installed by Game Stores (Steam, Epic Games, GOG and App Store games), and Always and Never Count as Games lists.
+- Animation Speed (Settings > Appearance > Motion): Fast, Medium (as before) or Slow. Follow System Animation Effects turns Kodiak Cleaner's animations off while Reduce Motion is on (it did so before without a switch).
+- The menu bar icon's tip and About say which copy this is: Installed (in Applications) or Portable.
 - Duplicate Finder's Advanced view can remove copies to a folder instead of the Trash, as the Windows and Linux editions: each removal gets its own Duplicates folder with a report of where each copy was, and Restore… puts them back.
 
 ### Improved
+- Every color scheme now has the same rounded corners (Honey's), so changing the scheme changes only the colors.
 - Tools remember your choices between starts: Duplicate Finder's place, folders, minimum size and hidden files; Large Files' folder and size, with a new Show Up To (500, 1,000 or 5,000 files); Hash Checker's hash; Task Manager's sort, a new Update Speed (Every 2 Seconds, Every 6 Seconds or Paused) and Columns; Resource Watch's sort. Settings > Tools > Remember How Lists Are Sorted turns the sort memory off.
 
 ## [0.8.44 Dev] - 2026-12-17

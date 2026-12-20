@@ -227,6 +227,7 @@ private struct GeneralSettings: View {
                 Button("Open Privacy Settings") { openLink(AppModel.fullDiskAccessURL) }.kcButton(.secondary)
             }
         }
+        GameModeCard()
         Card(title: "Menu Bar", subtitle: "Kodiak Cleaner's icon in the menu bar. Click it for Open Kodiak Cleaner, Show Running Tasks, Run Cleaner Now, Check for Updates and Quit.") {
             SwitchRow(title: "Always Show the Menu Bar Icon", help: "Keep the icon in the menu bar the whole time Kodiak Cleaner is running.",
                       isOn: $model.settings.showMenuBarIcon)
@@ -614,6 +615,58 @@ private struct CleaningSettings: View {
     }
 }
 
+/// Game Mode (Ted 2026-12-20, as Windows' General > Game Mode): one switch, the details as sub-settings.
+private struct GameModeCard: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Card(title: "Game Mode", subtitle: "While you play a game, or anything else fills the screen, Kodiak Cleaner stays out of the way. Pop-ups wait until you're done, and scheduled cleanings, Drive Health scans and Tools That Are Due wait too.") {
+            SwitchRow(title: "Game Mode", help: "Holds pop-ups and scheduled work while a game is in front. A scheduled run waits up to 4 hours, then it's skipped until next time.",
+                      isOn: $model.settings.gameMode)
+            Group {
+                SwitchRow(title: "Full-Screen Programs Count as Games", help: "Any app filling a whole screen, such as a film or a slide show, counts too.",
+                          isOn: $model.settings.gameModeFullScreen)
+                    .subSetting()
+                SwitchRow(title: "Games Installed by Game Stores", help: "Apps from Steam, Epic Games, GOG and other game stores, and apps the App Store lists under Games, count even in a window.",
+                          isOn: $model.settings.gameModeStores)
+                    .subSetting()
+                list("Always Count as Games", help: "Apps that always count as games, even in a window. Type * for any letters.", names: $model.settings.gameModeAlways)
+                list("Never Count as Games", help: "Apps that never count, even full screen, such as a video call you want pop-ups during.", names: $model.settings.gameModeNever)
+            }
+            .disabled(!model.settings.gameMode)
+        }
+    }
+
+    @ViewBuilder
+    private func list(_ title: String, help: String, names: Binding<[String]>) -> some View {
+        PickerRow(title: title, help: help) {
+            Button("Add Program") {
+                let panel = NSOpenPanel()
+                panel.canChooseFiles = true
+                panel.canChooseDirectories = false
+                panel.allowsMultipleSelection = true
+                panel.directoryURL = URL(fileURLWithPath: "/Applications")
+                panel.prompt = "Add"
+                guard panel.runModal() == .OK else { return }
+                names.wrappedValue = GameMode.clean(names.wrappedValue + panel.urls.map(\.lastPathComponent))
+            }.kcButton(.secondary)
+        }
+        .subSetting()
+        if names.wrappedValue.isEmpty {
+            Caption("No programs yet.").subSetting()
+        }
+        ForEach(names.wrappedValue, id: \.self) { name in
+            HStack(spacing: 10) {
+                Text(name).font(theme.body(13)).foregroundStyle(theme.text).lineLimit(1).truncationMode(.middle)
+                Spacer()
+                Button("Remove") { names.wrappedValue.removeAll { $0 == name } }.kcButton(.secondary)
+            }
+            .subSetting()
+        }
+    }
+}
+
 private struct TriggersSettings: View {
     @EnvironmentObject var model: AppModel
 
@@ -770,6 +823,19 @@ private struct AppearanceSettings: View {
         Card(title: "Motion", subtitle: "Movement on screen: pages sliding in, switches gliding and progress that moves.") {
             SwitchRow(title: "Animations", help: "Fades and slides between pages. Turn off for a calmer, faster feel.",
                       isOn: $model.settings.animations)
+            Group {
+                PickerRow(title: "Animation Speed", help: "How quickly things move. Medium is the usual speed.") {
+                    Picker("Animation Speed", selection: $model.settings.animationSpeed) {
+                        ForEach(AnimationSpeed.choices, id: \.self) { Text(AnimationSpeed.label($0)).tag($0) }
+                    }.labelsHidden().frame(width: 200)
+                }
+                .subSetting()
+                SwitchRow(title: "Follow System Animation Effects",
+                          help: "When Reduce Motion is on in System Settings > Accessibility > Display, Kodiak Cleaner's animations stay off too.",
+                          isOn: $model.settings.followSystemAnimations)
+                    .subSetting()
+            }
+            .disabled(!model.settings.animations)
         }
         // Night Light (Windows 0.9.78, Ted 2026-12-19): a blue-light filter over Light, Medium or Dark that keeps the scheme.
         Card(title: "Night Light", subtitle: "Cuts the blue light from every color in Kodiak Cleaner, like a warm bulb, to go easier on your eyes in the evening. It works over Light, Medium or Dark and keeps your color scheme and accent color, and text stays as readable as before.") {

@@ -55,6 +55,8 @@ extension AppModel {
             ActivityLog.log("Notifications", "Not shown (\(Notices.info(topic).label) turned off): \(text)")
             return
         }
+        // Game Mode: a notice the person didn't ask for waits until the game ends.
+        if !asked, GameModeWatch.hold("notice: \(text)", { [weak self] in self?.showNotice(text, kind: kind, asked: true) }) { return }
         notice = text
         noticeKind = kind
         noticeID += 1
@@ -89,6 +91,9 @@ extension AppModel {
 
     func postNotification(_ title: String, _ body: String, kind: NoticeKind = .info, topic: NoticeTopic, asked: Bool = false) {
         guard Bundle.main.bundleIdentifier != nil, settings.notices.shows(topic, asked: asked) else { return }
+        if !asked, GameModeWatch.hold("notification: \(title)", { [weak self] in
+            self?.postNotification(title, body, kind: kind, topic: topic, asked: true)
+        }) { return }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }

@@ -153,6 +153,16 @@ public struct AppSettings: Codable, Equatable {
     public var mode = "system"
     public var accent = ""
     public var animations = true
+    /// Animation Speed (Ted 2026-12-20, from Kodiak Snap): fast, medium or slow (AnimationSpeed). Follow System Animation
+    /// Effects: on, Reduce Motion in System Settings also turns the animations off.
+    public var animationSpeed = "medium"
+    public var followSystemAnimations = true
+    /// Game Mode (Ted 2026-12-20, from Kodiak Snap; rules in GameMode.swift): pop-ups and scheduled runs wait while a game plays.
+    public var gameMode = true
+    public var gameModeFullScreen = true
+    public var gameModeStores = true
+    public var gameModeAlways: [String] = []
+    public var gameModeNever: [String] = []
     /// Night Light (Windows 0.9.78, Ted 2026-12-19): a blue-light filter over light, medium or dark. Warmth 1 Gentle, 2 Warm, 3 Warmest;
     /// Only at Night shows it between the two hours (0-23).
     public var nightLight = false
@@ -335,6 +345,13 @@ public struct AppSettings: Codable, Equatable {
         mode = get(.mode, d.mode)
         accent = get(.accent, d.accent)
         animations = get(.animations, d.animations)
+        animationSpeed = AnimationSpeed.normalize(get(.animationSpeed, d.animationSpeed))
+        followSystemAnimations = get(.followSystemAnimations, d.followSystemAnimations)
+        gameMode = get(.gameMode, d.gameMode)
+        gameModeFullScreen = get(.gameModeFullScreen, d.gameModeFullScreen)
+        gameModeStores = get(.gameModeStores, d.gameModeStores)
+        gameModeAlways = GameMode.clean(get(.gameModeAlways, d.gameModeAlways))
+        gameModeNever = GameMode.clean(get(.gameModeNever, d.gameModeNever))
         nightLight = get(.nightLight, d.nightLight)
         nightLightWarmth = min(3, max(1, get(.nightLightWarmth, d.nightLightWarmth)))
         nightLightOnlyAtNight = get(.nightLightOnlyAtNight, d.nightLightOnlyAtNight)
@@ -416,6 +433,9 @@ public struct AppSettings: Codable, Equatable {
         fresh.alsoClean = alsoClean
         fresh.neverClean = neverClean
         fresh.dataFolder = dataFolder
+        // The person's own game lists stay too (as Windows' Reset).
+        fresh.gameModeAlways = gameModeAlways
+        fresh.gameModeNever = gameModeNever
         return fresh
     }
 
