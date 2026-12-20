@@ -21,6 +21,9 @@
                             <Border Style="{StaticResource Chip}" Margin="10,0,0,0">
                                 <TextBlock Text="{Binding Channel}" />
                             </Border>
+                            <Border Style="{StaticResource Chip}" Margin="6,0,0,0" ToolTip="Which copy of Kodiak Cleaner this is.">
+                                <TextBlock Text="{Binding CopyKind}" />
+                            </Border>
                         </StackPanel>
                         <!-- When this copy was first used and last updated, from Update History (Ted, 2026-12-01). -->
                         <WrapPanel Margin="0,4,0,0">

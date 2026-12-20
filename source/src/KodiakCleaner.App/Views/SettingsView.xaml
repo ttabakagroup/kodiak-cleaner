@@ -112,6 +112,80 @@
              and Tools That Are Due moved to Tools. A setting that only works when the one above it is on sits under it as a sub-setting. -->
         <DataTemplate x:Key="generalPage">
             <StackPanel DataContext="{Binding Context}">
+            <!-- Game Mode (Ted, 2026-12-20, from Kodiak Snap): one switch; what counts as a game is in the sub-settings under it. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Game Mode" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Kodiak Cleaner steps aside while you play, so nothing pops up over a game and nothing slows it down." Style="{StaticResource IntroText}" />
+                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GameModeOn}" AutomationProperties.Name="Game Mode" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Game Mode" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="While a game or another full-screen program is in front, pop-ups and notifications wait until it ends, and so do scheduled cleanings, scheduled scans, Tools That Are Due and update installs." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding GameModeOn}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GameModeFullScreen}" AutomationProperties.Name="Full-Screen Programs Count as Games" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Full-Screen Programs Count as Games" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Anything filling its whole screen, borderless games and full-screen videos included. Add a video player to Never Count as Games if you'd rather see pop-ups over videos." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding GameModeOn}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GameModeStores}" AutomationProperties.Name="Games From Game Stores" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Games From Game Stores" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Programs installed by Steam, Epic, GOG, Xbox, Ubisoft, EA, Riot, Battle.net, Amazon or itch count as games, full screen or not. Only the program's folder is looked at." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding GameModeOn}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <Button DockPanel.Dock="Right" Content="Add Program" Command="{Binding AddAlwaysGameCommand}" VerticalAlignment="Top"
+                                AutomationProperties.Name="Add a Program to Always Count as Games" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Always Count as Games" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Kodiak Cleaner always steps aside for these programs, in a window or not." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding GameModeAlways}" Margin="0,2,0,0" views:Placeholder.Title="No Programs Yet"
+                                          views:Placeholder.Text="Add Program picks a game Kodiak Cleaner should always step aside for.">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,4,0,0">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Remove"
+                                                    Command="{Binding DataContext.RemoveAlwaysGameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding StringFormat=Remove {0}}" />
+                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding GameModeOn}">
+                        <Path Style="{StaticResource SubSettingArrow}" />
+                        <Button DockPanel.Dock="Right" Content="Add Program" Command="{Binding AddNeverGameCommand}" VerticalAlignment="Top"
+                                AutomationProperties.Name="Add a Program to Never Count as Games" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Never Count as Games" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="These never turn Game Mode on, even full screen or from a game store." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding GameModeNever}" Margin="0,2,0,0" views:Placeholder.Title="No Programs Yet"
+                                          views:Placeholder.Text="Add Program picks a program that is never a game, such as a video player.">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,4,0,0">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Remove"
+                                                    Command="{Binding DataContext.RemoveNeverGameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding StringFormat=Remove {0}}" />
+                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
             <!-- Open As, Open To, Show Running Tasks First (Ted, 2026-12-09) and Start When Windows Starts: everything about how the window opens. -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>

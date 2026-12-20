@@ -17,6 +17,18 @@ public enum InstallKind
 /// </summary>
 public static class InstallKinds
 {
+    /// <summary>Which copy is running, as the tray icon's tooltip and About show it (Ted, 2026-12-20, as Kodiak Snap):
+    /// "Installed" for the MSI, "Portable" for the unzipped folder, "Microsoft Store" for the Store package.</summary>
+    public static string CopyLabel(InstallKind kind) => kind switch
+    {
+        InstallKind.Installed => "Installed",
+        InstallKind.Store => "Microsoft Store",
+        _ => "Portable",
+    };
+
+    /// <summary>The tray icon's tooltip: name, version and copy, such as "Kodiak Cleaner 0.9.78 Beta (Installed)".</summary>
+    public static string TrayTip(string name, string versionName, InstallKind kind) => $"{name} {versionName} ({CopyLabel(kind)})";
+
     /// <summary>The name in the package's AppExecutionAlias (packaging/store/AppxManifest.xml; a test keeps them equal).</summary>
     public const string StoreAlias = "kodiakcleaner.exe";
 

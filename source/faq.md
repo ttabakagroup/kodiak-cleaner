@@ -208,3 +208,7 @@ An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a p
 ## Why Did My PC Crash, Restart or Wake Up?
 
 Open Crash and Wake History under Tools and click Check What Happened. It reads Windows' own event logs for blue screens (with the stop code in plain words and what to try), unexpected restarts and shutdowns, sleep and wake with what woke the PC, and, run as administrator, what is keeping it awake right now. Under Advanced you can look back 7, 30 or 90 days, see program crashes and choose which devices may wake the PC.
+
+## Will Kodiak Cleaner Pop Up While I Play a Game?
+
+No. Game Mode, under Settings, General, is on from the start. While a game or anything else full screen is in front, pop-ups and notifications wait until it ends, and scheduled cleanings, scheduled scans, Tools That Are Due and update installs wait too (a scheduled run that waits more than four hours is skipped until its next time). Games installed by Steam, Epic, GOG, Xbox and other game stores count even in a window. Add a game to Always Count as Games, or a video player to Never Count as Games, with Add Program.

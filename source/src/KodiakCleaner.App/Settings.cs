@@ -270,6 +270,18 @@ public sealed class Settings
     /// <summary>Skip Programs That Are Open (Ted, 2026-12-19, as Linux and Mac; <c>[Cleaning] SkipOpenPrograms</c>, on by default): off cleans a
     /// program's files while it runs. Browser edits always wait for the browser to close.</summary>
     public bool SkipOpenPrograms { get; set; } = true;
+
+    /// <summary>Game Mode (Ted, 2026-12-20, from Kodiak Snap; <c>[Game Mode]</c>): while a game or another full-screen program is in
+    /// front, pop-ups wait and scheduled runs wait until it ends. On by default. See <see cref="GameModeWatch"/>.</summary>
+    public bool GameMode { get; set; } = true;
+    /// <summary>Full-Screen Programs Count as Games (on): anything covering its whole screen, videos included.</summary>
+    public bool GameModeFullScreen { get; set; } = true;
+    /// <summary>Games From Game Stores (on): programs in Steam, Epic, GOG, Xbox, Ubisoft, EA, Riot, Battle.net, Amazon and itch folders.</summary>
+    public bool GameModeStores { get; set; } = true;
+    /// <summary>Always Count as Games: program file names (* for any letters). Kept by Reset, like Your Own Folders.</summary>
+    public List<string> GameModeAlways { get; set; } = new();
+    /// <summary>Never Count as Games: program file names that never turn Game Mode on. Kept by Reset.</summary>
+    public List<string> GameModeNever { get; set; } = new();
     /// <summary>Keep Recent Files For (Ted, 2026-12-19; <c>[Advanced] KeepRecentDays</c>): 1 (default), 7 or 30 days, for both Keep Recent switches.</summary>
     public int KeepRecentDays { get; set; } = KodiakCleaner.Core.Util.RecentFiles.DefaultDays;
     /// <summary>Keep Backups For (Ted, 2026-12-19; <c>[General] KeepBackupsDays</c>): 0 = forever (default), 30, 90 or 365 days.</summary>
@@ -641,6 +653,9 @@ public sealed class Settings
             // Kept: Your Own Folders are the person's lists, and Never Clean protects files; Use Defaults never clears them.
             AlsoClean = Current.AlsoClean,
             NeverClean = Current.NeverClean,
+            // Kept: Game Mode's two lists are the person's own, like Your Own Folders.
+            GameModeAlways = Current.GameModeAlways,
+            GameModeNever = Current.GameModeNever,
             // Kept: moving the folder back is its own button; Reset never moves files.
             DataFolder = Current.DataFolder,
             DriveScanLast = Current.DriveScanLast,
@@ -736,6 +751,11 @@ public sealed class Settings
         NeverClean = KodiakCleaner.Core.Cleaning.OwnFolders.ParsePaths(Unquote(ini.Get("Cleaning", "NeverClean")));
         ShareOwnFolders();
         SkipOpenPrograms = ini.GetBool("Cleaning", "SkipOpenPrograms", SkipOpenPrograms);
+        GameMode = ini.GetBool("Game Mode", "On", GameMode);
+        GameModeFullScreen = ini.GetBool("Game Mode", "FullScreen", GameModeFullScreen);
+        GameModeStores = ini.GetBool("Game Mode", "GameStores", GameModeStores);
+        GameModeAlways = KodiakCleaner.Core.Util.GameMode.Parse(ini.Get("Game Mode", "Always"));
+        GameModeNever = KodiakCleaner.Core.Util.GameMode.Parse(ini.Get("Game Mode", "Never"));
         KeepRecentDays = KodiakCleaner.Core.Util.RecentFiles.Normalize(ini.GetInt("Advanced", "KeepRecentDays", KeepRecentDays));
         KeepBackupsDays = KodiakCleaner.Core.Util.BackupRetention.Normalize(ini.GetInt("General", "KeepBackupsDays", KeepBackupsDays));
         DataFolder = Unquote(ini.Get("General", "DataFolder")) ?? "";
@@ -971,6 +991,11 @@ public sealed class Settings
         ini.Set("Cleaning", "NeverClean", Quote(KodiakCleaner.Core.Cleaning.OwnFolders.FormatPaths(NeverClean)));
         ShareOwnFolders();
         ini.Set("Cleaning", "SkipOpenPrograms", SkipOpenPrograms);
+        ini.Set("Game Mode", "On", GameMode);
+        ini.Set("Game Mode", "FullScreen", GameModeFullScreen);
+        ini.Set("Game Mode", "GameStores", GameModeStores);
+        ini.Set("Game Mode", "Always", KodiakCleaner.Core.Util.GameMode.Format(GameModeAlways));
+        ini.Set("Game Mode", "Never", KodiakCleaner.Core.Util.GameMode.Format(GameModeNever));
         ini.Set("Advanced", "KeepRecentDays", KeepRecentDays);
         ini.Set("General", "KeepBackupsDays", KeepBackupsDays);
         if (DataFolder.Length > 0) ini.Set("General", "DataFolder", Quote(DataFolder));

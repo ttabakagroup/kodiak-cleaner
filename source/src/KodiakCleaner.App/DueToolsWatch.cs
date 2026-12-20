@@ -61,6 +61,7 @@ public static class DueToolsWatch
     private static async Task CheckAsync()
     {
         if (_running || _vm is null) return;
+        if (GameModeWatch.Playing is not null) return; // Game Mode: neither asks nor runs during a game; the next hourly look does
         var s = Settings.Current.DueTools;
         var now = DateTime.UtcNow;
         var due = DueTools.Find(s, now);

@@ -18,6 +18,7 @@ public static class KeepListWatch
     {
         var list = KeepListTools.Current;
         if (_busy || list.TurnedOff.Count == 0 || list.ReviewDays <= 0) return;
+        if (GameModeWatch.Playing is not null) return; // Game Mode: the review asks after the game
         _busy = true;
         try
         {

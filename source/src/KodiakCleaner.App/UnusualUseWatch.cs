@@ -58,6 +58,7 @@ public static class UnusualUseWatch
     {
         var s = Settings.Current;
         if (_checking || !s.ResourceWatch || (!s.ResourceUnusual && !showAll)) return;
+        if (!showAll && GameModeWatch.Playing is not null) return; // Game Mode: a game uses more than usual on purpose; ask later
         _checking = true;
         try
         {

@@ -76,7 +76,9 @@ public partial class App : Application
             try
             {
                 // An administrator copy declines this from a start without the rights (HandOffPolicy): it runs here instead.
-                if (!SingleInstance.IsRunning || SingleInstance.Send(new[] { scheduled }) == SingleInstance.HandOff.Declined)
+                // Game Mode (Ted, 2026-12-20): a scheduled run waits while a game plays (Core GameMode.LongestWait at most).
+                if ((!SingleInstance.IsRunning || SingleInstance.Send(new[] { scheduled }) == SingleInstance.HandOff.Declined)
+                    && GameModeWatch.WaitWhilePlaying("Scheduled cleaning"))
                     ScheduledCleaning.Run(scheduled[ScheduledCleaning.Arg.Length..]);
             }
             finally { Shutdown(); }
@@ -101,7 +103,7 @@ public partial class App : Application
         // needs attention. An open copy scans instead.
         if (args.Select(KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg).FirstOrDefault(k => k is not null) is { } driveScan)
         {
-            try { scheduledNotice = DriveHealthScanner.RunFromTask(driveScan); }
+            try { scheduledNotice = GameModeWatch.WaitWhilePlaying("Drive Health's scheduled scan") ? DriveHealthScanner.RunFromTask(driveScan) : null; }
             catch (Exception e) { ActivityLog.Write("Drive Health", "Scheduled scan failed: " + e.Message); }
             if (scheduledNotice is null) { Shutdown(); return; }
             scheduledPage = "drivehealth";
@@ -112,7 +114,7 @@ public partial class App : Application
         // Move to a New PC's automatic kit (Ted, 2026-12-17): no window; the system tray speaks up only when the kit couldn't be made.
         else if (args.Any(a => a.Equals(MoveKitSchedule.Arg, StringComparison.OrdinalIgnoreCase)))
         {
-            try { scheduledNotice = MoveKitSchedule.RunFromTask(); }
+            try { scheduledNotice = GameModeWatch.WaitWhilePlaying("The automatic move kit") ? MoveKitSchedule.RunFromTask() : null; }
             catch (Exception e) { ActivityLog.Write("Move to a New PC", "Automatic kit failed: " + e.Message); }
             if (scheduledNotice is null) { Shutdown(); return; }
             scheduledPage = "movepc";
@@ -132,7 +134,7 @@ public partial class App : Application
         }
         else if (args.Any(a => a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase)))
         {
-            try { scheduledNotice = ScheduledUpdateCheck.RunFromTask(); }
+            try { scheduledNotice = GameModeWatch.WaitWhilePlaying("Scheduled Update Check") ? ScheduledUpdateCheck.RunFromTask() : null; }
             catch (Exception e) { ActivityLog.Write("Updates", "Scheduled check failed: " + e.Message); }
             if (scheduledNotice is null) { Shutdown(); return; }
             args = ["--tray"];
@@ -258,7 +260,8 @@ public partial class App : Application
         foreach (var a in args.Where(KodiakCleaner.Core.Util.HandOffPolicy.IsWork))
         {
             if (a.Equals(Integration.AutoCleanArg, StringComparison.OrdinalIgnoreCase)) AutoClean.Run();
-            else if (a.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase)) ScheduledCleaning.Run(a[ScheduledCleaning.Arg.Length..]);
+            else if (a.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase) && GameModeWatch.WaitWhilePlaying("Scheduled cleaning"))
+                ScheduledCleaning.Run(a[ScheduledCleaning.Arg.Length..]);
             else if (a.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase)) UpdateHistoryService.CheckNow();
         }
     }
@@ -282,6 +285,8 @@ public partial class App : Application
             ActivityLog.Write("Notifications", $"Not shown ({Notices.Info(topic).Label} turned off): {text}");
             return;
         }
+        // Game Mode (Ted, 2026-12-20): a notice that wasn't asked for waits until the game ends (the same notice replaces itself).
+        if (!asked && GameModeWatch.Hold("Notice: " + text, () => Notify(text, page, topic, kind, asked))) return;
         if (MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized } w) (w as MainWindow)?.ShowNotice(text, kind);
         else _tray?.Notify(AppInfo.Name, text, () => ShowPage(page), topic, kind, asked);
     }
@@ -290,6 +295,7 @@ public partial class App : Application
     public void NotifyFromTray(string text, Action onClick, NoticeTopic topic, NoticeKind kind = NoticeKind.Info)
     {
         if (!Settings.Current.Notices.Shows(topic)) return;
+        if (GameModeWatch.Hold("Notice: " + text, () => NotifyFromTray(text, onClick, topic, kind))) return;
         _tray?.Notify(AppInfo.Name, text, () => { _tray?.Restore(); onClick(); }, topic, kind);
     }
 

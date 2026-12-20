@@ -50,6 +50,8 @@ public sealed class AboutViewModel : ObservableObject
     public string VersionName => AppInfo.VersionName;
     public string Channel => AppInfo.ChannelLabel;
     public string ReleaseDate => CurrentRelease?.Date ?? "";
+    /// <summary>Which copy is running: Installed, Portable or Microsoft Store (a chip beside the channel, as Kodiak Snap).</summary>
+    public string CopyKind => KodiakCleaner.Core.Util.InstallKinds.CopyLabel(Integration.Kind);
 
     /// <summary>Check for Updates is on About (0.8.41, Ted) as well as Settings > Updates; both share SettingsViewModel's check and status.</summary>
     public SettingsViewModel Updates => _settings;

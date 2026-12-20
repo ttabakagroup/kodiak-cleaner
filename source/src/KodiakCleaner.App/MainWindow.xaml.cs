@@ -542,6 +542,12 @@ public partial class MainWindow : Window
         ShowDropZone(null);
     }
 
+    /// <summary>Game Mode (Ted, 2026-12-20): a scheduled run handed to the open copy waits while a game plays, then runs.</summary>
+    private static async Task WhenNoGame(string what, Func<Task> run)
+    {
+        if (await GameModeWatch.WaitWhilePlayingAsync(what)) await run();
+    }
+
     /// <summary>Command-line / jump list arguments, e.g. --page=registry.</summary>
     public void HandleArgs(IEnumerable<string> args)
     {
@@ -554,17 +560,17 @@ public partial class MainWindow : Window
             else if (a.Equals(UpdateHistoryService.Arg, StringComparison.OrdinalIgnoreCase))
                 _ = UpdateHistoryService.CheckAsync();
             else if (a.Equals(ScheduledUpdateCheck.Arg, StringComparison.OrdinalIgnoreCase))
-                _ = ScheduledUpdateCheck.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "updates", NoticeTopic.Updates));
+                _ = WhenNoGame("Scheduled Update Check", () => ScheduledUpdateCheck.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "updates", NoticeTopic.Updates)));
             else if (a.Equals(StartupGuard.Arg, StringComparison.OrdinalIgnoreCase))
                 _ = StartupGuard.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "startup", NoticeTopic.StartupReview));
             else if (a.Equals(MoveKitSchedule.Arg, StringComparison.OrdinalIgnoreCase))
-                _ = MoveKitSchedule.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "movepc", NoticeTopic.DueTools, NoticeKind.Warning));
+                _ = WhenNoGame("The automatic move kit", () => MoveKitSchedule.RunInOpenCopyAsync(msg => ((App)Application.Current).Notify(msg, "movepc", NoticeTopic.DueTools, NoticeKind.Warning)));
             else if (KodiakCleaner.Core.Tools.DriveHealthScan.ParseArg(a) is { } driveScan)
-                _ = DriveHealthScanner.RunInOpenCopyAsync(driveScan, msg => ((App)Application.Current).Notify(msg, "drivehealth", NoticeTopic.DriveHealth, NoticeKind.Warning));
+                _ = WhenNoGame("Drive Health's scheduled scan", () => DriveHealthScanner.RunInOpenCopyAsync(driveScan, msg => ((App)Application.Current).Notify(msg, "drivehealth", NoticeTopic.DriveHealth, NoticeKind.Warning)));
             else if (a.StartsWith(ScheduledCleaning.Arg, StringComparison.OrdinalIgnoreCase))
             {
                 var id = a[ScheduledCleaning.Arg.Length..];
-                Task.Run(() => ScheduledCleaning.Run(id));
+                Task.Run(() => { if (GameModeWatch.WaitWhilePlaying("Scheduled cleaning")) ScheduledCleaning.Run(id); });
             }
             // Explorer's right-click > Shred with Kodiak Cleaner: the path joins File Shredder's list; nothing is shredded until Shred Files.
             else if (KodiakCleaner.Core.Tools.FileShredder.ParseArg(a) is { } shred)

@@ -11,6 +11,7 @@ public static class SettingsRelated
     [
         ["dark", "night", "black", "dim", "dark mode", "night mode"],
         ["light", "bright", "white", "day", "light mode"],
+        ["game mode", "game", "games", "gaming", "playing", "full screen", "fullscreen", "do not disturb", "quiet", "focus"],
         ["night light", "blue light", "blue-light", "eye strain", "eyes", "warm", "warmth", "filter", "night mode", "evening", "sleep"],
         ["medium", "dusk", "in between", "middle", "softer", "not so bright"],
         ["theme", "color scheme", "colour", "color", "colors", "appearance", "look", "skin", "style", "palette"],

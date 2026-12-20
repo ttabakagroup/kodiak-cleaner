@@ -53,7 +53,8 @@ public static class QuietUpdateWatch
     {
         if (!Allowed || UpdateService.PendingVersion is null) { _timer?.Stop(); return; }
         var window = WindowNow();
-        bool busy = BackgroundTasks.Any || BackgroundTasks.Pending().Count > 0;
+        // Game Mode: an update never closes and reinstalls Kodiak Cleaner while a game plays.
+        bool busy = BackgroundTasks.Any || BackgroundTasks.Pending().Count > 0 || GameModeWatch.Playing is not null;
         if (!QuietInstall.InstallNow(true, busy, window, IdleTime())) return;
         _timer?.Stop();
         ActivityLog.Write("Updates", $"Installing update {UpdateService.PendingVersion} on its own (running as administrator, {window.ToString().ToLowerInvariant()})");

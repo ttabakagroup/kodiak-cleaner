@@ -54,6 +54,9 @@ public static class NewStartupWatch
             if (fresh.Count == 0) return;
 
             ActivityLog.Write("Startup", $"New in startup: {string.Join(", ", fresh.Select(f => $"{f.Name} ({f.Location})"))}");
+            // Game Mode: the pop-up waits until the game ends; each look's programs wait on their own, so none are lost.
+            var asking = fresh;
+            if (GameModeWatch.Hold("New startup programs: " + string.Join(", ", asking.Select(StartupRecord.KeyOf)), () => NewStartupWindow.Ask(asking))) return;
             NewStartupWindow.Ask(fresh);
         }
         finally { _busy = false; }

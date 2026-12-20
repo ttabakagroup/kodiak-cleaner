@@ -107,6 +107,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         RemoveCookieSiteCommand = new RelayCommand<string>(RemoveCookieSite);
         foreach (var site in S.CookiesToKeep) CookieSites.Add(site);
         LoadOwnFolders();
+        LoadGameLists();
         CheckForUpdatesCommand = new RelayCommand(CheckForUpdatesAsync, () => !IsCheckingUpdates);
         InstallUpdateCommand = new RelayCommand(InstallUpdateAsync, () => _available is not null && !IsCheckingUpdates);
         SeeWhatsNewCommand = new RelayCommand(() => ShowUpdateChanges(), () => _availableChanges is not null && !IsCheckingUpdates);
@@ -1847,6 +1848,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         SortSections();
         BuildChoices();
         LoadOwnFolders();
+        LoadGameLists();
         _cleanerOptionsChanged();
         OnPropertyChanged(string.Empty);
     }

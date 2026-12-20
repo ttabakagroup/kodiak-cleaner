@@ -94,7 +94,7 @@ public sealed class TrayIcon : IDisposable
     private void Show()
     {
         if (_icon is not null) { _icon.Visible = true; return; }
-        _icon = new NativeTrayIcon { Text = AppInfo.Name };
+        _icon = new NativeTrayIcon { Text = KodiakCleaner.Core.Util.InstallKinds.TrayTip(AppInfo.Name, AppInfo.VersionName, Integration.Kind) };
         _icon.SetIcon(TrayIconImages.AppIcon(), owned: true);
         _icon.Visible = true;
         // Ted (2026-12-05): the everyday jobs from the tray: open, run a clean, fix the registry, exit. Drawn in the app's own

@@ -24,6 +24,8 @@ the changes since your previous version, and About > See All Changes shows the f
 - Task Manager > Options: Update Speed (Every 5 Seconds, Every 15 Seconds or Paused) and Columns, to hide the process list's columns you don't need.
 - Settings > Tools > Lists and Tables > Remember How Lists Are Sorted (on): click a column heading to sort a table, and it's sorted the same way next time.
 - Large Files: Show Up To 500, 1,000 or 5,000 files (it always stopped at 500).
+- Game Mode (Settings > General, on): while a game or another full-screen program is in front, Kodiak Cleaner steps aside. Pop-ups and notifications wait until the game ends, and so do scheduled cleanings, Drive Health's scheduled scans, the automatic move kit, Scheduled Update Check, Tools That Are Due and update installs. Games from Steam, Epic, GOG, Xbox, Ubisoft, EA, Riot, Battle.net, Amazon and itch count even in a window; Always Count as Games and Never Count as Games take programs of your own.
+- The tray icon's tooltip and About now say which copy is running: Kodiak Cleaner 0.9.78 Beta (Installed), (Portable) or (Microsoft Store).
 
 ### Improved
 - Left-clicking the tray icon now shows or hides Kodiak Cleaner, like its taskbar button: when the window is open and in front, a click minimizes it (into the tray when Minimize to System Tray is on), and when it's hidden, minimized or behind another window, a click brings it forward. A double-click counts as one click.
