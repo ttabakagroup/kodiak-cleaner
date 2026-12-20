@@ -26,6 +26,7 @@
 - Duplicate Finder's Advanced view can remove copies to a folder instead of the Trash, as the Windows and Linux editions: each removal gets its own Duplicates folder with a report of where each copy was, and Restore… puts them back.
 
 ### Improved
+- Even spacing everywhere: a status line or note with nothing to say yet no longer leaves a blank gap between the items around it.
 - Every color scheme now has the same rounded corners (Honey's), so changing the scheme changes only the colors.
 - Tools remember your choices between starts: Duplicate Finder's place, folders, minimum size and hidden files; Large Files' folder and size, with a new Show Up To (500, 1,000 or 5,000 files); Hash Checker's hash; Task Manager's sort, a new Update Speed (Every 2 Seconds, Every 6 Seconds or Paused) and Columns; Resource Watch's sort. Settings > Tools > Remember How Lists Are Sorted turns the sort memory off.
 

@@ -386,13 +386,17 @@ extension ChoiceCard where Extra == EmptyView {
     }
 }
 
+/// Help text and status lines. An empty one takes no room at all, so it never leaves a blank gap between the items around it
+/// (Ted, 2026-12-20: no overlaps, even spacing; as Windows' Gaps.HideWhenEmpty and the Linux labels).
 struct Caption: View {
     var text: String
     init(_ text: String) { self.text = text }
     @Environment(\.theme) private var theme
 
     var body: some View {
-        Text(text).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true)
+        if !text.isEmpty {
+            Text(text).font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

@@ -367,7 +367,9 @@ struct UsbWriterView: View {
     private var statusBox: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(state.status).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+                if !state.status.isEmpty {
+                    Text(state.status).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer()
                 if state.busy { Button("Stop") { state.stopWriting() }.kcButton(.secondary) }
             }

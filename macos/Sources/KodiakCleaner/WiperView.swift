@@ -165,7 +165,9 @@ struct WiperView: View {
 
     private var progressCard: some View {
         Card {
-            Text(wiper.status).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            if !wiper.status.isEmpty {
+                Text(wiper.status).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            }
             if let percent = wiper.percent {
                 ProgressView(value: min(100, max(0, percent)), total: 100).tint(theme.accent)
             } else {
@@ -366,7 +368,9 @@ struct TypedCheckView: View {
                 LogoView(size: 40)
                 Text(check.title).font(theme.display(20)).foregroundStyle(theme.text)
             }
-            Text(check.message).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            if !check.message.isEmpty {
+                Text(check.message).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            }
                 .textSelection(.enabled)
             TextField("", text: $typed).kcField().focused($focused)
                 .accessibilityLabel("Type \(check.expected)")
