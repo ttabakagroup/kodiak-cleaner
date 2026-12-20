@@ -55,7 +55,7 @@
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
             <StackPanel>
                 <TextBlock Text="Error Reports" Style="{StaticResource SectionTitle}" />
-                <TextBlock Text="{Binding ErrorSummary}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ErrorSummary}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 <TextBlock Text="A report holds only what's needed to fix the error, never your files, folder names, user name or PC name. Save as ZIP makes a file you can attach to an email or the Contact Us form."
                            Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
                 <WrapPanel Margin="0,14,0,0">
