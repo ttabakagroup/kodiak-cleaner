@@ -134,9 +134,9 @@
                     </DockPanel>
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding GameModeOn}">
                         <Path Style="{StaticResource SubSettingArrow}" />
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GameModeStores}" AutomationProperties.Name="Games From Game Stores" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GameModeStores}" AutomationProperties.Name="Games Installed by Game Stores" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Games From Game Stores" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Games Installed by Game Stores" Style="{StaticResource SubSettingTitle}" />
                             <TextBlock Text="Programs installed by Steam, Epic, GOG, Xbox, Ubisoft, EA, Riot, Battle.net, Amazon or itch count as games, full screen or not. Only the program's folder is looked at." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>

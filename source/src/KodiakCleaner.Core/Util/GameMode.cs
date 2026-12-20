@@ -22,7 +22,7 @@ public static class GameMode
     /// <summary>A scheduled run waits this long at most; if the game is still going, that run is skipped (the next one comes).</summary>
     public static readonly TimeSpan LongestWait = TimeSpan.FromHours(4);
 
-    /// <summary>Folders game stores install games into. A program inside one counts as a game (Games From Game Stores).</summary>
+    /// <summary>Folders game stores install games into. A program inside one counts as a game (Games Installed by Game Stores).</summary>
     public static readonly IReadOnlyList<string> StoreFolders =
     [
         @"\steamapps\common\", @"\Epic Games\", @"\GOG Galaxy\Games\", @"\GOG Games\", @"\XboxGames\",

@@ -276,7 +276,7 @@ public sealed class Settings
     public bool GameMode { get; set; } = true;
     /// <summary>Full-Screen Programs Count as Games (on): anything covering its whole screen, videos included.</summary>
     public bool GameModeFullScreen { get; set; } = true;
-    /// <summary>Games From Game Stores (on): programs in Steam, Epic, GOG, Xbox, Ubisoft, EA, Riot, Battle.net, Amazon and itch folders.</summary>
+    /// <summary>Games Installed by Game Stores (on): programs in Steam, Epic, GOG, Xbox, Ubisoft, EA, Riot, Battle.net, Amazon and itch folders.</summary>
     public bool GameModeStores { get; set; } = true;
     /// <summary>Always Count as Games: program file names (* for any letters). Kept by Reset, like Your Own Folders.</summary>
     public List<string> GameModeAlways { get; set; } = new();
