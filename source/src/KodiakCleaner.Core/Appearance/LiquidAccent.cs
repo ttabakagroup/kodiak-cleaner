@@ -23,7 +23,7 @@ public static class LiquidAccent
     public const string PearlPink = "#FFE4F1", PearlLilac = "#ECE4FF", PearlSky = "#E0F0FF", White = "#FFFFFF";
 
     /// <summary>How much of the tint the glass keeps: the rest is whatever is behind (the card or window).</summary>
-    public const double TintTop = 0.78, TintBottom = 0.90, ClearTop = 0.62, ClearBottom = 0.50, ChipAlpha = 0.80;
+    public const double TintTop = 0.86, TintBottom = 0.94, ClearTop = 0.62, ClearBottom = 0.50, ChipAlpha = 0.80;
 
     static readonly (double X, double Y) Top = (0.5, 0), Bottom = (0.5, 1), TopLeft = (0, 0), BottomRight = (1, 1);
 
@@ -86,11 +86,11 @@ public static class LiquidAccent
     /// <summary>The knob of a switch that's on: pearly white, a little dimmed in dark mode so it doesn't glare.</summary>
     public static string Knob(bool dark) => dark ? "#F4F2F8" : White;
 
-    /// <summary>Tinted glass from top to bottom: a lighter top (a fifth of white in it, or under a dark label a touch of white only),
+    /// <summary>Tinted glass from top to bottom: a lighter top (a tenth of white in it, less under a dark label),
     /// a see-through middle and a bottom that catches a little light.</summary>
     public static string[] TintStops(string c, bool lightLabel) => new[]
     {
-        WindowLooks.Alpha(WindowLooks.Mix(c, White, lightLabel ? 0.80 : 0.92), TintTop),
+        WindowLooks.Alpha(WindowLooks.Mix(c, White, lightLabel ? 0.90 : 0.94), TintTop),
         WindowLooks.Alpha(c, TintBottom - 0.04),
         WindowLooks.Alpha(WindowLooks.Mix(c, White, 0.92), TintBottom),
     };
