@@ -115,7 +115,11 @@ final class MissingSettingsTests: XCTestCase {
         XCTAssertFalse(UpdateEvery.isDue(enabled: true, every: "startup", lastCheck: 0, atStart: false, now: now))
         XCTAssertFalse(UpdateEvery.isDue(enabled: false, every: "hour", lastCheck: 0, atStart: true, now: now))
         XCTAssertEqual(UpdateEvery.choices.count, 8)
-        XCTAssertEqual(UpdateSpeed.oneIn("slow"), 3)
+        XCTAssertEqual(UpdateSpeed.oneIn("slow"), 6)
+        XCTAssertEqual(UpdateSpeed.oneIn("normal"), 2)
+        XCTAssertEqual(UpdateSpeed.oneIn("fast"), 1)
+        // The same four choices as Windows and Linux (Ted 2026-12-20).
+        XCTAssertEqual(UpdateSpeed.choices.map { $0.1 }, ["Every Second", "Every 2 Seconds", "Every 6 Seconds", "Paused"])
         XCTAssertEqual(LargeFileLimits.normalize(42), 1000)
     }
 

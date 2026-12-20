@@ -220,9 +220,10 @@ public enum UpdateEvery {
     }
 }
 
-/// Task Manager's Update Speed: how many readings show (1 = every one, 3 = one in three, 0 = paused).
+/// Task Manager's Update Speed, the same four choices as Windows and Linux (Ted 2026-12-20): the page ticks every second and reads
+/// one tick in this many (1 = every second, 2 = every 2 seconds, 6 = every 6 seconds, 0 = paused).
 public enum UpdateSpeed {
-    public static let choices: [(String, String, Int)] = [("normal", "Every 2 Seconds", 1), ("slow", "Every 6 Seconds", 3), ("paused", "Paused", 0)]
+    public static let choices: [(String, String, Int)] = [("fast", "Every Second", 1), ("normal", "Every 2 Seconds", 2), ("slow", "Every 6 Seconds", 6), ("paused", "Paused", 0)]
     public static func normalize(_ key: String) -> String { choices.contains { $0.0 == key } ? key : "normal" }
     public static func oneIn(_ key: String) -> Int { choices.first { $0.0 == normalize(key) }?.2 ?? 1 }
 }

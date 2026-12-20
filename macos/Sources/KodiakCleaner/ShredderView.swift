@@ -199,7 +199,7 @@ struct ShredderView: View {
                 Button("Remove from List") { state.remove(state.selection) }.kcButton(.secondary).disabled(state.selection.isEmpty || state.working)
                 Button("Clear List") { state.remove(Set(state.items.map(\.path))) }.kcButton(.secondary).disabled(state.items.isEmpty || state.working)
             }
-            KCTable(columns: [("Name", 0), ("Kind", 80), ("Size", 90), ("Folder", 240), ("Status", 170)],
+            KCTable(columns: [("Name", 0), ("Type", 80), ("Size", 90), ("Folder", 240), ("Status", 170)],
                     rows: state.items.map { i in (i.path, [(i.path as NSString).lastPathComponent, i.folder ? "Folder" : "File",
                                                           i.size < 0 ? "…" : formatBytes(i.size), Paths.display((i.path as NSString).deletingLastPathComponent), i.status]) },
                     empty: "Files and folders you add or drop here show in this list. Nothing is shredded until you click Shred Files.",

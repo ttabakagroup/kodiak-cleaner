@@ -557,7 +557,7 @@ public enum HiddenActivity {
              r.onAndOff.map { [$0.name, $0.reason.isEmpty ? "Nothing on this Mac explains it" : $0.reason, "\($0.runs) runs in \($0.hours) hours on \($0.days) days",
                                $0.parents.joined(separator: ", ")] }),
             ("Services Added in the Last \(r.days) Days", r.newServices.isEmpty ? "No launchd daemon or agent was added in this period." : "", "",
-             ["Service", "Added", "Kind", "State", "Signed By", "Program"],
+             ["Service", "Added", "Type", "State", "Signed By", "Program"],
              r.newServices.map { [$0.label, when($0.added), $0.kind, $0.pid > 0 ? "Running, process \($0.pid)" : $0.loaded ? "Loaded" : "Not loaded",
                                   $0.signer.isEmpty ? "Not signed" : $0.signer, $0.program] }),
             ("AI Tools and Programs That Watch", r.ai.isEmpty ? "No AI tool was running." : "", r.ai.isEmpty ? "" : aiWarning,

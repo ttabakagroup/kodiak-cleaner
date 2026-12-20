@@ -990,7 +990,7 @@ private struct SupporterSettings: View {
         if Supporter.publicKey.isTest { Chip(text: "Test Signing Key in Use", icon: "hammer") }
         HStack(alignment: .top, spacing: 14) {
             Card(title: "Free") {
-                Text("Free forever").font(theme.body(13, weight: .medium)).foregroundStyle(theme.accentText)
+                Text("Free Forever").font(theme.body(13, weight: .medium)).foregroundStyle(theme.accentText)
                 ForEach(["Every cleaning feature", "Every Triggers feature", "The Honey color scheme", "All accent colors"], id: \.self) {
                     Label($0, systemImage: "checkmark").foregroundStyle(theme.text)
                 }

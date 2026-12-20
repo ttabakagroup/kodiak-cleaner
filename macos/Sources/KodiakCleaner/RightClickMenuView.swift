@@ -77,7 +77,7 @@ struct RightClickMenuView: View {
                 Text("").frame(width: 30)
                 Text("Name").frame(maxWidth: .infinity, alignment: .leading)
                 Text("Entry Name").frame(maxWidth: .infinity, alignment: .leading)
-                Text("Kind").frame(width: 140, alignment: .leading)
+                Text("Type").frame(width: 140, alignment: .leading)
                 Text("From").frame(width: 140, alignment: .leading)
                 Text("On").frame(width: 50, alignment: .leading)
             }

@@ -180,7 +180,7 @@ struct ResourceWatchView: View {
     private func programsPart(_ programs: [(String, ResourceWatch.Summary)], _ total: ResourceWatch.Summary?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Card(title: "Watching") {
-                SwitchRow(title: "Watch While Kodiak Cleaner Is Open", help: "Notes every 5 seconds how much each program uses. Nothing leaves this Mac.",
+                SwitchRow(title: "Watch Resource Use", help: "Notes every 5 seconds how much each program uses. Nothing leaves this Mac.",
                           isOn: Binding(get: { model.settings.resourceWatch }, set: { on in
                               model.settings.resourceWatch = on
                               if on { recorder.start() } else { recorder.stop() }
@@ -234,7 +234,7 @@ struct ResourceWatchView: View {
                 }
                 if programs.isEmpty {
                     Caption(!state.loaded ? "Reading the history…" : recorder.running ? "Watching. The first numbers show within a minute."
-                            : "Nothing recorded for this time yet. Turn on Watch While Kodiak Cleaner Is Open and leave it open for a while.")
+                            : "Nothing recorded for this time yet. Turn on Watch Resource Use and leave it open for a while.")
                         .padding(20)
                 }
             }
@@ -288,7 +288,7 @@ struct ResourceWatchView: View {
 
     private func checkNow() {
         guard model.settings.resourceWatch else {
-            model.tell("Is This Normal?", "Turn on Watch While Kodiak Cleaner Is Open first: the check compares each program with the history Resource Watch keeps.")
+            model.tell("Is This Normal?", "Turn on Watch Resource Use first: the check compares each program with the history Resource Watch keeps.")
             return
         }
         UnusualUseWatch.shared.check(showAll: true)

@@ -67,7 +67,7 @@ struct BootTimerView: View {
                 Button("Refresh") { state.load() }.kcButton(.secondary)
             }
             let shown = state.started.filter { state.includeYours || !$0.yours }
-            KCTable(columns: [("Program", 0), ("Started After", 130), ("Kind", 100)],
+            KCTable(columns: [("Program", 0), ("Started After", 130), ("Type", 100)],
                     rows: shown.map { s in ("\(s.yours ? "Yours" : "System")|\(s.name)", [s.name, BootTimer.secondsText(s.seconds), s.yours ? "Yours" : "System"]) },
                     empty: state.loaded ? "No programs started in the first 3 minutes are still running." : "Reading how the last start went…",
                     selection: $state.selection,

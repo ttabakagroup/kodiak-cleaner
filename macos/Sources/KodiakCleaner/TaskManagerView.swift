@@ -49,7 +49,7 @@ final class TaskManagerState: ObservableObject {
     func start() {
         refresh()
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             Task { @MainActor in TaskManagerState.shared.refresh(fromTimer: true) }
         }
     }
@@ -62,7 +62,7 @@ final class TaskManagerState: ObservableObject {
     func refresh(fromTimer: Bool = false) {
         guard !paused, !reading else { return }
         if fromTimer {
-            // Update Speed: Every 6 Seconds shows one reading in three; Paused shows only the first.
+            // Update Speed: reads one tick in N (Every 2 Seconds: one in two); Paused shows only the first.
             let every = UpdateSpeed.oneIn(speed)
             samples += 1
             if every == 0 || (every > 1 && samples % every != 0) { return }
@@ -158,7 +158,7 @@ struct TaskManagerView: View {
     var body: some View {
         let shown = state.visible
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Task Manager", subtitle: "The programs running now and how much each one uses. Click a tile to list what uses it most. End Task asks a program to quit; Force End stops it at once.")
+            PageHeader(title: "Task Manager", subtitle: "The programs running now and how much each one uses. Click a tile to list what uses it most. End Task asks a program to quit; Force End stops it at once. Numbers update every 2 seconds; Update Speed changes that.")
             HStack(spacing: 10) {
                 ForEach(TaskManagerState.tiles, id: \.0) { key, title in tile(key, title) }
             }
