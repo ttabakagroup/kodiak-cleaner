@@ -860,15 +860,15 @@
                     <TextBlock Style="{StaticResource IntroText}"
                                Text="Kodiak Cleaner's own Safe Mode, not Windows Safe Mode. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first." />
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                        <Button Command="{Binding RestartInSafeModeCommand}" Visibility="{Binding InSafeMode, Converter={StaticResource NotVis}}">
+                        <Button Style="{StaticResource AccentButton}" Margin="0" Command="{Binding RestartInSafeModeCommand}" Visibility="{Binding InSafeMode, Converter={StaticResource NotVis}}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" Foreground="{DynamicResource OnPrimary}" />
                                 <TextBlock Text="Restart in Safe Mode" />
                             </StackPanel>
                         </Button>
-                        <Button Command="{Binding RestartNormallyCommand}" Visibility="{Binding InSafeMode, Converter={StaticResource BoolToVis}}">
+                        <Button Style="{StaticResource AccentButton}" Margin="0" Command="{Binding RestartNormallyCommand}" Visibility="{Binding InSafeMode, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" Foreground="{DynamicResource OnPrimary}" />
                                 <TextBlock Text="Restart Normally" />
                             </StackPanel>
                         </Button>
