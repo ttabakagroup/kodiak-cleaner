@@ -186,7 +186,7 @@ public sealed partial class ResourceWatchViewModel
         Fill(MinerRows, r.Miners.Select(m => new HiddenRow(m.Name, m.Path, m.Certain ? "Crypto Miner" : "Likely a Miner", string.Join("; ", m.Signs),
             "", m.Pid > 0 ? $"Process {m.Pid}" : "", true)));
         Fill(HiddenProcessRows, r.Hidden.Select(h => new HiddenRow(h.Path.Length > 0 ? System.IO.Path.GetFileName(h.Path) : $"Process {h.Pid}", h.Path,
-            "Hidden From the Process List", h.AccessDenied ? "Refused to be opened" : "Opened by its number", "", $"Process {h.Pid}", true)));
+            "Hidden from the Process List", h.AccessDenied ? "Refused to be opened" : "Opened by its number", "", $"Process {h.Pid}", true)));
         Fill(OnOffRows, r.OnAndOff.Select(p => new HiddenRow(p.Name, p.Path, p.Unexplained ? "No Reason Found" : p.Explained,
             $"{p.Runs:N0} short runs{(p.Blinks > 0 ? $", {p.Blinks:N0} under 5 seconds" : "")} on {p.Days} days" + (p.ShortestSeconds > 0 ? $", shortest {p.ShortestSeconds} s" : ""),
             p.LastUtc.ToLocalTime().ToString("MMM d, h:mm tt", CultureInfo.CurrentCulture),

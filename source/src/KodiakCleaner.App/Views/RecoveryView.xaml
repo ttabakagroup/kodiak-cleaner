@@ -27,10 +27,11 @@
                     </StackPanel>
                     <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding Drives}" SelectedItem="{Binding Drive}" MinWidth="280" Margin="0,0,16,0"
                               VerticalAlignment="Center" AutomationProperties.Name="Drive to Search" />
-                    <Button DockPanel.Dock="Left" Command="{Binding RefreshDrivesCommand}" ToolTip="Refresh Drives" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Button DockPanel.Dock="Left" Command="{Binding RefreshDrivesCommand}" ToolTip="Refresh Drives" VerticalAlignment="Center" Margin="0,0,16,0"
+                            Padding="14,0" MinWidth="0" AutomationProperties.Name="Refresh Drives">
                         <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" />
                     </Button>
-                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
                 </DockPanel>
                 <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                 <views:TaskClock Margin="0,6,0,0" />

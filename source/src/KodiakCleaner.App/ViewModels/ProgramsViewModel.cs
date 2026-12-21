@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -381,15 +381,15 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
 
         // 5: the person picks what goes.
         var chosen = LeftoversWindow.Ask(name, after);
-        if (chosen.Count == 0) return $"Uninstalled '{name}'. {after.Count} leftover item(s) were kept. Backup: {backup}";
-        Summary = $"{prefix}Removing {chosen.Count} leftover item(s) of '{name}'…";
+        if (chosen.Count == 0) return $"Uninstalled '{name}'. {TargetRun.Plural(after.Count, "leftover item")} {(after.Count == 1 ? "was" : "were")} kept. Backup: {backup}";
+        Summary = $"{prefix}Removing {TargetRun.Plural(chosen.Count, "leftover item")} of '{name}'…";
         var result = await Task.Run(() => UninstallFlow.Remove(chosen, LeftoverNames.ForPublisher(program.Publisher)));
         ProgramHistoryStore.Leftovers(program, result);
         if (result.Failed.Count > 0)
-            Dialogs.Error($"{result.Failed.Count} leftover item(s) of '{name}' couldn't be removed" +
+            Dialogs.Error($"{TargetRun.Plural(result.Failed.Count, "leftover item")} of '{name}' couldn't be removed" +
                           (Elevation.IsAdministrator ? " (in use or protected):" : ". Some may need administrator rights:") +
                           "\n\n" + string.Join("\n", result.Failed.Take(12)) + (result.Failed.Count > 12 ? "\n…" : ""));
-        return $"Uninstalled '{name}' and removed {result.Removed} leftover item(s). Backup: {backup}" +
+        return $"Uninstalled '{name}' and removed {TargetRun.Plural(result.Removed, "leftover item")}. Backup: {backup}" +
                (result.RegistryBackup is { } rb ? $", removed keys: {rb}" : "");
     }
 

@@ -94,7 +94,7 @@ export const cliExamples = [
   ["Everything except the Windows Event Viewer logs, with the full path", "\"C:\\Program Files\\Kodiak Cleaner\\KodiakCleaner.exe\" /deepcleaning /all /remove:task.eventlogs"],
   ["Clean Everything without the registry and without signing out of Chrome", "KodiakCleaner.exe /deepcleaning /remove:registry,chrome.cookies"],
   ["Clean Everything with only two registry checks", "KodiakCleaner.exe /deepcleaning /remove:registry /add:registry.fonts,registry.helpfiles"],
-  ["With Run Kodiak Cleaner From the Command Line on, from any folder (it waits by itself)", "kodiak /deepcleaning /all\necho %ERRORLEVEL%"],
+  ["With Run Kodiak Cleaner from the Command Line on, from any folder (it waits by itself)", "kodiak /deepcleaning /all\necho %ERRORLEVEL%"],
   ["List the registry issues without changing anything", "KodiakCleaner.exe /registry /scan-only"],
   ["See what Clean Everything would do, change nothing, and open a detailed HTML report", "KodiakCleaner.exe /scan /deepcleaning /report /open"],
   ["The same scan as a plain .log file in a folder of your choice", "KodiakCleaner.exe /scan /deepcleaning /report:\"C:\\Reports\\deep-scan.log\""],

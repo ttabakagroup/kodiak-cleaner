@@ -143,7 +143,7 @@ public sealed class VirtualDrivesViewModel : ObservableObject, IFileDropTarget
         foreach (var m in list) Mounted.Add(new MountedRow(m));
         DrivesSummary = Mounted.Count == 0
             ? "No disc or disk images are mounted. Mount Image adds one; Windows removes them all when the PC restarts."
-            : $"{Mounted.Count} image(s) mounted. Unmount takes a drive away; the image file itself isn't changed.";
+            : $"{TargetRun.Plural(Mounted.Count, "image")} mounted. Unmount takes a drive away; the image file itself isn't changed.";
         CommandManager.InvalidateRequerySuggested();
     }
 

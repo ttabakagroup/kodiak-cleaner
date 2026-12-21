@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using KodiakCleaner.Core.About;
@@ -160,8 +160,21 @@ public class TitleCaseTests
         "a", "an", "and", "as", "at", "but", "by", "for", "from", "if", "in", "nor", "of", "on", "or", "so", "the", "to", "up", "vs", "via", "with", "yet",
     };
 
+    /// <summary>
+    /// Short words that stay lowercase inside a label (audit, Ted 2026-12-21: "Starts with Windows" and "Starts With Windows" both
+    /// showed). "in", "on", "up" and "off" are left out: they're often part of the verb ("Sign In", "Turn On", "Back Up").
+    /// </summary>
+    private static readonly HashSet<string> AlwaysLower = new(StringComparer.Ordinal)
+    {
+        "a", "an", "and", "as", "at", "but", "by", "for", "from", "nor", "of", "or", "the", "to", "vs", "via", "with",
+    };
+
+    /// <summary>Names that keep their own capitals.</summary>
+    private static readonly string[] ProperNames = ["Windows To Go", "Microsoft To Do", "Save As", "Open As"];
+
     public static bool IsTitleCase(string text)
     {
+        foreach (var name in ProperNames) text = text.Replace(name, "Name");
         var words = Regex.Split(text.Trim(), @"\s+").Where(w => w.Length > 0).ToArray();
         for (int i = 0; i < words.Length; i++)
         {
@@ -169,6 +182,9 @@ public class TitleCaseTests
             if (w.Length == 0 || !char.IsLetter(w[0])) continue; // numbers, symbols, ".reg"
             bool edge = i == 0 || i == words.Length - 1;
             if (!edge && Minor.Contains(w)) continue;
+            // A short word right after a colon or a comma starts a new part, so it's capitalized there.
+            bool afterBreak = i > 0 && words[i - 1].EndsWith(':');
+            if (!edge && !afterBreak && AlwaysLower.Contains(w.ToLowerInvariant())) return false;
             if (!char.IsUpper(w[0])) return false;
         }
         return true;
@@ -178,7 +194,10 @@ public class TitleCaseTests
     [InlineData("Legal First Name", true)]
     [InlineData("Place of Birth", true)]
     [InlineData("Driver's License Number", true)]
-    [InlineData("Keep Temp Files From the Last 24 Hours", true)]
+    [InlineData("Keep Temp Files from the Last 24 Hours", true)]
+    [InlineData("Keep Temp Files From the Last 24 Hours", false)]
+    [InlineData("Starts With Windows", false)]
+    [InlineData("Windows To Go and Factory Defaults", true)]
     [InlineData("Clean when Windows starts", false)]
     [InlineData("Search in", false)]
     public void Checker_works(string text, bool expected) => Assert.Equal(expected, IsTitleCase(text));

@@ -51,7 +51,7 @@
                             <Button Content="Back Up Selected Drivers" Command="{Binding BackUpSelectedCommand}" Margin="0,0,12,0"
                                     ToolTip="Highlight drivers in the list above (Ctrl-click or Shift-click for several)" />
                             <Button Content="Back Up To…" Command="{Binding BackUpToCommand}" Margin="0,0,12,0" ToolTip="Save every driver to a folder you choose, such as a USB drive" />
-                            <Button Content="Restore From a Folder…" Command="{Binding RestoreFromCommand}" Margin="0" />
+                            <Button Content="Restore from a Folder…" Command="{Binding RestoreFromCommand}" Margin="0" />
                         </StackPanel>
                         <TextBlock Text="Your Driver Backups" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
                     </DockPanel>

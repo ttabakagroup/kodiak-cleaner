@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Input;
@@ -150,16 +150,16 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
 
     public string TotalText => _session is null ? "" :
         (_session.HasUnread ? $"Total {ByteSize.Format(_session.TotalSize)} ({_session.TotalSize:N0} bytes); files are counted once each edition is opened"
-            : $"Total {_session.FileCount:N0} file(s), {ByteSize.Format(_session.TotalSize)} ({_session.TotalSize:N0} bytes)");
+            : $"Total {TargetRun.Plural(_session.FileCount, "file")}, {ByteSize.Format(_session.TotalSize)} ({_session.TotalSize:N0} bytes)");
 
     public string SelectionText
     {
         get
         {
             if (_session is null) return "";
-            if (Highlighted.Count == 0) return $"{Rows.Count:N0} item(s) in this folder";
+            if (Highlighted.Count == 0) return $"{TargetRun.Plural(Rows.Count, "item")} in this folder";
             long bytes = Highlighted.Sum(r => r.Item.Size);
-            return $"Selected {Highlighted.Count:N0} item(s), {ByteSize.Format(bytes)}";
+            return $"Selected {TargetRun.Plural(Highlighted.Count, "item")}, {ByteSize.Format(bytes)}";
         }
     }
 
@@ -605,7 +605,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
             return;
         }
         int n = _session.Add(paths, CurrentFolder);
-        Notice = $"Added {n:N0} file(s). They're copied in when you click Save.";
+        Notice = $"Added {TargetRun.Plural(n, "file")}. They're copied in when you click Save.";
         Reload(CurrentFolder);
     }
 
@@ -751,7 +751,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         bool overwrite = false;
         if (clashes > 0)
         {
-            var answer = Dialogs.YesNoCancel($"{clashes:N0} of these file(s) are already in that folder. Replace them? (No keeps the files that are there and extracts the rest.)", "Files Already There");
+            var answer = Dialogs.YesNoCancel($"{(clashes == 1 ? "1 of these files is" : $"{clashes:N0} of these files are")} already in that folder. Replace them? (No keeps the files that are there and extracts the rest.)", "Files Already There");
             if (answer is null) return;
             overwrite = answer == true;
         }
@@ -764,7 +764,7 @@ public sealed class ArchivesViewModel : ObservableObject, IFileDropTarget, ILoad
         if (ok) log.Line($"Extracted {written?.Count ?? 0:N0} files");
         if (!ok || written is null) return;
         ActivityLog.Write("Archives and Discs", $"extracted {written.Count} file(s) from {_session.DisplayName} to {target}");
-        Notice = $"Extracted {written.Count:N0} file(s) to {target}." + (written.Count < files.Count ? $" {files.Count - written.Count:N0} already there were kept." : "");
+        Notice = $"Extracted {TargetRun.Plural(written.Count, "file")} to {target}." + (written.Count < files.Count ? $" {files.Count - written.Count:N0} already there were kept." : "");
         if (written.Count > 0) Elevation.OpenFolder(target);
     }
 

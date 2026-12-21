@@ -50,7 +50,7 @@ public sealed class KeepRow : ObservableObject
         : Candidate.IsKodiak ? "Kodiak App, Always Allowed"
         : Block is { } b ? "Startup Guard On" + (b.TimesStopped > 0 ? $" (Stopped {b.TimesStopped}x)" : "")
         : Gone ? "Not in Startup Now"
-        : Candidate.On ? "Starts With Windows" : "Turned Off";
+        : Candidate.On ? "Starts with Windows" : "Turned Off";
 
     public string CameBack => Group?.CameBackText ?? "";
     public string LastChange => Gone ? "" : KeepListTools.Current.Latest(Candidate.Id) is { } r ? KeepList.Describe(r) : "";

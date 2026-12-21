@@ -274,10 +274,7 @@
             </Border>
 
             <ToggleButton Style="{StaticResource AdvancedToggle}" IsChecked="{Binding ShowAdvanced}" AutomationProperties.Name="Advanced Settings">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Advanced Settings" />
-                </StackPanel>
+                <TextBlock Text="Advanced" />
             </ToggleButton>
             <Border Style="{StaticResource StepCard}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
                 <StackPanel>

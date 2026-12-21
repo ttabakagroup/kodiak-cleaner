@@ -125,11 +125,13 @@
                         <DataGridTemplateColumn Header="Status" Width="2*" SortMemberPath="Status">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" />
-                                        <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="4" Margin="0,4,8,0"
+                                    <!-- The bar sits under the text without pushing it up, so "Ready" lines up with the other columns
+                                         before a run (polish audit, Ted 2026-12-21). -->
+                                    <Grid>
+                                        <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" VerticalAlignment="Center" />
+                                        <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="4" Margin="0,0,8,2" VerticalAlignment="Bottom"
                                                      Visibility="{Binding Started, Converter={StaticResource BoolToVisHidden}}" />
-                                    </StackPanel>
+                                    </Grid>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>

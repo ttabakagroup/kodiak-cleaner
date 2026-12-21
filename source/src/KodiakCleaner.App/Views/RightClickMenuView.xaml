@@ -24,8 +24,11 @@
                     <TextBlock Text="Refresh" />
                 </StackPanel>
             </Button>
-            <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowWindows}" Margin="0,0,16,0"
-                      VerticalAlignment="Center" Content="Show Windows' Own Entries" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                <!-- The switch style draws no Content, so the label is its own TextBlock (polish audit, Ted 2026-12-21). -->
+                <TextBlock Text="Show Windows' Own Entries" Style="{StaticResource SettingTitle}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowWindows}" AutomationProperties.Name="Show Windows' Own Entries" />
+            </StackPanel>
         </DockPanel>
 
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">

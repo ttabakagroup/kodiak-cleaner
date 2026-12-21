@@ -39,7 +39,7 @@ public sealed class HostsFileViewModel : ObservableObject, ILoadOnFirstVisit
         TurnOffCommand = new RelayCommand(() => { SetRows(false); });
         RefreshCommand = new RelayCommand(Load);
         AddCommand = new RelayCommand(Add);
-        RemoveCommand = new RelayCommand<IList>(Remove);
+        RemoveCommand = new RelayCommand<IList>(Remove, items => items.Count > 0);
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.HostsFile));
     }
 

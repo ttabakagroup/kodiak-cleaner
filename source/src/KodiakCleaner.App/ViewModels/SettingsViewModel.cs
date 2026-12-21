@@ -839,7 +839,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    /// <summary>Run Kodiak Cleaner From the Command Line (Ted, 0.9.23): Kodiak Cleaner's folder on PATH, so "kodiak" works anywhere.</summary>
+    /// <summary>Run Kodiak Cleaner from the Command Line (Ted, 0.9.23): Kodiak Cleaner's folder on PATH, so "kodiak" works anywhere.</summary>
     public bool CommandLine
     {
         get => S.CommandLine;
@@ -1761,7 +1761,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Palettes.Clear();
         Palettes.Add(new PaletteChoice(Palette.Honey, "Honey", "Warm cream and gold", locked: false, OnPalettePicked));
         Palettes.Add(new PaletteChoice(Palette.Classic, "Classic", "Crisp white and blue", locked: !Supporter.IsSupporter, OnPalettePicked));
-        Palettes.Add(new PaletteChoice(Palette.Glacier, "Glacier", "Calm blue-grey", locked: !Supporter.IsSupporter, OnPalettePicked));
+        Palettes.Add(new PaletteChoice(Palette.Glacier, "Glacier", "Calm blue-gray", locked: !Supporter.IsSupporter, OnPalettePicked));
         Palettes.Add(new PaletteChoice(Palette.Lagoon, "Lagoon", "Deep blue and clear water", locked: !Supporter.IsSupporter, OnPalettePicked));
 
         WindowLooks.Clear();

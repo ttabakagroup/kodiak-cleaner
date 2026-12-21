@@ -13,7 +13,7 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
                 <!-- Simple and Advanced (one-click audit, Ted 2026-12-06), as in USB Writer. -->
-                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                <StackPanel Margin="0,0,12,0" VerticalAlignment="Top">
                     <Border Style="{StaticResource SegmentHost}">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton GroupName="RenameView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
@@ -22,16 +22,16 @@
                     </Border>
                     <TextBlock Text="{Binding ViewHint}" Style="{StaticResource Caption}" Margin="2,4,0,0" />
                 </StackPanel>
-                <Button Content="Choose Folder…" Command="{Binding BrowseCommand}" />
-                <Button Content="Cancel" Command="{Binding CancelCommand}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
-                <Button Command="{Binding LoadCommand}" Style="{StaticResource AccentButton}" Margin="0">
+                <Button Content="Choose Folder…" Command="{Binding BrowseCommand}" VerticalAlignment="Top" />
+                <Button Content="Cancel" Command="{Binding CancelCommand}" VerticalAlignment="Top" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                <Button Command="{Binding LoadCommand}" Style="{StaticResource AccentButton}" Margin="0" VerticalAlignment="Top">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Load Files" />
                     </StackPanel>
                 </Button>
             </StackPanel>
-            <TextBox Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" Tag="Folder with the files to rename" />
+            <TextBox Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" Tag="Folder with the files to rename" VerticalAlignment="Top" />
         </DockPanel>
 
         <!-- The rules, in the order they're applied. -->

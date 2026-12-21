@@ -12,7 +12,7 @@ public class RegistryChecksTests
         var teds = new[]
         {
             "ActiveX and Class Issues", "Applications", "Application Paths", "Fonts", "Help Files", "Installer", "Missing Shared DLLs",
-            "MUI Cache", "Obsolete Software", "Run At Startup", "Sound Events", "Start Menu Ordering", "Type Libraries",
+            "MUI Cache", "Obsolete Software", "Run at Startup", "Sound Events", "Start Menu Ordering", "Type Libraries",
             "Unused File Extensions", "Windows Services",
         };
 #pragma warning disable CA1416 // only the category names are read

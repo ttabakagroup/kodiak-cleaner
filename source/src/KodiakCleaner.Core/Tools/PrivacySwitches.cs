@@ -54,7 +54,7 @@ public static class PrivacySwitches
     /// <summary>All switches, A to Z by title.</summary>
     public static readonly IReadOnlyList<PrivacySwitch> All = new PrivacySwitch[]
     {
-        new("Block Apps From Using Your Location",
+        new("Block Apps from Using Your Location",
             "Apps can't ask where you are. Maps and weather then need you to type a place.",
             [User($@"{Consent}\location", "Value", "Deny", "Allow")]),
         new("Hide Suggestions in Settings",
@@ -87,7 +87,7 @@ public static class PrivacySwitches
         new("Stop Ads Based on Your Activity",
             "Turns off the advertising ID, so apps can't show you ads based on what you do in other apps.",
             [User(@"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, 1)]),
-        new("Stop Learning From Your Typing and Handwriting",
+        new("Stop Learning from Your Typing and Handwriting",
             "Windows stops collecting the words you type and write to build a personal dictionary.",
             [User(@"Software\Microsoft\InputPersonalization", "RestrictImplicitInkCollection", 1, 0),
              User(@"Software\Microsoft\InputPersonalization", "RestrictImplicitTextCollection", 1, 0),
@@ -100,7 +100,7 @@ public static class PrivacySwitches
             "On Copilot+ PCs, Windows stops saving snapshots of your screen to search later.",
             [User(@"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, null),
              Machine(@"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, null)]),
-        new("Stop Sharing Your Language List With Websites",
+        new("Stop Sharing Your Language List with Websites",
             "Websites can't read your list of languages to pick content for you.",
             [User(@"Control Panel\International\User Profile", "HttpAcceptLanguageOptOut", 1, null)]),
         new("Stop Tailored Experiences",

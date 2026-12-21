@@ -287,7 +287,7 @@ public static class AiWatchers
 
     public const string Warning =
         "It looks like these AI tools might be collecting system data or watching what happens on this PC. Many are tools people " +
-        "use on purpose; please be aware of what each one can see, and remove any you don't recognise.";
+        "use on purpose; please be aware of what each one can see, and remove any you don't recognize.";
 }
 
 /// <summary>A process found by trying every process number that the normal process list left out.</summary>

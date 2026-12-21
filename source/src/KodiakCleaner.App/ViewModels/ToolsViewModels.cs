@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Input;
@@ -101,7 +101,7 @@ public sealed class RestoreViewModel : ObservableObject, ILoadOnFirstVisit
             OnPropertyChanged(nameof(AllChecked));
             Summary = list.Count == 0
                 ? "No restore points found. System Protection may be turned off for your drives (Configure… turns it on)."
-                : $"{list.Count} restore point(s). The newest one is greyed out: Windows keeps it, so you always have a way back.";
+                : $"{TargetRun.Plural(list.Count, "restore point")}. The newest one is grayed out: Windows keeps it, so you always have a way back.";
         }
         catch (Exception e)
         {
@@ -327,7 +327,7 @@ public sealed class PointInTimeRestoreViewModel : ObservableObject
                     ? Elevation.IsAdministrator
                         ? "No snapshots yet. Windows takes the first one when the PC is idle, or use Snapshot Now."
                         : "Snapshots can only be listed with administrator rights. Use Restart as Administrator at the top."
-                    : $"{snapshots.Count} snapshot(s). To go back to one, use Restart to Recovery and pick Troubleshoot, then Point-in-Time Restore.";
+                    : $"{TargetRun.Plural(snapshots.Count, "snapshot")}. To go back to one, use Restart to Recovery and pick Troubleshoot, then Point-in-Time Restore.";
         }
         catch (Exception e)
         {

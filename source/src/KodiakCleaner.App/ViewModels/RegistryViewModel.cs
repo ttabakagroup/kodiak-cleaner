@@ -182,7 +182,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
         try
         {
             var (backupPath, fixedCount, errors) = await Task.Run(() => RegistryScanner.Fix(found, true));
-            Summary = $"Fixed {fixedCount} issue(s)." + (backupPath is null ? "" : $" Backup saved to {backupPath}.") +
+            Summary = $"Fixed {TargetRun.Plural(fixedCount, "issue")}." + (backupPath is null ? "" : $" Backup saved to {backupPath}.") +
                       (errors.Count > 0 ? $" {errors.Count} could not be changed." : "");
             ActivityLog.Write("Registry", "Full Tune-Up: " + Summary);
             ShowIssues(await Task.Run(() => RegistryScanner.Scan(ChosenCategories())));
@@ -205,7 +205,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
             var cats = ChosenCategories();
             var found = await Task.Run(() => RegistryScanner.Scan(cats));
             ShowIssues(found);
-            Summary = found.Count == 0 ? "No issues found." : $"Found {found.Count} issue(s). Review them, then click Fix Selected.";
+            Summary = found.Count == 0 ? "No issues found." : $"Found {TargetRun.Plural(found.Count, "issue")}. Review them, then click Fix Selected.";
             DueToolsWatch.Ran("registry");
         }
         finally { IsBusy = false; }
@@ -233,7 +233,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
         try
         {
             var (backupPath, fixedCount, errors) = await Task.Run(() => RegistryScanner.Fix(selected.Select(i => i.Issue).ToList(), backup));
-            Summary = $"Fixed {fixedCount} issue(s)." +
+            Summary = $"Fixed {TargetRun.Plural(fixedCount, "issue")}." +
                       (backupPath is null ? " No backup was made." : $" Backup saved to {backupPath}.") +
                       (errors.Count > 0 ? $" {errors.Count} could not be changed." : "");
             ActivityLog.Write("Registry", Summary);

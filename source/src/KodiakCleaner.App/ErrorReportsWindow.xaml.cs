@@ -63,8 +63,8 @@ public partial class ErrorReportsWindow : Window
         bool any = chosen.Count > 0;
         SaveButton.IsEnabled = CopyButton.IsEnabled = SendButton.IsEnabled = DeleteButton.IsEnabled = any;
         Status.Text = !any ? "" : Grid.SelectedItems.Count == 0
-            ? $"The report covers all {chosen.Count:N0} error(s)."
-            : $"The report covers the {chosen.Count:N0} highlighted error(s).";
+            ? $"The report covers all {TargetRun.Plural(chosen.Count, "error")}."
+            : $"The report covers the {TargetRun.Plural(chosen.Count, "highlighted error")}.";
     }
 
     private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => Refresh();
@@ -99,12 +99,12 @@ public partial class ErrorReportsWindow : Window
     {
         var chosen = Chosen();
         if (chosen.Count == 0) return;
-        var what = chosen.Count == _all.Count && Grid.SelectedItems.Count == 0 ? $"all {chosen.Count:N0} recorded errors" : $"{chosen.Count:N0} recorded error(s)";
+        var what = chosen.Count == _all.Count && Grid.SelectedItems.Count == 0 ? $"all {chosen.Count:N0} recorded errors" : $"{TargetRun.Plural(chosen.Count, "recorded error")}";
         if (!Dialogs.Delete($"Delete {what} from this PC? Their reports can't be made again afterwards.", "Delete Errors?")) return;
         var n = ErrorLog.Delete(chosen);
         ActivityLog.Write("Feedback", $"Deleted {n} recorded error(s).");
         Load();
-        Status.Text = $"Deleted {n:N0} error(s).";
+        Status.Text = $"Deleted {TargetRun.Plural(n, "error")}.";
     }
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)

@@ -31,7 +31,7 @@ Kodiak Cleaner stores nothing in AppData, unless Windows Security blocks the Doc
 
 - **Clean When Windows Starts** adds a startup entry for your Windows account.
 - **Jump List Tasks** are kept by Windows itself.
-- **Open Kodiak Cleaner From the Recycle Bin Menu** adds a menu item to the Recycle Bin.
+- **Open Kodiak Cleaner from the Recycle Bin Menu** adds a menu item to the Recycle Bin.
 - **Scheduled cleanings** you set up under Cleaner, Schedule are added to Windows Task Scheduler.
 - **Skip the User Account Control Prompt** adds a scheduled task that starts Kodiak Cleaner with administrator rights.
 - **Update History's Check Once a Day** adds a scheduled task for your Windows account that checks for program changes, with no window.

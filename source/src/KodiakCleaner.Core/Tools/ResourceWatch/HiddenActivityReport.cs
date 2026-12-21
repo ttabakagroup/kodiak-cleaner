@@ -68,7 +68,7 @@ public static class HiddenActivityReport
                 Signature(p.Signature, ""), p.Path,
             }).ToList()));
         s.Add(($"Services Added in the Last {r.Days} Days", r.NewServices.Count == 0 ? "No service was added in this period." :
-                "Each new service, the program it runs and its process right now. Services start with Windows and often run with full rights, so a service you don't recognise is worth a look.",
+                "Each new service, the program it runs and its process right now. Services start with Windows and often run with full rights, so a service you don't recognize is worth a look.",
             ["Service", "Added", "How Known", "Start Type", "State", "Process", "Account", "Signature", "Program"],
             r.NewServices.Select(n => new[]
             {

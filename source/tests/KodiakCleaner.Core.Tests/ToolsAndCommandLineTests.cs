@@ -207,7 +207,7 @@ public sealed class CommandLineHelpTests
     public void Faq_explains_the_command_line_and_hiding_tools()
     {
         var faq = Repo.Read("faq.md");
-        Assert.Contains("## Can I Run Kodiak Cleaner From the Command Line?", faq);
+        Assert.Contains("## Can I Run Kodiak Cleaner from the Command Line?", faq);
         Assert.Contains("## How Do I Hide a Tool I Don't Use?", faq);
         foreach (var s in new[] { "/clean", "/registry", "/uninstall:", "/help", "--page=", "Settings, Command Line", "Settings, Tools" })
             Assert.Contains(s, faq);

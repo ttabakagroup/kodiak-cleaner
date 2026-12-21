@@ -154,7 +154,7 @@ final class DriveHealthState: ObservableObject {
         deepDrive = nil
         deepProgress = nil
         guard let result, result.done || result.stopped else {
-            status = code != 0 && error.contains("-128") ? "Deep Scan canceled." : "The Deep Scan couldn't run. " + error
+            status = code != 0 && error.contains("-128") ? "Deep Scan cancelled." : "The Deep Scan couldn't run. " + error
             return
         }
         var fresh = checked.first { $0.0.key == s.key }?.0 ?? s

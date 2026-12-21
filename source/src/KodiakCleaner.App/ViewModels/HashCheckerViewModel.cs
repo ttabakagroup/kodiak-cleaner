@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Data;
@@ -122,7 +122,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
         {
             if (string.IsNullOrWhiteSpace(Filter)) return "";
             int shown = View.Cast<object>().Count();
-            return shown == 0 ? "No file has that name or hash." : $"{shown} of {Files.Count} file(s) match the search.";
+            return shown == 0 ? "No file has that name or hash." : $"{shown} of {TargetRun.Plural(Files.Count, "file")} match the search.";
         }
     }
 
@@ -300,7 +300,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
             Reveal?.Invoke(first);
         }
         if (skipped > 0)
-            Dialogs.Info($"Only the first {FolderLimit:N0} files of a folder are added, so {skipped:N0} file(s) were left out. Add a smaller folder to check the rest.");
+            Dialogs.Info($"Only the first {FolderLimit:N0} files of a folder are added, so {TargetRun.Plural(skipped, "file")} {(skipped == 1 ? "was" : "were")} left out. Add a smaller folder to check the rest.");
         if (!IsBusy) await ComputeAsync();
     }
 
@@ -365,7 +365,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
                 }
                 row.DoneThisRun = true;
             }
-            Summary = Files.Count == 0 ? "No files yet." : $"{Files.Count(f => f.Hashes is not null):N0} file(s) hashed" +
+            Summary = Files.Count == 0 ? "No files yet." : $"{TargetRun.Plural(Files.Count(f => f.Hashes is not null), "file")} hashed" +
                 (failed > 0 ? $", {failed:N0} couldn't be read (see Status)." : ".") +
                 " Click a file to see everything about it, or right-click to copy a hash or create a hash file.";
         }
@@ -467,9 +467,9 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
         int bad = hashed.Count(f => f.Verdict == HashVerdict.Mismatch);
         var text = $"{_expected.Count} hash(es) in the list. ";
         text += hashed.Count == 0 ? "Add the files to check them." :
-            bad > 0 ? $"{good} file(s) verified, {bad} {(bad == 1 ? "doesn't" : "don't")} match: {(bad == 1 ? "it differs" : "they differ")} from the listed file (damaged, changed or a different version)." :
-            good == hashed.Count ? $"All {good} file(s) verified." :
-            $"{good} file(s) verified, {hashed.Count - good} aren't in the list.";
+            bad > 0 ? $"{TargetRun.Plural(good, "file")} verified, {bad} {(bad == 1 ? "doesn't" : "don't")} match: {(bad == 1 ? "it differs" : "they differ")} from the listed file (damaged, changed or a different version)." :
+            good == hashed.Count ? $"All {TargetRun.Plural(good, "file")} verified." :
+            $"{TargetRun.Plural(good, "file")} verified, {hashed.Count - good} aren't in the list.";
         // Named entries no added file stands for: say which, so a missing file in a download isn't missed.
         var missing = _expected.Where(e => e.Name is not null && !Files.Any(f => HashChecker.NameMatches(e, f.Path, _listFolder)))
             .Select(e => Path.GetFileName(e.Name!.Replace('/', '\\'))).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -586,7 +586,7 @@ public sealed class HashCheckerViewModel : ObservableObject, IFileDropTarget, IT
         {
             File.WriteAllLines(dialog.FileName, rows.Select(r => HashChecker.ChecksumLine(r.Hashes![ShownKind], NameFor(r))));
             ActivityLog.Write("Hash Checker", $"Checksum file saved: {Path.GetFileName(dialog.FileName)} ({rows.Count} file(s), {ShownKindName})");
-            Summary = $"Saved {Path.GetFileName(dialog.FileName)} with the {ShownKindName} of {rows.Count:N0} file(s).";
+            Summary = $"Saved {Path.GetFileName(dialog.FileName)} with the {ShownKindName} of {TargetRun.Plural(rows.Count, "file")}.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

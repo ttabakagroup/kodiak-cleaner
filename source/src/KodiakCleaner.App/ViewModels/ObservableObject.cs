@@ -66,8 +66,15 @@ public sealed class RelayCommand : ICommand
 public sealed class RelayCommand<T> : ICommand
 {
     private readonly Action<T> _execute;
+    private readonly Func<T, bool>? _canExecute;
 
-    public RelayCommand(Action<T> execute) => _execute = execute;
+    /// <param name="canExecute">When given, the button is grayed out while it says no (polish audit, Ted 2026-12-21: Remove buttons
+    /// stood enabled with nothing highlighted).</param>
+    public RelayCommand(Action<T> execute, Func<T, bool>? canExecute = null)
+    {
+        _execute = execute;
+        _canExecute = canExecute;
+    }
 
     public event EventHandler? CanExecuteChanged
     {
@@ -75,11 +82,11 @@ public sealed class RelayCommand<T> : ICommand
         remove => CommandManager.RequerySuggested -= value;
     }
 
-    public bool CanExecute(object? parameter) => parameter is T;
+    public bool CanExecute(object? parameter) => parameter is T value && (_canExecute?.Invoke(value) ?? true);
 
     public void Execute(object? parameter)
     {
-        if (parameter is not T value) return;
+        if (parameter is not T value || _canExecute?.Invoke(value) == false) return;
         try { _execute(value); }
         catch (Exception e) { Dialogs.Problem(e); }
     }

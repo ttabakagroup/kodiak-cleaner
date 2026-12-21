@@ -65,7 +65,7 @@
                         <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="Include the Windows Product Key" Style="{StaticResource SettingTitle}" />
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                       Text="Most new PCs come with their own Windows licence. The key matters when you move a retail copy you bought yourself." />
+                                       Text="Most new PCs come with their own Windows license. The key matters when you move a retail copy you bought yourself." />
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Margin="0,16,0,0">

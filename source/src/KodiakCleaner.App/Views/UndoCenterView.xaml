@@ -10,7 +10,7 @@
                     <TextBlock Text="Refresh" />
                 </StackPanel>
             </Button>
-            <TextBlock Text="Every way to put back what Kodiak Cleaner changed, in one place. Files the Cleaner deleted, wiped free space and erased drives can't be brought back." TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
+            <TextBlock Text="Files the Cleaner deleted, wiped free space and erased drives can't be brought back; everything else Kodiak Cleaner changed can be put back from here." TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
         </DockPanel>
         <!-- No ScrollViewer of its own (Ted, 2026-12-14): Settings' page area scrolls this page. An inner one got endless height
              there, so it never scrolled, yet it still swallowed the mouse wheel over the cards and the page didn't move. -->

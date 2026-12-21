@@ -65,8 +65,8 @@
                             </StackPanel>
                         </Button>
                         <tc:GapWrapPanel>
-                            <Button Content="Select All" Command="{Binding SelectAllCommand}" Margin="0,0,8,6" />
-                            <Button Content="Clear" Command="{Binding ClearCommand}" Margin="0,0,8,6" />
+                            <Button Content="Select All" Command="{Binding SelectAllCommand}" />
+                            <Button Content="Clear" Command="{Binding ClearCommand}" />
                         </tc:GapWrapPanel>
                     </DockPanel>
                     <!-- Only the rows on screen are drawn (speed review, Ted 2026-12-11): a drive can hold thousands of empty folders. -->

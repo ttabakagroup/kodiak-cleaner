@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
@@ -170,7 +170,7 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
             Show(list);
             Summary = list.Count == 0
                 ? "No files that big were found."
-                : $"Found {list.Count:N0} file(s) taking {ByteSize.Format(list.Sum(f => f.Size))}" +
+                : $"Found {TargetRun.Plural(list.Count, "file")} taking {ByteSize.Format(list.Sum(f => f.Size))}" +
                   (list.Count == Limit ? $" (the {Limit} biggest are shown)." : ".") + " Tick any you no longer need.";
         }
         catch (OperationCanceledException) { task.Stopped(); Summary = "Search cancelled."; }
@@ -203,7 +203,7 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
             });
             foreach (var f in chosen.Where(f => !System.IO.File.Exists(f.Path))) Found.Remove(f);
             OnPropertyChanged(nameof(AllChecked));
-            Summary = $"Moved {moved} file(s) to the Recycle Bin." + (skipped > 0 ? $" {skipped} were skipped (in use or protected)." : "");
+            Summary = $"Moved {TargetRun.Plural(moved, "file")} to the Recycle Bin." + (skipped > 0 ? $" {skipped} were skipped (in use or protected)." : "");
         }
         finally { IsBusy = false; }
     }
@@ -913,7 +913,7 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
         if (keepSummary) return;
         var hidden = _all.Count - Items.Count;
         Summary = Items.Count == 0 && hidden == 0 ? "No scheduled tasks found." :
-            $"{Items.Count} task(s) shown" + (hidden > 0 ? $"; {hidden} hidden by the switches above." : ".") +
+            $"{TargetRun.Plural(Items.Count, "task")} shown" + (hidden > 0 ? $"; {hidden} hidden by the switches above." : ".") +
             (OnlyStartupTasks ? " These start a program when you sign in or when Windows starts; removing a program's startup entry doesn't stop them." : "") +
             " Turning a task off is reversible. Deleted tasks are backed up first and can be put back with Restore.";
     }
@@ -924,7 +924,7 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
     {
         var failed = items.Count(i => !i.TrySetEnabled(enabled));
         if (failed > 0)
-            Elevation.OfferRestart($"{failed} task(s) need administrator rights to change.");
+            Elevation.OfferRestart($"{TargetRun.Plural(failed, "task")} {(failed == 1 ? "needs" : "need")} administrator rights to change.");
     }
 
     /// <summary>Saves the tasks to Backups\Scheduled Tasks without changing them.</summary>
@@ -936,7 +936,7 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
         var problems = items.Select(i => (i, problem: ScheduledTaskTools.BackUp(i, ScheduledTaskBackups.Manual)))
             .Where(r => r.problem is not null).Select(r => $"{r.i.Name}: {r.problem}").ToList();
         if (problems.Count > 0)
-            Dialogs.Error($"{problems.Count} of {items.Count} task(s) couldn't be backed up:\n\n" + string.Join("\n", problems));
+            Dialogs.Error($"{problems.Count} of {TargetRun.Plural(items.Count, "task")} couldn't be backed up:\n\n" + string.Join("\n", problems));
         else
             Dialogs.Info((items.Count == 1 ? $"'{items[0].Name}' is" : $"All {items.Count} tasks are") +
                          " backed up in Backups\\Scheduled Tasks. Restore puts a task back from there.", "Back Up");
@@ -959,7 +959,7 @@ public sealed class ScheduledTasksViewModel : ObservableObject, ILoadOnFirstVisi
             if (ScheduledTaskTools.Delete(i) is { } problem) problems.Add($"{i.Name}: {problem}");
         Refresh();
         if (problems.Count > 0)
-            Dialogs.Error($"{problems.Count} of {items.Count} task(s) weren't deleted:\n\n" + string.Join("\n", problems));
+            Dialogs.Error($"{problems.Count} of {TargetRun.Plural(items.Count, "task")} weren't deleted:\n\n" + string.Join("\n", problems));
     }
 
     /// <summary>"This task is password-protected." / "2 of these tasks are password-protected.", or null when none are.</summary>

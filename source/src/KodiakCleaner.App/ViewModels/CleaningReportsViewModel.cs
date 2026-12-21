@@ -32,13 +32,13 @@ public sealed class CleaningRunRow
     public int ItemCount => Record.Items.Count;
     public bool HasProblems => Record.Problems.Count > 0 || Record.ExitCode != 0 || Record.Items.Any(i => i.Failed);
     public string Result =>
-        HasProblems ? (Record.ScanOnly ? "Scan Only, With Problems" : "Finished With Problems")
+        HasProblems ? (Record.ScanOnly ? "Scan Only, with Problems" : "Finished with Problems")
         : Record.ScanOnly ? "Scan Only, Nothing Removed"
         : Record.RegistryFixed > 0 ? $"Cleaned, {TargetRun.Plural(Record.RegistryFixed, "Registry Issue")} Fixed"
         : "Cleaned";
     public string Details => DetailText.Lines(("What", What), ("When", WhenText), ("Started From", From),
         (Record.ScanOnly ? "Would Free" : "Freed", $"{ByteSize.Format(Record.Bytes)} from {TargetRun.Plural(Record.Files, "file")}"),
-        ("Result", Result), ("Compared with Usual", CompareText), ("Run As Administrator", Record.Administrator ? "Yes" : "No"),
+        ("Result", Result), ("Compared with Usual", CompareText), ("Run as Administrator", Record.Administrator ? "Yes" : "No"),
         ("Problems", string.Join("\n", Record.Problems)));
 
     public static string SourceText(CleaningSource s) => s switch
@@ -223,7 +223,7 @@ public sealed class CleaningReportsViewModel : ObservableObject, IDisposable
 
     public IReadOnlyList<HistoryFilter> SourceFilters { get; } =
     [
-        new("Started From Anywhere", ""),
+        new("Started from Anywhere", ""),
         new(CleaningRunRow.SourceText(CleaningSource.CleanerPage), nameof(CleaningSource.CleanerPage)),
         new(CleaningRunRow.SourceText(CleaningSource.CommandLine), nameof(CleaningSource.CommandLine)),
         new(CleaningRunRow.SourceText(CleaningSource.DeepCleaning), nameof(CleaningSource.DeepCleaning)),

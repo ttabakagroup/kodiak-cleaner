@@ -17,7 +17,8 @@ public sealed class BuiltInAppsViewModel : ObservableObject, ILoadOnFirstVisit
     public BuiltInAppsViewModel()
     {
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
-        RemoveCommand = new RelayCommand<IList>(items => { if (!IsBusy && items is not null) _ = RemoveAsync(items.OfType<StoreApp>().ToList()); });
+        RemoveCommand = new RelayCommand<IList>(items => { if (!IsBusy && items is not null) _ = RemoveAsync(items.OfType<StoreApp>().ToList()); },
+            items => items.Count > 0 && !IsBusy);
         ReinstallCommand = new RelayCommand<RemovedApp>(GetAgain);
         foreach (var r in Settings.Current.RemovedApps) Removed.Add(r);
     }

@@ -116,7 +116,7 @@ public partial class DuplicateRestoreWindow : Window
         }
         var done = picked.Count - problems.Count;
         if (done > 0) ActivityLog.Write("Duplicate Finder", $"Restored {done} moved duplicate(s) from {_folder}");
-        if (problems.Count > 0) Dialogs.Error($"{problems.Count} of {picked.Count} file(s) weren't restored:\n\n" + string.Join("\n", problems.Take(20)));
+        if (problems.Count > 0) Dialogs.Error($"{problems.Count} of {TargetRun.Plural(picked.Count, "file")} weren't restored:\n\n" + string.Join("\n", problems.Take(20)));
         else Dialogs.Info(picked.Count == 1 ? "Restored." : $"Restored all {picked.Count}.", "Restore Selected");
     }
 

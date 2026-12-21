@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using KodiakCleaner.Core.Tools;
@@ -545,7 +545,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }
 
-    private string _summary = "Finds files with identical contents. Choose drives or folders, then click Search.";
+    private string _summary = "Finds files with identical contents. Choose drives or folders, then click Find Duplicates.";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
     private string _selection = "";
@@ -759,7 +759,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
                 ? ", and no similar files."
                 : $", and {found.Similar.Count:N0} {(found.Similar.Count == 1 ? "set" : "sets")} of similar files" +
                   (copies == 0 ? " (none of them identical by SHA-256)." : $" with {copies:N0} {(copies == 1 ? "file" : "files")} identical to another by SHA-256.");
-            var skipped = found.SkippedRoots > 0 ? $" {found.SkippedRoots} chosen folder(s) were skipped because Windows or a program keeps its own files there." : "";
+            var skipped = found.SkippedRoots > 0 ? $" {TargetRun.Plural(found.SkippedRoots, "chosen folder")} {(found.SkippedRoots == 1 ? "was" : "were")} skipped because Windows or a program keeps its own files there." : "";
             var fast = found.FastDrives > 0 ? $" {found.FastDrives} {(found.FastDrives == 1 ? "drive was" : "drives were")} read straight from the drive's file table." : "";
             var slow = found.SlowDrives > 0 && !Elevation.IsAdministrator ? " Restart as Administrator to read whole drives straight from their file table, which is much faster." : "";
             Summary = $"{identical}{(inDepth ? similar : ".")} Searched {found.FilesScanned:N0} files.{fast} Tick the copies to remove, or click Keep Original.{skipped}{slow}";
@@ -941,7 +941,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         var wipedOut = sets.Where(s => !s.Copies.Any(f => !f.IsChecked && StillThere(f.File))).ToList();
         if (wipedOut.Count > 0)
         {
-            Dialogs.Error($"No unticked copy is left in {wipedOut.Count} set(s), for example \"{wipedOut[0].Copies[0].Group.Header}\". Leave at least one copy unticked in each set, or search again if files changed since.");
+            Dialogs.Error($"No unticked copy is left in {TargetRun.Plural(wipedOut.Count, "set")}, for example \"{wipedOut[0].Copies[0].Group.Header}\". Leave at least one copy unticked in each set, or search again if files changed since.");
             return;
         }
         // Only ticked files with a matching SHA-256 are ever removed (Ted, 2026-10-23).
@@ -953,11 +953,11 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         var folder = MoveFolder;
         if (toFolder)
         {
-            if (!Dialogs.Delete($"Move {chosen.Count} file(s) ({size}) to {folder}?\n\nEach file keeps its old drive and folders inside a dated folder there, " +
+            if (!Dialogs.Delete($"Move {TargetRun.Plural(chosen.Count, "file")} ({size}) to {folder}?\n\nEach file keeps its old drive and folders inside a dated folder there, " +
                                  $"with {DuplicateMover.ReportName} listing the copy that stayed and where each one was. Restore puts any of them back."))
                 return;
         }
-        else if (!Dialogs.Delete($"Move {chosen.Count} file(s) ({size}) to the Recycle Bin?")) return;
+        else if (!Dialogs.Delete($"Move {TargetRun.Plural(chosen.Count, "file")} ({size}) to the Recycle Bin?")) return;
 
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, toFolder ? "Moving Duplicates" : "Moving Files to the Recycle Bin");
@@ -1007,7 +1007,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
             UpdateSelection();
             var where = toFolder ? batchFolder ?? folder : "the Recycle Bin";
             ActivityLog.Write("Duplicate Finder", $"Moved {chosen.Count - failed} file(s) ({size}) to {where}");
-            Summary = $"Moved {chosen.Count - failed} file(s) to {where}." + (failed > 0 ? $" {failed} could not be moved." : "") +
+            Summary = $"Moved {TargetRun.Plural(chosen.Count - failed, "file")} to {where}." + (failed > 0 ? $" {failed} could not be moved." : "") +
                       (toFolder ? $" {DuplicateMover.ReportName} there lists each one, and Restore puts any of them back." : "");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

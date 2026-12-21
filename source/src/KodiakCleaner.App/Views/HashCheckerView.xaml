@@ -100,13 +100,16 @@
                     <local:TaskClock Margin="0,6,0,0" />
                 </StackPanel>
                 <!-- Tick boxes, Ctrl-click, Shift-click and drag to pick several (ListSelect, from the shared style), and a right-click menu. -->
-                <DataGrid local:Placeholder.Title="No Files Yet" local:Placeholder.Action="Add Files" local:Placeholder.Command="{Binding AddFilesCommand}" local:Placeholder.Text="Files you add with Add Files, Add Folder or Load List show here, with their hashes." x:Name="FileGrid" ItemsSource="{Binding View}" VirtualizingPanel.ScrollUnit="Pixel" RowDetailsVisibilityMode="Collapsed" AreRowDetailsFrozen="True" IsReadOnly="True" IsSynchronizedWithCurrentItem="False"
+                <DataGrid local:Placeholder.Title="No Files Yet" local:Placeholder.Action="Add Files…" local:Placeholder.Command="{Binding AddFilesCommand}" local:Placeholder.Text="Files you add with Add Files, Add Folder or Load List show here, with their hashes." x:Name="FileGrid" ItemsSource="{Binding View}" VirtualizingPanel.ScrollUnit="Pixel" RowDetailsVisibilityMode="Collapsed" AreRowDetailsFrozen="True" IsReadOnly="True" IsSynchronizedWithCurrentItem="False"
                           SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
                     <DataGrid.ContextMenu>
                         <ContextMenu>
                             <!-- A to Z (Ted's rule): copy and create, then the file items. -->
-                            <MenuItem Header="Copy All Hashes" Command="{Binding CopyAllCommand}" />
+                            <MenuItem Header="Copy All Hashes" Command="{Binding CopyAllCommand}">
+                                <MenuItem.Icon><TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="Copy Another Hash">
+                                <MenuItem.Icon><TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                 <MenuItem Header="MD5" Command="{Binding CopyKindCommand}" CommandParameter="Md5" />
                                 <MenuItem Header="SHA-1" Command="{Binding CopyKindCommand}" CommandParameter="Sha1" />
                                 <MenuItem Header="SHA-256" Command="{Binding CopyKindCommand}" CommandParameter="Sha256" />
@@ -120,11 +123,11 @@
                                 <MenuItem.Icon><TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                             <Separator />
-                            <MenuItem Header="Remove from List" Command="{Binding RemoveRowCommand}">
-                                <MenuItem.Icon><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
-                            </MenuItem>
                             <MenuItem Header="Open File Location" Command="{Binding ShowInFolderCommand}">
                                 <MenuItem.Icon><TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="Remove from List" Command="{Binding RemoveRowCommand}">
+                                <MenuItem.Icon><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                             </MenuItem>
                         </ContextMenu>
                     </DataGrid.ContextMenu>

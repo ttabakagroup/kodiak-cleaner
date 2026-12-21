@@ -101,7 +101,7 @@ public enum Themes {
     /// Color Scheme tiles, always in this order. Honey is free and the default; Classic, Glacier and Lagoon are Supporter themes.
     public static let schemeOrder = ["honey", "classic", "glacier", "lagoon"]
     public static let schemeNames = ["honey": "Honey", "classic": "Classic", "glacier": "Glacier", "lagoon": "Lagoon"]
-    public static let schemeBlurbs = ["honey": "Warm cream and gold", "classic": "Crisp white and blue", "glacier": "Calm blue-grey",
+    public static let schemeBlurbs = ["honey": "Warm cream and gold", "classic": "Crisp white and blue", "glacier": "Calm blue-gray",
                                       "lagoon": "Deep blue and clear water"]
     public static let supporterSchemes: Set<String> = ["classic", "glacier", "lagoon"]
     /// Ted's reasons for each scheme (Settings > Appearance > Why These Colors), word for word as in the Windows edition.

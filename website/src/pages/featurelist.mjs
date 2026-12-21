@@ -11,7 +11,7 @@ const GROUPS = [
     ["Accent Colors", "The color scheme's own accent, Blue, Teal, Green, Purple, Pink, Orange or Slate, plus your system's accent where the system has one.", "WML"],
     ["Animations Switch", "Turn the app's animations off.", "WML"],
     ["Classic Color Scheme", "Crisp white and blue, in light and dark.", "WML", S],
-    ["Glacier Color Scheme", "Calm blue-grey, in light and dark.", "WML", S],
+    ["Glacier Color Scheme", "Calm blue-gray, in light and dark.", "WML", S],
     ["Honey Color Scheme", "Warm cream and gold, in light and dark. The default.", "WML"],
     ["Lagoon Color Scheme", "Deep blue and clear water, in light and dark.", "WML", S],
     ["Light, Dark or Match Device", "Pick a mode, or follow your system.", "WML"],

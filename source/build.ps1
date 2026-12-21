@@ -56,7 +56,7 @@ Copy-Item $msi.FullName "dist\$product-$branch-Setup.msi" -Force
 Remove-Item "dist\$product-$branch-Setup.zip" -ErrorAction SilentlyContinue # left over from builds before 0.8.37
 
 # Portable ZIP: the app, its shortcuts and <version>.txt, plus the Docs folder. Never tests, tools, keys or store assets.
-# No kodiak.cmd (Ted, 0.9.31): the app writes it beside the exe when Run Kodiak Cleaner From the Command Line is on.
+# No kodiak.cmd (Ted, 0.9.31): the app writes it beside the exe when Run Kodiak Cleaner from the Command Line is on.
 $files = @("publish\KodiakCleaner.exe", "publish\Docs") + (Get-ChildItem publish\Portable | ForEach-Object FullName)
 Compress-Archive -Path $files -DestinationPath "dist\$product-$branch-Portable.zip" -Force
 

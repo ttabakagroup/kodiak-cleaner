@@ -138,7 +138,7 @@ public partial class ScheduledTaskRestoreWindow : Window
             else _restored = true;
         }
         if (_restored) Close();
-        if (problems.Count > 0) Dialogs.Error($"{problems.Count} of {picked.Count} task(s) weren't restored:\n\n" + string.Join("\n", problems));
+        if (problems.Count > 0) Dialogs.Error($"{problems.Count} of {TargetRun.Plural(picked.Count, "task")} weren't restored:\n\n" + string.Join("\n", problems));
         else Dialogs.Info(picked.Count == 1 ? "Restored." : $"Restored all {picked.Count}.", "Restore Selected");
     }
 

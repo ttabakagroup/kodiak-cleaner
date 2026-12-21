@@ -7,7 +7,7 @@ namespace KodiakCleaner.App;
 
 /// <summary>
 /// Kodiak Lock's pop-up (Ted, 2026-12-20): Unlock asks for the PIN or password (and starts Windows Hello by itself when it's set up and
-/// Unlock With Windows Hello is on); Set Up asks for a new one twice. Wrong tries in a row make the next one wait (Core
+/// Unlock with Windows Hello is on); Set Up asks for a new one twice. Wrong tries in a row make the next one wait (Core
 /// <see cref="KodiakLock.WaitAfter"/>).
 /// </summary>
 public partial class LockWindow : Window

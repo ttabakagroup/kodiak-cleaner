@@ -351,7 +351,7 @@
                                 <DataGridTextColumn Header="Why It Runs" Binding="{Binding Status}" Width="170" />
                                 <DataGridTextColumn Header="Runs" Binding="{Binding Detail}" Width="2*" />
                                 <DataGridTextColumn Header="Last Seen" Binding="{Binding When}" Width="130" />
-                                <DataGridTextColumn Header="Started By and Signature" Binding="{Binding Extra}" Width="2*" />
+                                <DataGridTextColumn Header="Started by and Signature" Binding="{Binding Extra}" Width="2*" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
@@ -370,7 +370,7 @@
                             </Border>
                         </DockPanel>
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
-                                   Text="Each new service, the program it runs and its process now. Services start with Windows and often run with full rights, so one you don't recognise is worth a look." />
+                                   Text="Each new service, the program it runs and its process now. Services start with Windows and often run with full rights, so one you don't recognize is worth a look." />
                         <DataGrid PreviewMouseWheel="Inner_PreviewMouseWheel" ItemsSource="{Binding NewServiceRows}" IsReadOnly="True" RowStyle="{StaticResource DetailsRow}" MaxHeight="340" Margin="0,10,0,0"
                                   views:Placeholder.Text="Services added in this period show here after Check Now.">
                             <DataGrid.Columns>

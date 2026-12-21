@@ -59,7 +59,7 @@
                     </Button>
                 </local:GapWrapPanel>
                 <DataGrid ItemsSource="{Binding Editions}" SelectedItem="{Binding Edition}" IsReadOnly="True" CanUserSortColumns="False"
-                          local:Placeholder.Title="No Image Open" local:Placeholder.Action="Open Image" local:Placeholder.Command="{Binding OpenCommand}"
+                          local:Placeholder.Title="No Image Open" local:Placeholder.Action="Open Image…" local:Placeholder.Command="{Binding OpenCommand}"
                           local:Placeholder.Text="The editions in a Windows image show here after you open an install.wim, install.esd, install.swm or Windows ISO.">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Index" Binding="{Binding Index}" Width="70" />

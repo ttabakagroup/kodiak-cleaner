@@ -6,7 +6,7 @@ Yes. Open Disc Burner under Tools, pick the disc drive and an ISO file (or click
 
 ## Can I Copy a Drive to a VHD or VHDX File?
 
-Yes. Open USB Writer under Tools, choose Advanced, pick Save Drive as Image and choose VHD or VHDX (or IMG for a plain byte-for-byte copy). Turn on Show Other Drives to list internal drives, including the Windows drive. The drive is only read, never changed. NTFS drives are copied from a snapshot Windows takes for the copy (and removes afterwards), so even the Windows drive you're running can be saved. Copy Only Used Space leaves out free space, so the file is about as large as the files on the drive. Open the result in Hyper-V, or attach it in Disk Management or Virtual Drives to look inside. It needs administrator rights.
+Yes. Open USB Writer under Tools, choose Advanced, pick Save Drive as Image and choose VHD or VHDX (or IMG for a plain byte-for-byte copy). Turn on Show Non-USB Drives to list internal drives, including the Windows drive. The drive is only read, never changed. NTFS drives are copied from a snapshot Windows takes for the copy (and removes afterwards), so even the Windows drive you're running can be saved. Copy Only Used Space leaves out free space, so the file is about as large as the files on the drive. Open the result in Hyper-V, or attach it in Disk Management or Virtual Drives to look inside. It needs administrator rights.
 
 ## Can I Get Back a File I Deleted?
 
@@ -28,9 +28,9 @@ Yes. Close Kodiak Cleaner while a scan or check is running and it asks first: Pa
 
 Yes. Open Disc Burner under Tools and choose Audio CD. Read the CD lists its tracks; Rip Tracks saves the ticked ones as WAV, MP3, AAC or WMA. Convert Audio Files changes files from one of those formats to another, and Burn an Audio CD makes a CD that plays in any CD player. Windows' own codecs and disc burning do the work, so nothing is installed.
 
-## Can I Run Kodiak Cleaner From the Command Line?
+## Can I Run Kodiak Cleaner from the Command Line?
 
-Yes, with no window, so it fits in a script. /clean cleans what's ticked on the Cleaner page, /registry fixes the registry (each fix backed up first), /deepcleaning runs Clean Everything, and /uninstall: with a program's name backs up its entries and runs its uninstaller. --page= with a page's key, such as --page=rename, opens that page. Each tool has a command too, such as /startup: alone it only lists, and words like off make changes (/json for JSON). /help lists them all. Turn on Settings, Command Line, Run Kodiak Cleaner From the Command Line to type kodiak from any folder, and run as administrator to clean items shared by all users. Settings, Command Line has every switch with a Copy button, and the website's Command Line page has a step-by-step guide.
+Yes, with no window, so it fits in a script. /clean cleans what's ticked on the Cleaner page, /registry fixes the registry (each fix backed up first), /deepcleaning runs Clean Everything, and /uninstall: with a program's name backs up its entries and runs its uninstaller. --page= with a page's key, such as --page=rename, opens that page. Each tool has a command too, such as /startup: alone it only lists, and words like off make changes (/json for JSON). /help lists them all. Turn on Settings, Command Line, Run Kodiak Cleaner from the Command Line to type kodiak from any folder, and run as administrator to clean items shared by all users. Settings, Command Line has every switch with a Copy button, and the website's Command Line page has a step-by-step guide.
 
 ## Can I Use Kodiak Cleaner Instead of Windows Task Manager?
 
@@ -60,7 +60,7 @@ Open Hash Checker under Tools and drop the file on the page (or click Add Files)
 
 Open Settings, General and, under Opening Kodiak Cleaner, pick a page in Open To. Kodiak Cleaner shows it when it starts and each time you open it again from the tray. It's the Cleaner unless you change it; Last Page Used picks up where you left off. If something is still running when you open it from the tray, a Running Tasks window lists each task with its progress and an Open button; turn that off with Show Running Tasks First. Right-click the tray icon and choose Show Running Tasks to see it any time.
 
-## How Do I Choose What Starts With Windows?
+## How Do I Choose What Starts with Windows?
 
 Open Choose What Starts from Startup, Scheduled Tasks or Services. Tick Allowed for everything you want to start with Windows (Allow Everything That's On does it for all of them at once), then Turn Off the Rest turns off everything else in one click. Nothing is deleted, and each item is recorded with when and why it was turned off. After a week (or the days you pick) Kodiak Cleaner asks whether any should be turned back on.
 

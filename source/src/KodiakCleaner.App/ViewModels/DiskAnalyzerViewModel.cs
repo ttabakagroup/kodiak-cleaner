@@ -308,7 +308,7 @@ public sealed class DiskAnalyzerViewModel : ObservableObject, IPausableTask
             _scan = await Task.Run(() => DiskAnalyzer.Scan(target.Roots, 1000, progress, token));
             var notes = new List<string>();
             if (_scan.Root.Skipped > 0)
-                notes.Add($"{_scan.Root.Skipped:N0} folder(s) couldn't be read{(Elevation.IsAdministrator ? "" : " without administrator rights")}, so they're left out.");
+                notes.Add($"{TargetRun.Plural(_scan.Root.Skipped, "folder")} couldn't be read{(Elevation.IsAdministrator ? "" : " without administrator rights")}, so they're left out.");
             // The fast scan (the drive's file table) needs administrator rights; say so once a whole drive was walked instead.
             if (!Elevation.IsAdministrator && Drives(_scan.Root).Any(d => !d.FileTable))
                 notes.Add("Run Kodiak Cleaner as administrator to scan whole NTFS drives much faster.");

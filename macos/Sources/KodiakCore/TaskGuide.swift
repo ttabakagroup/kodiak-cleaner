@@ -169,7 +169,7 @@ public enum TaskGuide {
              explain: "Reads macOS's crash reports, its log of why the Mac last shut down and the power log of sleeps and wakes. Nothing is changed.", estimate: r(2 * s, 30 * s)),
         Rule(prefix: "Making the Move Kit", key: "movepc.make", page: "movepc", name: "Make a Move Kit",
              explain: "Reads everything on this Mac for the full record (your folders' sizes, apps, startup items, printers, extensions, fonts and hardware), then puts it in one ZIP with your Wi-Fi network names and Kodiak Cleaner's settings and backups. Big Documents or Pictures folders take longest. Nothing is uploaded.", estimate: r(1 * m, 3 * m)),
-        Rule(prefix: "Restoring From the Kit", key: "movepc.restore", page: "movepc", name: "Restore Everything",
+        Rule(prefix: "Restoring from the Kit", key: "movepc.restore", page: "movepc", name: "Restore Everything",
              explain: "Adds the kit's Wi-Fi networks, puts its backups in Kodiak Cleaner's Backups folder (any already there are kept) and restores its settings after backing up yours.", estimate: r(2 * s, 30 * s)),
         Rule(prefix: "Adding Wi-Fi Networks", key: "movepc.wifi", page: "movepc", name: "Add the Wi-Fi Networks",
              explain: "Adds each network from the kit to this Mac's Wi-Fi list, after macOS asks for your password once.", estimate: r(1 * s, 20 * s)),

@@ -606,7 +606,7 @@ public sealed class CleanerViewModel : ObservableObject, ITickRows, IPausableTas
             }
         }
         else if (askFirst && Settings.Current.ConfirmBeforeCleaning &&
-            !Dialogs.Delete($"This permanently deletes {ByteSize.Format(planned)} of files from {toClean.Count} selected item(s). Continue?"))
+            !Dialogs.Delete($"This permanently deletes {ByteSize.Format(planned)} of files from {TargetRun.Plural(toClean.Count, "selected item")}. Continue?"))
             return false;
 
         IsBusy = true;

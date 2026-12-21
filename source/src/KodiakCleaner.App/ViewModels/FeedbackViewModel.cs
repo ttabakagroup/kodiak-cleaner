@@ -29,7 +29,7 @@ public sealed class FeedbackViewModel : ObservableObject
         {
             var all = KodiakCleaner.Core.Util.ErrorLog.LoadAll();
             if (all.Count == 0) { Status = "No errors recorded, so there's nothing to save."; return; }
-            if (ErrorReports.SaveZip(all) is { } path) Status = $"Saved {System.IO.Path.GetFileName(path)} on your Desktop, with {all.Count:N0} error(s).";
+            if (ErrorReports.SaveZip(all) is { } path) Status = $"Saved {System.IO.Path.GetFileName(path)} on your Desktop, with {TargetRun.Plural(all.Count, "error")}.";
         });
     }
 

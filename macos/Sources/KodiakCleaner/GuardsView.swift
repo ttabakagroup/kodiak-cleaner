@@ -453,7 +453,7 @@ struct GuardsSettings: View {
                         }
                     }
                 }.subSetting()
-                SubGuardRow(title: "Unlock With Touch ID", help: "Where the Mac has Touch ID it opens by itself when a tool is locked; without it, your Mac's own password works. The PIN or password always works too.", isOn: touchID)
+                SubGuardRow(title: "Unlock with Touch ID", help: "Where the Mac has Touch ID it opens by itself when a tool is locked; without it, your Mac's own password works. The PIN or password always works too.", isOn: touchID)
                     .subSetting()
             }
             .disabled(!LockGate.isSetUp)

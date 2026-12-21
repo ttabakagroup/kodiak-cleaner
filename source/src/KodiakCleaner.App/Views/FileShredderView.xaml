@@ -101,7 +101,7 @@
                     </StackPanel>
                     <TextBlock Text="Files and Folders to Shred" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
                 </DockPanel>
-                <DataGrid x:Name="Grid" views:Placeholder.Title="Nothing to Shred Yet" views:Placeholder.Action="Add Files"
+                <DataGrid x:Name="Grid" views:Placeholder.Title="Nothing to Shred Yet" views:Placeholder.Action="Add Files…"
                           views:Placeholder.Command="{Binding AddFilesCommand}"
                           views:Placeholder.Text="Files and folders you add or drop here show in this list. Nothing is shredded until you click Shred Files."
                           ItemsSource="{Binding Items}" IsReadOnly="True" AutoGenerateColumns="False" MinHeight="200"

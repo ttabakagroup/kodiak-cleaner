@@ -181,7 +181,9 @@
                                         <MenuItem Header="Copy Command Line" Command="{Binding CopyCommandLineCommand}">
                                             <MenuItem.Icon><TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                         </MenuItem>
-                                        <MenuItem Header="Copy Path" Command="{Binding CopyPathCommand}" />
+                                        <MenuItem Header="Copy Path" Command="{Binding CopyPathCommand}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                        </MenuItem>
                                         <MenuItem Header="End Process" Command="{Binding EndCommand}">
                                             <MenuItem.Icon><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                         </MenuItem>
@@ -204,8 +206,12 @@
                                             <MenuItem.Icon><TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                                         </MenuItem>
                                         <Separator />
-                                        <MenuItem Header="Collapse All" Command="{Binding CollapseAllCommand}" />
-                                        <MenuItem Header="Expand All" Command="{Binding ExpandAllCommand}" />
+                                        <MenuItem Header="Collapse All" Command="{Binding CollapseAllCommand}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE70E;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="Expand All" Command="{Binding ExpandAllCommand}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
+                                        </MenuItem>
                                     </ContextMenu>
                                 </DataGrid.ContextMenu>
                                 <DataGrid.Columns>
@@ -458,7 +464,7 @@
                             <views:TaskClock Margin="0,6,0,0" />
                         </StackPanel>
                         <DataGrid x:Name="LockerGrid" ItemsSource="{Binding Lockers}" SelectedItem="{Binding SelectedLocker}" IsReadOnly="True"
-                                  views:Placeholder.Title="Nothing Checked Yet" views:Placeholder.Action="Pick Files" views:Placeholder.Command="{Binding PickFilesCommand}"
+                                  views:Placeholder.Title="Nothing Checked Yet" views:Placeholder.Action="Pick Files…" views:Placeholder.Command="{Binding PickFilesCommand}"
                                   views:Placeholder.Text="Programs holding a file open show here after you drop it on this page or pick it."
                                   SelectionChanged="LockerGrid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
                             <DataGrid.ContextMenu>

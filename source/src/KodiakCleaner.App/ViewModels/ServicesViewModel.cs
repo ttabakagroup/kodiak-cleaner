@@ -22,11 +22,11 @@ public sealed class ServicesViewModel : ObservableObject, IUnloadWhenIdle
 {
     public ServicesViewModel()
     {
-        OptionsCommand = new RelayCommand<IList>(i => OpenOptions(i));
+        OptionsCommand = new RelayCommand<IList>(i => OpenOptions(i), i => i.Count > 0);
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
-        StartCommand = new RelayCommand<IList>(i => _ = RunAsync(i, "start"));
-        StopCommand = new RelayCommand<IList>(i => _ = RunAsync(i, "stop"));
-        RestartCommand = new RelayCommand<IList>(i => _ = RunAsync(i, "restart"));
+        StartCommand = new RelayCommand<IList>(i => _ = RunAsync(i, "start"), i => i.Count > 0);
+        StopCommand = new RelayCommand<IList>(i => _ = RunAsync(i, "stop"), i => i.Count > 0);
+        RestartCommand = new RelayCommand<IList>(i => _ = RunAsync(i, "restart"), i => i.Count > 0);
         OpenBackupsCommand = new RelayCommand(() => Elevation.OpenFolder(Settings.Data.Registry));
         KeepListCommand = new RelayCommand(() => { KeepListWindow.Show(null); _ = LoadAsync(); });
         View = CollectionViewSource.GetDefaultView(Rows);

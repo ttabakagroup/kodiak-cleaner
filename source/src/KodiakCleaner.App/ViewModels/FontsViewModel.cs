@@ -18,7 +18,7 @@ public sealed class FontsViewModel : ObservableObject, IUnloadWhenIdle
     public FontsViewModel()
     {
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
-        RemoveCommand = new RelayCommand<IList>(Remove);
+        RemoveCommand = new RelayCommand<IList>(Remove, items => items.Count > 0 && !IsBusy);
         OpenFolderCommand = new RelayCommand(() => Elevation.OpenFolder(Environment.GetFolderPath(Environment.SpecialFolder.Fonts)));
         View = CollectionViewSource.GetDefaultView(Rows);
         View.Filter = o => o is FontEntry f && (ShowWindows || !f.IsWindows)

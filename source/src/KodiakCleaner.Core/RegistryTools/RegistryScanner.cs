@@ -22,7 +22,7 @@ public static class RegistryScanner
     public const string CatSharedDlls = "Missing Shared DLLs";
     public const string CatMuiCache = "MUI Cache";
     public const string CatUninstall = "Obsolete Software";
-    public const string CatStartup = "Run At Startup";
+    public const string CatStartup = "Run at Startup";
     public const string CatSounds = "Sound Events";
     public const string CatMenuOrder = "Start Menu Ordering";
     public const string CatTypeLibs = "Type Libraries";

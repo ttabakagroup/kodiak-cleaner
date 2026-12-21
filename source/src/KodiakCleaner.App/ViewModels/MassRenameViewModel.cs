@@ -447,7 +447,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         }
         ReadyCount = plan.Count(p => p.State == RenameState.Ready);
         var problems = plan.Count(p => p.State == RenameState.Problem);
-        Summary = $"{Rows.Count:N0} file(s) loaded. {ReadyCount:N0} will be renamed" +
+        Summary = $"{TargetRun.Plural(Rows.Count, "file")} loaded. {ReadyCount:N0} will be renamed" +
                   (problems > 0 ? $", {problems:N0} can't be (see Status) and will keep their names." : ".");
         CommandManager.InvalidateRequerySuggested();
     }
@@ -469,7 +469,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         var ready = Rows.Where(r => r.IsChecked && r.State == RenameState.Ready).ToList();
         if (ready.Count == 0) return;
         var problems = Rows.Count(r => r.IsChecked && r.State == RenameState.Problem);
-        var message = $"Rename {ready.Count:N0} file(s)?" + (problems > 0 ? $" {problems:N0} with a problem will keep their names." : "") +
+        var message = $"Rename {TargetRun.Plural(ready.Count, "file")}?" + (problems > 0 ? $" {problems:N0} with a problem will keep their names." : "") +
                       " You can put the names back with Undo Last Rename.";
         if (!Dialogs.Confirm(message, "Rename Files")) return;
 
@@ -477,7 +477,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         Settings.Current.Save();
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Renaming Files");
-        Summary = $"Renaming {ready.Count:N0} file(s)…";
+        Summary = $"Renaming {TargetRun.Plural(ready.Count, "file")}…";
         try
         {
             var moves = ready.Select(r => new RenameMove(r.Path, Path.Combine(r.File.Folder, r.NewName))).ToList();
@@ -508,7 +508,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
         }
         var folders = journal.Moves.Select(m => Path.GetDirectoryName(m.From)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var where = folders.Count == 1 ? $" in {folders[0]}" : "";
-        if (!Dialogs.Confirm($"Put back the old names of {journal.Moves.Count:N0} file(s) renamed {journal.When:g}{where}?", "Undo Last Rename")) return;
+        if (!Dialogs.Confirm($"Put back the old names of {TargetRun.Plural(journal.Moves.Count, "file")} renamed {journal.When:g}{where}?", "Undo Last Rename")) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Undoing the Last Rename");
         try
@@ -538,7 +538,7 @@ public sealed class MassRenameViewModel : ObservableObject, ITickRows
 
     private static string Report(string verb, RenameOutcome outcome)
     {
-        var text = $"{verb} {outcome.Done.Count:N0} file name(s).";
+        var text = $"{verb} {TargetRun.Plural(outcome.Done.Count, "file name")}.";
         if (outcome.Failed.Count == 0) return text;
         var first = outcome.Failed[0];
         return text + $" {outcome.Failed.Count:N0} couldn't be changed, for example {Path.GetFileName(first.Path)}: {first.Reason}";

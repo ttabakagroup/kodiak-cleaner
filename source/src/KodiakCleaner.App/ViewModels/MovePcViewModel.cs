@@ -332,7 +332,7 @@ public sealed class MovePcViewModel : ObservableObject
         string? settingsFile = null;
         IsBusy = true;
         // Ended before the settings restart, or the close guard would ask about this finished task (seen under review 0.9.76.3).
-        var task = BackgroundTasks.Start(this, "Restoring From the Kit");
+        var task = BackgroundTasks.Start(this, "Restoring from the Kit");
         try
         {
             var path = _kitPath;

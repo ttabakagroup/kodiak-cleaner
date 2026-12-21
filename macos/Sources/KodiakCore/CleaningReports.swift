@@ -35,7 +35,7 @@ public enum CleaningReports {
     public static func failed(_ i: BigCleaning.Item) -> Bool { !(i.result ?? "").isEmpty && i.result != "Cleaned" }
     public static func hasProblems(_ r: BigCleaning.Record) -> Bool { r.items.contains(where: failed) }
     public static func resultText(_ r: BigCleaning.Record) -> String {
-        hasProblems(r) ? "Finished With Problems" : r.bytes == 0 ? "Nothing to Remove" : "Cleaned"
+        hasProblems(r) ? "Finished with Problems" : r.bytes == 0 ? "Nothing to Remove" : "Cleaned"
     }
     public static func freedText(_ r: BigCleaning.Record) -> String { r.bytes == 0 ? "Nothing" : Bytes.format(r.bytes) }
     public static func itemResult(_ i: BigCleaning.Item) -> String { (i.result ?? "").isEmpty ? "Cleaned" : i.result! }

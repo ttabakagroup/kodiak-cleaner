@@ -90,7 +90,7 @@ public sealed class TargetRun
         {
             var (freed, failed) = RecycleBinCleaner.Clean(bin);
             Bin = null;
-            return (freed, failed, failed > 0 ? $"Emptied; {failed} item(s) could not be removed" : "Emptied");
+            return (freed, failed, failed > 0 ? $"Emptied; {TargetRun.Plural(failed, "item")} could not be removed" : "Emptied");
         }
         var r = FileCleaner.Clean(Files!, ct);
         Files = null;
@@ -127,7 +127,7 @@ public static class AutoClean
         // Settings > Cleaning > Save a Detailed Report asks for one.
         var report = CleanReports.New("Run Cleaner", command: Integration.AutoCleanArg);
         var (freed, cleaned) = RunItems(TargetRun.Catalog().Where(t => selected?.Contains(t.Id) ?? t.EnabledByDefault), run, report);
-        var line = $"Cleaned {cleaned} item(s) without a window (Windows startup or jump list), {ByteSize.Format(freed)} freed.";
+        var line = $"Cleaned {TargetRun.Plural(cleaned, "item")} without a window (Windows startup or jump list), {ByteSize.Format(freed)} freed.";
         ActivityLog.Write("Cleaner", line);
         CleanReports.Finish(report, run, source, report.Items.Any(i => i.Failed) ? Cli.Partly : Cli.Ok);
         run.Finish(line);

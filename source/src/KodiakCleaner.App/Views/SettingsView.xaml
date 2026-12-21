@@ -487,7 +487,7 @@
                     <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RecycleBinMenu}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Open Kodiak Cleaner From the Recycle Bin Menu" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Open Kodiak Cleaner from the Recycle Bin Menu" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Right-click the Recycle Bin to open Kodiak Cleaner. On Windows 11 it is under Show more options, or Shift + right-click to see it straight away." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
@@ -1731,7 +1731,7 @@
                     <DockPanel Style="{StaticResource FirstSettingRow}" Visibility="{Binding CanAddToPath, Converter={StaticResource BoolToVis}}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CommandLine}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Run Kodiak Cleaner From the Command Line" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Run Kodiak Cleaner from the Command Line" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Adds Kodiak Cleaner's folder to your PATH, so typing kodiak works in Command Prompt, Windows Terminal and PowerShell from any folder (kodiak /help lists the switches). Open a new window after turning it on. Your PATH is backed up first, and turning this off takes the entry out again." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
@@ -1928,9 +1928,9 @@
                     </DockPanel>
                     <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding LockRiskyTools}">
                         <Path Style="{StaticResource SubSettingArrow}" />
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LockUseHello}" AutomationProperties.Name="Unlock With Windows Hello" />
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LockUseHello}" AutomationProperties.Name="Unlock with Windows Hello" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Unlock With Windows Hello" Style="{StaticResource SubSettingTitle}" />
+                            <TextBlock Text="Unlock with Windows Hello" Style="{StaticResource SubSettingTitle}" />
                             <TextBlock Text="Where Windows Hello is set up (face, fingerprint or its PIN), it opens by itself when a tool is locked. The PIN or password always works too." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>

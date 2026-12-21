@@ -72,7 +72,7 @@
                     </StackPanel>
                     <TextBlock Text="Mounted Images" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
                 </DockPanel>
-                <DataGrid x:Name="DriveGrid" local:Placeholder.Title="No Virtual Drives" local:Placeholder.Action="Mount Image" local:Placeholder.Command="{Binding MountImageCommand}" local:Placeholder.Text="Mounted ISO, VHD and VHDX files show here, whoever mounted them, after you click Refresh. Click Mount Image to add one."
+                <DataGrid x:Name="DriveGrid" local:Placeholder.Title="No Virtual Drives" local:Placeholder.Action="Mount Image…" local:Placeholder.Command="{Binding MountImageCommand}" local:Placeholder.Text="Mounted ISO, VHD and VHDX files show here, whoever mounted them, after you click Refresh. Click Mount Image to add one."
                           ItemsSource="{Binding Mounted}" IsReadOnly="True"
                           SelectionChanged="DriveGrid_SelectionChanged" MouseDoubleClick="DriveGrid_MouseDoubleClick"
                           PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">

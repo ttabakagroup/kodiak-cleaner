@@ -19,7 +19,7 @@
 
         <StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <CheckBox x:Name="AutoRun" Margin="0,0,0,14"
-                      Content="Run Them Automatically From Now On, Without Asking" />
+                      Content="Run Them Automatically from Now On, Without Asking" />
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
                     <Button Content="Remind Me Tomorrow" IsCancel="True" Click="Later_Click" />

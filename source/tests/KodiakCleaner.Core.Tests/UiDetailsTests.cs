@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using KodiakCleaner.Core.Appearance;
 using Xunit;
 
@@ -79,8 +79,7 @@ public class UiDetailsTests
     {
         foreach (var file in XamlFiles())
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"Placeholder\.(?:Title|Action)=""([^""{][^""]*)"""))
-                foreach (var word in m.Groups[1].Value.Split(' ').Where(w => w.Length > 3))
-                    Assert.True(char.IsUpper(word[0]), $"{Path.GetFileName(file)}: {m.Groups[1].Value}");
+                Assert.True(TitleCaseTests.IsTitleCase(m.Groups[1].Value), $"{Path.GetFileName(file)}: {m.Groups[1].Value}");
     }
 
     [Fact]
@@ -90,8 +89,7 @@ public class UiDetailsTests
         var vm = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "ArchivesViewModel.cs");
         foreach (var name in new[] { "EmptyTitle", "EmptyAction" })
             foreach (Match m in Regex.Matches(Regex.Match(vm, $@"public string {name} =>[^;]+;").Value, @"""([^""]+)"""))
-                foreach (var word in m.Groups[1].Value.Split(' ').Where(w => w.Length > 3))
-                    Assert.True(char.IsUpper(word[0]), $"{name}: {m.Groups[1].Value}");
+                Assert.True(TitleCaseTests.IsTitleCase(m.Groups[1].Value), $"{name}: {m.Groups[1].Value}");
         var sentences = Regex.Matches(Regex.Match(vm, @"public string EmptyText =>[^;]+;").Value, @"""([^""]+)""").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(3, sentences.Count);
         Assert.All(sentences, t => Assert.True(t.EndsWith('.') && char.IsUpper(t[0]), t));

@@ -145,7 +145,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
             });
             Found = new ObservableCollection<EmptyFolderItem>(list.Select(p => new EmptyFolderItem(p)));
             var where = roots.Count == 1 ? "" : $" in {roots.Count} places";
-            Summary = list.Count == 0 ? $"No empty folders found{where}." : $"Found {list.Count:N0} empty folder(s){where}. Untick any you want to keep.";
+            Summary = list.Count == 0 ? $"No empty folders found{where}." : $"Found {TargetRun.Plural(list.Count, "empty folder")}{where}. Untick any you want to keep.";
         }
         catch (OperationCanceledException) { task.Stopped(); Summary = "Search cancelled."; }
         finally { IsBusy = false; }
@@ -176,7 +176,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
     private async Task RemoveAsync()
     {
         var chosen = Found.Where(f => f.IsChecked).ToList();
-        if (!Dialogs.Delete($"Move {chosen.Count} empty folder(s) to the Recycle Bin?")) return;
+        if (!Dialogs.Delete($"Move {TargetRun.Plural(chosen.Count, "empty folder")} to the Recycle Bin?")) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Moving Folders to the Recycle Bin");
         int moved = 0, skipped = 0;
@@ -202,7 +202,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
             });
             var gone = chosen.Where(f => !Directory.Exists(f.Path)).ToHashSet();
             if (gone.Count > 0) Found = new ObservableCollection<EmptyFolderItem>(Found.Where(f => !gone.Contains(f)));
-            Summary = $"Moved {moved} folder(s) to the Recycle Bin." + (skipped > 0 ? $" {skipped} were skipped (no longer empty, or in use)." : "");
+            Summary = $"Moved {TargetRun.Plural(moved, "folder")} to the Recycle Bin." + (skipped > 0 ? $" {skipped} were skipped (no longer empty, or in use)." : "");
         }
         finally { IsBusy = false; }
     }

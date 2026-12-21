@@ -3,7 +3,7 @@ using Xunit;
 
 namespace KodiakCleaner.Core.Tests;
 
-/// <summary>Run Kodiak Cleaner From the Command Line (Ted, 0.9.23): PATH entry and the kodiak.cmd command.</summary>
+/// <summary>Run Kodiak Cleaner from the Command Line (Ted, 0.9.23): PATH entry and the kodiak.cmd command.</summary>
 public sealed class CommandLinePathTests
 {
     private const string Folder = @"C:\Program Files\Kodiak Cleaner";

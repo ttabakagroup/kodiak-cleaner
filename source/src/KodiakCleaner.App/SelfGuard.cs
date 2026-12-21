@@ -59,7 +59,7 @@ public static class SelfGuard
     /// <summary>Tells the person to use Control Panel, with a button that opens Programs and Features.</summary>
     public static void Explain(string? extra = null)
     {
-        var choice = Dialogs.Choose(MessageKind.Info, "Uninstall Kodiak Cleaner From Control Panel",
+        var choice = Dialogs.Choose(MessageKind.Info, "Uninstall Kodiak Cleaner from Control Panel",
             (extra is null ? "" : extra + "\n\n") + Explanation, null, new[] { "OK", "Open Control Panel" }, 1, 0);
         if (choice != 1) return;
         try { Process.Start(new ProcessStartInfo("control.exe", "appwiz.cpl") { UseShellExecute = true }); }

@@ -31,7 +31,7 @@ public sealed class AboutViewModel : ObservableObject
         {
             var all = KodiakCleaner.Core.Util.ErrorLog.LoadAll();
             if (all.Count == 0) { ReportStatus = "No errors recorded, so there's nothing to save."; return; }
-            if (ErrorReports.SaveZip(all) is { } path) ReportStatus = $"Saved {System.IO.Path.GetFileName(path)} on your Desktop, with {all.Count:N0} error(s).";
+            if (ErrorReports.SaveZip(all) is { } path) ReportStatus = $"Saved {System.IO.Path.GetFileName(path)} on your Desktop, with {TargetRun.Plural(all.Count, "error")}.";
         });
         SendFeedbackCommand = new RelayCommand(() =>
         {
@@ -89,7 +89,11 @@ public sealed class AboutViewModel : ObservableObject
     public string InstalledText => UpdateHistoryService.SelfSummary();
     public string VersionName => AppInfo.VersionName;
     public string Channel => AppInfo.ChannelLabel;
-    public string ReleaseDate => CurrentRelease?.Date ?? "";
+    /// <summary>"· Released Dec 20, 2026", in the same date style as the line under it (polish audit, Ted 2026-12-21: it read
+    /// "Version 0.9.78 Beta 2026-12-20", run together and in another date format).</summary>
+    public string ReleaseDate =>
+        DateTime.TryParseExact(CurrentRelease?.Date, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d)
+            ? $"· Released {d:MMM d, yyyy}" : "";
     /// <summary>Which copy is running: Installed, Portable or Microsoft Store (a chip beside the channel, as Kodiak Snap).</summary>
     public string CopyKind => KodiakCleaner.Core.Util.InstallKinds.CopyLabel(Integration.Kind);
 

@@ -118,7 +118,7 @@ public sealed class Settings
     public bool ShredMenu { get; set; }
     /// <summary>File Shredder's passes: OnePass (default), Dod3 or Dod7.</summary>
     public string ShredLevel { get; set; } = "OnePass";
-    /// <summary>Run Kodiak Cleaner From the Command Line (Ted, 0.9.23): Kodiak Cleaner's folder on this person's PATH. Off by default.</summary>
+    /// <summary>Run Kodiak Cleaner from the Command Line (Ted, 0.9.23): Kodiak Cleaner's folder on this person's PATH. Off by default.</summary>
     public bool CommandLine { get; set; }
     /// <summary>The folder Kodiak Cleaner put on PATH, so off (or a moved copy) removes exactly that entry.</summary>
     public string? CommandLinePathEntry { get; set; }
@@ -134,7 +134,7 @@ public sealed class Settings
     public string? LockHash { get; set; }
     public List<string> LockTools { get; set; } = KodiakCleaner.Core.Guards.KodiakLock.DefaultTools.ToList();
     public int LockRelock { get; set; } = KodiakCleaner.Core.Guards.KodiakLock.DefaultRelock;
-    /// <summary>Unlock With Windows Hello (on by default; only offered when Windows Hello is set up).</summary>
+    /// <summary>Unlock with Windows Hello (on by default; only offered when Windows Hello is set up).</summary>
     public bool LockUseHello { get; set; } = true;
     /// <summary>The Time Guide line at the bottom of each tool page (Ted, 2026-12-09).</summary>
     public bool ShowTimeGuide { get; set; } = true;

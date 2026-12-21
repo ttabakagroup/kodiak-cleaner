@@ -60,7 +60,7 @@ struct BootTimerView: View {
                 .frame(width: 320)
             }
             HStack(spacing: 12) {
-                Text("Started With the Mac").font(theme.display(17)).foregroundStyle(theme.text)
+                Text("Started with the Mac").font(theme.display(17)).foregroundStyle(theme.text)
                 Spacer()
                 LabeledSwitch(title: "Include Your Programs", isOn: $state.includeYours)
                 Button("Open Triggers") { model.page = .triggers }.kcButton(.secondary).help("Turn off a program you don't need on the Triggers page")
