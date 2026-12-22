@@ -16,7 +16,7 @@ PAGES = {"GeneralSettings": "general", "CleaningSettings": "cleaning", "Triggers
          "GuardsSettings": "guards"}
 PAGE_TITLES = [("general", "General"), ("cleaning", "Cleaning"), ("triggers", "Triggers"), ("tools", "Tools"), ("updates", "Updates"),
                ("appearance", "Appearance"), ("supporter", "Supporter"), ("application", "Application"),
-               ("guards", "Guards & Lock")]
+               ("guards", "Guards and Lock")]
 STRING = r'"((?:[^"\\]|\\.)*)"'
 
 

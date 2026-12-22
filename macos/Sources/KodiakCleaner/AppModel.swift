@@ -92,7 +92,7 @@ enum Page: String, CaseIterable {
 }
 
 enum SettingsPage: String, CaseIterable {
-    case general, cleaning, triggers, tools, updates, appearance, supporter, feedback, application, guards, undo, changelog, privacy, terms, developer
+    case general, cleaning, triggers, tools, updates, advanced, appearance, supporter, feedback, application, guards, undo, changelog, privacy, terms, developer
 }
 
 /// A themed pop-up. Risky choices use the danger style, and Cancel stays the default.

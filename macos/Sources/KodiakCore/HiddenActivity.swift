@@ -86,7 +86,7 @@ public enum HiddenActivity {
         "perplexity": ("Perplexity", [screen, files]), "read ai": ("Read AI", [audio, screen]), "rewind": ("Rewind", [screen, audio]),
         "screenpipe": ("Screenpipe", [screen, audio]), "windsurf": ("Windsurf", [files]),
     ]
-    public static let aiWarning = "It looks like these AI tools might be collecting system data or watching what happens on this Mac. Many are tools people use on purpose; please be aware of what each one can see, and remove any you don't recognise."
+    public static let aiWarning = "It looks like these AI tools might be collecting system data or watching what happens on this Mac. Many are tools people use on purpose; please be aware of what each one can see, and remove any you don't recognize."
 
     public struct AiTool: Equatable, Sendable {
         public var name: String, path: String, sees: [String], signs: [String]

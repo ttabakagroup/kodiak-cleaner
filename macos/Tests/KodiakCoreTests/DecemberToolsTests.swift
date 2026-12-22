@@ -263,7 +263,7 @@ final class DecemberToolsTests: XCTestCase {
         let rows = CleaningReports.rows(recs)
         XCTAssertEqual(rows.first?.record.started, "2026-12-05T10:00:00")
         XCTAssertTrue(rows.first?.muchMore ?? false)
-        XCTAssertEqual(CleaningReports.resultText(rows[0].record), "Finished With Problems")
+        XCTAssertEqual(CleaningReports.resultText(rows[0].record), "Finished with Problems")
         XCTAssertEqual(CleaningReports.sourceText(rows[0].record), "Scheduled Cleaning")
         XCTAssertEqual(CleaningReports.sourceText(recs[0]), "Cleaner Page")
         let (earlier, changes) = CleaningReports.compare(recs, recs[4])

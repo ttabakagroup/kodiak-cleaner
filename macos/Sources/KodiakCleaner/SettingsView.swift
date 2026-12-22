@@ -2,8 +2,8 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
-/// Settings, with its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact & Feedback, then
-/// Protect (Application, Guards & Lock, Undo Center), then Help
+/// Settings, with its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact and Feedback, then
+/// Protect (Application, Guards and Lock, Undo Center), then Help
 /// (Changelog, Privacy Policy, Terms of Use), and Developer last in development builds.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -11,21 +11,25 @@ struct SettingsView: View {
 
     private var entries: [(SettingsPage?, String, String)] {
         var list: [(SettingsPage?, String, String)] = [
-            (nil, "Settings", ""),
+            // The same pages, names and headings as Windows' Settings (polish audit, Ted 2026-12-22): no heading over the first
+            // group, then Personalize, Protect and Help. Triggers and Changelog are the Mac's own (Windows has no Triggers and
+            // shows its changelog in About).
             (.general, "General", "gearshape"),
             (.cleaning, "Cleaning", "sparkles"),
-            (.triggers, "Triggers", "bolt.horizontal.circle"),
             (.tools, "Tools", "sidebar.left"),
+            (.triggers, "Triggers", "bolt.horizontal.circle"),
             (.updates, "Updates", "arrow.down.circle"),
+            (.advanced, "Advanced", "slider.horizontal.3"),
+            (nil, "Personalize", ""),
             (.appearance, "Appearance", "paintpalette"),
             (.supporter, "Supporter", "heart"),
-            (.feedback, "Contact & Feedback", "envelope"),
             (nil, "Protect", ""),
-            (.application, "Application", "folder"),
-            (.guards, "Guards & Lock", "lock.shield"),
+            (.application, "Backups", "folder"),
+            (.guards, "Guards and Lock", "lock.shield"),
             (.undo, "Undo Center", "arrow.uturn.backward.circle"),
             (nil, "Help", ""),
             (.changelog, "Changelog", "clock.arrow.circlepath"),
+            (.feedback, "Contact and Feedback", "envelope"),
             (.privacy, "Privacy Policy", "hand.raised"),
             (.terms, "Terms of Use", "doc.text"),
         ]
@@ -195,7 +199,8 @@ struct SettingsView: View {
         case .appearance: AppearanceSettings()
         case .supporter: SupporterSettings()
         case .feedback: FeedbackSettings()
-        case .application: ApplicationSettings()
+        case .application: ApplicationSettings(advanced: false)
+        case .advanced: ApplicationSettings(advanced: true)
         case .guards: GuardsSettings()
         case .undo: UndoView(embedded: true)
         case .changelog:
@@ -392,7 +397,7 @@ private struct GeneralSettings: View {
     }
 }
 
-/// Application (Windows 0.9.57's Settings > Application): where Kodiak Cleaner keeps its files, your settings, and Reset.
+/// Application (Windows 0.9.57's Settings > Backups): where Kodiak Cleaner keeps its files, your settings, and Reset.
 /// Use Defaults and Reset All Settings: every setting back to its default, nothing deleted.
 @MainActor
 private func useDefaults(_ model: AppModel) {
@@ -404,12 +409,25 @@ private func useDefaults(_ model: AppModel) {
     })
 }
 
+/// Backups (key .application) and Advanced (Safe Mode, Reset to Default), split as Windows' Settings (polish audit, 2026-12-22).
 private struct ApplicationSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
+    let advanced: Bool
 
     var body: some View {
-        PageHeader(title: "Application", subtitle: "Your settings, backups and history, and where they're kept.")
+        if advanced {
+            PageHeader(title: "Advanced", subtitle: "Options for people who know what they need, and Reset to Default.")
+            safeModeCard
+            resetCard
+        } else {
+            PageHeader(title: "Backups", subtitle: "Your settings, backups, logs and reports, and how long they're kept.")
+            backupsCard
+            settingsCard
+        }
+    }
+
+    private var backupsCard: some View {
         // Open Folder beside the title, where they're kept underneath (as Windows, Ted 2026-12-14).
         Card(title: "Backups, Logs and Reports", subtitle: "Settings, backups and history stay in your own Library folder.",
              titleButton: ("Open Folder", { model.openFolder(Paths.data) })) {
@@ -451,8 +469,11 @@ private struct ApplicationSettings: View {
                 }
             }
         }
-        // Safe Mode (Ted, 2026-12-20, as Windows 0.9.78 Settings > Advanced and Linux 0.8.52): one touch to restart with the risky settings
-        // paused, the Start in Safe Mode switch, and Safe Mode by itself after start-up crashes. Rules in KodiakCore/SafeMode.swift.
+    }
+
+    // Safe Mode (Ted, 2026-12-20, as Windows 0.9.78 Settings > Advanced and Linux 0.8.52): one touch to restart with the risky settings
+    // paused, the Start in Safe Mode switch, and Safe Mode by itself after start-up crashes. Rules in KodiakCore/SafeMode.swift.
+    private var safeModeCard: some View {
         Card(title: "Safe Mode", subtitle: "Kodiak Cleaner's own Safe Mode, not the Mac's. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first.") {
             HStack(spacing: 12) {
                 if SafeMode.active {
@@ -468,6 +489,9 @@ private struct ApplicationSettings: View {
             SwitchRow(title: "Turn On Safe Mode After Crashes", help: "When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start is in Safe Mode by itself. After any other unexpected close it asks first.",
                       isOn: $model.settings.safeModeAfterCrashes)
         }
+    }
+
+    private var settingsCard: some View {
         Card(title: "Your Settings", subtitle: "All settings are saved in one file in your own Library folder.") {
             PickerRow(title: "Back Up Settings", help: "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first.") {
                 HStack(spacing: 12) {
@@ -499,6 +523,9 @@ private struct ApplicationSettings: View {
             }
             fileRow("Settings File", Paths.appSupport)
         }
+    }
+
+    private var resetCard: some View {
         Card(title: "Reset to Default", subtitle: "Puts every setting back to how it was at first. Nothing is deleted: your supporter code, history, backups and Your Own Folders stay. Use Defaults at the bottom of the Settings list does the same.") {
             Button("Reset All Settings") { useDefaults(model) }
             .kcButton(.danger)
@@ -1182,7 +1209,7 @@ private struct FeedbackSettings: View {
     @State private var errorStatus = ""
 
     var body: some View {
-        PageHeader(title: "Contact & Feedback", subtitle: "Questions, bugs and ideas go straight to Ted.")
+        PageHeader(title: "Contact and Feedback", subtitle: "Questions, bugs and ideas go straight to Ted.")
         VStack(alignment: .leading, spacing: 12) {
             if AppInfo.channel == "beta" {
                 Text("You're using a beta. Your reports shape the next release.").foregroundStyle(theme.accentText)

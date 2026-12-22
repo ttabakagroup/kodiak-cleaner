@@ -74,7 +74,7 @@ struct KodiakCleanerApp: App {
             CommandGroup(replacing: .help) {
                 Button("Getting Started") { model.page = .home }
                 Button("Changelog") { model.showSettings(.changelog) }
-                Button("Contact & Feedback") { model.showSettings(.feedback) }
+                Button("Contact and Feedback") { model.showSettings(.feedback) }
             }
         }
     }

@@ -140,7 +140,7 @@ struct SafeModeView: View {
                  ? SafeMode.bannerText(SafeMode.reason, paused: SafeMode.stillPaused.count,
                                        likely: SafeMode.stillPaused.filter(\.changedRecently).count)
                     + " Tick Keep It Off for any you want to stay off after Restart Normally."
-                 : "Kodiak Cleaner isn't in Safe Mode now. Restart in Safe Mode (Settings > Application) pauses the settings that draw effects or run in the background for one run.")
+                 : "Kodiak Cleaner isn't in Safe Mode now. Restart in Safe Mode (Settings > Advanced) pauses the settings that draw effects or run in the background for one run.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {

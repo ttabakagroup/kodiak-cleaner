@@ -43,12 +43,12 @@ enum SettingsIndex {
         (.application, false, "Keep Backups For", "How long settings, Hosts File, Network Repair, Triggers and other backups are kept. Older ones are deleted when Kodiak Cleaner starts; the newest of each kind always stays. Forever keeps them all."),
         (.application, false, "Keep Reports and Logs For", "How long Kodiak Cleaner keeps each tool's reports (Open Reports on each tool) and the record of each cleaning (Cleaner, Cleaning Reports). Older ones are deleted when Kodiak Cleaner starts and when the next one is saved; nothing is kept longer than 90 days. The monthly activity log isn't affected."),
         (.application, false, "Where They're Kept", ""),
-        (.application, true, "Safe Mode", "Kodiak Cleaner's own Safe Mode, not the Mac's. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first."),
-        (.application, false, "Start in Safe Mode", "Every start is in Safe Mode until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts."),
-        (.application, false, "Turn On Safe Mode After Crashes", "When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start is in Safe Mode by itself. After any other unexpected close it asks first."),
+        (.advanced, true, "Safe Mode", "Kodiak Cleaner's own Safe Mode, not the Mac's. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first."),
+        (.advanced, false, "Start in Safe Mode", "Every start is in Safe Mode until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts."),
+        (.advanced, false, "Turn On Safe Mode After Crashes", "When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start is in Safe Mode by itself. After any other unexpected close it asks first."),
         (.application, true, "Your Settings", "All settings are saved in one file in your own Library folder."),
         (.application, false, "Back Up Settings", "Saves a copy of your settings in Backups. Restore Settings puts the newest one back; your current settings are backed up first."),
-        (.application, true, "Reset to Default", "Puts every setting back to how it was at first. Nothing is deleted: your supporter code, history, backups and Your Own Folders stay. Use Defaults at the bottom of the Settings list does the same."),
+        (.advanced, true, "Reset to Default", "Puts every setting back to how it was at first. Nothing is deleted: your supporter code, history, backups and Your Own Folders stay. Use Defaults at the bottom of the Settings list does the same."),
         (.cleaning, true, "Automatic Cleaning", "Cleanings that run without opening a window."),
         (.cleaning, false, "Clean When You Sign In", "Cleans the Cleaner's ticked items each time you sign in to your Mac."),
         (.cleaning, true, "Cookies to Keep", "Sites you stay signed in to when the Cleaner clears browser cookies. Every other site's cookies are removed; these sites and their subdomains keep theirs. Safari's cookies can't be cleared one site at a time, so Safari's Cookies item is skipped while this list has sites."),
@@ -140,7 +140,7 @@ enum SettingsIndex {
             .map { SettingsFilter.Entry(isCard: $0.isCard, title: $0.title, text: $0.text) }, related: related)
     }
 
-    static let pageTitles: [SettingsPage: String] = [.general: "General", .cleaning: "Cleaning", .triggers: "Triggers", .tools: "Tools", .updates: "Updates", .appearance: "Appearance", .supporter: "Supporter", .application: "Application", .guards: "Guards & Lock"]
+    static let pageTitles: [SettingsPage: String] = [.general: "General", .cleaning: "Cleaning", .triggers: "Triggers", .tools: "Tools", .updates: "Updates", .appearance: "Appearance", .supporter: "Supporter", .application: "Backups", .advanced: "Advanced", .guards: "Guards and Lock"]
 
     /// What the Settings search lists (SettingsSearch, as the Windows edition): each page, each switch with its card,
     /// and each card with no switches in it.

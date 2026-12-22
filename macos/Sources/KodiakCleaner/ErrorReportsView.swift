@@ -117,7 +117,7 @@ struct ErrorOfferView: View {
     }
 }
 
-/// Settings > Contact & Feedback > Open Error Reports: every recorded error, newest first, and the report for the highlighted rows
+/// Settings > Contact and Feedback > Open Error Reports: every recorded error, newest first, and the report for the highlighted rows
 /// (or all of them). Save as ZIP is the one-touch button; Copy, Send and Delete sit beside it and on the right-click menu.
 struct ErrorReportsView: View {
     @EnvironmentObject var model: AppModel

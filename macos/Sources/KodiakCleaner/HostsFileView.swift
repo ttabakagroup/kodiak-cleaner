@@ -107,7 +107,7 @@ struct HostsFileView: View {
             HStack(spacing: 12) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
                 Spacer()
-                Button("Open Backups Folder") {
+                Button("Open Backups") {
                     try? FileManager.default.createDirectory(atPath: HostsFile.backupsFolder, withIntermediateDirectories: true)
                     NSWorkspace.shared.open(URL(fileURLWithPath: HostsFile.backupsFolder))
                 }.kcButton(.secondary)

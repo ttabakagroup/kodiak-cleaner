@@ -19,7 +19,7 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
 ## Privacy and Safety
 - No telemetry, analytics, crash reporting, ads, upsells, accounts or background services. No network code at all except
   `KodiakCore/UpdateCheck.swift` and `KodiakCore/UsageReport.swift` (`tests/check_source.py` fails on URLSession and friends anywhere else).
-- Usage and log reports (Ted, 2026-12-11, as Windows 0.9.67 / Linux 0.8.46): Contact & Feedback > Send a Report Directly opens
+- Usage and log reports (Ted, 2026-12-11, as Windows 0.9.67 / Linux 0.8.46): Contact and Feedback > Send a Report Directly opens
   `ReportView` (SheetKind.report) with every word that will be sent; only its Send button calls `UsageReport.send` (POST JSON to
   www.kodiakcleaner.app/api/report, platform "Mac", which emails Ted and keeps nothing). Counts (pages, tools via DueTools.record,
   days) live in Usage.json and are never sent on their own. Keep the wording and report layout the same as Windows and Linux. Links open in the
@@ -127,7 +127,7 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   `ToolGroups.matches`), Favorites (`SidebarOrder`, right-click to add/remove), Tools under `ToolGroups` headings A to Z
   (Group the Tools off: A to Z), right-click Hide from Sidebar (Settings > Tools brings them back), then System Information,
   Settings and About. New pages go in `Page.tools` with a key in `ToolGroups.byKey` and keywords. Settings has
-  its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact & Feedback, Help (Changelog, Privacy Policy,
+  its own sidebar: General, Cleaning, Triggers, Tools, Appearance, Supporter, Contact and Feedback, Help (Changelog, Privacy Policy,
   Terms of Use), Developer last in development builds only.
 - Settings footer: `Copyright © <year> TED TABAKA.` then `Free and open source under the MIT License.`
 - Name: "Kodiak Cleaner for Mac" in full, "Kodiak Cleaner" in running text and as the app's name in Finder and the Dock; never
@@ -145,7 +145,7 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   off. Reset All Settings starts `launchCount` again (Ted, 0.8.2); Supporters stay off. Keep the wording identical to Windows and Linux. Never say "donate" or "donation" in user-facing text (Ted, 2026-10-24, 0.8.13): Supporter perks make it a purchase, not a gift; say "Support on Ko-fi", "please consider supporting Kodiak Cleaner". Internal names (`Donation`, `showDonationPrompt`) stay. Getting Started's features list (`features` in HomeAbout.swift) stays A to Z and current.
 
 ## Feedback and Support
-- Contact & Feedback: four accent buttons (Send Feedback, Report a Bug, Request a Feature, Security) open the website's
+- Contact and Feedback: four accent buttons (Send Feedback, Report a Bug, Request a Feature, Security) open the website's
   contact form in the browser (`Feedback.link`): https://www.kodiakcleaner.app/contact/?topic=<General Feedback | Bug Report |
   Feature Request | Security>&version=<"0.8.1 Dev (Mac)">, percent-encoded. Copy Details copies the Details, which never
   contain files, folders, user names or findings.
@@ -194,7 +194,7 @@ RunningTasks.current() reads each page's busy state: a new long job must be adde
 ## Resource Watch Hidden Activity
 Core `HiddenActivity.swift` (pure: miners, AI list, unseen use, ShortRuns, runs files, OnAndOff, explain, findHidden, newServices, OwnUseGuard, report HTML), app `HiddenActivityView.swift` (HiddenActivityWatch reads launchctl/lsof/codesign off the main thread; checks 2 min after start and every 6 h) and the ResourceRecorder in `ResourceWatchView.swift`. Same design as Windows `HiddenActivity*` and Linux `core/hidden_activity.py`; change all three together. Rows whose program starts with "_" (like `_unseen`) are special and skipped by program lists and trends.
 
-## Guards & Lock
+## Guards and Lock
 Ted 2026-12-20 (as Windows 0.9.78 and Linux 0.8.52): KodiakCore/Guards.swift (ChoiceGuards, GuardState in Backups/Guards/guards.json,
 HostsGuard, BrowserGuard, KodiakLock with CommonCrypto PBKDF2 in the Windows/Linux hash format; GuardsTests) and GuardsView.swift
 (ChoiceGuardWatch: 60 s then every 10 min; LockGate in AppModel.page's didSet and startPage; LockView sheet with Touch ID / Mac password
