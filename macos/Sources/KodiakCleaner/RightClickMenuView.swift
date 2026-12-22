@@ -120,8 +120,8 @@ struct RightClickMenuView: View {
                 }
             }
             HStack(spacing: 12) {
-                Button("Turn Off") { state.set(ticked, on: false) }.kcButton(.primary).disabled(!ticked.contains { $0.on } || state.busy)
                 Button("Turn On") { state.set(ticked, on: true) }.kcButton(.secondary).disabled(!ticked.contains { !$0.on } || state.busy)
+                Button("Turn Off") { state.set(ticked, on: false) }.kcButton(.primary).disabled(!ticked.contains { $0.on } || state.busy)   // main last
                 Spacer()
                 let mine = state.entries.filter(\.canChange)
                 Caption(state.busy ? "Changing…" : "\(plural(mine.count, "entry", "entries")) of yours, \(mine.filter { !$0.on }.count) off"

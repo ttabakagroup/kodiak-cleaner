@@ -238,6 +238,7 @@ enum MenuBarAnswer {
     static func show(_ kind: NoticeKind, _ text: String) {
         ActivityLog.log("Notifications", "Menu bar pop-up (\(kind.rawValue)): \(text)")
         shown += 1
+        Announcer.say(text)  // the pop-up never takes focus (WCAG 4.1.3)
         let root = Themed {
             MenuBarAnswerView(kind: kind, text: text, id: shown) { close() }
         }

@@ -202,12 +202,13 @@ struct MassRenameView: View {
             }
             .tickDragOutline(drag, theme: theme)
             HStack(spacing: 12) {
-                Button("Rename") { state.rename() }.kcButton(.primary).disabled(state.working || state.ready == 0)
                 Button("Undo Last Rename") { state.undo() }.kcButton(.secondary).disabled(state.working || !state.canUndo)
                 OpenReportsButton(tool: "Mass Rename", help: "Every rename and undo saves a report here")
                 Spacer()
                 Text("\(plural(state.ready, "file")) ready to rename" + (state.problems > 0 ? ", \(state.problems) with a problem" : ""))
                     .font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                // The filled main button last on the right, as Windows (speed and design audit, 2026-12-22).
+                Button("Rename") { state.rename() }.kcButton(.primary).disabled(state.working || state.ready == 0)
             }
         }
         .padding(28)

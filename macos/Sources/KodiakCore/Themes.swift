@@ -304,7 +304,95 @@ public enum Themes {
             table.merge(accentTokens(base, table: table, dark: dark)) { _, new in new }
             if scheme != "classic" { table["row_hover"] = table["accent_tint"] }
         }
-        return nightLight > 0 ? Themes.nightLight(table, level: nightLight) : table
+        let lit = nightLight > 0 ? Themes.nightLight(table, level: nightLight) : table
+        return readableTokens(lit, dark: dark)
+    }
+
+    public static let readableText = ["text", "muted", "link", "accent_text", "warn_text", "danger"]
+    public static let readableGrounds = ["bg", "surface", "surface_alt", "row_alt", "row_hover", "accent_tint"]
+
+    /// Text 4.5:1 on every ground it sits on, selected and hovered rows included (WCAG 2.1 audit, Ted 2026-12-22; the same rule as
+    /// Windows' Core ReadableColors and the Linux edition's themes.readable_tokens). A text color under 4.5:1 is darkened (light)
+    /// or lightened (dark and medium) only as far as it takes; one that passes is kept exactly. A very bright picked color can make
+    /// a tint no text reads on, so the tint gets fainter until one does. Labels on button and success fills get 4.5:1, and
+    /// ticked boxes keep 3:1 on a card.
+    /// The color within 16 steps per channel of a #RRGGBB color that meets ok, closest first (Windows' ReadableColors.Nearest).
+    static func nearest(_ color: String, _ ok: (String) -> Bool) -> String? {
+        let c = parse(color)
+        let r0 = Int(c.r), g0 = Int(c.g), b0 = Int(c.b)
+        var best: String?
+        var bestDistance = Int.max
+        for dr in -16...16 {
+            for dg in -16...16 {
+                for db in -16...16 {
+                    let distance = abs(dr) + abs(dg) + abs(db)
+                    if distance >= bestDistance { continue }
+                    let r = r0 + dr, g = g0 + dg, b = b0 + db
+                    if r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255 { continue }
+                    let candidate = String(format: "#%02X%02X%02X", r, g, b)
+                    if ok(candidate) {
+                        best = candidate
+                        bestDistance = distance
+                    }
+                }
+            }
+        }
+        return best
+    }
+
+    public static func readableTokens(_ input: [String: String], dark: Bool) -> [String: String] {
+        var table = input
+        guard let surface = table["surface"], parse(surface).a >= 1 else { return table }
+        for _ in 0..<12 {
+            let grounds = readableGrounds.compactMap { table[$0] }.map { over($0, surface) }
+            var missed = false
+            for key in readableText {
+                guard let value = table[key], parse(value).a >= 1 else { continue }
+                var against = grounds
+                if key == "warn_text", let warnBg = table["warn_bg"] { against.append(over(warnBg, surface)) }
+                let old = over(value, surface)
+                let shade = fit(old, against: against, need: 4.5, darker: !dark)
+                if against.allSatisfy({ contrast(shade, $0) >= 4.5 }) {
+                    if shade != old.uppercased() { table[key] = shade }
+                } else {
+                    missed = true
+                }
+            }
+            if !missed { break }
+            for key in ["accent_tint", "row_hover"] {
+                guard let value = table[key] else { continue }
+                let c = parse(value)
+                if c.a < 1 {
+                    table[key] = String(format: "rgba(%d,%d,%d,%.2f)", Int(c.r), Int(c.g), Int(c.b), max(0.04, c.a - 0.03))
+                }
+            }
+        }
+        for (labelKey, fillKey) in [("on_primary", "primary"), ("danger_fg", "danger_bg")] {
+            guard let label = table[labelKey], let fill = table[fillKey], parse(fill).a >= 1, contrast(label, fill) < 4.5 else { continue }
+            let lightLabel = contrast(label, "#000000") > contrast(label, "#FFFFFF")
+            let moved = fit(fill, against: [label], need: 4.5, darker: lightLabel)
+            if contrast(label, moved) >= 4.5 { table[fillKey] = moved }
+        }
+        if let success = table["success"], let onSuccess = table["on_success"], parse(success).a >= 1, parse(onSuccess).a >= 1 {
+            let fill0 = success.uppercased(), label0 = onSuccess.uppercased()
+            let lightLabel = contrast(label0, "#000000") > contrast(label0, "#FFFFFF")
+            var fill = fit(fill0, against: [surface], need: 3, darker: !dark)
+            let label = fit(label0, against: [fill], need: 4.5, darker: !lightLabel)
+            if contrast(label, fill) < 4.5 {
+                let moved = fit(fill, against: [label], need: 4.5, darker: lightLabel)
+                if contrast(moved, surface) >= 3 {
+                    fill = moved
+                } else if let near = nearest(fill, { contrast($0, label) >= 4.5 && contrast($0, surface) >= 3 }) {
+                    // The room between both needs can be narrower than one lightness step (Glacier light, Warmest Night Light).
+                    fill = near
+                }
+            }
+            if contrast(label, fill) >= 4.5 || contrast(label, fill) > contrast(label0, fill0) {
+                table["success"] = fill
+                table["on_success"] = label
+            }
+        }
+        return table
     }
 
     /// The color a swatch shows: the shade that accent gives in this scheme and mode.

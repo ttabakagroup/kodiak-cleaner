@@ -449,7 +449,8 @@ struct ArchivesView: View {
                             .background(on ? theme.accentTint : Color.clear)
                             .contentShape(Rectangle())
                             .onTapGesture { state.go(path) }
-                            .accessibilityAddTraits(on ? .isSelected : [])
+                            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                            .accessibilityAction { state.go(path) }
                     }
                 }
             }

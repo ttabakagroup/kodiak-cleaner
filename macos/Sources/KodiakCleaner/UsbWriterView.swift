@@ -30,7 +30,7 @@ final class UsbWriterState: ObservableObject {
     @Published var hash = ""
     @Published var busy = false
     @Published var fraction: Double?
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     private var stop: WipeStop?
 
     init() { simple = AppModel.shared.startsSimple("usbwriter") }

@@ -12,7 +12,7 @@ final class DriveHealthState: ObservableObject {
     @Published var checked: [Checked] = []
     @Published var selected: String?
     @Published var busy = false
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     @Published var deepDisk = ""
     @Published var deepProgress: DriveHealth.SurfaceResult?
     @Published var compareWith = ""
@@ -552,6 +552,7 @@ struct DriveHealthView: View {
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(row.0 == selected ? .isSelected : [])
+                        .accessibilityAction { pick(row.0) }
                 }
                 if rows.isEmpty { Caption(empty).padding(14).frame(maxWidth: .infinity, alignment: .leading) }
             }

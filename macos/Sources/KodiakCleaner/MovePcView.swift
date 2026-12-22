@@ -258,14 +258,15 @@ struct MovePcView: View {
         VStack(alignment: .leading, spacing: 14) {
             Card(title: "On Your Old PC", subtitle: "Saves one ZIP with the full record of this Mac (Everything on This PC), your Wi-Fi network names, a list of your apps and Kodiak Cleaner's settings and backups. Nothing is uploaded.") {
                 HStack(spacing: 12) {
-                    Button("Make a Move Kit") { state.make() }.kcButton(.primary).disabled(state.making)
-                    OpenReportsButton(tool: "Move to a New PC", help: "Every kit, restore and Wi-Fi add saves a report here (never passwords)")
                     if state.making { ProgressView().controlSize(.small) }
                     Caption(state.makeStatus)
                     Spacer(minLength: 0)
                     if !state.saved.isEmpty {
                         Button("Open File Location") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: state.saved)]) }.kcButton(.secondary)
                     }
+                    OpenReportsButton(tool: "Move to a New PC", help: "Every kit, restore and Wi-Fi add saves a report here (never passwords)")
+                    // The filled main button last on the right, as Windows (speed and design audit, 2026-12-22).
+                    Button("Make a Move Kit") { state.make() }.kcButton(.primary).disabled(state.making)
                 }
                 Caption(state.step.isEmpty ? saveToText : state.step)
             }

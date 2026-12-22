@@ -22,7 +22,7 @@ final class ShredderState: ObservableObject {
     @Published var selection = Set<String>()
     @Published var working = false
     @Published var fraction = 0.0
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     @Published var quickAction = FileShredder.quickActionExists()
     private var stop: Flag?
 

@@ -12,7 +12,7 @@ final class NetworkRepairState: ObservableObject {
     @Published var loaded = false
     @Published var reading = false
     @Published var repairing = false
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     /// The steps Repair the Network runs; saved in the settings as they change (Windows 0.9.77).
     @Published var ticked = NetworkRepair.startTicks(AppModel.shared.settings.networkRepairSteps) {
         didSet { AppModel.shared.settings.networkRepairSteps = NetworkRepair.plan(ticked) }
@@ -122,17 +122,18 @@ struct NetworkRepairView: View {
     var body: some View {
         PageScroll {
             PageHeader(title: "Network Repair", subtitle: "Connected but no internet, or sites that won't open? One click tests the connection, runs macOS's own network fixes and tests again. The settings they change are backed up first.")
+            // As Windows (speed and design audit, 2026-12-22): what it found on the left, the filled main button last on the right.
             HStack(spacing: 12) {
-                Button("Repair the Network (\(NetworkRepair.setName(state.ticked)))") { state.repair(NetworkRepair.plan(state.ticked)) }
-                    .kcButton(.primary).help(NetworkRepair.setTip(state.ticked))
-                    .disabled(state.repairing || state.testing || state.ticked.isEmpty)
-                Button("Test the Network") { state.test(report: true) }.kcButton(.secondary)
-                    .disabled(state.repairing || state.testing)
-                    .help("Checks the adapter, address, router, DNS, website names and the internet without changing anything")
-                OpenReportsButton(tool: "Network Repair", help: "Every test and repair saves a report here")
                 if state.repairing || state.testing { ProgressView().controlSize(.small) }
                 Caption(state.status)
                 Spacer(minLength: 0)
+                OpenReportsButton(tool: "Network Repair", help: "Every test and repair saves a report here")
+                Button("Test the Network") { state.test(report: true) }.kcButton(.secondary)
+                    .disabled(state.repairing || state.testing)
+                    .help("Checks the adapter, address, router, DNS, website names and the internet without changing anything")
+                Button("Repair the Network (\(NetworkRepair.setName(state.ticked)))") { state.repair(NetworkRepair.plan(state.ticked)) }
+                    .kcButton(.primary).help(NetworkRepair.setTip(state.ticked))
+                    .disabled(state.repairing || state.testing || state.ticked.isEmpty)
             }
             Card(title: "Your Connection") {
                 Text(state.loaded ? NetworkRepair.summary(state.found) : "Reading your network adapters…")

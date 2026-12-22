@@ -288,8 +288,8 @@ struct TimeGuideBar: View {
         var parts = rules.prefix(Self.shown).map { rule -> String in
             var text = "\(rule.name): \(rule.estimate)"
             if let mine = StepTimes.shared.summary(rule.key) {
-                text += mine.runs == 1 ? " · Yours: \(StepTime.clock(mine.last)) last time"
-                                       : " · Yours: \(StepTime.clock(mine.average)) on average (\(mine.runs) runs)"
+                text += mine.runs == 1 ? " · Yours: \(StepTime.said(mine.last)) last time"
+                                       : " · Yours: \(StepTime.said(mine.average)) on average (\(mine.runs) runs)"
             }
             return text
         }

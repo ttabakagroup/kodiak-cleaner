@@ -28,6 +28,9 @@ public enum StepTime {
         return lo == hi ? "Usually about \(hi)" : "Usually about \(lo) to \(hi)"
     }
 
+    /// A time said in a sentence: "under a second" below one (as Windows' StepTimes.Said, speed and design audit 2026-12-22).
+    public static func said(_ seconds: Double) -> String { seconds < 1 ? "under a second" : clock(seconds) }
+
     /// "0:42", "12:05", "1:02:03".
     public static func clock(_ seconds: Double) -> String {
         let s = max(0, Int(seconds.rounded()))
@@ -96,17 +99,17 @@ public final class StepTimes: @unchecked Sendable {
     /// "On this Mac: 2:30 on average (2 runs), 3:20 last time"; "" before the first run.
     public static func text(_ s: Summary?) -> String {
         guard let s else { return "" }
-        return s.runs == 1 ? "On this Mac it took \(StepTime.clock(s.last)) last time"
-                           : "On this Mac: \(StepTime.clock(s.average)) on average (\(s.runs) runs), \(StepTime.clock(s.last)) last time"
+        return s.runs == 1 ? "On this Mac it took \(StepTime.said(s.last)) last time"
+                           : "On this Mac: \(StepTime.said(s.average)) on average (\(s.runs) runs), \(StepTime.said(s.last)) last time"
     }
 
     /// After a run: "Took 2:50, 22 s faster than your average (3:12)". The first run only says how long it took (Ted).
     public static func compare(_ took: Double, _ before: Summary?) -> String {
-        let out = "Took \(StepTime.clock(took))"
+        let out = "Took \(StepTime.said(took))"
         guard let before else { return out + " (the first time on this Mac, so there's nothing to compare with yet)" }
         let diff = took - before.average
-        if abs(diff) <= 3 || abs(diff) <= before.average * 0.05 { return out + ", about your usual (\(StepTime.clock(before.average)))" }
-        return out + ", \(StepTime.short(abs(diff))) \(diff < 0 ? "faster" : "slower") than your average (\(StepTime.clock(before.average)))"
+        if abs(diff) <= 3 || abs(diff) <= before.average * 0.05 { return out + ", about your usual (\(StepTime.said(before.average)))" }
+        return out + ", \(StepTime.short(abs(diff))) \(diff < 0 ? "faster" : "slower") than your average (\(StepTime.said(before.average)))"
     }
 
     /// A spreadsheet runs cells that start with = + - @ as formulas; a leading ' keeps them text (as Windows' CsvCell).

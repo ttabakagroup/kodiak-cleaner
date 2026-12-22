@@ -78,13 +78,14 @@ struct ProgramUpdatesView: View {
                 }
             }
             HStack(spacing: 12) {
-                Button { state.update(state.upgrades) } label: { Label("Update All", systemImage: "arrow.down.circle") }
-                    .kcButton(.primary).disabled(!allowed || state.busy || state.upgrades.isEmpty)
                 Button("Update Selected") { state.update(ticked) }.kcButton(.secondary).disabled(!allowed || state.busy || ticked.isEmpty)
                 Spacer()
                 Caption(state.summary)
-                Button("Check for Updates") { state.check() }.kcButton(.secondary).disabled(!allowed || state.busy)
                 OpenReportsButton(tool: "Program Updates", help: "Every update run saves a report here")
+                Button("Check for Updates") { state.check() }.kcButton(.secondary).disabled(!allowed || state.busy)
+                // Update All, the filled main button, last on the right, as Windows (speed and design audit, 2026-12-22).
+                Button { state.update(state.upgrades) } label: { Label("Update All", systemImage: "arrow.down.circle") }
+                    .kcButton(.primary).disabled(!allowed || state.busy || state.upgrades.isEmpty)
             }
             HStack(spacing: 0) {
                 Text("").frame(width: 30)

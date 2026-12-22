@@ -297,6 +297,7 @@ struct TaskManagerView: View {
         .help(p.path)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAction { state.selected = p.pid }
         .contextMenu {
             Button("End Task") { state.end(p, force: false) }.disabled(!canEnd)
             Button("Force End") { state.end(p, force: true) }.disabled(!canEnd)

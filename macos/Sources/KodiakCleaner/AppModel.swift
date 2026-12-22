@@ -256,7 +256,7 @@ final class AppModel: ObservableObject {
     @Published var findRequest = 0
     @Published var summary = ""
     /// A short line at the bottom of the window (a tool hidden, a drive almost full); goes away after 8 seconds.
-    @Published var notice: String? { didSet { keepNotice() } }
+    @Published var notice: String? { didSet { keepNotice(); if notice != oldValue { Announcer.say(notice ?? "") } } }
     @Published var noticeKind: NoticeKind = .info
     /// Goes up with each notice, so a new one starts its hide time again.
     @Published var noticeID = 0

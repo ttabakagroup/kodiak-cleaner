@@ -47,7 +47,7 @@ final class WiperModel: ObservableObject {
     @Published var reading = false
     @Published var busy = false
     @Published var percent: Double?
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     @Published var listNote = ""
     @Published var rowStatus: [String: String] = [:]
     @Published var started: Date?

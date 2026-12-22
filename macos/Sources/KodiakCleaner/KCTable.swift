@@ -43,6 +43,7 @@ struct KCTable: View {
                             }
                             .accessibilityElement(children: .combine)
                             .accessibilityAddTraits(on ? .isSelected : [])
+                            .accessibilityAction { click(row.0) }  // VoiceOver can pick a row as a click does (WCAG 2.1.1)
                     }
                     if rows.isEmpty {
                         if emptyTitle != nil || emptyAction != nil {
