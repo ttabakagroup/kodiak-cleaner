@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Input;
@@ -58,6 +59,9 @@ public partial class MainWindow : Window
         };
         // Everything that can wait (pop-ups, the update check) waits until the window has been drawn once (0.8.47), so a
         // first start, which is slower while Windows checks the new program, never shows a blank or frozen window.
+        // The page sweep (testing only, KODIAK_PAGE_SWEEP): opens every page and reports errors and timings (before the start-up pop-ups,
+        // which it closes as it goes).
+        ContentRendered += (_, _) => PageSweep.StartIfAsked(this, _vm, DateTime.Now - Process.GetCurrentProcess().StartTime);
         ContentRendered += (_, _) => FirstFrameDrawn();
         ContentRendered += (_, _) => AfterStart(inTray: false);
         // The loading screen follows the window's real place once Windows has put it there.
@@ -162,7 +166,9 @@ public partial class MainWindow : Window
             }
             StateChanged += Opened;
         }
-        else ShowStartPopups();
+        // The page sweep tests pages, so it skips the start-up pop-ups and Ready Tools (each page's first visit is timed cold).
+        else if (!PageSweep.Active) ShowStartPopups();
+        if (PageSweep.Active) return;
         // Ready Tools (Ted, 2026-12-10): the tools likely to be opened next are got ready in the background.
         ReadyToolsService.Start(_vm, Pages);
         // New startup programs are looked for once the start-up pop-ups are out of the way (0.8.53).

@@ -183,6 +183,9 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit, 
     public string SpeedText { get => _speedText; private set => Set(ref _speedText, value); }
 
     private bool _loaded;
+    /// <summary>Drawn first, then filled (audit 2026-12-22).</summary>
+    public bool LoadAfterDrawn => true;
+
     public void EnsureLoaded()
     {
         if (_loaded) return;

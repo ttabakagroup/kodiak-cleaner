@@ -9,80 +9,15 @@ public sealed class MainViewModel : ObservableObject
 {
     public MainViewModel()
     {
-        Cleaner = new CleanerViewModel();
-        Archives = new ArchivesViewModel();
-        // The disc tools (Ted, 0.9.37: each tool stays separate; they were tabs of Archives and Discs).
-        DiscBurner = new DiscBurnerViewModel(Archives.OpenImageFile);
-        UsbWriter = new UsbDrivesViewModel(null, Archives.OpenImageFile);
-        VirtualDrives = new VirtualDrivesViewModel();
-        WindowsImage = new WindowsImageViewModel(null);
-        SectorViewer = new SectorViewerViewModel(null);
-        Registry = new RegistryViewModel();
-        Startup = new StartupViewModel();
-        Programs = new ProgramsViewModel();
-        Duplicates = new DuplicatesViewModel();
-        DiskAnalyzer = new DiskAnalyzerViewModel();
-        DriverCleaner = new DriverCleanerViewModel();
-        EmptyFolders = new EmptyFoldersViewModel();
-        HashChecker = new HashCheckerViewModel();
-        Integrity = new IntegrityCheckViewModel();
-        LargeFiles = new LargeFilesViewModel();
-        MassRename = new MassRenameViewModel();
-        ResourceWatch = new ResourceWatchViewModel();
-        ScheduledTasks = new ScheduledTasksViewModel();
-        SystemInfo = new SystemInfoViewModel();
-        Extensions = new ExtensionsViewModel();
-        Restore = new RestoreViewModel();
-        Wiper = new WiperViewModel();
-        DriveHealth = new DriveHealthViewModel();
-        Integrity.OpenDriveHealth = () => Navigate("drivehealth");
-        DriveHealth.RepairBadBlocks = async letters => { Navigate("integrity"); await Integrity.PrepareBadSectorRepairAsync(letters); };
-        BootTimer = new BootTimerViewModel(Startup, Navigate);
-        Optimize = new OptimizeViewModel();
-        UpdateHistory = new UpdateHistoryViewModel();
-        Checkup = new CheckupViewModel(Navigate, () =>
-        {
-            // Fix What It Can's cleaning: the Cleaner page with the person's own ticks, its safeguards and its report.
-            Navigate("cleaner");
-            if (Cleaner.CleanCommand.CanExecute(null)) Cleaner.CleanCommand.Execute(null);
-        });
-        Checkup.TuneUpSteps = TuneUpStepsAsync;
-        ProgramUpdates = new ProgramUpdatesViewModel();
-        BuiltInApps = new BuiltInAppsViewModel();
-        RightClickMenu = new RightClickMenuViewModel();
-        Services = new ServicesViewModel();
-        HostsFile = new HostsFileViewModel();
-        PrivacySwitches = new PrivacySwitchesViewModel(HostsFile);
-        Apps = new AppsViewModel(BuiltInApps, ProgramUpdates);
-        Apps.TabChanged += k => { if (CurrentContent == Apps) Elevation.CurrentPage = k; };
-        PrivacySwitches.TabChanged += k => { if (CurrentContent == PrivacySwitches) Elevation.CurrentPage = k; };
-        Fonts = new FontsViewModel();
-        CrashWake = new CrashWakeViewModel();
-        DriverBackup = new DriverBackupViewModel();
-        FileShredder = new FileShredderViewModel();
-        MovePc = new MovePcViewModel();
-        NetworkRepair = new NetworkRepairViewModel();
-        WindowsUpdateRepair = new WindowsUpdateRepairViewModel();
-        Recovery = new RecoveryViewModel();
-        Archives.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
-        Archives.WriteToUsb = (path, bootable) =>
-        {
-            Navigate("usbwriter");
-            if (path is null) return;
-            UsbWriter.IsBootable = UsbWriter.IsBootable || bootable;
-            UsbWriter.ImagePath = path;
-        };
-        Archives.MountImage = path => { Navigate("virtualdrives"); return VirtualDrives.MountAsync(path); };
-        VirtualDrives.BrowseImage = path => { Navigate("archives"); _ = Archives.OpenPathAsync(path); };
-        DiskAnalyzer.FindLargeFiles = folder => { Navigate("largefiles"); LargeFiles.SearchIn(folder); };
-        Startup.ShowStartupTasks = () => { Navigate("tasks"); ScheduledTasks.ShowStartupTasks(); };
-        Programs.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
-        TaskManager = new TaskManagerViewModel(Navigate, id => { Navigate("resources"); ResourceWatch.ShowProgram(id); });
-        SettingsPage = new SettingsViewModel(Cleaner.ReloadTargets);
-        MovePc.RestoreSettings = path => SettingsPage.RestoreSettingsFrom(path, ask: false, page: "movepc"); // Restore Everything (Ted, 2026-12-17)
+        // Only the Cleaner and Settings are made at start (audit 2026-12-22, Ted: "go ahead with all the suggestions"). Every other
+        // page's view model is made the first time it's opened or another page needs it (its property below), and its links to
+        // other pages are set up then, so start-up doesn't build forty tools nobody opens.
+        Cleaner = Made("cleaner", new CleanerViewModel());
+        SettingsPage = Made("settings", new SettingsViewModel(Cleaner.ReloadTargets));
+        Made("about", SettingsPage.About);
         UndoCenter = SettingsPage.Undo;
         UndoCenter.Navigate = Navigate;
-        UndoCenter.DuplicatesRestore = Duplicates.RestoreCommand;
+        UndoCenter.DuplicatesRestore = new RelayCommand(() => Duplicates.RestoreCommand.Execute(null));
         // The update banner stays off Settings › Updates and About, whose Check for Updates button shows the work (Ted, 2026-12-10).
         SettingsPage.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SettingsViewModel.CurrentSection)) FollowUpdatePage(); };
         SettingsPage.About.ShowUpdateHistory = () => { Navigate("updatehistory"); UpdateHistory.ShowProgram(AppInfo.Name); };
@@ -96,56 +31,60 @@ public sealed class MainViewModel : ObservableObject
 
         // Glyphs from Segoe Fluent Icons / Segoe MDL2 Assets. Every page here can be pinned to Favorites (Ted, 2026-10-23);
         // the rest show under Tools, A to Z (Ted's choice). The key is the page's --page= name.
-        Pinnable.Add(new NavPage("Apps and Updates", "\uE719", Apps, OnNavigated, key: "apps"));
-        Pinnable.Add(new NavPage("Check My PC", "\uE9D9", Checkup, OnNavigated, key: "checkup"));
-        Pinnable.Add(new NavPage("Cleaner", "\uE74D", Cleaner, OnNavigated, key: "cleaner"));
-        Pinnable.Add(new NavPage("Privacy Switches", "\uE72E", PrivacySwitches, OnNavigated, key: "privacyswitches"));
-        Pinnable.Add(new NavPage("Registry", "\uE943", Registry, OnNavigated, key: "registry"));
-        Pinnable.Add(new NavPage("Startup", "\uE7E8", Startup, OnNavigated, key: "startup"));
-        Pinnable.Add(new NavPage("Programs", "\uE71D", Programs, OnNavigated, key: "programs"));
-        Pinnable.Add(new NavPage("Archives and Discs", "\uF012", Archives, OnNavigated, key: "archives"));
-        Pinnable.Add(new NavPage("Boot Timer", "\uE916", BootTimer, OnNavigated, key: "boottimer"));
-        Pinnable.Add(new NavPage("Browser Extensions", "\uEA86", Extensions, OnNavigated, key: "extensions"));
-        Pinnable.Add(new NavPage("Defrag and TRIM", "\uEC4A", Optimize, OnNavigated, key: "optimize"));
-        Pinnable.Add(new NavPage("Crash and Wake History", "\uE7BA", CrashWake, OnNavigated, key: "crashwake"));
-        Pinnable.Add(new NavPage("Deleted File Recovery", "\uE7A7", Recovery, OnNavigated, key: "recovery"));
-        Pinnable.Add(new NavPage("Disc Burner", "\uE958", DiscBurner, OnNavigated, key: "burner"));
-        Pinnable.Add(new NavPage("Disk Analyzer", "\uEB05", DiskAnalyzer, OnNavigated, key: "disk"));
-        Pinnable.Add(new NavPage("Drive Health", "\uE95E", DriveHealth, OnNavigated, key: "drivehealth"));
-        Pinnable.Add(new NavPage("Drive Wiper", "\uEDA2", Wiper, OnNavigated, badge: "\uE74D", key: "wiper"));
-        Pinnable.Add(new NavPage("Driver Backup", "\uE8F7", DriverBackup, OnNavigated, key: "driverbackup"));
-        Pinnable.Add(new NavPage("Driver Cleaner", "\uE950", DriverCleaner, OnNavigated, key: "drivers"));
-        Pinnable.Add(new NavPage("Duplicate Finder", "\uE8C8", Duplicates, OnNavigated, key: "duplicates"));
-        Pinnable.Add(new NavPage("Empty Folders", "\uE8B7", EmptyFolders, OnNavigated, key: "emptyfolders"));
-        Pinnable.Add(new NavPage("File Shredder", "\uE8C6", FileShredder, OnNavigated, key: "shredder"));
-        Pinnable.Add(new NavPage("Fonts", "\uE8D2", Fonts, OnNavigated, key: "fonts"));
-        Pinnable.Add(new NavPage("Hash Checker", "\uE928", HashChecker, OnNavigated, key: "hash"));
-        Pinnable.Add(new NavPage("Integrity Check", "\uEA18", Integrity, OnNavigated, key: "integrity"));
-        Pinnable.Add(new NavPage("Large Files", "\uE8A5", LargeFiles, OnNavigated, key: "largefiles"));
-        Pinnable.Add(new NavPage("Mass Rename", "\uE8AC", MassRename, OnNavigated, key: "rename"));
-        Pinnable.Add(new NavPage("Move to a New PC", "\uE8AB", MovePc, OnNavigated, key: "movepc"));
-        Pinnable.Add(new NavPage("Network Repair", "\uE90F", NetworkRepair, OnNavigated, key: "network"));
-        Pinnable.Add(new NavPage("Resource Watch", "\uE9D2", ResourceWatch, OnNavigated, key: "resources"));
-        Pinnable.Add(new NavPage("Right-Click Menu Cleanup", "\uE700", RightClickMenu, OnNavigated, key: "rightclick"));
-        Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", ScheduledTasks, OnNavigated, key: "tasks"));
-        Pinnable.Add(new NavPage("Sector Viewer", "\uE8A1", SectorViewer, OnNavigated, key: "sectors"));
-        Pinnable.Add(new NavPage("Services", "\uE9F5", Services, OnNavigated, key: "services"));
-        Pinnable.Add(new NavPage("System Restore", "\uE777", Restore, OnNavigated, key: "restore"));
-        Pinnable.Add(new NavPage("Task Manager", "\uE7C4", TaskManager, OnNavigated, key: "taskmanager"));
-        Pinnable.Add(new NavPage("Update History", "\uE81C", UpdateHistory, OnNavigated, key: "updatehistory"));
-        Pinnable.Add(new NavPage("USB Writer", "\uE88E", UsbWriter, OnNavigated, key: "usbwriter"));
-        Pinnable.Add(new NavPage("Virtual Drives", "\uE7B8", VirtualDrives, OnNavigated, key: "virtualdrives"));
-        Pinnable.Add(new NavPage("Windows Image", "\uE770", WindowsImage, OnNavigated, key: "windowsimage"));
-        Pinnable.Add(new NavPage("Windows Update Repair", "\uE895", WindowsUpdateRepair, OnNavigated, key: "windowsupdate"));
+        Pinnable.Add(new NavPage("Apps and Updates", "\uE719", () => Apps, OnNavigated, key: "apps"));
+        Pinnable.Add(new NavPage("Check My PC", "\uE9D9", () => Checkup, OnNavigated, key: "checkup"));
+        Pinnable.Add(new NavPage("Cleaner", "\uE74D", () => Cleaner, OnNavigated, key: "cleaner"));
+        Pinnable.Add(new NavPage("Privacy Switches", "\uE72E", () => PrivacySwitches, OnNavigated, key: "privacyswitches"));
+        Pinnable.Add(new NavPage("Registry", "\uE943", () => Registry, OnNavigated, key: "registry"));
+        Pinnable.Add(new NavPage("Startup", "\uE7E8", () => Startup, OnNavigated, key: "startup"));
+        Pinnable.Add(new NavPage("Programs", "\uE71D", () => Programs, OnNavigated, key: "programs"));
+        Pinnable.Add(new NavPage("Archives and Discs", "\uF012", () => Archives, OnNavigated, key: "archives"));
+        Pinnable.Add(new NavPage("Boot Timer", "\uE916", () => BootTimer, OnNavigated, key: "boottimer"));
+        Pinnable.Add(new NavPage("Browser Extensions", "\uEA86", () => Extensions, OnNavigated, key: "extensions"));
+        Pinnable.Add(new NavPage("Defrag and TRIM", "\uEC4A", () => Optimize, OnNavigated, key: "optimize"));
+        Pinnable.Add(new NavPage("Crash and Wake History", "\uE7BA", () => CrashWake, OnNavigated, key: "crashwake"));
+        Pinnable.Add(new NavPage("Deleted File Recovery", "\uE7A7", () => Recovery, OnNavigated, key: "recovery"));
+        Pinnable.Add(new NavPage("Disc Burner", "\uE958", () => DiscBurner, OnNavigated, key: "burner"));
+        Pinnable.Add(new NavPage("Disk Analyzer", "\uEB05", () => DiskAnalyzer, OnNavigated, key: "disk"));
+        Pinnable.Add(new NavPage("Drive Health", "\uE95E", () => DriveHealth, OnNavigated, key: "drivehealth"));
+        Pinnable.Add(new NavPage("Drive Wiper", "\uEDA2", () => Wiper, OnNavigated, badge: "\uE74D", key: "wiper"));
+        Pinnable.Add(new NavPage("Driver Backup", "\uE8F7", () => DriverBackup, OnNavigated, key: "driverbackup"));
+        Pinnable.Add(new NavPage("Driver Cleaner", "\uE950", () => DriverCleaner, OnNavigated, key: "drivers"));
+        Pinnable.Add(new NavPage("Duplicate Finder", "\uE8C8", () => Duplicates, OnNavigated, key: "duplicates"));
+        Pinnable.Add(new NavPage("Empty Folders", "\uE8B7", () => EmptyFolders, OnNavigated, key: "emptyfolders"));
+        Pinnable.Add(new NavPage("File Shredder", "\uE8C6", () => FileShredder, OnNavigated, key: "shredder"));
+        Pinnable.Add(new NavPage("Fonts", "\uE8D2", () => Fonts, OnNavigated, key: "fonts"));
+        Pinnable.Add(new NavPage("Hash Checker", "\uE928", () => HashChecker, OnNavigated, key: "hash"));
+        Pinnable.Add(new NavPage("Integrity Check", "\uEA18", () => Integrity, OnNavigated, key: "integrity"));
+        Pinnable.Add(new NavPage("Large Files", "\uE8A5", () => LargeFiles, OnNavigated, key: "largefiles"));
+        Pinnable.Add(new NavPage("Mass Rename", "\uE8AC", () => MassRename, OnNavigated, key: "rename"));
+        Pinnable.Add(new NavPage("Move to a New PC", "\uE8AB", () => MovePc, OnNavigated, key: "movepc"));
+        Pinnable.Add(new NavPage("Network Repair", "\uE90F", () => NetworkRepair, OnNavigated, key: "network"));
+        Pinnable.Add(new NavPage("Resource Watch", "\uE9D2", () => ResourceWatch, OnNavigated, key: "resources"));
+        Pinnable.Add(new NavPage("Right-Click Menu Cleanup", "\uE700", () => RightClickMenu, OnNavigated, key: "rightclick"));
+        Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", () => ScheduledTasks, OnNavigated, key: "tasks"));
+        Pinnable.Add(new NavPage("Sector Viewer", "\uE8A1", () => SectorViewer, OnNavigated, key: "sectors"));
+        Pinnable.Add(new NavPage("Services", "\uE9F5", () => Services, OnNavigated, key: "services"));
+        Pinnable.Add(new NavPage("System Restore", "\uE777", () => Restore, OnNavigated, key: "restore"));
+        Pinnable.Add(new NavPage("Task Manager", "\uE7C4", () => TaskManager, OnNavigated, key: "taskmanager"));
+        Pinnable.Add(new NavPage("Update History", "\uE81C", () => UpdateHistory, OnNavigated, key: "updatehistory"));
+        Pinnable.Add(new NavPage("USB Writer", "\uE88E", () => UsbWriter, OnNavigated, key: "usbwriter"));
+        Pinnable.Add(new NavPage("Virtual Drives", "\uE7B8", () => VirtualDrives, OnNavigated, key: "virtualdrives"));
+        Pinnable.Add(new NavPage("Windows Image", "\uE770", () => WindowsImage, OnNavigated, key: "windowsimage"));
+        Pinnable.Add(new NavPage("Windows Update Repair", "\uE895", () => WindowsUpdateRepair, OnNavigated, key: "windowsupdate"));
         // Settings › Tools lists every one of them with a switch that hides it from the sidebar (Ted, 0.9.1 Beta).
         SettingsPage.SetTools(Pinnable.Select(p => new ToolChoice(p.Key, p.Title, p.Glyph, p.Badge)));
         // Settings › General › Open To (Ted, 2026-12-09): Last Page Used, then every tool A to Z.
         SettingsPage.SetOpenToPages(Pinnable.OrderBy(p => p.Title, StringComparer.OrdinalIgnoreCase).Select(p => (p.Key, p.Title)));
+        // The window comes up in stages (audit 2026-12-22): the first frame has the header, Favorites, Find a Tool and the page; the
+        // Tools list (forty entries, most below the fold) fills in right after it has been drawn.
+        _toolsWait = true;
         ArrangeSidebar();
-        FooterPages.Add(new NavPage("Settings", "", SettingsPage, OnNavigated));
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, ShowTools);
+        FooterPages.Add(new NavPage("Settings", "", SettingsPage, OnNavigated, id: "settings"));
         // System Information sits with Settings and About (Ted, 0.8.46), not in Tools.
-        FooterPages.Add(new NavPage("System Information", "\uE7F4", SystemInfo, OnNavigated));
-        FooterPages.Add(new NavPage("About", "\uE946", SettingsPage.About, OnNavigated));
+        FooterPages.Add(new NavPage("System Information", "\uE7F4", () => SystemInfo, OnNavigated, id: "sysinfo"));
+        FooterPages.Add(new NavPage("About", "\uE946", SettingsPage.About, OnNavigated, id: "about"));
         ToggleSidebarCommand = new RelayCommand(() => SidebarCollapsed = !SidebarCollapsed);
         ToggleSidebarLockCommand = new RelayCommand(() => SidebarLocked = !SidebarLocked);
         SidebarSettingsChanged += () =>
@@ -179,7 +118,7 @@ public sealed class MainViewModel : ObservableObject
         _cornerDelay.Tick += (_, _) => { _cornerDelay.Stop(); UpdateCornerTask(); };
         OpenCornerTaskCommand = new RelayCommand(() =>
         {
-            var page = AllPages.FirstOrDefault(p => p.Content == CornerTask?.Owner);
+            var page = EntryOf(CornerTask?.Owner);
             if (page is not null) page.IsSelected = true;
         });
         HideCornerTaskCommand = new RelayCommand(() =>
@@ -195,13 +134,46 @@ public sealed class MainViewModel : ObservableObject
         };
     }
 
+    // Each page's view model and its --page= key, recorded when it's made (KeyOf never makes one).
+    private readonly Dictionary<object, string> _keyOf = new(ReferenceEqualityComparer.Instance);
+    private T Made<T>(string key, T page) where T : class { _keyOf[page] = key; return page; }
+    private string? KeyOf(object? page) => page is null ? null : _keyOf.GetValueOrDefault(page);
+    /// <summary>The sidebar entry showing <paramref name="page"/>, without making any page that isn't made yet.</summary>
+    private NavPage? EntryOf(object? page) => KeyOf(page) is { } key ? AllPages.FirstOrDefault(p => p.Id == key) : null;
+
     public CleanerViewModel Cleaner { get; }
-    public ArchivesViewModel Archives { get; }
-    public DiscBurnerViewModel DiscBurner { get; }
-    public UsbDrivesViewModel UsbWriter { get; }
-    public VirtualDrivesViewModel VirtualDrives { get; }
-    public WindowsImageViewModel WindowsImage { get; }
-    public SectorViewerViewModel SectorViewer { get; }
+    public ArchivesViewModel Archives => _archives ??= MakeArchives();
+    private ArchivesViewModel? _archives;
+    private ArchivesViewModel MakeArchives()
+    {
+        var a = new ArchivesViewModel();
+        a.BurnImage = path => { Navigate("burner"); DiscBurner.BurnImage(path); };
+        a.WriteToUsb = (path, bootable) =>
+        {
+            Navigate("usbwriter");
+            if (path is null) return;
+            UsbWriter.IsBootable = UsbWriter.IsBootable || bootable;
+            UsbWriter.ImagePath = path;
+        };
+        a.MountImage = path => { Navigate("virtualdrives"); return VirtualDrives.MountAsync(path); };
+        return Made("archives", a);
+    }
+    public DiscBurnerViewModel DiscBurner => _discBurner ??= Made("burner", new DiscBurnerViewModel(() => _archives?.OpenImageFile()));
+    private DiscBurnerViewModel? _discBurner;
+    public UsbDrivesViewModel UsbWriter => _usbWriter ??= Made("usbwriter", new UsbDrivesViewModel(null, () => _archives?.OpenImageFile()));
+    private UsbDrivesViewModel? _usbWriter;
+    public VirtualDrivesViewModel VirtualDrives => _virtualDrives ??= MakeVirtualDrives();
+    private VirtualDrivesViewModel? _virtualDrives;
+    private VirtualDrivesViewModel MakeVirtualDrives()
+    {
+        var a = new VirtualDrivesViewModel();
+        a.BrowseImage = path => { Navigate("archives"); _ = Archives.OpenPathAsync(path); };
+        return Made("virtualdrives", a);
+    }
+    public WindowsImageViewModel WindowsImage => _windowsImage ??= Made("windowsimage", new WindowsImageViewModel(null));
+    private WindowsImageViewModel? _windowsImage;
+    public SectorViewerViewModel SectorViewer => _sectorViewer ??= Made("sectors", new SectorViewerViewModel(null));
+    private SectorViewerViewModel? _sectorViewer;
     /// <summary>
     /// Full Tune-Up's steps on the other pages (Ted, 2026-12-06), one after another: the Cleaner (your ticks and safeguards), Scan and
     /// Fix the registry (backed up), Turn Off What's Not Kept (only once the Keep List is set up) and Optimize All Drives (administrator).
@@ -229,45 +201,142 @@ public sealed class MainViewModel : ObservableObject
         return done;
     }
 
-    public RegistryViewModel Registry { get; }
-    public StartupViewModel Startup { get; }
-    public ProgramsViewModel Programs { get; }
-    public DuplicatesViewModel Duplicates { get; }
-    public DiskAnalyzerViewModel DiskAnalyzer { get; }
-    public DriverCleanerViewModel DriverCleaner { get; }
-    public EmptyFoldersViewModel EmptyFolders { get; }
-    public HashCheckerViewModel HashChecker { get; }
-    public IntegrityCheckViewModel Integrity { get; }
-    public LargeFilesViewModel LargeFiles { get; }
-    public MassRenameViewModel MassRename { get; }
-    public ResourceWatchViewModel ResourceWatch { get; }
-    public UpdateHistoryViewModel UpdateHistory { get; }
-    public ScheduledTasksViewModel ScheduledTasks { get; }
-    public SystemInfoViewModel SystemInfo { get; }
-    public ExtensionsViewModel Extensions { get; }
-    public RestoreViewModel Restore { get; }
-    public WiperViewModel Wiper { get; }
-    public DriveHealthViewModel DriveHealth { get; }
-    public BootTimerViewModel BootTimer { get; }
-    public CheckupViewModel Checkup { get; }
+    public RegistryViewModel Registry => _registry ??= Made("registry", new RegistryViewModel());
+    private RegistryViewModel? _registry;
+    public StartupViewModel Startup => _startup ??= MakeStartup();
+    private StartupViewModel? _startup;
+    private StartupViewModel MakeStartup()
+    {
+        var a = new StartupViewModel();
+        a.ShowStartupTasks = () => { Navigate("tasks"); ScheduledTasks.ShowStartupTasks(); };
+        return Made("startup", a);
+    }
+    public ProgramsViewModel Programs => _programs ??= MakePrograms();
+    private ProgramsViewModel? _programs;
+    private ProgramsViewModel MakePrograms()
+    {
+        var a = new ProgramsViewModel();
+        a.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
+        return Made("programs", a);
+    }
+    public DuplicatesViewModel Duplicates => _duplicates ??= Made("duplicates", new DuplicatesViewModel());
+    private DuplicatesViewModel? _duplicates;
+    public DiskAnalyzerViewModel DiskAnalyzer => _diskAnalyzer ??= MakeDiskAnalyzer();
+    private DiskAnalyzerViewModel? _diskAnalyzer;
+    private DiskAnalyzerViewModel MakeDiskAnalyzer()
+    {
+        var a = new DiskAnalyzerViewModel();
+        a.FindLargeFiles = folder => { Navigate("largefiles"); LargeFiles.SearchIn(folder); };
+        return Made("disk", a);
+    }
+    public DriverCleanerViewModel DriverCleaner => _driverCleaner ??= Made("drivers", new DriverCleanerViewModel());
+    private DriverCleanerViewModel? _driverCleaner;
+    public EmptyFoldersViewModel EmptyFolders => _emptyFolders ??= Made("emptyfolders", new EmptyFoldersViewModel());
+    private EmptyFoldersViewModel? _emptyFolders;
+    public HashCheckerViewModel HashChecker => _hashChecker ??= Made("hash", new HashCheckerViewModel());
+    private HashCheckerViewModel? _hashChecker;
+    public IntegrityCheckViewModel Integrity => _integrity ??= MakeIntegrity();
+    private IntegrityCheckViewModel? _integrity;
+    private IntegrityCheckViewModel MakeIntegrity()
+    {
+        var a = new IntegrityCheckViewModel();
+        a.OpenDriveHealth = () => Navigate("drivehealth");
+        return Made("integrity", a);
+    }
+    public LargeFilesViewModel LargeFiles => _largeFiles ??= Made("largefiles", new LargeFilesViewModel());
+    private LargeFilesViewModel? _largeFiles;
+    public MassRenameViewModel MassRename => _massRename ??= Made("rename", new MassRenameViewModel());
+    private MassRenameViewModel? _massRename;
+    public ResourceWatchViewModel ResourceWatch => _resourceWatch ??= Made("resources", new ResourceWatchViewModel());
+    private ResourceWatchViewModel? _resourceWatch;
+    public UpdateHistoryViewModel UpdateHistory => _updateHistory ??= Made("updatehistory", new UpdateHistoryViewModel());
+    private UpdateHistoryViewModel? _updateHistory;
+    public ScheduledTasksViewModel ScheduledTasks => _scheduledTasks ??= Made("tasks", new ScheduledTasksViewModel());
+    private ScheduledTasksViewModel? _scheduledTasks;
+    public SystemInfoViewModel SystemInfo => _systemInfo ??= Made("sysinfo", new SystemInfoViewModel());
+    private SystemInfoViewModel? _systemInfo;
+    public ExtensionsViewModel Extensions => _extensions ??= Made("extensions", new ExtensionsViewModel());
+    private ExtensionsViewModel? _extensions;
+    public RestoreViewModel Restore => _restore ??= Made("restore", new RestoreViewModel());
+    private RestoreViewModel? _restore;
+    public WiperViewModel Wiper => _wiper ??= Made("wiper", new WiperViewModel());
+    private WiperViewModel? _wiper;
+    public DriveHealthViewModel DriveHealth => _driveHealth ??= MakeDriveHealth();
+    private DriveHealthViewModel? _driveHealth;
+    private DriveHealthViewModel MakeDriveHealth()
+    {
+        var a = new DriveHealthViewModel();
+        a.RepairBadBlocks = async letters => { Navigate("integrity"); await Integrity.PrepareBadSectorRepairAsync(letters); };
+        return Made("drivehealth", a);
+    }
+    public BootTimerViewModel BootTimer => _bootTimer ??= Made("boottimer", new BootTimerViewModel(Startup, Navigate));
+    private BootTimerViewModel? _bootTimer;
+    public CheckupViewModel Checkup => _checkup ??= MakeCheckup();
+    private CheckupViewModel? _checkup;
+    private CheckupViewModel MakeCheckup()
+    {
+        var a = new CheckupViewModel(Navigate, () =>
+        {
+            // Fix What It Can's cleaning: the Cleaner page with the person's own ticks, its safeguards and its report.
+            Navigate("cleaner");
+            if (Cleaner.CleanCommand.CanExecute(null)) Cleaner.CleanCommand.Execute(null);
+        });
+        a.TuneUpSteps = TuneUpStepsAsync;
+        return Made("checkup", a);
+    }
     public UndoCenterViewModel UndoCenter { get; }
-    public ProgramUpdatesViewModel ProgramUpdates { get; }
-    public BuiltInAppsViewModel BuiltInApps { get; }
-    public AppsViewModel Apps { get; }
-    public PrivacySwitchesViewModel PrivacySwitches { get; }
-    public RightClickMenuViewModel RightClickMenu { get; }
-    public ServicesViewModel Services { get; }
-    public HostsFileViewModel HostsFile { get; }
-    public FontsViewModel Fonts { get; }
-    public CrashWakeViewModel CrashWake { get; }
-    public DriverBackupViewModel DriverBackup { get; }
-    public FileShredderViewModel FileShredder { get; }
-    public MovePcViewModel MovePc { get; }
-    public NetworkRepairViewModel NetworkRepair { get; }
-    public WindowsUpdateRepairViewModel WindowsUpdateRepair { get; }
-    public RecoveryViewModel Recovery { get; }
-    public OptimizeViewModel Optimize { get; }
-    public TaskManagerViewModel TaskManager { get; }
+    public ProgramUpdatesViewModel ProgramUpdates => _programUpdates ??= Made("programupdates", new ProgramUpdatesViewModel());
+    private ProgramUpdatesViewModel? _programUpdates;
+    public BuiltInAppsViewModel BuiltInApps => _builtInApps ??= Made("builtinapps", new BuiltInAppsViewModel());
+    private BuiltInAppsViewModel? _builtInApps;
+    public AppsViewModel Apps => _apps ??= MakeApps();
+    private AppsViewModel? _apps;
+    private AppsViewModel MakeApps()
+    {
+        var a = new AppsViewModel(BuiltInApps, ProgramUpdates);
+        a.TabChanged += k => { if (CurrentContent == _apps) Elevation.CurrentPage = k; };
+        return Made("apps", a);
+    }
+    public PrivacySwitchesViewModel PrivacySwitches => _privacySwitches ??= MakePrivacySwitches();
+    private PrivacySwitchesViewModel? _privacySwitches;
+    private PrivacySwitchesViewModel MakePrivacySwitches()
+    {
+        var a = new PrivacySwitchesViewModel(HostsFile);
+        a.TabChanged += k => { if (CurrentContent == _privacySwitches) Elevation.CurrentPage = k; };
+        return Made("privacyswitches", a);
+    }
+    public RightClickMenuViewModel RightClickMenu => _rightClickMenu ??= Made("rightclick", new RightClickMenuViewModel());
+    private RightClickMenuViewModel? _rightClickMenu;
+    public ServicesViewModel Services => _services ??= Made("services", new ServicesViewModel());
+    private ServicesViewModel? _services;
+    public HostsFileViewModel HostsFile => _hostsFile ??= Made("hosts", new HostsFileViewModel());
+    private HostsFileViewModel? _hostsFile;
+    public FontsViewModel Fonts => _fonts ??= Made("fonts", new FontsViewModel());
+    private FontsViewModel? _fonts;
+    public CrashWakeViewModel CrashWake => _crashWake ??= Made("crashwake", new CrashWakeViewModel());
+    private CrashWakeViewModel? _crashWake;
+    public DriverBackupViewModel DriverBackup => _driverBackup ??= Made("driverbackup", new DriverBackupViewModel());
+    private DriverBackupViewModel? _driverBackup;
+    public FileShredderViewModel FileShredder => _fileShredder ??= Made("shredder", new FileShredderViewModel());
+    private FileShredderViewModel? _fileShredder;
+    public MovePcViewModel MovePc => _movePc ??= MakeMovePc();
+    private MovePcViewModel? _movePc;
+    private MovePcViewModel MakeMovePc()
+    {
+        var a = new MovePcViewModel();
+        a.RestoreSettings = path => SettingsPage.RestoreSettingsFrom(path, ask: false, page: "movepc"); // Restore Everything (Ted, 2026-12-17)
+        return Made("movepc", a);
+    }
+    public NetworkRepairViewModel NetworkRepair => _networkRepair ??= Made("network", new NetworkRepairViewModel());
+    private NetworkRepairViewModel? _networkRepair;
+    public WindowsUpdateRepairViewModel WindowsUpdateRepair => _windowsUpdateRepair ??= Made("windowsupdate", new WindowsUpdateRepairViewModel());
+    private WindowsUpdateRepairViewModel? _windowsUpdateRepair;
+    public RecoveryViewModel Recovery => _recovery ??= Made("recovery", new RecoveryViewModel());
+    private RecoveryViewModel? _recovery;
+    public OptimizeViewModel Optimize => _optimize ??= Made("optimize", new OptimizeViewModel());
+    private OptimizeViewModel? _optimize;
+    public TaskManagerViewModel TaskManager => _taskManager ??= Made("taskmanager", new TaskManagerViewModel(Navigate, id => { Navigate("resources"); ResourceWatch.ShowProgram(id); }));
+    private TaskManagerViewModel? _taskManager;
     public SettingsViewModel SettingsPage { get; }
 
     /// <summary>Every page that can sit in Favorites or Tools.</summary>
@@ -282,11 +351,11 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>With nothing pinned, Favorites says how to pin something (not when collapsed to icons, nor with every tool hidden).</summary>
     public bool ShowFavoritesHint => FavoritePages.Count == 0 && ToolPages.Count > 0 && !SidebarCollapsed && !IsFinding;
     /// <summary>Every tool is hidden in Settings › Tools: the sidebar says where to turn them back on.</summary>
-    public bool NoToolsShown => FavoritePages.Count == 0 && ToolPages.Count == 0 && !IsFinding;
+    public bool NoToolsShown => FavoritePages.Count == 0 && ToolPages.Count == 0 && !IsFinding && !_toolsWait;
     public bool ShowNoToolsHint => NoToolsShown && !SidebarCollapsed;
     public bool FavoritesAToZ => Settings.Current.FavoritesAToZ;
     /// <summary>Reset Tools Order shows under the open Tools list (not when collapsed to icons, nor with every tool hidden).</summary>
-    public bool ShowResetToolsOrder => ToolsExpanded && !SidebarCollapsed && !NoToolsShown && !IsFinding;
+    public bool ShowResetToolsOrder => ToolsExpanded && !SidebarCollapsed && !NoToolsShown && !IsFinding && !_toolsWait;
 
     private List<string> SavedFavorites() =>
         SidebarFavorites.Normalize(Settings.Current.Favorites, Pinnable.Select(p => p.Key).ToList());
@@ -305,6 +374,17 @@ public sealed class MainViewModel : ObservableObject
     }
 
     /// <summary>Fills Favorites and Tools from the saved favorites and the Favorites Order setting, leaving out hidden tools.</summary>
+    private bool _toolsWait;
+
+    /// <summary>Fills the Tools list once the first frame is up (see the constructor).</summary>
+    private void ShowTools()
+    {
+        if (!_toolsWait) return;
+        _toolsWait = false;
+        ArrangeSidebar();
+        OnPropertyChanged(nameof(ShowResetToolsOrder));
+    }
+
     private void ArrangeSidebar()
     {
         var favorites = SavedFavorites();
@@ -316,7 +396,7 @@ public sealed class MainViewModel : ObservableObject
         // Group the Tools (0.9.42): headings A to Z, each tool under its own, keeping the Tools order inside a heading.
         var grouped = Settings.Current.GroupTools; // collapsed to icons the headings hide but the order stays
         if (grouped) tools = tools.OrderBy(p => ToolGroups.Rank(ToolGroups.For(p.Key))).ToList(); // OrderBy is stable
-        Refill(ToolPages, tools);
+        Refill(ToolPages, _toolsWait ? new List<NavPage>() : tools);
         string last = "";
         foreach (var p in Pinnable) p.GroupHeader = "";
         foreach (var p in tools)
@@ -421,7 +501,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     /// <summary>The key of the page on screen (Apps and Privacy Switches by their page, not their tab).</summary>
-    private string? CurrentKey => CurrentContent is null ? null : PageByKey.FirstOrDefault(p => p.Value == CurrentContent).Key;
+    private string? CurrentKey => KeyOf(CurrentContent);
 
     /// <summary>The title of the page on screen ("Disk Analyzer"), for error reports; null before the first page.</summary>
     public string? CurrentTitle => CurrentKey is { Length: > 0 } k ? TitleOf(k) : null;
@@ -786,7 +866,7 @@ public sealed class MainViewModel : ObservableObject
     private void UpdateTimeGuide()
     {
         var key = CurrentKey ?? "";
-        if (CurrentContent == Apps) key = "apps";
+        if (CurrentContent is AppsViewModel) key = "apps";
         var all = TaskGuide.ForPage(key).Select(r =>
         {
             var mine = StepTimesStore.For(r.Key);
@@ -841,7 +921,7 @@ public sealed class MainViewModel : ObservableObject
     public ICommand HideCornerTaskCommand { get; }
     private readonly HashSet<RunningTask> _hidden = new();
 
-    private NavPage? PageOf(RunningTask? task) => task is null ? null : AllPages.FirstOrDefault(p => p.Content == task.Owner);
+    private NavPage? PageOf(RunningTask? task) => task is null ? null : EntryOf(task.Owner);
 
     private void UpdateCornerTask()
     {
@@ -864,57 +944,57 @@ public sealed class MainViewModel : ObservableObject
     }
 
     /// <summary>Each page's short name for --page= (jump lists, the Safe Mode and Boot Timer restarts, Restart as Administrator).</summary>
-    private Dictionary<string, object> PageByKey => _pageByKey ??= new()
+    private Dictionary<string, Func<object>> PageByKey => _pageByKey ??= new()
     {
-        ["archives"] = Archives,
-        ["burner"] = DiscBurner,
-        ["usbwriter"] = UsbWriter,
-        ["virtualdrives"] = VirtualDrives,
-        ["windowsimage"] = WindowsImage,
-        ["sectors"] = SectorViewer,
-        ["cleaner"] = Cleaner,
-        ["registry"] = Registry,
-        ["startup"] = Startup,
-        ["programs"] = Programs,
-        ["duplicates"] = Duplicates,
-        ["disk"] = DiskAnalyzer,
-        ["drivers"] = DriverCleaner,
-        ["emptyfolders"] = EmptyFolders,
-        ["hash"] = HashChecker,
-        ["integrity"] = Integrity,
-        ["largefiles"] = LargeFiles,
-        ["rename"] = MassRename,
-        ["resources"] = ResourceWatch,
-        ["tasks"] = ScheduledTasks,
-        ["sysinfo"] = SystemInfo,
-        ["extensions"] = Extensions,
-        ["restore"] = Restore,
-        ["wiper"] = Wiper,
-        ["drivehealth"] = DriveHealth,
-        ["boottimer"] = BootTimer,
-        ["checkup"] = Checkup,
-        ["programupdates"] = ProgramUpdates,
-        ["apps"] = Apps,
-        ["builtinapps"] = BuiltInApps,
-        ["privacyswitches"] = PrivacySwitches,
-        ["rightclick"] = RightClickMenu,
-        ["services"] = Services,
-        ["hosts"] = HostsFile,
-        ["fonts"] = Fonts,
-        ["crashwake"] = CrashWake,
-        ["driverbackup"] = DriverBackup,
-        ["shredder"] = FileShredder,
-        ["movepc"] = MovePc,
-        ["network"] = NetworkRepair,
-        ["windowsupdate"] = WindowsUpdateRepair,
-        ["recovery"] = Recovery,
-        ["optimize"] = Optimize,
-        ["taskmanager"] = TaskManager,
-        ["updatehistory"] = UpdateHistory,
-        ["settings"] = SettingsPage,
-        ["about"] = SettingsPage.About,
+        ["archives"] = () => Archives,
+        ["burner"] = () => DiscBurner,
+        ["usbwriter"] = () => UsbWriter,
+        ["virtualdrives"] = () => VirtualDrives,
+        ["windowsimage"] = () => WindowsImage,
+        ["sectors"] = () => SectorViewer,
+        ["cleaner"] = () => Cleaner,
+        ["registry"] = () => Registry,
+        ["startup"] = () => Startup,
+        ["programs"] = () => Programs,
+        ["duplicates"] = () => Duplicates,
+        ["disk"] = () => DiskAnalyzer,
+        ["drivers"] = () => DriverCleaner,
+        ["emptyfolders"] = () => EmptyFolders,
+        ["hash"] = () => HashChecker,
+        ["integrity"] = () => Integrity,
+        ["largefiles"] = () => LargeFiles,
+        ["rename"] = () => MassRename,
+        ["resources"] = () => ResourceWatch,
+        ["tasks"] = () => ScheduledTasks,
+        ["sysinfo"] = () => SystemInfo,
+        ["extensions"] = () => Extensions,
+        ["restore"] = () => Restore,
+        ["wiper"] = () => Wiper,
+        ["drivehealth"] = () => DriveHealth,
+        ["boottimer"] = () => BootTimer,
+        ["checkup"] = () => Checkup,
+        ["programupdates"] = () => ProgramUpdates,
+        ["apps"] = () => Apps,
+        ["builtinapps"] = () => BuiltInApps,
+        ["privacyswitches"] = () => PrivacySwitches,
+        ["rightclick"] = () => RightClickMenu,
+        ["services"] = () => Services,
+        ["hosts"] = () => HostsFile,
+        ["fonts"] = () => Fonts,
+        ["crashwake"] = () => CrashWake,
+        ["driverbackup"] = () => DriverBackup,
+        ["shredder"] = () => FileShredder,
+        ["movepc"] = () => MovePc,
+        ["network"] = () => NetworkRepair,
+        ["windowsupdate"] = () => WindowsUpdateRepair,
+        ["recovery"] = () => Recovery,
+        ["optimize"] = () => Optimize,
+        ["taskmanager"] = () => TaskManager,
+        ["updatehistory"] = () => UpdateHistory,
+        ["settings"] = () => SettingsPage,
+        ["about"] = () => SettingsPage.About,
     };
-    private Dictionary<string, object>? _pageByKey;
+    private Dictionary<string, Func<object>>? _pageByKey;
 
     /// <summary>Opens a page by short name (used by jump list tasks: --page=registry). Settings pages work too (--page=feedback).
     /// The keys are listed in <see cref="CommandLineHelp.Pages"/> and <see cref="CommandLineHelp.SettingsPages"/> (a test checks).</summary>
@@ -930,8 +1010,7 @@ public sealed class MainViewModel : ObservableObject
             SettingsPage.Open(key);
             key = "settings";
         }
-        var target = PageByKey.GetValueOrDefault(key);
-        var page = AllPages.FirstOrDefault(p => p.Content == target);
+        var page = PageByKey.ContainsKey(key) ? AllPages.FirstOrDefault(p => p.Id == key) : null;
         if (page is not null) page.IsSelected = true;
     }
 
@@ -945,7 +1024,7 @@ public sealed class MainViewModel : ObservableObject
     {
         // Going back to the page already on screen (the sidebar putting it back) never asks: it's open already.
         if (_restoringPage || page.Content == CurrentContent) return false;
-        var key = PageByKey.FirstOrDefault(p => p.Value == page.Content).Key;
+        var key = KeyOf(page.Content);
         var leaving = CurrentKey;
         if (key is null || !LockGate.IsLocked(key))
         {
@@ -953,7 +1032,7 @@ public sealed class MainViewModel : ObservableObject
             return false;
         }
         // At start (Open To a locked tool) there's no page yet: the Cleaner shows instead.
-        var back = AllPages.FirstOrDefault(p => p.Content == CurrentContent && p != page) ?? AllPages.FirstOrDefault(p => p.Content == Cleaner);
+        var back = (EntryOf(CurrentContent) is { } open && open != page ? open : null) ?? EntryOf(Cleaner);
         System.Windows.Application.Current.Dispatcher.BeginInvoke(() =>
         {
             page.IsSelected = false;
@@ -981,8 +1060,8 @@ public sealed class MainViewModel : ObservableObject
         // A hidden tool still opens (a jump list, --page=, a link on another page); a note says where it went.
         if (IsHidden(page)) ShowHiddenNotice(page);
         else if (_hiddenNotice is not null && Notice == _hiddenNotice) Notice = "";
-        Elevation.CurrentPage = page.Content == Apps ? Apps.Tab : page.Content == PrivacySwitches ? PrivacySwitches.Tab
-            : PageByKey.FirstOrDefault(p => p.Value == page.Content).Key;
+        Elevation.CurrentPage = page.Content is AppsViewModel apps ? apps.Tab : page.Content is PrivacySwitchesViewModel privacy ? privacy.Tab
+            : KeyOf(page.Content);
         PageAdminNeed = IsAdministrator ? null : AdminNeed.For(page.Content);
         // Open To's Last Page Used remembers the page (only while it's chosen, so other choices never write on every click).
         if (OpenToKey == OpenToPage.LastPage && CurrentKey is { } key && key != Settings.Current.LastPage)
@@ -995,7 +1074,9 @@ public sealed class MainViewModel : ObservableObject
         FollowUpdatePage();
         if (ToolPages.Contains(page)) ToolsExpanded = true; // opened from a jump list or link: show where it lives
         // Lists are read when their page is first shown, not at startup (unless Ready Tools read them ahead).
-        (page.Content as ILoadOnFirstVisit)?.EnsureLoaded();
+        if (page.Content is ILoadOnFirstVisit { LoadAfterDrawn: true } later)
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, later.EnsureLoaded);
+        else (page.Content as ILoadOnFirstVisit)?.EnsureLoaded();
         if (page.Key.Length > 0)
         {
             KodiakCleaner.Core.Util.ErrorLog.Step($"Opened {page.Title}"); // Steps Before It in an error report (Ted, 2026-12-20), in memory only
@@ -1007,7 +1088,16 @@ public sealed class MainViewModel : ObservableObject
     // ---------- Ready Tools (Ted, 2026-12-10) ----------
 
     /// <summary>The page view model for a sidebar key, or null.</summary>
-    public object? PageFor(string key) => PageByKey.GetValueOrDefault(key.ToLowerInvariant());
+    public object? PageFor(string key) => PageByKey.GetValueOrDefault(key.ToLowerInvariant())?.Invoke();
+
+    /// <summary>The page view model for a sidebar key if it has been made, or null (never makes one).</summary>
+    public object? PageIfMade(string key) => _keyOf.FirstOrDefault(p => p.Value == key.ToLowerInvariant()).Key;
+
+    /// <summary>Every sidebar page's key, tools A to Z then Settings, System Information and About (the page sweep's order).</summary>
+    public IEnumerable<string> SweepKeys => Pinnable.OrderBy(p => p.Key, StringComparer.Ordinal).Concat(FooterPages).Select(p => p.Id);
+
+    /// <summary>Whether there's a page with this key.</summary>
+    public bool HasPage(string key) => PageByKey.ContainsKey(key.ToLowerInvariant());
 
     /// <summary>The tools shown in the sidebar (Favorites and Tools, not hidden ones), key and title.</summary>
     public IReadOnlyList<(string Key, string Title)> ShownTools =>
@@ -1017,7 +1107,7 @@ public sealed class MainViewModel : ObservableObject
     public IReadOnlyList<string> FavoriteKeys => FavoritePages.Select(p => p.Key).Where(k => k.Length > 0).ToList();
 
     /// <summary>The sidebar key of a tool page (Favorites and Tools only), or null.</summary>
-    public string? ToolKeyOf(object page) => Pinnable.FirstOrDefault(p => ReferenceEquals(p.Content, page))?.Key;
+    public string? ToolKeyOf(object page) => KeyOf(page) is { } key && Pinnable.Any(p => p.Key == key) ? key : null;
 
     /// <summary>The title of a sidebar key ("Startup"), or the key.</summary>
     public string TitleOf(string key) => Pinnable.FirstOrDefault(p => p.Key == key)?.Title ?? key;

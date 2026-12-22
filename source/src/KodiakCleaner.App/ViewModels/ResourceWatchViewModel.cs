@@ -349,6 +349,9 @@ public sealed partial class ResourceWatchViewModel : ObservableObject, ILoadOnFi
     public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) CommandManager.InvalidateRequerySuggested(); } }
 
     private bool _loaded;
+    /// <summary>Drawn first, then filled (audit 2026-12-22).</summary>
+    public bool LoadAfterDrawn => true;
+
     public void EnsureLoaded()
     {
         if (_loaded) return;

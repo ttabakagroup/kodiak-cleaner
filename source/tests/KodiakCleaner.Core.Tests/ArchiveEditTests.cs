@@ -155,9 +155,11 @@ public class ArchivesRoundFourTests
         var main = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "MainViewModel.cs");
         foreach (var key in new[] { "burner", "sectors", "usbwriter", "virtualdrives", "windowsimage" })
             Assert.Contains($"key: \"{key}\"", main);
-        Assert.Contains("Archives.BurnImage =", main);
-        Assert.Contains("Archives.WriteToUsb =", main);
-        Assert.Contains("Archives.MountImage =", main);
+        // Set up when Archives is first made (pages are made when used, 2026-12-22).
+        var archives = main[main.IndexOf("private ArchivesViewModel MakeArchives()", StringComparison.Ordinal)..];
+        Assert.Contains("a.BurnImage =", archives);
+        Assert.Contains("a.WriteToUsb =", archives);
+        Assert.Contains("a.MountImage =", archives);
         var drives = Repo.Read("src", "KodiakCleaner.App", "ViewModels", "DiscToolsViewModels.cs");
         Assert.DoesNotContain("ILoadOnFirstVisit", drives[drives.IndexOf("class VirtualDrivesViewModel", StringComparison.Ordinal)..]);
     }

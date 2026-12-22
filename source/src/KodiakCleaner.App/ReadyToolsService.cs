@@ -77,7 +77,7 @@ public static class ReadyToolsService
         {
             if (_vm is null || _host is null) return ReadyTools.Summary(Array.Empty<string>(), S.OptimizedMode, S.ReadyAhead);
             var likely = Likely();
-            var ready = _vm.ShownTools.Where(t => _vm.PageFor(t.Key) is { } p && _host.IsBuilt(p))
+            var ready = _vm.ShownTools.Where(t => _vm.PageIfMade(t.Key) is { } p && _host.IsBuilt(p))
                 .OrderBy(t => likely.Contains(t.Key) ? likely.ToList().IndexOf(t.Key) : int.MaxValue).ThenBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase)
                 .Select(t => t.Title).ToList();
             return ReadyTools.Summary(ready, S.OptimizedMode, S.ReadyAhead);
@@ -120,7 +120,8 @@ public static class ReadyToolsService
     private static void Enqueue(string key, bool front)
     {
         key = key.ToLowerInvariant();
-        if (_vm?.PageFor(key) is not { } page || (_host is not null && _host.IsBuilt(page))) return;
+        // A page that isn't made yet can't be built, so it's queued without making it (pages are made when used, audit 2026-12-22).
+        if (_vm is null || !_vm.HasPage(key) || (_vm.PageIfMade(key) is { } page && _host is not null && _host.IsBuilt(page))) return;
         if (Queue.Contains(key))
         {
             if (!front) return;
@@ -224,7 +225,7 @@ public static class ReadyToolsService
         var keep = ReadyTools.KeepWhileHidden(_vm.ReturnPageKey, Likely());
         var freed = new List<string>();
         // Built pages, and tools whose lists were read quietly while the window was hidden (started in the tray).
-        var pages = _host.BuiltPages.Concat(LastRead.Keys.Select(k => _vm.PageFor(k)).OfType<object>()).Distinct().ToList();
+        var pages = _host.BuiltPages.Concat(LastRead.Keys.Select(k => _vm.PageIfMade(k)).OfType<object>()).Distinct().ToList();
         foreach (var page in pages)
         {
             if (_vm.ToolKeyOf(page) is not { Length: > 0 } key) continue; // Settings, System Information and About stay

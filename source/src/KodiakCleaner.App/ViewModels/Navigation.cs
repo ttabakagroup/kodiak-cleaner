@@ -1,19 +1,30 @@
-namespace KodiakCleaner.App.ViewModels;
+﻿namespace KodiakCleaner.App.ViewModels;
 
 /// <summary>One entry in the sidebar.</summary>
 public sealed class NavPage : ObservableObject
 {
     private readonly Action<NavPage> _onSelected;
 
-    public NavPage(string title, string glyph, object content, Action<NavPage> onSelected, string badge = "", string key = "")
+    public NavPage(string title, string glyph, object content, Action<NavPage> onSelected, string badge = "", string key = "", string id = "")
+        : this(title, glyph, () => content, onSelected, badge, key, id) { }
+
+    /// <summary>
+    /// A page whose view model is made the first time it's opened (audit 2026-12-22, Ted: "go ahead with all the suggestions"),
+    /// so start-up doesn't build forty tools nobody opens.
+    /// </summary>
+    public NavPage(string title, string glyph, Func<object> content, Action<NavPage> onSelected, string badge = "", string key = "", string id = "")
     {
         Key = key;
+        Id = id.Length > 0 ? id : key;
         Title = title;
         Glyph = glyph;
         Badge = badge;
-        Content = content;
+        _make = content;
         _onSelected = onSelected;
     }
+
+    private readonly Func<object> _make;
+    private object? _content;
 
     /// <summary>The page's --page= name, saved in the Favorites list ("" for Settings, System Information and About).</summary>
     public string Key { get; }
@@ -44,7 +55,10 @@ public sealed class NavPage : ObservableObject
     /// <summary>A small second icon drawn over the bottom right of <see cref="Glyph"/> (Drive Wiper: a drive with a bin).</summary>
     public string Badge { get; }
     public bool HasBadge => Badge.Length > 0;
-    public object Content { get; }
+    /// <summary>The page's view model, made on first use.</summary>
+    public object Content => _content ??= _make();
+    /// <summary>The --page= name (Key for tools; "settings", "sysinfo" or "about" for the footer pages).</summary>
+    public string Id { get; }
 
     private bool _isSelected;
     public bool IsSelected
@@ -258,6 +272,12 @@ public sealed class AccentChoice : ObservableObject
 public interface ILoadOnFirstVisit
 {
     void EnsureLoaded();
+
+    /// <summary>
+    /// The page is drawn first and its list read right after (audit 2026-12-22, Ted: "go ahead with all the suggestions"): for pages
+    /// whose list takes long to show (Resource Watch's charts, Fonts' previews, Drive Health's checks), so a click shows the page at once.
+    /// </summary>
+    bool LoadAfterDrawn => false;
 }
 
 /// <summary>

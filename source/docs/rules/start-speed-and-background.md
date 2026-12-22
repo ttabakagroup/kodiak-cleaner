@@ -111,3 +111,10 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   it in Safe Mode, so nothing is lost. Never pause a Windows registration, and never run `Integration.SyncAll` in Safe Mode (a test checks
   the list). /safemode (also --safe-mode) is taken off the arguments before anything else sees them; Restart as Administrator keeps it.
   New settings that draw effects or run in the background belong in `WindowsItems` (and Linux `SAFE_ITEMS`, Mac `SafeMode.items`).
+- Pages made when used (audit 2026-12-22, Ted "go ahead with all the suggestions"): only the Cleaner and Settings view models are made
+  at start; every other page property in MainViewModel is `X => _x ??= Made("key", new X())` (links to other pages set up in its
+  `MakeX()`), and NavPage takes a `() => Page` factory. Never compare `p.Content == SomePage` (it makes the page): use `KeyOf`/`EntryOf`,
+  `PageIfMade` (Ready Tools) or a type test. The sidebar's Tools list fills at ApplicationIdle after the first frame (`_toolsWait`).
+  Pages whose list is slow to show set `ILoadOnFirstVisit.LoadAfterDrawn` (Resource Watch, Fonts, Drive Health): drawn first, read right after.
+- Page sweep: `tools/page-sweep.sh` (Wine) opens every page twice with KODIAK_PAGE_SWEEP set (`PageSweep.cs`) and reports timings,
+  errors, failed bindings and pop-ups; it fails on any. Run it after changing pages, MainViewModel or start-up.

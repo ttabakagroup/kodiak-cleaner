@@ -8,6 +8,8 @@ the changes since your previous version, and About > See All Changes shows the f
 ### Changed
 - The filled main button sits last on the right on every page now, as 0.9.79 started: Check My PC (Full Tune-Up), Disk Analyzer, Integrity Check (Check and Repair), Defrag and TRIM (Refresh just left of Optimize Drives), Privacy Switches, Scheduled Tasks (Disable Selected), Program Updates (Update All), Services (Service Options), Duplicate Finder (Remove Extra Copies), Archives and Discs (Open…) and Choose What Starts (Turn Off the Rest).
 - Times under a second read "under a second" instead of 0:00 in the time guide and the Last Run line ("Took under a second, about your usual").
+- Faster start: each tool is set up the first time you open it, not all at once when Kodiak Cleaner starts, and the window shows before the Tools list in the sidebar fills in.
+- Resource Watch, Fonts and Drive Health show their page at once and fill in their lists and charts a moment later.
 - Accessibility: text stays readable on selected and hovered rows and the green Healthy chips in every color scheme, accent and Night Light, and button labels on filled buttons too; screen readers now read result lines and notices when they appear. The website no longer cuts off text on narrow phones.
 
 ## [0.9.79 Beta] - 2026-12-22

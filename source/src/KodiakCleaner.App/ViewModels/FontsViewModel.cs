@@ -53,6 +53,9 @@ public sealed class FontsViewModel : ObservableObject, IUnloadWhenIdle
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
     private bool _loaded;
+    /// <summary>Drawn first, then filled (audit 2026-12-22).</summary>
+    public bool LoadAfterDrawn => true;
+
     public void EnsureLoaded()
     {
         if (_loaded) return;
