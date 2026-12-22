@@ -191,4 +191,14 @@ public class TaskGuideParityTests
         }
         Assert.True(compared >= 8, $"only {compared} shared jobs compared");
     }
+
+    [Fact]
+    public void A_step_under_a_second_says_so_instead_of_0_00()
+    {
+        // Windows Update Repair read "Took 0:00, about your usual (0:00)" (speed and design audit, 2026-12-22).
+        var quick = new StepTimes.Summary(TimeSpan.FromSeconds(0.3), TimeSpan.FromSeconds(0.2), 4);
+        Assert.Equal("Took under a second, about your usual (under a second)", StepTimes.Compare(TimeSpan.FromSeconds(0.4), quick));
+        Assert.Equal("On this PC: under a second on average (4 runs), under a second last time", StepTimes.Text(quick));
+        Assert.Equal("0:01", StepTimes.Said(TimeSpan.FromSeconds(1)));
+    }
 }

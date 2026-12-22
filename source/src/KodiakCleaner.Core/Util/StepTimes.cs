@@ -75,8 +75,8 @@ public sealed class StepTimes
 
     /// <summary>"On this PC: about 3 min on average (5 runs), last time 2:50". "" before the first run.</summary>
     public static string Text(Summary? s) => s is null ? ""
-        : s.Runs == 1 ? $"On this PC it took {Clock(s.Last)} last time"
-        : $"On this PC: {Clock(s.Average)} on average ({s.Runs} runs), {Clock(s.Last)} last time";
+        : s.Runs == 1 ? $"On this PC it took {Said(s.Last)} last time"
+        : $"On this PC: {Said(s.Average)} on average ({s.Runs} runs), {Said(s.Last)} last time";
 
     /// <summary>
     /// After a run: "Took 2:50, 22 s faster than your average (3:12)". The first run just says how long it took, since there's
@@ -84,14 +84,20 @@ public sealed class StepTimes
     /// </summary>
     public static string Compare(TimeSpan took, Summary? before)
     {
-        var text = $"Took {Clock(took)}";
+        var text = $"Took {Said(took)}";
         if (before is null) return text + " (the first time on this PC, so there's nothing to compare with yet)";
         var diff = took - before.Average;
         var abs = diff.Duration();
         if (abs <= TimeSpan.FromSeconds(3) || abs.TotalSeconds <= before.Average.TotalSeconds * 0.05)
-            return text + $", about your usual ({Clock(before.Average)})";
-        return text + $", {StepTime.Short(abs)} {(diff < TimeSpan.Zero ? "faster" : "slower")} than your average ({Clock(before.Average)})";
+            return text + $", about your usual ({Said(before.Average)})";
+        return text + $", {StepTime.Short(abs)} {(diff < TimeSpan.Zero ? "faster" : "slower")} than your average ({Said(before.Average)})";
     }
+
+    /// <summary>
+    /// A time said in a sentence: "under a second" for a step that took less than one (speed and design audit, 2026-12-22: Windows
+    /// Update Repair read "Took 0:00, about your usual (0:00)"), otherwise <see cref="Clock"/>.
+    /// </summary>
+    public static string Said(TimeSpan t) => t < TimeSpan.FromSeconds(1) ? "under a second" : Clock(t);
 
     /// <summary>0:42, 12:05, 1:02:03.</summary>
     public static string Clock(TimeSpan t) => ProgressClock.FormatElapsed(t);

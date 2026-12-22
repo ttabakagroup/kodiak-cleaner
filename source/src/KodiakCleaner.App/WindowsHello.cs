@@ -114,7 +114,7 @@ public static class WindowsHello
         try
         {
             var infoIid = AsyncInfoIid;
-            Check(Marshal.QueryInterface(op, ref infoIid, out var info));
+            Check(Marshal.QueryInterface(op, in infoIid, out var info));
             try
             {
                 var started = DateTime.UtcNow;
@@ -128,7 +128,7 @@ public static class WindowsHello
                 }
             }
             finally { Marshal.Release(info); }
-            Check(Marshal.QueryInterface(op, ref opIid, out var typed));
+            Check(Marshal.QueryInterface(op, in opIid, out var typed));
             try { return Results(typed); }
             finally { Marshal.Release(typed); }
         }

@@ -14,7 +14,7 @@ namespace KodiakCleaner.App;
 ///   quietly (<see cref="BackgroundTasks.Quietly"/>: no corner card, no close warning). Optimized Mode does every shown tool.
 /// - Resting the mouse on a tool in the sidebar gets it ready before the click (<see cref="Hovered"/>).
 /// - Once a minute: tools not used for Unused Tools Give Back Memory's time (and not likely, open or working) are let go
-///   (<see cref="PageHost.Drop"/>, <see cref="IUnloadWhenIdle.Unload"/>) and the memory handed back; in Optimized Mode, lists are
+///   (<see cref="PageHost.DropPage"/>, <see cref="IUnloadWhenIdle.Unload"/>) and the memory handed back; in Optimized Mode, lists are
 ///   read again on its schedule (not on battery).
 /// Started in the tray, lists are read but pages are built only once the window is shown.
 /// - Hidden in the tray for <see cref="IdleMemory.Delay"/>: every tool but Open To's page and the two most used is let go
@@ -191,7 +191,7 @@ public static class ReadyToolsService
             if (ReadyTools.ShouldFree(LastUsed.GetValueOrDefault(key, now), now, S.ReadyFreeAfterMinutes, optimized, likely.Contains(key), open, busy))
             {
                 if (page is IUnloadWhenIdle { CanUnload: true } u) u.Unload();
-                if (_host.Drop(page)) freed.Add(_vm.TitleOf(key));
+                if (_host.DropPage(page)) freed.Add(_vm.TitleOf(key));
                 LastRead.Remove(key);
                 LastUsed.Remove(key);
             }
@@ -232,7 +232,7 @@ public static class ReadyToolsService
             if (!ReadyTools.FreeWhileHidden(S.OptimizedMode, S.ReadyFreeAfterMinutes, keep.Contains(key.ToLowerInvariant()), open, busy))
                 continue;
             bool unloaded = page is IUnloadWhenIdle { CanUnload: true } u && Unload(u);
-            if (_host.Drop(page) || unloaded) freed.Add(_vm.TitleOf(key));
+            if (_host.DropPage(page) || unloaded) freed.Add(_vm.TitleOf(key));
             LastRead.Remove(key);
             LastUsed.Remove(key);
         }

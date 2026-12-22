@@ -115,7 +115,7 @@ public sealed class PageHost : Grid
     /// Ready Tools: lets a page that isn't open go, to give its memory back. The view model (and what the page holds) stays; the
     /// view is built again the next time the page is opened or got ready. Its sorting lives in the list's own view, so it stays too.
     /// </summary>
-    public bool Drop(object page)
+    public bool DropPage(object page)
     {
         if (!_built.TryGetValue(page, out var sv) || sv == _current) return false;
         if (sv.IsKeyboardFocusWithin) Keyboard.ClearFocus();

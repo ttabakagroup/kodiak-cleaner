@@ -59,7 +59,7 @@ public sealed class OwnUseGuard
     private DateTime _firstAdd;
     private readonly Queue<(DateTime Utc, long Memory)> _memory = new(); // one sample per 10 minutes, 6 hours
     private readonly List<string> _events = new();
-    private DateTime _lastMemorySample, _lastTrim, _overCpuSince, _underCpuSince, _writeDay, _lastHandleNote, _lastLeakNote;
+    private DateTime _lastMemorySample, _lastTrim, _underCpuSince, _writeDay, _lastHandleNote, _lastLeakNote;
     private long _written, _peak, _lastMemory;
     private int _handles, _threads;
     private bool _trimmedForCeiling;

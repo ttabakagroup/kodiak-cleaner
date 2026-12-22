@@ -790,7 +790,7 @@ public sealed class MainViewModel : ObservableObject
         var all = TaskGuide.ForPage(key).Select(r =>
         {
             var mine = StepTimesStore.For(r.Key);
-            var text = mine is null ? "" : mine.Runs == 1 ? $"Yours: {StepTimes.Clock(mine.Last)} last time" : $"Yours: {StepTimes.Clock(mine.Average)} on average ({mine.Runs} runs)";
+            var text = mine is null ? "" : mine.Runs == 1 ? $"Yours: {StepTimes.Said(mine.Last)} last time" : $"Yours: {StepTimes.Said(mine.Average)} on average ({mine.Runs} runs)";
             return new TimeGuideItem(r.Name, r.Estimate, text);
         }).ToList();
         // A short line: the first few jobs (the ones you've run come first), the rest in the tooltip of "and N more".

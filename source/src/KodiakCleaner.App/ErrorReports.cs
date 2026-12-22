@@ -51,10 +51,10 @@ public static class ErrorReports
             {
                 // No error record, but the last start never got going (Windows' own record can be missing): Safe Mode alone is offered.
                 if (SafeModeRun.LastRunCrashedWhileStarting && !SafeMode.Active)
-                    dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => WhenShown(OfferSafeModeOnly));
+                    _ = dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => WhenShown(OfferSafeModeOnly));
                 return;
             }
-            dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => OfferWhenShown(closings));
+            _ = dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => OfferWhenShown(closings));
         });
     }
 

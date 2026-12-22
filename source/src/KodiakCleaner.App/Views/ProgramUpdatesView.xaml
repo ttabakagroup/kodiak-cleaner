@@ -25,13 +25,13 @@
         </Border>
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False" Visibility="{Binding Allowed, Converter={StaticResource BoolToVis}}">
-            <Button DockPanel.Dock="Left" Command="{Binding UpdateAllCommand}" Style="{StaticResource AccentButton}">
+            <Button DockPanel.Dock="Right" Command="{Binding UpdateAllCommand}" Style="{StaticResource AccentButton}" Margin="0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Update All" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Right" Command="{Binding CheckCommand}" Margin="0">
+            <Button DockPanel.Dock="Right" Command="{Binding CheckCommand}" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Check Again" />
