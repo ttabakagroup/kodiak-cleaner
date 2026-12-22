@@ -266,7 +266,7 @@
                             <TextBlock DockPanel.Dock="Right" Text="{Binding SelectionText}" Style="{StaticResource Caption}" Margin="12,0,0,0" />
                             <TextBlock Text="{Binding TotalText}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
-                        <TextBlock Text="{Binding Notice}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                        <TextBlock local:Announce.Changes="True" Text="{Binding Notice}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
                                    Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                 </Border>

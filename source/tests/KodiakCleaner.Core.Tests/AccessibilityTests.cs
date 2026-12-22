@@ -79,4 +79,33 @@ public class AccessibilityTests
             Assert.Equal("{DynamicResource ControlBorder}", (string?)border.Attribute("Value"));
         }
     }
+
+    [Fact]
+    public void ResultLinesAndNoticesAreSpokenWhenTheyChange()
+    {
+        // WCAG 2.1 4.1.3 (audit 2026-12-22): a page's result line ("Found 1.2 GB"), the notice bar, the update banner and the tray
+        // pop-up appear without taking focus, so they raise a screen-reader notification (Views/Announce.cs). Lines inside
+        // templates (one per row) and lines that tick every second (Task Manager, Resource Watch's live status) stay quiet.
+        var main = File.ReadAllText(Repo.File("src", "KodiakCleaner.App", "MainWindow.xaml"));
+        Assert.Contains("views:Announce.Changes=\"True\" Text=\"{Binding Notice}\"", main);
+        Assert.Contains("views:Announce.Changes=\"True\" Text=\"{Binding Text}\"", main);
+        Assert.Contains("Views.Announce.Say(", File.ReadAllText(Repo.File("src", "KodiakCleaner.App", "TrayNoticeWindow.xaml.cs")));
+        var pages = XamlFiles().Where(f => f.Contains(Path.DirectorySeparatorChar + "Views" + Path.DirectorySeparatorChar)).ToList();
+        var missing = new List<string>();
+        int spoken = 0;
+        foreach (var file in pages)
+        {
+            var doc = XDocument.Load(file);
+            foreach (var t in doc.Descendants(Ns + "TextBlock"))
+            {
+                if (t.Ancestors().Any(a => a.Name.LocalName is "DataTemplate" or "ControlTemplate" or "Style")) continue;
+                var text = (string?)t.Attribute("Text");
+                if (text is not ("{Binding Status}" or "{Binding Summary}" or "{Binding Result}" or "{Binding Notice}")) continue;
+                if (t.Attributes().Any(a => a.Name.LocalName == "Announce.Changes")) spoken++;
+                else if (!file.EndsWith("TaskManagerView.xaml") && !file.EndsWith("ResourceWatchView.xaml")) missing.Add($"{Path.GetFileName(file)}: {text}");
+            }
+        }
+        Assert.True(missing.Count == 0, "Result lines need views:Announce.Changes=\"True\":\n" + string.Join("\n", missing));
+        Assert.True(spoken >= 40, $"only {spoken} result lines are spoken");
+    }
 }

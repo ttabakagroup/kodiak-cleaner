@@ -72,6 +72,7 @@ public static partial class ThemeManager
         if (AccentColors.Effective(s.Accent, ActivePalette) is { Length: > 0 } accent) AccentColors.ApplyTo(theme, accent, IsDark);
         NightLightOn = KodiakCleaner.Core.Appearance.NightLight.IsOn(s.NightLight, s.NightLightOnlyAtNight, s.NightLightFrom, s.NightLightTo, DateTime.Now);
         if (NightLightOn) WarmColors(theme, s.NightLightWarmth);
+        KeepTextReadable(theme);
         ScheduleNightLight();
         ApplyWindowLook(theme);
         ApplyLiquidAccent(theme, s.LiquidAccent);
@@ -101,6 +102,21 @@ public static partial class ThemeManager
         foreach (var key in theme.Keys.OfType<string>())
             if (theme[key] is System.Windows.Media.SolidColorBrush b) colors[key] = b.Color.ToString(); // #AARRGGBB
         foreach (var (key, hex) in KodiakCleaner.Core.Appearance.NightLight.Apply(colors, level))
+        {
+            var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+            brush.Freeze();
+            theme[key] = brush;
+        }
+    }
+
+    /// <summary>Text 4.5:1 on every ground it sits on, selected and hovered rows included (Core ReadableColors, WCAG audit
+    /// 2026-12-22). Runs after the accent and Night Light, which both move the tint.</summary>
+    private static void KeepTextReadable(ResourceDictionary theme)
+    {
+        var colors = new Dictionary<string, string>();
+        foreach (var key in theme.Keys.OfType<string>())
+            if (theme[key] is System.Windows.Media.SolidColorBrush b) colors[key] = b.Color.ToString(); // #AARRGGBB
+        foreach (var (key, hex) in KodiakCleaner.Core.Appearance.ReadableColors.Fit(colors, IsDark))
         {
             var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
             brush.Freeze();

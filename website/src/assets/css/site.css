@@ -68,6 +68,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .nav a { padding: 12px 14px; font-size: 1.05rem; }
   .header-tools { margin-left: auto; }
 }
+/* At 320 px wide (WCAG 1.4.10 Reflow) the full wordmark, theme switch and menu button no longer fit on one line: the name
+   steps down a size so nothing is pushed off the screen. */
+@media (max-width: 380px) { .site-header .wrap { gap: 10px; } .brand { font-size: 1.15rem; gap: 8px; } .brand img { width: 34px; height: 34px; } }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 1.02rem; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; text-align: center; line-height: 1.2; }
@@ -197,6 +200,9 @@ section.tight { padding: clamp(36px, 5vw, 56px) 0; }
 .prose ul { padding-left: 1.3em; }
 .prose li { margin: .35em 0; }
 .prose li::marker { color: var(--accent); }
+/* Long addresses wrap instead of running off a phone screen (WCAG 1.4.10 Reflow, audit 2026-12-22): the body hides sideways
+   overflow, so a web address in a privacy or terms paragraph was cut off at 375 px wide. */
+.prose p, .prose li, .prose td, .prose dd, .card p { overflow-wrap: break-word; }
 .prose.story p { font-size: 1.15rem; line-height: 1.75; margin: 0 0 2em; }
 .prose.story p:last-child { margin-bottom: 0; }
 .prose.story p:first-of-type::first-letter { font-family: var(--font-display); float: left; font-size: 3.6em; line-height: .9; padding: 6px 10px 0 0; color: var(--accent-text); }
@@ -243,6 +249,7 @@ td .chip { margin: 2px 4px 2px 0; }
 .release ul { padding-left: 1.2em; margin: 0; }
 .release li { margin: .35em 0; }
 .release li::marker { color: var(--accent); }
+.log-layout > * { min-width: 0; }
 @media (max-width: 860px) { .log-layout { grid-template-columns: 1fr; } .log-nav { position: static; max-height: none; } .log-nav ol { display: flex; flex-wrap: wrap; gap: 6px; } }
 
 /* Feature page */

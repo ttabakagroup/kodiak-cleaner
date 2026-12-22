@@ -14,7 +14,7 @@
             </Button>
             <StackPanel>
                 <TextBlock Text="Programs" Style="{StaticResource PageTitle}" />
-                <TextBlock Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
+                <TextBlock local:Announce.Changes="True" Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
             </StackPanel>
         </DockPanel>
 

@@ -86,7 +86,7 @@
             </Button>
         </DockPanel>
 
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,12"
+        <TextBlock tc:Announce.Changes="True" DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,12"
                    Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
 
         <!-- A repair waits for the next start. -->

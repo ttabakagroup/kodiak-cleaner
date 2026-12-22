@@ -69,7 +69,7 @@
                     <StackPanel Orientation="Horizontal" Margin="-8,4,0,0">
                         <Button Content="Show Report" Command="{Binding OpenReportCommand}" Style="{StaticResource LinkButton}" Margin="0"
                                 Visibility="{Binding HasReport, Converter={StaticResource Visible}}" />
-                        <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <TextBlock tc:Announce.Changes="True" Text="{Binding Status}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" VerticalAlignment="Center" Margin="12,0,0,0" />
                     </StackPanel>
                 </StackPanel>
             </DockPanel>

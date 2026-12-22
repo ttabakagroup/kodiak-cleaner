@@ -37,6 +37,8 @@ public partial class TrayNoticeWindow : Window
         ActivityLog.Write("Notifications", $"Tray pop-up ({kind}): {text}");
         if (!w.IsVisible) w.Show();
         else w._autoHide.Restart();
+        // The pop-up never takes focus, so a screen reader hears it only as a notification (WCAG 4.1.3, audit 2026-12-22).
+        Views.Announce.Say(w.Heading.Text + ". " + text, w.Root);
     }
 
     /// <summary>Bottom right of the work area (above the taskbar), where Windows' own notifications appear.</summary>

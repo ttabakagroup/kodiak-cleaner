@@ -212,7 +212,7 @@
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="What Slowed the Start" Style="{StaticResource SectionTitle}" />
-                            <TextBlock tc:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock tc:Announce.Changes="True" tc:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         </StackPanel>
                     </DockPanel>
                     <DataGrid tc:Placeholder.Title="No Timing Yet" tc:Placeholder.Text="Programs that slowed the start show here after you click Restart and Time." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsReadOnly="True"

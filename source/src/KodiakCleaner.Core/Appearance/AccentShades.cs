@@ -64,6 +64,9 @@ public static class AccentShades
     /// <paramref name="ground"/>; a color that already does is returned as it is.</summary>
     public static string FitAgainst(string hex, string ground, double need, bool darker) => Fit(hex, new[] { ground }, need, darker);
 
+    /// <summary>The same against several grounds at once (<see cref="ReadableColors"/>).</summary>
+    public static string FitAgainstAll(string hex, IReadOnlyList<string> grounds, double need, bool darker) => Fit(hex, grounds.ToArray(), need, darker);
+
     private static string Fit(string hex, string[] against, double need, bool darker)
     {
         hex = hex.ToUpperInvariant();

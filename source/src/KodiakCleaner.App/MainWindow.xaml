@@ -398,7 +398,7 @@
                         <!-- A check that found nothing keeps its answer here (Ted, 2026-12-11): the green checkmark for the latest version. -->
                         <ContentControl DockPanel.Dock="Left" Style="{StaticResource NoticeBadge}" Tag="{Binding ResultBadge}" VerticalAlignment="Center"
                                         Margin="0,0,12,0" Visibility="{Binding ShowsResult, Converter={StaticResource BoolToVis}}" />
-                        <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
+                        <TextBlock views:Announce.Changes="True" Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Text}" />
                     </DockPanel>
                 </Grid>
             </Border>
@@ -409,7 +409,7 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Dismiss" Style="{StaticResource LinkButton}" Margin="16,0,0,0" Click="DismissNotice_Click" />
                     <ContentControl DockPanel.Dock="Left" Style="{StaticResource NoticeBadge}" Tag="{Binding NoticeIcon}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding Notice}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock views:Announce.Changes="True" Text="{Binding Notice}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </DockPanel>
             </Border>
             <Border x:Name="SupportBanner" DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" Padding="20,10"

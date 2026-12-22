@@ -47,7 +47,7 @@
                         </StackPanel>
                     </Button>
                 </views:GapWrapPanel>
-                <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                <TextBlock views:Announce.Changes="True" Text="{Binding Status}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
             </StackPanel>
         </Border>
 

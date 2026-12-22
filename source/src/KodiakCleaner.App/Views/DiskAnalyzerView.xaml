@@ -169,7 +169,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Notice}" Style="{StaticResource Caption}" Margin="4,10,0,0"
+                <TextBlock views:Announce.Changes="True" DockPanel.Dock="Bottom" Text="{Binding Notice}" Style="{StaticResource Caption}" Margin="4,10,0,0"
                            Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}" />
 
                 <Grid>

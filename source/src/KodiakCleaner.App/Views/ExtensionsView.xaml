@@ -5,7 +5,7 @@
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Browser Extensions" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
+            <TextBlock local:Announce.Changes="True" Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">

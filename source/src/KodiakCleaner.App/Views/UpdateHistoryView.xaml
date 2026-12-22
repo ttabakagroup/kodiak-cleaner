@@ -53,7 +53,7 @@
                     <RadioButton GroupName="HistoryView" Style="{StaticResource Segment}" Content="Settings" IsChecked="{Binding ShowSettings}" />
                 </StackPanel>
             </Border>
-            <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock views:Announce.Changes="True" DockPanel.Dock="Right" Text="{Binding Status}" Style="{StaticResource Caption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
 
         <!-- History: search and filters, then the programs beside the records. -->
@@ -102,7 +102,7 @@
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                             <TextBlock Text="Records" Style="{StaticResource SectionTitle}" />
-                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
                         </StackPanel>
                         <DataGrid views:Placeholder.Title="Nothing to Show"
                                   views:Placeholder.Text="Installs, updates and removals show here once Update History has checked. If you searched or filtered, nothing matches."

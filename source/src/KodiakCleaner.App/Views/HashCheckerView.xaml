@@ -92,7 +92,7 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <TextBlock local:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock local:Announce.Changes="True" local:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="8,0,8,8">
                     <TextBlock Text="{Binding SearchSummary}" Style="{StaticResource Caption}" Margin="0,4,0,0" />

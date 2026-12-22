@@ -31,7 +31,7 @@
                     </Button>
                     <StackPanel>
                         <TextBlock Text="What Happened" Style="{StaticResource SectionTitle}" />
-                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         <TextBlock Text="{Binding LastWake}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                     </StackPanel>
                 </DockPanel>

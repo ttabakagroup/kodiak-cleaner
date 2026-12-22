@@ -68,7 +68,7 @@
                     Visibility="{Binding CanStop, Converter={StaticResource BoolToVis}}" />
         </DockPanel>
 
-        <TextBlock views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,8" />
+        <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,8" />
         <ProgressBar DockPanel.Dock="Top" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,0,0,12"
                      IsIndeterminate="{Binding HasPercent, Converter={StaticResource Not}}"
                      Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
@@ -107,7 +107,7 @@
                             </DockPanel>
                             <TextBlock Text="Quick Scan reads what each drive reports about itself in a few seconds. Deep Scan also reads every sector, to find places that can't be read. Neither writes anything to your drives."
                                        TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold" />
+                            <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding ScanNotice}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource WarnText}"
                                        Visibility="{Binding HasScanNotice, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>

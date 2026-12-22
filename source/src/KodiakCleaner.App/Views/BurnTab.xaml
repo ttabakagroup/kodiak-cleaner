@@ -81,7 +81,7 @@
                             <TextBlock Text="Select Disc Drive" Style="{StaticResource StepTileTitle}" />
                         </StackPanel>
                         <StackPanel Grid.Row="1">
-                            <TextBlock Text="{Binding Summary}" Style="{StaticResource StepTileText}" />
+                            <TextBlock local:Announce.Changes="True" Text="{Binding Summary}" Style="{StaticResource StepTileText}" />
                         </StackPanel>
                         <ComboBox Grid.Row="2" VerticalAlignment="Top" ItemsSource="{Binding Recorders}" SelectedItem="{Binding Recorder}" Margin="0,14,0,0" MinHeight="44" AutomationProperties.Name="Disc Drive" />
                         <StackPanel Grid.Row="3">

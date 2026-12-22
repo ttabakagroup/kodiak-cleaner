@@ -34,7 +34,7 @@
                     </Button>
                     <StackPanel>
                         <TextBlock Text="Your Connection" Style="{StaticResource SectionTitle}" />
-                        <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     </StackPanel>
                 </DockPanel>
                 <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
@@ -42,7 +42,7 @@
                 <DockPanel Margin="0,8,0,0" MinHeight="24">
                     <Button DockPanel.Dock="Right" Content="Restart Now" Command="{Binding RestartCommand}" Margin="12,0,0,0"
                             Visibility="{Binding RestartNeeded, Converter={StaticResource BoolToVis}}" />
-                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Result}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
             </StackPanel>
         </Border>

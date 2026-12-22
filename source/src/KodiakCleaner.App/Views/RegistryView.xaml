@@ -5,7 +5,7 @@
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,20">
             <TextBlock Text="Registry" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
+            <TextBlock views:Announce.Changes="True" Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
         </StackPanel>
 
         <!-- Actions sit in one row above the results: backups on the left; scan and fix on the right, the filled Scan and Fix last,

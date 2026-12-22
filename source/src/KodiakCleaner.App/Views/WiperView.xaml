@@ -152,7 +152,7 @@
                     <!-- Afterwards: what happened to each drive and how long it took. -->
                     <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Margin="0,10,0,0"
                                 Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
-                        <TextBlock tc:Gaps.HideWhenEmpty="True" Text="{Binding Status}" TextWrapping="Wrap" />
+                        <TextBlock tc:Announce.Changes="True" tc:Gaps.HideWhenEmpty="True" Text="{Binding Status}" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding WipeTime}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
                     </StackPanel>
                     <!-- Each checked drive's verdict (Ted, 0.8.114): Healthy, Warning or Failing, why, and the values behind it.
