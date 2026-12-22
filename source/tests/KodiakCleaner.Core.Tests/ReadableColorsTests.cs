@@ -52,6 +52,8 @@ public class ReadableColorsTests
                             if (AccentShades.Contrast(c[text], Solid(ground)) < 4.5)
                                 bad.Add($"{theme} {accent ?? "own"} night {level}: {text} on {ground} {AccentShades.Contrast(c[text], Solid(ground)):0.00}");
                     if (AccentShades.Contrast(c["WarnText"], c["WarnBg"]) < 4.5) bad.Add($"{theme} {accent ?? "own"} night {level}: WarnText on WarnBg");
+                    if (AccentShades.Contrast(c["OnPrimary"], c["Primary"]) < 4.5) bad.Add($"{theme} {accent ?? "own"} night {level}: button label");
+                    if (AccentShades.Contrast(c["DangerFg"], c["DangerBg"]) < 4.5) bad.Add($"{theme} {accent ?? "own"} night {level}: danger button label");
                     if (AccentShades.Contrast(c["OnSuccess"], c["Success"]) < 4.5) bad.Add($"{theme} {accent ?? "own"} night {level}: Healthy chip");
                     if (AccentShades.Contrast(c["Success"], c["Surface"]) < 3) bad.Add($"{theme} {accent ?? "own"} night {level}: tick box on a card");
                 }

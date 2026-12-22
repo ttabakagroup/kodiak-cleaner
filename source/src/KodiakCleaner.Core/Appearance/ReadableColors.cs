@@ -34,6 +34,16 @@ public static class ReadableColors
             // A color that can't reach 4.5:1 on every ground (it would end at black or white) stays as the scheme made it.
             if (fit != Solid(hex, surface) && against.All(g => AccentShades.Contrast(fit, g) >= 4.5)) changed[key] = fit;
         }
+        // Labels on button fills (accent and danger): Night Light can leave one a hair under 4.5:1; the fill moves away from its label.
+        foreach (var (labelKey, fillKey) in new[] { ("OnPrimary", "Primary"), ("DangerFg", "DangerBg") })
+        {
+            if (!colors.TryGetValue(labelKey, out var lab) || !colors.TryGetValue(fillKey, out var fil) || IsTranslucent(lab) || IsTranslucent(fil)) continue;
+            string l = Solid(lab, surface), f = Solid(fil, surface);
+            if (AccentShades.Contrast(l, f) >= 4.5) continue;
+            bool light = AccentShades.Contrast(l, "#000000") > AccentShades.Contrast(l, "#FFFFFF");
+            var moved = AccentShades.FitAgainst(f, l, 4.5, light);
+            if (AccentShades.Contrast(l, moved) >= 4.5) changed[fillKey] = moved;
+        }
         if (colors.TryGetValue("Success", out var success) && colors.TryGetValue("OnSuccess", out var onSuccess)
             && !IsTranslucent(success) && !IsTranslucent(onSuccess))
         {
