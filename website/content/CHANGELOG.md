@@ -3,6 +3,31 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.79 Beta] - 2026-12-22
+
+### Changed
+- Settings: Guards & Lock and Contact & Feedback are now Guards and Lock and Contact and Feedback, like every tool name.
+- Built-In Apps: tick the apps to remove, as on Programs and Startup, then click Remove Selected. Right-click still removes the highlighted ones.
+- Every page's filled main button sits last on the right: Scan and Fix on Registry, Choose What Starts on Startup, Restart and Time on Boot Timer. Disk Analyzer has one filled button (Scan the Windows Drive).
+- Refresh always shows its name, on Programs, Deleted File Recovery and Sector Viewer too.
+- Opening backups is always Open Backups, with a folder icon. Browser Extensions' Show Folder is now Open Folder.
+
+### Fixed
+- Fonts, Services and Right-Click Menu Cleanup: the Show Windows' Own switch now has its name beside it (it showed as a bare switch).
+- USB Writer: From a Link and Use Image Open in Archives no longer run off both edges of the Select Image step; they sit on two lines.
+- Mass Rename: the folder box and buttons at the top no longer stretch tall beside Simple and Advanced.
+- Services: Service Options lines up with the other buttons, and Start, Stop, Restart and Service Options are grayed out until a service is highlighted. Remove on Built-In Apps, Fonts and the Hosts File tab works the same way.
+- Defrag and TRIM: a drive's status ("Ready") lines up with the rest of its row.
+- Deleted File Recovery and Sector Viewer: the Refresh button is a small icon button, as on Programs and Startup, and the summary no longer touches Find Deleted Files.
+- Disc Burner and Audio CD: the Advanced button says Advanced, as on every other tool.
+- Empty Folders: Select All and Clear sit 12 apart like every other pair of buttons.
+- Task Manager, Hash Checker and Choose What Starts: every right-click entry has its icon, and Hash Checker's list is A to Z.
+- About: the version line reads "Version 0.9.79 Beta · Released Dec 22, 2026".
+- Empty lists: buttons that open a file picker end in "…", like the same button at the top of the page.
+- The time guide at the bottom of Registry, Boot Timer, Large Files, Empty Folders, Mass Rename and Drive Wiper names the buttons you see (Scan for Issues, Fix Selected, Back Up Now, Restart and Time, Remove Selected, Load Files, Undo Last Rename, Wipe).
+- Undo Center no longer repeats its heading under it; the FAQ names USB Writer's Show Non-USB Drives switch correctly.
+- Wording: small words in names stay lowercase (Starts with Windows, Remove from Startup, Run as Administrator, Unlock with Windows Hello and others), American spelling throughout (license, recognize, gray), and counts read "1 file" or "2 files" instead of "file(s)".
+
 ## [0.9.78 Beta] - 2026-12-20
 
 ### New

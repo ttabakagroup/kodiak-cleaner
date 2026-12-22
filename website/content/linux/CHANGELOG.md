@@ -1,5 +1,14 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.53 Dev] - 2026-12-22
+
+### Changed
+- Settings is laid out like the Windows edition 0.9.79: General, Cleaning, Tools, Triggers, Updates and Advanced, then Personalize (Appearance, Supporter), Protect (Backups, Guards and Lock, Undo Center) and Help. Backups holds Backups, Logs and Reports and Your Settings; the new Advanced page holds Safe Mode and Reset to Default.
+- Guards & Lock and Contact & Feedback are now Guards and Lock and Contact and Feedback, like every tool name.
+- Triggers: Choose What Starts, the filled main button, sits last on the right, as on every page.
+- Hosts File: opening backups is Open Backups, as everywhere else.
+- Wording matches the Windows edition: small words in names stay lowercase, American spelling throughout (license, recognize, gray), and counts read "1 file" or "2 files".
+
 ## [0.8.52 Dev] - 2026-12-20
 
 ### New

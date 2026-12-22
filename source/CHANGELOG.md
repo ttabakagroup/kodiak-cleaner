@@ -22,7 +22,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - Disc Burner and Audio CD: the Advanced button says Advanced, as on every other tool.
 - Empty Folders: Select All and Clear sit 12 apart like every other pair of buttons.
 - Task Manager, Hash Checker and Choose What Starts: every right-click entry has its icon, and Hash Checker's list is A to Z.
-- About: the version line reads "Version 0.9.79 Beta · Released Dec 21, 2026".
+- About: the version line reads "Version 0.9.79 Beta · Released Dec 22, 2026".
 - Empty lists: buttons that open a file picker end in "…", like the same button at the top of the page.
 - The time guide at the bottom of Registry, Boot Timer, Large Files, Empty Folders, Mass Rename and Drive Wiper names the buttons you see (Scan for Issues, Fix Selected, Back Up Now, Restart and Time, Remove Selected, Load Files, Undo Last Rename, Wipe).
 - Undo Center no longer repeats its heading under it; the FAQ names USB Writer's Show Non-USB Drives switch correctly.
