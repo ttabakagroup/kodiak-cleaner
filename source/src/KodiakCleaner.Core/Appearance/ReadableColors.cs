@@ -54,7 +54,13 @@ public static class ReadableColors
             bool lightLabel = AccentShades.Contrast(label0, "#000000") > AccentShades.Contrast(label0, "#FFFFFF");
             var fill = AccentShades.FitAgainst(fill0, surface, 3, !dark);
             var label = AccentShades.FitAgainst(label0, fill, 4.5, !lightLabel);
-            if (AccentShades.Contrast(label, fill) < 4.5) fill = AccentShades.FitAgainst(fill, label, 4.5, lightLabel);
+            if (AccentShades.Contrast(label, fill) < 4.5)
+            {
+                var moved = AccentShades.FitAgainst(fill, label, 4.5, lightLabel);
+                // The room between both needs can be narrower than one lightness step (Glacier light under Warmest Night Light):
+                // then the nearest color that meets both is used.
+                fill = AccentShades.Contrast(moved, surface) >= 3 ? moved : Nearest(fill, c => AccentShades.Contrast(c, label) >= 4.5 && AccentShades.Contrast(c, surface) >= 3) ?? moved;
+            }
             if (AccentShades.Contrast(label, fill) >= 4.5)
             {
                 if (fill != fill0) changed["Success"] = fill;
@@ -62,6 +68,27 @@ public static class ReadableColors
             }
         }
         return changed;
+    }
+
+    /// <summary>The color within 16 steps per channel of <paramref name="hex"/> (#RRGGBB) that meets <paramref name="ok"/>, closest first.</summary>
+    private static string? Nearest(string hex, Func<string, bool> ok)
+    {
+        var h = hex.TrimStart('#');
+        int r = Convert.ToInt32(h[..2], 16), g = Convert.ToInt32(h[2..4], 16), b = Convert.ToInt32(h[4..6], 16);
+        string? best = null;
+        int bestDistance = int.MaxValue;
+        for (int dr = -16; dr <= 16; dr++)
+            for (int dg = -16; dg <= 16; dg++)
+                for (int db = -16; db <= 16; db++)
+                {
+                    int distance = Math.Abs(dr) + Math.Abs(dg) + Math.Abs(db);
+                    if (distance >= bestDistance) continue;
+                    int nr = r + dr, ng = g + dg, nb = b + db;
+                    if (nr is < 0 or > 255 || ng is < 0 or > 255 || nb is < 0 or > 255) continue;
+                    var c = $"#{nr:X2}{ng:X2}{nb:X2}";
+                    if (ok(c)) { best = c; bestDistance = distance; }
+                }
+        return best;
     }
 
     private static bool IsTranslucent(string hex)

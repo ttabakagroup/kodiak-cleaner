@@ -43,7 +43,7 @@ public class ReadableColorsTests
         var bad = new List<string>();
         foreach (var theme in Themes)
             foreach (var accent in Accents)
-                foreach (var level in new[] { 0, 50, 100 })
+                foreach (var level in new[] { 0, 1, 2, 3 })
                 {
                     var c = Applied(theme, accent, level);
                     string Solid(string k) => WindowLooks.Over(c[k], c["Surface"]);

@@ -57,7 +57,8 @@ final class ThemeTests: XCTestCase {
             ("glacier", true, "Slate", ["accent": "#66768F", "accent_text": "#9FAABA", "primary": "#525F73"]),
             ("lagoon", false, "Orange", ["accent": "#EA580C", "accent_text": "#B24309", "primary": "#CD4D0B"]),
             ("lagoon", true, "Purple", ["accent": "#7F3FED", "accent_text": "#AB80F3", "primary": "#7C3AED"]),
-            ("classic", true, "Purple", ["accent": "#8F56F0", "accent_text": "#B590F5", "primary": "#7C3AED", "row_hover": "#363A42"]),
+            // Accent text a shade lighter than the accent port alone gives, so it reads 4.5:1 on Classic's row hover too (readableTokens).
+            ("classic", true, "Purple", ["accent": "#8F56F0", "accent_text": "#B792F5", "primary": "#7C3AED", "row_hover": "#363A42"]),
         ]
         for (scheme, dark, accent, values) in expected {
             let table = Themes.tokensFor(scheme, dark: dark, accent: accent)
@@ -116,6 +117,30 @@ final class ThemeTests: XCTestCase {
                     for (fg, bg, need) in Themes.nightLightPairs {
                         let target = min(need, Themes.contrast(before[fg]!, before[bg]!))
                         XCTAssertGreaterThan(Themes.contrast(after[fg]!, after[bg]!), target - 0.01, "\(scheme) \(level) \(fg) on \(bg)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// WCAG 2.1 audit (Ted 2026-12-22): every text color reads 4.5:1 on selected and hovered rows, labels on fills 4.5:1,
+    /// in every scheme, mode, bright picked color and Night Light level (the same as Windows' ReadableColors and Linux).
+    func testRowsStayReadableWithEveryColorAndNightLight() {
+        for scheme in Themes.schemeOrder {
+            for (dark, medium) in [(false, false), (false, true), (true, false)] {
+                for accent in ["", "#FFFF00", "#00FFFF", "#F0F0F0", "#101010", "#FF00FF"] {
+                    for level in [0] + Themes.nightLightLevels.map { $0.0 } {
+                        let t = Themes.tokensFor(scheme, dark: dark, accent: accent, medium: medium, nightLight: level)
+                        let surface = t["surface"]!
+                        for text in Themes.readableText {
+                            for ground in Themes.readableGrounds {
+                                let ratio = Themes.contrast(t[text]!, Themes.over(t[ground]!, surface))
+                                XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(scheme) \(dark) \(medium) \(accent) \(level): \(text) on \(ground)")
+                            }
+                        }
+                        for (label, fill) in [("on_primary", "primary"), ("danger_fg", "danger_bg"), ("on_success", "success")] {
+                            XCTAssertGreaterThanOrEqual(Themes.contrast(t[label]!, t[fill]!), 4.5, "\(scheme) \(dark) \(medium) \(accent) \(level): \(label)")
+                        }
                     }
                 }
             }
