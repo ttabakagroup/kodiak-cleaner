@@ -276,6 +276,8 @@ struct ResourceWatchView: View {
         .onTapGesture { state.highlight = program }
         .help(program)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(state.highlight == program ? .isSelected : [])
+        .accessibilityAction { state.highlight = program }
         .contextMenu {
             Button("Copy Program Path") {
                 NSPasteboard.general.clearContents()

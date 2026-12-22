@@ -12,7 +12,7 @@ final class NetworkRepairState: ObservableObject {
     @Published var loaded = false
     @Published var reading = false
     @Published var repairing = false
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     /// The steps Repair the Network runs; saved in the settings as they change (Windows 0.9.77).
     @Published var ticked = NetworkRepair.startTicks(AppModel.shared.settings.networkRepairSteps) {
         didSet { AppModel.shared.settings.networkRepairSteps = NetworkRepair.plan(ticked) }

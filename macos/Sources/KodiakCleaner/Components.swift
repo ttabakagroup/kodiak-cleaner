@@ -408,6 +408,25 @@ extension ChoiceCard where Extra == EmptyView {
     }
 }
 
+/// Status messages for VoiceOver (WCAG 2.1 4.1.3, audit Ted 2026-12-22; as Windows' Views/Announce.cs and the Linux edition's
+/// widgets.announce_changes). A result line or notice shows up without taking focus, so VoiceOver never read it. say() reads the
+/// newest message once nothing newer has come for a moment, so a line that counts up during a scan is read once, at the end.
+enum Announcer {
+    private static var latest = 0
+
+    static func say(_ text: String) {
+        let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !message.isEmpty else { return }
+        Task { @MainActor in
+            latest += 1
+            let mine = latest
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard mine == latest else { return }
+            AccessibilityNotification.Announcement(message).post()
+        }
+    }
+}
+
 /// Help text and status lines. An empty one takes no room at all, so it never leaves a blank gap between the items around it
 /// (Ted, 2026-12-20: no overlaps, even spacing; as Windows' Gaps.HideWhenEmpty and the Linux labels).
 struct Caption: View {

@@ -12,7 +12,7 @@ final class CrashWakeState: ObservableObject {
     @Published var timers: [String] = []
     @Published var loaded = false
     @Published var reading = false
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     @Published var view = "crashes"
     @Published var selection = Set<String>()
 

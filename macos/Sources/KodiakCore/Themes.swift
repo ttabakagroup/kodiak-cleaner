@@ -316,6 +316,30 @@ public enum Themes {
     /// or lightened (dark and medium) only as far as it takes; one that passes is kept exactly. A very bright picked color can make
     /// a tint no text reads on, so the tint gets fainter until one does. Labels on button and success fills get 4.5:1, and
     /// ticked boxes keep 3:1 on a card.
+    /// The color within 16 steps per channel of a #RRGGBB color that meets ok, closest first (Windows' ReadableColors.Nearest).
+    static func nearest(_ color: String, _ ok: (String) -> Bool) -> String? {
+        let c = parse(color)
+        let r0 = Int(c.r), g0 = Int(c.g), b0 = Int(c.b)
+        var best: String?
+        var bestDistance = Int.max
+        for dr in -16...16 {
+            for dg in -16...16 {
+                for db in -16...16 {
+                    let distance = abs(dr) + abs(dg) + abs(db)
+                    if distance >= bestDistance { continue }
+                    let r = r0 + dr, g = g0 + dg, b = b0 + db
+                    if r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255 { continue }
+                    let candidate = String(format: "#%02X%02X%02X", r, g, b)
+                    if ok(candidate) {
+                        best = candidate
+                        bestDistance = distance
+                    }
+                }
+            }
+        }
+        return best
+    }
+
     public static func readableTokens(_ input: [String: String], dark: Bool) -> [String: String] {
         var table = input
         guard let surface = table["surface"], parse(surface).a >= 1 else { return table }
@@ -356,7 +380,12 @@ public enum Themes {
             let label = fit(label0, against: [fill], need: 4.5, darker: !lightLabel)
             if contrast(label, fill) < 4.5 {
                 let moved = fit(fill, against: [label], need: 4.5, darker: lightLabel)
-                if contrast(moved, surface) >= 3 { fill = moved }  // never at the cost of ticked boxes on a card
+                if contrast(moved, surface) >= 3 {
+                    fill = moved
+                } else if let near = nearest(fill, { contrast($0, label) >= 4.5 && contrast($0, surface) >= 3 }) {
+                    // The room between both needs can be narrower than one lightness step (Glacier light, Warmest Night Light).
+                    fill = near
+                }
             }
             if contrast(label, fill) >= 4.5 || contrast(label, fill) > contrast(label0, fill0) {
                 table["success"] = fill

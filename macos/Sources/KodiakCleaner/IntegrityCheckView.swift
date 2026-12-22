@@ -14,7 +14,7 @@ final class IntegrityCheckState: ObservableObject {
     @Published var results: [String: (IntegrityCheck.Result, String, String)] = [:]   // card -> (result, summary, last run)
     @Published var busy = Set<String>()
     @Published var progress = ""
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     @Published var problemsOnly = false
     @Published var selection = Set<String>()
     @Published var errorSelection = Set<String>()

@@ -11,7 +11,7 @@ import SwiftUI
 class ToolScan: ObservableObject {
     @Published var folder = Paths.home
     @Published var working = false
-    @Published var status = ""
+    @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     @Published var scanned = false
     /// Set by CloseGuard when a paused scan is resumed; the page's .resumesScan starts its scan once it shows.
     @Published var resumePending = false
@@ -725,6 +725,7 @@ struct DiskAnalyzerView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityHint(open == nil ? "" : "Looks inside this folder")
+        .accessibilityAction { if !state.working { open?() } }
     }
 
     private func scan() {
