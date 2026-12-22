@@ -8,39 +8,40 @@
             <TextBlock Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
         </StackPanel>
 
-        <!-- Actions sit in one row above the results: scan and fix on the left, backups on the right. -->
+        <!-- Actions sit in one row above the results: backups on the left; scan and fix on the right, the filled Scan and Fix last,
+             as every tool's main button (polish audit, Ted 2026-12-22). -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16" LastChildFill="False">
-            <Button DockPanel.Dock="Left" Command="{Binding ScanAndFixCommand}" Style="{StaticResource AccentButton}" Margin="0,0,12,0"
+            <Button DockPanel.Dock="Left" Command="{Binding BackUpNowCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Back Up Now" />
+                </StackPanel>
+            </Button>
+            <Button DockPanel.Dock="Left" Command="{Binding OpenBackupsCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Open Backups" />
+                </StackPanel>
+            </Button>
+            <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="120" Margin="8,0,0,0" VerticalAlignment="Center"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+            <Button DockPanel.Dock="Right" Command="{Binding ScanAndFixCommand}" Style="{StaticResource AccentButton}" Margin="0"
                     ToolTip="Scans, then fixes every issue found after one question. A backup is saved first.">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Scan and Fix" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Left" Command="{Binding ScanCommand}">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Scan for Issues" />
-                </StackPanel>
-            </Button>
-            <Button DockPanel.Dock="Left" Command="{Binding FixCommand}">
+            <Button DockPanel.Dock="Right" Command="{Binding FixCommand}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Fix Selected" />
                 </StackPanel>
             </Button>
-            <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="120" Margin="8,0,0,0" VerticalAlignment="Center"
-                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
-            <Button DockPanel.Dock="Right" Command="{Binding OpenBackupsCommand}" Style="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center">
+            <Button DockPanel.Dock="Right" Command="{Binding ScanCommand}">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Open Backups Folder" />
-                </StackPanel>
-            </Button>
-            <Button DockPanel.Dock="Right" Command="{Binding BackUpNowCommand}" Margin="0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Back Up Now" />
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Scan for Issues" />
                 </StackPanel>
             </Button>
         </DockPanel>

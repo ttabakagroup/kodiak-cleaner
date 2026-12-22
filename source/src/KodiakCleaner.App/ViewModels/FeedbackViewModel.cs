@@ -5,7 +5,7 @@ using KodiakCleaner.Core.About;
 namespace KodiakCleaner.App.ViewModels;
 
 /// <summary>
-/// Settings › Contact &amp; Feedback. Each button opens the website's Contact Us form in the person's browser with the
+/// Settings › Contact and Feedback. Each button opens the website's Contact Us form in the person's browser with the
 /// topic picked (Ted, 0.8.56: no email address anywhere). The only thing Kodiak Cleaner sends itself is a Usage or Log Report the person
 /// reads in full and sends with Send (Ted, 2026-12-11, <see cref="SendReports"/>).
 /// </summary>

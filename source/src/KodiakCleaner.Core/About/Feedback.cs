@@ -31,7 +31,7 @@ public sealed record FeedbackAddresses(string Default, string Feedback = "", str
     public bool HasPrivateSecurityAddress => !string.IsNullOrWhiteSpace(Security) || Default.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>What the person typed into the Contact &amp; Feedback form. Name and reply address are optional.</summary>
+/// <summary>What the person typed into the Contact and Feedback form. Name and reply address are optional.</summary>
 public sealed record FeedbackForm(FeedbackKind Kind, string Name, string ReplyTo, string Subject, string Message);
 
 /// <summary>
@@ -112,7 +112,7 @@ public static class FeedbackLinks
     public const int MaxMailtoLength = 2000;
 
     /// <summary>
-    /// The full message from the Contact &amp; Feedback form: what the person wrote, who to reply to (if they said),
+    /// The full message from the Contact and Feedback form: what the person wrote, who to reply to (if they said),
     /// and the safe details when they left that switch on.
     /// </summary>
     public static string FormBody(FeedbackForm form, ReportDetails? details)

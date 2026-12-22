@@ -42,7 +42,7 @@ Yes. Check My PC, Drive Health, Integrity Check and Registry each have a time, s
 
 ## Does Kodiak Cleaner Send Anything Online?
 
-Not unless you ask. Kodiak Cleaner sends nothing on its own, shows no ads and has no tracking. If you'd like to help, Send Usage Report, Send Log Report and Send Error Report under Settings, Contact & Feedback show you every word of a report and send it to Ted only when you press Send. Otherwise it only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact & Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
+Not unless you ask. Kodiak Cleaner sends nothing on its own, shows no ads and has no tracking. If you'd like to help, Send Usage Report, Send Log Report and Send Error Report under Settings, Contact and Feedback show you every word of a report and send it to Ted only when you press Send. Otherwise it only goes online to check for updates, and only when you click Check for Updates or turn on Check for Updates Automatically under Settings, Updates. Buttons such as Support on Ko-fi, Get Latest Driver and the Contact and Feedback buttons open your browser only when you click them. Task Manager's Search Online opens a web search only when you click it, and network addresses are never looked up. Integrity Check's Windows image repair is Windows' own DISM tool, which may download repair files from Windows Update.
 
 ## How Do I Back Up My Drivers?
 
@@ -94,7 +94,7 @@ Click a list or table (or Tab to it) and start typing, just like in File Explore
 
 ## How Do I Lock the Risky Tools With a PIN?
 
-Settings > Guards & Lock > Lock Risky Tools asks you to pick a PIN or password, then asks for it (or for Windows Hello, where it's set up) before Drive Wiper, Driver Cleaner, File Shredder, Programs, Registry and Settings open. Under it you choose the tools, Lock Again After (Right Away to 1 hour, or until Kodiak Cleaner closes) and Lock Now. Only a scrambled copy of the PIN is kept, never the PIN itself. Forgot it? Close Kodiak Cleaner, delete the lines under [Kodiak Lock] in KodiakCleaner.ini (beside KodiakCleaner.exe, or Program Files\Kodiak Cleaner for the installed copy) and start it again. That's also why Kodiak Lock keeps people who share the PC out of the risky tools but isn't a replacement for your Windows password.
+Settings > Guards and Lock > Lock Risky Tools asks you to pick a PIN or password, then asks for it (or for Windows Hello, where it's set up) before Drive Wiper, Driver Cleaner, File Shredder, Programs, Registry and Settings open. Under it you choose the tools, Lock Again After (Right Away to 1 hour, or until Kodiak Cleaner closes) and Lock Now. Only a scrambled copy of the PIN is kept, never the PIN itself. Forgot it? Close Kodiak Cleaner, delete the lines under [Kodiak Lock] in KodiakCleaner.ini (beside KodiakCleaner.exe, or Program Files\Kodiak Cleaner for the installed copy) and start it again. That's also why Kodiak Lock keeps people who share the PC out of the risky tools but isn't a replacement for your Windows password.
 
 ## How Do I Make Kodiak Cleaner Take Less Room?
 
@@ -122,7 +122,7 @@ Right-click any page in the sidebar and pick Pin to Favorites, or drag it up int
 
 ## How Do I Report an Error to Ted?
 
-When something goes wrong inside Kodiak Cleaner or one of its tools, it saves an error report on your PC and the pop-up offers Send Error Report, Copy Error Report and Save as ZIP. If Kodiak Cleaner ever closes unexpectedly, it offers the same the next time it starts (it also checks Windows' own log for crashes). Every error is listed under Settings, Contact & Feedback, Error Reports, where Save Error Report as ZIP makes one file you can attach to an email or the Contact Us form. A report holds only what's needed to fix the error: when it happened, which tool, the error, where in Kodiak Cleaner's code, and the last few pages you opened. Your files, folder names, user name, PC name, email and network addresses are removed, and nothing is sent unless you press Send.
+When something goes wrong inside Kodiak Cleaner or one of its tools, it saves an error report on your PC and the pop-up offers Send Error Report, Copy Error Report and Save as ZIP. If Kodiak Cleaner ever closes unexpectedly, it offers the same the next time it starts (it also checks Windows' own log for crashes). Every error is listed under Settings, Contact and Feedback, Error Reports, where Save Error Report as ZIP makes one file you can attach to an email or the Contact Us form. A report holds only what's needed to fix the error: when it happened, which tool, the error, where in Kodiak Cleaner's code, and the last few pages you opened. Your files, folder names, user name, PC name, email and network addresses are removed, and nothing is sent unless you press Send.
 
 ## How Do I See What a Cleaning Removed?
 
@@ -150,7 +150,7 @@ Snap the Window to Screen Edges (Settings > General > Window) is on unless you t
 
 ## How Do I Stop Windows Undoing My Choices?
 
-Settings > Guards & Lock > Guard My Choices (on by default) watches the choices you make in Kodiak Cleaner while it's open or in the tray. Privacy Guard turns a privacy switch you turned on back on when Windows or an update turns it off. Built-In Apps Guard removes again an app you removed that a Windows update brought back (Get It Again lets it stay). Hosts File Guard tells you when another program changes the hosts file and offers Put It Back. Browser Guard tells you about a new browser extension, home page, start page or search engine. Each guard can be turned off under it, and what they did is in Open Reports.
+Settings > Guards and Lock > Guard My Choices (on by default) watches the choices you make in Kodiak Cleaner while it's open or in the tray. Privacy Guard turns a privacy switch you turned on back on when Windows or an update turns it off. Built-In Apps Guard removes again an app you removed that a Windows update brought back (Get It Again lets it stay). Hosts File Guard tells you when another program changes the hosts file and offers Put It Back. Browser Guard tells you about a new browser extension, home page, start page or search engine. Each guard can be turned off under it, and what they did is in Open Reports.
 
 ## How Do I Undo a Change?
 
@@ -199,7 +199,7 @@ Deleting a file only marks its space as free, so the old contents stay until som
 
 ## What Is Kodiak Cleaner Beta?
 
-Kodiak Cleaner Beta (versions 0.9) is the last step before the first full release, 1.0. Every tool is there, and more people are testing it, so please report anything that doesn't work under Settings, Contact & Feedback. About, See All Changes lists every change in the Beta.
+Kodiak Cleaner Beta (versions 0.9) is the last step before the first full release, 1.0. Every tool is there, and more people are testing it, so please report anything that doesn't work under Settings, Contact and Feedback. About, See All Changes lists every change in the Beta.
 
 ## When Was a Program Installed or Updated?
 

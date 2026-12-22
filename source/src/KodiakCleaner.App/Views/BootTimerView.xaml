@@ -28,21 +28,22 @@
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16" LastChildFill="False">
-            <Button DockPanel.Dock="Left" Command="{Binding RestartCommand}" Style="{StaticResource AccentButton}">
+            <!-- The filled Restart and Time last on the right, as every tool's main button (polish audit, Ted 2026-12-22). -->
+            <Button DockPanel.Dock="Right" Command="{Binding RestartCommand}" Style="{StaticResource AccentButton}" Margin="0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Restart and Time" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Left" Command="{Binding CancelCommand}" Content="Cancel Timing"
+            <Button DockPanel.Dock="Right" Command="{Binding CancelCommand}" Content="Cancel Timing"
                     Visibility="{Binding IsTiming, Converter={StaticResource BoolToVis}}" />
-            <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" Margin="0" ToolTip="Add Windows' own boot measurement to the report">
+            <Button DockPanel.Dock="Left" Command="{Binding RefreshCommand}" ToolTip="Add Windows' own boot measurement to the report">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Refresh" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Right" Command="{Binding ClearHistoryCommand}">
+            <Button DockPanel.Dock="Left" Command="{Binding ClearHistoryCommand}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Clear Results" />

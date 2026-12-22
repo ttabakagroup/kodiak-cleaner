@@ -49,7 +49,7 @@ public enum Changelog {
     }
 }
 
-/// Contact & Feedback links. Nothing is sent automatically: every link opens the contact form on the website in the
+/// Contact and Feedback links. Nothing is sent automatically: every link opens the contact form on the website in the
 /// person's own browser, with the topic and version filled in, to write and send there. No hidden data in links.
 public enum Feedback {
     public static let kinds = ["feedback", "bug", "idea", "security"]

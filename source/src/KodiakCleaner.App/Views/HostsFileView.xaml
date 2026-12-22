@@ -44,7 +44,12 @@
                     <TextBlock Text="Remove" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Left" Command="{Binding OpenBackupsCommand}" Content="Open Backups" />
+            <Button DockPanel.Dock="Left" Command="{Binding OpenBackupsCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Open Backups" />
+                </StackPanel>
+            </Button>
             <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" Margin="0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />

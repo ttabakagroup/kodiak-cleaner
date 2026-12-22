@@ -35,7 +35,7 @@ public struct AppSettings: Codable, Equatable {
     public var closeTaskChoice = ClosePrompt.choicePause
     public var pausedKeepDays = PausedTasks.defaultKeepDays
     public var resumePausedRightAway = false
-    /// Settings > Application > Keep Reports and Logs For (Ted 2026-12-16, as Windows [General] KeepReportsDays): 7, 14, 30, 60
+    /// Settings > Backups > Keep Reports and Logs For (Ted 2026-12-16, as Windows [General] KeepReportsDays): 7, 14, 30, 60
     /// or 90 days for each tool's reports and the Cleaning Reports records (ReportRetention).
     public var keepReportsDays = ReportRetention.defaultDays
     /// Keep Backups For (missing-settings audit, Ted 2026-12-19, as Windows and Linux): 0 = Forever, 30, 90 or 365 days.

@@ -211,7 +211,7 @@ struct AboutView: View {
                     Button("Downloads") { openLink(AppInfo.releasesURL) }.kcButton(.secondary)
                 }
                 HStack(spacing: 12) {
-                    Button("Contact & Feedback") { model.showSettings(.feedback) }.kcButton(.secondary)
+                    Button("Contact and Feedback") { model.showSettings(.feedback) }.kcButton(.secondary)
                     Button("Report a Problem") { model.notice = model.reportProblem() }.kcButton(.secondary)
                     Button("Request a Feature") { openLink(Feedback.link(kind: "idea")) }.kcButton(.secondary)
                     Button("Getting Started") { model.page = .home }.kcButton(.secondary)

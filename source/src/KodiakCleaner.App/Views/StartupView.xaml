@@ -20,13 +20,6 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
-                <Button Command="{Binding KeepListCommand}" Style="{StaticResource AccentButton}" Margin="0,0,12,12"
-                    ToolTip="Choose what may start with Windows. One click turns off the rest (startup programs, startup tasks and services), never deleting anything.">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Choose What Starts" />
-                </StackPanel>
-            </Button>
                 <Button Command="{Binding DisableSelectedCommand}" Margin="0,0,12,12">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE769;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -62,13 +55,24 @@
                         <TextBlock Text="History" />
                     </StackPanel>
                 </Button>
-                <Button Command="{Binding RefreshCommand}" ToolTip="Refresh" Padding="14,0" MinWidth="0" Margin="12,0,0,12">
-                    <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" />
+                <Button Command="{Binding RefreshCommand}" Margin="12,0,0,12">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Refresh" />
+                    </StackPanel>
                 </Button>
                 <Button Command="{Binding DeleteCommand}" Margin="12,0,0,12">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                         <TextBlock Text="Remove Selected" />
+                    </StackPanel>
+                </Button>
+                <!-- The page's one filled button sits last on the right, as on every tool (polish audit, Ted 2026-12-22). -->
+                <Button Command="{Binding KeepListCommand}" Style="{StaticResource AccentButton}" Margin="12,0,0,12"
+                        ToolTip="Choose what may start with Windows. One click turns off the rest (startup programs, startup tasks and services), never deleting anything.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Choose What Starts" />
                     </StackPanel>
                 </Button>
             </local:GapWrapPanel>

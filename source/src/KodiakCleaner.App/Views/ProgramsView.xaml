@@ -20,8 +20,11 @@
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
-                <Button Command="{Binding RefreshCommand}" ToolTip="Refresh" Padding="14,0" MinWidth="0">
-                    <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" />
+                <Button Command="{Binding RefreshCommand}" ToolTip="Read the list again">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Refresh" />
+                    </StackPanel>
                 </Button>
                 <Button Command="{Binding RepairCommand}">
                     <StackPanel Orientation="Horizontal">

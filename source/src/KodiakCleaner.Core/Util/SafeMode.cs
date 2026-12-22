@@ -115,7 +115,7 @@ public static class SafeMode
         new("Layout", "SnapToEdges", "0", "1", "Snap the Window to Screen Edges", "Settings › General › Window"),
         new("Performance", "ReadyAhead", "0", "1", "Ready the Tools You Use Most", "Settings › Tools"),
         new("Game Mode", "On", "0", "1", "Game Mode", "Settings › General"),
-        new("Guards", "On", "0", "1", "Guard My Choices", "Settings › Guards & Lock"),
+        new("Guards", "On", "0", "1", "Guard My Choices", "Settings › Guards and Lock"),
         new("General", "NotifyNewStartup", "0", "1", "Tell Me About New Startup Programs", "Settings › General › Pop-Ups and Alerts"),
         new("General", "WorkingIcon", "0", "1", "Show a Moving Icon While Cleaning Without a Window", "Settings › Cleaning › Automatic Cleaning"),
         new("Resource Watch", "Enabled", "0", "0", "Watch Resource Use", "Resource Watch"),

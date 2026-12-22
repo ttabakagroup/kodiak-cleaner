@@ -44,7 +44,7 @@ public enum SafeMode {
         flag("snapToEdges", "Snap the Window to Screen Edges", "Settings > General > Window", \.snapToEdges),
         flag("readyAhead", "Ready the Tools You Use Most", "Settings > Tools", \.readyAhead),
         flag("gameMode", "Game Mode", "Settings > General", \.gameMode),
-        flag("guardMyChoices", "Guard My Choices", "Settings > Guards & Lock", \.guardMyChoices),
+        flag("guardMyChoices", "Guard My Choices", "Settings > Guards and Lock", \.guardMyChoices),
         flag("notifyNewStartup", "Tell Me About New Startup Programs", "Settings > General > Pop-Ups and Alerts", \.notifyNewStartup),
         flag("resourceWatch", "Watch Resource Use", "Resource Watch", \.resourceWatch),
         flag("resourceHiddenActivity", "Check Automatically (Hidden Activity)", "Resource Watch", \.resourceHiddenActivity),

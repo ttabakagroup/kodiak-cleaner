@@ -332,7 +332,7 @@ struct LockView: View {
     }
 }
 
-/// Settings > Guards & Lock (as Windows 0.9.78 and Linux 0.8.52).
+/// Settings > Guards and Lock (as Windows 0.9.78 and Linux 0.8.52).
 struct GuardsSettings: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
@@ -404,7 +404,7 @@ struct GuardsSettings: View {
     }
 
     var body: some View {
-        PageHeader(title: "Guards & Lock", subtitle: "Guards that put back what other programs change, and a PIN or password for the risky tools.")
+        PageHeader(title: "Guards and Lock", subtitle: "Guards that put back what other programs change, and a PIN or password for the risky tools.")
         Card(title: "Guard My Choices", subtitle: "Like Startup Guard, for your other choices: when another program or a macOS update undoes something you chose in Kodiak Cleaner, a guard puts it back or tells you.") {
             HStack(spacing: 8) {
                 Button("Check Now") {

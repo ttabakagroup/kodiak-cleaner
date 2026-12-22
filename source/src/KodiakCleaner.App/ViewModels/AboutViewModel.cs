@@ -64,7 +64,7 @@ public sealed class AboutViewModel : ObservableObject
     public ICommand SaveErrorZipCommand { get; }
     public ICommand SendFeedbackCommand { get; }
 
-    /// <summary>How many errors are recorded, read each time the page asks (the same line as Contact &amp; Feedback's Error Reports).</summary>
+    /// <summary>How many errors are recorded, read each time the page asks (the same line as Contact and Feedback's Error Reports).</summary>
     public string ErrorSummary
     {
         get
@@ -134,7 +134,7 @@ public sealed class AboutViewModel : ObservableObject
         $"{AppInfo.ShortName} works entirely on this PC. It sends no usage data, crash reports or identifiers, and shows no ads. " +
         "Your settings, backups and activity log are saved in plain files on this PC and never leave your computer. " +
         "The only time it goes online is to check its website for a new version, and only when you click Check for Updates or turn on " +
-        "automatic updates or the scheduled update check. Contact & Feedback opens the Contact Us form on the website in your browser, so nothing is sent unless you send it.";
+        "automatic updates or the scheduled update check. Contact and Feedback opens the Contact Us form on the website in your browser, so nothing is sent unless you send it.";
 
     public IReadOnlyList<Credit> Credits => global::KodiakCleaner.App.Credits.All;
 

@@ -406,8 +406,8 @@ Settings pages open the same way:
 | `cleaning` | Settings > Cleaning | `tools` | Settings > Tools |
 | `commandline` | Settings > Command Line | `undo` | Settings > Undo Center |
 | `faq` | Settings > FAQ | `updates` | Settings > Updates |
-| `feedback` | Settings > Contact & Feedback | `story` | Settings > Why It Was Made |
-| `general` | Settings > General | `guards` | Settings > Guards & Lock |
+| `feedback` | Settings > Contact and Feedback | `story` | Settings > Why It Was Made |
+| `general` | Settings > General | `guards` | Settings > Guards and Lock |
 | `privacy` | Settings > Privacy Policy | | |
 
 The installer and Kodiak Cleaner itself also use a few switches you don't need to type (`--uninstall-user`, `--uninstall-system`, `--elevated`, `/elevated`, `--restarted` and `--updated`).
@@ -517,7 +517,7 @@ Every setting is a switch and is saved straight away. Pages are A to Z under eac
 | **Appearance** | Honey, Classic, Glacier or Lagoon color scheme, an optional accent color (a swatch, your Windows accent or any color you add with +), Match Device, Light, Medium (in between) or Dark, Night Light (a blue-light filter over any of them: Gentle, Warm or Warmest, all the time or only at night), an Animations switch, and a Text Size slider (80% to 200%, on top of Windows' display scaling). |
 | **Cleaning** | Clean when Windows starts, ask before cleaning, and keep recent temp and Recycle Bin files from the last 24 hours. |
 | **Command Line** | Every command-line switch, exit code and `--page=` key, with a Copy button for each example (see [Command Line](#command-line)). |
-| **Contact & Feedback** | Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. Send Usage Report and Send Log Report show a whole report (which tools you use and how often, or recent errors and, under Advanced, whole logs) and send it to Ted only when you press Send. |
+| **Contact and Feedback** | Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on the website in your browser with the topic picked. Send Usage Report and Send Log Report show a whole report (which tools you use and how often, or recent errors and, under Advanced, whole logs) and send it to Ted only when you press Send. |
 | **FAQ** | Plain answers about going online, moving to a new PC, undoing a change, Supporter codes, updates, safety, Reset to Default and where backups are. Works offline. |
 | **General** | What's New after updates, the Beta notice, minimize or close to the system tray, the page it opens to (Open To) and the Running Tasks window when you come back from the tray, starting with Windows (and Start as Administrator Without Asking), the sidebar width and paperclip lock, the Recycle Bin menu and Jump List tasks. |
 | **Protect** | Back Up Now saves the registry areas Kodiak Cleaner can change into one `.reg` file (the very large ones are backed up with each fix instead), with an optional prompt before each registry fix. Back up, open or reset the settings file. |
@@ -619,7 +619,7 @@ No. Backups and logs go in your Documents folder, which you can always write to.
 
 ## Feedback and Support
 
-- **Feedback, bug reports and feature requests:** use **Settings > Contact & Feedback** in Kodiak Cleaner, or the [Contact Us form](https://www.kodiakcleaner.app/contact/) on the website.
+- **Feedback, bug reports and feature requests:** use **Settings > Contact and Feedback** in Kodiak Cleaner, or the [Contact Us form](https://www.kodiakcleaner.app/contact/) on the website.
 - **Website:** [www.kodiakcleaner.app](https://www.kodiakcleaner.app/)
 - **Say thanks:** [Support Kodiak Cleaner on Ko-fi](https://ko-fi.com/s/aabd61b988).
 - **Security problems:** please report them privately. See [SECURITY.md](SECURITY.md).

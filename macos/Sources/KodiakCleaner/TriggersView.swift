@@ -22,12 +22,13 @@ struct TriggersView: View {
                 SearchField(text: $model.triggerSearch, focusRequest: model.findRequest)
                 Segmented(options: [("all", "All"), ("look", "Needs a Look"), ("off", "Turned Off")], selection: $model.triggerFilter)
                 Spacer()
-                Button("Choose What Starts") { model.sheet = .keepList }.kcButton(.primary)
-                    .help("Choose what may start with this Mac and turn the rest off in one click")
                 Button("Login Items") { openLink(AppModel.loginItemsURL) }.kcButton(.secondary)
                     .help("Opens Login Items & Extensions in System Settings, where macOS lists apps that open at login")
                 Button("History") { model.sheet = .triggersHistory }.kcButton(.secondary)
                 Button("Refresh") { model.loadTriggers() }.kcButton(.secondary)
+                // The page's one filled button last on the right, as on every tool (polish audit, Ted 2026-12-22).
+                Button("Choose What Starts") { model.sheet = .keepList }.kcButton(.primary)
+                    .help("Choose what may start with this Mac and turn the rest off in one click")
             }
             list
             HStack(spacing: 12) {

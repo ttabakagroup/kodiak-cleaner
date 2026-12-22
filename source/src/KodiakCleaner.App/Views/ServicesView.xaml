@@ -43,7 +43,12 @@
                     <TextBlock Text="Choose What Starts" />
                 </StackPanel>
             </Button>
-            <Button Command="{Binding OpenBackupsCommand}" Content="Open Backups" Margin="0,0,12,0" />
+            <Button Command="{Binding OpenBackupsCommand}" Margin="0,0,12,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Open Backups" />
+                </StackPanel>
+            </Button>
             <Button Command="{Binding RefreshCommand}" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />

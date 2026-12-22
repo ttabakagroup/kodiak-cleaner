@@ -30,7 +30,7 @@
             <Button HorizontalAlignment="Left" Click="OpenFolder_Click" ToolTip="Opens Backups\Scheduled Tasks in File Explorer.">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Open Backups Folder" />
+                    <TextBlock Text="Open Backups" />
                 </StackPanel>
             </Button>
         </DockPanel>

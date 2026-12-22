@@ -26,7 +26,7 @@ public static class SendReports
     /// <summary>Opens the Usage Report window.</summary>
     public static void OpenUsage(Window? owner = null) => ReportWindow.Open(ReportPayload.Usage, owner);
 
-    /// <summary>Opens the Log Report window (Contact &amp; Feedback, and the error pop-up).</summary>
+    /// <summary>Opens the Log Report window (Contact and Feedback, and the error pop-up).</summary>
     public static void OpenLog(Window? owner = null) => ReportWindow.Open(ReportPayload.Log, owner);
 
     private static string TitleOf(string key)

@@ -115,7 +115,7 @@ public partial class ScheduledTaskRestoreWindow : Window
         if (withPassword == picked.Count)
         {
             Dialogs.Info((picked.Count == 1 ? "This task is password-protected." : "These tasks are password-protected.") + " " + ScheduledTaskTools.PasswordCaution +
-                         "\n\nIn Task Scheduler choose Action > Import Task and pick the file from Open Backups Folder.", "Password-Protected Tasks");
+                         "\n\nIn Task Scheduler choose Action > Import Task and pick the file from the folder Open Backups shows.", "Password-Protected Tasks");
             return;
         }
         if (withPassword > 0)

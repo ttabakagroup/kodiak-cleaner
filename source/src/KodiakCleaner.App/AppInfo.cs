@@ -33,7 +33,7 @@ public static class AppInfo
     /// <summary>The website's Contact Us form. Ted's email address is never shown anywhere (Ted, 0.8.56).</summary>
     public const string ContactUrl = "https://www.kodiakcleaner.app/contact/";
 
-    /// <summary>Where Contact &amp; Feedback messages go: the Contact Us form, with the topic picked for each button.</summary>
+    /// <summary>Where Contact and Feedback messages go: the Contact Us form, with the topic picked for each button.</summary>
     public static readonly FeedbackAddresses Feedback = new(Default: ContactUrl);
 
     public static Version Version { get; } = Changelog.Normalize(Me.GetName().Version ?? new Version(0, 8, 0));

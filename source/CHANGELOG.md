@@ -3,7 +3,14 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [0.9.79 Beta] - 2026-12-21
+## [0.9.79 Beta] - 2026-12-22
+
+### Changed
+- Settings: Guards & Lock and Contact & Feedback are now Guards and Lock and Contact and Feedback, like every tool name.
+- Built-In Apps: tick the apps to remove, as on Programs and Startup, then click Remove Selected. Right-click still removes the highlighted ones.
+- Every page's filled main button sits last on the right: Scan and Fix on Registry, Choose What Starts on Startup, Restart and Time on Boot Timer. Disk Analyzer has one filled button (Scan the Windows Drive).
+- Refresh always shows its name, on Programs, Deleted File Recovery and Sector Viewer too.
+- Opening backups is always Open Backups, with a folder icon. Browser Extensions' Show Folder is now Open Folder.
 
 ### Fixed
 - Fonts, Services and Right-Click Menu Cleanup: the Show Windows' Own switch now has its name beside it (it showed as a bare switch).

@@ -27,7 +27,12 @@
                         </StackPanel>
                     </Button>
                     <Button DockPanel.Dock="Left" Command="{Binding AllOffCommand}" Content="Put Windows' Defaults Back" Margin="0,0,12,0" />
-                    <Button DockPanel.Dock="Left" Command="{Binding OpenBackupsCommand}" Content="Open Backups" Margin="0,0,12,0" />
+                    <Button DockPanel.Dock="Left" Command="{Binding OpenBackupsCommand}" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Open Backups" />
+                        </StackPanel>
+                    </Button>
                     <Button DockPanel.Dock="Left" Command="{Binding OpenReportsCommand}" Margin="0" ToolTip="Every change saves a report here">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />

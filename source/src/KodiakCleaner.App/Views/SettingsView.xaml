@@ -1832,7 +1832,7 @@
             </StackPanel>
         </DataTemplate>
 
-        <!-- Guards & Lock (Ted, 2026-12-20): Guard My Choices (one switch, each guard under it) and Kodiak Lock. -->
+        <!-- Guards and Lock (Ted, 2026-12-20): Guard My Choices (one switch, each guard under it) and Kodiak Lock. -->
         <DataTemplate x:Key="guardsPage">
             <StackPanel DataContext="{Binding Context}">
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">

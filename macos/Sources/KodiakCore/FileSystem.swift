@@ -14,7 +14,7 @@ public enum Paths {
     public static var appSupport: String { home + "/Library/Application Support/Kodiak Cleaner" }
     public static var settingsFile: String { appSupport + "/Settings.json" }
     /// Where They're Kept (missing-settings audit, Ted 2026-12-19): backups, logs and reports live here, in Application Support
-    /// unless the person moved them (Settings > Application). Settings, schedules and other state stay in Application Support.
+    /// unless the person moved them (Settings > Backups). Settings, schedules and other state stay in Application Support.
     nonisolated(unsafe) public static var dataOverride: String? = nil
     public static var data: String { dataOverride ?? appSupport }
     /// The folders that move with Where They're Kept.

@@ -3,7 +3,7 @@ import Foundation
 /// Tool reports (Ted, 2026-12-15: "saving a report for network repair and any other missing tool"; Windows Core ToolReport,
 /// Linux core/tool_report.py): each check, repair or change a tool runs leaves one plain-text report in Reports/<Tool>/, named
 /// "YYYY-MM-DD HH-mm-ss <What>.txt". Reports hold what the page showed (names, counts, results), never file contents or
-/// passwords. Reports older than Settings > Application > Keep Reports and Logs For (ReportRetention) are deleted when the next
+/// passwords. Reports older than Settings > Backups > Keep Reports and Logs For (ReportRetention) are deleted when the next
 /// one is saved and when Kodiak Cleaner starts.
 public enum ToolReport {
 

@@ -91,12 +91,12 @@ The Dev build isn't signed with an Apple Developer ID or notarized yet, so the f
 ## Privacy and Safety
 
 - Nothing leaves the Mac by itself. The only network code is Check for Updates and Send Usage Report / Send Log Report, which send only what you read and press Send on; links open in your own browser.
-- Contact & Feedback opens the contact form on the website, https://www.kodiakcleaner.app/contact/, with the topic and version filled in.
+- Contact and Feedback opens the contact form on the website, https://www.kodiakcleaner.app/contact/, with the topic and version filled in.
 - Files are only removed inside your home folder and your own temporary folder, and links are removed, never followed.
 - Cleaning never needs your administrator password. Launch daemon changes ask for it through macOS's own prompt, once per batch, and so does Drive Wiper if diskutil needs it for a drive.
 - Safari, Mail and the Trash need Full Disk Access, which you grant (and can take back) in System Settings.
 - Settings and Triggers History live in ~/Library/Application Support/Kodiak Cleaner.
-- **Guards & Lock:** Guard My Choices puts back a privacy switch something turned off, asks before keeping a hosts file another program changed, and tells you about new browser extensions and changed home pages or search engines. Kodiak Lock asks for a PIN or password (or Touch ID) before the risky tools open; it keeps people who share the Mac out and isn't a replacement for your account password. Forgot the PIN? Quit Kodiak Cleaner, delete the `lockOn` and `lockHash` lines in `~/Library/Application Support/Kodiak Cleaner/Settings.json`, and open it again: the lock is off.
+- **Guards and Lock:** Guard My Choices puts back a privacy switch something turned off, asks before keeping a hosts file another program changed, and tells you about new browser extensions and changed home pages or search engines. Kodiak Lock asks for a PIN or password (or Touch ID) before the risky tools open; it keeps people who share the Mac out and isn't a replacement for your account password. Forgot the PIN? Quit Kodiak Cleaner, delete the `lockOn` and `lockHash` lines in `~/Library/Application Support/Kodiak Cleaner/Settings.json`, and open it again: the lock is off.
 
 ## Look and Feel
 

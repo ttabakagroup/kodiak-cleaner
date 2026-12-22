@@ -28,7 +28,7 @@ public class SettingsPathTextTests
         for (var i = 1; i + 1 < parts.Length; i += 2)
             pages[parts[i]] = Regex.Matches(parts[i + 1], @"(?:Text|Content)=""([^""{]+)""").Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
 
-        var path = new Regex($@"Settings ?(?:>|›) ?({Word}(?: (?:{Word}|&|of))*)(?: ?(?:>|›) ?({Word}(?: (?:{Word}|{Small}))*))?");
+        var path = new Regex($@"Settings ?(?:>|›) ?({Word}(?: (?:{Word}|&|and|of))*)(?: ?(?:>|›) ?({Word}(?: (?:{Word}|{Small}))*))?");
         var wrong = new List<string>();
         var app = Repo.File("src", "KodiakCleaner.App");
         var core = Repo.File("src", "KodiakCleaner.Core");

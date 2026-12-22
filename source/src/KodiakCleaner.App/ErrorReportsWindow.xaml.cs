@@ -7,7 +7,7 @@ namespace KodiakCleaner.App;
 /// <summary>
 /// Error Reports (Ted, 2026-12-20): every error in Logs\Errors, newest first, with the report text for the highlighted rows (or all of
 /// them when none is highlighted). Save as ZIP is the one-touch button; Copy, Send (after the preview) and Delete sit beside it and on
-/// the right-click menu. Opened from Settings > Contact &amp; Feedback.
+/// the right-click menu. Opened from Settings > Contact and Feedback.
 /// </summary>
 public partial class ErrorReportsWindow : Window
 {

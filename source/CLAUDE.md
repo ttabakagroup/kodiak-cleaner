@@ -11,7 +11,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   because the GitHub repo went private; Ted), off by default and only on request. Any new online feature
   must be off until turned on, explained where it's turned on, and added to PRIVACY.md and store-assets/privacy-policy.html.
 - Usage and log reports (Ted, 2026-12-11: "send usage reports directly to me, if they wish ... opt-in, with the user explicitly requesting it"):
-  the only thing Kodiak Cleaner sends about the PC. Settings > Contact & Feedback > Send a Report Directly has Send Usage Report and Send Log
+  the only thing Kodiak Cleaner sends about the PC. Settings > Contact and Feedback > Send a Report Directly has Send Usage Report and Send Log
   Report; the error pop-up (`Dialogs.Problem`) offers Send Log Report too. Each opens `ReportWindow`, which shows every word (user folder, user
   name and PC name replaced), takes an optional note and reply address, and posts only on Send (`SendReports.SendAsync` -> Core
   `ReportSender`, https://www.kodiakcleaner.app/api/report, website/functions/api/report.js, which emails Ted through Resend and stores
@@ -31,7 +31,7 @@ privacy first, local first, security paramount, convenient, practical and useful
   and tools opened (`ErrorLog.Step`, memory only), version, Windows and admin. `ErrorPrivacy.Clean` runs on every text: user folder, user name,
   PC name, any non-system path (kept as drive + <folder>\<file>.ext), email and IPv4 addresses. Every error pop-up uses `ErrorReports.Offer`:
   Send Error Report (ReportWindow kind "error", preview + Send), Copy Error Report, Save as ZIP (Desktop, Error Report.txt + errors.json,
-  shown in Explorer), Close. A crash is offered once at the next start (`UnseenClosings`, after the window is shown). Settings > Contact &
+  shown in Explorer), Close. A crash is offered once at the next start (`UnseenClosings`, after the window is shown). Settings > Contact and
   Feedback > Error Reports: Save Error Report as ZIP + Open Error Reports (`ErrorReportsWindow`: table, multi-select, right-click, preview,
   Copy/Send/Delete/Open Folder). Never send one on its own; `ErrorLogTests` checks the privacy cleaning. Linux and Mac have the same.
 - No remote resources (CDNs, web fonts). Fredoka Regular + SemiBold and its OFL are bundled (`Assets/Fonts`); icons are Segoe Fluent Icons from Windows.
@@ -103,11 +103,11 @@ start a new file for a new area and list it here). The always-on rules:
 
 ## Feedback and Support
 - Never put Ted's email address anywhere: app, docs, installer, tests, website (Ted, 2026-10-10, 0.8.56; a test checks).
-  Contact & Feedback buttons open the website's Contact Us form (`AppInfo.ContactUrl`) in the browser with `?topic=` and
+  Contact and Feedback buttons open the website's Contact Us form (`AppInfo.ContactUrl`) in the browser with `?topic=` and
   `&version=`. Nothing is sent automatically, no hidden data in links, and Copy Details never includes files, folders or user names.
 - Web links always open through `Shell.OpenUrl`: run as administrator it hands http(s) links to explorer.exe (the running shell opens them as the
   signed-in user), so the browser never starts elevated (pre-Beta review, 2026-10-25).
-- Security issues are reported privately, never in public issues. Contact & Feedback has four buttons (Ted, 0.8.24):
+- Security issues are reported privately, never in public issues. Contact and Feedback has four buttons (Ted, 0.8.24):
   Send Feedback, Report a Problem, Request a Feature and Security (the security form); no separate security link. Only Send Feedback is
   filled (AccentButton); the other three and Star on GitHub are plain (one primary per page, 0.9.9 Beta, Ted left it to us 2026-11-19).
   Report a Problem (2026-12-10, was Report a Bug; Core `ProblemReport`, `FeedbackViewModel.ReportProblem`) copies ReportDetails + up to 15
