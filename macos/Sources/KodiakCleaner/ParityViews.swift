@@ -210,18 +210,21 @@ struct CheckupView: View {
     var body: some View {
         PageScroll {
             PageHeader(title: "Check My Mac", subtitle: "A quick look at what keeps this Mac fast and healthy. Checking changes nothing; Fix What It Can acts only after you say yes.")
+            // As Windows (speed and design audit, 2026-12-22): when it checked on the left, the filled main button, Full Tune-Up,
+            // last on the right.
             HStack(spacing: 12) {
-                Button { model.fullTuneUp(results) } label: { Label("Full Tune-Up", systemImage: "star.fill") }
-                    .kcButton(.primary).disabled(checking)
-                Button(checking ? "Checking…" : "Check Again") { model.runCheckup(report: true) }.kcButton(.secondary).disabled(checking)
+                if let checkedAt, !checking {
+                    Caption("Checked at \(checkedAt.formatted(date: .omitted, time: .shortened)). Nothing was changed.")
+                }
+                Spacer(minLength: 0)
+                OpenReportsButton(tool: "Check My Mac", help: "Every check, fix and tune-up you start saves a report here")
                 let fixes = ToolViews.fixes(results)
                 if !fixes.isEmpty && !checking {
                     Button { model.fixWhatItCan(fixes) } label: { Label("Fix What It Can", systemImage: "checkmark") }.kcButton(.secondary)
                 }
-                OpenReportsButton(tool: "Check My Mac", help: "Every check, fix and tune-up you start saves a report here")
-                if let checkedAt, !checking {
-                    Caption("Checked at \(checkedAt.formatted(date: .omitted, time: .shortened)). Nothing was changed.")
-                }
+                Button(checking ? "Checking…" : "Check Again") { model.runCheckup(report: true) }.kcButton(.secondary).disabled(checking)
+                Button { model.fullTuneUp(results) } label: { Label("Full Tune-Up", systemImage: "star.fill") }
+                    .kcButton(.primary).disabled(checking)
             }
             if checking && results.isEmpty {
                 Caption("The results show here in a few seconds.")

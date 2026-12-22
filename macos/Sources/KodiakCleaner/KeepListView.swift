@@ -203,10 +203,10 @@ struct KeepListView: View {
             Text("Tick Allowed for what should start with this Mac. Turn Off the Rest turns off everything else that's on. A program that turns itself back on after being turned off can get Startup Guard, which turns it off again whenever it comes back. Nothing is deleted, and every change can be undone here. Launch daemons and Apple's own always start, so they aren't listed.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
-                Button(off.isEmpty ? "Turn Off the Rest" : "Turn Off the Rest (\(off.count))") { state.askTurnOff(off) }
+                Button("Allow Everything That's On") { state.keepAllOn() }.kcButton(.secondary).disabled(!state.loaded)
+                Button(off.isEmpty ? "Turn Off the Rest" : "Turn Off the Rest (\(off.count))") { state.askTurnOff(off) }   // main button last, as Windows
                     .kcButton(.primary).disabled(off.isEmpty || state.busy)
                     .help("Turns off every launch agent that's on and isn't ticked Allowed. Asks first.")
-                Button("Allow Everything That's On") { state.keepAllOn() }.kcButton(.secondary).disabled(!state.loaded)
                 Caption(state.busy || guardState.busy ? "Changing…"
                         : "\(items.filter { state.keep.isKept($0) }.count) allowed · \(off.count) not allowed and still on" + (blocks.programs.isEmpty ? "" : " · \(blocks.programs.count) with Startup Guard"))
                 Spacer()

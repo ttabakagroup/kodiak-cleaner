@@ -1,5 +1,12 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.47 Dev] - 2026-12-22
+
+### Changed
+- The filled main button sits last on the right, as on Windows 0.9.80: Check My Mac (Full Tune-Up), Crash and Wake History, Integrity Check, Empty Folders (Find and Remove), Mass Rename, Move to a New PC, Network Repair, Privacy Switches, Program Updates, Right-Click Menu (Turn Off) and Choose What Starts (Turn Off the Rest). What each page found sits on the left.
+- Times under a second read "under a second" instead of 0:00 ("Took under a second, about your usual").
+- Accessibility: text stays readable on selected rows and filled buttons in every scheme, accent and Night Light; VoiceOver reads status lines and notices when they appear, and rows you click work with VoiceOver's actions.
+
 ## [0.8.46 Dev] - 2026-12-22
 
 ### Changed

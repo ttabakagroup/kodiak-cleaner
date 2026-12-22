@@ -61,12 +61,13 @@ struct CrashWakeView: View {
     var body: some View {
         PageScroll {
             PageHeader(title: "Crash and Wake History", subtitle: "Kernel panics, sudden shutdowns and program crashes, when the Mac slept and what woke it, and what keeps it awake now. Each crash says what to try.")
+            // As Windows (speed and design audit, 2026-12-22): what it found on the left, the filled main button last on the right.
             HStack(spacing: 12) {
-                Button("Check What Happened") { state.load(report: true) }.kcButton(.primary).disabled(state.reading)
-                OpenReportsButton(tool: "Crash and Wake History", help: "Every check saves a report here")
                 if state.reading { ProgressView().controlSize(.small) }
                 Caption(state.status)
                 Spacer(minLength: 0)
+                OpenReportsButton(tool: "Crash and Wake History", help: "Every check saves a report here")
+                Button("Check What Happened") { state.load(report: true) }.kcButton(.primary).disabled(state.reading)
             }
             HStack {
                 Text("What Happened").font(theme.display(17)).foregroundStyle(theme.text)

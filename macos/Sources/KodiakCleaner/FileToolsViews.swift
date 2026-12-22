@@ -342,12 +342,13 @@ struct EmptyFoldersView: View {
             ScanBar(scan: state, verb: "Search") { scan() }
             HStack(spacing: 12) {
                 // Find and Remove (the Windows edition's one-click audit): search, tick every empty folder, one question.
-                Button { scan(thenRemove: true) } label: { Label("Find and Remove", systemImage: "trash") }
-                    .kcButton(.primary).disabled(state.working)
-                    .help("Searches, ticks every empty folder found and moves them to the Trash after one question.")
+                // The filled main button last on the right, as Windows (speed and design audit, 2026-12-22).
                 Spacer()
                 Button("Select All") { state.ticked = Set(state.folders.map(\.path)) }.kcButton(.secondary).disabled(state.folders.isEmpty)
                 Button("Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
+                Button { scan(thenRemove: true) } label: { Label("Find and Remove", systemImage: "trash") }
+                    .kcButton(.primary).disabled(state.working)
+                    .help("Searches, ticks every empty folder found and moves them to the Trash after one question.")
             }
             ListBox {
                 ForEach(Array(state.folders.enumerated()), id: \.element.id) { index, folder in

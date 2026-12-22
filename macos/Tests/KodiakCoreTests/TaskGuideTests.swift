@@ -58,5 +58,8 @@ final class TaskGuideTests: XCTestCase {
         XCTAssertTrue(StepTimes.compare(42, nil).contains("nothing to compare"))
         XCTAssertEqual(StepTimes.compare(120, .init(average: 150, last: 150, runs: 3)), "Took 2:00, 30 s faster than your average (2:30)")
         XCTAssertEqual(StepTimes.compare(152, .init(average: 150, last: 150, runs: 3)), "Took 2:32, about your usual (2:30)")
+        // Under a second says so instead of 0:00 (as Windows, speed and design audit 2026-12-22).
+        XCTAssertEqual(StepTimes.compare(0.4, .init(average: 0.3, last: 0.2, runs: 4)), "Took under a second, about your usual (under a second)")
+        XCTAssertEqual(StepTimes.text(.init(average: 0.3, last: 0.2, runs: 4)), "On this Mac: under a second on average (4 runs), under a second last time")
     }
 }

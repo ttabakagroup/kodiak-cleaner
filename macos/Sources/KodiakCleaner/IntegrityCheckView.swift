@@ -150,10 +150,11 @@ struct IntegrityCheckView: View {
                 PageHeader(title: "Integrity Check", subtitle: "Check macOS's own protection, your drives and apps for damage, using macOS's own tools. Checking only reads.")
                 Card(title: "Check and Repair", subtitle: "Runs every check below, one after another, and saves a report.") {
                     HStack(spacing: 12) {
-                        Button { state.checkEverything() } label: { Label("Check Everything", systemImage: "checkmark.shield") }.kcButton(.primary).disabled(!state.busy.isEmpty)
-                        Button { state.openReports() } label: { Label("Open Reports", systemImage: "folder") }.kcButton(.secondary)
-                        Spacer()
+                        // What it found on the left, the filled main button last on the right, as Windows (2026-12-22).
                         Caption(state.status)
+                        Spacer()
+                        Button { state.openReports() } label: { Label("Open Reports", systemImage: "folder") }.kcButton(.secondary)
+                        Button { state.checkEverything() } label: { Label("Check Everything", systemImage: "checkmark.shield") }.kcButton(.primary).disabled(!state.busy.isEmpty)
                     }
                 }
                 appsCard
