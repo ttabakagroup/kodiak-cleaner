@@ -140,4 +140,18 @@ final class TroubleshooterTests: XCTestCase {
         XCTAssertEqual(found.map(\.title), ["Doesn't Sleep by Itself"])
         XCTAssertFalse(found[0].isSerious)
     }
+
+    /// The big red button's glass and gradient outline (Ted, 2026-12-23 22:43Z) keep its label readable in every scheme.
+    func testGlassButtonLabelReadsInEveryScheme() {
+        for scheme in Themes.schemeOrder {
+            for dark in [false, true] {
+                for medium in [false, true] where !(dark && medium) {
+                    let t = Themes.tokensFor(scheme, dark: dark, accent: "", systemAccentColor: nil, medium: medium, nightLight: 0)
+                    let look = ScanButtonLook.paint(dangerBg: t["danger_bg"]!, dangerFg: t["danger_fg"]!)
+                    XCTAssertEqual(look.ring.count, 4)
+                    for stop in look.face { XCTAssertGreaterThanOrEqual(Themes.contrast(t["danger_fg"]!, stop), 4.5, "\(scheme) \(dark) \(medium) \(stop)") }
+                }
+            }
+        }
+    }
 }

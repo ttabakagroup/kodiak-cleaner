@@ -109,6 +109,7 @@ struct CrashWakeView: View {
                     .frame(minHeight: 70, maxHeight: 140)
             }
         }
-        .onAppear { if !state.loaded { state.load() } }
+        // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z, as Windows).
+        .onAppear { if !state.loaded && !state.reading && state.status.isEmpty { state.status = "Press Check What Happened to read the Mac's crashes, sudden shutdowns, sleeps and wakes." } }
     }
 }

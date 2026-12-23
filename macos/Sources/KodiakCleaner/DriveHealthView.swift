@@ -40,7 +40,8 @@ final class DriveHealthState: ObservableObject {
             checked = last
             status = "Last checked \(DriveHealth.shown(last.map(\.0.when).max() ?? "")). Press Scan for Drive Health to check again."
         } else {
-            scan()
+            // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z, as Windows).
+            status = "Press Scan for Drive Health to check every drive."
         }
     }
 
