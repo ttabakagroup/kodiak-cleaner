@@ -59,15 +59,35 @@ public enum CrashHistory {
         return Event(when: when, what: self.program, cause: "\(program) crashed.", whatToTry: tryText[self.program]!, source: "Diagnostic Reports")
     }
 
+    /// What a "Previous shutdown cause" code means (Intel Macs; Apple silicon rarely logs them). Ted 2026-12-23: tell the
+    /// power button, a flat battery, heat and the power adapter apart.
+    public static func shutdownWhy(_ cause: Int) -> String {
+        switch cause {
+        case 3: return "The Mac was forced off, usually by holding the power button."
+        case 0: return "The power was cut."
+        case -103: return "The battery ran too low and the Mac turned off."
+        case -60, -61, -62: return "The Mac froze and was restarted by its watchdog."
+        case -3, -71, -74, -86, -95, -100, -101: return "The Mac got too hot and turned itself off."
+        case -75, -78, -79, -104: return "A problem with the power adapter or the battery turned the Mac off."
+        case -128: return "The power was lost or the battery ran out."
+        default: return "The Mac stopped without shutting down (cause \(cause))."
+        }
+    }
+
+    /// How a sudden shutdown happened, from shutdownWhy's words: button, battery, heat, adapter, froze or "" (power lost).
+    public static func shutdownHow(_ why: String) -> String {
+        why.contains("power button") ? "button" : why.contains("battery ran too low") ? "battery" : why.contains("too hot") ? "heat"
+            : why.contains("power adapter") ? "adapter" : why.contains("froze") ? "froze" : ""
+    }
+
     /// Unified log lines "... Previous shutdown cause: -128" -> Sudden Shutdown events (5 and 3-like normal causes left out).
     public static func parseShutdownCauses(_ text: String) -> [Event] {
-        let normal: Set<Int> = [5, 7, 3]
+        let normal: Set<Int> = [5, 7]   // 3 is a forced shutdown (the power button held), so it's kept
         var events: [Event] = []
         for line in text.split(separator: "\n").map(String.init) {
             guard let r = line.range(of: "Previous shutdown cause: "), let cause = Int(line[r.upperBound...].prefix(while: { $0 == "-" || $0.isNumber })) else { continue }
             guard !normal.contains(cause), let when = logDate(line) else { continue }
-            let why = cause == 0 ? "The power was cut." : cause == -60 || cause == -62 ? "The Mac froze and was restarted by its watchdog." :
-                cause == -128 || cause == -86 ? "The power was lost or the battery ran out." : "The Mac stopped without shutting down (cause \(cause))."
+            let why = shutdownWhy(cause)
             events.append(Event(when: when, what: shutdown, cause: why, whatToTry: tryText[shutdown]!, source: "macOS Log"))
         }
         return events

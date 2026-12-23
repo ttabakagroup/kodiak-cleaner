@@ -47,6 +47,28 @@ extension Troubleshooter {
                                   "macOS needs an update",
                                   "A problem with the Mac's own power controller (an SMC or NVRAM reset can help on Intel Macs)"]
 
+    /// The event for a sudden stop whose cause is known (Ted 2026-12-23, Power and Sleep); nil for a plain Hard Shutdown.
+    static func stopEvent(_ how: String) -> (String, String, [String], [String])? {
+        switch how {
+        case "button": return ("Turned Off With the Power Button", "The power button was held down to turn the Mac off, usually because it had frozen. Anything unsaved was lost.",
+                               ["The Mac froze: often the graphics, overheating or a program that hung", "The screen stayed black after waking from sleep"],
+                               ["If it froze first, note what was running and look for a graphics restart or kernel panic just before.", "Update macOS and your apps."])
+        case "battery": return ("Battery Ran Out", "The Mac was running on battery and turned off without shutting down, most likely because the battery ran out.",
+                                ["The battery ran flat", "An old battery dropping out with charge still showing", "The charger or its cable not charging"],
+                                ["Charge it sooner, and check the battery's health in System Settings > Battery."])
+        case "heat": return ("Turned Off Because It Got Too Hot", "The Mac got too hot and turned itself off to protect itself.",
+                             ["Blocked vents or dust inside", "A soft surface such as a bed or a lap", "A heavy app or game running for a long time"],
+                             ["Keep the vents clear and use it on a hard surface.", "Check Activity Monitor for an app using a lot of the processor."])
+        case "adapter": return ("Power Adapter or Battery Problem", "The Mac turned off because of a problem with its power adapter or battery.",
+                                ["A faulty or third-party power adapter", "A worn cable or MagSafe connector", "A failing battery"],
+                                ["Try another outlet and Apple's own adapter.", "Check the battery's health in System Settings > Battery."])
+        case "froze": return ("Froze and Restarted", "The Mac stopped responding and its watchdog restarted it.",
+                              ["A program or driver that hung", "The graphics", "A failing drive"],
+                              ["Update macOS and your apps.", "Check the drive in Drive Health."])
+        default: return nil
+        }
+    }
+
     static func panicCauses(_ area: Area) -> [String] {
         if area == .sleep { return ["A driver couldn't handle going to sleep or waking up (often a dock, USB or graphics)", "macOS needs an update"] }
         if area == .hardware { return ["A hardware problem: the memory, the processor or a drive", "Overheating or a failing power adapter"] }
@@ -57,7 +79,7 @@ extension Troubleshooter {
     /// The events worth showing, newest first (as Windows' Troubleshooter.Events): kernel panics, sudden shutdowns and sleep wake
     /// failures in red; graphics restarts, network drops while awake, program crashes and wakes right after sleeping in yellow.
     /// Routine entries and drops as the Mac slept, woke or started are left out.
-    public static func events(_ signs: [Sign]) -> [Event] {
+    public static func events(_ signs: [Sign], _ sleep: SleepAnswer? = nil) -> [Event] {
         let ordered = signs.sorted { $0.when < $1.when }
         var found: [Event] = []
 
@@ -83,10 +105,12 @@ extension Troubleshooter {
                 found.append(Event(when: when, level: .serious, area: .sleep, title: "Didn't Wake From Sleep",
                                    happened: "The Mac went to sleep but didn't wake properly, so it had to restart.",
                                    causes: sleepStopCauses, toTry: sleepTips("crashed"), entries: g))
+            } else if let e = stopEvent(stopHow(g, ordered)) {
+                found.append(Event(when: when, level: .serious, area: .sleep, title: e.0, happened: e.1, causes: e.2, toTry: e.3, entries: g))
             } else {
-                found.append(Event(when: when, level: .serious, area: asleep ? .sleep : .hardware, title: "Hard Shutdown",
+                found.append(Event(when: when, level: .serious, area: .sleep, title: "Hard Shutdown",
                                    happened: asleep ? "The Mac went off while it was asleep and didn't wake up properly, so it started from scratch."
-                                                    : "The Mac turned off without shutting down properly, then started again. Anything unsaved was lost.",
+                                                    : "The Mac lost power or turned off without shutting down properly, then started again. Anything unsaved was lost.",
                                    causes: asleep ? sleepStopCauses : stopCauses,
                                    toTry: asleep ? sleepTips("crashed") : ["Check the power adapter, cable and outlet.", "Keep the vents clear and check that it isn't running hot.",
                                                                           "If it froze first, note what was running and look for a graphics restart just before."], entries: g))
@@ -129,6 +153,20 @@ extension Troubleshooter {
                                    causes: ["A bug in the program", "A damaged install or settings of the program", "An add-on or plug-in it loads"],
                                    toTry: ["Update or reinstall \(app)."], entries: g))
             }
+        }
+
+        for s in ordered where s.kind == .slept && s.reason == "sleep:battery" {
+            found.append(Event(when: s.when, level: .warning, area: .sleep, title: "Battery Ran Low",
+                               happened: "The battery got so low that the Mac went to sleep by itself to save your work.",
+                               causes: ["The charger wasn't plugged in", "An old battery that runs down fast", "Something using a lot of power"],
+                               toTry: ["Charge it sooner, and check the battery's health in System Settings > Battery."], entries: [s]))
+        }
+
+        if let sleep = sleep, sleep.problem, sleep.kind == "never" || sleep.kind == "when_asked" {
+            found.append(Event(when: Date(), level: .warning, area: .sleep, title: "Doesn't Sleep by Itself", happened: sleep.verdict,
+                               causes: ["Something keeps it awake: media playing, a download, a game launcher, file sharing or a remote session",
+                                        "A device or program asking to stay awake", "The sleep timer is longer than the time it's left alone"],
+                               toTry: sleepTips(""), entries: []))
         }
 
         for w in ordered where w.kind == .woke && (w.asleep ?? 9999) < 300 {

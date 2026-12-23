@@ -108,4 +108,36 @@ final class TroubleshooterTests: XCTestCase {
         ]
         XCTAssertTrue(T.events(signs).isEmpty)
     }
+
+    /// Power and Sleep (Ted 2026-12-23 21:50Z, as Windows): each sudden stop says how it happened.
+    func testPowerAndSleepTellsHowEachStopHappened() {
+        let h: TimeInterval = 3600
+        let button = CrashHistory.shutdownWhy(3), low = CrashHistory.shutdownWhy(-103), hot = CrashHistory.shutdownWhy(-95)
+        XCTAssertEqual([button, low, hot, CrashHistory.shutdownWhy(0)].map(CrashHistory.shutdownHow), ["button", "battery", "heat", ""])
+        let log = "2026-12-14 08:00:00.123456-0800 0x1 Default 0x0 0 0 kernel: Previous shutdown cause: 3\n"
+        XCTAssertEqual(CrashHistory.parseShutdownCauses(log).count, 1)
+        func stop(_ hours: Double, _ why: String) -> T.Sign {
+            T.Sign(when: now.addingTimeInterval(-hours * h), kind: .unexpected, area: .sleep, what: "Unexpected Shutdown", detail: why, source: "macOS Log", reason: CrashHistory.shutdownHow(why))
+        }
+        let signs = [stop(30, button), stop(20, low), stop(10, CrashHistory.shutdownWhy(0)),
+                     T.Sign(when: now.addingTimeInterval(-5 * h), kind: .slept, area: .sleep, what: "Went to Sleep", detail: "", source: "Power Log", reason: "sleep:battery"),
+                     T.Sign(when: now.addingTimeInterval(-4 * h), kind: .woke, area: .sleep, what: "Woke Up", detail: "", source: "Power Log")]
+        let found = T.events(signs)
+        XCTAssertEqual(found.map(\.title), ["Battery Ran Low", "Hard Shutdown", "Battery Ran Out", "Turned Off With the Power Button"])
+        XCTAssertTrue(found.allSatisfy { $0.area == .sleep })
+        XCTAssertTrue(found[1].happened.contains("lost power"))
+        let r = T.analyze(signs, T.SleepSettings(sleepAC: 1200), [], since: now.addingTimeInterval(-7 * 86400), symptom: "wont_sleep", now: now)
+        XCTAssertEqual(r.findings[0].area, .sleep)
+        XCTAssertTrue(r.findings[0].headline.hasPrefix("The Mac turned off without shutting down 3 times: lost power once, power button held once, on battery once."), r.findings[0].headline)
+        XCTAssertFalse(r.findings.contains { $0.area == .hardware })
+        XCTAssertEqual(T.symptoms[1].1, "Power and Sleep")
+    }
+
+    func testNotSleepingByItselfIsAnEvent() {
+        let r = T.analyze([], T.SleepSettings(sleepAC: 1200), [], since: now.addingTimeInterval(-7 * 86400), now: now)
+        XCTAssertEqual(r.sleep.kind, "never")
+        let found = T.events(r.signs, r.sleep)
+        XCTAssertEqual(found.map(\.title), ["Doesn't Sleep by Itself"])
+        XCTAssertFalse(found[0].isSerious)
+    }
 }
