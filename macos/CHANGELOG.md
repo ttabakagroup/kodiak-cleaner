@@ -6,7 +6,7 @@
 - Troubleshooter (Tools, Repair), as the Windows edition 0.9.80 and Linux 0.8.55: pick what's happening (Not Sure, Won't Sleep, Network Drops, Crashes or Restarts) and press Find the Cause. It reads macOS's own records (the power log of each sleep with why and each wake, dark wakes, crash reports, graphics restarts, Sleep Wake Failure reports, why the Mac last shut down, network link drops) and the sleep timers, then says whether the trouble is most likely sleep and power, the network, the graphics or the hardware, with the entries behind each cause and what to try. Network drops as the Mac sleeps, wakes or starts are normal and aren't counted.
 - Does It Really Sleep? answers whether the Mac goes to sleep by itself after being left alone: how often, when it last did and for how long, its sleep and display timers, Power Nap, and what keeps it awake right now.
 - What Happened lists each event with a red mark (serious: kernel panics, sudden shutdowns, not waking from sleep) or a yellow one (warnings: graphics restarts, network drops while in use, crashed programs, waking right after sleeping), when it happened, what it means in plain words and its likely causes.
-- Find the Cause is a large red round button.
+- Find the Cause is a large red round button in the middle of the page, under the short answer, with the results below it.
 - Simple and Advanced: Simple shows what happened and the likely causes; Advanced adds what to try, the log entries behind each event, the Timeline and the settings.
 - Advanced settings: Watch from Now, Look Back 1, 7 or 30 days, Show Routine Entries and Copy Results. Every Find the Cause saves a report (Open Reports). `KodiakCleaner --troubleshoot` does the same from Terminal.
 
