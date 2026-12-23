@@ -108,6 +108,8 @@ struct Theme {
     var dangerBg: Color { self["danger_bg"] }
     var dangerFg: Color { self["danger_fg"] }
     var dangerBorder: Color { self["danger_border"] }
+    /// The big red scan button's glass and gradient outline (Ted, 2026-12-23 22:43Z), from this theme's own red.
+    var scanLook: ScanButtonLook.Look { ScanButtonLook.paint(dangerBg: tokens["danger_bg"] ?? "#C2362B", dangerFg: tokens["danger_fg"] ?? "#FFFFFF") }
     var chipBg: Color { self["chip_bg"] }
     var chipText: Color { self["chip_text"] }
     var brand1: Color { self["brand_1"] }

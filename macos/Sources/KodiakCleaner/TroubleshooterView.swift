@@ -47,6 +47,7 @@ struct TroubleshooterView: View {
     @ObservedObject var state = TroubleshooterState.shared
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
+    private var scanLook: ScanButtonLook.Look { theme.scanLook }
     static let views = [("events", "What Happened"), ("causes", "Likely Causes"), ("sleep", "Does It Really Sleep?"), ("timeline", "Timeline")]
     static let icons: [Troubleshooter.Area: String] = [.sleep: "moon.zzz", .network: "wifi", .drivers: "display", .hardware: "internaldrive",
                                                        .system: "gearshape", .programs: "app.badge"]
@@ -77,9 +78,10 @@ struct TroubleshooterView: View {
                             Text("Find the Cause").font(theme.body(14, weight: .semibold)).multilineTextAlignment(.center)
                         }
                         .foregroundStyle(theme.dangerFg)
-                        .frame(width: 128, height: 128)
-                        .background(Circle().fill(theme.dangerBg))
-                        .overlay(Circle().stroke(theme.dangerBorder, lineWidth: 2))
+                        .frame(width: 116, height: 116)
+                        .background(GlassFace(look: scanLook))
+                        .padding(6)
+                        .background(GlassOutline(look: scanLook))
                         .contentShape(Circle())
                     }
                     .buttonStyle(BigRoundPress())
@@ -238,6 +240,35 @@ struct TroubleshooterView: View {
 }
 
 /// The pressed look of the big round button: a slight shrink, as Windows.
+/// Glass with a gradient outline (Ted, 2026-12-23 22:43Z): the face lighter at the top with a sheen across it (KodiakCore
+/// ScanButtonLook, as Windows and Linux).
+struct GlassFace: View {
+    let look: ScanButtonLook.Look
+    var body: some View {
+        ZStack(alignment: .top) {
+            Circle().fill(LinearGradient(stops: [.init(color: Theme.color(look.face[0]), location: 0), .init(color: Theme.color(look.face[1]), location: 0.55),
+                                                 .init(color: Theme.color(look.face[2]), location: 1)], startPoint: .top, endPoint: .bottom))
+            Ellipse().fill(LinearGradient(colors: [Theme.color(look.sheen[0]), Theme.color(look.sheen[1])], startPoint: .top, endPoint: .bottom))
+                .frame(width: 76, height: 46).padding(.top, 4)
+        }
+    }
+}
+
+/// The outline: a halo, the gradient ring, and a gap of the card's color between the ring and the face.
+struct GlassOutline: View {
+    let look: ScanButtonLook.Look
+    @Environment(\.theme) private var theme
+    var body: some View {
+        ZStack {
+            Circle().fill(Theme.color(look.halo)).padding(-4)
+            Circle().fill(LinearGradient(stops: [.init(color: Theme.color(look.ring[0]), location: 0), .init(color: Theme.color(look.ring[1]), location: 0.3),
+                                                 .init(color: Theme.color(look.ring[2]), location: 0.6), .init(color: Theme.color(look.ring[3]), location: 1)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+            Circle().fill(theme.surface).padding(3)
+        }
+    }
+}
+
 struct BigRoundPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.scaleEffect(configuration.isPressed ? 0.96 : 1)

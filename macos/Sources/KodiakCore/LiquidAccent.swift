@@ -80,3 +80,35 @@ public enum LiquidAccent {
                      edge: dark ? WindowLooks.alpha(pearl1, 0.22) : WindowLooks.alpha(WindowLooks.mix(pearl1, line, 0.5), 0.80))
     }
 }
+
+/// The big red scan button (Troubleshooter's Find the Cause) as glass with a gradient outline (Ted, 2026-12-23 22:43Z: "an outline
+/// for the button, maybe a gradient outline ... cleaner, better, and more beautiful, maybe glass-like"). The same numbers as
+/// Windows' ScanButtonLook and Linux's themes.scan_button: worked out from danger_bg, the label held at 4.5:1 over every part of
+/// the face.
+public enum ScanButtonLook {
+    public static let faceTop = 0.86, faceBottom = 0.80, ringLight = 0.62, ringDark = 0.60, sheenTop = 0.24, halo = 0.10
+
+    public struct Look: Equatable, Sendable {
+        public var face: [String]    // top, middle, bottom
+        public var sheen: [String]   // top, clear
+        public var ring: [String]    // top left to bottom right
+        public var halo: String
+    }
+
+    /// The face from top to bottom: lighter, the color itself, a little deeper (only a touch under a dark label).
+    public static func face(_ red: String, lightLabel: Bool = true) -> [String] {
+        [WindowLooks.mix(red, LiquidAccent.white, faceTop), red, WindowLooks.mix(red, "#000000", lightLabel ? faceBottom : 0.96)]
+    }
+
+    public static func paint(dangerBg: String, dangerFg: String) -> Look {
+        let light = LiquidAccent.isLight(dangerFg)
+        let red = LiquidAccent.toward(dangerBg, light ? "#000000" : LiquidAccent.white) { c in
+            face(c, lightLabel: light).allSatisfy { Themes.contrast(dangerFg, $0) >= 4.5 }
+        }
+        let pearl = WindowLooks.mix(LiquidAccent.pearlPink, red, 0.30)
+        return Look(face: face(red, lightLabel: light),
+                    sheen: [WindowLooks.alpha(LiquidAccent.white, sheenTop), WindowLooks.alpha(LiquidAccent.white, 0)],
+                    ring: [WindowLooks.mix(red, LiquidAccent.white, ringLight), pearl, red, WindowLooks.mix(red, "#000000", ringDark)],
+                    halo: WindowLooks.alpha(red, halo))
+    }
+}
