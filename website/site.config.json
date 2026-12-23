@@ -312,7 +312,7 @@
     "appimage": "KodiakCleanerLinux-AppImage.zip",
     "appimageSize": "1.2 MB",
     "deb": "KodiakCleanerLinux-DEB.zip",
-    "debSize": "637 KB"
+    "debSize": "638 KB"
   },
   "mac": {
     "dmg": "KodiakCleanerMac.dmg",
