@@ -28,6 +28,7 @@ enum RunningTasks {
         if DuplicatesState.shared.working { tasks.append(RunningTask(page: .duplicates, title: "Looking for Duplicates", fraction: nil)) }
         if EmptyFoldersState.shared.working { tasks.append(RunningTask(page: .empty, title: "Looking for Empty Folders", fraction: nil)) }
         if LargeFilesState.shared.working { tasks.append(RunningTask(page: .large, title: "Looking for Large Files", fraction: nil)) }
+        if TroubleshooterState.shared.reading { tasks.append(RunningTask(page: .troubleshoot, title: "Reading macOS's Logs", fraction: nil)) }
         if CrashWakeState.shared.reading { tasks.append(RunningTask(page: .crashwake, title: "Reading Crash and Wake History", fraction: nil)) }
         if MovePcState.shared.making { tasks.append(RunningTask(page: .movepc, title: "Making the Move Kit", fraction: nil)) }
         if MovePcState.shared.adding { tasks.append(RunningTask(page: .movepc, title: "Adding Wi-Fi Networks", fraction: nil)) }

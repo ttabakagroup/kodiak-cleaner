@@ -1,0 +1,162 @@
+import AppKit
+import KodiakCore
+import SwiftUI
+
+/// Troubleshooter (as Windows 0.9.80 and Linux 0.8.55, Ted 2026-12-23): pick what's happening, press Find the Cause, and it says
+/// whether the trouble is sleep and power, the network, a driver or the hardware, with the entries behind each cause, whether
+/// the Mac really goes to sleep, and a timeline. Logic in KodiakCore/Troubleshooter.swift. Nothing is changed.
+@MainActor
+final class TroubleshooterState: ObservableObject {
+    static let shared = TroubleshooterState()
+    @Published var result: Troubleshooter.Result?
+    @Published var reading = false
+    @Published var headline = "The answer shows here after Find the Cause." { didSet { if headline != oldValue { Announcer.say(headline) } } }
+    @Published var view = "causes"
+    @Published var selection = Set<String>()
+
+    func find() {
+        guard !reading else { return }
+        reading = true
+        headline = "Reading macOS's logs…"
+        let s = AppModel.shared.settings
+        let days = Troubleshooter.days.contains(s.troubleshootDays) ? s.troubleshootDays : 7
+        let watch = s.troubleshootWatch
+        let since = watch > 0 && watch <= Date().timeIntervalSince1970 ? Date(timeIntervalSince1970: watch) : Date().addingTimeInterval(-Double(days) * 86400)
+        let symptom = s.troubleshootSymptom
+        let routine = s.troubleshootRoutine
+        Task.detached(priority: .userInitiated) {
+            let result = Troubleshooter.run(since: since, symptom: symptom)
+            await MainActor.run {
+                let state = TroubleshooterState.shared
+                state.result = result
+                state.headline = result.headline
+                ActivityLog.log("Troubleshooter", "Read \(result.signs.count) log entries, \(result.findings.filter { $0.score >= 10 }.count) likely causes")
+                ToolReport.save("Troubleshooter", "Find the Cause", Troubleshooter.reportLines(result, routine: routine))
+                state.reading = false
+            }
+        }
+    }
+
+    static func key(_ s: Troubleshooter.Sign) -> String { "\(s.when.timeIntervalSince1970)|\(s.kind.rawValue)|\(s.detail)" }
+}
+
+struct TroubleshooterView: View {
+    @ObservedObject var state = TroubleshooterState.shared
+    @EnvironmentObject var model: AppModel
+    @Environment(\.theme) private var theme
+    static let views = [("causes", "Likely Causes"), ("sleep", "Does It Really Sleep?"), ("timeline", "Timeline")]
+    static let icons: [Troubleshooter.Area: String] = [.sleep: "moon.zzz", .network: "wifi", .drivers: "display", .hardware: "internaldrive",
+                                                       .system: "gearshape", .programs: "app.badge"]
+
+    private var watching: Bool { model.settings.troubleshootWatch > 0 }
+
+    var body: some View {
+        PageScroll {
+            PageHeader(title: "Troubleshooter", subtitle: "Won't sleep, dropping off the network, crashing or restarting? One click reads macOS's own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed.")
+            Card {
+                Text("What's Happening?").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                HStack(spacing: 12) {
+                    Segmented(options: Troubleshooter.symptoms, selection: $model.settings.troubleshootSymptom)
+                    Spacer(minLength: 0)
+                    if state.reading { ProgressView().controlSize(.small) }
+                    OpenReportsButton(tool: "Troubleshooter", help: "Every Find the Cause saves a report here")
+                    Button("Find the Cause") { state.find() }.kcButton(.primary).disabled(state.reading)
+                }
+                Text(state.headline).font(theme.display(16)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Text("What the Logs Show").font(theme.display(17)).foregroundStyle(theme.text)
+                Spacer()
+                Segmented(options: Self.views, selection: $state.view)
+            }
+            switch state.view {
+            case "sleep": sleepCard
+            case "timeline": timeline
+            default: causes
+            }
+            AdvancedSection {
+                PickerRow(title: "Watch from Now", help: "Testing sleep or a drop that comes and goes? Press this, leave the Mac alone (or wait for the problem), then press Find the Cause: it reads only what happened since.") {
+                    Button(watching ? "Stop Watching" : "Watch from Now") {
+                        model.settings.troubleshootWatch = watching ? 0 : Date().timeIntervalSince1970
+                        ActivityLog.log("Troubleshooter", watching ? "Watching from now" : "Stopped watching")
+                        if watching { state.headline = "Watching from now. Come back after the problem happens (or after the Mac should have slept) and press Find the Cause." }
+                    }.kcButton()
+                }
+                if watching {
+                    Caption("Watching since \(Date(timeIntervalSince1970: model.settings.troubleshootWatch).formatted(date: .abbreviated, time: .shortened)).")
+                }
+                PickerRow(title: "Look Back", help: "How many days of macOS's logs to read when not watching. Fewer days point more clearly at a problem that just started. macOS keeps its power log for only a few days.") {
+                    Segmented(options: Troubleshooter.days.map { ("\($0)", $0 == 1 ? "1 Day" : "\($0) Days") },
+                              selection: Binding(get: { "\(model.settings.troubleshootDays)" }, set: { model.settings.troubleshootDays = Int($0) ?? 7 }))
+                }
+                SwitchRow(title: "Show Routine Entries", help: "Sleeps, wakes, starts and connections in the timeline, beside the problems.", isOn: $model.settings.troubleshootRoutine)
+                PickerRow(title: "Copy Results", help: "The answer, each cause with its evidence and the timeline as plain text, to paste into a message to whoever helps you.") {
+                    Button("Copy Results") {
+                        guard let r = state.result else { return }
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(Troubleshooter.reportLines(r, routine: model.settings.troubleshootRoutine).joined(separator: "\n"), forType: .string)
+                    }.kcButton().disabled(state.result == nil)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var causes: some View {
+        if let r = state.result, !r.findings.isEmpty {
+            ForEach(Array(r.findings.enumerated()), id: \.offset) { _, f in
+                Card {
+                    HStack(spacing: 10) {
+                        Image(systemName: Self.icons[f.area] ?? "questionmark.circle").foregroundStyle(theme.accent)
+                        Text(f.areaText).font(theme.display(17)).foregroundStyle(theme.text)
+                        if f.score >= 10 { Chip(text: "Likely") }
+                        Spacer(minLength: 0)
+                        if !f.toolKey.isEmpty, let page = Page(rawValue: f.toolKey) {
+                            Button("Open \(f.toolName)") { model.page = page }.kcButton()
+                        }
+                    }
+                    Text(f.headline).font(theme.body(14, weight: .semibold)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+                    if !f.evidence.isEmpty {
+                        Caption("What the Logs Show")
+                        Text(f.evidence.map { "• " + $0 }.joined(separator: "\n")).font(theme.body(13)).foregroundStyle(theme.text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !f.toTry.isEmpty {
+                        Caption("What to Try")
+                        Text(f.toTry.map { "• " + $0 }.joined(separator: "\n")).font(theme.body(13)).foregroundStyle(theme.text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        } else {
+            Caption(state.result == nil ? "Likely causes show here after Find the Cause." : "Nothing pointed to a cause in the chosen days.")
+        }
+    }
+
+    private var sleepCard: some View {
+        Card {
+            HStack(spacing: 10) {
+                Image(systemName: "moon.zzz").foregroundStyle(theme.accent)
+                Text("Does It Really Sleep?").font(theme.display(17)).foregroundStyle(theme.text)
+            }
+            Text(state.result?.sleep.verdict ?? "The answer shows here after Find the Cause.").font(theme.body(14, weight: .semibold)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            if let facts = state.result?.sleep.facts, !facts.isEmpty {
+                Text(facts.joined(separator: "\n")).font(theme.body(13)).foregroundStyle(theme.muted).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var timeline: some View {
+        let shown = (state.result?.signs ?? []).filter { model.settings.troubleshootRoutine || !$0.routine }
+        return KCTable(columns: [("When", 170), ("Area", 120), ("What", 170), ("Details", 0), ("Source", 130)],
+                       rows: shown.map { s in (TroubleshooterState.key(s), [s.whenText, s.areaText, s.what, s.detail, s.source]) },
+                       empty: state.result == nil ? "Crashes, drops, graphics and hardware errors from macOS's logs show here after Find the Cause. Turn on Show Routine Entries in Advanced to see sleeps, wakes and starts too."
+                           : "Nothing in the chosen days. Turn on Show Routine Entries to see sleeps, wakes and starts.",
+                       selection: $state.selection,
+                       menu: { keys in
+                           let chosen = shown.filter { keys.contains(TroubleshooterState.key($0)) }
+                           return [("Copy Details", true, {
+                               NSPasteboard.general.clearContents()
+                               NSPasteboard.general.setString(chosen.map { "\($0.whenText), \($0.areaText), \($0.what): \($0.detail) (\($0.source))" }.joined(separator: "\n"), forType: .string)
+                           })]
+                       })
+            .frame(minHeight: 260, maxHeight: 460)
+    }
+}

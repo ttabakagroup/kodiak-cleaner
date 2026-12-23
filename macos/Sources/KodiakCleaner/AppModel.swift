@@ -3,10 +3,10 @@ import KodiakCore
 import SwiftUI
 
 enum Page: String, CaseIterable {
-    case home, archives, boottimer, crashwake, shredder, movepc, network, extensions, checkup, drivehealth, fonts, hosts, integrity, privacyswitches, programupdates, rightclick, usbwriter, virtualdrives, rename, resources, taskmanager, updatehistory, cleaner, schedule, programs, startup, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
+    case home, archives, boottimer, crashwake, shredder, movepc, network, extensions, checkup, drivehealth, fonts, hosts, integrity, privacyswitches, programupdates, rightclick, usbwriter, virtualdrives, rename, resources, taskmanager, troubleshoot, updatehistory, cleaner, schedule, programs, startup, triggers, wiper, disk, duplicates, empty, hash, large, sysinfo, settings, about
 
     /// The sidebar's pages (everything but Getting Started and the footer), A to Z by name in each heading.
-    static let tools: [Page] = [.archives, .boottimer, .extensions, .checkup, .crashwake, .rename, .resources, .taskmanager, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .shredder, .fonts, .hash, .hosts, .integrity, .large, .movepc, .network, .privacyswitches, .programupdates, .rightclick, .usbwriter, .virtualdrives, .startup, .triggers, .wiper]
+    static let tools: [Page] = [.archives, .boottimer, .extensions, .checkup, .crashwake, .rename, .resources, .taskmanager, .troubleshoot, .updatehistory, .cleaner, .schedule, .programs, .disk, .drivehealth, .duplicates, .empty, .shredder, .fonts, .hash, .hosts, .integrity, .large, .movepc, .network, .privacyswitches, .programupdates, .rightclick, .usbwriter, .virtualdrives, .startup, .triggers, .wiper]
 
     var title: String {
         switch self {
@@ -14,6 +14,7 @@ enum Page: String, CaseIterable {
         case .checkup: return "Check My Mac"
         case .boottimer: return "Boot Timer"
         case .crashwake: return "Crash and Wake History"
+        case .troubleshoot: return "Troubleshooter"
         case .shredder: return "File Shredder"
         case .movepc: return "Move to a New PC"
         case .network: return "Network Repair"
@@ -55,6 +56,7 @@ enum Page: String, CaseIterable {
         case .checkup: return "checkmark.seal"
         case .boottimer: return "stopwatch"
         case .crashwake: return "exclamationmark.triangle"
+        case .troubleshoot: return "stethoscope.circle"
         case .shredder: return "scissors"
         case .movepc: return "shippingbox"
         case .network: return "wifi.exclamationmark"

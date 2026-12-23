@@ -26,7 +26,7 @@ public enum ToolGroups {
         "disk": files, "duplicates": files, "empty": files, "hash": files, "large": files, "rename": files,
         "hosts": privacy, "privacyswitches": privacy, "shredder": privacy,
         "extensions": programs, "fonts": programs, "programs": programs, "programupdates": programs, "rightclick": programs,
-        "crashwake": repair, "network": repair, "updatehistory": repair,
+        "crashwake": repair, "network": repair, "troubleshoot": repair, "updatehistory": repair,
         "boottimer": speed, "startup": speed, "triggers": speed, "resources": speed, "taskmanager": speed,
     ]
 
@@ -42,6 +42,7 @@ public enum ToolGroups {
         "boottimer": "boot slow start startup time how long",
         "extensions": "browser extensions add-ons addons plugins chrome edge firefox brave safari",
         "burner": "burn cd dvd blu-ray disc audio",
+        "troubleshoot": "troubleshoot troubleshooter diagnose diagnostics why problem cause sleep wont sleep awake power network drops disconnects wi-fi wifi driver graphics crash restart freeze logs",
         "crashwake": "crash crashed froze freeze kernel panic shutdown restarted sleep wake woke awake insomnia logs why",
         "disk": "space full drive usage what takes treemap size",
         "drivehealth": "drive health smart failing dying replace ssd hard disk nvme wear life self-test bad blocks sectors forecast",

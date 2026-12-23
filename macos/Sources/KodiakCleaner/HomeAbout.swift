@@ -45,6 +45,7 @@ let features: [(String, String)] = [
     ("Triggers", "Every launch agent, launch daemon, cron job and shell startup file in one list, with notes on anything "
         + "worth a look."),
     ("Triggers History", "Every change is backed up first and can be restored."),
+    ("Troubleshooter", "Won't sleep, dropping off the network or crashing? One click reads macOS's logs and says whether it's sleep and power, the network, the graphics or the hardware, and whether the Mac really goes to sleep by itself."),
     ("Undo Center", "Every way to put back what Kodiak Cleaner changed, in one place."),
     ("Update History", "Every macOS update, App Store app and installer package, newest first."),
     ("USB Writer", "Put an ISO or disk image on a USB drive or memory card so a computer can start from it."),
