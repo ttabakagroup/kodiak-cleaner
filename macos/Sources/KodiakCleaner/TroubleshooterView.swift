@@ -2,7 +2,7 @@ import AppKit
 import KodiakCore
 import SwiftUI
 
-/// Troubleshooter (as Windows 0.9.80 and Linux 0.8.55, Ted 2026-12-23): pick what's happening, press Find the Cause, and it says
+/// Troubleshooter (as Windows 0.9.80 and Linux 0.8.55, Ted 2026-12-23): pick what's happening, press Scan Now, and it says
 /// whether the trouble is sleep and power, the network, a driver or the hardware, with the entries behind each cause, whether
 /// the Mac really goes to sleep, and a timeline. Logic in KodiakCore/Troubleshooter.swift. Nothing is changed.
 @MainActor
@@ -10,7 +10,7 @@ final class TroubleshooterState: ObservableObject {
     static let shared = TroubleshooterState()
     @Published var result: Troubleshooter.Result?
     @Published var reading = false
-    @Published var headline = "The answer shows here after Find the Cause." { didSet { if headline != oldValue { Announcer.say(headline) } } }
+    @Published var headline = "Pick what's happening, then press Scan Now." { didSet { if headline != oldValue { Announcer.say(headline) } } }
     @Published var view = "events"
     @Published var simple = true { didSet { if simple && view == "timeline" { view = "events" } } }
 
@@ -34,7 +34,7 @@ final class TroubleshooterState: ObservableObject {
                 state.result = result
                 state.headline = result.headline
                 ActivityLog.log("Troubleshooter", "Read \(result.signs.count) log entries, \(result.findings.filter { $0.score >= 10 }.count) likely causes")
-                ToolReport.save("Troubleshooter", "Find the Cause", Troubleshooter.reportLines(result, routine: routine))
+                ToolReport.save("Troubleshooter", "Scan Now", Troubleshooter.reportLines(result, routine: routine))
                 state.reading = false
             }
         }
@@ -58,24 +58,23 @@ struct TroubleshooterView: View {
         PageScroll {
             // Simple or Advanced (Ted, 2026-12-23): Simple says what happened in plain words with the likely causes; Advanced adds
             // what to try, the log entries behind each event, the timeline and the settings.
-            SimpleHeader(title: "Troubleshooter", subtitle: "Turning off by itself, won't sleep, dropping off the network, crashing or restarting? One click reads macOS's own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed.",
+            SimpleHeader(title: "Troubleshooter", subtitle: "Finds out why your Mac turns off, won't sleep, drops the network or crashes. Reads macOS's own logs and changes nothing.",
                          key: "troubleshoot", simple: $state.simple)
-            // Top: what's happening and the short answer. Under a divider: the big red Find the Cause in the middle, like a Scan
-            // Now (Ted, 2026-12-23 21:35Z), as Windows; the results show below it, Simple or Advanced.
+            // One centered column with even spacing (Ted, 2026-12-23 23:02Z: "center things better ... think like a designer"), as
+            // Windows: what's happening, the short answer, a divider, the big Scan Now and its progress. Open Reports is in Settings.
             Card {
+                VStack(spacing: 12) {
                 Text("What's Happening?").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
-                HStack(spacing: 12) {
-                    Segmented(options: Troubleshooter.symptoms, selection: $model.settings.troubleshootSymptom)
-                    Spacer(minLength: 0)
-                    OpenReportsButton(tool: "Troubleshooter", help: "Every Find the Cause saves a report here")
-                }
-                Text(state.headline).font(theme.display(16)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
-                Divider().padding(.vertical, 8)
+                Segmented(options: Troubleshooter.symptoms, selection: $model.settings.troubleshootSymptom).fixedSize()
+                Text(state.result != nil && state.simple ? Troubleshooter.shortHeadline(state.headline) : state.headline)
+                    .font(theme.display(16)).foregroundStyle(theme.text).multilineTextAlignment(.center)
+                    .frame(maxWidth: 720).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                Divider().frame(width: 360).padding(.vertical, 8)
                 VStack(spacing: 10) {
                     Button { state.find() } label: {
                         VStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").font(.system(size: 28, weight: .semibold))
-                            Text("Find the Cause").font(theme.body(14, weight: .semibold)).multilineTextAlignment(.center)
+                            Image(systemName: "magnifyingglass").font(.system(size: 42, weight: .semibold))
+                            Text("Scan Now").font(theme.body(13, weight: .semibold)).multilineTextAlignment(.center)
                         }
                         .foregroundStyle(theme.dangerFg)
                         .frame(width: 116, height: 116)
@@ -88,30 +87,36 @@ struct TroubleshooterView: View {
                     .disabled(state.reading)
                     .opacity(state.reading ? 0.55 : 1)
                     .help("Reads macOS's logs and works out the likely cause. Saves a report.")
-                    .accessibilityLabel("Find the Cause")
-                    Caption("Reads macOS's own logs. Nothing is changed.")
+                    .accessibilityLabel("Scan Now")
                     ProgressView().controlSize(.small).opacity(state.reading ? 1 : 0)
+                }
                 }
                 .frame(maxWidth: .infinity)
             }
+            // Nothing shows below the button until Scan Now has run (Ted, 2026-12-23 23:01Z: "organize this and simplify"); Simple
+            // shows one list, What Happened, and the tabs are in Advanced.
+            if state.result != nil {
+            if !state.simple {
             HStack {
                 Text("What the Logs Show").font(theme.display(17)).foregroundStyle(theme.text)
                 Spacer()
-                Segmented(options: state.simple ? Array(Self.views.prefix(3)) : Self.views, selection: $state.view)
+                Segmented(options: Self.views, selection: $state.view)
             }
-            switch state.view {
+            }
+            switch state.simple ? "events" : state.view {
             case "causes": causes
             case "sleep": sleepCard
             case "timeline": timeline
             default: events
             }
+            }
             if !state.simple {
                 Card(title: "Settings") {
-                PickerRow(title: "Watch from Now", help: "Testing sleep or a drop that comes and goes? Press this, leave the Mac alone (or wait for the problem), then press Find the Cause: it reads only what happened since.") {
+                PickerRow(title: "Watch from Now", help: "Testing sleep or a drop that comes and goes? Press this, leave the Mac alone (or wait for the problem), then press Scan Now: it reads only what happened since.") {
                     Button(watching ? "Stop Watching" : "Watch from Now") {
                         model.settings.troubleshootWatch = watching ? 0 : Date().timeIntervalSince1970
                         ActivityLog.log("Troubleshooter", watching ? "Watching from now" : "Stopped watching")
-                        if watching { state.headline = "Watching from now. Come back after the problem happens (or after the Mac should have slept) and press Find the Cause." }
+                        if watching { state.headline = "Watching from now. Come back after the problem happens (or after the Mac should have slept) and press Scan Now." }
                     }.kcButton()
                 }
                 if watching {
@@ -122,6 +127,9 @@ struct TroubleshooterView: View {
                               selection: Binding(get: { "\(model.settings.troubleshootDays)" }, set: { model.settings.troubleshootDays = Int($0) ?? 7 }))
                 }
                 SwitchRow(title: "Show Routine Entries", help: "Sleeps, wakes, starts and connections in the timeline, beside the problems.", isOn: $model.settings.troubleshootRoutine)
+                PickerRow(title: "Reports", help: "Every Scan Now saves a report you can open later or send to whoever helps you.") {
+                    OpenReportsButton(tool: "Troubleshooter", help: "Every Scan Now saves a report here")
+                }
                 PickerRow(title: "Copy Results", help: "The answer, each cause with its evidence and the timeline as plain text, to paste into a message to whoever helps you.") {
                     Button("Copy Results") {
                         guard let r = state.result else { return }
@@ -175,7 +183,7 @@ struct TroubleshooterView: View {
                 }
             }
         } else {
-            Caption("Each event macOS's logs show (crashes, sudden shutdowns, drops, graphics restarts) shows here after Find the Cause.")
+            Caption("Each event macOS's logs show (crashes, sudden shutdowns, drops, graphics restarts) shows here after Scan Now.")
         }
     }
 
@@ -204,7 +212,7 @@ struct TroubleshooterView: View {
                 }
             }
         } else {
-            Caption(state.result == nil ? "Likely causes show here after Find the Cause." : "Nothing pointed to a cause in the chosen days.")
+            Caption(state.result == nil ? "Likely causes show here after Scan Now." : "Nothing pointed to a cause in the chosen days.")
         }
     }
 
@@ -214,7 +222,7 @@ struct TroubleshooterView: View {
                 Image(systemName: "moon.zzz").foregroundStyle(theme.accent)
                 Text("Does It Really Sleep?").font(theme.display(17)).foregroundStyle(theme.text)
             }
-            Text(state.result?.sleep.verdict ?? "The answer shows here after Find the Cause.").font(theme.body(14, weight: .semibold)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+            Text(state.result?.sleep.verdict ?? "The answer shows here after Scan Now.").font(theme.body(14, weight: .semibold)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             if let facts = state.result?.sleep.facts, !facts.isEmpty {
                 Text(facts.joined(separator: "\n")).font(theme.body(13)).foregroundStyle(theme.muted).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
@@ -225,7 +233,7 @@ struct TroubleshooterView: View {
         let shown = (state.result?.signs ?? []).filter { model.settings.troubleshootRoutine || !$0.routine }
         return KCTable(columns: [("When", 170), ("Area", 120), ("What", 170), ("Details", 0), ("Source", 130)],
                        rows: shown.map { s in (TroubleshooterState.key(s), [s.whenText, s.areaText, s.what, s.detail, s.source]) },
-                       empty: state.result == nil ? "Crashes, drops, graphics and hardware errors from macOS's logs show here after Find the Cause. Turn on Show Routine Entries in Advanced to see sleeps, wakes and starts too."
+                       empty: state.result == nil ? "Crashes, drops, graphics and hardware errors from macOS's logs show here after Scan Now. Turn on Show Routine Entries in Advanced to see sleeps, wakes and starts too."
                            : "Nothing in the chosen days. Turn on Show Routine Entries to see sleeps, wakes and starts.",
                        selection: $state.selection,
                        menu: { keys in

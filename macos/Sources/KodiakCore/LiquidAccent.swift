@@ -81,7 +81,7 @@ public enum LiquidAccent {
     }
 }
 
-/// The big red scan button (Troubleshooter's Find the Cause) as glass with a gradient outline (Ted, 2026-12-23 22:43Z: "an outline
+/// The big red scan button (Troubleshooter's Scan Now) as glass with a gradient outline (Ted, 2026-12-23 22:43Z: "an outline
 /// for the button, maybe a gradient outline ... cleaner, better, and more beautiful, maybe glass-like"). The same numbers as
 /// Windows' ScanButtonLook and Linux's themes.scan_button: worked out from danger_bg, the label held at 4.5:1 over every part of
 /// the face.

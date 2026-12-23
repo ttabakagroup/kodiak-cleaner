@@ -303,12 +303,29 @@ public enum Troubleshooter {
         case "wakes_right_away": return ["Turn off Wake for Network Access in System Settings > Energy (or Battery > Options).", "Check the wake timers in Crash and Wake History > Advanced, and unplug a mouse or USB device that wakes it."]
         case "turned_off": return ["Set a sleep time in System Settings > Energy (or Lock Screen > Turn display off)."]
         default: return ["Something that keeps running stops sleep: media playing, a download, a game launcher, file sharing or a remote session. Close them and test again.",
-                         "To test: press Watch from Now in Advanced, leave the Mac alone for longer than its sleep time, then come back and press Find the Cause."]
+                         "To test: press Watch from Now in Advanced, leave the Mac alone for longer than its sleep time, then come back and press Scan Now."]
         }
     }
 
     /// How a sudden stop happened (as Windows' StopHow): "sleep" (asleep), the shutdown cause's button, battery, heat, adapter or
     /// froze, "battery" when the Mac slept for low power in the 6 hours before, or "" (lost power).
+    /// Simple's short answer (Ted, 2026-12-23 23:02Z: "simplify it"), as Windows: "Most likely: Sleep and Power." and the first
+    /// sentence after it; Advanced shows the whole answer.
+    public static func shortHeadline(_ headline: String) -> String {
+        var parts: [String] = []
+        var current = ""
+        let chars = Array(headline.trimmingCharacters(in: .whitespaces))
+        for (i, c) in chars.enumerated() {
+            current.append(c)
+            if ".!?".contains(c), i + 2 < chars.count, chars[i + 1] == " ", chars[i + 2].isUppercase {
+                parts.append(current); current = ""
+            }
+        }
+        if !current.isEmpty { parts.append(current) }
+        let keep = parts.count > 1 && parts[0].hasPrefix("Most likely:") ? 2 : 1
+        return parts.prefix(keep).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " ")
+    }
+
     public static func stopHow(_ stop: [Sign], _ all: [Sign]) -> String {
         guard let first = stop.map({ $0.when }).min() else { return "" }
         let before = all.filter { $0.when < first.addingTimeInterval(-120) }.sorted { $0.when < $1.when }
@@ -452,7 +469,7 @@ public enum Troubleshooter {
         return Result(since: since, headline: headline, findings: ranked, sleep: sleep, signs: signs)
     }
 
-    /// The whole Find the Cause: read, then work it out.
+    /// The whole Scan Now: read, then work it out.
     public static func run(since: Date, symptom: String = "not_sure") -> Result {
         analyze(read(since: since), sleepSettings(), CrashHistory.assertions(), since: since, symptom: symptom)
     }

@@ -154,4 +154,10 @@ final class TroubleshooterTests: XCTestCase {
             }
         }
     }
+
+    func testSimpleShowsAShortAnswer() {
+        XCTAssertEqual(T.shortHeadline("Most likely: Sleep and Power. The Mac turned off twice. It sleeps when asked. Other causes are listed below."),
+                       "Most likely: Sleep and Power. The Mac turned off twice.")
+        XCTAssertEqual(T.shortHeadline("Nothing stands out. Try Watch from Now."), "Nothing stands out.")
+    }
 }
