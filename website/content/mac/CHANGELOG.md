@@ -3,15 +3,16 @@
 ## [0.8.48 Dev] - 2026-12-23
 
 ### New
+- Troubleshooter is simpler, as Windows: one centered column (what's happening, a short answer, then a big Scan Now with a larger magnifier), nothing below it until it has run, and Simple shows one list of what happened. The tabs, Open Reports and the settings are in Advanced.
 - Opening a tool no longer starts its scan, as Windows: Drive Health and Crash and Wake History wait for their button (Troubleshooter already did).
-- Troubleshooter's Find the Cause button is glass, as Windows: a lighter top, a soft sheen and a gradient outline, worked out from each theme's own red.
+- Troubleshooter's Scan Now button is glass, as Windows: a lighter top, a soft sheen and a gradient outline, worked out from each theme's own red.
 - Troubleshooter's Power and Sleep (was Won't Sleep) covers every power problem, as Windows: losing power, the power button held, the battery running out or running low, overheating, a power adapter or battery fault, a freeze and restart, going off while asleep, and not going to sleep by itself. The power button, battery and heat causes come from the Mac's shutdown cause, which Intel Macs record; Apple silicon Macs often don't, so there it shows as a sudden power-off.
-- Troubleshooter (Tools, Repair), as the Windows edition 0.9.80 and Linux 0.8.55: pick what's happening (Not Sure, Power and Sleep, Network Drops, Crashes or Restarts) and press Find the Cause. It reads macOS's own records (the power log of each sleep with why and each wake, dark wakes, crash reports, graphics restarts, Sleep Wake Failure reports, why the Mac last shut down, network link drops) and the sleep timers, then says whether the trouble is most likely sleep and power, the network, the graphics or the hardware, with the entries behind each cause and what to try. Network drops as the Mac sleeps, wakes or starts are normal and aren't counted.
+- Troubleshooter (Tools, Repair), as the Windows edition 0.9.80 and Linux 0.8.55: pick what's happening (Not Sure, Power and Sleep, Network Drops, Crashes or Restarts) and press Scan Now. It reads macOS's own records (the power log of each sleep with why and each wake, dark wakes, crash reports, graphics restarts, Sleep Wake Failure reports, why the Mac last shut down, network link drops) and the sleep timers, then says whether the trouble is most likely sleep and power, the network, the graphics or the hardware, with the entries behind each cause and what to try. Network drops as the Mac sleeps, wakes or starts are normal and aren't counted.
 - Does It Really Sleep? answers whether the Mac goes to sleep by itself after being left alone: how often, when it last did and for how long, its sleep and display timers, Power Nap, and what keeps it awake right now.
 - What Happened lists each event with a red mark (serious: kernel panics, sudden shutdowns, not waking from sleep) or a yellow one (warnings: graphics restarts, network drops while in use, crashed programs, waking right after sleeping), when it happened, what it means in plain words and its likely causes.
-- Find the Cause is a large red round button in the middle of the page, under the short answer, with the results below it.
+- Scan Now is a large red round button in the middle of the page, under the short answer, with the results below it.
 - Simple and Advanced: Simple shows what happened and the likely causes; Advanced adds what to try, the log entries behind each event, the Timeline and the settings.
-- Advanced settings: Watch from Now, Look Back 1, 7 or 30 days, Show Routine Entries and Copy Results. Every Find the Cause saves a report (Open Reports). `KodiakCleaner --troubleshoot` does the same from Terminal.
+- Advanced settings: Watch from Now, Look Back 1, 7 or 30 days, Show Routine Entries and Copy Results. Every Scan Now saves a report (Open Reports). `KodiakCleaner --troubleshoot` does the same from Terminal.
 
 ## [0.8.47 Dev] - 2026-12-22
 
