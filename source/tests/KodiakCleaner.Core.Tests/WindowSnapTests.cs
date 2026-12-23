@@ -97,4 +97,52 @@ public class WindowSnapTests
         Assert.Equal(SnapHold.Locked, WindowSnap.ParseHold("locked"));
         Assert.True(WindowSnap.DefaultDistance <= 12, "Ted: it shouldn't take too many pixels before it locks");
     }
+    // Back from maximized or the tray (Ted, 2026-12-23): a snapped place comes back, on whichever screen the window returns to.
+    private static readonly Box Wide = new(1920, 0, 4480, 1392); // a 2560x1440 screen to the right, taskbar 48 px
+
+    [Fact]
+    public void Back_on_the_same_screen_nothing_moves()
+    {
+        var last = Window(137, 52, 1200, 800);
+        Assert.Equal(last, WindowSnap.BackTo(last, Work, Work, false, false, false, false));
+    }
+
+    [Fact]
+    public void Snapped_to_the_left_half_comes_back_to_the_left_half()
+    {
+        var half = new Box(0, 0, 960, 1032);
+        Assert.Equal(half, WindowSnap.BackTo(half, Work, Work, true, true, false, true));
+    }
+
+    [Fact]
+    public void Snapped_to_the_right_half_on_another_screen_keeps_its_width_and_fills_the_height()
+    {
+        var half = new Box(960, 0, 1920, 1032);
+        Assert.Equal(new Box(4480 - 960, 0, 4480, 1392), WindowSnap.BackTo(half, Work, Wide, false, true, true, true));
+    }
+
+    [Fact]
+    public void A_corner_quarter_stays_in_its_corner_when_the_taskbar_grows()
+    {
+        var quarter = new Box(960, 516, 1920, 1032);
+        var taller = new Box(0, 0, 1920, 1000);
+        Assert.Equal(new Box(960, 1000 - 516, 1920, 1000), WindowSnap.BackTo(quarter, Work, taller, false, false, true, true));
+    }
+
+    [Fact]
+    public void A_free_window_keeps_its_distance_on_another_screen_and_stays_inside_it()
+    {
+        var last = Window(100, 40, 1200, 800);
+        Assert.Equal(new Box(2020, 40, 3220, 840), WindowSnap.BackTo(last, Work, Wide, false, false, false, false));
+        var big = Window(400, 100, 1600, 960);
+        var small = new Box(1920, 0, 3200, 720);
+        Assert.Equal(new Box(1920, 0, 3200, 720), WindowSnap.BackTo(big, Work, small, false, false, false, false));
+    }
+
+    [Fact]
+    public void Filling_the_screen_top_to_bottom_fills_the_new_one()
+    {
+        var tall = new Box(300, 0, 1100, 1032);
+        Assert.Equal(new Box(2220, 0, 3020, 1392), WindowSnap.BackTo(tall, Work, Wide, false, true, false, true));
+    }
 }

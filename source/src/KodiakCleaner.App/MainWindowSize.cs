@@ -17,6 +17,9 @@ namespace KodiakCleaner.App;
 /// Snap to Screen Edges (Ted, 2026-12-11, Settings › General › Window, on by default): while the window is dragged or resized, an
 /// edge that comes within a few pixels of its screen's edge snaps to it and is held there, so the window doesn't slide over the
 /// edge onto the next screen by accident; pushing well past lets it go, and Shift turns it off for one drag (<see cref="WindowSnap"/>).
+/// Back from maximized (Ted, 2026-12-23): restoring a maximized window puts it back where it last was as a normal window, snapped
+/// halves, quarters and edges included, on the screen it was maximized on (<see cref="GoBack"/>), and a maximized window that closes
+/// keeps that place for the next start.
 /// </summary>
 internal static class MainWindowSize
 {
@@ -165,11 +168,16 @@ internal static class MainWindowSize
             // Minimized to the taskbar: whether it goes back maximized decides (WPF keeps that in its own state).
             var maximized = wp.showCmd == SW_SHOWMAXIMIZED || (wp.showCmd == SW_SHOWMINIMIZED && (wp.flags & WPF_RESTORETOMAXIMIZED) != 0);
             // Its real place as a normal window (Windows Snap keeps the size from before in normalPosition), in workspace coordinates.
-            if (!maximized && Guarded.TryGetValue(w, out var limits) && limits.HasLastNormal)
+            // Maximized, the place it goes back to on the screen it is maximized on (Ted, 2026-12-23), so the next start restores to it.
+            if (Guarded.TryGetValue(w, out var limits) && limits.HasLastNormal)
             {
-                var (ox, oy) = WorkspaceOffset();
-                r = limits.LastNormal;
-                r.Left -= ox; r.Right -= ox; r.Top -= oy; r.Bottom -= oy;
+                var back = limits.LastNormal;
+                if (!maximized || BackPlace(hwnd, limits, out back))
+                {
+                    var (ox, oy) = WorkspaceOffset();
+                    r = back;
+                    r.Left -= ox; r.Right -= ox; r.Top -= oy; r.Bottom -= oy;
+                }
             }
             var place = new WindowSize.Placement(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, maximized);
             if (place.Width < WindowSize.Placement.Smallest || place.Height < WindowSize.Placement.Smallest) return;
@@ -199,6 +207,13 @@ internal static class MainWindowSize
         public RECT LastNormal;
         public bool HasLastNormal;
         public SnapEdges Flush;
+        /// <summary>With <see cref="LastNormal"/>: the work area it was on, and its invisible resize edges (left, top, right, bottom).</summary>
+        public RECT LastWork;
+        public int LastInLeft, LastInTop, LastInRight, LastInBottom;
+        /// <summary>Back from maximized (Ted, 2026-12-23): it has been maximized since <see cref="LastNormal"/> was noted; a drag or
+        /// resize is going on (dragging a maximized window down restores it under the pointer, which is left alone); and the move
+        /// back is waiting to run, so the place Windows restores it to isn't noted meanwhile.</summary>
+        public bool WasZoomed, Moving, GoingBack;
         /// <summary>Set while the window is hidden in the tray, so showing it again doesn't record the place it is put back from.</summary>
         public bool Away;
     }
@@ -227,6 +242,7 @@ internal static class MainWindowSize
             switch (msg)
             {
                 case WM_ENTERSIZEMOVE:
+                    limits.Moving = true;
                     try { StartSnap(hwnd, limits); }
                     catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { limits.HasHome = false; }
                     break;
@@ -247,11 +263,12 @@ internal static class MainWindowSize
                     catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
                     return handled ? (IntPtr)1 : IntPtr.Zero;
                 case WM_WINDOWPOSCHANGED:
-                    try { Note(hwnd, limits); }
+                    try { Note(w, hwnd, limits); }
                     catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
                     break;
                 case WM_EXITSIZEMOVE:
                     limits.HasHome = false;
+                    limits.Moving = false;
                     Later(w, limits);
                     break;
                 case WM_DPICHANGED:
@@ -319,16 +336,42 @@ internal static class MainWindowSize
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
     }
 
-    /// <summary>After every move or resize while the window shows as a normal window: where it is, and which edges are on the work area's.</summary>
-    private static void Note(IntPtr hwnd, Limits limits)
+    /// <summary>After every move or resize while the window shows as a normal window: where it is, and which edges are on the work area's.
+    /// The first one after it was maximized may be a restore, which <see cref="GoBack"/> takes over.</summary>
+    private static void Note(Window w, IntPtr hwnd, Limits limits)
     {
-        if (limits.Away || !IsWindowVisible(hwnd) || IsIconic(hwnd) || IsZoomed(hwnd) || !GetWindowRect(hwnd, out var r)) return;
+        if (limits.Away || limits.GoingBack || !IsWindowVisible(hwnd) || IsIconic(hwnd)) return;
+        if (IsZoomed(hwnd)) { limits.WasZoomed = true; return; }
+        if (!GetWindowRect(hwnd, out var r)) return;
+        if (limits.WasZoomed)
+        {
+            limits.WasZoomed = false;
+            // Restored with the button, a double-click on the title bar, Win+Down or the taskbar: Windows puts it at its "normal
+            // place", which for a window Windows Snap arranged is still its size from before the snap. Win+Left and Win+Right
+            // snap it somewhere else, and dragging it down restores it under the pointer: both are left as they are.
+            if (!limits.Moving && limits.HasLastNormal && AtNormalPlace(hwnd, r))
+            {
+                limits.GoingBack = true;
+                w.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Normal, () => GoBack(w, limits));
+                return;
+            }
+        }
         limits.LastNormal = r;
         limits.HasLastNormal = true;
         limits.Flush = SnapEdges.None;
-        if (!WorkAreaOf(hwnd, out var work)) return;
+        limits.LastInLeft = limits.LastInTop = limits.LastInRight = limits.LastInBottom = 0;
+        if (!WorkAreaOf(hwnd, out var work)) { limits.LastWork = r; return; }
+        limits.LastWork = work;
         var shown = r;
-        if (DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out var dwm, Marshal.SizeOf<RECT>()) == 0 && dwm.Right > dwm.Left) shown = dwm;
+        if (DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out var dwm, Marshal.SizeOf<RECT>()) == 0 && dwm.Right > dwm.Left)
+        {
+            int il = dwm.Left - r.Left, it = dwm.Top - r.Top, ir = r.Right - dwm.Right, ib = r.Bottom - dwm.Bottom;
+            if (il is >= 0 and <= 40 && it is >= 0 and <= 40 && ir is >= 0 and <= 40 && ib is >= 0 and <= 40)
+            {
+                shown = dwm;
+                limits.LastInLeft = il; limits.LastInTop = it; limits.LastInRight = ir; limits.LastInBottom = ib;
+            }
+        }
         if (Math.Abs(shown.Left - work.Left) <= 1) limits.Flush |= SnapEdges.Left;
         if (Math.Abs(shown.Top - work.Top) <= 1) limits.Flush |= SnapEdges.Top;
         if (Math.Abs(shown.Right - work.Right) <= 1) limits.Flush |= SnapEdges.Right;
@@ -354,29 +397,60 @@ internal static class MainWindowSize
         if (hwnd == IntPtr.Zero || !limits.HasLastNormal || w.WindowState != WindowState.Normal) return;
         try
         {
-            var r = limits.LastNormal;
-            var monitor = MonitorFromRect(ref r, MONITOR_DEFAULTTONEAREST);
-            var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-            if (limits.Flush != SnapEdges.None && monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info) && GetWindowRect(hwnd, out var outer)
-                && DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, out var dwm, Marshal.SizeOf<RECT>()) == 0)
-            {
-                // The invisible resize edges, so what shows is what goes on the edge.
-                int il = dwm.Left - outer.Left, it = dwm.Top - outer.Top, ir = outer.Right - dwm.Right, ib = outer.Bottom - dwm.Bottom;
-                if (il is >= 0 and <= 40 && it is >= 0 and <= 40 && ir is >= 0 and <= 40 && ib is >= 0 and <= 40)
-                {
-                    var work = info.rcWork;
-                    int w0 = r.Right - r.Left, h0 = r.Bottom - r.Top;
-                    if (limits.Flush.HasFlag(SnapEdges.Left)) { r.Left = work.Left - il; if (!limits.Flush.HasFlag(SnapEdges.Right)) r.Right = r.Left + w0; }
-                    if (limits.Flush.HasFlag(SnapEdges.Right)) { r.Right = work.Right + ir; if (!limits.Flush.HasFlag(SnapEdges.Left)) r.Left = r.Right - w0; }
-                    if (limits.Flush.HasFlag(SnapEdges.Top)) { r.Top = work.Top - it; if (!limits.Flush.HasFlag(SnapEdges.Bottom)) r.Bottom = r.Top + h0; }
-                    if (limits.Flush.HasFlag(SnapEdges.Bottom)) { r.Bottom = work.Bottom + ib; if (!limits.Flush.HasFlag(SnapEdges.Top)) r.Top = r.Bottom - h0; }
-                }
-            }
-            if (GetWindowRect(hwnd, out var now) && now.Equals(r)) { Note(hwnd, limits); return; }
+            if (!BackPlace(hwnd, limits, out var r)) return;
+            if (GetWindowRect(hwnd, out var now) && now.Equals(r)) { Note(w, hwnd, limits); return; }
             SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_NOZORDER | SWP_NOACTIVATE);
-            Note(hwnd, limits);
+            Note(w, hwnd, limits);
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+    }
+
+    /// <summary>
+    /// Back from maximized (Ted, 2026-12-23: "When you maximize ... I want to make sure that it remembers if it snaps to a particular
+    /// requirement or screen and reverts back to that"): once Windows has restored it to its normal place, it goes to where it last
+    /// showed as a normal window instead, a snapped half, quarter or edge included. Maximized on another screen meanwhile
+    /// (Win+Shift+Arrow), the same snap is made on that screen.
+    /// </summary>
+    private static void GoBack(Window w, Limits limits)
+    {
+        limits.GoingBack = false;
+        var hwnd = new WindowInteropHelper(w).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        try
+        {
+            // Still where Windows restored it: nothing (a snap or a drag) has moved it since.
+            if (!limits.Moving && w.WindowState == WindowState.Normal && IsWindowVisible(hwnd) && !IsIconic(hwnd) && !IsZoomed(hwnd)
+                && GetWindowRect(hwnd, out var now) && AtNormalPlace(hwnd, now)
+                && BackPlace(hwnd, limits, out var r) && !now.Equals(r))
+                SetWindowPos(hwnd, IntPtr.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_NOZORDER | SWP_NOACTIVATE);
+            Note(w, hwnd, limits);
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+    }
+
+    /// <summary>Where the window goes back to as a normal window (window rectangle, screen pixels): <see cref="Limits.LastNormal"/> put
+    /// on the screen the window is on now (Core <see cref="WindowSnap.BackTo"/>), its edges that were on the work area's put on them again.</summary>
+    private static bool BackPlace(IntPtr hwnd, Limits limits, out RECT place)
+    {
+        place = limits.LastNormal;
+        if (!limits.HasLastNormal || !WorkAreaOf(hwnd, out var area)) return limits.HasLastNormal;
+        var last = limits.LastNormal;
+        var shown = new WindowSnap.Box(last.Left + limits.LastInLeft, last.Top + limits.LastInTop, last.Right - limits.LastInRight, last.Bottom - limits.LastInBottom);
+        var to = WindowSnap.BackTo(shown, BoxOf(limits.LastWork), BoxOf(area), limits.Flush.HasFlag(SnapEdges.Left),
+            limits.Flush.HasFlag(SnapEdges.Top), limits.Flush.HasFlag(SnapEdges.Right), limits.Flush.HasFlag(SnapEdges.Bottom));
+        place = new RECT { Left = to.Left - limits.LastInLeft, Top = to.Top - limits.LastInTop, Right = to.Right + limits.LastInRight, Bottom = to.Bottom + limits.LastInBottom };
+        return true;
+    }
+
+    /// <summary>Whether the window rectangle is Windows' own normal place for it (where a plain restore from maximized puts it).</summary>
+    private static bool AtNormalPlace(IntPtr hwnd, RECT r)
+    {
+        var wp = new WINDOWPLACEMENT { length = Marshal.SizeOf<WINDOWPLACEMENT>() };
+        if (!GetWindowPlacement(hwnd, ref wp)) return false;
+        var (ox, oy) = WorkspaceOffset();
+        var n = wp.normalPosition;
+        return Math.Abs(n.Left + ox - r.Left) <= 2 && Math.Abs(n.Top + oy - r.Top) <= 2
+            && Math.Abs(n.Right + ox - r.Right) <= 2 && Math.Abs(n.Bottom + oy - r.Bottom) <= 2;
     }
 
     /// <summary>Snap to Screen Edges (Ted, 2026-12-11, Core <see cref="WindowSnap"/>): when a drag or resize starts, the screen it

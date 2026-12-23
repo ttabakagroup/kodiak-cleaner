@@ -99,6 +99,12 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   (`Limits.LastNormal`/`Flush`, not while `Away`); `TrayIcon` calls `MainWindowSize.Hiding` before Hide and `Returned` after Show, which puts that
   rect back and re-puts flush edges on the current work area. Save writes LastNormal (Windows Snap leaves the old size in normalPosition).
   `Placement.KeptOn(..., hangSide, hangBottom)` lets the ~7 px invisible border hang past the work area, so a snapped window reopens on the edge.
+  Back from maximized (Ted, 2026-12-23): Note sets `WasZoomed` while IsZoomed; the first normal WM_WINDOWPOSCHANGED after it, if it is at
+  Windows' normalPosition (a plain restore: button, title-bar double-click, Win+Down, taskbar) and no move loop is on (`Moving`, so
+  drag-down-to-restore is left alone), queues `GoBack`, which (still at normalPosition, so Win+Left/Right snaps are left alone) moves it
+  to `BackPlace`: LastNormal through Core `WindowSnap.BackTo` onto the work area it is on now (flush edges on that screen's edges, other
+  edges keep their offset, clamped on another screen). `Returned` uses BackPlace too; Save of a maximized window saves BackPlace, so the next
+  start's restore goes there. Mac (zoom keeps the user frame) and Linux (the window manager) need nothing.
 - Small windows (Ted, 2026-11-27): MainWindow MinWidth 960, MinHeight 640 (TextScale scales them). `Views/PageHost` puts every page in a
   vertical ScrollViewer and sizes it to the viewport but never below the page view's own MinHeight (else `PageHost.DefaultFloor`, 480), so
   a short window scrolls the page instead of squeezing lists into each other; set MinHeight on a page whose lists need it (Archives 700,

@@ -13,6 +13,7 @@ the changes since your previous version, and About > See All Changes shows the f
 - KodiakCleaner.exe /troubleshoot does the same from the command line (/days:, /sleep, /network, /crashes, /all).
 
 ### Fixed
+- Restoring the window after maximizing it puts it back where it was, snapped to a half, a quarter or a screen edge included, instead of the size it had before it was snapped. Maximized on another screen meanwhile, it snaps the same way on that screen, and closing it maximized remembers that place for next time.
 - Crash and Wake History: the reason the PC went to sleep is now read correctly (left idle, power button or lid, a program or the Start menu, low battery). Before, an idle sleep could show as the sleep button.
 
 ### Changed

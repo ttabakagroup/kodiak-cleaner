@@ -136,5 +136,34 @@ public static class WindowSnap
         return new Box(left, top, right, bottom);
     }
 
+    /// <summary>
+    /// Where the window goes back to as a normal window (Ted, 2026-12-23: "When you maximize ... I want to make sure that it remembers
+    /// if it snaps to a particular requirement or screen and reverts back to that"; and after the tray, 2026-12-15). <paramref name="last"/>
+    /// is what showed the last time it was a normal window, on a screen whose work area was <paramref name="lastArea"/>; it goes back
+    /// onto <paramref name="area"/>, the work area it comes back on. Edges that were on the work area's edges go on them again (both
+    /// edges: it fills that way); the other edges keep their distance from the left and top. On another screen, or when the work area
+    /// changed, it is never bigger than the work area and is kept inside it. Returns what will show.
+    /// </summary>
+    public static Box BackTo(Box last, Box lastArea, Box area, bool left, bool top, bool right, bool bottom)
+    {
+        if (area.Width <= 0 || area.Height <= 0) return last;
+        var moved = area != lastArea;
+        var (l, r) = Side(last.Left, last.Right, lastArea.Left, area.Left, area.Right, left, right, moved);
+        var (t, b) = Side(last.Top, last.Bottom, lastArea.Top, area.Top, area.Bottom, top, bottom, moved);
+        return new Box(l, t, r, b);
+    }
+
+    private static (int Low, int High) Side(int low, int high, int lastStart, int start, int end, bool onLow, bool onHigh, bool moved)
+    {
+        var size = high - low;
+        if (moved) size = Math.Min(size, end - start);
+        if (onLow && onHigh) return (start, end);
+        if (onLow) return (start, start + size);
+        if (onHigh) return (end - size, end);
+        var from = start + (low - lastStart);
+        if (moved) from = Math.Clamp(from, start, end - size);
+        return (from, from + size);
+    }
+
     private static bool Near(int inside, int distance, int hold) => inside >= -hold && inside <= distance;
 }
