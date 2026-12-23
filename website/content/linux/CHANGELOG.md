@@ -1,5 +1,28 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.55 Dev] - 2026-12-23
+
+### New
+- Troubleshooter's Power and Sleep (was Won't Sleep) covers every power problem, as Windows: the computer losing power or turning off without shutting down, the battery running out or running low, going off while asleep, and not going to sleep by itself. Linux doesn't log a held power button, so that shows as a sudden power-off.
+- Troubleshooter (Tools, Repair), as the Windows edition 0.9.80: pick what's happening (Not Sure, Power and Sleep, Network Drops, Crashes or Restarts) and press Find the Cause. It reads Linux's own logs (sleeps and wakes with why, network drops while the computer was awake, network adapter resets, graphics resets, kernel errors, hardware and drive errors, crashed services, driver and kernel updates) and the sleep settings, then says whether the trouble is most likely sleep and power, the network, a driver or the hardware, with the entries behind each cause and what to try. Network drops as the computer sleeps, wakes, starts or shuts down are normal and aren't counted.
+- Does It Really Sleep? answers whether the computer goes to sleep by itself after being left alone: how often, when it last did and for how long, its sleep and screen timers, the kind of sleep, and what keeps it awake right now.
+- What Happened lists each event with a red mark (serious: kernel crashes, sudden shutdowns, hardware errors) or a yellow one (warnings: graphics driver resets, drive problems, network drops while in use, adapter resets, address and name lookup problems, crashed services and programs, waking right after sleeping), when it happened, what it means in plain words and its likely causes.
+- Find the Cause is a large red round button in the middle of the page, under the short answer, with the results below it.
+- Simple and Advanced: Simple shows what happened and the likely causes; Advanced adds what to try, the log entries behind each event (with the log's own words), the Timeline and the settings.
+- Advanced settings: Watch from Now (read only what happens from now on, for a problem that comes and goes), Look Back 1, 7 or 30 days, Show Routine Entries and Copy Results. Every Find the Cause saves a report (Open Reports). `kodiak-cleaner --troubleshoot` does the same from a terminal.
+
+## [0.8.54 Dev] - 2026-12-22
+
+### Fixed
+- Settings: searching settings and the Recent and Most Changed lists work again (0.8.53 stopped them with an error).
+- Crash and Wake History reads the logs once when the page opens, instead of again on every visit when they hold nothing.
+
+### Changed
+- Faster start: the window shows before the Tools list in the sidebar fills in, and Resource Watch, Fonts and Drive Health show their page at once and fill in their lists a moment later.
+- The filled main button sits last on the right, as on Windows 0.9.80: Check My PC (Full Tune-Up), Scheduled Cleaning (New Schedule), Integrity Check, Duplicate Finder (Remove Extra Copies; Keep Original is a plain button, as on Windows), Empty Folders (Find and Remove), Network Repair, Defrag and TRIM, Mass Rename, Privacy Switches, Program Updates (Update All), Right-Click Menu (Turn Off), System Information, Crash and Wake History and Move to a New PC. What each page found sits on the left.
+- Times under a second read "under a second" instead of 0:00 ("Took under a second, about your usual").
+- Accessibility: text stays readable on selected rows, success chips and filled buttons in every scheme, accent and Night Light; screen readers read result lines and notices when they appear.
+
 ## [0.8.53 Dev] - 2026-12-22
 
 ### Changed
