@@ -503,6 +503,17 @@ enum ToolCommand {
         return events.contains { $0.what == CrashHistory.crash || $0.what == CrashHistory.shutdown } ? partly : ok
     }
 
+    /// Troubleshooter (as Windows /troubleshoot and Linux --troubleshoot): the same answer as Find the Cause; exit 1 when a likely cause was found.
+    static func troubleshoot(_ a: Args) -> Int32 {
+        guard let days = a.number("days", 7, 1, 365) else { return fail("--days is 1 to 365.") }
+        let symptom = ["sleep": "wont_sleep", "network": "network", "crashes": "crashes"][a.action("", ["sleep", "network", "crashes"])] ?? "not_sure"
+        let result = Troubleshooter.run(since: Date().addingTimeInterval(-Double(days) * 86400), symptom: symptom)
+        let lines = Troubleshooter.reportLines(result, routine: a.has("all"))
+        print(lines.joined(separator: "\n"))
+        ToolReport.save("Troubleshooter", "Find the Cause (command line)", lines)
+        return result.findings.contains { $0.score >= 10 } ? partly : ok
+    }
+
     /// make: a ZIP, a folder (dated name, older kits beyond --keep deleted) or, with neither, Save Kits To. --scheduled is the
     /// automatic kit's launch agent (Ted 2026-12-17): Save Kits To only, Last Automatic Kit saved, quiet unless it fails.
     static func movepc(_ a: Args) -> Int32 {
@@ -569,6 +580,7 @@ enum ToolCommand {
         "crashwake": (crashwake, ["KodiakCleaner --crashwake [--days=N]"], "Crash and Wake History: kernel panics, sudden shutdowns, app crashes, sleeps and wakes (30 days unless --days says). Exit status 1 when a panic or sudden shutdown is found."),
         "movepc": (movepc, ["KodiakCleaner --movepc make [FILE.zip or FOLDER] [--nokodiak] [--keep=N]", "KodiakCleaner --movepc open FILE.zip"], "Move to a New PC: make saves one ZIP with the full record of this Mac (Everything on This PC), your Wi-Fi network names, your apps and Kodiak Cleaner's settings and backups, into a folder (or Save Kits To) keeping the newest few; open lists what a kit holds."),
         "network": (network, ["KodiakCleaner --network"], "Network Repair: each network service with its addresses, router and DNS servers. The repair itself runs in the window."),
+        "troubleshoot": (troubleshoot, ["KodiakCleaner --troubleshoot [sleep|network|crashes] [--days=N] [--all]"], "Troubleshooter: reads macOS's logs from the last 7 days (or --days) and says whether the trouble is sleep and power, the network, the graphics or the hardware, with the entries behind each cause, and whether the Mac really sleeps. sleep, network or crashes puts that area first; --all adds routine entries to the timeline. Exit status 1 when a likely cause was found."),
         "shredder": (shredder, ["KodiakCleaner --shredder preview FILE-OR-FOLDER [...]"], "File Shredder: what would be shredded and why anything can't be. Nothing is shredded from the command line."),
         "checkup": (checkup, ["KodiakCleaner --checkup"], "Check My Mac: free space, the last cleaning, startup programs, the Trash, restarts and the battery. Nothing is changed; exit status 1 when something needs attention."),
         "disk": (disk, ["KodiakCleaner --disk [FOLDER] [--top=N]"], "Disk Analyzer: what takes the space in a folder (your home folder unless you name one)."),

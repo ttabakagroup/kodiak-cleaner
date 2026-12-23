@@ -27,7 +27,7 @@ public enum ReadyTools {
     /// (Disk Analyzer), a change (Scheduled Cleaning) or a check online (Program Updates). Check My Mac, Drive Health and
     /// Update History run a full check: ahead only in Optimized Mode.
     static let pageOnly: Set<String> = ["resources", "taskmanager", "disk", "schedule", "programupdates"]
-    static let optimizedOnly: Set<String> = ["checkup", "crashwake", "drivehealth", "updatehistory"]
+    static let optimizedOnly: Set<String> = ["checkup", "crashwake", "drivehealth", "troubleshoot", "updatehistory"]
 
     public static func level(of key: String) -> Level {
         let key = key.lowercased()

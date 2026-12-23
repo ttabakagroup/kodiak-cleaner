@@ -195,6 +195,11 @@ public struct AppSettings: Codable, Equatable {
     // Crash and Wake History, File Shredder (Windows 0.9.76's [Crash and Wake] and [File Shredder], Ted 2026-12-15).
     public var crashDays = 30
     public var crashShowPrograms = true
+    // Troubleshooter (Ted 2026-12-23, as Windows 0.9.80's [Troubleshooter]): what's happening, days read, routine entries, watching since.
+    public var troubleshootSymptom = "not_sure"
+    public var troubleshootDays = 7
+    public var troubleshootRoutine = false
+    public var troubleshootWatch: Double = 0
     public var shredPasses = "1"
     /// Move to a New PC (Ted 2026-12-17, as Windows [Move to a New PC] and Linux): carry Kodiak Cleaner's settings and backups,
     /// Save Kits To (empty: ask each time), Kits to Keep, Make a New Kit Automatically (MoveKit.every keys) and its last run.
@@ -335,6 +340,10 @@ public struct AppSettings: Codable, Equatable {
         driveHealthAdvanced = get(.driveHealthAdvanced, d.driveHealthAdvanced)
         crashDays = CrashHistory.days.contains(get(.crashDays, d.crashDays)) ? get(.crashDays, d.crashDays) : d.crashDays
         crashShowPrograms = get(.crashShowPrograms, d.crashShowPrograms)
+        troubleshootSymptom = get(.troubleshootSymptom, d.troubleshootSymptom)
+        troubleshootDays = Troubleshooter.days.contains(get(.troubleshootDays, d.troubleshootDays)) ? get(.troubleshootDays, d.troubleshootDays) : d.troubleshootDays
+        troubleshootRoutine = get(.troubleshootRoutine, d.troubleshootRoutine)
+        troubleshootWatch = get(.troubleshootWatch, d.troubleshootWatch)
         shredPasses = FileShredder.normalizeLevel(get(.shredPasses, d.shredPasses))
         moveKitKodiak = get(.moveKitKodiak, d.moveKitKodiak)
         moveKitFolder = get(.moveKitFolder, d.moveKitFolder)

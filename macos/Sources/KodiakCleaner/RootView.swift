@@ -216,6 +216,7 @@ struct MainLayout: View {
         case .hash: HashCheckerView()
         case .boottimer: BootTimerView()
         case .crashwake: CrashWakeView()
+        case .troubleshoot: TroubleshooterView()
         case .shredder: ShredderView()
         case .movepc: MovePcView()
         case .network: NetworkRepairView()
