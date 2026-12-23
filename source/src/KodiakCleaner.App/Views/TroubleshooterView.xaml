@@ -53,7 +53,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock Text="Troubleshooter" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Won't sleep, dropping off the network, crashing or restarting? One click reads Windows' own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed." />
+                       Text="Turning off by itself, won't sleep, dropping off the network, crashing or restarting? One click reads Windows' own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed." />
         </StackPanel>
 
         <!-- Simple or Advanced (Ted, 2026-12-23): Simple says what happened in plain words with the likely causes; Advanced adds
@@ -87,7 +87,7 @@
                         <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,8,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Not Sure" IsChecked="{Binding NotSure}" />
-                                <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Won't Sleep" IsChecked="{Binding WontSleep}" />
+                                <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Power and Sleep" IsChecked="{Binding WontSleep}" ToolTip="Sudden power loss, the power button held, a flat battery, or sleep trouble" />
                                 <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Network Drops" IsChecked="{Binding NetworkDrops}" />
                                 <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Crashes or Restarts" IsChecked="{Binding Crashes}" />
                             </StackPanel>

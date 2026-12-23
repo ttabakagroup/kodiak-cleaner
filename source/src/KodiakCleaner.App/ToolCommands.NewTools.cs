@@ -42,7 +42,7 @@ public static partial class Cli
         var screen = Troubleshooter.ParseTimer(RunText("powercfg.exe", Troubleshooter.ScreenTimerArgs));
         var (modern, classic) = Troubleshooter.ParseSleepStates(RunText("powercfg.exe", Troubleshooter.SleepStatesArgs));
         var requests = Elevation.IsAdministrator ? CrashHistory.ParseRequests(RunText("powercfg.exe", ["/requests"])) : null;
-        var symptom = t.Has("sleep") ? TroubleSymptom.WontSleep : t.Has("network") ? TroubleSymptom.NetworkDrops : t.Has("crashes") ? TroubleSymptom.Crashes : TroubleSymptom.NotSure;
+        var symptom = t.Has("power") || t.Has("sleep") ? TroubleSymptom.WontSleep : t.Has("network") ? TroubleSymptom.NetworkDrops : t.Has("crashes") ? TroubleSymptom.Crashes : TroubleSymptom.NotSure;
         var r = Troubleshooter.Analyze(signs.DistinctBy(s => (s.When, s.Kind, s.Source, s.Detail)).ToList(),
             new SleepSettings(sleep.Ac, sleep.Dc, screen.Ac, screen.Dc, modern, classic, false), requests, from, symptom);
         int code = r.Findings.Any(f => f.Score >= 10) ? 1 : Ok;

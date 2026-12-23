@@ -64,6 +64,19 @@ public static partial class Troubleshooter
     /// problems, Wi-Fi that couldn't connect, services and programs that crashed, wakes right after sleeping (yellow). Routine
     /// entries (sleeping, waking, starting, connecting) and drops as the PC slept, woke, started or shut down are left out.
     /// </summary>
+    /// <summary>The events plus, when <paramref name="sleep"/> says the PC doesn't go to sleep by itself, one event saying so
+    /// (Ted, 2026-12-23 21:50Z: "fails to sleep").</summary>
+    public static List<TroubleEvent> Events(IReadOnlyList<TroubleSign> signs, SleepAnswer? sleep)
+    {
+        var events = Events(signs);
+        if (sleep is { IsProblem: true, Kind: SleepVerdict.NeverSlept or SleepVerdict.SleepsWhenAsked })
+            events.Insert(0, new(DateTime.Now, EventLevel.Warning, TroubleArea.Sleep, "Doesn't Sleep by Itself", sleep.Verdict,
+                ["Something keeps it awake: media playing, a download, a game launcher, a shared folder or a remote session",
+                 "A device or program asking Windows to stay awake", "The sleep timer is longer than the time it's left alone"],
+                SleepTipList(sleep.Kind), []));
+        return events;
+    }
+
     public static List<TroubleEvent> Events(IReadOnlyList<TroubleSign> signs)
     {
         var ordered = signs.OrderBy(s => s.When).ToList();
@@ -93,13 +106,29 @@ public static partial class Troubleshooter
             }
             else
             {
-                events.Add(new(when, EventLevel.Serious, asleep ? TroubleArea.Sleep : TroubleArea.Hardware, "Hard Shutdown",
-                    asleep ? "The computer went off while it was asleep and didn't wake up properly, so it started from scratch."
-                           : "The computer turned off without shutting down properly, then started again. Anything unsaved was lost.",
-                    asleep ? SleepStopCauses : StopCauses,
-                    asleep ? SleepTipList(SleepVerdict.CrashedInSleep)
-                           : ["Check the power cable and the outlet or power strip.", "Check temperatures and clean dust from the fans.",
-                              "If it froze first, note what was running and look for a graphics driver reset just before."], g));
+                // How it went off (Ted, 2026-12-23 21:50Z: "find if the computer turned off because of a power issue").
+                var how = asleep ? "sleep" : StopHow(g, ordered);
+                events.Add(how switch
+                {
+                    "button" => new(when, EventLevel.Serious, TroubleArea.Sleep, "Turned Off With the Power Button",
+                        "The power button was held down to turn the computer off, usually because it had frozen. Anything unsaved was lost.",
+                        ["The computer froze: often the graphics driver, overheating or a program that hung", "The screen stayed black after waking from sleep"],
+                        ["Look for a graphics driver reset or a blue screen just before it in this list.", "Check temperatures and clean dust from the fans.",
+                         "If it was after waking, update the graphics and chipset drivers."], g),
+                    "battery" => new(when, EventLevel.Serious, TroubleArea.Sleep, "Battery Ran Out",
+                        "The computer was running on battery and turned off without shutting down, most likely because the battery ran out.",
+                        ["The battery ran flat", "An old battery dropping out with charge still showing", "The charger or its cable not charging"],
+                        ["Plug in sooner, and set the battery's critical action to Hibernate so it saves your work first.",
+                         "Check the battery's health; replace it if it holds much less than it used to."], g),
+                    "sleep" => new(when, EventLevel.Serious, TroubleArea.Sleep, "Hard Shutdown",
+                        "The computer went off while it was asleep and didn't wake up properly, so it started from scratch.",
+                        SleepStopCauses, SleepTipList(SleepVerdict.CrashedInSleep), g),
+                    _ => new(when, EventLevel.Serious, TroubleArea.Sleep, "Hard Shutdown",
+                        "The computer lost power or turned off without shutting down properly, then started again. Anything unsaved was lost.",
+                        StopCauses,
+                        ["Check the power cable and the outlet or power strip.", "Check temperatures and clean dust from the fans.",
+                         "If it froze first, note what was running and look for a graphics driver reset just before."], g),
+                });
             }
         }
 
@@ -177,6 +206,13 @@ public static partial class Troubleshooter
                 graphics ? ["The graphics driver", "The program itself"] : ["A bug in the program", "A damaged install or settings of the program", "An add-on or plug-in it loads"],
                 [$"Update or reinstall {app}." + (graphics ? " Update the graphics driver too." : "")], g));
         }
+
+        // Power: the battery ran low and it went to sleep to save it.
+        foreach (var lb in ordered.Where(s => s.Kind == SignKind.Slept && s.Reason == "sleep:2"))
+            events.Add(new(lb.When, EventLevel.Warning, TroubleArea.Sleep, "Battery Ran Low",
+                "The battery got so low that Windows put the computer to sleep to save it.",
+                ["Running on battery for a long time", "An old battery that no longer holds a full charge", "The charger not charging"],
+                ["Plug in sooner, and check the battery's health."], [lb]));
 
         // Woke right after going to sleep.
         foreach (var w in ordered.Where(s => s.Kind == SignKind.Woke && s.Asleep is { TotalMinutes: < 5 }))

@@ -124,7 +124,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
             if (!Set(ref _symptom, value)) return;
             ToolMemory.Put("troubleshoot.symptom", value);
             foreach (var p in new[] { nameof(NotSure), nameof(WontSleep), nameof(NetworkDrops), nameof(Crashes) }) OnPropertyChanged(p);
-            if (value == TroubleSymptom.WontSleep) Tab("sleep"); else if (_tab == "sleep") Tab("events");
+            Tab("events");   // What Happened shows every power, network and crash event first (Power and Sleep, Ted 2026-12-23)
             if (_signs is not null) Show(Troubleshooter.Analyze(_signs, _settings, _requests, From, value));
         }
     }
@@ -134,7 +134,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     public bool Crashes { get => Symptom == TroubleSymptom.Crashes; set { if (value) Symptom = TroubleSymptom.Crashes; } }
 
     // What Happened | Likely Causes | Does It Really Sleep? | Timeline (Advanced)
-    private string _tab = ToolMemory.Get("troubleshoot.symptom", TroubleSymptom.NotSure) == TroubleSymptom.WontSleep ? "sleep" : "events";
+    private string _tab = "events";
     public bool ShowEvents { get => _tab == "events"; set { if (value) Tab("events"); } }
     public bool ShowCauses { get => _tab == "causes"; set { if (value) Tab("causes"); } }
     public bool ShowSleep { get => _tab == "sleep"; set { if (value) Tab("sleep"); } }
@@ -267,7 +267,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
         foreach (var f in r.Findings) Findings.Add(new TroubleFindingRow(f, key => OpenTool(key)));
         Timeline.Clear();
         foreach (var s in r.Signs) Timeline.Add(s);
-        var events = Troubleshooter.Events(r.Signs);
+        var events = Troubleshooter.Events(r.Signs, r.Sleep);
         Events.Clear();
         foreach (var e in events) Events.Add(e);
         string span = _watchSince is null ? (Days == 1 ? "the last day" : $"the last {Days} days") : "the time you've been watching";

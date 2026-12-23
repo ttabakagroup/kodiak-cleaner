@@ -277,4 +277,46 @@ public class TroubleshooterTests
         Assert.Contains("asleep", e.Happened);
         Assert.True(e.IsSerious);
     }
+
+    [Fact]
+    public void Power_and_sleep_tells_how_each_sudden_stop_happened()
+    {
+        var t = Now.AddDays(-3);
+        var xml = string.Concat(
+            // Held the power button.
+            Ev("Microsoft-Windows-Kernel-Power", 41, t, D("BugcheckCode", "0") + D("PowerButtonTimestamp", "131728546170882432") + D("SleepInProgress", "0")),
+            // On battery, then it went off: the battery ran out.
+            Ev("Microsoft-Windows-Kernel-Power", 105, t.AddHours(5), D("AcOnline", "false") + D("RemainingCapacity", "2000") + D("FullChargeCapacity", "40000")),
+            Ev("Microsoft-Windows-Kernel-Power", 42, t.AddHours(6), D("Reason", "2")),
+            Ev("Microsoft-Windows-Kernel-Power", 107, t.AddHours(7)),
+            Ev("Microsoft-Windows-Kernel-Power", 41, t.AddHours(8), D("BugcheckCode", "0") + D("PowerButtonTimestamp", "0")),
+            // Plugged in again, then the power went off.
+            Ev("Microsoft-Windows-Kernel-Power", 105, t.AddHours(20), D("AcOnline", "true")),
+            Ev("Microsoft-Windows-Kernel-Power", 41, t.AddHours(30), D("BugcheckCode", "0") + D("PowerButtonTimestamp", "0")));
+        var signs = Troubleshooter.Parse(xml);
+        Assert.Contains(signs, s => s.Kind == SignKind.PowerSource && s.Detail == "Running on battery (5% left)");
+        var events = Troubleshooter.Events(signs);
+        Assert.Equal(["Hard Shutdown", "Battery Ran Out", "Battery Ran Low", "Turned Off With the Power Button"], events.Select(e => e.Title));
+        Assert.All(events, e => Assert.Equal(TroubleArea.Sleep, e.Area));
+        Assert.Contains("lost power", events[0].Happened);
+
+        var r = Troubleshooter.Analyze(signs, Thirty, [], Now.AddDays(-7), TroubleSymptom.WontSleep);
+        var power = r.Findings[0];
+        Assert.Equal(TroubleArea.Sleep, power.Area);
+        Assert.StartsWith("The PC turned off without shutting down 3 times: lost power once, power button held once, on battery once.", power.Headline);
+        Assert.Contains(power.Evidence, e => e.StartsWith("Turned off by holding the power button: once"));
+        Assert.Contains(power.Evidence, e => e.StartsWith("Turned off on battery, likely when it ran out: once"));
+        Assert.Contains(power.Evidence, e => e.StartsWith("Lost power or turned off without shutting down: once"));
+        Assert.DoesNotContain(r.Findings, f => f.Area == TroubleArea.Hardware);
+    }
+
+    [Fact]
+    public void Not_sleeping_by_itself_is_an_event()
+    {
+        var r = Troubleshooter.Analyze([], Thirty, [], Now.AddDays(-7), TroubleSymptom.WontSleep);
+        Assert.Equal(SleepVerdict.NeverSlept, r.Sleep.Kind);
+        var e = Assert.Single(Troubleshooter.Events(r.Signs, r.Sleep));
+        Assert.Equal("Doesn't Sleep by Itself", e.Title);
+        Assert.False(e.IsSerious);
+    }
 }

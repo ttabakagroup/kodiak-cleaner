@@ -12,9 +12,12 @@ public enum SignKind
 {
     Slept, Woke, Started, ShutDown, Unexpected, BlueScreen, GraphicsReset, HardwareError, HardwareWarning, DriveError,
     DriverInstalled, ServiceCrash, NetDown, NetUp, WifiFailed, AdapterReset, AddressProblem, NameLookupSlow, ProgramCrash, ProgramHang,
+    PowerSource,
 }
 
 /// <summary>What the person says is wrong (Troubleshooter's first step). NotSure looks at everything equally.</summary>
+/// <remarks>WontSleep is shown as Power and Sleep (Ted, 2026-12-23 21:50Z): sleep plus every power trouble (sudden power loss, the
+/// power button held, a flat battery, not sleeping). The name stays so saved choices still read.</remarks>
 public enum TroubleSymptom { NotSure, WontSleep, NetworkDrops, Crashes }
 
 /// <summary>One moment from Windows' logs, sorted into an area.</summary>
@@ -33,7 +36,7 @@ public sealed record TroubleSign(DateTime When, SignKind Kind, TroubleArea Area,
     /// <summary>Windows' own words for the entry (shortened), for Advanced.</summary>
     public string Message { get; init; } = "";
     public bool IsRoutine => Kind is SignKind.Started or SignKind.ShutDown or SignKind.NetUp or SignKind.DriverInstalled or SignKind.Woke or SignKind.Slept
-                             or SignKind.HardwareWarning;
+                             or SignKind.HardwareWarning or SignKind.PowerSource;
 }
 
 /// <summary>A likely cause, with the log entries behind it and what to try.</summary>
@@ -110,7 +113,7 @@ public static partial class Troubleshooter
     /// </summary>
     public static IReadOnlyList<string[]> Queries(DateTime since, DateTime now) =>
     [
-        Query("System", Ids(41, 42, 107, 1, 1001, 6008, 12, 13, 1074), since, now),
+        Query("System", Ids(41, 42, 107, 1, 1001, 6008, 12, 13, 1074, 105), since, now),
         Query("System", Ids(506, 507, 4101, 17, 18, 19, 47, 20001, 7031, 7034), since, now),
         Query("System", Ids(4199, 4201, 4202, 10400, 1014, 1003, 27, 32), since, now),
         Query("System", Ids(7, 11, 51, 52, 55, 98, 129, 153, 154), since, now),
@@ -204,11 +207,26 @@ public static partial class Troubleshooter
             {
                 long.TryParse(e.Get("BugcheckCode", 0), out long code);
                 if (code != 0) return Blue(e.When, code, "Kernel-Power");
-                return new(e.When, SignKind.Unexpected, TroubleArea.Hardware, "Unexpected Shutdown",
-                    "The PC stopped without shutting down: power cut, power button held, or it froze", "Kernel-Power");
+                // PowerButtonTimestamp is set when the power button was held to turn it off; SleepInProgress when it stopped
+                // while going to sleep or asleep (Microsoft's "Event ID 41" troubleshooting page).
+                bool button = e.Get("PowerButtonTimestamp", -1) is { Length: > 0 } pb && pb != "0";
+                bool sleeping = e.Get("SleepInProgress", -1) is { Length: > 0 } sp && sp != "0" && !sp.Equals("false", StringComparison.OrdinalIgnoreCase);
+                return new(e.When, SignKind.Unexpected, TroubleArea.Sleep, "Unexpected Shutdown",
+                    button ? "The power button was held down to turn the PC off"
+                    : sleeping ? "The PC lost power or stopped while going to sleep or asleep"
+                    : "The PC stopped without shutting down: the power went off, or it froze and was turned off", "Kernel-Power",
+                    button ? "button" : sleeping ? "sleep" : "");
             }
             case ("eventlog", 6008):
-                return new(e.When, SignKind.Unexpected, TroubleArea.Hardware, "Unexpected Shutdown", "Windows found the last shutdown wasn't clean", "Event Log", "6008");
+                return new(e.When, SignKind.Unexpected, TroubleArea.Sleep, "Unexpected Shutdown", "Windows found the last shutdown wasn't clean", "Event Log", "6008");
+            case ("microsoft-windows-kernel-power", 105):
+            {
+                bool ac = !e.Get("AcOnline", 0).Equals("false", StringComparison.OrdinalIgnoreCase) && e.Get("AcOnline", 0) != "0";
+                return new(e.When, SignKind.PowerSource, TroubleArea.Sleep, ac ? "Plugged In" : "On Battery",
+                    ac ? "Running on the charger" : "Running on battery" + (e.Get("RemainingCapacity", -1) is { Length: > 0 } rc && e.Get("FullChargeCapacity", -1) is { Length: > 0 } fc
+                        && long.TryParse(rc, out long r) && long.TryParse(fc, out long f) && f > 0 ? $" ({r * 100 / f}% left)" : ""),
+                    "Kernel-Power", ac ? "ac" : "battery");
+            }
             case ("microsoft-windows-wer-systemerrorreporting" or "bugcheck", 1001):
                 return Blue(e.When, CrashHistory.ParseCode(e.Get("param1", 0)), "Windows Error Reporting");
             case ("microsoft-windows-kernel-general", 12):
@@ -541,6 +559,19 @@ public static partial class Troubleshooter
 
     private static string Times(int n) => n == 1 ? "once" : n == 2 ? "twice" : $"{n} times";
 
+    /// <summary>How one sudden stop happened: "button" (power button held), "sleep" (while asleep or going to sleep),
+    /// "battery" (on battery, so it likely ran out) or "" (the power went off, or it froze and was turned off).</summary>
+    public static string StopHow(IReadOnlyList<TroubleSign> stop, IReadOnlyList<TroubleSign> all)
+    {
+        if (stop.Any(s => s.Reason == "button")) return "button";
+        var when = stop.Min(s => s.When);
+        var before = all.Where(t => t.When < when.AddMinutes(-2) && t.Kind is SignKind.Slept or SignKind.Woke or SignKind.Started or SignKind.ShutDown)
+                        .OrderBy(t => t.When).LastOrDefault();
+        if (stop.Any(s => s.Reason == "sleep") || before is { Kind: SignKind.Slept } && (when - before.When).TotalDays < 3) return "sleep";
+        var source = all.Where(t => t.Kind == SignKind.PowerSource && t.When < when).OrderBy(t => t.When).LastOrDefault();
+        return source?.Reason == "battery" ? "battery" : "";
+    }
+
     /// <summary>Ranks the likely causes. <paramref name="symptom"/> puts its own area first and says so when its logs are clean.</summary>
     public static TroubleResult Analyze(IReadOnlyList<TroubleSign> all, SleepSettings settings, IReadOnlyList<AwakeRequest>? requests,
                                         DateTime from, TroubleSymptom symptom = TroubleSymptom.NotSure)
@@ -565,6 +596,55 @@ public static partial class Troubleshooter
             var b = signs.Where(s => s.Kind == SignKind.BlueScreen && s.Area == TroubleArea.Sleep).ToList();
             findings.Add(new(TroubleArea.Sleep, 30 * b.Count, $"{Count(b.Count, "blue screen")} happened while going to sleep or waking.",
                 b.Take(3).Select(x => $"{x.WhenText}: {x.Detail}").ToList(), SleepTips(SleepVerdict.CrashedInSleep, requests is not null), "crashwake", "Crash and Wake History"));
+        }
+
+        // Power (Ted, 2026-12-23 21:50Z: "find if the computer turned off because of a power issue"): sudden stops sorted by how
+        // they happened, a battery that ran low, with the sleep finding when there is one.
+        var blues = signs.Where(s => s.Kind == SignKind.BlueScreen).Select(s => s.When).ToList();
+        var stops = Cluster(signs.Where(s => s.Kind == SignKind.Unexpected)).Select(g => g.OrderBy(s => s.When).ToList())
+            .Where(g => !g.Any(s => blues.Any(b => Math.Abs((s.When - b).TotalMinutes) <= 5))).ToList();   // a blue screen is its own cause
+        var lowBattery = signs.Where(s => s.Kind == SignKind.Slept && s.Reason == "sleep:2").ToList();
+        if (stops.Count > 0 || lowBattery.Count > 0)
+        {
+            var ev = new List<string>();
+            int button = 0, battery = 0, asleep = 0, lost = 0;
+            foreach (var g in stops)
+            {
+                var how = StopHow(g, signs);
+                if (how == "button") button++; else if (how == "battery") battery++; else if (how == "sleep") asleep++; else lost++;
+            }
+            if (lost > 0) ev.Add($"Lost power or turned off without shutting down: {Times(lost)}");
+            if (button > 0) ev.Add($"Turned off by holding the power button: {Times(button)}");
+            if (battery > 0) ev.Add($"Turned off on battery, likely when it ran out: {Times(battery)}");
+            if (asleep > 0) ev.Add($"Went off while asleep or going to sleep: {Times(asleep)}");
+            if (lowBattery.Count > 0) ev.Add($"Went to sleep because the battery was low: {Times(lowBattery.Count)} (newest {lowBattery[0].WhenText})");
+            if (stops.Count > 0) ev.Add($"Newest sudden stop: {stops[0][0].WhenText}");
+            int n = stops.Count;
+            var kinds = new List<string>();
+            if (lost > 0) kinds.Add($"lost power {Times(lost)}");
+            if (button > 0) kinds.Add($"power button held {Times(button)}");
+            if (battery > 0) kinds.Add($"on battery {Times(battery)}");
+            if (asleep > 0) kinds.Add($"while asleep {Times(asleep)}");
+            string headline = n == 0 ? $"The battery ran low {Times(lowBattery.Count)}."
+                : kinds.Count > 1 ? $"The PC turned off without shutting down {Times(n)}: {string.Join(", ", kinds)}."
+                : button > lost && button >= battery ? $"The PC was turned off with the power button {Times(button)}: it likely froze first."
+                : battery > 0 && battery >= lost ? $"The PC turned off on battery {Times(battery)}: the battery likely ran out."
+                : asleep > 0 && asleep >= lost ? $"The PC went off while asleep {Times(asleep)}."
+                : $"The PC lost power or turned off without shutting down {Times(n)}.";
+            var tips = new List<string>();
+            if (lost > 0) tips.Add("Check the power cable, the outlet and any power strip or surge protector; a desktop's power supply may be failing.");
+            if (lost > 0 || button > 0) tips.Add("Check temperatures and clean dust from the fans: an overheating PC turns itself off.");
+            if (button > 0) tips.Add("If it froze before you held the button, look for a graphics driver reset or a blue screen just before (What Happened).");
+            if (battery > 0 || lowBattery.Count > 0) tips.Add("Charge the battery sooner, and check its health; an old battery can drop out with charge still showing.");
+            if (asleep > 0) tips.AddRange(SleepTips(SleepVerdict.CrashedInSleep, requests is not null));
+            int score = (n >= 2 ? n * 8 : n * 4) + button * 2 + lowBattery.Count * 3;
+            int at = findings.FindIndex(f => f.Area == TroubleArea.Sleep);
+            if (at >= 0)
+                findings[at] = findings[at] with { Score = findings[at].Score + score, Evidence = [.. findings[at].Evidence, .. ev],
+                                                   Headline = n > 0 ? headline + " " + findings[at].Headline : findings[at].Headline,
+                                                   ToTry = [.. findings[at].ToTry, .. tips.Where(t => !findings[at].ToTry.Contains(t))] };
+            else
+                findings.Add(new(TroubleArea.Sleep, score, headline, ev, tips, "crashwake", "Crash and Wake History"));
         }
 
         // Network
@@ -650,12 +730,11 @@ public static partial class Troubleshooter
         var corrected = signs.Where(s => s.Kind == SignKind.HardwareWarning).ToList();
         var drive = signs.Where(s => s.Kind == SignKind.DriveError).ToList();
         var hwBlue = signs.Where(s => s.Kind == SignKind.BlueScreen && s.Area == TroubleArea.Hardware).ToList();
-        var sudden = Cluster(signs.Where(s => s.Kind == SignKind.Unexpected)).Count;   // 41 and 6008 for one stop count once
-        int hwScore = fatal.Count * 30 + (corrected.Count >= 10 ? 10 : 0) + Math.Min(30, drive.Count * 5) + hwBlue.Count * 30 + (sudden >= 2 ? sudden * 8 : sudden * 4);
+        // Sudden stops are Sleep and Power's (Ted, 2026-12-23 21:50Z), counted in the power finding above.
+        int hwScore = fatal.Count * 30 + (corrected.Count >= 10 ? 10 : 0) + Math.Min(30, drive.Count * 5) + hwBlue.Count * 30;
         if (hwScore > 0)
         {
             var ev = new List<string>();
-            if (sudden > 0) ev.Add($"The PC stopped without shutting down {Times(sudden)} (newest {signs.First(s => s.Kind == SignKind.Unexpected).WhenText})");
             if (fatal.Count > 0) ev.Add($"Hardware errors that couldn't be corrected: {fatal.Count} (newest {fatal[0].WhenText})");
             if (corrected.Count > 0) ev.Add($"Hardware errors that were corrected: {corrected.Count}. {corrected[0].Detail}.");
             foreach (var b in hwBlue.Take(2)) ev.Add($"{b.WhenText}: blue screen {b.Detail}");
@@ -663,15 +742,13 @@ public static partial class Troubleshooter
             string headline = drive.Count >= 3 || hwBlue.Any(b => b.Reason is "122" or "119" or "244" or "340")
                 ? $"A drive is reporting errors ({Times(drive.Count)})."
                 : fatal.Count > 0 || hwBlue.Count > 0 ? "The hardware reported serious errors."
-                : sudden > 0 ? $"The PC stopped without shutting down {Times(sudden)}: power, heat or a freeze."
                 : "The hardware reported errors.";
             var tips = new List<string>();
             if (drive.Count > 0) tips.Add("Check the drive in Drive Health, back up anything important, and reseat or replace its cable.");
             if (hwBlue.Any(b => b.Reason is "26" or "80") || corrected.Any(c => c.Reason == "47")) tips.Add("Test the memory with Integrity Check's Memory Test.");
-            if (fatal.Count > 0 || sudden > 0)
+            if (fatal.Count > 0)
             {
                 tips.Add("Check temperatures and clean dust from the fans; undo any overclock.");
-                tips.Add("Several sudden stops in a row can mean a failing power supply or a loose power cable. If it's a laptop, check the battery and charger.");
             }
             bool driveMain = drive.Count > 0 && fatal.Count == 0;
             findings.Add(new(TroubleArea.Hardware, hwScore, headline, ev, tips, driveMain ? "drivehealth" : "integrity", driveMain ? "Drive Health" : "Integrity Check"));
@@ -745,7 +822,7 @@ public static partial class Troubleshooter
     public static List<string> ReportLines(TroubleResult r, bool routine)
     {
         var lines = new List<string> { r.Headline, "", "What Happened" };
-        var events = Events(r.Signs);
+        var events = Events(r.Signs, r.Sleep);
         if (events.Count == 0) lines.Add("  Nothing serious.");
         foreach (var e in events)
         {
