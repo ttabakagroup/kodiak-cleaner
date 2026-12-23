@@ -3,6 +3,8 @@
 ## [0.8.55 Dev] - 2026-12-23
 
 ### New
+- Opening a tool no longer starts its scan, as Windows: Check My PC, Drive Health and Crash and Wake History wait for their button (Troubleshooter already did). Lists such as Startup and the drive pickers still show on opening.
+- Troubleshooter's Find the Cause button is glass, as Windows: a lighter top, a soft sheen and a gradient outline, worked out from each theme's own red.
 - Troubleshooter's Power and Sleep (was Won't Sleep) covers every power problem, as Windows: the computer losing power or turning off without shutting down, the battery running out or running low, going off while asleep, and not going to sleep by itself. Linux doesn't log a held power button, so that shows as a sudden power-off.
 - Troubleshooter (Tools, Repair), as the Windows edition 0.9.80: pick what's happening (Not Sure, Power and Sleep, Network Drops, Crashes or Restarts) and press Find the Cause. It reads Linux's own logs (sleeps and wakes with why, network drops while the computer was awake, network adapter resets, graphics resets, kernel errors, hardware and drive errors, crashed services, driver and kernel updates) and the sleep settings, then says whether the trouble is most likely sleep and power, the network, a driver or the hardware, with the entries behind each cause and what to try. Network drops as the computer sleeps, wakes, starts or shuts down are normal and aren't counted.
 - Does It Really Sleep? answers whether the computer goes to sleep by itself after being left alone: how often, when it last did and for how long, its sleep and screen timers, the kind of sleep, and what keeps it awake right now.
