@@ -67,6 +67,7 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Services", "\uE9F5", () => Services, OnNavigated, key: "services"));
         Pinnable.Add(new NavPage("System Restore", "\uE777", () => Restore, OnNavigated, key: "restore"));
         Pinnable.Add(new NavPage("Task Manager", "\uE7C4", () => TaskManager, OnNavigated, key: "taskmanager"));
+        Pinnable.Add(new NavPage("Troubleshooter", "\uEBE8", () => Troubleshooter, OnNavigated, key: "troubleshoot"));
         Pinnable.Add(new NavPage("Update History", "\uE81C", () => UpdateHistory, OnNavigated, key: "updatehistory"));
         Pinnable.Add(new NavPage("USB Writer", "\uE88E", () => UsbWriter, OnNavigated, key: "usbwriter"));
         Pinnable.Add(new NavPage("Virtual Drives", "\uE7B8", () => VirtualDrives, OnNavigated, key: "virtualdrives"));
@@ -315,6 +316,9 @@ public sealed class MainViewModel : ObservableObject
     private FontsViewModel? _fonts;
     public CrashWakeViewModel CrashWake => _crashWake ??= Made("crashwake", new CrashWakeViewModel());
     private CrashWakeViewModel? _crashWake;
+    public TroubleshooterViewModel Troubleshooter => _troubleshooter ??= MakeTroubleshooter();
+    private TroubleshooterViewModel? _troubleshooter;
+    private TroubleshooterViewModel MakeTroubleshooter() => Made("troubleshoot", new TroubleshooterViewModel { OpenTool = Navigate }); // its Open buttons open the tool that helps
     public DriverBackupViewModel DriverBackup => _driverBackup ??= Made("driverbackup", new DriverBackupViewModel());
     private DriverBackupViewModel? _driverBackup;
     public FileShredderViewModel FileShredder => _fileShredder ??= Made("shredder", new FileShredderViewModel());
@@ -982,6 +986,7 @@ public sealed class MainViewModel : ObservableObject
         ["hosts"] = () => HostsFile,
         ["fonts"] = () => Fonts,
         ["crashwake"] = () => CrashWake,
+        ["troubleshoot"] = () => Troubleshooter,
         ["driverbackup"] = () => DriverBackup,
         ["shredder"] = () => FileShredder,
         ["movepc"] = () => MovePc,

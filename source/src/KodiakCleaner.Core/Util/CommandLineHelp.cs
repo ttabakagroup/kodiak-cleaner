@@ -198,6 +198,7 @@ public static partial class CommandLineHelp
         new("sysinfo", "System Information"),
         new("restore", "System Restore"),
         new("taskmanager", "Task Manager"),
+        new("troubleshoot", "Troubleshooter"),
         new("updatehistory", "Update History"),
         new("usbwriter", "USB Writer"),
         new("virtualdrives", "Virtual Drives"),

@@ -73,6 +73,7 @@ public class ToolReportTests
     [Theory]
     [InlineData("NetworkRepairViewModel.cs", "NetworkRepairView.xaml")]
     [InlineData("CrashWakeViewModel.cs", "CrashWakeView.xaml")]
+    [InlineData("TroubleshooterViewModel.cs", "TroubleshooterView.xaml")]
     [InlineData("CheckupViewModel.cs", "CheckupView.xaml")]
     [InlineData("OptimizeViewModel.cs", "OptimizeView.xaml")]
     [InlineData("DriverBackupViewModel.cs", "DriverBackupView.xaml")]

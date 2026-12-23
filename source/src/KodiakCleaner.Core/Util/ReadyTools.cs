@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace KodiakCleaner.Core.Util;
 
@@ -61,13 +61,13 @@ public static class ReadyTools
 
     /// <summary>
     /// How far each tool is got ready. Resource Watch starts its once-a-second refresh when its list is read, so only its page is
-    /// built. Check My PC, Drive Health, Driver Cleaner and Update History run a full check when opened, so they read ahead only in
+    /// built. Check My PC, Drive Health, Driver Cleaner, Troubleshooter and Update History run a full check when opened, so they read ahead only in
     /// Optimized Mode. Every other tool reads its list ahead.
     /// </summary>
     public static ReadyLevel LevelOf(string key) => key.ToLowerInvariant() switch
     {
         "resources" => ReadyLevel.PageOnly,
-        "checkup" or "drivehealth" or "drivers" or "updatehistory" => ReadyLevel.ListsWhenOptimized,
+        "checkup" or "drivehealth" or "drivers" or "troubleshoot" or "updatehistory" => ReadyLevel.ListsWhenOptimized,
         _ => ReadyLevel.Lists,
     };
 

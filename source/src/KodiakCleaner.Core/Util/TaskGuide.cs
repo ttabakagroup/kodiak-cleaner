@@ -237,6 +237,9 @@ public static class TaskGuide
             R(1, S, 5, M)),
 
         // Repair
+        new("Reading Windows' Logs", "troubleshoot.read", "troubleshoot", "Find the Cause",
+            "Reads Windows' System, Application, network and Wi-Fi logs and the sleep settings, then works out whether the trouble is sleep and power, the network, a driver or the hardware. Nothing is changed.",
+            R(2, S, 30, S)),
         new("Reading Crash and Wake History", "crashwake.read", "crashwake", "Check What Happened",
             "Reads Windows' event logs for crashes, unexpected restarts, sleep and wake, and asks Windows what can wake the PC or keep it awake. Nothing is changed.",
             R(2, S, 30, S)),

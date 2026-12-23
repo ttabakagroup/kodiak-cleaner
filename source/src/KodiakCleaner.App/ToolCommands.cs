@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App;
@@ -117,6 +117,7 @@ public static partial class Cli
             "startup" => Startup(t),
             "sysinfo" => SysInfo(t),
             "taskmanager" => TaskManagerCommand(t),
+            "troubleshoot" => TroubleshootCommand(t),
             "tasks" => Tasks(t),
             "usbwriter" => UsbWriterList(t),
             "virtualdrives" => VirtualDrivesCommand(t),

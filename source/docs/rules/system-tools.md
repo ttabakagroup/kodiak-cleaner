@@ -1,4 +1,4 @@
-# System Information, Resource Watch and Task Manager
+﻿# System Information, Resource Watch and Task Manager
 
 Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: System Information, Resource Watch, Task Manager.
 
@@ -67,3 +67,17 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   DNS server, 1.1.1.1 and 8.8.8.8 and looks up www.msftconnecttest.com (PRIVACY.md); same checks and words on Linux and Mac. `/network test`.
   The page has its own ScrollViewer (Ted: Advanced wasn't scrollable): PageHost sizes a page to the window, so any page whose content can grow
   past it (a StackPanel root) needs one, with tables passing the wheel to the page.
+- Troubleshooter (Ted, 2026-12-23: "click a button and the tool runs diagnostics ... network-related, power-related, or even caused by a
+  driver", "whether a computer is actually going to sleep"): Core `Tools/Troubleshooter` reads 7 wevtutil queries (RenderedXml, at most 10
+  event numbers each, `Queries_stay_short_enough_for_windows`): System power/crash, display/WHEA/driver-install/service, network (Tcpip,
+  NDIS, DHCP, DNS, Intel link), drive, Application crashes, NetworkProfile/Operational and WLAN-AutoConfig/Operational; plus powercfg /q
+  (sleep and screen timers, last two hex values), /a (Modern Standby vs S3) and /requests (admin). Each entry becomes a `TroubleSign` in an
+  area; `Analyze` scores Sleep (`SleepCheck`: crashed asleep > wakes within 5 min > sleeps by itself > timer Never > only when asked > never),
+  Network (drops clustered within 60 s, not counted within 2 min before a sleep/shutdown or 3 min after a wake/start, or WLAN reason
+  "going to sleep"/"Wi-Fi turned off"), Drivers (graphics resets, driver stop codes, graphics-module crashes, service crashes, the driver
+  installed in the 3 days before the first one), Hardware (WHEA, drive errors, sudden stops), Windows Files and Programs (3+ crashes of one).
+  Score 10+ is a likely cause; the chosen symptom sorts first and says so when its logs are clean. Each finding opens its tool
+  (network, crashwake, drivers, drivehealth, integrity, programs) through `OpenTool` = MainViewModel.Navigate. `[Tool Choices]`
+  troubleshoot.symptom/days/routine/watch (Watch from Now survives a restart). Read-only; Find the Cause saves a report, the read on
+  opening doesn't. `/troubleshoot` exits 1 when a likely cause is found. Kernel-Power 42 Reason: 0 button/lid, 2 battery, 4 program/Start,
+  6 hibernate after sleep, 7 idle (CrashHistory.SleepReason; it was wrong before 0.9.80).

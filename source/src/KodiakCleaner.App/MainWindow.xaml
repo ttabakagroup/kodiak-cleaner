@@ -50,6 +50,7 @@
         <DataTemplate DataType="{x:Type vm:DriveHealthViewModel}"><views:DriveHealthView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:FontsViewModel}"><views:FontsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CrashWakeViewModel}"><views:CrashWakeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TroubleshooterViewModel}"><views:TroubleshooterView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DriverBackupViewModel}"><views:DriverBackupView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:FileShredderViewModel}"><views:FileShredderView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MovePcViewModel}"><views:MovePcView /></DataTemplate>

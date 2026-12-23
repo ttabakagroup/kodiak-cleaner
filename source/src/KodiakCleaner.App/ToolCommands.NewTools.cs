@@ -28,6 +28,44 @@ public static partial class Cli
             shown.Select(e => Row(e.WhenText, e.What, e.Cause, e.Hint)), $"Nothing happened in the last {days} days.");
     }
 
+    // ---------- Troubleshooter ----------
+
+    private static int TroubleshootCommand(ToolArgs t)
+    {
+        int days = t.Int("days", 7, 1, 365) ?? 7;
+        var now = DateTime.Now;
+        var from = now.AddDays(-days);
+        var signs = new List<TroubleSign>();
+        foreach (var query in Troubleshooter.Queries(from, now))
+            signs.AddRange(Troubleshooter.Parse(RunText(EventLogTool, query)));
+        var sleep = Troubleshooter.ParseTimer(RunText("powercfg.exe", Troubleshooter.SleepTimerArgs));
+        var screen = Troubleshooter.ParseTimer(RunText("powercfg.exe", Troubleshooter.ScreenTimerArgs));
+        var (modern, classic) = Troubleshooter.ParseSleepStates(RunText("powercfg.exe", Troubleshooter.SleepStatesArgs));
+        var requests = Elevation.IsAdministrator ? CrashHistory.ParseRequests(RunText("powercfg.exe", ["/requests"])) : null;
+        var symptom = t.Has("sleep") ? TroubleSymptom.WontSleep : t.Has("network") ? TroubleSymptom.NetworkDrops : t.Has("crashes") ? TroubleSymptom.Crashes : TroubleSymptom.NotSure;
+        var r = Troubleshooter.Analyze(signs.DistinctBy(s => (s.When, s.Kind, s.Source, s.Detail)).ToList(),
+            new SleepSettings(sleep.Ac, sleep.Dc, screen.Ac, screen.Dc, modern, classic, false), requests, from, symptom);
+        int code = r.Findings.Any(f => f.Score >= 10) ? 1 : Ok;
+        if (t.Json)
+        {
+            Table(t, new[] { "Area", "Likely Cause", "What the Logs Show", "What to Try" },
+                r.Findings.Select(f => Row(f.AreaText, f.Headline, string.Join(" | ", f.Evidence), string.Join(" | ", f.ToTry))), "");
+            return code;
+        }
+        foreach (var line in Troubleshooter.ReportLines(r, t.Has("all"))) Output.Line(line);
+        return code;
+    }
+
+    private static string RunText(string exe, string[] args)
+    {
+        try
+        {
+            var run = IntegrityCheck.RunAsync(exe, args, new Progress<string>(), new Progress<int>(), CancellationToken.None).GetAwaiter().GetResult();
+            return run.ExitCode == 0 ? string.Join("\n", run.Lines) : "";
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or IOException) { return ""; }
+    }
+
     // ---------- Deleted File Recovery ----------
 
     private static int Recovery(ToolArgs t)

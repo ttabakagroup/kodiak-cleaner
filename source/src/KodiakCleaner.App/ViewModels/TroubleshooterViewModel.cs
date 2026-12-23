@@ -1,0 +1,272 @@
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Windows.Data;
+using System.Windows.Input;
+using KodiakCleaner.Core.Tools;
+using KodiakCleaner.Core.Util;
+
+namespace KodiakCleaner.App.ViewModels;
+
+/// <summary>One likely cause on the page, with the button that opens the tool that helps.</summary>
+public sealed class TroubleFindingRow(TroubleFinding finding, Action<string> open)
+{
+    public TroubleFinding Finding { get; } = finding;
+    public string AreaText => Finding.AreaText;
+    public string Headline => Finding.Headline;
+    public string EvidenceText => Finding.EvidenceText;
+    public string ToTryText => Finding.ToTryText;
+    public bool HasEvidence => Finding.Evidence.Count > 0;
+    public bool HasTips => Finding.ToTry.Count > 0;
+    public bool HasTool => Finding.HasTool;
+    public string ToolButton => "Open " + Finding.ToolName;
+    /// <summary>Segoe Fluent glyph per area.</summary>
+    public string Glyph => Finding.Area switch
+    {
+        TroubleArea.Sleep => "\uE708",
+        TroubleArea.Network => "\uE701",
+        TroubleArea.Drivers => "\uE950",
+        TroubleArea.Hardware => "\uE964",
+        TroubleArea.Windows => "\uE770",
+        _ => "\uE71D",
+    };
+    public ICommand OpenToolCommand { get; } = new RelayCommand(() => open(finding.ToolKey));
+}
+
+/// <summary>
+/// Troubleshooter (Ted, 2026-12-23): pick what's happening (or Not Sure), press Find the Cause, read the most likely cause with its
+/// evidence and what to try, plus a plain answer to "does it really go to sleep?". Reads Windows' logs and powercfg; changes nothing.
+/// Advanced: how far back, Watch from Now (read only what happens after pressing it) and routine entries in the timeline.
+/// </summary>
+public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisit
+{
+    private const string Tool = "Troubleshooter";
+
+    public TroubleshooterViewModel()
+    {
+        FindCommand = new RelayCommand(() => LoadAsync(report: true), () => !IsBusy);
+        OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
+        CopyCommand = new RelayCommand(() => { if (_last is { } r) ClipboardHelper.CopyOrExplain(string.Join(Environment.NewLine, Troubleshooter.ReportLines(r, ShowRoutine))); },
+            () => _last is not null);
+        WatchCommand = new RelayCommand(ToggleWatch);
+        TimelineView = CollectionViewSource.GetDefaultView(Timeline);
+        TimelineView.Filter = o => o is TroubleSign s && (ShowRoutine || !s.IsRoutine);
+    }
+
+    /// <summary>Opens another page by key (set by MainViewModel).</summary>
+    public Action<string> OpenTool { get; set; } = _ => { };
+
+    public ObservableCollection<TroubleFindingRow> Findings { get; } = new();
+    public ObservableCollection<TroubleSign> Timeline { get; } = new();
+    public ICollectionView TimelineView { get; }
+    public ICommand FindCommand { get; }
+    public ICommand OpenReportsCommand { get; }
+    public ICommand CopyCommand { get; }
+    public ICommand WatchCommand { get; }
+    private TroubleResult? _last;
+
+    private bool _isBusy;
+    public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
+
+    private string _headline = "";
+    public string Headline { get => _headline; private set => Set(ref _headline, value); }
+
+    private string _sleepVerdict = "The answer shows here after Find the Cause.";
+    public string SleepVerdict { get => _sleepVerdict; private set => Set(ref _sleepVerdict, value); }
+
+    private string _sleepFacts = "";
+    public string SleepFacts { get => _sleepFacts; private set => Set(ref _sleepFacts, value); }
+
+    private string _readNote = "";
+    /// <summary>Which logs couldn't be read, or "" when all could.</summary>
+    public string ReadNote { get => _readNote; private set => Set(ref _readNote, value); }
+
+    private string _findingsEmpty = "Likely causes show here after Find the Cause.";
+    public string FindingsEmpty { get => _findingsEmpty; private set => Set(ref _findingsEmpty, value); }
+
+    private bool _showAdvanced;
+    public bool ShowAdvanced { get => _showAdvanced; set => Set(ref _showAdvanced, value); }
+
+    // Step 1: What's happening? Remembered.
+    private TroubleSymptom _symptom = ToolMemory.Get("troubleshoot.symptom", TroubleSymptom.NotSure);
+    public TroubleSymptom Symptom
+    {
+        get => _symptom;
+        set
+        {
+            if (!Set(ref _symptom, value)) return;
+            ToolMemory.Put("troubleshoot.symptom", value);
+            foreach (var p in new[] { nameof(NotSure), nameof(WontSleep), nameof(NetworkDrops), nameof(Crashes) }) OnPropertyChanged(p);
+            if (value == TroubleSymptom.WontSleep) Tab("sleep"); else if (_tab == "sleep") Tab("causes");
+            if (_signs is not null) Show(Troubleshooter.Analyze(_signs, _settings, _requests, From, value));
+        }
+    }
+    public bool NotSure { get => Symptom == TroubleSymptom.NotSure; set { if (value) Symptom = TroubleSymptom.NotSure; } }
+    public bool WontSleep { get => Symptom == TroubleSymptom.WontSleep; set { if (value) Symptom = TroubleSymptom.WontSleep; } }
+    public bool NetworkDrops { get => Symptom == TroubleSymptom.NetworkDrops; set { if (value) Symptom = TroubleSymptom.NetworkDrops; } }
+    public bool Crashes { get => Symptom == TroubleSymptom.Crashes; set { if (value) Symptom = TroubleSymptom.Crashes; } }
+
+    // Likely Causes | Does It Really Sleep? | Timeline
+    private string _tab = ToolMemory.Get("troubleshoot.symptom", TroubleSymptom.NotSure) == TroubleSymptom.WontSleep ? "sleep" : "causes";
+    public bool ShowCauses { get => _tab == "causes"; set { if (value) Tab("causes"); } }
+    public bool ShowSleep { get => _tab == "sleep"; set { if (value) Tab("sleep"); } }
+    public bool ShowTimeline { get => _tab == "timeline"; set { if (value) Tab("timeline"); } }
+    private void Tab(string key)
+    {
+        _tab = key;
+        foreach (var p in new[] { nameof(ShowCauses), nameof(ShowSleep), nameof(ShowTimeline) }) OnPropertyChanged(p);
+    }
+
+    // Advanced: Look Back, remembered.
+    private int _days = ToolMemory.Get("troubleshoot.days", 7) is 1 or 7 or 30 ? ToolMemory.Get("troubleshoot.days", 7) : 7;
+    public int Days
+    {
+        get => _days;
+        set
+        {
+            if (!Set(ref _days, value)) return;
+            ToolMemory.Put("troubleshoot.days", value);
+            foreach (var p in new[] { nameof(Days1), nameof(Days7), nameof(Days30) }) OnPropertyChanged(p);
+            if (_watchSince is null) _ = LoadAsync(report: true);
+        }
+    }
+    public bool Days1 { get => Days == 1; set { if (value) Days = 1; } }
+    public bool Days7 { get => Days == 7; set { if (value) Days = 7; } }
+    public bool Days30 { get => Days == 30; set { if (value) Days = 30; } }
+
+    // Advanced: Watch from Now. Kept in Tool Choices so it survives a restart (the PC may restart during the test).
+    private DateTime? _watchSince = ReadWatch();
+    private static DateTime? ReadWatch() =>
+        long.TryParse(ToolMemory.Get("troubleshoot.watch", ""), NumberStyles.Integer, CultureInfo.InvariantCulture, out var t) && t > 0 && t < DateTime.Now.Ticks
+            ? new DateTime(t, DateTimeKind.Local) : null;
+    public bool IsWatching => _watchSince is not null;
+    public string WatchButton => IsWatching ? "Stop Watching" : "Watch from Now";
+    public string WatchText => _watchSince is { } w
+        ? $"Watching since {w.ToString("g", CultureInfo.CurrentCulture)}. Find the Cause reads only what happened after that. Leave the PC alone for longer than its sleep time, or wait for the problem, then press Find the Cause."
+        : "Testing sleep or a drop that comes and goes? Press this, leave the PC alone (or wait for the problem), then press Find the Cause: it reads only what happened since.";
+    private DateTime From => _watchSince ?? DateTime.Now.AddDays(-Days);
+
+    private void ToggleWatch()
+    {
+        _watchSince = _watchSince is null ? DateTime.Now : null;
+        ToolMemory.Put("troubleshoot.watch", _watchSince?.Ticks.ToString(CultureInfo.InvariantCulture) ?? "");
+        ActivityLog.Write(Tool, _watchSince is null ? "Stopped watching" : "Watching from now");
+        foreach (var p in new[] { nameof(IsWatching), nameof(WatchButton), nameof(WatchText) }) OnPropertyChanged(p);
+        if (_watchSince is null) _ = LoadAsync();
+        else
+        {
+            Findings.Clear();
+            Timeline.Clear();
+            _signs = null;
+            _last = null;
+            Headline = "Watching from now. Come back after the problem happens (or after the PC should have slept) and press Find the Cause.";
+            SleepVerdict = "";
+            SleepFacts = "";
+        }
+    }
+
+    private bool _showRoutine = ToolMemory.Get("troubleshoot.routine", false);
+    /// <summary>Starts, shutdowns, sleeps, wakes, connections and driver installs in the timeline.</summary>
+    public bool ShowRoutine { get => _showRoutine; set { if (Set(ref _showRoutine, value)) { ToolMemory.Put("troubleshoot.routine", value); TimelineView.Refresh(); } } }
+
+    private bool _loaded;
+    public void EnsureLoaded()
+    {
+        if (_loaded) return;
+        _loaded = true;
+        if (_watchSince is null) _ = LoadAsync();
+        else ToggleWatchText();
+    }
+
+    private void ToggleWatchText() =>
+        Headline = "Watching since " + _watchSince!.Value.ToString("g", CultureInfo.CurrentCulture) + ". Press Find the Cause when you're ready.";
+
+    private List<TroubleSign>? _signs;
+    private SleepSettings _settings = SleepSettings.Unknown;
+    private List<AwakeRequest>? _requests;
+
+    /// <param name="report">Save a report (Find the Cause and a new look-back; not the read when the page opens).</param>
+    private async Task LoadAsync(bool report = false)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        using var task = BackgroundTasks.Start(this, "Reading Windows' Logs");
+        try
+        {
+            var from = From;
+            var now = DateTime.Now;
+            var (signs, settings, requests, missing) = await Task.Run(async () =>
+            {
+                var all = new List<TroubleSign>();
+                int unread = 0;
+                foreach (var q in Troubleshooter.Queries(from, now))
+                {
+                    var (ok, xml) = await ReadTool("wevtutil.exe", q);
+                    if (!ok && q[1] is "System" or "Application") unread++;
+                    all.AddRange(Troubleshooter.Parse(xml));
+                }
+                var sleep = Troubleshooter.ParseTimer((await ReadTool("powercfg.exe", Troubleshooter.SleepTimerArgs)).Text);
+                var screen = Troubleshooter.ParseTimer((await ReadTool("powercfg.exe", Troubleshooter.ScreenTimerArgs)).Text);
+                var (modern, classic) = Troubleshooter.ParseSleepStates((await ReadTool("powercfg.exe", Troubleshooter.SleepStatesArgs)).Text);
+                var set = new SleepSettings(sleep.Ac, sleep.Dc, screen.Ac, screen.Dc, modern, classic, HasBattery());
+                List<AwakeRequest>? req = Elevation.IsAdministrator ? CrashHistory.ParseRequests((await ReadTool("powercfg.exe", ["/requests"])).Text) : null;
+                // Two copies of one entry (the same log read twice) count once.
+                var distinct = all.DistinctBy(s => (s.When, s.Kind, s.Source, s.Detail)).ToList();
+                return (distinct, set, req, unread);
+            });
+            _signs = signs;
+            _settings = settings;
+            _requests = requests;
+            ReadNote = missing > 0 ? "Some of Windows' logs couldn't be read, so this may be missing entries. Restarting as administrator can help." : "";
+            var r = Troubleshooter.Analyze(signs, settings, requests, from, Symptom);
+            Show(r);
+            ActivityLog.Write(Tool, $"Read {signs.Count} log entries since {from:g}: {r.Findings.Count(f => f.Score >= 10)} likely causes");
+            if (report)
+                ToolReports.Save(Tool, "Find the Cause", Troubleshooter.ReportLines(r, routine: true));
+        }
+        finally { IsBusy = false; }
+    }
+
+    private void Show(TroubleResult r)
+    {
+        _last = r;
+        Headline = r.Headline;
+        SleepVerdict = r.Sleep.Verdict;
+        SleepFacts = r.Sleep.FactsText;
+        Findings.Clear();
+        foreach (var f in r.Findings) Findings.Add(new TroubleFindingRow(f, key => OpenTool(key)));
+        Timeline.Clear();
+        foreach (var s in r.Signs) Timeline.Add(s);
+        TimelineView.Refresh();
+        FindingsEmpty = _watchSince is null
+            ? $"Nothing pointed to a cause in the last {(Days == 1 ? "day" : Days + " days")}. Choose more days in Advanced, or use Watch from Now."
+            : "Nothing pointed to a cause since you started watching.";
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private static async Task<(bool Ok, string Text)> ReadTool(string exe, string[] args)
+    {
+        try
+        {
+            var r = await IntegrityCheck.RunAsync(exe, args, new Progress<string>(), new Progress<int>(), CancellationToken.None);
+            var text = string.Join("\n", r.Lines);
+            // wevtutil says "No events were found" on stderr-free success; a missing log exits non-zero.
+            return (r.ExitCode == 0, r.ExitCode == 0 ? text : "");
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or IOException) { return (false, ""); }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PowerStatus { public byte AcLine, BatteryFlag, BatteryPercent, SystemStatus; public int LifeTime, FullLifeTime; }
+
+    [DllImport("kernel32.dll")]
+    private static extern bool GetSystemPowerStatus(out PowerStatus status);
+
+    /// <summary>True when Windows reports a battery (flag 128 = no system battery, 255 = unknown).</summary>
+    private static bool HasBattery()
+    {
+        try { return GetSystemPowerStatus(out var s) && s.BatteryFlag is not (128 or 255); }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { return false; }
+    }
+}

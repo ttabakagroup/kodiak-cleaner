@@ -177,6 +177,10 @@ Click Check for Updates on About, or in Settings, Updates. If a newer version is
 
 The line at the bottom of each tool page says how long its jobs usually take and, once you've run them, your own average on this PC. While a tool runs, the lines under its progress bar say what it's doing right now in plain words (for example "Step 4 of 4: Checking the change journal on C:"), what that means and how long that step usually takes for your drive's size and type. Afterwards that line says how long the run took and whether that was faster or slower than your average. The times are kept only on this PC, in Logs\Step Times.csv; open it from Settings, Tools, Time Guide, where you can also turn the line off. The X at the end of the line hides it too; turn it back on there.
 
+## Is It Sleep, the Network or a Driver?
+
+Open Troubleshooter under Tools, pick what's happening (or Not Sure) and click Find the Cause. It reads Windows' own logs and says whether the trouble is sleep and power, the network, a driver or the hardware, with the entries behind it and what to try. Does It Really Sleep? tells you whether the PC goes to sleep by itself after its timer, how long it slept, what woke it and, run as administrator, what is keeping it awake. Network drops right as the PC sleeps, wakes or restarts are normal and aren't counted. To test a problem that comes and goes, press Watch from Now under Advanced, wait for it to happen (or leave the PC alone past its sleep time), then click Find the Cause: it reads only what happened since. Nothing is changed or sent.
+
 ## Is Kodiak Cleaner Safe to Use?
 
 Kodiak Cleaner only changes what you pick. Registry fixes, startup entries, scheduled tasks and drivers are backed up before they are changed or removed, and found files go to the Recycle Bin where possible. Advanced Cleaning shows a warning every time it opens, and Drive Wiper asks three times before it erases a drive. Kodiak Cleaner is still being tested, so look over each list before you click, and keep your own backups of anything important.

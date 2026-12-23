@@ -3,7 +3,15 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
-## [0.9.80 Beta] - 2026-12-22
+## [0.9.80 Beta] - 2026-12-23
+
+### New
+- Troubleshooter, under Tools: pick what's happening (Not Sure, Won't Sleep, Network Drops or Crashes or Restarts) and click Find the Cause. It reads Windows' own logs and tells you whether the trouble is sleep and power, the network, a driver or the hardware, with the log entries behind it, what to try and a button to the tool that helps. Network drops while the PC sleeps, wakes or restarts are normal and aren't counted.
+- Troubleshooter's Does It Really Sleep? answers whether the PC goes to sleep by itself, how long it slept, what woke it, what's keeping it awake right now (as administrator), and its sleep and screen timers. Watch from Now in Advanced reads only what happens after you press it, to test sleep or a drop that comes and goes. Copy Results gives the whole answer as text, and every run saves a report.
+- KodiakCleaner.exe /troubleshoot does the same from the command line (/days:, /sleep, /network, /crashes, /all).
+
+### Fixed
+- Crash and Wake History: the reason the PC went to sleep is now read correctly (left idle, power button or lid, a program or the Start menu, low battery). Before, an idle sleep could show as the sleep button.
 
 ### Changed
 - The filled main button sits last on the right on every page now, as 0.9.79 started: Check My PC (Full Tune-Up), Disk Analyzer, Integrity Check (Check and Repair), Defrag and TRIM (Refresh just left of Optimize Drives), Privacy Switches, Scheduled Tasks (Disable Selected), Program Updates (Update All), Services (Service Options), Duplicate Finder (Remove Extra Copies), Archives and Discs (Open…) and Choose What Starts (Turn Off the Rest).

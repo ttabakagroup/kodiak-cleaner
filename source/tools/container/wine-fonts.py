@@ -49,6 +49,8 @@ GLYPHS = {
     "ED1A": "eye_off", "EDA2": "hard_drive",
     # Deep Cleaning (0.9.14)
     "E945": "flash",
+    # Troubleshooter (0.9.80.x)
+    "E708": "weather_moon",
 }
 
 

@@ -34,7 +34,7 @@ public static class ToolGroups
         ["disk"] = Files, ["duplicates"] = Files, ["recovery"] = Files, ["emptyfolders"] = Files, ["hash"] = Files, ["largefiles"] = Files, ["rename"] = Files,
         ["privacyswitches"] = Privacy, ["shredder"] = Privacy,
         ["apps"] = Programs, ["extensions"] = Programs, ["fonts"] = Programs, ["programs"] = Programs, ["rightclick"] = Programs,
-        ["crashwake"] = Repair, ["drivers"] = Repair, ["network"] = Repair, ["updatehistory"] = Repair, ["windowsupdate"] = Repair,
+        ["crashwake"] = Repair, ["drivers"] = Repair, ["network"] = Repair, ["troubleshoot"] = Repair, ["updatehistory"] = Repair, ["windowsupdate"] = Repair,
         ["boottimer"] = Speed, ["services"] = Speed, ["startup"] = Speed, ["resources"] = Speed, ["tasks"] = Speed, ["taskmanager"] = Speed,
     };
 
@@ -59,6 +59,7 @@ public static class ToolGroups
         ["emptyfolders"] = "empty folders",
         ["fonts"] = "fonts typefaces installed remove preview text letters",
         ["crashwake"] = "crash blue screen bsod restart reboot shutdown sleep wake woke up won't sleep stays awake power event log",
+        ["troubleshoot"] = "troubleshoot diagnose diagnostics why problem cause event log logs sleep won't sleep power network drops disconnects wi-fi wifi driver blue screen crash restart freeze hardware",
         ["driverbackup"] = "driver backup save restore export reinstall fresh install",
         ["shredder"] = "shred shredder secure delete erase permanently file can't be recovered",
         ["movepc"] = "move new pc computer transfer migrate wi-fi wifi passwords product key programs list",

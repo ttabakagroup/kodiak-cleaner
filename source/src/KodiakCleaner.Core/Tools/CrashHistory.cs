@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -188,15 +188,15 @@ public static partial class CrashHistory
         _ => ("Stop Code", "Note the code and search Microsoft's stop code list; recently changed drivers are the usual cause."),
     };
 
-    private static string SleepReason(string reason) => reason switch
+    /// <summary>Kernel-Power 42's Reason in plain words (0 button or lid, 2 battery, 4 a program or the Start menu, 6 hibernating after
+    /// sleeping a while, 7 left idle). Before 0.9.80.1 this read 1/4/6/7 as power button, lid, idle and sleep button, which was wrong.</summary>
+    public static string SleepReason(string reason) => reason.Trim() switch
     {
-        "0" => "Asked by a program or Start menu",
-        "1" => "Power button",
-        "4" => "Lid closed",
-        "7" => "Sleep button",
-        "8" => "Battery low",
-        "9" => "Battery critical",
-        "6" => "Idle timer",
+        "0" => "Power button or lid",
+        "2" => "Battery low",
+        "4" => "Asked by a program or the Start menu",
+        "6" => "Hibernated after sleeping a while",
+        "7" => "Left idle (the sleep timer)",
         _ => "Went to sleep",
     };
 

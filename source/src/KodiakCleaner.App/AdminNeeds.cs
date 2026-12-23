@@ -62,6 +62,7 @@ public sealed record AdminNeed(string[] Needs, string[] Faster)
             "Ending, pausing or changing the priority of other accounts' and Windows' processes, and their command lines.",
             "How much each program sends and receives over the network.",
             "Opening the Task Manager with Ctrl+Shift+Esc."),
+        [typeof(TroubleshooterViewModel)] = Need("What keeps the PC awake right now, for the sleep answer."),
         [typeof(UsbDrivesViewModel)] = Need(
             "Writing USB drives: flashing, bootable USB, Multi-Boot, Windows To Go and Factory Defaults.",
             "Saving a whole drive as an image, VHD or VHDX, and cloning a drive."),
