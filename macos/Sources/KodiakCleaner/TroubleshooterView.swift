@@ -59,19 +59,18 @@ struct TroubleshooterView: View {
             // what to try, the log entries behind each event, the timeline and the settings.
             SimpleHeader(title: "Troubleshooter", subtitle: "Won't sleep, dropping off the network, crashing or restarting? One click reads macOS's own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed.",
                          key: "troubleshoot", simple: $state.simple)
+            // Top: what's happening and the short answer. Under a divider: the big red Find the Cause in the middle, like a Scan
+            // Now (Ted, 2026-12-23 21:35Z), as Windows; the results show below it, Simple or Advanced.
             Card {
-                HStack(alignment: .center, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("What's Happening?").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
-                        HStack(spacing: 12) {
-                            Segmented(options: Troubleshooter.symptoms, selection: $model.settings.troubleshootSymptom)
-                            Spacer(minLength: 0)
-                            if state.reading { ProgressView().controlSize(.small) }
-                            OpenReportsButton(tool: "Troubleshooter", help: "Every Find the Cause saves a report here")
-                        }
-                        Text(state.headline).font(theme.display(16)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
-                    }
-                    // Find the Cause as a large red round button (Ted, 2026-12-23 21:24Z), as Windows' BigRoundButton.
+                Text("What's Happening?").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                HStack(spacing: 12) {
+                    Segmented(options: Troubleshooter.symptoms, selection: $model.settings.troubleshootSymptom)
+                    Spacer(minLength: 0)
+                    OpenReportsButton(tool: "Troubleshooter", help: "Every Find the Cause saves a report here")
+                }
+                Text(state.headline).font(theme.display(16)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+                Divider().padding(.vertical, 8)
+                VStack(spacing: 10) {
                     Button { state.find() } label: {
                         VStack(spacing: 6) {
                             Image(systemName: "magnifyingglass").font(.system(size: 28, weight: .semibold))
@@ -88,7 +87,10 @@ struct TroubleshooterView: View {
                     .opacity(state.reading ? 0.55 : 1)
                     .help("Reads macOS's logs and works out the likely cause. Saves a report.")
                     .accessibilityLabel("Find the Cause")
+                    Caption("Reads macOS's own logs. Nothing is changed.")
+                    ProgressView().controlSize(.small).opacity(state.reading ? 1 : 0)
                 }
+                .frame(maxWidth: .infinity)
             }
             HStack {
                 Text("What the Logs Show").font(theme.display(17)).foregroundStyle(theme.text)
