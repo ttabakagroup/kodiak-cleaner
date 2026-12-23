@@ -10,7 +10,7 @@ import Foundation
 /// kernel extension.
 public enum Troubleshooter {
     public static let days = [1, 7, 30]
-    public static let symptoms = [("not_sure", "Not Sure"), ("wont_sleep", "Won't Sleep"), ("network", "Network Drops"), ("crashes", "Crashes or Restarts")]
+    public static let symptoms = [("not_sure", "Not Sure"), ("wont_sleep", "Power and Sleep"), ("network", "Network Drops"), ("crashes", "Crashes or Restarts")]
 
     public enum Area: String, Sendable { case sleep, network, drivers, hardware, system, programs }
     public enum Kind: String, Sendable {
@@ -215,7 +215,8 @@ public enum Troubleshooter {
         let shutdowns = Run.program("/usr/bin/log", ["show", "--style", "compact", "--last", "\(days)d", "--predicate",
                                                      "eventMessage CONTAINS \"Previous shutdown cause\""], timeout: 120).output
         for e in CrashHistory.parseShutdownCauses(shutdowns) where e.when >= since {
-            signs.append(Sign(when: e.when, kind: .unexpected, area: .hardware, what: "Unexpected Shutdown", detail: e.cause.trimmingCharacters(in: CharacterSet(charactersIn: ".")), source: e.source))
+            signs.append(Sign(when: e.when, kind: .unexpected, area: .sleep, what: "Unexpected Shutdown", detail: e.cause.trimmingCharacters(in: CharacterSet(charactersIn: ".")), source: e.source,
+                              reason: CrashHistory.shutdownHow(e.cause)))
         }
         let net = Run.program("/usr/bin/log", ["show", "--style", "compact", "--last", "\(days)d", "--predicate",
                                                "(process == \"kernel\" OR process == \"airportd\" OR process == \"wifid\") AND (eventMessage CONTAINS[c] \"link down\" OR eventMessage CONTAINS[c] \"link up\" OR eventMessage CONTAINS[c] \"deauth\" OR eventMessage CONTAINS[c] \"disassoc\")"],
@@ -306,6 +307,18 @@ public enum Troubleshooter {
         }
     }
 
+    /// How a sudden stop happened (as Windows' StopHow): "sleep" (asleep), the shutdown cause's button, battery, heat, adapter or
+    /// froze, "battery" when the Mac slept for low power in the 6 hours before, or "" (lost power).
+    public static func stopHow(_ stop: [Sign], _ all: [Sign]) -> String {
+        guard let first = stop.map({ $0.when }).min() else { return "" }
+        let before = all.filter { $0.when < first.addingTimeInterval(-120) }.sorted { $0.when < $1.when }
+        if let how = stop.map({ $0.reason }).first(where: { !$0.isEmpty }) { return how }
+        if let last = before.last(where: { [.slept, .woke, .started].contains($0.kind) }), last.kind == .slept,
+           first.timeIntervalSince(last.when) < 3 * 86400 { return last.reason == "sleep:battery" ? "battery" : "sleep" }
+        if stop.contains(where: { $0.kind == .sleepWakeFailure }) { return "sleep" }
+        return ""
+    }
+
     public static func analyze(_ all: [Sign], _ settings: SleepSettings, _ awake: [CrashHistory.Assertion], since: Date, symptom: String = "not_sure", now: Date = Date()) -> Result {
         let signs = all.filter { $0.when >= since }.sorted { $0.when > $1.when }
         let days = max(1, Int((now.timeIntervalSince(since) / 86400).rounded()))
@@ -318,6 +331,53 @@ public enum Troubleshooter {
                 + signs.filter { $0.kind == .sleepWakeFailure }.prefix(2).map { "\($0.whenText): \($0.detail)" }
             let score = ["crashed": 40, "wakes_right_away": 25, "when_asked": 15][sleep.kind] ?? 12
             findings.append(Finding(area: .sleep, score: score, headline: sleep.verdict, evidence: Array(ev), toTry: sleepTips(sleep.kind), toolKey: "crashwake", toolName: "Crash and Wake History"))
+        }
+
+        // Power (Ted, 2026-12-23: "find if the computer turned off because of a power issue"): sudden stops sorted by how they
+        // happened and a battery that ran low, with the sleep finding when there is one (as Windows).
+        let panicTimes = signs.filter { $0.kind == .kernelPanic }.map { $0.when }
+        let stops = groups(signs.filter { $0.kind == .unexpected }, 600)
+            .filter { g in !g.contains { s in panicTimes.contains { abs(s.when.timeIntervalSince($0)) <= 600 } } }
+        let low = signs.filter { $0.kind == .slept && $0.reason == "sleep:battery" }
+        if !stops.isEmpty || !low.isEmpty {
+            let hows = stops.map { stopHow($0, signs) }
+            func n(_ how: String) -> Int { hows.filter { $0 == how }.count }
+            let parts: [(String, Int, String, String)] = [   // how, count, evidence words, headline words
+                ("", n(""), "Lost power or turned off without shutting down", "lost power"),
+                ("button", n("button"), "Turned off by holding the power button", "power button held"),
+                ("battery", n("battery"), "Turned off on battery, likely when it ran out", "on battery"),
+                ("heat", n("heat"), "Turned itself off because it got too hot", "too hot"),
+                ("adapter", n("adapter"), "Turned off by a power adapter or battery problem", "power adapter or battery"),
+                ("froze", n("froze"), "Froze and was restarted", "froze"),
+                ("sleep", n("sleep"), "Went off while asleep or going to sleep", "while asleep")]
+            var ev = parts.filter { $0.1 > 0 }.map { "\($0.2): \(times($0.1))" }
+            if let l = low.first { ev.append("Went to sleep because the battery was low: \(times(low.count)) (newest \(l.whenText))") }
+            if let newest = stops.flatMap({ $0 }).max(by: { $0.when < $1.when }) { ev.append("Newest sudden stop: \(newest.whenText)") }
+            let kinds = parts.filter { $0.1 > 0 }
+            let total = stops.count
+            let headline = total == 0 ? "The battery ran low \(times(low.count))."
+                : kinds.count > 1 ? "The Mac turned off without shutting down \(times(total)): " + kinds.map { "\($0.3) \(times($0.1))" }.joined(separator: ", ") + "."
+                : n("button") > 0 ? "The Mac was turned off with the power button \(times(total)): it likely froze first."
+                : n("battery") > 0 ? "The Mac turned off on battery \(times(total)): the battery likely ran out."
+                : n("heat") > 0 ? "The Mac got too hot and turned itself off \(times(total))."
+                : n("sleep") > 0 ? "The Mac went off while asleep \(times(total))."
+                : "The Mac lost power or turned off without shutting down \(times(total))."
+            var tips: [String] = []
+            if n("") + n("adapter") > 0 { tips.append("Check the power adapter, its cable and the outlet or power strip.") }
+            if n("") + n("heat") + n("button") > 0 { tips.append("Keep the vents clear and check that it isn't running hot.") }
+            if n("button") + n("froze") > 0 { tips.append("If it froze first, note what was running and look for a graphics restart or kernel panic just before (What Happened).") }
+            if n("battery") + n("adapter") > 0 || !low.isEmpty { tips.append("Charge it sooner, and check the battery's health in System Settings > Battery.") }
+            if n("sleep") > 0 { let had = tips; tips += sleepTips("crashed").filter { !had.contains($0) } }
+            let score = (total >= 2 ? total * 8 : total * 4) + n("button") * 2 + low.count * 3
+            if let at = findings.firstIndex(where: { $0.area == .sleep }) {
+                findings[at].score += score
+                if total > 0 { findings[at].headline = headline + " " + findings[at].headline }
+                findings[at].evidence += ev
+                let have = findings[at].toTry
+                findings[at].toTry += tips.filter { !have.contains($0) }
+            } else {
+                findings.append(Finding(area: .sleep, score: score, headline: headline, evidence: ev, toTry: tips, toolKey: "crashwake", toolName: "Crash and Wake History"))
+            }
         }
 
         // Network
@@ -351,19 +411,6 @@ public enum Troubleshooter {
             findings.append(Finding(area: .drivers, score: drv, headline: gfx.isEmpty ? "The graphics are involved in the kernel panics." : "The graphics keep failing: they stopped responding \(times(gfx.count)).",
                                     evidence: ev, toTry: ["Update macOS: it carries the Mac's graphics drivers.", "Unplug external displays, docks and adapters, then see if it stops.", "Check the Mac isn't overheating: clear its vents and keep it on a hard surface."],
                                     toolKey: "programupdates", toolName: "Apps and Updates"))
-        }
-
-        // Hardware
-        let sudden = signs.filter { $0.kind == .unexpected }
-        if !sudden.isEmpty {
-            let watchdog = sudden.contains { $0.detail.contains("froze") }
-            findings.append(Finding(area: .hardware, score: sudden.count >= 2 ? sudden.count * 8 : 4,
-                                    headline: "The Mac stopped without shutting down \(times(sudden.count)): power, heat or a freeze.",
-                                    evidence: sudden.prefix(3).map { "\($0.whenText): \($0.detail)" },
-                                    toTry: (watchdog ? ["Note what was running before it froze, and update macOS and your apps."] : [])
-                                        + ["Check the power lead and adapter; if it's a laptop, check the battery health in System Settings > Battery.",
-                                           "Check the drive in Drive Health, and back up anything important."],
-                                    toolKey: "drivehealth", toolName: "Drive Health"))
         }
 
         // macOS files (panics not in the graphics)
@@ -413,7 +460,7 @@ public enum Troubleshooter {
     /// The saved report: headline, sleep answer, each finding with its evidence and what to try, then the timeline.
     public static func reportLines(_ r: Result, routine: Bool = false) -> [String] {
         var lines = [r.headline, "", "What Happened"]
-        let found = events(r.signs)
+        let found = events(r.signs, r.sleep)
         for e in found {
             lines.append("  [\(e.levelText)] \(e.whenText)  \(e.title). \(e.happened)")
             lines += e.causes.map { "    Likely: " + $0 } + e.toTry.map { "    Try: " + $0 } + e.entries.map { "    Log: " + entryLine($0) }

@@ -57,7 +57,7 @@ struct TroubleshooterView: View {
         PageScroll {
             // Simple or Advanced (Ted, 2026-12-23): Simple says what happened in plain words with the likely causes; Advanced adds
             // what to try, the log entries behind each event, the timeline and the settings.
-            SimpleHeader(title: "Troubleshooter", subtitle: "Won't sleep, dropping off the network, crashing or restarting? One click reads macOS's own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed.",
+            SimpleHeader(title: "Troubleshooter", subtitle: "Turning off by itself, won't sleep, dropping off the network, crashing or restarting? One click reads macOS's own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed.",
                          key: "troubleshoot", simple: $state.simple)
             // Top: what's happening and the short answer. Under a divider: the big red Find the Cause in the middle, like a Scan
             // Now (Ted, 2026-12-23 21:35Z), as Windows; the results show below it, Simple or Advanced.
@@ -140,7 +140,7 @@ struct TroubleshooterView: View {
     /// causes; Advanced adds what to try and the log entries. The mark always comes with the word, never color alone.
     @ViewBuilder private var events: some View {
         if let r = state.result {
-            let found = Troubleshooter.events(r.signs)
+            let found = Troubleshooter.events(r.signs, r.sleep)
             Text(Troubleshooter.eventsSummary(found, span: span)).font(theme.body(14, weight: .semibold)).foregroundStyle(theme.text)
             if found.isEmpty { Caption("Nothing serious: no crashes, sudden shutdowns or drops in \(span).") }
             ForEach(found) { e in
