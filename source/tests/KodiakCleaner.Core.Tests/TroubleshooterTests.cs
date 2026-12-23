@@ -221,4 +221,60 @@ public class TroubleshooterTests
         Assert.Contains(lines, l => l.Contains("Drivers:"));
         Assert.Contains(lines, l => l.Contains("Graphics Driver Reset"));
     }
+
+    [Fact]
+    public void Events_mark_blue_screens_and_hard_shutdowns_red_and_say_what_happened()
+    {
+        var t = Now.AddHours(-10);
+        var xml = string.Concat(
+            // One stop recorded three ways at the next start: one event, a blue screen.
+            Ev("Microsoft-Windows-Kernel-Power", 41, t, D("BugcheckCode", "278")),
+            Ev("EventLog", 6008, t.AddSeconds(5)),
+            Ev("Microsoft-Windows-WER-SystemErrorReporting", 1001, t.AddSeconds(40), D("param1", "0x00000116 (0x1, 0x2)")),
+            // A hard shutdown on its own, hours later.
+            Ev("Microsoft-Windows-Kernel-Power", 41, t.AddHours(3), D("BugcheckCode", "0")),
+            // A graphics reset and a Wi-Fi drop while awake: yellow.
+            Ev("Display", 4101, t.AddHours(5), "<Data>nvlddmkm</Data>"),
+            Ev("Microsoft-Windows-WLAN-AutoConfig", 8003, t.AddHours(6), D("SSID", "Home") + D("Reason", "163842")));
+        var signs = Troubleshooter.Parse(xml);
+        Assert.All(signs, s => Assert.Contains(" event ", s.LogEntry));
+        var events = Troubleshooter.Events(signs);
+        Assert.Equal(4, events.Count);
+        Assert.Equal(["Wi-Fi Dropped", "Graphics Driver Reset", "Hard Shutdown", "Blue Screen"], events.Select(e => e.Title));
+        Assert.Equal([EventLevel.Warning, EventLevel.Warning, EventLevel.Serious, EventLevel.Serious], events.Select(e => e.Level));
+        var blue = events[3];
+        Assert.Contains("VIDEO_TDR_FAILURE", blue.Happened);
+        Assert.Equal(3, blue.Entries.Count);
+        Assert.Contains("Kernel-Power event 41", blue.DetailsText);
+        Assert.NotEmpty(blue.Causes);
+        Assert.Contains("turned off without shutting down", events[2].Happened);
+        Assert.Contains("Home", events[0].Happened);
+        Assert.Equal("2 serious events and 2 warnings in the last 7 days.", Troubleshooter.EventsSummary(events, "the last 7 days"));
+        Assert.Equal("Nothing serious happened in the last day.", Troubleshooter.EventsSummary([], "the last day"));
+    }
+
+    [Fact]
+    public void Events_leave_out_routine_entries_and_drops_at_sleep()
+    {
+        var t = Now.AddHours(-4);
+        var xml = string.Concat(
+            Ev("Microsoft-Windows-Kernel-Power", 42, t, D("Reason", "7")),
+            Ev("Microsoft-Windows-WLAN-AutoConfig", 8003, t.AddSeconds(-20), D("SSID", "Home") + D("Reason", "163842")),
+            Ev("Microsoft-Windows-Kernel-General", 12, t.AddHours(1)),
+            Ev("Microsoft-Windows-DNS-Client", 1014, t.AddHours(2), D("QueryName", "example.com")));
+        Assert.Empty(Troubleshooter.Events(Troubleshooter.Parse(xml)));
+    }
+
+    [Fact]
+    public void A_shutdown_while_asleep_points_at_sleep()
+    {
+        var t = Now.AddHours(-8);
+        var xml = string.Concat(
+            Ev("Microsoft-Windows-Kernel-Power", 42, t, D("Reason", "7")),
+            Ev("Microsoft-Windows-Kernel-Power", 41, t.AddHours(2), D("BugcheckCode", "0")));
+        var e = Assert.Single(Troubleshooter.Events(Troubleshooter.Parse(xml)));
+        Assert.Equal(TroubleArea.Sleep, e.Area);
+        Assert.Contains("asleep", e.Happened);
+        Assert.True(e.IsSerious);
+    }
 }

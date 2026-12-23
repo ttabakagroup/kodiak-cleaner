@@ -59,6 +59,35 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
 
     public ObservableCollection<TroubleFindingRow> Findings { get; } = new();
     public ObservableCollection<TroubleSign> Timeline { get; } = new();
+    /// <summary>What Happened: each event with its red (serious) or yellow (warning) mark (Ted, 2026-12-23).</summary>
+    public ObservableCollection<TroubleEvent> Events { get; } = new();
+
+    private string _eventsSummary = "";
+    public string EventsSummary { get => _eventsSummary; private set => Set(ref _eventsSummary, value); }
+
+    private string _eventsEmpty = "Blue screens, hard shutdowns, driver resets, network drops and other events show here after Find the Cause.";
+    public string EventsEmpty { get => _eventsEmpty; private set => Set(ref _eventsEmpty, value); }
+
+    // ---------- Simple and Advanced (Ted, 2026-12-23: "simple mode would quickly show you ... advanced mode could include everything") ----------
+
+    /// <summary>Beside the Simple/Advanced switch: the recommended view and the one used last time.</summary>
+    public string ViewHint { get; } = ToolView.Hint("troubleshoot");
+    private bool _simple = ToolView.StartsSimple("troubleshoot");
+
+    /// <summary>Simple: what happened in plain words with the likely causes. Advanced adds what to try, the log entries behind each
+    /// event, the timeline and the settings (Watch from Now, Look Back, routine entries, Copy Results).</summary>
+    public bool IsSimple
+    {
+        get => _simple;
+        set
+        {
+            if (!Set(ref _simple, value)) return;
+            ToolView.Remember("troubleshoot", value);
+            OnPropertyChanged(nameof(IsAdvanced));
+            if (value && _tab == "timeline") Tab("events");
+        }
+    }
+    public bool IsAdvanced { get => !IsSimple; set => IsSimple = !value; }
     public ICollectionView TimelineView { get; }
     public ICommand FindCommand { get; }
     public ICommand OpenReportsCommand { get; }
@@ -85,9 +114,6 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     private string _findingsEmpty = "Likely causes show here after Find the Cause.";
     public string FindingsEmpty { get => _findingsEmpty; private set => Set(ref _findingsEmpty, value); }
 
-    private bool _showAdvanced;
-    public bool ShowAdvanced { get => _showAdvanced; set => Set(ref _showAdvanced, value); }
-
     // Step 1: What's happening? Remembered.
     private TroubleSymptom _symptom = ToolMemory.Get("troubleshoot.symptom", TroubleSymptom.NotSure);
     public TroubleSymptom Symptom
@@ -98,7 +124,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
             if (!Set(ref _symptom, value)) return;
             ToolMemory.Put("troubleshoot.symptom", value);
             foreach (var p in new[] { nameof(NotSure), nameof(WontSleep), nameof(NetworkDrops), nameof(Crashes) }) OnPropertyChanged(p);
-            if (value == TroubleSymptom.WontSleep) Tab("sleep"); else if (_tab == "sleep") Tab("causes");
+            if (value == TroubleSymptom.WontSleep) Tab("sleep"); else if (_tab == "sleep") Tab("events");
             if (_signs is not null) Show(Troubleshooter.Analyze(_signs, _settings, _requests, From, value));
         }
     }
@@ -107,15 +133,16 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     public bool NetworkDrops { get => Symptom == TroubleSymptom.NetworkDrops; set { if (value) Symptom = TroubleSymptom.NetworkDrops; } }
     public bool Crashes { get => Symptom == TroubleSymptom.Crashes; set { if (value) Symptom = TroubleSymptom.Crashes; } }
 
-    // Likely Causes | Does It Really Sleep? | Timeline
-    private string _tab = ToolMemory.Get("troubleshoot.symptom", TroubleSymptom.NotSure) == TroubleSymptom.WontSleep ? "sleep" : "causes";
+    // What Happened | Likely Causes | Does It Really Sleep? | Timeline (Advanced)
+    private string _tab = ToolMemory.Get("troubleshoot.symptom", TroubleSymptom.NotSure) == TroubleSymptom.WontSleep ? "sleep" : "events";
+    public bool ShowEvents { get => _tab == "events"; set { if (value) Tab("events"); } }
     public bool ShowCauses { get => _tab == "causes"; set { if (value) Tab("causes"); } }
     public bool ShowSleep { get => _tab == "sleep"; set { if (value) Tab("sleep"); } }
     public bool ShowTimeline { get => _tab == "timeline"; set { if (value) Tab("timeline"); } }
     private void Tab(string key)
     {
         _tab = key;
-        foreach (var p in new[] { nameof(ShowCauses), nameof(ShowSleep), nameof(ShowTimeline) }) OnPropertyChanged(p);
+        foreach (var p in new[] { nameof(ShowEvents), nameof(ShowCauses), nameof(ShowSleep), nameof(ShowTimeline) }) OnPropertyChanged(p);
     }
 
     // Advanced: Look Back, remembered.
@@ -158,6 +185,8 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
         {
             Findings.Clear();
             Timeline.Clear();
+            Events.Clear();
+            EventsSummary = "";
             _signs = null;
             _last = null;
             Headline = "Watching from now. Come back after the problem happens (or after the PC should have slept) and press Find the Cause.";
@@ -238,6 +267,12 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
         foreach (var f in r.Findings) Findings.Add(new TroubleFindingRow(f, key => OpenTool(key)));
         Timeline.Clear();
         foreach (var s in r.Signs) Timeline.Add(s);
+        var events = Troubleshooter.Events(r.Signs);
+        Events.Clear();
+        foreach (var e in events) Events.Add(e);
+        string span = _watchSince is null ? (Days == 1 ? "the last day" : $"the last {Days} days") : "the time you've been watching";
+        EventsSummary = Troubleshooter.EventsSummary(events, span);
+        EventsEmpty = $"Nothing serious happened in {span}: no blue screens, hard shutdowns, driver resets or network drops while the PC was awake.";
         TimelineView.Refresh();
         FindingsEmpty = _watchSince is null
             ? $"Nothing pointed to a cause in the last {(Days == 1 ? "day" : Days + " days")}. Choose more days in Advanced, or use Watch from Now."

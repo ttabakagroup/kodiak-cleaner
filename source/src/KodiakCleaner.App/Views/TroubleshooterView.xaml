@@ -15,6 +15,20 @@
                        Text="Won't sleep, dropping off the network, crashing or restarting? One click reads Windows' own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed." />
         </StackPanel>
 
+        <!-- Simple or Advanced (Ted, 2026-12-23): Simple says what happened in plain words with the likely causes; Advanced adds
+             what to try, the log entries behind each event, the timeline and the settings. -->
+        <StackPanel HorizontalAlignment="Left" Margin="0,0,0,12">
+            <Border Style="{StaticResource SegmentHost}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton GroupName="TroubleView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}"
+                                 ToolTip="What happened in plain words, with the likely causes of each event" />
+                    <RadioButton GroupName="TroubleView" Style="{StaticResource Segment}" Content="Advanced" IsChecked="{Binding IsAdvanced}"
+                                 ToolTip="Adds what to try, the log entries behind each event, the timeline and the settings" />
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding ViewHint}" Style="{StaticResource Caption}" Margin="2,4,0,0" />
+        </StackPanel>
+
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
             <StackPanel>
                 <DockPanel>
@@ -53,11 +67,66 @@
 
         <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
             <StackPanel Orientation="Horizontal">
+                <RadioButton GroupName="TroubleTab" Style="{StaticResource Segment}" Content="What Happened" IsChecked="{Binding ShowEvents}" />
                 <RadioButton GroupName="TroubleTab" Style="{StaticResource Segment}" Content="Likely Causes" IsChecked="{Binding ShowCauses}" />
                 <RadioButton GroupName="TroubleTab" Style="{StaticResource Segment}" Content="Does It Really Sleep?" IsChecked="{Binding ShowSleep}" />
-                <RadioButton GroupName="TroubleTab" Style="{StaticResource Segment}" Content="Timeline" IsChecked="{Binding ShowTimeline}" />
+                <RadioButton GroupName="TroubleTab" Style="{StaticResource Segment}" Content="Timeline" IsChecked="{Binding ShowTimeline}"
+                             Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}" />
             </StackPanel>
         </Border>
+
+        <!-- What Happened (Ted, 2026-12-23): each event with a red (serious) or yellow (warning) mark, what happened and the likely
+             causes; Advanced adds what to try and the log entries. The mark always comes with the word, never color alone. -->
+        <StackPanel Visibility="{Binding ShowEvents, Converter={StaticResource BoolToVis}}" Margin="0,0,0,16">
+            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding EventsSummary}" Style="{StaticResource SettingTitle}" Margin="0,0,0,10" />
+            <Grid MinHeight="220">
+                <ItemsControl ItemsSource="{Binding Events}" views:Placeholder.Title="Nothing Serious" views:Placeholder.Text="{Binding EventsEmpty}"
+                              views:Placeholder.Action="Find the Cause" views:Placeholder.Command="{Binding FindCommand}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                                <DockPanel>
+                                    <Grid DockPanel.Dock="Left" Width="28" Height="28" Margin="0,0,14,0" VerticalAlignment="Top">
+                                        <Ellipse x:Name="Dot" Fill="{DynamicResource HazardYellow}" AutomationProperties.Name="{Binding LevelText}" />
+                                        <!-- The "!" drawn, not typed, so it looks the same in every font. -->
+                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                            <Rectangle x:Name="Bar" Width="3.5" Height="11" RadiusX="1.75" RadiusY="1.75" Fill="{DynamicResource HazardBlack}" />
+                                            <Ellipse x:Name="Point" Width="3.5" Height="3.5" Margin="0,2.5,0,0" Fill="{DynamicResource HazardBlack}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding WhenText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                                                <Border Style="{StaticResource Chip}" Margin="10,0,0,0"><TextBlock Text="{Binding LevelText}" /></Border>
+                                                <Border Style="{StaticResource Chip}" Margin="6,0,0,0"><TextBlock Text="{Binding AreaText}" /></Border>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Happened}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                        <TextBlock Text="Likely Causes" Style="{StaticResource SettingTitle}" Margin="0,10,0,2" />
+                                        <TextBlock Text="{Binding CausesText}" TextWrapping="Wrap" />
+                                        <StackPanel Visibility="{Binding DataContext.IsAdvanced, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="What to Try" Style="{StaticResource SettingTitle}" Margin="0,10,0,2" />
+                                            <TextBlock Text="{Binding ToTryText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="What the Logs Show" Style="{StaticResource SettingTitle}" Margin="0,10,0,2" />
+                                            <TextBlock Text="{Binding DetailsText}" TextWrapping="Wrap" Style="{StaticResource Caption}" LineHeight="19" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsSerious}" Value="True">
+                                    <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource DangerBg}" />
+                                    <Setter TargetName="Bar" Property="Fill" Value="{DynamicResource DangerFg}" />
+                                    <Setter TargetName="Point" Property="Fill" Value="{DynamicResource DangerFg}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </StackPanel>
 
         <!-- Likely Causes: one card per area, strongest first -->
         <Grid Visibility="{Binding ShowCauses, Converter={StaticResource BoolToVis}}" Margin="0,0,0,16" MinHeight="220">
@@ -124,11 +193,9 @@
             </DataGrid>
         </Border>
 
-        <ToggleButton Style="{StaticResource AdvancedToggle}" IsChecked="{Binding ShowAdvanced}" AutomationProperties.Name="Advanced Settings">
-            <TextBlock Text="Advanced" />
-        </ToggleButton>
-        <Border Style="{StaticResource Card}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
+        <Border Style="{StaticResource Card}" Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
             <StackPanel>
+                <TextBlock Text="Settings" Style="{StaticResource SectionTitle}" Margin="0,0,0,12" />
                 <DockPanel Margin="0,0,0,12">
                     <Button DockPanel.Dock="Right" Command="{Binding WatchCommand}" Margin="12,0,0,0" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">

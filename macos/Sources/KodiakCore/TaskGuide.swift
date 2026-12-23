@@ -171,7 +171,7 @@ public enum TaskGuide {
         Rule(prefix: "Reading Crash and Wake History", key: "crashwake.read", page: "crashwake", name: "Check What Happened",
              explain: "Reads macOS's crash reports, its log of why the Mac last shut down and the power log of sleeps and wakes. Nothing is changed.", estimate: r(2 * s, 30 * s)),
         Rule(prefix: "Reading macOS's Logs", key: "troubleshoot.read", page: "troubleshoot", name: "Find the Cause",
-             explain: "Reads the power log (each sleep with why, each wake), crash reports, graphics restarts, the log of why the Mac last shut down and its network link lines, then works out the likely cause. Nothing is changed.", estimate: r(5 * s, 2 * m)),
+             explain: "Reads the power log (each sleep with why, each wake), crash reports, graphics restarts, the log of why the Mac last shut down and its network link lines, then works out the likely cause. Nothing is changed.", estimate: r(2 * s, 30 * s)),
         Rule(prefix: "Making the Move Kit", key: "movepc.make", page: "movepc", name: "Make a Move Kit",
              explain: "Reads everything on this Mac for the full record (your folders' sizes, apps, startup items, printers, extensions, fonts and hardware), then puts it in one ZIP with your Wi-Fi network names and Kodiak Cleaner's settings and backups. Big Documents or Pictures folders take longest. Nothing is uploaded.", estimate: r(1 * m, 3 * m)),
         Rule(prefix: "Restoring from the Kit", key: "movepc.restore", page: "movepc", name: "Restore Everything",

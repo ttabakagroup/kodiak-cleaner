@@ -28,6 +28,10 @@ public sealed record TroubleSign(DateTime When, SignKind Kind, TroubleArea Area,
     public string WhenText => When.ToString("g", CultureInfo.CurrentCulture);
     public string AreaText => Troubleshooter.AreaName(Area);
     /// <summary>Starting, shutting down, connecting and installing drivers: normal, hidden from the timeline unless asked for.</summary>
+    /// <summary>Which log entry this came from ("Kernel-Power event 41"), for Advanced.</summary>
+    public string LogEntry { get; init; } = "";
+    /// <summary>Windows' own words for the entry (shortened), for Advanced.</summary>
+    public string Message { get; init; } = "";
     public bool IsRoutine => Kind is SignKind.Started or SignKind.ShutDown or SignKind.NetUp or SignKind.DriverInstalled or SignKind.Woke or SignKind.Slept
                              or SignKind.HardwareWarning;
 }
@@ -149,10 +153,17 @@ public static partial class Troubleshooter
             foreach (var d in ev.Element(ns + "UserData")?.Descendants() ?? [])
                 if (!d.HasElements) named.TryAdd(d.Name.LocalName, d.Value.Trim());
             var message = Regex.Replace(ev.Element(ns + "RenderingInfo")?.Element(ns + "Message")?.Value ?? "", @"\s+", " ").Trim();
-            if (From(new Raw(provider, id, utc.ToLocalTime(), named, plain, message)) is { } sign) list.Add(sign);
+            if (From(new Raw(provider, id, utc.ToLocalTime(), named, plain, message)) is { } sign)
+                list.Add(sign with
+                {
+                    LogEntry = $"{ShortProvider(provider)} event {id.ToString(CultureInfo.InvariantCulture)}",
+                    Message = message.Length > 400 ? message[..400].TrimEnd() + "…" : message,
+                });
         }
         return list.OrderByDescending(s => s.When).ToList();
     }
+
+    private static string ShortProvider(string provider) => provider.StartsWith("Microsoft-Windows-", StringComparison.OrdinalIgnoreCase) ? provider[18..] : provider;
 
     private static bool TryUtc(string? text, out DateTime utc) =>
         DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out utc);
@@ -733,7 +744,17 @@ public static partial class Troubleshooter
     /// <summary>The saved report: headline, sleep answer, each finding with its evidence and what to try, then the timeline.</summary>
     public static List<string> ReportLines(TroubleResult r, bool routine)
     {
-        var lines = new List<string> { r.Headline, "", "Does It Really Sleep?", "  " + r.Sleep.Verdict };
+        var lines = new List<string> { r.Headline, "", "What Happened" };
+        var events = Events(r.Signs);
+        if (events.Count == 0) lines.Add("  Nothing serious.");
+        foreach (var e in events)
+        {
+            lines.Add($"  [{e.LevelText}] {e.WhenText}  {e.Title}. {e.Happened}");
+            lines.AddRange(e.Causes.Select(c => "    Likely: " + c));
+            lines.AddRange(e.ToTry.Select(c => "    Try: " + c));
+            lines.AddRange(e.Entries.Select(x => "    Log: " + EntryLine(x)));
+        }
+        lines.AddRange(["", "Does It Really Sleep?", "  " + r.Sleep.Verdict]);
         lines.AddRange(r.Sleep.Facts.Select(f => "  " + f));
         lines.Add("");
         lines.Add("Likely Causes");
