@@ -70,16 +70,9 @@
             <TextBlock Text="{Binding ViewHint}" Style="{StaticResource Caption}" Margin="2,4,0,0" />
         </StackPanel>
 
+        <!-- Top: what's happening and the short answer. Under a divider: the big red Find the Cause in the middle, like a Scan Now
+             (Ted, 2026-12-23 21:35Z); the results show below it, Simple or Advanced. -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Command="{Binding FindCommand}" Style="{StaticResource BigRoundButton}" Margin="20,0,0,0" VerticalAlignment="Center"
-                        AutomationProperties.Name="Find the Cause" ToolTip="Reads Windows' logs and works out the likely cause. Saves a report.">
-                    <StackPanel>
-                        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="30" HorizontalAlignment="Center" Foreground="{DynamicResource DangerFg}" />
-                        <TextBlock Text="Find the Cause" FontWeight="SemiBold" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"
-                                   Foreground="{DynamicResource DangerFg}" />
-                    </StackPanel>
-                </Button>
             <StackPanel>
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Command="{Binding OpenReportsCommand}" Margin="12,0,0,0" VerticalAlignment="Center"
@@ -101,12 +94,23 @@
                         </Border>
                     </StackPanel>
                 </DockPanel>
-                <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
-                <views:TaskClock Margin="0,6,0,0" />
-                <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Headline}" TextWrapping="Wrap" FontSize="15" Margin="0,4,0,0" />
+                <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Headline}" TextWrapping="Wrap" FontSize="15" Margin="0,14,0,0" />
                 <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ReadNote}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+
+                <Border Height="1" Background="{DynamicResource Line}" Margin="0,18,0,20" />
+
+                <Button Command="{Binding FindCommand}" Style="{StaticResource BigRoundButton}" HorizontalAlignment="Center"
+                        AutomationProperties.Name="Find the Cause" ToolTip="Reads Windows' logs and works out the likely cause. Saves a report.">
+                    <StackPanel>
+                        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="30" HorizontalAlignment="Center" Foreground="{DynamicResource DangerFg}" />
+                        <TextBlock Text="Find the Cause" FontWeight="SemiBold" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Foreground="{DynamicResource DangerFg}" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="Reads Windows' own logs. Nothing is changed." Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+                <views:TaskClock Margin="0,6,0,0" HorizontalAlignment="Center" />
             </StackPanel>
-            </DockPanel>
         </Border>
 
         <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
