@@ -5,7 +5,48 @@
     <!-- Troubleshooter (Ted, 2026-12-23): 1) what's happening, 2) Find the Cause, 3) the likely cause with its evidence and what to try,
          plus "does it really sleep?". Read-only: Windows' own logs and powercfg. The page scrolls (it can grow past the window). -->
     <UserControl.Resources>
-        <ResourceDictionary Source="DiscTabStyles.xaml" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="DiscTabStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- Find the Cause as a large red round button (Ted, 2026-12-23 21:24Z): the one thing to press on this page. -->
+            <Style x:Key="BigRoundButton" TargetType="Button">
+                <Setter Property="Width" Value="128" />
+                <Setter Property="Height" Value="128" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Foreground" Value="{DynamicResource DangerFg}" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse x:Name="Ring" Margin="-5" Stroke="{DynamicResource FocusRing}" StrokeThickness="2.5" Visibility="Collapsed" />
+                                <Ellipse x:Name="Face" Fill="{DynamicResource DangerBg}" Stroke="{DynamicResource DangerBorder}" StrokeThickness="2" />
+                                <Ellipse x:Name="Shade" Fill="{DynamicResource DangerFg}" Opacity="0" />
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Shade" Property="Opacity" Value="0.10" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Root" Property="RenderTransform">
+                                        <Setter.Value><ScaleTransform ScaleX="0.96" ScaleY="0.96" /></Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Root" Property="Opacity" Value="0.55" />
+                                    <Setter Property="Cursor" Value="Arrow" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" Padding="0,0,12,0" Focusable="False">
     <StackPanel>
@@ -30,15 +71,17 @@
         </StackPanel>
 
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Command="{Binding FindCommand}" Style="{StaticResource BigRoundButton}" Margin="20,0,0,0" VerticalAlignment="Center"
+                        AutomationProperties.Name="Find the Cause" ToolTip="Reads Windows' logs and works out the likely cause. Saves a report.">
+                    <StackPanel>
+                        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="30" HorizontalAlignment="Center" Foreground="{DynamicResource DangerFg}" />
+                        <TextBlock Text="Find the Cause" FontWeight="SemiBold" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Foreground="{DynamicResource DangerFg}" />
+                    </StackPanel>
+                </Button>
             <StackPanel>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Command="{Binding FindCommand}" Style="{StaticResource AccentButton}" Margin="12,0,0,0" VerticalAlignment="Center"
-                            ToolTip="Reads Windows' logs and works out the likely cause. Saves a report.">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                            <TextBlock Text="Find the Cause" />
-                        </StackPanel>
-                    </Button>
                     <Button DockPanel.Dock="Right" Command="{Binding OpenReportsCommand}" Margin="12,0,0,0" VerticalAlignment="Center"
                             ToolTip="Every Find the Cause saves a report here">
                         <StackPanel Orientation="Horizontal">
@@ -63,6 +106,7 @@
                 <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Headline}" TextWrapping="Wrap" FontSize="15" Margin="0,4,0,0" />
                 <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ReadNote}" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,6,0,0" />
             </StackPanel>
+            </DockPanel>
         </Border>
 
         <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,12">
