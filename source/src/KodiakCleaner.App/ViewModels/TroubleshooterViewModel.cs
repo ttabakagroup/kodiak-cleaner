@@ -65,6 +65,9 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     private string _eventsSummary = "";
     public string EventsSummary { get => _eventsSummary; private set => Set(ref _eventsSummary, value); }
 
+    private string _eventsEmptyTitle = "Not Read Yet";
+    public string EventsEmptyTitle { get => _eventsEmptyTitle; private set => Set(ref _eventsEmptyTitle, value); }
+
     private string _eventsEmpty = "Blue screens, hard shutdowns, driver resets, network drops and other events show here after Find the Cause.";
     public string EventsEmpty { get => _eventsEmpty; private set => Set(ref _eventsEmpty, value); }
 
@@ -204,7 +207,8 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     {
         if (_loaded) return;
         _loaded = true;
-        if (_watchSince is null) _ = LoadAsync();
+        // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z: "only scan when you click the button").
+        if (_watchSince is null) Headline = "Press Find the Cause to read Windows' logs and find out what's wrong.";
         else ToggleWatchText();
     }
 
@@ -272,6 +276,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
         foreach (var e in events) Events.Add(e);
         string span = _watchSince is null ? (Days == 1 ? "the last day" : $"the last {Days} days") : "the time you've been watching";
         EventsSummary = Troubleshooter.EventsSummary(events, span);
+        EventsEmptyTitle = "Nothing Serious";
         EventsEmpty = $"Nothing serious happened in {span}: no blue screens, hard shutdowns, driver resets or network drops while the PC was awake.";
         TimelineView.Refresh();
         FindingsEmpty = _watchSince is null

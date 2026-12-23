@@ -76,6 +76,7 @@ public static partial class ThemeManager
         ScheduleNightLight();
         ApplyWindowLook(theme);
         ApplyLiquidAccent(theme, s.LiquidAccent);
+        ApplyScanButton(theme);
         AddConcentricRadii(theme);
         Application.Current.Resources.MergedDictionaries[0] = theme;
 
@@ -202,6 +203,18 @@ public static partial class ThemeManager
     /// and their edges are Core <see cref="KodiakCleaner.Core.Appearance.LiquidAccent"/>'s glass, and the card edge its pearly rim;
     /// with it off (or High Contrast on) each is the solid color it replaces, so Controls.xaml always has them.
     /// </summary>
+    /// <summary>The big red scan button's glass face, sheen, gradient outline and halo (Core ScanButtonLook); plain red in High Contrast.</summary>
+    private static void ApplyScanButton(ResourceDictionary theme)
+    {
+        if (SystemParameters.HighContrast || theme["DangerBg"] is not System.Windows.Media.SolidColorBrush bg || theme["DangerFg"] is not System.Windows.Media.SolidColorBrush fg)
+        {
+            theme["ScanFace"] = theme["DangerBg"]; theme["ScanRing"] = theme["DangerBorder"];
+            theme["ScanSheen"] = System.Windows.Media.Brushes.Transparent; theme["ScanHalo"] = System.Windows.Media.Brushes.Transparent;
+            return;
+        }
+        foreach (var (key, fill) in KodiakCleaner.Core.Appearance.ScanButtonLook.Paint(bg.Color.ToString(), fg.Color.ToString())) theme[key] = Fill(fill);
+    }
+
     private static void ApplyLiquidAccent(ResourceDictionary theme, bool on)
     {
         on = on && !SystemParameters.HighContrast;

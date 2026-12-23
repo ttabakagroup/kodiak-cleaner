@@ -19,15 +19,22 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
+                            <!-- Glass with a gradient outline (Ted, 2026-12-23 22:43Z): a soft halo, the outline ring, the face (lighter at the
+                                 top), and a sheen across the top. ThemeManager.ApplyScanButton works the colors out from DangerBg. -->
                             <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
-                                <Ellipse x:Name="Ring" Margin="-5" Stroke="{DynamicResource FocusRing}" StrokeThickness="2.5" Visibility="Collapsed" />
-                                <Ellipse x:Name="Face" Fill="{DynamicResource DangerBg}" Stroke="{DynamicResource DangerBorder}" StrokeThickness="2" />
-                                <Ellipse x:Name="Shade" Fill="{DynamicResource DangerFg}" Opacity="0" />
+                                <Ellipse x:Name="Ring" Margin="-9" Stroke="{DynamicResource FocusRing}" StrokeThickness="2.5" Visibility="Collapsed" />
+                                <Ellipse x:Name="Halo" Margin="-4" Fill="{DynamicResource ScanHalo}" />
+                                <Ellipse x:Name="Outline" Fill="{DynamicResource ScanRing}" />
+                                <Ellipse x:Name="Gap" Margin="3" Fill="{DynamicResource CardBg}" />
+                                <Ellipse x:Name="Face" Margin="6" Fill="{DynamicResource ScanFace}" />
+                                <Ellipse x:Name="Sheen" Margin="20,10,20,0" Height="48" VerticalAlignment="Top" Fill="{DynamicResource ScanSheen}" IsHitTestVisible="False" />
+                                <Ellipse x:Name="Shade" Margin="6" Fill="{DynamicResource DangerFg}" Opacity="0" />
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10" />
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Shade" Property="Opacity" Value="0.10" />
+                                    <Setter TargetName="Shade" Property="Opacity" Value="0.08" />
+                                    <Setter TargetName="Halo" Property="Margin" Value="-7" />
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
                                     <Setter TargetName="Root" Property="RenderTransform">
@@ -128,7 +135,7 @@
         <StackPanel Visibility="{Binding ShowEvents, Converter={StaticResource BoolToVis}}" Margin="0,0,0,16">
             <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding EventsSummary}" Style="{StaticResource SettingTitle}" Margin="0,0,0,10" />
             <Grid MinHeight="220">
-                <ItemsControl ItemsSource="{Binding Events}" views:Placeholder.Title="Nothing Serious" views:Placeholder.Text="{Binding EventsEmpty}"
+                <ItemsControl ItemsSource="{Binding Events}" views:Placeholder.Title="{Binding EventsEmptyTitle}" views:Placeholder.Text="{Binding EventsEmpty}"
                               views:Placeholder.Action="Find the Cause" views:Placeholder.Command="{Binding FindCommand}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

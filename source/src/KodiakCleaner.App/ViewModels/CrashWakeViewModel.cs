@@ -95,7 +95,8 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
     {
         if (_loaded) return;
         _loaded = true;
-        _ = LoadAsync();
+        // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z: "only scan when you click the button").
+        if (Summary.Length == 0) Summary = "Press Check What Happened to read the PC's crashes, sudden shutdowns, sleeps and wakes.";
     }
 
     /// <param name="report">Save a report (Check What Happened and a new look-back; not the read when the page opens).</param>

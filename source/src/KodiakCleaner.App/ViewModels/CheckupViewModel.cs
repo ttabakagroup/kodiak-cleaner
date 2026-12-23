@@ -164,8 +164,14 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
     {
         if (_loaded) return;
         _loaded = true;
-        _ = CheckAsync();
+        // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z: "only scan when you click the button").
+        if (!HasChecked) Summary = "Press Check Now to look over your PC. Nothing is changed until you pick a fix.";
     }
+
+    private bool _hasChecked;
+    /// <summary>A check has run, so the button reads Check Again instead of Check Now.</summary>
+    public bool HasChecked { get => _hasChecked; private set { if (Set(ref _hasChecked, value)) OnPropertyChanged(nameof(CheckLabel)); } }
+    public string CheckLabel => HasChecked ? "Check Again" : "Check Now";
 
     /// <summary>A check for Tools That Are Due (Ted, 2026-12-06), counted as the page's first look too.</summary>
     public Task CheckNowAsync()
@@ -182,6 +188,7 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
         if (IsBusy) return;
         IsBusy = true;
         Summary = "Checking…";
+        HasChecked = true;
         using var task = BackgroundTasks.Start(this, "Checking Your PC");
         try
         {

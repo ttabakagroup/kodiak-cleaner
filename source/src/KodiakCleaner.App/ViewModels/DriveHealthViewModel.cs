@@ -190,7 +190,7 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit, 
     {
         if (_loaded) return;
         _loaded = true;
-        CheckCommand.Execute(null);
+        // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z: "only scan when you click the button").
     }
 
     // ---------- Running ----------
