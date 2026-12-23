@@ -412,7 +412,14 @@ public enum Troubleshooter {
 
     /// The saved report: headline, sleep answer, each finding with its evidence and what to try, then the timeline.
     public static func reportLines(_ r: Result, routine: Bool = false) -> [String] {
-        var lines = [r.headline, "", "Does It Really Sleep?", "  " + r.sleep.verdict] + r.sleep.facts.map { "  " + $0 }
+        var lines = [r.headline, "", "What Happened"]
+        let found = events(r.signs)
+        for e in found {
+            lines.append("  [\(e.levelText)] \(e.whenText)  \(e.title). \(e.happened)")
+            lines += e.causes.map { "    Likely: " + $0 } + e.toTry.map { "    Try: " + $0 } + e.entries.map { "    Log: " + entryLine($0) }
+        }
+        if found.isEmpty { lines.append("  Nothing serious.") }
+        lines += ["", "Does It Really Sleep?", "  " + r.sleep.verdict] + r.sleep.facts.map { "  " + $0 }
         lines += ["", "Likely Causes"]
         if r.findings.isEmpty { lines.append("  None.") }
         for f in r.findings {

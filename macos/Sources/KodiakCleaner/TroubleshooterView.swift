@@ -11,7 +11,10 @@ final class TroubleshooterState: ObservableObject {
     @Published var result: Troubleshooter.Result?
     @Published var reading = false
     @Published var headline = "The answer shows here after Find the Cause." { didSet { if headline != oldValue { Announcer.say(headline) } } }
-    @Published var view = "causes"
+    @Published var view = "events"
+    @Published var simple = true { didSet { if simple && view == "timeline" { view = "events" } } }
+
+    init() { simple = AppModel.shared.startsSimple("troubleshoot") }
     @Published var selection = Set<String>()
 
     func find() {
@@ -44,7 +47,7 @@ struct TroubleshooterView: View {
     @ObservedObject var state = TroubleshooterState.shared
     @EnvironmentObject var model: AppModel
     @Environment(\.theme) private var theme
-    static let views = [("causes", "Likely Causes"), ("sleep", "Does It Really Sleep?"), ("timeline", "Timeline")]
+    static let views = [("events", "What Happened"), ("causes", "Likely Causes"), ("sleep", "Does It Really Sleep?"), ("timeline", "Timeline")]
     static let icons: [Troubleshooter.Area: String] = [.sleep: "moon.zzz", .network: "wifi", .drivers: "display", .hardware: "internaldrive",
                                                        .system: "gearshape", .programs: "app.badge"]
 
@@ -52,7 +55,10 @@ struct TroubleshooterView: View {
 
     var body: some View {
         PageScroll {
-            PageHeader(title: "Troubleshooter", subtitle: "Won't sleep, dropping off the network, crashing or restarting? One click reads macOS's own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed.")
+            // Simple or Advanced (Ted, 2026-12-23): Simple says what happened in plain words with the likely causes; Advanced adds
+            // what to try, the log entries behind each event, the timeline and the settings.
+            SimpleHeader(title: "Troubleshooter", subtitle: "Won't sleep, dropping off the network, crashing or restarting? One click reads macOS's own logs and tells you whether it's power and sleep, the network, a driver or the hardware, with the entries behind it. Nothing is changed.",
+                         key: "troubleshoot", simple: $state.simple)
             Card {
                 Text("What's Happening?").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                 HStack(spacing: 12) {
@@ -67,14 +73,16 @@ struct TroubleshooterView: View {
             HStack {
                 Text("What the Logs Show").font(theme.display(17)).foregroundStyle(theme.text)
                 Spacer()
-                Segmented(options: Self.views, selection: $state.view)
+                Segmented(options: state.simple ? Array(Self.views.prefix(3)) : Self.views, selection: $state.view)
             }
             switch state.view {
+            case "causes": causes
             case "sleep": sleepCard
             case "timeline": timeline
-            default: causes
+            default: events
             }
-            AdvancedSection {
+            if !state.simple {
+                Card(title: "Settings") {
                 PickerRow(title: "Watch from Now", help: "Testing sleep or a drop that comes and goes? Press this, leave the Mac alone (or wait for the problem), then press Find the Cause: it reads only what happened since.") {
                     Button(watching ? "Stop Watching" : "Watch from Now") {
                         model.settings.troubleshootWatch = watching ? 0 : Date().timeIntervalSince1970
@@ -97,7 +105,53 @@ struct TroubleshooterView: View {
                         NSPasteboard.general.setString(Troubleshooter.reportLines(r, routine: model.settings.troubleshootRoutine).joined(separator: "\n"), forType: .string)
                     }.kcButton().disabled(state.result == nil)
                 }
+                }
             }
+        }
+    }
+
+    private var span: String {
+        watching ? "the time you've been watching" : (model.settings.troubleshootDays == 1 ? "the last day" : "the last \(Troubleshooter.days.contains(model.settings.troubleshootDays) ? model.settings.troubleshootDays : 7) days")
+    }
+
+    /// What Happened (Ted, 2026-12-23): each event with a red (serious) or yellow (warning) mark, what happened and the likely
+    /// causes; Advanced adds what to try and the log entries. The mark always comes with the word, never color alone.
+    @ViewBuilder private var events: some View {
+        if let r = state.result {
+            let found = Troubleshooter.events(r.signs)
+            Text(Troubleshooter.eventsSummary(found, span: span)).font(theme.body(14, weight: .semibold)).foregroundStyle(theme.text)
+            if found.isEmpty { Caption("Nothing serious: no crashes, sudden shutdowns or drops in \(span).") }
+            ForEach(found) { e in
+                Card {
+                    HStack(alignment: .top, spacing: 14) {
+                        ZStack {
+                            Circle().fill(e.isSerious ? theme.dangerBg : theme.hazardYellow).frame(width: 28, height: 28)
+                            Text("!").font(theme.display(17)).foregroundStyle(e.isSerious ? theme.dangerFg : theme.hazardBlack)
+                        }
+                        .accessibilityLabel(e.levelText)
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 8) {
+                                Text(e.title).font(theme.display(17)).foregroundStyle(theme.text)
+                                Chip(text: e.levelText)
+                                Chip(text: e.areaText)
+                                Spacer(minLength: 0)
+                                Text(e.whenText).font(theme.body(12)).foregroundStyle(theme.muted)
+                            }
+                            Text(e.happened).font(theme.body(13)).foregroundStyle(theme.text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                            Text("Likely Causes").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                            Text(e.causesText).font(theme.body(13)).foregroundStyle(theme.text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                            if !state.simple {
+                                Text("What to Try").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                                Text(e.toTryText).font(theme.body(13)).foregroundStyle(theme.text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                                Text("What the Logs Show").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                                Text(e.detailsText).font(theme.body(12)).foregroundStyle(theme.muted).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            Caption("Each event macOS's logs show (crashes, sudden shutdowns, drops, graphics restarts) shows here after Find the Cause.")
         }
     }
 
