@@ -503,14 +503,14 @@ enum ToolCommand {
         return events.contains { $0.what == CrashHistory.crash || $0.what == CrashHistory.shutdown } ? partly : ok
     }
 
-    /// Troubleshooter (as Windows /troubleshoot and Linux --troubleshoot): the same answer as Find the Cause; exit 1 when a likely cause was found.
+    /// Troubleshooter (as Windows /troubleshoot and Linux --troubleshoot): the same answer as Scan Now; exit 1 when a likely cause was found.
     static func troubleshoot(_ a: Args) -> Int32 {
         guard let days = a.number("days", 7, 1, 365) else { return fail("--days is 1 to 365.") }
         let symptom = ["sleep": "wont_sleep", "network": "network", "crashes": "crashes"][a.action("", ["sleep", "network", "crashes"])] ?? "not_sure"
         let result = Troubleshooter.run(since: Date().addingTimeInterval(-Double(days) * 86400), symptom: symptom)
         let lines = Troubleshooter.reportLines(result, routine: a.has("all"))
         print(lines.joined(separator: "\n"))
-        ToolReport.save("Troubleshooter", "Find the Cause (command line)", lines)
+        ToolReport.save("Troubleshooter", "Scan Now (command line)", lines)
         return result.findings.contains { $0.score >= 10 } ? partly : ok
     }
 
