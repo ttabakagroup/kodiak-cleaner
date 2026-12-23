@@ -35,7 +35,7 @@ public sealed class TroubleFindingRow(TroubleFinding finding, Action<string> ope
 }
 
 /// <summary>
-/// Troubleshooter (Ted, 2026-12-23): pick what's happening (or Not Sure), press Find the Cause, read the most likely cause with its
+/// Troubleshooter (Ted, 2026-12-23): pick what's happening (or Not Sure), press Scan Now, read the most likely cause with its
 /// evidence and what to try, plus a plain answer to "does it really go to sleep?". Reads Windows' logs and powercfg; changes nothing.
 /// Advanced: how far back, Watch from Now (read only what happens after pressing it) and routine entries in the timeline.
 /// </summary>
@@ -68,7 +68,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     private string _eventsEmptyTitle = "Not Read Yet";
     public string EventsEmptyTitle { get => _eventsEmptyTitle; private set => Set(ref _eventsEmptyTitle, value); }
 
-    private string _eventsEmpty = "Blue screens, hard shutdowns, driver resets, network drops and other events show here after Find the Cause.";
+    private string _eventsEmpty = "Blue screens, hard shutdowns, driver resets, network drops and other events show here after Scan Now.";
     public string EventsEmpty { get => _eventsEmpty; private set => Set(ref _eventsEmpty, value); }
 
     // ---------- Simple and Advanced (Ted, 2026-12-23: "simple mode would quickly show you ... advanced mode could include everything") ----------
@@ -87,7 +87,8 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
             if (!Set(ref _simple, value)) return;
             ToolView.Remember("troubleshoot", value);
             OnPropertyChanged(nameof(IsAdvanced));
-            if (value && _tab == "timeline") Tab("events");
+            Tab(value ? "events" : _tab);
+            if (_fullHeadline.Length > 0) Headline = value ? Troubleshooter.ShortHeadline(_fullHeadline) : _fullHeadline;   // Simple shows one list, What Happened (Ted, 2026-12-23 23:01Z: "organize this and simplify")
         }
     }
     public bool IsAdvanced { get => !IsSimple; set => IsSimple = !value; }
@@ -102,9 +103,10 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
 
     private string _headline = "";
+    private string _fullHeadline = "";
     public string Headline { get => _headline; private set => Set(ref _headline, value); }
 
-    private string _sleepVerdict = "The answer shows here after Find the Cause.";
+    private string _sleepVerdict = "The answer shows here after Scan Now.";
     public string SleepVerdict { get => _sleepVerdict; private set => Set(ref _sleepVerdict, value); }
 
     private string _sleepFacts = "";
@@ -114,7 +116,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     /// <summary>Which logs couldn't be read, or "" when all could.</summary>
     public string ReadNote { get => _readNote; private set => Set(ref _readNote, value); }
 
-    private string _findingsEmpty = "Likely causes show here after Find the Cause.";
+    private string _findingsEmpty = "Likely causes show here after Scan Now.";
     public string FindingsEmpty { get => _findingsEmpty; private set => Set(ref _findingsEmpty, value); }
 
     // Step 1: What's happening? Remembered.
@@ -138,10 +140,14 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
 
     // What Happened | Likely Causes | Does It Really Sleep? | Timeline (Advanced)
     private string _tab = "events";
-    public bool ShowEvents { get => _tab == "events"; set { if (value) Tab("events"); } }
-    public bool ShowCauses { get => _tab == "causes"; set { if (value) Tab("causes"); } }
-    public bool ShowSleep { get => _tab == "sleep"; set { if (value) Tab("sleep"); } }
-    public bool ShowTimeline { get => _tab == "timeline"; set { if (value) Tab("timeline"); } }
+
+    private bool _hasResult;
+    /// <summary>Scan Now has run, so the results show under the button (nothing shows there before).</summary>
+    public bool HasResult { get => _hasResult; private set => Set(ref _hasResult, value); }
+    public bool ShowEvents { get => IsSimple || _tab == "events"; set { if (value) Tab("events"); } }
+    public bool ShowCauses { get => IsAdvanced && _tab == "causes"; set { if (value) Tab("causes"); } }
+    public bool ShowSleep { get => IsAdvanced && _tab == "sleep"; set { if (value) Tab("sleep"); } }
+    public bool ShowTimeline { get => IsAdvanced && _tab == "timeline"; set { if (value) Tab("timeline"); } }
     private void Tab(string key)
     {
         _tab = key;
@@ -173,8 +179,8 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     public bool IsWatching => _watchSince is not null;
     public string WatchButton => IsWatching ? "Stop Watching" : "Watch from Now";
     public string WatchText => _watchSince is { } w
-        ? $"Watching since {w.ToString("g", CultureInfo.CurrentCulture)}. Find the Cause reads only what happened after that. Leave the PC alone for longer than its sleep time, or wait for the problem, then press Find the Cause."
-        : "Testing sleep or a drop that comes and goes? Press this, leave the PC alone (or wait for the problem), then press Find the Cause: it reads only what happened since.";
+        ? $"Watching since {w.ToString("g", CultureInfo.CurrentCulture)}. Scan Now reads only what happened after that. Leave the PC alone for longer than its sleep time, or wait for the problem, then press Scan Now."
+        : "Testing sleep or a drop that comes and goes? Press this, leave the PC alone (or wait for the problem), then press Scan Now: it reads only what happened since.";
     private DateTime From => _watchSince ?? DateTime.Now.AddDays(-Days);
 
     private void ToggleWatch()
@@ -192,7 +198,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
             EventsSummary = "";
             _signs = null;
             _last = null;
-            Headline = "Watching from now. Come back after the problem happens (or after the PC should have slept) and press Find the Cause.";
+            Headline = "Watching from now. Come back after the problem happens (or after the PC should have slept) and press Scan Now.";
             SleepVerdict = "";
             SleepFacts = "";
         }
@@ -208,18 +214,18 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
         if (_loaded) return;
         _loaded = true;
         // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z: "only scan when you click the button").
-        if (_watchSince is null) Headline = "Press Find the Cause to read Windows' logs and find out what's wrong.";
+        if (_watchSince is null) Headline = "Pick what's happening, then press Scan Now.";
         else ToggleWatchText();
     }
 
     private void ToggleWatchText() =>
-        Headline = "Watching since " + _watchSince!.Value.ToString("g", CultureInfo.CurrentCulture) + ". Press Find the Cause when you're ready.";
+        Headline = "Watching since " + _watchSince!.Value.ToString("g", CultureInfo.CurrentCulture) + ". Press Scan Now when you're ready.";
 
     private List<TroubleSign>? _signs;
     private SleepSettings _settings = SleepSettings.Unknown;
     private List<AwakeRequest>? _requests;
 
-    /// <param name="report">Save a report (Find the Cause and a new look-back; not the read when the page opens).</param>
+    /// <param name="report">Save a report (Scan Now and a new look-back; not the read when the page opens).</param>
     private async Task LoadAsync(bool report = false)
     {
         if (IsBusy) return;
@@ -256,7 +262,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
             Show(r);
             ActivityLog.Write(Tool, $"Read {signs.Count} log entries since {from:g}: {r.Findings.Count(f => f.Score >= 10)} likely causes");
             if (report)
-                ToolReports.Save(Tool, "Find the Cause", Troubleshooter.ReportLines(r, routine: true));
+                ToolReports.Save(Tool, "Scan Now", Troubleshooter.ReportLines(r, routine: true));
         }
         finally { IsBusy = false; }
     }
@@ -264,7 +270,9 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     private void Show(TroubleResult r)
     {
         _last = r;
-        Headline = r.Headline;
+        _fullHeadline = r.Headline;
+        Headline = IsSimple ? Troubleshooter.ShortHeadline(r.Headline) : r.Headline;
+        HasResult = true;
         SleepVerdict = r.Sleep.Verdict;
         SleepFacts = r.Sleep.FactsText;
         Findings.Clear();

@@ -319,4 +319,12 @@ public class TroubleshooterTests
         Assert.Equal("Doesn't Sleep by Itself", e.Title);
         Assert.False(e.IsSerious);
     }
+
+    [Fact]
+    public void Simple_shows_a_short_answer()
+    {
+        Assert.Equal("Most likely: Sleep and Power. The PC turned off without shutting down twice: power button held once, on battery once.",
+            Troubleshooter.ShortHeadline("Most likely: Sleep and Power. The PC turned off without shutting down twice: power button held once, on battery once. It sleeps when asked (twice). Other causes are listed below."));
+        Assert.Equal("Nothing stands out.", Troubleshooter.ShortHeadline("Nothing stands out. Try Watch from Now."));
+    }
 }

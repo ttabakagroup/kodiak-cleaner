@@ -1,7 +1,7 @@
 namespace KodiakCleaner.Core.Appearance;
 
 /// <summary>
-/// The big red round scan button (Troubleshooter's Find the Cause) as glass with a gradient outline (Ted, 2026-12-23 22:43Z: "an
+/// The big red round scan button (Troubleshooter's Scan Now) as glass with a gradient outline (Ted, 2026-12-23 22:43Z: "an
 /// outline for the button, maybe a gradient outline ... cleaner, better, and more beautiful, maybe glass-like"). Worked out from the
 /// theme's own DangerBg and DangerFg, so every scheme, mode, accent and Night Light gets its own, with gradients only (nothing to
 /// blur, so it costs nothing to draw). The label reads at 4.5:1 over the lightest part of the face. The Linux (themes.scan_button)

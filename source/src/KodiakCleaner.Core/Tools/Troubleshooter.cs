@@ -66,7 +66,7 @@ public sealed record SleepAnswer(SleepVerdict Kind, string Verdict, IReadOnlyLis
     public string FactsText => string.Join("\n", Facts);
 }
 
-/// <summary>Everything one Find the Cause run found.</summary>
+/// <summary>Everything one Scan Now run found.</summary>
 public sealed record TroubleResult(DateTime From, string Headline, IReadOnlyList<TroubleFinding> Findings, SleepAnswer Sleep,
                                    IReadOnlyList<TroubleSign> Signs);
 
@@ -561,6 +561,17 @@ public static partial class Troubleshooter
 
     /// <summary>How one sudden stop happened: "button" (power button held), "sleep" (while asleep or going to sleep),
     /// "battery" (on battery, so it likely ran out) or "" (the power went off, or it froze and was turned off).</summary>
+    /// <summary>
+    /// Simple's short answer (Ted, 2026-12-23 23:02Z: "simplify it"): "Most likely: Sleep and Power." and the first sentence after it;
+    /// Advanced shows the whole answer.
+    /// </summary>
+    public static string ShortHeadline(string headline)
+    {
+        var parts = System.Text.RegularExpressions.Regex.Split(headline.Trim(), @"(?<=[.!?])\s+(?=[A-Z])");
+        int keep = parts.Length > 1 && parts[0].StartsWith("Most likely:", StringComparison.Ordinal) ? 2 : 1;
+        return string.Join(" ", parts.Take(keep));
+    }
+
     public static string StopHow(IReadOnlyList<TroubleSign> stop, IReadOnlyList<TroubleSign> all)
     {
         if (stop.Any(s => s.Reason == "button")) return "button";
@@ -814,7 +825,7 @@ public static partial class Troubleshooter
         [
             "Something that keeps running stops sleep: media playing, a download, a game launcher, a shared folder or a remote session. Close them and test again.",
             "Run Kodiak Cleaner as administrator so it can show exactly what keeps the PC awake.",
-            "To test: press Watch from Now in Advanced, leave the PC alone for longer than its sleep time, then come back and press Find the Cause.",
+            "To test: press Watch from Now in Advanced, leave the PC alone for longer than its sleep time, then come back and press Scan Now.",
         ],
     };
 

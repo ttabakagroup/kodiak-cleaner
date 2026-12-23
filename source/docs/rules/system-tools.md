@@ -78,7 +78,7 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   installed in the 3 days before the first one), Hardware (WHEA, drive errors, sudden stops), Windows Files and Programs (3+ crashes of one).
   Score 10+ is a likely cause; the chosen symptom sorts first and says so when its logs are clean. Each finding opens its tool
   (network, crashwake, drivers, drivehealth, integrity, programs) through `OpenTool` = MainViewModel.Navigate. `[Tool Choices]`
-  troubleshoot.symptom/days/routine/watch (Watch from Now survives a restart). Read-only; Find the Cause saves a report, the read on
+  troubleshoot.symptom/days/routine/watch (Watch from Now survives a restart). Read-only; Scan Now saves a report, the read on
   opening doesn't. `/troubleshoot` exits 1 when a likely cause is found. Kernel-Power 42 Reason: 0 button/lid, 2 battery, 4 program/Start,
   6 hibernate after sleep, 7 idle (CrashHistory.SleepReason; it was wrong before 0.9.80).
   Power and Sleep (Ted 2026-12-23 21:50Z, the symptom shown for `TroubleSymptom.WontSleep`; the name stays for saved choices; /power
@@ -86,4 +86,4 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   power button held, SleepInProgress != 0 or a sleep before it = while asleep, the last Kernel-Power 105 (AcOnline false) = on
   battery, else lost power. Events: Turned Off With the Power Button, Battery Ran Out, Hard Shutdown, Battery Ran Low (42 reason
   2), Doesn't Sleep by Itself (from the SleepAnswer). What Happened (red/yellow marks), Simple/Advanced and the big red centered
-  Find the Cause are in TroubleshooterEvents.cs / TroubleshooterView.xaml.
+  Scan Now are in TroubleshooterEvents.cs / TroubleshooterView.xaml.
