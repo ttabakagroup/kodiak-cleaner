@@ -3,6 +3,27 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.80 Beta] - 2026-12-23
+
+### New
+- Troubleshooter, under Tools: pick what's happening (Not Sure, Power and Sleep, Network Drops or Crashes or Restarts) and click Find the Cause. It reads Windows' own logs and tells you whether the trouble is sleep and power, the network, a driver or the hardware, with the log entries behind it, what to try and a button to the tool that helps. Network drops while the PC sleeps, wakes or restarts are normal and aren't counted.
+- Troubleshooter's Does It Really Sleep? answers whether the PC goes to sleep by itself, how long it slept, what woke it, what's keeping it awake right now (as administrator), and its sleep and screen timers. Watch from Now in Advanced reads only what happens after you press it, to test sleep or a drop that comes and goes. Copy Results gives the whole answer as text, and every run saves a report.
+- Troubleshooter's Power and Sleep covers every power problem, not only sleep: the PC losing power or turning off without shutting down, being turned off with the power button (usually after freezing), the battery running out or running low, going off while asleep, and not going to sleep by itself.
+- Troubleshooter's Find the Cause is a large red round button in the middle of the page, under the short answer, with the results below it.
+- Troubleshooter's What Happened lists each event with a red mark (serious: blue screens with their stop code, hard shutdowns, hardware errors) or a yellow one (warnings: graphics driver resets, drive problems, network drops while in use, adapter resets, address and name lookup problems, Wi-Fi that couldn't connect, crashed services and programs, waking right after sleeping), when it happened, what it means in plain words and its likely causes. Simple shows just that; Advanced adds what to try, the log entries behind each event with Windows' own words, the Timeline and the settings.
+- KodiakCleaner.exe /troubleshoot does the same from the command line (/days:, /sleep, /network, /crashes, /all).
+
+### Fixed
+- Restoring the window after maximizing it puts it back where it was, snapped to a half, a quarter or a screen edge included, instead of the size it had before it was snapped. Maximized on another screen meanwhile, it snaps the same way on that screen, and closing it maximized remembers that place for next time.
+- Crash and Wake History: the reason the PC went to sleep is now read correctly (left idle, power button or lid, a program or the Start menu, low battery). Before, an idle sleep could show as the sleep button.
+
+### Changed
+- The filled main button sits last on the right on every page now, as 0.9.79 started: Check My PC (Full Tune-Up), Disk Analyzer, Integrity Check (Check and Repair), Defrag and TRIM (Refresh just left of Optimize Drives), Privacy Switches, Scheduled Tasks (Disable Selected), Program Updates (Update All), Services (Service Options), Duplicate Finder (Remove Extra Copies), Archives and Discs (Open…) and Choose What Starts (Turn Off the Rest).
+- Times under a second read "under a second" instead of 0:00 in the time guide and the Last Run line ("Took under a second, about your usual").
+- Faster start: each tool is set up the first time you open it, not all at once when Kodiak Cleaner starts, and the window shows before the Tools list in the sidebar fills in.
+- Resource Watch, Fonts and Drive Health show their page at once and fill in their lists and charts a moment later.
+- Accessibility: text stays readable on selected and hovered rows and the green Healthy chips in every color scheme, accent and Night Light, and button labels on filled buttons too; screen readers now read result lines and notices when they appear. The website no longer cuts off text on narrow phones.
+
 ## [0.9.79 Beta] - 2026-12-22
 
 ### Changed
