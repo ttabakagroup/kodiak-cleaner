@@ -200,6 +200,8 @@ public struct AppSettings: Codable, Equatable {
     public var troubleshootDays = 7
     public var troubleshootRoutine = false
     public var troubleshootWatch: Double = 0
+    /// Hide for Now / Never Show Again (Ted, 2026-12-24, as Windows): Troubleshooter.formatDismissed.
+    public var troubleshootDismissed = ""
     public var shredPasses = "1"
     /// Move to a New PC (Ted 2026-12-17, as Windows [Move to a New PC] and Linux): carry Kodiak Cleaner's settings and backups,
     /// Save Kits To (empty: ask each time), Kits to Keep, Make a New Kit Automatically (MoveKit.every keys) and its last run.
@@ -344,6 +346,7 @@ public struct AppSettings: Codable, Equatable {
         troubleshootDays = Troubleshooter.days.contains(get(.troubleshootDays, d.troubleshootDays)) ? get(.troubleshootDays, d.troubleshootDays) : d.troubleshootDays
         troubleshootRoutine = get(.troubleshootRoutine, d.troubleshootRoutine)
         troubleshootWatch = get(.troubleshootWatch, d.troubleshootWatch)
+        troubleshootDismissed = get(.troubleshootDismissed, d.troubleshootDismissed)
         shredPasses = FileShredder.normalizeLevel(get(.shredPasses, d.shredPasses))
         moveKitKodiak = get(.moveKitKodiak, d.moveKitKodiak)
         moveKitFolder = get(.moveKitFolder, d.moveKitFolder)

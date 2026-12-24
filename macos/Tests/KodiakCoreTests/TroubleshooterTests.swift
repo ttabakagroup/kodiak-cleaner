@@ -160,4 +160,56 @@ final class TroubleshooterTests: XCTestCase {
                        "Most likely: Sleep and Power. The Mac turned off twice.")
         XCTAssertEqual(T.shortHeadline("Nothing stands out. Try Watch from Now."), "Nothing stands out.")
     }
+
+    // Dismissed (Ted, 2026-12-24, as Windows TroubleshooterDismissTests) and the ring's percentage.
+
+    func crash(_ when: Date, _ program: String) -> T.Sign {
+        T.Sign(when: when, kind: .programCrash, area: .programs, what: "Program Crashed", detail: program + " crashed", source: "Diagnostic Reports", reason: program)
+    }
+
+    func programs(_ program: String) -> T.Finding {
+        T.Finding(area: .programs, score: 12, headline: program + " crashed 3 times.", toolKey: "programs", toolName: "Programs", key: "programs:" + program)
+    }
+
+    func testRingCountsUpTo95WhileReading() {
+        XCTAssertEqual([T.scanPercent(0, 10), T.scanPercent(5, 10), T.scanPercent(10, 10), T.scanPercent(12, 10), T.scanPercent(3, 0)], [0, 48, 95, 95, 0])
+    }
+
+    func testDismissalsSurviveSavingWithAnyName() {
+        let saved = [T.Dismissal(isEvent: true, key: "Hard Shutdown|sleep", name: "Hard Shutdown; again | twice", always: true, when: now),
+                     T.Dismissal(isEvent: false, key: "programs:Game", name: "Programs: Game crashed 100% of the time", always: false, when: now.addingTimeInterval(60))]
+        XCTAssertEqual(T.parseDismissed(T.formatDismissed(saved)), saved)
+        XCTAssertEqual(T.parseDismissed("x|y;f|a|b|2|5;e|a|b|1|nope"), [])
+    }
+
+    func testHideForNowBringsACauseBackWhenItHappensAgain() {
+        let f = programs("Game")
+        let hidden = [T.hideFinding(f, always: false, now: now)]
+        XCTAssertTrue(T.isDismissed(f, signs: [crash(now.addingTimeInterval(-86400), "Game")], hidden))
+        XCTAssertTrue(T.isDismissed(f, signs: [crash(now.addingTimeInterval(86400), "Other")], hidden))
+        XCTAssertFalse(T.isDismissed(f, signs: [crash(now.addingTimeInterval(86400), "Game")], hidden))
+        XCTAssertTrue(T.isDismissed(f, signs: [crash(now.addingTimeInterval(86400), "Game")], [T.hideFinding(f, always: true, now: now)]))
+    }
+
+    func testHideForNowOnAnEventShowsANewerOne() {
+        func event(_ when: Date) -> T.Event {
+            T.Event(when: when, level: .serious, area: .sleep, title: "Hard Shutdown", happened: "", causes: [], toTry: [], entries: [])
+        }
+        let hidden = [T.hideEvent(event(now), always: false)]
+        XCTAssertTrue(T.isDismissed(event(now.addingTimeInterval(-10)), hidden))
+        XCTAssertFalse(T.isDismissed(event(now.addingTimeInterval(10)), hidden))
+        let never = T.addDismissal(hidden, T.hideEvent(event(now), always: true))
+        XCTAssertEqual(never.count, 1)
+        XCTAssertTrue(T.isDismissed(event(now.addingTimeInterval(86400 * 30)), never))
+    }
+
+    func testADismissedCauseLeavesTheHeadline() {
+        let f = programs("Game")
+        let r = T.Result(since: now.addingTimeInterval(-7 * 86400), headline: "Most likely: Programs.", findings: [f],
+                         sleep: T.SleepAnswer(kind: "sleeps", verdict: "", facts: [], problem: false), signs: [crash(now.addingTimeInterval(-86400), "Game")])
+        let shown = T.withoutDismissed(r, [T.hideFinding(f, always: true, now: now)], now: now)
+        XCTAssertTrue(shown.findings.isEmpty)
+        XCTAssertTrue(shown.headline.hasPrefix("Nothing stands out."))
+        XCTAssertEqual(T.withoutDismissed(r, [], now: now), r)
+    }
 }
