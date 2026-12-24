@@ -272,12 +272,20 @@ public enum FileTools {
         return names.compactMap { stat(base + "/" + $0) }
     }
 
-    /// Each regular file under root on root's drive. Links aren't followed, hard links are reported once.
-    static func walkFiles(_ root: String, skipHidden: Bool, ticker: Ticker, _ body: (Entry) -> Void) {
+    /// Each regular file under root on root's drive. Links aren't followed, hard links are reported once. fraction, when given,
+    /// is a rough share done (0 to 1): root's own folders already finished (Ted, 2026-12-24: filling percentages, as Windows and
+    /// Linux). The stack below a running top folder is still root's untouched folders, so the stack's low point says how many are left.
+    static func walkFiles(_ root: String, skipHidden: Bool, ticker: Ticker, fraction: ((Double) -> Void)? = nil, _ body: (Entry) -> Void) {
         guard let top = stat(root) else { return }
         var seen = Set<[UInt64]>()
         var stack = [root]
+        var tops = 0, pending = -1
         while let folder = stack.popLast(), !ticker.stopped {
+            if let fraction, pending >= 0, tops > 0, stack.count < pending {
+                pending = stack.count
+                fraction(Double(tops - pending - 1) / Double(tops))
+            }
+            defer { if folder == root { tops = stack.count; pending = stack.count } }
             guard let entries = list(folder, ticker) else { continue }
             for entry in entries {
                 if skipHidden && isHidden(entry.name) { continue }
@@ -580,9 +588,9 @@ public enum FileTools {
 
     /// Files under root of at least minSize, largest first. Hidden files and folders and other drives are skipped.
     public static func findLargeFiles(_ root: String, minSize: Int64 = 50 * mb, cancel: ScanCancel? = nil,
-                                      progress: ((Int, Int) -> Void)? = nil) -> [FoundFile] {
+                                      progress: ((Int, Int) -> Void)? = nil, fraction: ((Double) -> Void)? = nil) -> [FoundFile] {
         var found: [FoundFile] = []
-        walkFiles(root, skipHidden: true, ticker: Ticker(cancel, progress)) { entry in
+        walkFiles(root, skipHidden: true, ticker: Ticker(cancel, progress), fraction: fraction) { entry in
             if entry.size >= minSize { found.append(FoundFile(path: entry.path, size: entry.size, modified: entry.modified)) }
         }
         return found.sorted { $0.size != $1.size ? $0.size > $1.size : $0.path.lowercased() < $1.path.lowercased() }

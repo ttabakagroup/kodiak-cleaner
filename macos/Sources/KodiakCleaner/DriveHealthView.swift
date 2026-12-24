@@ -3,7 +3,7 @@ import KodiakCore
 import SwiftUI
 import UserNotifications
 
-/// Drive Health (as the Windows and Linux editions, Ted 2026-12-06): Scan for Drive Health, Deep Scan, Simple and Advanced
+/// Drive Health (as the Windows and Linux editions, Ted 2026-12-06): Scan Now, Deep Scan, Simple and Advanced
 /// views and quick scans by themselves. Logic in KodiakCore/DriveHealth.swift and DriveHealthCommand.swift.
 @MainActor
 final class DriveHealthState: ObservableObject {
@@ -38,10 +38,10 @@ final class DriveHealthState: ObservableObject {
         let last = DriveHealth.lastChecks()
         if !last.isEmpty {
             checked = last
-            status = "Last checked \(DriveHealth.shown(last.map(\.0.when).max() ?? "")). Press Scan for Drive Health to check again."
+            status = "Last checked \(DriveHealth.shown(last.map(\.0.when).max() ?? "")). Press Scan Now to check again."
         } else {
             // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z, as Windows).
-            status = "Press Scan for Drive Health to check every drive."
+            status = "Press Scan Now to check every drive."
         }
     }
 
@@ -75,7 +75,7 @@ final class DriveHealthState: ObservableObject {
 
     func askDeep() {
         guard let s = scannable.first(where: { $0.device == "/dev/" + deepDisk }) else {
-            AppModel.shared.tell("Scan First", "Press Scan for Drive Health first, then choose the drive to scan deeply.")
+            AppModel.shared.tell("Scan First", "Press Scan Now first, then choose the drive to scan deeply.")
             return
         }
         AppModel.shared.ask(DialogRequest(
@@ -176,7 +176,7 @@ final class DriveHealthState: ObservableObject {
             let (ok, message) = DriveHealthCommand.selfTest(kind, disk: disk)
             await MainActor.run {
                 AppModel.shared.tell(ok ? "Self-Test" : "Self-Test Didn't Start",
-                                     message + (ok && kind != "stop" ? " Press Scan for Drive Health later to see the result." : ""))
+                                     message + (ok && kind != "stop" ? " Press Scan Now later to see the result." : ""))
             }
         }
     }
@@ -343,23 +343,26 @@ struct DriveHealthView: View {
                     Caption(ToolViews.hint("drivehealth", last: ["drivehealth": !model.settings.driveHealthAdvanced]))
                 }
             }
-            HStack(spacing: 12) {
-                Button { state.scan() } label: { Label("Scan for Drive Health", systemImage: "stethoscope") }
-                    .kcStepButton(.primary).disabled(state.busy)
-                Button("Deep Scan") { state.askDeep() }.kcStepButton(.secondary).disabled(state.busy || state.scannable.isEmpty)
-                Picker("Drive for the Deep Scan", selection: $state.deepDisk) {
-                    if state.scannable.isEmpty { Text("Scan First").tag("") }
-                    ForEach(state.scannable) { s in Text("\(s.name) (\(s.device))").tag(DriveHealthCommand.disk(s.device) ?? "") }
-                }
-                .labelsHidden().frame(maxWidth: 300).disabled(state.busy)
-                if state.deepProgress != nil { Button("Stop") { state.stopDeep() }.kcButton(.danger) }
-                if state.busy && state.deepProgress == nil { ProgressView().controlSize(.small) }
-                Spacer()
-            }
-            if let p = state.deepProgress, p.total > 0 {
-                ProgressView(value: Double(p.read), total: Double(p.total)).tint(theme.accent)
-            }
-            if !state.status.isEmpty { Caption(state.status) }
+            // Laid out as the Troubleshooter (Ted, 2026-12-24, as Windows and Linux): the question, the short answer and the big Scan
+            // Now, centered, with Deep Scan under it. In both views.
+            ScanCard(question: "How Healthy Are Your Drives?",
+                     headline: state.status.isEmpty ? "Press Scan Now to check every drive." : state.status,
+                     button: ScanNowButton(help: "A quick look at every drive's own health report. Takes seconds and needs no password.",
+                                           busy: state.busy, percent: state.deepProgress.flatMap { p -> Int? in p.total > 0 ? Int(100 * p.read / p.total) : nil }) { state.scan() },
+                     under: {
+                         HStack(spacing: 12) {
+                             Button("Deep Scan") { state.askDeep() }.kcButton(.secondary).disabled(state.busy || state.scannable.isEmpty)
+                             Picker("Drive for the Deep Scan", selection: $state.deepDisk) {
+                                 if state.scannable.isEmpty { Text("Scan First").tag("") }
+                                 ForEach(state.scannable) { s in Text("\(s.name) (\(s.device))").tag(DriveHealthCommand.disk(s.device) ?? "") }
+                             }
+                             .labelsHidden().frame(maxWidth: 300).disabled(state.busy)
+                             if state.deepProgress != nil { Button("Stop") { state.stopDeep() }.kcButton(.danger) }
+                         }
+                         if let p = state.deepProgress, p.total > 0 {
+                             ProgressView(value: Double(p.read), total: Double(p.total)).tint(theme.accent).frame(width: 360)
+                         }
+                     })
             if model.settings.driveHealthAdvanced { advanced } else { simple }
         }
         .onAppear { state.appear() }
@@ -395,7 +398,7 @@ struct DriveHealthView: View {
                 }
             }
         }
-        if state.checked.isEmpty && !state.busy { Caption("Press Scan for Drive Health to check every drive.") }
+        if state.checked.isEmpty && !state.busy { Caption("Press Scan Now to check every drive.") }
         Card(title: "Scans by Themselves", subtitle: "A quick scan reads each drive's health with no password and logs it. You only hear about it when a drive needs attention.") {
             HStack {
                 Text("Quick Scan").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
@@ -430,7 +433,7 @@ struct DriveHealthView: View {
               rows: state.drives.map { s in
                   (s.key, [s.name, s.device, s.kind, s.size > 0 ? DriveHealth.sizeText(s.size) : "", s.outlook.name,
                            s.temperature.map { "\($0) °C" } ?? "", s.wear.map { "\($0)%" } ?? "", s.powerOnHours.map(DriveHealth.hoursText) ?? ""])
-              }, empty: "Press Scan for Drive Health to list the drives.", selected: state.current?.0.key, pick: { state.selected = $0 },
+              }, empty: "Press Scan Now to list the drives.", selected: state.current?.0.key, pick: { state.selected = $0 },
               menu: { key in state.driveMenu(key) })
         if let pair = state.current { detail(pair.0, pair.1) }
     }

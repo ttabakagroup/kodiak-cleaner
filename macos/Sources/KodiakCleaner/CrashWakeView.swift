@@ -15,16 +15,21 @@ final class CrashWakeState: ObservableObject {
     @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     @Published var view = "crashes"
     @Published var selection = Set<String>()
+    /// The three reads done, for the filling percentage on Check Now (Ted, 2026-12-24, as Windows and Linux).
+    @Published var percent = 0
 
-    /// report: save a report (Check What Happened, a new look-back), not for the read when the page opens.
+    /// report: save a report (Check Now, a new look-back), not for the read when the page opens.
     func load(report: Bool = false) {
         guard !reading else { return }
         reading = true
+        percent = 0
         status = "Reading the logs…"
         let days = AppModel.shared.settings.crashDays
         Task.detached(priority: .userInitiated) {
             let events = CrashHistory.read(days: days)
+            await MainActor.run { CrashWakeState.shared.percent = 33 }
             let awake = CrashHistory.assertions()
+            await MainActor.run { CrashWakeState.shared.percent = 67 }
             let timers = CrashHistory.wakeTimers()
             await MainActor.run {
                 let s = CrashWakeState.shared
@@ -33,7 +38,7 @@ final class CrashWakeState: ObservableObject {
                 s.timers = timers
                 s.status = CrashHistory.summary(events)
                 if report {
-                    ToolReport.save("Crash and Wake History", "Check What Happened",
+                    ToolReport.save("Crash and Wake History", "Check Now",
                                     CrashHistory.reportLines("\(s.status) (last \(days) days)", events: s.events, awake: awake, timers: timers))
                 }
                 s.loaded = true
@@ -61,14 +66,13 @@ struct CrashWakeView: View {
     var body: some View {
         PageScroll {
             PageHeader(title: "Crash and Wake History", subtitle: "Kernel panics, sudden shutdowns and program crashes, when the Mac slept and what woke it, and what keeps it awake now. Each crash says what to try.")
-            // As Windows (speed and design audit, 2026-12-22): what it found on the left, the filled main button last on the right.
-            HStack(spacing: 12) {
-                if state.reading { ProgressView().controlSize(.small) }
-                Caption(state.status)
-                Spacer(minLength: 0)
-                OpenReportsButton(tool: "Crash and Wake History", help: "Every check saves a report here")
-                Button("Check What Happened") { state.load(report: true) }.kcButton(.primary).disabled(state.reading)
-            }
+            // Laid out as the Troubleshooter (Ted, 2026-12-24, as Windows and Linux): the question, the short answer and the big Check
+            // Now, centered. Nothing shows below until a check has run; Open Reports is in Advanced.
+            ScanCard(question: "What Happened?",
+                     headline: state.status.isEmpty ? "Press Check Now to read the Mac's crashes, sudden shutdowns, sleeps and wakes." : state.status,
+                     button: ScanNowButton(label: "Check Now", help: "Reads macOS's logs for crashes, sudden shutdowns, sleeps and wakes. Saves a report.",
+                                           busy: state.reading, percent: state.percent) { state.load(report: true) })
+            if state.loaded || state.reading {
             HStack {
                 Text("What Happened").font(theme.display(17)).foregroundStyle(theme.text)
                 Spacer()
@@ -84,7 +88,7 @@ struct CrashWakeView: View {
                 let shown = state.shown(programs: model.settings.crashShowPrograms)
                 KCTable(columns: [("What", 140), ("When", 170), ("Cause", 0), ("What to Try", 240)],
                         rows: shown.map { e in (CrashWakeState.key(e), [e.what, e.when.formatted(date: .abbreviated, time: .shortened), e.cause, e.whatToTry]) },
-                        empty: !state.loaded ? (state.reading ? "Reading the logs…" : "Check What Happened reads macOS's logs.")
+                        empty: !state.loaded ? (state.reading ? "Reading the logs…" : "Check Now reads macOS's logs.")
                             : state.view == "sleep" ? "No sleeps or wakes in these days." : "No crashes or sudden shutdowns in these days.",
                         selection: $state.selection,
                         menu: { keys in
@@ -95,6 +99,7 @@ struct CrashWakeView: View {
                             })]
                         })
                     .frame(minHeight: 220, maxHeight: 380)
+            }
             }
             AdvancedSection {
                 PickerRow(title: "Look Back", help: "How many days of macOS's logs to read. macOS keeps its power log for only a few days.") {
@@ -107,9 +112,11 @@ struct CrashWakeView: View {
                 KCTable(columns: [("Timer", 0)], rows: state.timers.enumerated().map { ("\($0.offset)", [$0.element]) },
                         empty: "Timers set to wake the Mac show here.", selection: .constant([]))
                     .frame(minHeight: 70, maxHeight: 140)
+                PickerRow(title: "Reports", help: "Every Check Now saves a report you can open later.") {
+                    OpenReportsButton(tool: "Crash and Wake History", help: "Every check saves a report here")
+                }
             }
         }
         // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z, as Windows).
-        .onAppear { if !state.loaded && !state.reading && state.status.isEmpty { state.status = "Press Check What Happened to read the Mac's crashes, sudden shutdowns, sleeps and wakes." } }
     }
 }

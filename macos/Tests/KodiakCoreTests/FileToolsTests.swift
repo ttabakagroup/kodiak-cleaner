@@ -40,6 +40,14 @@ final class FileToolsTests: XCTestCase {
         XCTAssertEqual(found.map(\.name), ["bigger.mov", "big.mov"])
     }
 
+    /// The filling percentage (Ted, 2026-12-24): a share per top folder, rising, never reaching 1 before the end.
+    func testLargeFilesReportShareDone() {
+        for name in ["A", "B", "C", "D"] { write("\(name)/deep/f.bin", 10) }
+        var shares: [Double] = []
+        _ = FileTools.findLargeFiles(root, minSize: 1, fraction: { shares.append($0) })
+        XCTAssertEqual(shares, [0, 0.25, 0.5, 0.75])
+    }
+
     func testDuplicatesGroupByContentNewestFirst() {
         write("Documents/a.jpg", 2000, fill: 1, age: 500)
         write("Downloads/a copy.jpg", 2000, fill: 1)

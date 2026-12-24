@@ -210,30 +210,36 @@ struct CheckupView: View {
     var body: some View {
         PageScroll {
             PageHeader(title: "Check My Mac", subtitle: "A quick look at what keeps this Mac fast and healthy. Checking changes nothing; Fix What It Can acts only after you say yes.")
-            // As Windows (speed and design audit, 2026-12-22): when it checked on the left, the filled main button, Full Tune-Up,
-            // last on the right.
-            HStack(spacing: 12) {
-                if let checkedAt, !checking {
-                    Caption("Checked at \(checkedAt.formatted(date: .omitted, time: .shortened)). Nothing was changed.")
+            // Laid out as the Troubleshooter (Ted, 2026-12-24, as Windows and Linux): the question, the short answer and the big Check
+            // Now, centered. The results and Full Tune-Up show after a check; Open Reports and Fix What It Can are in Advanced.
+            ScanCard(question: "Is Your Mac in Good Shape?",
+                     headline: checking ? "Checking…" : results.isEmpty
+                        ? "Press Check Now to look over your Mac. Nothing is changed until you pick a fix." : Checkup.summary(results),
+                     button: ScanNowButton(label: results.isEmpty ? "Check Now" : "Check Again",
+                                           help: "Looks over free space, cleaning, startup items, the Trash, restarts and the battery. Changes nothing.",
+                                           busy: checking, percent: nil) { model.runCheckup(report: true) },
+                     middle: {
+                         if let checkedAt, !checking {
+                             Caption("Checked at \(checkedAt.formatted(date: .omitted, time: .shortened)). Nothing was changed.")
+                         }
+                     }, under: { EmptyView() })
+            if !results.isEmpty {
+                HStack(spacing: 12) {
+                    Spacer(minLength: 0)
+                    Button { model.fullTuneUp(results) } label: { Label("Full Tune-Up", systemImage: "star.fill") }
+                        .kcButton(.primary).disabled(checking)
                 }
-                Spacer(minLength: 0)
-                OpenReportsButton(tool: "Check My Mac", help: "Every check, fix and tune-up you start saves a report here")
-                let fixes = ToolViews.fixes(results)
-                if !fixes.isEmpty && !checking {
-                    Button { model.fixWhatItCan(fixes) } label: { Label("Fix What It Can", systemImage: "checkmark") }.kcButton(.secondary)
-                }
-                Button(checking ? "Checking…" : "Check Again") { model.runCheckup(report: true) }.kcButton(.secondary).disabled(checking)
-                Button { model.fullTuneUp(results) } label: { Label("Full Tune-Up", systemImage: "star.fill") }
-                    .kcButton(.primary).disabled(checking)
-            }
-            if checking && results.isEmpty {
-                Caption("The results show here in a few seconds.")
-            } else if !results.isEmpty {
-                Text(Checkup.summary(results)).font(theme.display(19)).foregroundStyle(theme.text)
                 ForEach(results) { result in card(result) }
+                AdvancedSection {
+                    HStack(spacing: 12) {
+                        OpenReportsButton(tool: "Check My Mac", help: "Every check, fix and tune-up you start saves a report here")
+                        Button { model.fixWhatItCan(ToolViews.fixes(results)) } label: { Label("Fix What It Can", systemImage: "checkmark") }
+                            .kcButton(.secondary).disabled(checking || ToolViews.fixes(results).isEmpty)
+                        Spacer(minLength: 0)
+                    }
+                }
             }
         }
-        .onAppear { if results.isEmpty { run() } }
     }
 
     private func card(_ result: CheckResult) -> some View {
@@ -262,7 +268,6 @@ struct CheckupView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func run() { model.runCheckup() }
 }
 
 // MARK: Undo Center
