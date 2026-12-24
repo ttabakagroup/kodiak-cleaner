@@ -73,7 +73,7 @@ struct TroubleshooterView: View {
                 VStack(spacing: 10) {
                     Button { state.find() } label: {
                         VStack(spacing: 6) {
-                            Image(systemName: "magnifyingglass").font(.system(size: 42, weight: .semibold))
+                            ScanMagnifier()
                             Text("Scan Now").font(theme.body(13, weight: .semibold)).multilineTextAlignment(.center)
                         }
                         .foregroundStyle(theme.dangerFg)
@@ -280,5 +280,38 @@ struct GlassOutline: View {
 struct BigRoundPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.scaleEffect(configuration.isPressed ? 0.96 : 1)
+    }
+}
+
+/// The Scan Now magnifier, drawn on a 48-unit grid like Windows and Linux (Ted, 2026-12-24 03:46Z: "center the magnifying glass
+/// and make it look a little thicker"): lens centre 19.5, radius 13 (4.5 thick), handle 28.7 to 41 (5.5 thick), round ends,
+/// so the whole shape sits dead center. Takes the foreground style (dangerFg).
+struct ScanMagnifier: View {
+    private let size: CGFloat = 44
+    var body: some View {
+        let k = size / 48
+        ZStack {
+            MagnifierLens().stroke(style: StrokeStyle(lineWidth: 4.5 * k, lineCap: .round))
+            MagnifierHandle().stroke(style: StrokeStyle(lineWidth: 5.5 * k, lineCap: .round))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct MagnifierLens: Shape {
+    func path(in rect: CGRect) -> Path {
+        let k = rect.width / 48
+        return Path(ellipseIn: CGRect(x: 6.5 * k, y: 6.5 * k, width: 26 * k, height: 26 * k))
+    }
+}
+
+private struct MagnifierHandle: Shape {
+    func path(in rect: CGRect) -> Path {
+        let k = rect.width / 48
+        var path = Path()
+        path.move(to: CGPoint(x: 28.7 * k, y: 28.7 * k))
+        path.addLine(to: CGPoint(x: 41 * k, y: 41 * k))
+        return path
     }
 }
