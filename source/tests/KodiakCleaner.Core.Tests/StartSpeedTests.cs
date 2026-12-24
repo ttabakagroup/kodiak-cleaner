@@ -7,7 +7,7 @@ namespace KodiakCleaner.Core.Tests;
 /// slow pages draw first, and the page sweep stays a testing tool.</summary>
 public class StartSpeedTests
 {
-    private static string Main() => Repo.Read("src", "KodiakCleaner.App", "ViewModels", "MainViewModel.cs");
+    private static string Main() => Repo.Read("src", "KodiakCleaner.App", "ViewModels", "MainViewModel.cs").Replace("\r\n", "\n");
 
     [Fact]
     public void Only_the_cleaner_and_settings_are_made_at_start()
