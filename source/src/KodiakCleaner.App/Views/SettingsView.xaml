@@ -1465,7 +1465,7 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Lists and Tables" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="How the tables in the tools behave, like Programs, Startup, Services and Task Manager." Style="{StaticResource IntroText}" />
+                    <TextBlock Text="How the tables in the tools behave, like Programs, Startup, Services and Running Programs." Style="{StaticResource IntroText}" />
                     <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RememberSorts}" />
                         <StackPanel Margin="0,0,24,0">
@@ -1480,7 +1480,7 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Ready Tools" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="A tool that's ready opens at once, with its list already read, like Task Manager's list of programs. A few seconds after Kodiak Cleaner starts, it gets the tools you're likely to open next ready in the background, one at a time and only while nothing else is going on. Resting the mouse on a tool in the sidebar gets it ready before you click."
+                    <TextBlock Text="A tool that's ready opens at once, with its list already read, like Running Programs' list. A few seconds after Kodiak Cleaner starts, it gets the tools you're likely to open next ready in the background, one at a time and only while nothing else is going on. Resting the mouse on a tool in the sidebar gets it ready before you click."
                                Style="{StaticResource IntroText}" />
                     <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding ReadySummary}" Style="{StaticResource Caption}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,0" />
                     <DockPanel Style="{StaticResource FirstSettingRow}">
@@ -1697,6 +1697,16 @@
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Group the Tools" Style="{StaticResource SettingTitle}" />
                             <TextBlock Text="Shows the tools under headings by job, like Files and Space or Speed and Startup. Off shows one list. Either way, Find a Tool (Ctrl+K) at the top of the sidebar finds a tool by name or by what it does."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <!-- Power Tools (audit 2026-12-24): one switch for the tools most people never need, and Programs' Product Code column. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowPowerTools}" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Show Power Tools" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Sector Viewer, Windows Image and the Product Code column in Programs. Off hides them for a shorter, simpler sidebar; turn it on again any time."
                                        Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>

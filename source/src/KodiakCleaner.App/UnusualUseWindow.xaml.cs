@@ -26,7 +26,7 @@ public sealed class UnusualChoice : IRowMenu
     [
         ("That's Normal", "", () => Normal?.Invoke(this)),
         ("Look Into It in Resource Watch", "", () => Look?.Invoke(this)),
-        ("Show in Task Manager", "", () => TaskManager?.Invoke(this)),
+        ("Show in Running Programs", "", () => TaskManager?.Invoke(this)),
         ("Trust This Program", "", () => Trust?.Invoke(this)),
     ];
     internal Action<UnusualChoice>? Normal, Look, TaskManager, Trust;

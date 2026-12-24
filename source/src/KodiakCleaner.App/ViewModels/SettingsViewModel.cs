@@ -526,6 +526,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         foreach (var t in ToolChoices) t.Refresh(!S.HiddenTools.Contains(t.Key, StringComparer.OrdinalIgnoreCase));
         OnPropertyChanged(nameof(HiddenToolsSummary));
+        OnPropertyChanged(nameof(ShowPowerTools));
     }
 
     /// <summary>"Every tool shows in the sidebar." or "2 of 18 tools are hidden."</summary>
@@ -541,6 +542,26 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     public ICommand ShowAllToolsCommand { get; }
+
+    /// <summary>The tools Show Power Tools hides (audit 2026-12-24).</summary>
+    public static readonly string[] PowerTools = ["sectors", "windowsimage"];
+
+    /// <summary>On while any power tool shows; off hides them all and Programs' Product Code column, keeping every other choice.</summary>
+    public bool ShowPowerTools
+    {
+        get => !S.HidePowerTools && PowerTools.Any(k => !S.HiddenTools.Contains(k, StringComparer.OrdinalIgnoreCase));
+        set
+        {
+            S.HidePowerTools = !value;
+            if (value) S.HiddenTools.RemoveAll(k => PowerTools.Contains(k, StringComparer.OrdinalIgnoreCase));
+            else foreach (var k in PowerTools.Where(k => !S.HiddenTools.Contains(k, StringComparer.OrdinalIgnoreCase))) S.HiddenTools.Add(k);
+            S.Save();
+            Integration.RefreshJumpList();
+            MainViewModel.NotifySidebarSettingsChanged();
+            RefreshToolChoices();
+            OnPropertyChanged();
+        }
+    }
 
     private void ShowAllTools()
     {

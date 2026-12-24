@@ -1106,7 +1106,7 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
         bool on = !ReplaceTaskManager;
         if (!Elevation.IsAdministrator)
         {
-            Elevation.OfferRestart("Opening Kodiak Cleaner's Task Manager with Ctrl+Shift+Esc changes a Windows setting for every account, which needs administrator rights.");
+            Elevation.OfferRestart("Opening Running Programs with Ctrl+Shift+Esc changes a Windows setting for every account, which needs administrator rights.");
             OnPropertyChanged(nameof(ReplaceTaskManager));
             return;
         }

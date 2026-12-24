@@ -141,7 +141,7 @@ export const cliPages = [
   ["emptyfolders", "Empty Folders"], ["shredder", "File Shredder"], ["fonts", "Fonts"], ["hash", "Hash Checker"], ["hosts", "Hosts File Editor"], ["integrity", "Integrity Check"],
   ["largefiles", "Large Files"], ["rename", "Mass Rename"], ["movepc", "Move to a New PC"], ["network", "Network Repair"], ["privacyswitches", "Privacy Switches"], ["programupdates", "Program Updates"],
   ["programs", "Programs"], ["registry", "Registry"], ["resources", "Resource Watch"], ["rightclick", "Right-Click Menu Cleanup"], ["tasks", "Scheduled Tasks"], ["sectors", "Sector Viewer"],
-  ["services", "Services"], ["settings", "Settings"], ["startup", "Startup"], ["sysinfo", "System Information"], ["restore", "System Restore"], ["taskmanager", "Task Manager"], ["troubleshoot", "Troubleshooter"],
+  ["services", "Services"], ["settings", "Settings"], ["startup", "Startup"], ["sysinfo", "System Information"], ["restore", "Restore Points"], ["taskmanager", "Running Programs"], ["troubleshoot", "Troubleshooter"],
   ["updatehistory", "Update History"], ["usbwriter", "USB Writer"], ["virtualdrives", "Virtual Drives"], ["windowsimage", "Windows Image"],
   ["windowsupdate", "Windows Update Repair"],
 ];

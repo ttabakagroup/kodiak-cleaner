@@ -118,7 +118,7 @@
                     <DataGridTextColumn Header="Installed" Binding="{Binding InstallDate, StringFormat=d}" Width="100" />
                     <DataGridTextColumn Header="Size" Binding="{Binding Size}" SortMemberPath="SizeBytes" Width="90" />
                     <DataGridTextColumn Header="For" Binding="{Binding Scope}" Width="90" />
-                    <DataGridTextColumn Header="Product Code" Binding="{Binding ProductCode}" Width="2.6*" MinWidth="100">
+                    <DataGridTextColumn x:Name="ProductCodeColumn" Header="Product Code" Binding="{Binding ProductCode}" Width="2.6*" MinWidth="100">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="FontSize" Value="12" />

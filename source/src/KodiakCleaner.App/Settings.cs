@@ -242,6 +242,9 @@ public sealed class Settings
     /// sidebar and the jump list, but kept in <see cref="Favorites"/> and <see cref="ToolsOrder"/> so turning one back on puts it
     /// where it was. Empty shows every tool; Reset to Default empties it.</summary>
     public List<string> HiddenTools { get; set; } = new();
+
+    /// <summary>Settings › Tools › Show Power Tools off (audit 2026-12-24, <c>[Layout] HidePowerTools</c>): also hides Programs' Product Code column.</summary>
+    public bool HidePowerTools { get; set; }
     /// <summary>Settings › General › Open Tools In (one-click audit, Ted 2026-12-06; <c>[Layout] OpenToolsIn</c>).</summary>
     public KodiakCleaner.Core.Util.OpenToolsIn OpenToolsIn { get; set; } = KodiakCleaner.Core.Util.OpenToolsIn.LastUsed;
     /// <summary>Settings › General › Open To (Ted, 2026-12-09; <c>[Layout] OpenTo</c>): the page shown at start and on every return
@@ -789,6 +792,7 @@ public sealed class Settings
             KodiakCleaner.Core.Util.ReadyTools.FreeAfterChoices, KodiakCleaner.Core.Util.ReadyTools.DefaultFreeAfter);
         PageUses = KodiakCleaner.Core.Util.ReadyTools.ParseUses(ini.Get("Layout", "PageUses"));
         ToolViews = KodiakCleaner.Core.Util.ToolViews.Parse(ini.Get("Layout", "ToolViews"));
+        HidePowerTools = ini.GetBool("Layout", "HidePowerTools", HidePowerTools);
         HiddenTools = (ini.Get("Layout", "HiddenTools") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         UpdateRepairSteps = (ini.Get("Windows Update Repair", "Steps") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         NetworkRepairSteps = (ini.Get("Network Repair", "Steps") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
@@ -1026,6 +1030,7 @@ public sealed class Settings
         ini.Set("Layout", "SnapDistance", SnapDistance);
         ini.Set("Layout", "SnapHold", SnapHold.ToString());
         ini.Set("Layout", "HiddenTools", string.Join(",", HiddenTools));
+        ini.Set("Layout", "HidePowerTools", HidePowerTools);
         ini.Set("Layout", "OpenToolsIn", OpenToolsIn.ToString());
         ini.Set("Layout", "OpenTo", OpenTo);
         ini.Set("Layout", "LastPage", LastPage);

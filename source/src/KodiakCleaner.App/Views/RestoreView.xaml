@@ -19,7 +19,7 @@
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <StackPanel>
-                <TextBlock Text="System Restore" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Restore Points" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
                            Text="Create and remove Windows restore points, and manage Windows 11's Point-in-Time Restore snapshots." />
             </StackPanel>
@@ -28,7 +28,7 @@
         <!-- System Restore | Point-in-Time Restore -->
         <Border DockPanel.Dock="Top" Style="{StaticResource SegmentHost}" HorizontalAlignment="Left" Margin="0,0,0,16">
             <StackPanel Orientation="Horizontal">
-                <RadioButton GroupName="RestoreKind" Style="{StaticResource Segment}" Content="System Restore" IsChecked="{Binding ShowSystemRestore}" />
+                <RadioButton GroupName="RestoreKind" Style="{StaticResource Segment}" Content="Windows Restore Points" IsChecked="{Binding ShowSystemRestore}" />
                 <RadioButton GroupName="RestoreKind" Style="{StaticResource Segment}" Content="Point-in-Time Restore" IsChecked="{Binding ShowPitr}" />
             </StackPanel>
         </Border>

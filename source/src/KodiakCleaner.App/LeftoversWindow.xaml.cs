@@ -7,7 +7,11 @@ namespace KodiakCleaner.App;
 /// <summary>A leftover with a tick box.</summary>
 public sealed class LeftoverChoice : ObservableObject
 {
-    public LeftoverChoice(Leftover leftover) => Leftover = leftover;
+    public LeftoverChoice(Leftover leftover)
+    {
+        Leftover = leftover;
+        _isChecked = leftover.Confidence != LeftoverConfidence.CheckFirst; // a shortened-name match waits for a look
+    }
     public Leftover Leftover { get; }
     public string Path => Leftover.Path;
     public string Where => Leftover.Kind switch
@@ -17,7 +21,10 @@ public sealed class LeftoverChoice : ObservableObject
         LeftoverKind.StartupEntry => "Startup entry",
         _ => Leftover.Where,
     };
-    private bool _isChecked = true;
+    /// <summary>How sure the match is: Safe, Likely or Check First (audit 2026-12-24).</summary>
+    public string Sure => Leftover.ConfidenceText;
+    public bool CheckFirst => Leftover.Confidence == LeftoverConfidence.CheckFirst;
+    private bool _isChecked;
     public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
 }
 
@@ -29,7 +36,7 @@ public partial class LeftoversWindow : Window
     {
         InitializeComponent();
         Title = $"Leftovers from {programName}";
-        Subheading.Text = $"'{programName}' was uninstalled, but these were left behind. Untick anything you want to keep. " +
+        Subheading.Text = $"'{programName}' was uninstalled, but these were left behind. Untick anything you want to keep; Check First items are only a close match, so they start unticked. " +
                           "Folders and shortcuts go to the Recycle Bin, and registry keys and startup entries are backed up to a .reg file first.";
         _choices = leftovers.Select(l => new LeftoverChoice(l)).ToList();
         List.ItemsSource = _choices;

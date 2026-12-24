@@ -418,7 +418,7 @@ public static class Integration
             Page("Registry", "registry", "Open the registry scanner");
             Page("Startup", "startup", "Manage startup programs");
             Page("Duplicate Finder", "duplicates", "Find duplicate files");
-            Page("System Restore", "restore", "Manage restore points");
+            Page("Restore Points", "restore", "Manage restore points");
         }
         JumpList.SetJumpList(System.Windows.Application.Current, list);
         list.Apply();

@@ -389,8 +389,8 @@ To open Kodiak Cleaner without its window on screen, add `--tray` (or `--silent`
 | `drivehealth` | Drive Health | `settings` | Settings |
 | `wiper` | Drive Wiper | `startup` | Startup |
 | `driverbackup` | Driver Backup | `sysinfo` | System Information |
-| `drivers` | Driver Cleaner | `restore` | System Restore |
-| `duplicates` | Duplicate Finder | `taskmanager` | Task Manager |
+| `drivers` | Driver Cleaner | `restore` | Restore Points |
+| `duplicates` | Duplicate Finder | `taskmanager` | Running Programs |
 | `emptyfolders` | Empty Folders | `troubleshoot` | Troubleshooter |
 | `shredder` | File Shredder | `updatehistory` | Update History |
 | `fonts` | Fonts | `usbwriter` | USB Writer |

@@ -65,8 +65,8 @@ public sealed class MainViewModel : ObservableObject
         Pinnable.Add(new NavPage("Scheduled Tasks", "\uE823", () => ScheduledTasks, OnNavigated, key: "tasks"));
         Pinnable.Add(new NavPage("Sector Viewer", "\uE8A1", () => SectorViewer, OnNavigated, key: "sectors"));
         Pinnable.Add(new NavPage("Services", "\uE9F5", () => Services, OnNavigated, key: "services"));
-        Pinnable.Add(new NavPage("System Restore", "\uE777", () => Restore, OnNavigated, key: "restore"));
-        Pinnable.Add(new NavPage("Task Manager", "\uE7C4", () => TaskManager, OnNavigated, key: "taskmanager"));
+        Pinnable.Add(new NavPage("Restore Points", "\uE777", () => Restore, OnNavigated, key: "restore"));
+        Pinnable.Add(new NavPage("Running Programs", "\uE7C4", () => TaskManager, OnNavigated, key: "taskmanager"));
         Pinnable.Add(new NavPage("Troubleshooter", "\uEBE8", () => Troubleshooter, OnNavigated, key: "troubleshoot"));
         Pinnable.Add(new NavPage("Update History", "\uE81C", () => UpdateHistory, OnNavigated, key: "updatehistory"));
         Pinnable.Add(new NavPage("USB Writer", "\uE88E", () => UsbWriter, OnNavigated, key: "usbwriter"));

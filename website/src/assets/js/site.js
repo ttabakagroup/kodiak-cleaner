@@ -110,3 +110,18 @@
   box.querySelectorAll("[data-thanks-close]").forEach(function (b) { b.addEventListener("click", function () { box.close(); }); });
   box.addEventListener("click", function (e) { if (e.target === box) box.close(); });
 })();
+
+
+// One main download button (audit 2026-12-24): the front page's download for this computer's system is the filled one and
+// comes first. Without JavaScript, or on a phone or another system, Windows stays first as written in the page.
+(function () {
+  var row = document.querySelector("[data-os-buttons]");
+  if (!row) return;
+  var ua = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "") + " " + navigator.userAgent;
+  if (/android|iphone|ipad|ipod/i.test(ua)) return;
+  var os = /mac/i.test(ua) ? "mac" : /linux|x11|cros/i.test(ua) ? "linux" : /win/i.test(ua) ? "windows" : null;
+  var mine = os && row.querySelector('[data-os="' + os + '"]');
+  if (!mine) return;
+  row.querySelectorAll("[data-os]").forEach(function (b) { b.classList.toggle("primary", b === mine); });
+  row.insertBefore(mine, row.firstChild);
+})();

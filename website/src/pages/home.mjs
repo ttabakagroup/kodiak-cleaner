@@ -48,8 +48,8 @@ export default function home(ctx) {
     ["mass-rename.png", "Mass Rename", "Rename many files by a pattern, and undo it.", "mass-rename"],
     ["resource-watch.png", "Resource Watch", "See which programs use the most, and when.", "resource-watch"],
     ["scheduled-tasks.png", "Scheduled Tasks", "See what Windows runs on a schedule, and turn it off.", "scheduled-tasks"],
-    ["system-restore.png", "System Restore", "Restore points plus Point-in-Time Restore snapshots.", "system-restore"],
-    ["task-manager.png", "Task Manager", "What's running, what it uses, and what's holding a file.", "task-manager"],
+    ["system-restore.png", "Restore Points", "Windows restore points plus Point-in-Time Restore snapshots.", "system-restore"],
+    ["task-manager.png", "Running Programs", "What's running, what it uses, and what's holding a file.", "task-manager"],
     ["update-history.png", "Update History", "When each program and Windows update was installed, updated or removed.", "update-history"],
     ["usb-writer.png", "USB Writer", "Bootable and multi-boot USB drives in three steps.", "usb-writer"],
   ].filter(([f]) => ctx.imageSizes[f]);
@@ -75,10 +75,10 @@ export default function home(ctx) {
     <p class="center"><a class="os-badge" href="/open-source/">${icons.code}Free and Open Source · MIT License</a>${ctx.channel === "Beta" ? ` <a class="os-badge" href="/download/#windows">${icons.sparkle}Now in Beta · Windows ${esc(latest.version)}</a>` : ""}</p>
     <p class="slogan">Not a Crap Cleaner. A Cleaner App, Built Around What Matters.</p>
     <p class="lead">A small, honest cleaner for Windows, Mac and Linux. Clear out junk files, fix broken registry entries, tame start-up programs and uninstall software cleanly, with no telemetry, no ads, no upsells and no background services.</p>
-    <div class="btn-row">
-      <a class="btn primary lg" href="/download/#windows">${icons.windows}<span>Download for Windows<small>Version ${esc(latest.name)} · Free</small></span></a>
-      <a class="btn lg" href="/download/#mac">${icons.laptop}<span>Download for Mac<small>Version ${esc(macLatest.name)} · Free</small></span></a>
-      <a class="btn lg" href="/download/#linux">${icons.terminal}<span>Download for Linux<small>Version ${esc(linuxLatest.name)} · Free</small></span></a>
+    <div class="btn-row" data-os-buttons>
+      <a class="btn primary lg" data-os="windows" href="/download/#windows">${icons.windows}<span>Download for Windows<small>Version ${esc(latest.name)} · Free</small></span></a>
+      <a class="btn lg" data-os="mac" href="/download/#mac">${icons.laptop}<span>Download for Mac<small>Version ${esc(macLatest.name)} · Free</small></span></a>
+      <a class="btn lg" data-os="linux" href="/download/#linux">${icons.terminal}<span>Download for Linux<small>Version ${esc(linuxLatest.name)} · Free</small></span></a>
       <a class="btn lg" href="${cfg.repo}" rel="noopener">${icons.github}<span>View on GitHub<small>Open source, MIT License</small></span></a>
     </div>
     ${ctx.launchVideo ? `<div class="btn-row hero-video"><button class="btn" type="button" data-intro-open>${icons.play}Watch the Video</button></div>` : ""}

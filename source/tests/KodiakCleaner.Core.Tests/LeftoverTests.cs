@@ -78,6 +78,23 @@ public sealed class LeftoverFinderTests : IDisposable
     }
 
     [Fact]
+    public void Each_leftover_says_how_sure_the_match_is()
+    {
+        File("ProgramFiles/Acme/Rocket Editor/data.bin");
+        File("Roaming/Rocket Editor 3.2/settings.ini");
+        File("ProgramFiles/Rocket Editor/cache.bin");
+        Dir("ProgramFiles/RE");
+
+        var found = LeftoverFinder.FindFiles("Rocket Editor 3.2", "Acme Inc.", Path.Combine(_root, "ProgramFiles", "RE"), Places())
+            .ToDictionary(f => Path.GetRelativePath(_root, f.Path).Replace('\\', '/'), f => f.ConfidenceText);
+
+        Assert.Equal("Safe", found["ProgramFiles/RE"]);                     // the program's own install folder
+        Assert.Equal("Likely", found["ProgramFiles/Acme/Rocket Editor"]);   // publisher folder, shortened name
+        Assert.Equal("Likely", found["Roaming/Rocket Editor 3.2"]);         // the whole name
+        Assert.Equal("Check First", found["ProgramFiles/Rocket Editor"]);          // only the shortened name
+    }
+
+    [Fact]
     public void Install_location_is_used_only_inside_a_known_app_folder_and_never_when_it_is_a_root()
     {
         Dir("ProgramFiles/RE");

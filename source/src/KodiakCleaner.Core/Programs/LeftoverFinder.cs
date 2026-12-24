@@ -4,8 +4,25 @@ namespace KodiakCleaner.Core.Programs;
 
 public enum LeftoverKind { Folder, Shortcut, RegistryKey, StartupEntry }
 
+/// <summary>
+/// How sure Kodiak Cleaner is that a leftover belonged to the program (audit 2026-12-24, from reviews of other uninstallers):
+/// Safe (the program's own install folder, or a Publisher\Program folder or shortcut with its exact name), Likely (a folder
+/// with the program's exact name), Check First (a folder that only matches a shortened name, without its version or edition).
+/// Check First starts unticked.
+/// </summary>
+public enum LeftoverConfidence { Safe, Likely, CheckFirst }
+
 /// <summary>Something an uninstaller left behind. <see cref="Key"/> is set for registry keys, <see cref="Item"/> for startup entries.</summary>
-public sealed record Leftover(LeftoverKind Kind, string Path, string Where, RegistryLocation? Key = null, object? Item = null);
+public sealed record Leftover(LeftoverKind Kind, string Path, string Where, RegistryLocation? Key = null, object? Item = null,
+                              LeftoverConfidence Confidence = LeftoverConfidence.Likely)
+{
+    public string ConfidenceText => Confidence switch
+    {
+        LeftoverConfidence.Safe => "Safe",
+        LeftoverConfidence.CheckFirst => "Check First",
+        _ => "Likely",
+    };
+}
 
 /// <summary>Where to look for a program's leftover folders and shortcuts, and what must never be offered.</summary>
 public sealed record LeftoverPlaces
@@ -35,14 +52,19 @@ public static class LeftoverFinder
         var publishers = LeftoverNames.ForPublisher(publisher);
         var found = new List<Leftover>();
 
-        void Folder(string path, string where)
+        // names[0] is the program's whole name; the others drop its version, edition or 32/64-bit tag.
+        LeftoverConfidence Sure(string n, bool underPublisher) =>
+            names.Count > 0 && string.Equals(n, names[0], StringComparison.OrdinalIgnoreCase)
+                ? (underPublisher ? LeftoverConfidence.Safe : LeftoverConfidence.Likely)
+                : (underPublisher ? LeftoverConfidence.Likely : LeftoverConfidence.CheckFirst);
+        void Folder(string path, string where, LeftoverConfidence sure)
         {
-            if (Directory.Exists(path) && IsSafeFolder(path, places)) found.Add(new Leftover(LeftoverKind.Folder, Full(path), where));
+            if (Directory.Exists(path) && IsSafeFolder(path, places)) found.Add(new Leftover(LeftoverKind.Folder, Full(path), where, Confidence: sure));
         }
-        void Shortcut(string path, string where)
+        void Shortcut(string path, string where, LeftoverConfidence sure)
         {
             if (File.Exists(path) && !IsLink(path) && !IsInsideOrEqual(Full(path), places.OtherPrograms))
-                found.Add(new Leftover(LeftoverKind.Shortcut, Full(path), where));
+                found.Add(new Leftover(LeftoverKind.Shortcut, Full(path), where, Confidence: sure));
         }
 
         // The folder the program's own entry said it was installed in.
@@ -50,30 +72,31 @@ public static class LeftoverFinder
         {
             var loc = Environment.ExpandEnvironmentVariables(installLocation.Trim().Trim('"'));
             if (Path.IsPathFullyQualified(loc) && places.AppFolders.Any(a => IsInside(Full(loc), Full(a.Folder))))
-                Folder(loc, "Install folder");
+                Folder(loc, "Install folder", LeftoverConfidence.Safe);
         }
 
         foreach (var (root, where) in places.AppFolders)
             foreach (var n in names)
             {
-                Folder(Path.Combine(root, n), where);
-                foreach (var p in publishers) Folder(Path.Combine(root, p, n), where);
+                Folder(Path.Combine(root, n), where, Sure(n, false));
+                foreach (var p in publishers) Folder(Path.Combine(root, p, n), where, Sure(n, true));
             }
 
         foreach (var menu in places.StartMenus)
             foreach (var n in names)
             {
-                Folder(Path.Combine(menu, n), "Start Menu");
-                Shortcut(Path.Combine(menu, n + ".lnk"), "Start Menu");
-                foreach (var p in publishers) Folder(Path.Combine(menu, p, n), "Start Menu");
+                // A Start Menu entry named after the program only ever holds its shortcuts.
+                Folder(Path.Combine(menu, n), "Start Menu", Sure(n, true));
+                Shortcut(Path.Combine(menu, n + ".lnk"), "Start Menu", Sure(n, true));
+                foreach (var p in publishers) Folder(Path.Combine(menu, p, n), "Start Menu", Sure(n, true));
             }
 
         foreach (var desktop in places.Desktops)
             foreach (var n in names)
-                Shortcut(Path.Combine(desktop, n + ".lnk"), "Desktop");
+                Shortcut(Path.Combine(desktop, n + ".lnk"), "Desktop", Sure(n, true));
 
         // One entry per path, and nothing inside a folder that's already listed.
-        var unique = found.GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+        var unique = found.GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.OrderBy(f => f.Confidence).First()).ToList();
         return unique.Where(f => !unique.Any(o => o.Kind == LeftoverKind.Folder && !ReferenceEquals(o, f) && IsInside(f.Path, o.Path)))
                      .OrderBy(f => f.Kind).ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToList();
     }
