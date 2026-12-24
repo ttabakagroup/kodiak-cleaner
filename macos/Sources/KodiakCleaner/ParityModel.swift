@@ -150,6 +150,11 @@ extension AppModel {
     }
 
     /// Reads everything Check My Mac looks at. Slow parts (Trash, software updates) run off the main thread.
+    /// How many programs start at login (Check My Mac's Startup Programs line, and Your Results So Far).
+    nonisolated static func startupCount() -> Int {
+        Triggers.list(includeSystem: true, includeApple: false).filter { [.userAgent, .globalAgent].contains($0.kind) && $0.enabled == true }.count
+    }
+
     nonisolated static func checkup(history: [String: Cleaner.History]) -> [CheckResult] {
         var results: [CheckResult] = []
         if let startup = SystemInfo.volumes().first {
@@ -157,9 +162,7 @@ extension AppModel {
         }
         let last = history.values.map(\.lastCleaned).max().map { Date(timeIntervalSince1970: $0) }
         results.append(Checkup.lastCleaning(last, now: Date()))
-        let starting = Triggers.list(includeSystem: true, includeApple: false)
-            .filter { [.userAgent, .globalAgent].contains($0.kind) && $0.enabled == true }.count
-        results.append(Checkup.startup(starting))
+        results.append(Checkup.startup(startupCount()))
         if let (bytes, items) = Checkup.trashContents(Paths.home + "/.Trash") {
             results.append(Checkup.trash(bytes: bytes, items: items))
         }

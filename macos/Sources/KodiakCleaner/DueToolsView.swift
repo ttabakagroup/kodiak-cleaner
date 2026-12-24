@@ -14,8 +14,10 @@ extension AppModel {
         let history = settings.cleanerHistory
         Task.detached(priority: .userInitiated) {
             let found = AppModel.checkup(history: history)
+            let gains = YourResults.collect(startupOn: AppModel.startupCount())
             DueTools.record("checkup")
             await MainActor.run {
+                AppModel.shared.checkupGains = gains
                 AppModel.shared.checkupResults = found
                 AppModel.shared.checkupAt = Date()
                 AppModel.shared.checkupRunning = false

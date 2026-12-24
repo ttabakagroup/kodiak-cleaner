@@ -272,6 +272,8 @@ final class AppModel: ObservableObject {
     @Published var checkupRunning = false
     /// Check My Mac's last results (kept while the app is open).
     @Published var checkupResults: [CheckResult] = []
+    /// Your Results So Far (audit 2026-12-24): (title, detail) lines under Check My Mac's results.
+    @Published var checkupGains: [YourResults.Line] = []
     @Published var checkupAt: Date?
 
     // Triggers

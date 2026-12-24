@@ -10,6 +10,9 @@ using Microsoft.Win32;
 namespace KodiakCleaner.App.ViewModels;
 
 /// <summary>One line on Check My PC, with its button.</summary>
+/// <summary>One line of Your Results So Far.</summary>
+public sealed record ResultLine(string Title, string Detail);
+
 public sealed class CheckRow
 {
     public CheckRow(CheckResult r, Action<string> navigate)
@@ -146,6 +149,30 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
     }
 
     public ObservableCollection<CheckRow> Results { get; } = new();
+
+    /// <summary>Your Results So Far (audit 2026-12-24): space freed, startup programs and start time against the first check.</summary>
+    public ObservableCollection<ResultLine> Gains { get; } = new();
+    public bool HasGains => Gains.Count > 0;
+
+    internal static string BaselineFile => Path.Combine(Settings.Data.Reports, "Check My PC", "results-baseline.json");
+
+    private static int? _startupOn;
+
+    private static List<(string Title, string Detail)> ResultsSoFar()
+    {
+        try
+        {
+            var boot = BootTimer.Load(BootProbe.StateFile);
+            var baseline = YourResults.Load(BaselineFile);
+            if (YourResults.Remember(baseline, DateTime.Now, _startupOn, boot)) YourResults.Save(BaselineFile, baseline);
+            return YourResults.Lines(CleaningRecords.Load(CleanReports.RecordsFolder), baseline, _startupOn, boot);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ActivityLog.Write("Check My PC", $"Your Results So Far couldn't be read: {e.Message}");
+            return new();
+        }
+    }
     public ICommand CheckCommand { get; }
     public ICommand OpenReportsCommand { get; }
     private const string Tool = "Check My PC";
@@ -198,7 +225,10 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
         using var task = BackgroundTasks.Start(this, "Checking Your PC");
         try
         {
-            var results = await Task.Run(() => Collect((d, all) => task.Step(d, all)));
+            var (results, gains) = await Task.Run(() => { var r = Collect((d, all) => task.Step(d, all)); return (r, ResultsSoFar()); });
+            Gains.Clear();
+            foreach (var (title, detail) in gains) Gains.Add(new ResultLine(title, detail));
+            OnPropertyChanged(nameof(HasGains));
             Results.Clear();
             foreach (var r in PcCheckup.Order(results)) Results.Add(new CheckRow(r, _navigate));
             Summary = PcCheckup.Summary(results);
@@ -241,7 +271,8 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
             var last = CleaningRecords.Load(CleanReports.RecordsFolder).Where(r => !r.ScanOnly).Select(r => (DateTime?)r.Started).Max();
             return PcCheckup.LastCleaning(last, DateTime.Now);
         });
-        Try("Startup", () => PcCheckup.Startup(StartupManager.List().Count(i => i.Enabled)));
+        _startupOn = null;
+        Try("Startup", () => PcCheckup.Startup((_startupOn = StartupManager.List().Count(i => i.Enabled)).Value));
         // Reading restore points needs administrator rights; without them this line is left out.
         Try("Restore points", () => PcCheckup.RestorePoint(RestorePoints.List().Select(p => (DateTime?)p.Created).Max(), DateTime.Now));
         Try("Recycle Bin", () => { var (bytes, items) = RecycleBin.Query(); return PcCheckup.RecycleBin(bytes, items); });

@@ -255,6 +255,18 @@ struct CheckupView: View {
                         .kcButton(.primary).disabled(checking)
                 }
                 ForEach(results) { result in card(result) }
+                // Your Results So Far (audit 2026-12-24, as Windows and Linux): what really changed on this Mac, measured.
+                if !model.checkupGains.isEmpty {
+                    Card(title: "Your Results So Far") {
+                        ForEach(model.checkupGains) { line in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(line.title).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                                Text(line.detail).font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        Caption("Measured on this Mac: every cleaning's record, the startup programs at your first check, and the starts Boot Timer saw.")
+                    }
+                }
                 AdvancedSection {
                     HStack(spacing: 12) {
                         OpenReportsButton(tool: "Check My Mac", help: "Every check, fix and tune-up you start saves a report here")

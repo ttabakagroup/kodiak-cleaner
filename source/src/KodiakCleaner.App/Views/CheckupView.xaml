@@ -59,6 +59,26 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
+            <!-- Your Results So Far (audit 2026-12-24): what really changed on this PC, measured, so "did it help?" has an answer. -->
+            <Border Style="{StaticResource Card}" Margin="0,10,0,10" Padding="16,12" Visibility="{Binding HasGains, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Your Results So Far" Style="{StaticResource SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Gains}" Margin="0,6,0,0" views:Placeholder.Title="Nothing to Compare Yet"
+                                  views:Placeholder.Text="Results show here after a cleaning or a second check.">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource SettingTitle}" />
+                                    <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Detail}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Measured on this PC: every cleaning's report, the startup programs at your first check, and Boot Timer's timed starts."
+                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
             <!-- Full Tune-Up (Ted, 2026-12-06): every recommended fix in one click: restore point, Recycle Bin, Cleaner, registry,
                  Keep List, drives. The filled main button, last on the right. -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
