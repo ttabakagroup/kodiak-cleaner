@@ -971,7 +971,8 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
                                  $"with {DuplicateMover.ReportName} listing the copy that stayed and where each one was. Restore puts any of them back."))
                 return;
         }
-        else if (!Dialogs.Delete($"Move {TargetRun.Plural(chosen.Count, "file")} ({size}) to the Recycle Bin?")) return;
+        else if (!Dialogs.Delete($"Move {TargetRun.Plural(chosen.Count, "file")} ({size}) to the Recycle Bin?",
+                     caution: KodiakCleaner.Core.Util.RecycleBinSupport.Caution(chosen.Select(c => c.Item.File.Path)))) return;
 
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, toFolder ? "Moving Duplicates" : "Moving Files to the Recycle Bin");

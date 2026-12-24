@@ -357,7 +357,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" Margin="{Binding Indent}" HorizontalAlignment="Left">
-                                                <Button Width="22" Height="22" MinWidth="0" MinHeight="0" Padding="0" Margin="0,0,12,0" Focusable="False" BorderThickness="0" Background="Transparent"
+                                                <Button Width="24" Height="24" MinWidth="0" MinHeight="0" Padding="0" Margin="0,0,10,0" Focusable="False" BorderThickness="0" Background="Transparent"
                                                         Command="{Binding DataContext.ToggleFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                                                         ToolTip="Show or Hide Subfolders" AutomationProperties.Name="Show or Hide Subfolders">
                                                     <TextBlock Text="{Binding Arrow}" Style="{StaticResource Icon}" FontSize="10" />

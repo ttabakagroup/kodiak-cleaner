@@ -193,7 +193,8 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
     private void Add()
     {
         if (AddStartupWindow.Ask() is not { } added) return;
-        Refresh();
+        ++_refreshes;
+        Fill(StartupManager.List()); // read straight away so the new entry can be picked out below
         Selected = Items.FirstOrDefault(i => string.Equals(i.Item.FilePath, added, StringComparison.OrdinalIgnoreCase));
     }
     public ICommand DisableSelectedCommand { get; }
@@ -254,7 +255,20 @@ public sealed class StartupViewModel : ObservableObject, IUnloadWhenIdle
     private StartupItemViewModel? _selected;
     public StartupItemViewModel? Selected { get => _selected; set => Set(ref _selected, value); }
 
-    private void Refresh() => Fill(StartupManager.List());
+    private int _refreshes;
+
+    /// <summary>
+    /// Reads the entries again in the background (each one's file is checked, which can wait on a sleeping drive) and shows them,
+    /// so the window never stalls; only the newest read is shown if several overlap (audit 2026-12-24).
+    /// </summary>
+    private async void Refresh()
+    {
+        var mine = ++_refreshes;
+        List<StartupItem> list;
+        try { list = await Task.Run(StartupManager.List); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { return; }
+        if (mine == _refreshes) Fill(list);
+    }
 
     private void Fill(List<StartupItem> list)
     {

@@ -54,8 +54,8 @@ public sealed class DriveNameTests
     [Theory]
     [InlineData(0, null)]
     [InlineData(1, null)]
-    [InlineData(2, "2 Drives Selected: all 2 will be erased, one after another.")]
-    [InlineData(5, "5 Drives Selected: all 5 will be erased, one after another.")]
+    [InlineData(2, "2 drives are ticked. Both will be erased, one after another.")]
+    [InlineData(5, "5 drives are ticked. All 5 will be erased, one after another.")]
     public void Ticking_several_drives_shows_a_warning(int ticked, string? expected) =>
         Assert.Equal(expected, WipeMethods.SelectedWarning(ticked));
 

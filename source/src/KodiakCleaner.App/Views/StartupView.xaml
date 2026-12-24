@@ -7,7 +7,7 @@
             <StackPanel>
                 <TextBlock Text="Startup" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Programs that start when you sign in. Turning one off works like Task Manager's Disable and can be undone any time. Choose What Starts sets what may start, and Startup Guard keeps off a program that keeps turning itself back on." />
+                           Text="Programs that start when you sign in. Turning one off can be undone any time. Choose What Starts sets what may start, and Startup Guard keeps off a program that keeps turning itself back on." />
             </StackPanel>
         </DockPanel>
 

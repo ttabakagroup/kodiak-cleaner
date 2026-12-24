@@ -257,7 +257,8 @@ final class UsbWriterState: ObservableObject {
         Task.detached(priority: .userInitiated) {
             // The drive must still be the one that was picked (same identifier, size and name).
             let now = WipeDisks.list(protectedPaths: WipeDisks.defaultProtectedPaths(appPath: app)).disks.first { $0.id == disk.id }
-            guard let now, now.isSameDrive(as: disk) else {
+            // ...and still allowed (not the Mac's own disk, not holding the app), like Drive Wiper checks (audit 2026-12-24).
+            guard let now, now.canWipe, now.isSameDrive(as: disk) else {
                 await MainActor.run { UsbWriterState.shared.finish(jobName, image, disk, false, "The drive changed since it was listed. Refresh and pick it again.", started) }
                 return
             }

@@ -63,7 +63,7 @@ test("the FAQ covers the topics Ted asked for, with the facts from the app", () 
     "Kodiak Cleaner for Mac", "Kodiak Cleaner for Linux",
     "Command Line", "/help", "Can I Install Kodiak Cleaner Silently?", "msiexec /i KodiakCleaner-Installer.msi /quiet",
     "Can I Hide Tools I Don't Use?", "from 0.9.1 Beta", "Settings > Tools", "hide it from the sidebar",
-    "WCAG 2.1", "Text Size",
+    "WCAG 2.2", "Text Size",
     "Contact Us",
   ]) assert.ok(t.includes(s), `FAQ is missing: ${s}`);
   for (const href of ["/download/", "/donate/", "/linux/", "/mac/", "/privacy/", "/accessibility/", "/open-source/", "/command-line/", "/command-line/#installer", "/contact/", "/contact/?topic=Security"]) {

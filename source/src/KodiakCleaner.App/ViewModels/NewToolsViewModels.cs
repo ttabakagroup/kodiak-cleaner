@@ -192,7 +192,8 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
     {
         if (chosen.Count == 0) return;
         var what = chosen.Count == 1 ? $"'{chosen[0].Name}'" : $"{chosen.Count} files";
-        if (!Dialogs.Delete($"Move {what} ({ByteSize.Format(chosen.Sum(f => f.Bytes))}) to the Recycle Bin?")) return;
+        if (!Dialogs.Delete($"Move {what} ({ByteSize.Format(chosen.Sum(f => f.Bytes))}) to the Recycle Bin?",
+                caution: KodiakCleaner.Core.Util.RecycleBinSupport.Caution(chosen.Select(f => f.Path)))) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Moving Files to the Recycle Bin");
         int moved = 0, skipped = 0;

@@ -31,9 +31,29 @@ public static class PathSafety
         if (directory.Contains('%')) return false; // unexpanded environment variable
         var full = Path.GetFullPath(directory);
         int depth = Depth(full);
-        if (recursive) return depth >= 2;
+        if (recursive) return depth >= 2 && !(pattern is "*" or "*.*" && !filtered && IsWholeProfileOrSyncRoot(full));
         if (filtered && depth >= 2) return true;
         return depth >= 1 && pattern != "*" && pattern != "*.*";
+    }
+
+    /// <summary>
+    /// A whole user profile (C:\Users\Name) or a OneDrive folder itself: two levels deep, but never a folder to empty in one go
+    /// (audit 2026-12-24).
+    /// </summary>
+    public static bool IsWholeProfileOrSyncRoot(string full, string? profile = null, IEnumerable<string?>? syncRoots = null)
+    {
+        full = Path.TrimEndingDirectorySeparator(full);
+        profile ??= Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!string.IsNullOrEmpty(profile))
+        {
+            profile = Path.TrimEndingDirectorySeparator(profile);
+            var users = Path.GetDirectoryName(profile);
+            if (full.Equals(profile, StringComparison.OrdinalIgnoreCase)) return true;
+            if (users is not null && string.Equals(Path.GetDirectoryName(full), users, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        foreach (var root in syncRoots ?? new[] { Environment.GetEnvironmentVariable("OneDrive"), Environment.GetEnvironmentVariable("OneDriveConsumer"), Environment.GetEnvironmentVariable("OneDriveCommercial") })
+            if (!string.IsNullOrEmpty(root) && full.Equals(Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     /// <summary>

@@ -206,7 +206,8 @@ public static class WipeMethods
 
     /// <summary>The warning under the drive list once two or more drives are ticked (Ted, 0.8.116); null for none or one.</summary>
     public static string? SelectedWarning(int ticked) => ticked < 2 ? null
-        : $"{ticked} Drives Selected: all {ticked} will be erased, one after another.";
+        : ticked == 2 ? "2 drives are ticked. Both will be erased, one after another."
+        : $"{ticked} drives are ticked. All {ticked} will be erased, one after another.";
 
     // ---------------------------------------------------------------- Giving a drive away or selling it (Ted, 0.8.118)
     // Quick is the default, so Step 2 says which Wipe Type suits a drive that's leaving the house, for the ticked drives' types.

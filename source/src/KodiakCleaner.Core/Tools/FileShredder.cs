@@ -64,6 +64,8 @@ public static class FileShredder
         var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
         var root = Path.TrimEndingDirectorySeparator(Path.GetPathRoot(full) ?? "");
         if (full.Equals(root, StringComparison.OrdinalIgnoreCase)) return "A whole drive can't be shredded here. Use Drive Wiper.";
+        // A folder that is a link or junction: shredding "through" it would write over the folder it points to (audit 2026-12-24).
+        if (IsLinkedFolder(full)) return "That folder is a link to another folder. Shred the real folder instead.";
         foreach (var system in SystemFolders())
             if (Same(full, system) || Util.PathSafety.IsInside(full, system))
                 return "Windows and program files can't be shredded.";
@@ -73,6 +75,12 @@ public static class FileShredder
             if (Same(full, keep) || Util.PathSafety.IsInside(keep, full))
                 return $"{Path.GetFileName(Path.TrimEndingDirectorySeparator(keep))} itself can't be shredded, only the files inside it.";
         return null;
+    }
+
+    private static bool IsLinkedFolder(string path)
+    {
+        try { return Directory.Exists(path) && new DirectoryInfo(path).Attributes.HasFlag(FileAttributes.ReparsePoint); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
     private static bool Same(string a, string b) =>
@@ -107,7 +115,7 @@ public static class FileShredder
     {
         if (File.Exists(path)) return [path];
         var list = new List<string>();
-        if (!Directory.Exists(path)) return list;
+        if (!Directory.Exists(path) || IsLinkedFolder(path)) return list; // never walk into a linked folder picked directly
         var pending = new Stack<string>();
         pending.Push(path);
         while (pending.Count > 0)

@@ -256,6 +256,12 @@ public static class DriveWiper
 
         // A stopped wipe still loses its partition data, and gets the chosen format so Windows can use it again.
         status.Report(format is null ? "Removing the partition tables and boot sectors…" : $"Removing the partition data, then making a {format.PartitionStyle} drive with {format.FileSystem}…");
+        // After Stop the drive's locks are already let go: check it's still the very same drive before diskpart cleans that number.
+        if (cancelled && !StillAttached(disk))
+        {
+            ActivityLog.Write("Drive Wiper", $"Stopped erasing {disk.Name} ({ByteSize.Format(disk.Size)}, {disk.KindName}); not set up again (the drive is no longer attached as it was)");
+            throw new OperationCanceledException(ct);
+        }
         var (ok, letter, used, error) = Repartition(disk, format, status);
         ActivityLog.Write("Drive Wiper", $"{(cancelled ? "Stopped erasing" : "Erased")} {disk.Name} ({ByteSize.Format(disk.Size)}, {disk.KindName}): " +
             $"{WipeMethods.LevelName(level)}" + (chosen is null ? ", partition data only" : $" with {(fellBack ? "a random overwrite (no built-in secure erase offered)" : WipeMethods.Name(method))}") +
@@ -272,16 +278,21 @@ public static class DriveWiper
     /// so running diskpart on that number blindly could clean the wrong drive; a drive that's still there gets its partition data removed
     /// (and the chosen format) so Windows can use it, like a stopped wipe.
     /// </summary>
+    /// <summary>The same drive (number, model, serial and size) is still attached and still allowed.</summary>
+    private static bool StillAttached(WipeDisk disk)
+    {
+        try
+        {
+            return ListDisks().FirstOrDefault(d => d.Number == disk.Number) is { CanWipe: true } n
+                && n.Size == disk.Size && n.Serial == disk.Serial && n.Model == disk.Model;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or EntryPointNotFoundException or InvalidOperationException) { return false; }
+    }
+
     private static PartialWipeException StoppedPartway(WipeDisk disk, WipeLevel level, WipeMethod method, bool fellBack, bool wrote, Exception failure,
         DiskFormat? format, IProgress<string> status)
     {
-        bool stillThere;
-        try
-        {
-            stillThere = ListDisks().FirstOrDefault(d => d.Number == disk.Number) is { CanWipe: true } n
-                && n.Size == disk.Size && n.Serial == disk.Serial && n.Model == disk.Model;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or EntryPointNotFoundException or InvalidOperationException) { stillThere = false; }
+        bool stillThere = StillAttached(disk);
 
         bool setUp = false;
         DiskFormat? used = null;
@@ -435,10 +446,18 @@ public static class DriveWiper
 
     internal static (bool Ok, string Output) RunDiskpart(IEnumerable<string> lines)
     {
-        var script = Path.Combine(Path.GetTempPath(), $"KodiakCleaner-Wipe-{Environment.ProcessId}.txt");
+        var script = Path.Combine(Path.GetTempPath(), $"KodiakCleaner-Wipe-{Environment.ProcessId}-{Guid.NewGuid():N}.txt");
+        FileStream? hold = null;
         try
         {
-            File.WriteAllLines(script, lines, Encoding.ASCII); // the drive name is ASCII only (DiskFormat.SafeLabel), so every code page reads it the same
+            var bytes = Encoding.ASCII.GetBytes(string.Join("\r\n", lines) + "\r\n"); // the drive name is ASCII only (DiskFormat.SafeLabel), so every code page reads it the same
+            using (var write = new FileStream(script, FileMode.CreateNew, FileAccess.Write, FileShare.None)) write.Write(bytes);
+            // Then held open for reading only (others may read it, but not change, swap or delete it) until diskpart is done, and read
+            // back, so another program can't change the script between writing and diskpart running it as administrator (audit 2026-12-24).
+            hold = new FileStream(script, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var back = new byte[bytes.Length + 1];
+            if (hold.ReadAtLeast(back, back.Length, throwOnEndOfStream: false) != bytes.Length || !back.AsSpan(0, bytes.Length).SequenceEqual(bytes))
+                return (false, "The diskpart script was changed by another program before it could run.");
             var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "diskpart.exe"), $"/s \"{script}\"")
             {
                 UseShellExecute = false,
@@ -460,6 +479,7 @@ public static class DriveWiper
         }
         finally
         {
+            hold?.Dispose();
             try { File.Delete(script); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
     }

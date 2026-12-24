@@ -199,7 +199,8 @@ public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
     private async Task RemoveAsync()
     {
         var chosen = Found.Where(f => f.IsChecked).ToList();
-        if (!Dialogs.Delete($"Move {TargetRun.Plural(chosen.Count, "empty folder")} to the Recycle Bin?")) return;
+        if (!Dialogs.Delete($"Move {TargetRun.Plural(chosen.Count, "empty folder")} to the Recycle Bin?",
+                caution: KodiakCleaner.Core.Util.RecycleBinSupport.Caution(chosen.Select(f => f.Path)))) return;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Moving Folders to the Recycle Bin");
         int moved = 0, skipped = 0;

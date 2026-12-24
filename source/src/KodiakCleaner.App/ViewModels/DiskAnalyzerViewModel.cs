@@ -422,7 +422,7 @@ public sealed class DiskAnalyzerViewModel : ObservableObject, IPausableTask
         var entries = Targets.Where(t => t.File is not null).ToList();
         if (entries.Count == 0) return;
         var what = entries.Count == 1 ? $"{entries[0].File!.Name} ({entries[0].Size})" : $"{entries.Count} files ({ByteSize.Format(entries.Sum(e => e.Bytes))})";
-        if (!Dialogs.Delete($"Move {what} to the Recycle Bin?")) return;
+        if (!Dialogs.Delete($"Move {what} to the Recycle Bin?", caution: KodiakCleaner.Core.Util.RecycleBinSupport.Caution(entries.Select(e => e.File!.Path)))) return;
         var moved = new List<DiskEntry>();
         foreach (var entry in entries)
         {

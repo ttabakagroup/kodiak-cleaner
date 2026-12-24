@@ -368,7 +368,9 @@ public static class Integration
 
     internal static int RunSchtasks(string args, bool ignoreErrors)
     {
-        var psi = new ProcessStartInfo("schtasks.exe", args)
+        // Full System32 path (a bare name looks in the app's own folder first) and both streams read at once, with a time limit,
+        // so a long answer on standard output can't fill its pipe and hang the app (audit 2026-12-24).
+        var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"), args)
         {
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -376,8 +378,16 @@ public static class Integration
             RedirectStandardOutput = true,
         };
         using var p = Process.Start(psi)!;
-        var err = p.StandardError.ReadToEnd();
-        p.WaitForExit();
+        var output = p.StandardOutput.ReadToEndAsync();
+        var error = p.StandardError.ReadToEndAsync();
+        if (!p.WaitForExit(60_000))
+        {
+            try { p.Kill(); } catch (InvalidOperationException) { }
+            if (!ignoreErrors) throw new InvalidOperationException("Task Scheduler didn't answer within a minute.");
+            return -1;
+        }
+        var err = error.GetAwaiter().GetResult();
+        _ = output.GetAwaiter().GetResult();
         if (p.ExitCode != 0 && !ignoreErrors) throw new InvalidOperationException(err.Trim());
         return p.ExitCode;
     }

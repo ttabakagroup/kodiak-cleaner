@@ -220,8 +220,8 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" Margin="{Binding Indent}">
-                                                    <Grid Width="20">
-                                                        <Button Style="{StaticResource LinkButton}" Focusable="False" Padding="0"
+                                                    <Grid Width="24">
+                                                        <Button Style="{StaticResource LinkButton}" Focusable="False" Padding="0" MinWidth="24" MinHeight="24"
                                                                 Command="{Binding DataContext.ToggleExpandCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                                 CommandParameter="{Binding}" ToolTip="Show or hide what it started"
                                                                 Visibility="{Binding HasChildren, Converter={StaticResource BoolToVis}}">

@@ -17,7 +17,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; scroll-padding-bottom: 24px; }
+/* WCAG 2.2 Focus Not Obscured (audit 2026-12-24): the sticky header (and the page's sticky jump bar) never cover what Tab or Shift+Tab lands on. */
+html:has(.jump) { scroll-padding-top: 150px; }
+td a { display: inline-block; padding-block: 3px; } /* 24 px targets in tables (WCAG 2.2 Target Size) */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { font-size: 17px; line-height: 1.6; overflow-x: hidden; }
 img { max-width: 100%; height: auto; display: block; }
@@ -471,3 +474,6 @@ button.zoom:focus-visible { outline-offset: -4px; }
 .guide-steps h3 { margin: 4px 0 6px; font-size: 1.1rem; }
 .guide-steps ul { margin: 0 0 .6em; padding-left: 1.2em; }
 @media (max-width: 560px) { .guide-steps > li { padding: 62px 16px 12px; } .guide-steps > li::before { left: 16px; top: 16px; } }
+
+/* On a phone the jump bar wraps to several lines (about 255 px of a 700 px screen), so there it scrolls with the page instead of staying on top. */
+@media (max-width: 700px) { .jump { position: static; } html:has(.jump) { scroll-padding-top: 90px; } }

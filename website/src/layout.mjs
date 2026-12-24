@@ -126,7 +126,7 @@ ${page.body}
     </div>
     <div class="footer-bottom">
       <span>Free and <a href="/open-source/">open source</a> under the <a href="/open-source/#license">MIT License</a>. Copyright © ${cfg.copyrightYear} Ted Tabaka, Illinois, USA.</span>
-      <span>No ads and no tracking on this site or in the app. <a href="/accessibility/">Working toward WCAG 2.1 and ADA accessibility</a>.</span>
+      <span>No ads and no tracking on this site or in the app. <a href="/accessibility/">Working toward WCAG 2.2 and ADA accessibility</a>.</span>
     </div>
   </div>
 </footer>
