@@ -68,6 +68,7 @@ It is private first, local first, and built with security as a top priority. Rea
 - **Installed or portable.** Use the MSI installer or run the portable version from any folder, even a USB drive.
 - **Local first.** Settings live in a plain `KodiakCleaner.ini` file next to the program; backups, the activity log and exported reports go in `Documents\Kodiak Cleaner`. Nothing goes in AppData.
 - **No ads, no tracking.** No telemetry, analytics, crash reports or upsells. It only goes online when you ask: to check for updates, or to send a report you've read first.
+- **Snaps back where you left it.** Snap the window to a half, a quarter or a screen edge, maximize it, and restoring puts it right back in that spot, even on another screen or after closing it maximized.
 - **Your look.** Four color schemes (Honey free, Classic, Glacier and Lagoon for supporters), seven accent colors, your Windows accent or any color you pick with + (free for everyone, adjusted so text stays readable), light or dark mode.
 
 ## Download

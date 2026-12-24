@@ -163,6 +163,7 @@ ${pageHead("Features", `Everything Kodiak Cleaner can do, from everyday cleaning
       </tbody></table></div>
       <div>${shot(ctx, "appearance.png", "Appearance settings with the Honey, Classic, Glacier and Lagoon color schemes")}<p class="muted mt">The sidebar can be widened, locked with the paperclip, or collapsed to icons only. Getting Started walks you through the basics the first time.</p></div>
     </div>
+    <div class="card mt-xl reveal" id="snap-back"><span class="icon">${icons.restore}</span><h3>Snaps Back Where You Left It</h3><p>Kodiak Cleaner remembers where you snapped its window. Snap it to a half, a quarter or a screen edge, maximize it, and restoring it puts it right back in that spot, not at the size it had before you snapped it. Maximize it on another screen and it snaps the same way there, and if you close it maximized it remembers that place for next time. Windows edition.</p></div>
   </div>
 </section>
 

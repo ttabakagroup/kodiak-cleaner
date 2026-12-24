@@ -49,6 +49,7 @@ const GROUPS = [
     ["Contact and Feedback", "Send Feedback, Report a Problem, Request a Feature and Security forms.", "WML"],
     ["Recycle Bin Menu and Jump List", "Clean from the Recycle Bin's right-click menu or the taskbar.", "W"],
     ["Settings Search", "Type to find any setting.", "W"],
+    ["Snaps Back Where You Left It", "Restore the window after maximizing and it goes right back to the half, quarter or screen edge you snapped it to, on any screen.", "W"],
     ["Updates", "Check for new versions as often as you like, and optionally download and install them when you close Kodiak Cleaner. The portable version updates itself too. Checked against SHA-256.", "W"],
     ["What's New", "Shows what changed after each update.", "WML"],
   ]],
