@@ -427,6 +427,17 @@ private struct ApplicationSettings: View {
             settingsCard
         }
     }
+    // Background Work (audit 2026-12-24, as Windows Settings > Advanced > Background Work): one switch for all of it.
+    private var backgroundCard: some View {
+        Card(title: "Background Work", subtitle: "Everything Kodiak Cleaner does while it's closed: opening when you sign in, scheduled cleanings, Drive Health scans and Startup Guard.") {
+            SwitchRow(title: "Pause All Background Work", help: "Turns all of it off in one step and keeps each of your choices, so turning this off again puts everything back as it was.",
+                      isOn: Binding(get: { model.settings.pauseBackground }, set: { on in
+                          model.settings.pauseBackground = on
+                          DispatchQueue.global(qos: .userInitiated).async { if on { BackgroundPause.pause() } else { BackgroundPause.resume() } }
+                      }))
+        }
+    }
+
 
     private var backupsCard: some View {
         // Open Folder beside the title, where they're kept underneath (as Windows, Ted 2026-12-14).
@@ -469,17 +480,6 @@ private struct ApplicationSettings: View {
                     .kcButton(.secondary).help("Move them to another folder, such as another drive")
                 }
             }
-        }
-    }
-
-    // Background Work (audit 2026-12-24, as Windows Settings > Advanced > Background Work): one switch for all of it.
-    private var backgroundCard: some View {
-        Card(title: "Background Work", subtitle: "Everything Kodiak Cleaner does while it's closed: opening when you sign in, scheduled cleanings, Drive Health scans and Startup Guard.") {
-            SwitchRow(title: "Pause All Background Work", help: "Turns all of it off in one step and keeps each of your choices, so turning this off again puts everything back as it was.",
-                      isOn: Binding(get: { model.settings.pauseBackground }, set: { on in
-                          model.settings.pauseBackground = on
-                          DispatchQueue.global(qos: .userInitiated).async { if on { BackgroundPause.pause() } else { BackgroundPause.resume() } }
-                      }))
         }
     }
 
