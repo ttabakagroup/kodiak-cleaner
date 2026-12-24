@@ -318,7 +318,7 @@ struct LargeFilesView: View {
             HStack(spacing: 12) {
                 Spacer()
                 Button("Select All") { state.ticked = Set(state.files.prefix(state.limit).map(\.path)) }.kcButton(.secondary).disabled(state.files.isEmpty)
-                Button("Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
+                Button("Untick All") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
             }
             ListBox {
                 ForEach(Array(state.files.prefix(state.limit).enumerated()), id: \.element.id) { index, file in
@@ -408,7 +408,7 @@ struct EmptyFoldersView: View {
             HStack(spacing: 12) {
                 Spacer()
                 Button("Select All") { state.ticked = Set(state.folders.map(\.path)) }.kcButton(.secondary).disabled(state.folders.isEmpty)
-                Button("Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
+                Button("Untick All") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
             }
             ListBox {
                 ForEach(Array(state.folders.enumerated()), id: \.element.id) { index, folder in
@@ -524,7 +524,7 @@ struct DuplicatesView: View {
                 Button("Keep Oldest") { state.ticked = Set(FileTools.allButOne(state.groups, keep: "oldest")) }
                     .kcButton(.secondary).disabled(state.groups.isEmpty).help("Ticks every copy except the oldest in each group.")
                 }
-                Button(state.simple ? "Untick All" : "Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
+                Button("Untick All") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
             }
             ListBox {
                 ForEach(state.groups) { group in

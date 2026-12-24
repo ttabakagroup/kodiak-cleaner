@@ -7,7 +7,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Services" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Programs that run in the background without a window, many of them added by other programs. Set the ones you rarely need to Manual so they start only when asked; the old setting is backed up first. Right-click or double-click a service for its options." />
+                       Text="Programs that run in the background without a window. Set the ones you rarely need to Manual so they start only when asked; the old setting is backed up first." />
         </StackPanel>
 
         <views:GapWrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">

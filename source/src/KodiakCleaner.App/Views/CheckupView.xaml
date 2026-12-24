@@ -13,7 +13,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock Text="Check My PC" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="A quick look at the things that most often slow a PC down or put it at risk, with a button to the tool that fixes each one. Checking only reads. Full Tune-Up does every recommended fix in one click. Nothing leaves your PC." />
+                       Text="Checks what most often slows a PC down or puts it at risk, with a button to fix each one. Checking only reads; Full Tune-Up does every recommended fix." />
         </StackPanel>
 
         <Border Style="{StaticResource Card}" Margin="0,0,0,20" Padding="24,24,24,20">

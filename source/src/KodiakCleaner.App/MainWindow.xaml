@@ -304,7 +304,7 @@
         </Border>
 
         <GridSplitter x:Name="SidebarEdge" Grid.Column="0" Style="{StaticResource SidebarSplitter}" DragCompleted="SidebarEdge_DragCompleted"
-                      ToolTip="Drag to resize the sidebar" />
+                      ToolTip="Drag to resize the sidebar, or right-click for set widths" />
 
         <!-- Content -->
         <DockPanel Grid.Column="1">

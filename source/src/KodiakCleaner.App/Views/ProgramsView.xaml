@@ -32,16 +32,11 @@
                         <TextBlock Text="Repair" />
                     </StackPanel>
                 </Button>
-                <Button Command="{Binding RenameCommand}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE8AC;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                        <TextBlock Text="Rename" />
-                    </StackPanel>
-                </Button>
+                <!-- Rename is on the right-click menu only, so the toolbar keeps the everyday actions (audit 2026-12-24). -->
                 <Button Command="{Binding DeleteCommand}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                        <TextBlock Text="Delete Entry" />
+                        <TextBlock Text="Remove from List" />
                     </StackPanel>
                 </Button>
                 <Button Command="{Binding UninstallCommand}" Style="{StaticResource AccentButton}" Margin="0"
@@ -62,7 +57,7 @@
                       PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
                       SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged">
                 <!-- Right-click a program for the same actions as the buttons above. Ctrl-click and Shift-click highlight several programs
-                     (Ted, 0.8.49): Uninstall and Delete Entry act on all of them; Repair and Rename need just one. -->
+                     (Ted, 0.8.49): Uninstall and Remove from List act on all of them; Repair and Rename need just one. -->
                 <DataGrid.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Uninstall" Command="{Binding UninstallSelectedCommand}">
@@ -75,7 +70,7 @@
                             <MenuItem.Icon><TextBlock Text="&#xE8AC;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Header="Delete Entry" Command="{Binding DeleteCommand}">
+                        <MenuItem Header="Remove from List" Command="{Binding DeleteCommand}">
                             <MenuItem.Icon><TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="14" /></MenuItem.Icon>
                         </MenuItem>
                         <Separator />

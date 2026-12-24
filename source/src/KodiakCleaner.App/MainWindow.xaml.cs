@@ -19,6 +19,7 @@ public partial class MainWindow : Window
         LogoDance.Attach(Logo);
         DataContext = _vm = new MainViewModel();
         ApplySidebar();
+        AddHandler(Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler(KeepFocusInSight), handledEventsToo: true);
         SettingsViewModel.AppSizeChanged += ApplyLargeSize; // Settings > Appearance > Size (Ted, 2026-12-10)
         _vm.PropertyChanged += (_, e) =>
         {
@@ -258,7 +259,43 @@ public partial class MainWindow : Window
     private void PlaceTaskCard()
     {
         var bar = TimeGuideBar.IsVisible ? TimeGuideBar.ActualHeight : 0;
-        TaskCard.Margin = new Thickness(0, 0, 20, 20 + bar);
+        if (_taskCardAtTop)
+        {
+            TaskCard.VerticalAlignment = VerticalAlignment.Top;
+            TaskCard.Margin = new Thickness(0, 20, 20, 0);
+        }
+        else
+        {
+            TaskCard.VerticalAlignment = VerticalAlignment.Bottom;
+            TaskCard.Margin = new Thickness(0, 0, 20, 20 + bar);
+        }
+    }
+
+    private bool _taskCardAtTop;
+
+    /// <summary>
+    /// The corner task card never covers what has keyboard focus (WCAG 2.2 Focus Not Obscured, audit 2026-12-24): when Tab
+    /// reaches something under the card, the card moves to the top corner, and back down when focus is under it there.
+    /// </summary>
+    private void KeepFocusInSight(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (!TaskCard.IsVisible || e.NewFocus is not FrameworkElement focused || IsInside(focused, TaskCard) || !focused.IsVisible) return;
+        try
+        {
+            var card = TaskCard.TransformToAncestor(this).TransformBounds(new Rect(TaskCard.RenderSize));
+            var target = focused.TransformToAncestor(this).TransformBounds(new Rect(focused.RenderSize));
+            if (!card.IntersectsWith(target)) return;
+            _taskCardAtTop = !_taskCardAtTop;
+            PlaceTaskCard();
+        }
+        catch (InvalidOperationException) { } // not in this window's visual tree (a pop-up)
+    }
+
+    private static bool IsInside(DependencyObject d, DependencyObject parent)
+    {
+        for (var p = d; p is not null; p = p is Visual ? System.Windows.Media.VisualTreeHelper.GetParent(p) : LogicalTreeHelper.GetParent(p))
+            if (ReferenceEquals(p, parent)) return true;
+        return false;
     }
 
     /// <summary>
@@ -370,6 +407,30 @@ public partial class MainWindow : Window
         SidebarColumn.MaxWidth = adjustable ? Settings.MaxSidebarWidth : double.PositiveInfinity;
         SidebarColumn.Width = new GridLength(width);
         SidebarEdge.Visibility = adjustable ? Visibility.Visible : Visibility.Collapsed;
+        SidebarEdge.ContextMenu ??= SidebarEdgeMenu();
+    }
+
+    /// <summary>Right-click the sidebar's edge for set widths: a click way as well as dragging (WCAG 2.2 Dragging Movements, audit 2026-12-24).</summary>
+    private System.Windows.Controls.ContextMenu SidebarEdgeMenu()
+    {
+        var menu = new System.Windows.Controls.ContextMenu();
+        void Add(string header, double width)
+        {
+            var item = new System.Windows.Controls.MenuItem { Header = header };
+            item.Click += (_, _) => SetSidebarWidth(width);
+            menu.Items.Add(item);
+        }
+        Add("Narrow", Settings.MinSidebarWidth);
+        Add("Normal", Settings.DefaultSidebarWidth);
+        Add("Wide", Settings.MaxSidebarWidth);
+        return menu;
+    }
+
+    private void SetSidebarWidth(double width)
+    {
+        Settings.Current.SidebarWidth = (int)Math.Round(Math.Clamp(width, Settings.MinSidebarWidth, Settings.MaxSidebarWidth));
+        Settings.Current.Save();
+        ApplySidebar();
     }
 
     private void SidebarEdge_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)

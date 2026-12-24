@@ -189,7 +189,7 @@
                                             <Border Width="18" Height="{Binding Height}" VerticalAlignment="Bottom" Background="{DynamicResource Accent}"
                                                     CornerRadius="3,3,0,0" />
                                         </Grid>
-                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

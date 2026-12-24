@@ -15,7 +15,7 @@ export default function home(ctx) {
     ["lock", "Local First", "Settings and backups are plain files on your own PC. Nothing is kept in the cloud."],
     ["shield", "No Ads, No Tracking", "No telemetry, analytics, crash reports or upsells. It only goes online when you ask: to check for updates, or to send a report you've read first."],
     ["terminal", "Now on Mac and Linux", "Kodiak Cleaner for Mac and Kodiak Cleaner for Linux clean junk, caches and browser data, and show everything that starts by itself."],
-    ["palette", "Your Look", "Honey, Classic, Glacier and Lagoon color schemes, accent colors for everyone, and light or dark mode."],
+    ["palette", "Your Look", "Honey for everyone, plus Classic, Glacier and Lagoon for Supporters. Accent colors and light or dark mode for everyone."],
   ];
 
   // Screens people ask about most, A to Z.

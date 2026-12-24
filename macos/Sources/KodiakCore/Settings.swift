@@ -164,6 +164,8 @@ public struct AppSettings: Codable, Equatable {
     /// Safe Mode (Ted 2026-12-20, as Windows 0.9.78 [Safe Mode] Always / AfterCrashes).
     public var startInSafeMode = false
     public var safeModeAfterCrashes = true
+    /// Pause All Background Work (audit 2026-12-24, as Windows [Advanced] PauseBackground; rules in BackgroundPause.swift).
+    public var pauseBackground = false
     public var gameModeFullScreen = true
     public var gameModeStores = true
     public var gameModeAlways: [String] = []
@@ -380,6 +382,7 @@ public struct AppSettings: Codable, Equatable {
         gameMode = get(.gameMode, d.gameMode)
         startInSafeMode = get(.startInSafeMode, d.startInSafeMode)
         safeModeAfterCrashes = get(.safeModeAfterCrashes, d.safeModeAfterCrashes)
+        pauseBackground = get(.pauseBackground, d.pauseBackground)
         gameModeFullScreen = get(.gameModeFullScreen, d.gameModeFullScreen)
         gameModeStores = get(.gameModeStores, d.gameModeStores)
         gameModeAlways = GameMode.clean(get(.gameModeAlways, d.gameModeAlways))

@@ -93,6 +93,9 @@ public static class ScheduledTaskTools
         string xml;
         try { xml = File.ReadAllText(Backups.PathOf(backup)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return "The backup file can't be read: " + e.Message; }
+        if (ScheduledTaskBackups.RunsPrivileged(xml) && !ScheduledTaskBackups.IsRecorded(backup, xml))
+            return "This task would run with full control of the PC, and its backup wasn't saved by Kodiak Cleaner or has changed since, so it isn't restored here. " +
+                   "If you trust it, open Task Scheduler and choose Import Task.";
         if (current is not null && BackUp(current, ScheduledTaskBackups.BeforeRestore) is { } problem)
             return "Not restored, because the task there now couldn't be backed up first: " + problem;
         try

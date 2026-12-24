@@ -45,6 +45,10 @@ public static class Dialogs
         return i < 0 ? cancelButton : i;
     }
 
+    /// <summary>A prompt with its own buttons (left to right); returns the index of the one clicked, or <paramref name="cancelButton"/> for Esc.</summary>
+    public static int Choose(MessageKind kind, string title, string message, string[] buttons, int defaultButton, int cancelButton, string? caution = null) =>
+        Show(kind, title, message, caution, buttons, defaultButton, cancelButton);
+
     public static bool Confirm(string message, string? title = null) =>
         Show(MessageKind.Question, title ?? "Please Confirm", message, null, YesNo, 1, 0) == 1;
 

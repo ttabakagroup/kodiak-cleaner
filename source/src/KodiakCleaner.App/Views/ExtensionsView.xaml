@@ -22,6 +22,13 @@
                         <TextBlock Text="Refresh" />
                     </StackPanel>
                 </Button>
+                <!-- The page's main button (audit 2026-12-24): turns off the highlighted extensions. -->
+                <Button Command="{Binding TurnOffCommand}" ToolTip="Turn off the highlighted extensions (Ctrl-click and Shift-click pick several)" Style="{StaticResource AccentButton}" Margin="12,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Turn Off Selected" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
             <local:SearchBox Text="{Binding Filter}" Placeholder="Search by name or browser" />
         </DockPanel>

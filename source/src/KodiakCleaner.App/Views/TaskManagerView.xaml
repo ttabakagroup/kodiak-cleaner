@@ -62,7 +62,7 @@
             <StackPanel>
                 <TextBlock Text="Task Manager" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="What's running and what it uses: processes and what started them, network connections, and which program is holding a file open. Numbers update every 2 seconds while this page is open; Update Speed changes that." />
+                           Text="What's running and what it uses: programs and what started them, network connections, and which program is holding a file open." />
             </StackPanel>
         </DockPanel>
 

@@ -39,7 +39,7 @@ public sealed class WipeGiveAwayTests
     public void The_tip_covers_only_the_ticked_types()
     {
         var hdd = WipeMethods.GiveAwayAdvice([MediaKind.HardDrive]);
-        Assert.Contains("Hard drives: choose Secure (DoD 3 Passes is plenty), or at least Thorough.", hdd);
+        Assert.Contains("Hard drives: choose Secure (3 Passes is plenty), or at least Thorough.", hdd);
         Assert.DoesNotContain("SSD", hdd);
         Assert.DoesNotContain("Flash", hdd);
         Assert.EndsWith("Quick is only for drives you're keeping: it leaves the old files recoverable.", hdd);

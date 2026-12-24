@@ -201,6 +201,7 @@ public partial class App : Application
         if (scheduledNotice is null && openMode == OpenMode.Window && MainWindowSize.Opening() is { } opening) LoadingSplash.Show(opening);
         // Screen readers get a name for every control that has none of its own (WCAG 2.1, 2026-10-24 audit).
         Views.AccessibleNames.Register();
+        Views.ColumnHeaderMenu.Register();
         TextScale.Register();
         Views.CardLight.Register(); // Liquid Glass light that follows the pointer (Window Style, Ted 2026-12-19)
         Views.MotionFx.Register(); // page, pop-up, switch and button motion (Ted, 2026-12-06), gated by Motion.Enabled

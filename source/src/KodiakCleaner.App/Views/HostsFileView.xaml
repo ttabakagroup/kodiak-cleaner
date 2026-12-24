@@ -6,7 +6,7 @@
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Windows' hosts file sends a website's name to an address you choose before asking the internet. Point a name at 0.0.0.0 to block it everywhere on this PC, or at a computer on your network. Every change copies the old file first." />
+                       Text="Block a website everywhere on this PC, or point its name at a computer on your network. The old hosts file is copied before every change." />
         </StackPanel>
 
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,12">

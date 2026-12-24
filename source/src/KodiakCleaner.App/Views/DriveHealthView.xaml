@@ -32,7 +32,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Drive Health" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="See how healthy each drive is, what it says about itself, and whether it's time to replace it. Every check is kept in the drive's history, and a report is saved whenever a drive should be replaced. Nothing is written to your drives." />
+                       Text="See how healthy each drive is and whether it's time to replace it. Every check is kept in the drive's history, and nothing is written to your drives." />
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">

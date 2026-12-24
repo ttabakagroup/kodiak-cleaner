@@ -27,10 +27,20 @@ public static class NewStartupWatch
 
     /// <summary>True for Kodiak Cleaner's own entries (Clean on Startup and the like), which never pop up. Other Kodiak apps are
     /// checked by their signature details in <see cref="KeepListTools.AllowedWithoutAsking"/>.</summary>
-    private static bool IsOurs(StartupItem i) =>
-        i.Name.StartsWith(AppInfo.ShortName, StringComparison.OrdinalIgnoreCase) || // every channel's ("Kodiak Cleaner Dev AutoClean")
-        (i.Command.Contains(Integration.ExePath, StringComparison.OrdinalIgnoreCase) ||
-        i.Command.Contains(Integration.LaunchPath, StringComparison.OrdinalIgnoreCase));
+    /// The program that runs must be this copy's own exe (or its launcher): a name that merely starts with "Kodiak Cleaner", or a
+    /// command that only mentions our path somewhere, is checked like any other entry (audit 2026-12-24).
+    private static bool IsOurs(StartupItem i)
+    {
+        var exe = KodiakCleaner.Core.Util.CommandLine.Split(i.Command).Executable;
+        return SamePath(exe, Integration.ExePath) || SamePath(exe, Integration.LaunchPath);
+    }
+
+    private static bool SamePath(string a, string b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) return false;
+        try { return string.Equals(Path.GetFullPath(Environment.ExpandEnvironmentVariables(a)), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
+    }
 
     private static async Task CheckAsync()
     {

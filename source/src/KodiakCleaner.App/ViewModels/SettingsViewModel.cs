@@ -1356,10 +1356,28 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Apply(value, v => { S.RecycleBinOlderThan24h = v; _cleanerOptionsChanged(); OnPropertyChanged(nameof(KeepsRecentFiles)); });
     }
 
-    public bool PromptRegistryBackup
+    public bool PauseBackground
     {
-        get => S.PromptRegistryBackup;
-        set => Apply(value, v => S.PromptRegistryBackup = v);
+        get => S.PauseBackground;
+        set
+        {
+            Apply(value, v =>
+            {
+                S.PauseBackground = v;
+                var left = Integration.SetBackgroundPaused(v);
+                PauseBackgroundNote = left == 0 ? "" :
+                    $"{left} of Kodiak Cleaner's tasks need administrator rights to change. Use Restart as Administrator, then switch this again.";
+            });
+            OnPropertyChanged(nameof(PauseBackgroundNote));
+        }
+    }
+
+    public string PauseBackgroundNote { get; private set; } = "";
+
+    public bool AllowSkippingRegistryBackup
+    {
+        get => S.AllowSkippingRegistryBackup;
+        set => Apply(value, v => S.AllowSkippingRegistryBackup = v);
     }
 
     public bool AlwaysShowTrayIcon

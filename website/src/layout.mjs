@@ -10,7 +10,7 @@ export const NAV = [
   { id: "mac", href: "/mac/", label: "Mac" },
   { id: "download", href: "/download/", label: "Download" },
   { id: "changelog", href: "/changelog/", label: "Changelog" },
-  { id: "archive", href: "/archive/", label: "Archive" },
+  // Archive (older versions) lives in the footer only, so the top menu keeps to what most visitors want (audit 2026-12-24).
   { id: "contact", href: "/contact/", label: "Contact Us" },
   { id: "donate", href: "/donate/", label: "Support", cls: "nav-donate" },
 ];

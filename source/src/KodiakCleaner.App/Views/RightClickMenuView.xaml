@@ -7,7 +7,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Right-Click Menu Cleanup" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="The entries programs add when you right-click a file, a folder, the desktop or a drive (in Windows 11, under Show More Options). Turn off the ones you never use; nothing is deleted, and every change is backed up first." />
+                       Text="The entries programs add to the right-click menu. Turn off the ones you never use; nothing is deleted, and every change is backed up first." />
         </StackPanel>
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
@@ -21,6 +21,14 @@
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Open Backups" />
+                </StackPanel>
+            </Button>
+            <!-- The page's main button, filled and last on the right (audit 2026-12-24): turns off the highlighted entries. -->
+            <Button DockPanel.Dock="Right" Command="{Binding TurnOffCommand}" Style="{StaticResource AccentButton}" Margin="12,0,0,0"
+                    ToolTip="Turn off the highlighted entries (Ctrl-click and Shift-click pick several). Every change is backed up first.">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Turn Off Selected" />
                 </StackPanel>
             </Button>
             <Button DockPanel.Dock="Right" Command="{Binding RefreshCommand}" Margin="0">

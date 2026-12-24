@@ -7,7 +7,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="USB Writer" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Turn a USB drive or memory card into a Windows or Linux installer or rescue drive from an ISO or IMG file, put several ISOs on one drive, copy a whole drive, or save one as an image file. The drive is erased first." />
+                       Text="Turn a USB drive or memory card into a Windows or Linux installer or rescue drive from an ISO or IMG file. The drive is erased first." />
         </StackPanel>
         <local:UsbDrivesTab />
     </DockPanel>

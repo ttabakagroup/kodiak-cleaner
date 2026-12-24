@@ -37,6 +37,13 @@ public sealed class Settings
     public static string FilePath => Path.Combine(InstallKinds.SettingsFolder(Integration.Kind, Folder,
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Integration.PackageFamilyName), "KodiakCleaner.ini");
 
+    /// <summary>A whole copy of the last save, for when the PC lost power mid-save (<see cref="SettingsFile.LooksCutOff"/>).</summary>
+    public static string LastGoodPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "Kodiak Cleaner", "KodiakCleaner.ini.last");
+
+    /// <summary>True when the settings file was found cut off at start and the last good copy was used.</summary>
+    public static bool Recovered { get; private set; }
+
     /// <summary>
     /// Backups and logs: Documents\Kodiak Cleaner for an installed copy (AppData\Local\Kodiak Cleaner if Documents can't be
     /// written), the folder beside KodiakCleaner.exe for a portable copy (Ted, 0.8.36).
@@ -480,7 +487,14 @@ public sealed class Settings
     // [Advanced]
     public bool TempOlderThan24h { get; set; } = true;
     public bool RecycleBinOlderThan24h { get; set; }
-    public bool PromptRegistryBackup { get; set; } = true;
+    /// <summary>
+    /// Off (the default): every registry fix is backed up first, no question asked. On: each fix asks first, with Back Up and Fix as
+    /// the default, so a backup is never skipped without a prompt (Ted, 2026-12-24; replaces Ask Whether to Back Up, which was on).
+    /// </summary>
+    public bool AllowSkippingRegistryBackup { get; set; }
+
+    /// <summary>Settings › Advanced › Background Work (audit 2026-12-24): every task and sign-in entry is off, each choice kept.</summary>
+    public bool PauseBackground { get; set; }
     public bool MinimizeToTray { get; set; }
     public bool CloseToTray { get; set; }
     /// <summary>Clicking the Tray Icon (Ted, 2026-12-19): what a click on the icon does (minimize or close the open window, and so on).</summary>
@@ -561,6 +575,7 @@ public sealed class Settings
     private void ShareOwnFolders()
     {
         KodiakCleaner.Core.Cleaning.OwnFolders.AlsoClean = AlsoClean.ToList();
+        KodiakCleaner.Core.Cleaning.OwnFolders.RunningAsAdmin = Elevation.IsAdministrator;
         KodiakCleaner.Core.Cleaning.OwnFolders.NeverClean = NeverClean.ToList();
     }
 
@@ -574,9 +589,10 @@ public sealed class Settings
     public static void Load()
     {
         var s = new Settings();
-        var read = SettingsFile.Read(FilePath);
+        var read = SettingsFile.Read(FilePath, lastGood: LastGoodPath);
         if (read.Ok) s.Read(IniFile.Parse(read.Text));
         LoadProblem = read.Ok ? null : read.Problem;
+        Recovered = read.Recovered;
         Current = s;
     }
 
@@ -586,7 +602,7 @@ public sealed class Settings
     /// </summary>
     public static List<KodiakCleaner.Core.Util.PausedSetting> LoadSafe(IniFile? worked)
     {
-        var read = SettingsFile.Read(FilePath);
+        var read = SettingsFile.Read(FilePath, lastGood: LastGoodPath);
         if (!read.Ok) return [];
         var ini = IniFile.Parse(read.Text);
         var paused = KodiakCleaner.Core.Util.SafeMode.Pause(ini, KodiakCleaner.Core.Util.SafeMode.WindowsItems, worked);
@@ -614,7 +630,7 @@ public sealed class Settings
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!); // the Store copy's LocalState folder, normally there already
             // Locked while written, so a copy starting at the same moment never reads a half-written file (SettingsFile).
             SettingsFile.Write(FilePath, Write().Serialize(
-                "Kodiak Cleaner settings. Edit with Kodiak Cleaner closed; unknown or invalid values fall back to defaults."));
+                "Kodiak Cleaner settings. Edit with Kodiak Cleaner closed; unknown or invalid values fall back to defaults."), lastGood: LastGoodPath);
             SaveError = null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -905,7 +921,8 @@ public sealed class Settings
 
         TempOlderThan24h = ini.GetBool("Advanced", "TempOlderThan24h", TempOlderThan24h);
         RecycleBinOlderThan24h = ini.GetBool("Advanced", "RecycleBinOlderThan24h", RecycleBinOlderThan24h);
-        PromptRegistryBackup = ini.GetBool("Advanced", "PromptRegistryBackup", PromptRegistryBackup);
+        AllowSkippingRegistryBackup = ini.GetBool("Advanced", "AllowSkippingRegistryBackup", AllowSkippingRegistryBackup);
+        PauseBackground = ini.GetBool("Advanced", "PauseBackground", PauseBackground);
         MinimizeToTray = ini.GetBool("Advanced", "MinimizeToTray", MinimizeToTray);
         CloseToTray = ini.GetBool("Advanced", "CloseToTray", CloseToTray);
         TrayClick = KodiakCleaner.Core.Util.TrayClickOption.ParseClick(ini.Get("General", "TrayClick"));
@@ -1133,7 +1150,8 @@ public sealed class Settings
 
         ini.Set("Advanced", "TempOlderThan24h", TempOlderThan24h);
         ini.Set("Advanced", "RecycleBinOlderThan24h", RecycleBinOlderThan24h);
-        ini.Set("Advanced", "PromptRegistryBackup", PromptRegistryBackup);
+        ini.Set("Advanced", "AllowSkippingRegistryBackup", AllowSkippingRegistryBackup);
+        ini.Set("Advanced", "PauseBackground", PauseBackground);
         ini.Set("Advanced", "MinimizeToTray", MinimizeToTray);
         ini.Set("Advanced", "CloseToTray", CloseToTray);
         ini.Set("General", "TrayClick", TrayClick.ToString());

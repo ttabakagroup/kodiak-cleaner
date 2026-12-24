@@ -28,7 +28,7 @@
             <StackPanel Margin="0,0,16,0">
                 <TextBlock Text="Duplicate Finder" Style="{StaticResource PageTitle}" />
                 <TextBlock Style="{StaticResource PageSubtitle}"
-                           Text="Finds identical files, and with In-Depth also files that are alike. Only files with the same SHA-256 can be ticked, one copy of each is always kept, and removed copies go to the Recycle Bin or a folder you choose. What to remove is always your choice." />
+                           Text="Finds identical files, and files that are alike with In-Depth. One copy of each is always kept, and removed copies go to the Recycle Bin or a folder you choose." />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <!-- Simple and Advanced (one-click audit, Ted 2026-12-06), as in USB Writer. -->

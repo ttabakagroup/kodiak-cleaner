@@ -59,6 +59,7 @@ public sealed partial class SettingsViewModel
         }
         if (PickFolder("Choose a Folder to Clean") is not { } path) return;
         if (OwnFolders.Refusal(path, AppContext.BaseDirectory, Settings.Data.Root) is { } why) { OwnFoldersNote = why; return; }
+        if (OwnFolders.RunningAsAdmin && OwnFolders.AdminRefusal(path) is { } adminWhy) { OwnFoldersNote = adminWhy; return; }
         if (OwnFolders.IsProtected(path, S.NeverClean))
         {
             OwnFoldersNote = "That folder is in Never Clean below. Remove it there first.";

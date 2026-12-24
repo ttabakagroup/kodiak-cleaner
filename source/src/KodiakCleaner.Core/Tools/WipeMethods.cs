@@ -247,7 +247,7 @@ public static class WipeMethods
         {
             MediaKind.FlashDrive => "Flash drives and memory cards: choose Secure. For top-secret data, physically destroy them instead.",
             MediaKind.Ssd => "SSDs and NVMe SSDs: choose Thorough or Secure; both run the drive's Built-In Secure Erase.",
-            _ => "Hard drives: choose Secure (DoD 3 Passes is plenty), or at least Thorough.",
+            _ => "Hard drives: choose Secure (3 Passes is plenty), or at least Thorough.",
         }).Order(StringComparer.Ordinal).ToList();
         lines.Add("Quick is only for drives you're keeping: it leaves the old files recoverable.");
         return string.Join("\n", lines);
@@ -281,8 +281,8 @@ public static class WipeMethods
     public static string Name(WipeMethod m) => m switch
     {
         WipeMethod.Zeros => "1 Pass (Zeros)",
-        WipeMethod.Dod3 => "DoD 3 Passes",
-        WipeMethod.Dod7 => "DoD 7 Passes",
+        WipeMethod.Dod3 => "3 Passes",
+        WipeMethod.Dod7 => "7 Passes",
         WipeMethod.Pass30 => "30 Passes",
         _ => "Built-In Secure Erase",
     };

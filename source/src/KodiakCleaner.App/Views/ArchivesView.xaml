@@ -174,7 +174,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Archives and Discs" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Look inside archives (ZIP, 7Z, RAR and more), disc images (ISO, BIN/CUE, VHD and more) and Windows images (WIM, ESD, SWM): take files out, add, change or delete them, or save as another format. Files only change when you click Save. Burn, Write to USB and Mount hand the open image to Disc Burner, USB Writer and Virtual Drives." />
+                       Text="Open archives, disc images and Windows images to take files out, change them or save them as another format. Nothing changes until you click Save." />
         </StackPanel>
 
         <!-- Busy: what is happening, how far along, Cancel. -->

@@ -222,7 +222,7 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
         }
     }
 
-    /// <summary>Delete Entry: every highlighted program, after one confirm, each backed up first.</summary>
+    /// <summary>Remove from List (was Delete Entry): every highlighted program, after one confirm, each backed up first.</summary>
     private void DeleteEntries()
     {
         var items = Highlighted.ToList();
@@ -230,11 +230,11 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
         if (items.FirstOrDefault(i => SelfGuard.IsKodiakCleaner(i.Program)) is { } self)
         {
             items = items.Where(i => i != self).ToList();
-            SelfGuard.Explain($"Kodiak Cleaner's own entry can't be deleted here{(items.Count > 0 ? "; the others are next" : "")}.");
+            SelfGuard.Explain($"Kodiak Cleaner's own entry can't be removed here{(items.Count > 0 ? "; the others are next" : "")}.");
             if (items.Count == 0) return;
         }
-        var question = items.Count == 1 ? $"Delete '{items[0].Name}' from the programs list?\n\n"
-            : $"Delete these {items.Count} entries from the programs list?\n\n" +
+        var question = items.Count == 1 ? $"Remove '{items[0].Name}' from the programs list?\n\n"
+            : $"Remove these {items.Count} entries from the programs list?\n\n" +
               string.Join("\n", items.Take(15).Select(i => "• " + i.Name)) + (items.Count > 15 ? "\n…" : "") + "\n\n";
         if (!Dialogs.Delete(question +
                              "Use this only for leftovers whose uninstaller is gone. It removes the entry without uninstalling, " +
@@ -353,7 +353,7 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
         try { proc = ProgramInventory.StartUninstall(program); }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or FileNotFoundException)
         {
-            return $"'{name}' wasn't uninstalled: its uninstaller couldn't start ({e.Message}). If it's gone, use Delete Entry.";
+            return $"'{name}' wasn't uninstalled: its uninstaller couldn't start ({e.Message}). If it's gone, use Remove from List.";
         }
         if (proc is null) return $"'{name}' wasn't uninstalled: it has no uninstaller.";
         Summary = $"{prefix}Waiting for the '{name}' uninstaller to finish…";

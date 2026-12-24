@@ -40,7 +40,7 @@ function ready(cfg) {
   return Boolean(cfg.siteKey && cfg.secret && cfg.resendKey && cfg.to);
 }
 
-// Turns Resend's refusal into a plain explanation (shown on the form, so Ted can see what to fix).
+// Turns Resend's refusal into a plain explanation for the Cloudflare log, so Ted can see what to fix (never shown on the form).
 export function explainMailError(status, body) {
   const detail = String((body && (body.message || body.error)) || "").slice(0, 200);
   if (status === 401 || /api key/i.test(detail)) return "the Resend API key was refused. Check RESEND_API_KEY in Cloudflare.";
@@ -115,7 +115,7 @@ export async function onRequestPost(context) {
   } catch (err) {
     // Never let a crash turn into Cloudflare's HTML error page; the form needs JSON.
     console.error("Contact form error:", err && err.stack ? err.stack : err);
-    return json({ ok: false, code: "server_error", error: `Your message couldn't be sent (${String(err && err.message || err).slice(0, 150)}). Please try again in a few minutes.` });
+    return json({ ok: false, code: "server_error", error: "Your message couldn't be sent. Please try again in a few minutes." });
   }
 }
 
@@ -150,8 +150,9 @@ async function handlePost({ request, env }) {
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    console.error("Resend refused the message:", res.status, JSON.stringify(body));
-    return json({ ok: false, code: "mail_failed", error: `Your message couldn't be sent: ${withDetail(res.status, body)} Please try again in a few minutes.` });
+    // The reason (which key or domain to fix) goes to the Cloudflare log only, never to the public form (audit 2026-12-24).
+    console.error("Resend refused the message:", res.status, withDetail(res.status, body), JSON.stringify(body));
+    return json({ ok: false, code: "mail_failed", error: "Your message couldn't be sent. Please try again in a few minutes." });
   }
 
   return json({ ok: true });

@@ -439,6 +439,13 @@ public static class Integration
         }
         var s = Settings.Current;
         TryQuietly(MoveFromOtherChannels);
+        if (s.PauseBackground)
+        {
+            // Background Work is paused: keep it all off (an update or another copy may have put something back), and touch nothing else.
+            SetBackgroundPaused(true);
+            RecycleBinMenuWatch.Start();
+            return;
+        }
         TryQuietly(() => SetCleanOnStartup(s.CleanOnStartup));
         TryQuietly(() => SetStartWithWindows(s.StartWithWindows));
         // Start as Administrator Without Asking: puts the no-prompt task back if something removed it (checked only when it's on).
@@ -462,6 +469,42 @@ public static class Integration
         TryQuietly(TaskManagerTools.Sync); // Ctrl+Shift+Esc follows a moved installed copy
         TryQuietly(TaskManagerTools.UpdateListening); // remembered priorities and the CPU readout by the clock
         RecycleBinMenuWatch.Start(); // puts the entry back if another program removes it while Kodiak Cleaner runs (Ted, 2026-12-05)
+    }
+
+    /// <summary>
+    /// Settings › Advanced › Pause All Background Work (audit 2026-12-24). On: the sign-in entries (Start With Windows, Clean When
+    /// Windows Starts) are removed and every task in Kodiak Cleaner's Task Scheduler folder is turned off, except the one that
+    /// opens it as administrator without asking (it only runs when the person opens Kodiak Cleaner). The settings themselves are
+    /// kept. Off: everything is put back from the settings (<see cref="SyncAll"/>), and the turned-off tasks are turned on.
+    /// Returns how many tasks couldn't be changed (those made as administrator, while this copy isn't).
+    /// </summary>
+    public static int SetBackgroundPaused(bool paused)
+    {
+        if (paused)
+        {
+            TryQuietly(() => SetStartWithWindows(false));
+            TryQuietly(() => SetCleanOnStartup(false));
+        }
+        var left = 0;
+        try
+        {
+            var service = TaskService();
+            if (service is not null)
+            {
+                dynamic folder = service.GetFolder("\\" + AppInfo.Id);
+                foreach (dynamic task in folder.GetTasks(1))
+                {
+                    string name = task.Name;
+                    if (string.Equals(name, "SkipUAC", StringComparison.OrdinalIgnoreCase)) continue;
+                    try { if ((bool)task.Enabled == paused) task.Enabled = !paused; }
+                    catch (Exception e) when (e is UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { left++; }
+                }
+            }
+        }
+        catch (System.Runtime.InteropServices.COMException) { } // no folder yet: nothing scheduled
+        if (!paused) SyncAll();
+        KodiakCleaner.Core.Util.ActivityLog.Write("Settings", paused ? "Background work paused" : "Background work back on");
+        return left;
     }
 
     /// <summary>

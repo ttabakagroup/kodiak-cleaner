@@ -37,7 +37,7 @@ public static class OwnFolders
 
     /// <summary>One Cleaner item per Also Clean folder, in the Your Own Folders group, A to Z by folder name.</summary>
     public static IEnumerable<CleanTarget> Targets() => AlsoClean
-        .Where(f => Refusal(f.Path) is null)
+        .Where(f => Refusal(f.Path) is null && (!RunningAsAdmin || AdminRefusal(f.Path) is null))
         .OrderBy(f => Name(f), StringComparer.CurrentCultureIgnoreCase)
         .Select(f => new CleanTarget
         {
@@ -93,6 +93,34 @@ public static class OwnFolders
             return "That folder holds Kodiak Cleaner's backups, logs and reports.";
         var why = Tools.FileShredder.Refusal(full, appFolder: appFolder);
         return why?.Replace("shredded", "cleaned", StringComparison.Ordinal).Replace("Use Drive Wiper.", "", StringComparison.Ordinal).Trim();
+    }
+
+    /// <summary>
+    /// Set by the app: this copy runs as administrator. The settings file can be shared by everyone on the PC (an installed copy
+    /// keeps it beside KodiakCleaner.exe, and every user may change it), so an Also Clean folder that someone without administrator
+    /// rights added must not let an administrator's Cleaner delete files that person couldn't (audit 2026-12-24).
+    /// </summary>
+    public static bool RunningAsAdmin { get; set; }
+
+    /// <summary>
+    /// Why the Cleaner skips an Also Clean folder while it runs as administrator, or null: ProgramData (shared app data) and other
+    /// people's profiles are left alone. The person's own profile and other folders still work.
+    /// </summary>
+    public static string? AdminRefusal(string? path, string? programData = null, string? usersFolder = null, string? ownProfile = null)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return "That isn't a full folder path.";
+        string full;
+        try { full = Normalize(path); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return "That isn't a full folder path."; }
+        programData ??= Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        ownProfile ??= Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        usersFolder ??= string.IsNullOrEmpty(ownProfile) ? null : System.IO.Path.GetDirectoryName(Normalize(ownProfile));
+        if (!string.IsNullOrEmpty(programData) && (Same(full, programData) || PathSafety.IsInside(full, programData)))
+            return "Kodiak Cleaner is running as administrator, so it leaves ProgramData alone. Run it without administrator rights to clean this folder.";
+        if (!string.IsNullOrEmpty(usersFolder) && PathSafety.IsInside(full, usersFolder) &&
+            !(string.IsNullOrEmpty(ownProfile) || Same(full, ownProfile) || PathSafety.IsInside(full, ownProfile)))
+            return "Kodiak Cleaner is running as administrator, so it leaves other people's folders alone. They can add this folder themselves.";
+        return null;
     }
 
     /// <summary>Why a folder can't be added to Never Clean, or null. Any real full path works.</summary>

@@ -53,7 +53,7 @@ public class SettingsAuditTests
     /// </summary>
     [Theory]
     [InlineData("advancedPage", "Administrator Rights", "Always Start as Administrator", "Start as Administrator Without Asking")]
-    [InlineData("applicationPage", "Registry Backups", "Ask Whether to Back Up Registry Fixes", "Back Up the Registry Now")]
+    [InlineData("applicationPage", "Registry Backups", "Let Me Skip the Registry Backup", "Back Up the Registry Now")]
     [InlineData("commandlinePage", "Command Line Settings", "Run Kodiak Cleaner from the Command Line", "Show Progress on the Command Line")]
     [InlineData("toolsPage", "Sidebar", "Adjustable Sidebar Width", "Favorites Order", "Group the Tools", "Tools Shown in the Sidebar")]
     public void Related_settings_sit_together(string page, string card, params string[] settings)

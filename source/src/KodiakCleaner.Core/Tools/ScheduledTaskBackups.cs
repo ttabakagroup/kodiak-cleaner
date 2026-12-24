@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace KodiakCleaner.Core.Tools;
 
 /// <summary>One saved copy of a scheduled task: its Task Scheduler XML file and where the task lived.</summary>
-public sealed record TaskBackup(string File, string TaskPath, string Program, DateTime SavedAt, string Reason)
+public sealed record TaskBackup(string File, string TaskPath, string Program, DateTime SavedAt, string Reason, string? Sha256 = null)
 {
     /// <summary>The task's own name, the last part of its path ("\Google\Update" is "Update").</summary>
     public string Name => TaskPath[(TaskPath.LastIndexOf('\\') + 1)..];
@@ -41,7 +41,7 @@ public sealed class ScheduledTaskBackups
         File.WriteAllText(path, xml, new UnicodeEncoding(false, true));
 
         var index = ReadIndex();
-        index.Add(new TaskBackup(Path.GetFileName(path), taskPath, program, now, reason));
+        index.Add(new TaskBackup(Path.GetFileName(path), taskPath, program, now, reason, Hash(xml)));
         var temp = Path.Combine(Folder, IndexName + ".tmp");
         File.WriteAllText(temp, JsonSerializer.Serialize(index, Json));
         File.Move(temp, Path.Combine(Folder, IndexName), true);
@@ -79,6 +79,34 @@ public sealed class ScheduledTaskBackups
     /// backup may fail and Kodiak Cleaner can't register it again; only Task Scheduler's Import Task, with the password, can.
     /// </summary>
     public static bool UsesPassword(string xml) => Regex.IsMatch(xml, @"<LogonType>\s*Password\s*</LogonType>");
+
+    /// <summary>SHA-256 of the task's XML text, as recorded when Kodiak Cleaner saved it.</summary>
+    public static string Hash(string xml) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.Unicode.GetBytes(xml)));
+
+    /// <summary>
+    /// True when the task would run as the system itself (SYSTEM, Local Service, Network Service) or with the highest rights.
+    /// Restoring one as administrator gives that program full control of the PC, so it is only done from a backup Kodiak Cleaner
+    /// saved itself and that hasn't changed since (audit 2026-12-24).
+    /// </summary>
+    public static bool RunsPrivileged(string xml) =>
+        Regex.IsMatch(xml, @"<UserId>\s*(S-1-5-18|S-1-5-19|S-1-5-20|(NT AUTHORITY\\)?(SYSTEM|LOCAL SERVICE|NETWORK SERVICE|LocalSystem))\s*</UserId>", RegexOptions.IgnoreCase) ||
+        Regex.IsMatch(xml, @"<RunLevel>\s*HighestAvailable\s*</RunLevel>", RegexOptions.IgnoreCase);
+
+    /// <summary>True when the backup is the one Kodiak Cleaner recorded (its SHA-256 matches the index).</summary>
+    public static bool IsRecorded(TaskBackup backup, string xml) =>
+        backup.Sha256 is { Length: > 0 } sha && string.Equals(sha, Hash(xml), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>What the task runs and as whom, for the Restore question: "C:\App\up.exe /quiet, as SYSTEM".</summary>
+    public static string Describe(string xml)
+    {
+        string Tag(string name) => Regex.Match(xml, $@"<{name}>\s*([^<]+?)\s*</{name}>") is { Success: true } m ? System.Net.WebUtility.HtmlDecode(m.Groups[1].Value) : "";
+        var run = (Tag("Command") + " " + Tag("Arguments")).Trim();
+        if (run.Length == 0) run = "a built-in action";
+        var who = Tag("UserId") is { Length: > 0 } u ? u : Tag("GroupId") is { Length: > 0 } g ? g : "the person signed in";
+        who = who.ToUpperInvariant() switch { "S-1-5-18" => "SYSTEM", "S-1-5-19" => "Local Service", "S-1-5-20" => "Network Service", _ => who };
+        return $"{run}, as {who}";
+    }
 
     /// <summary>The task path in the XML's RegistrationInfo URI ("\Folder\Name"), or null.</summary>
     public static string? UriFrom(string xml)

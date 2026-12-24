@@ -137,7 +137,7 @@ struct DueToolsView: View {
             Divider()
             Button("Select Only This One") { ticked = [key] }
             Button("Select All") { ticked = Set(model.dueList.map(\.tool.key)) }
-            Button("Select None") { ticked = [] }
+            Button("Untick All") { ticked = [] }
             Button("Invert Selection") { ticked = Set(model.dueList.map(\.tool.key)).subtracting(ticked) }
         }
     }

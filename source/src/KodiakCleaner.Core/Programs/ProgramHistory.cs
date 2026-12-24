@@ -50,7 +50,7 @@ public sealed class ProgramRecord
 
     [JsonIgnore] public string What => Change switch
     {
-        ProgramChange.DeletedEntry => "Entry Deleted",
+        ProgramChange.DeletedEntry => "Removed from List",
         ProgramChange.Renamed => "Renamed",
         ProgramChange.Uninstalled => "Uninstalled",
         ProgramChange.LeftoverKeys => "Leftover Registry Keys",

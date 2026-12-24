@@ -28,6 +28,39 @@ public static class PaneSplitter
         splitter.Loaded += (_, _) => Restore(splitter);
         splitter.DragCompleted += (_, _) => Save(splitter);
         splitter.MouseDoubleClick += (_, args) => { ResetToDefault(splitter); args.Handled = true; };
+        // A click way to resize as well as dragging (WCAG 2.2 Dragging Movements, audit 2026-12-24).
+        splitter.ContextMenu = Menu(splitter);
+    }
+
+    private static ContextMenu Menu(GridSplitter s)
+    {
+        bool rows = s.ResizeDirection == GridResizeDirection.Rows;
+        string first = rows ? "Top" : "Left", second = rows ? "Bottom" : "Right";
+        var menu = new ContextMenu();
+        MenuItem Item(string header, Action act)
+        {
+            var item = new MenuItem { Header = header };
+            item.Click += (_, _) => act();
+            return item;
+        }
+        menu.Items.Add(Item($"Give the {first} More Room", () => Share(s, 0.7)));
+        menu.Items.Add(Item("Split Evenly", () => Share(s, 0.5)));
+        menu.Items.Add(Item($"Give the {second} More Room", () => Share(s, 0.3)));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Put It Back", () => ResetToDefault(s)));
+        return menu;
+    }
+
+    /// <summary>Gives the first area <paramref name="first"/> of the room the two share, and keeps it like a drag would.</summary>
+    internal static void Share(GridSplitter s, double first)
+    {
+        if (Pair(s) is not var (before, after)) return;
+        double total = Actual(before) + Actual(after);
+        if (total <= 0) return;
+        Put(before, new GridLength(Math.Round(total * first), GridUnitType.Star));
+        Put(after, new GridLength(Math.Round(total * (1 - first)), GridUnitType.Star));
+        s.UpdateLayout();
+        Save(s);
     }
 
     /// <summary>The two rows or columns either side of the splitter, or null if it isn't between two.</summary>

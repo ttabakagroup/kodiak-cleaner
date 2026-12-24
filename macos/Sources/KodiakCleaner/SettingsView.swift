@@ -418,6 +418,7 @@ private struct ApplicationSettings: View {
     var body: some View {
         if advanced {
             PageHeader(title: "Advanced", subtitle: "Options for people who know what they need, and Reset to Default.")
+            backgroundCard
             safeModeCard
             resetCard
         } else {
@@ -468,6 +469,17 @@ private struct ApplicationSettings: View {
                     .kcButton(.secondary).help("Move them to another folder, such as another drive")
                 }
             }
+        }
+    }
+
+    // Background Work (audit 2026-12-24, as Windows Settings > Advanced > Background Work): one switch for all of it.
+    private var backgroundCard: some View {
+        Card(title: "Background Work", subtitle: "Everything Kodiak Cleaner does while it's closed: opening when you sign in, scheduled cleanings, Drive Health scans and Startup Guard.") {
+            SwitchRow(title: "Pause All Background Work", help: "Turns all of it off in one step and keeps each of your choices, so turning this off again puts everything back as it was.",
+                      isOn: Binding(get: { model.settings.pauseBackground }, set: { on in
+                          model.settings.pauseBackground = on
+                          DispatchQueue.global(qos: .userInitiated).async { if on { BackgroundPause.pause() } else { BackgroundPause.resume() } }
+                      }))
         }
     }
 

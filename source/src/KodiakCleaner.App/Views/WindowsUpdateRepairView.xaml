@@ -12,7 +12,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock Text="Windows Update Repair" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
-                       Text="Updates that won't download or install? One click makes a restore point, stops Windows' update services, clears their download cache, signature store and update schedule, and starts them again. Nothing is deleted: the old folders are kept until you remove them." />
+                       Text="Updates that won't download or install? One click resets Windows Update's services and download cache. A restore point is made first, and nothing is deleted." />
         </StackPanel>
 
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">

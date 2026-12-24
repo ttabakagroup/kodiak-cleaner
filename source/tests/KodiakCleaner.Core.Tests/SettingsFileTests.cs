@@ -103,7 +103,7 @@ public class SettingsFileTests : IDisposable
     public void AppNeverActsOnDefaultsFromAnUnreadFile()
     {
         var settings = Repo.Read("src", "KodiakCleaner.App", "Settings.cs");
-        Assert.Contains("SettingsFile.Read(FilePath)", settings);
+        Assert.Contains("SettingsFile.Read(FilePath, lastGood: LastGoodPath)", settings);
         Assert.Contains("SettingsFile.Write(FilePath", settings);
         Assert.DoesNotContain("File.WriteAllText(FilePath", settings);
         Assert.DoesNotContain("File.ReadAllText(FilePath", settings);

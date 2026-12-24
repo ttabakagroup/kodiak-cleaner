@@ -192,7 +192,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
         try
         {
             var (backupPath, fixedCount, errors) = await Task.Run(() => RegistryScanner.Fix(found, true));
-            Summary = $"Fixed {TargetRun.Plural(fixedCount, "issue")}." + (backupPath is null ? "" : $" Backup saved to {backupPath}.") +
+            Summary = $"Removed {Entries(fixedCount)}." + (backupPath is null ? "" : $" Backup saved to {backupPath}.") +
                       (errors.Count > 0 ? $" {errors.Count} could not be changed." : "");
             ActivityLog.Write("Registry", "Full Tune-Up: " + Summary);
             ShowIssues(await Task.Run(() => RegistryScanner.Scan(ChosenCategories())));
@@ -215,23 +215,28 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
             var cats = ChosenCategories();
             var found = await Task.Run(() => RegistryScanner.Scan(cats, progress: (done, total, _) => task.Step(done, total)));
             ShowIssues(found);
-            Summary = found.Count == 0 ? "No issues found." : $"Found {TargetRun.Plural(found.Count, "issue")}. Review them, then click Fix Selected.";
+            // Plain counts of what was found, not a scary "issues" score (audit 2026-12-24: reviews of other cleaners).
+            Summary = found.Count == 0 ? "No broken entries found." : $"Found {Entries(found.Count)} that point to things no longer there. Review them, then click Fix Selected.";
             DueToolsWatch.Ran("registry");
         }
         finally { IsBusy = false; }
     }
 
+    private static string Entries(int n) => n == 1 ? "1 broken entry" : $"{n:N0} broken entries";
+
     private async Task FixAsync(List<IssueItem> selected)
     {
         if (selected.Count == 0) return;
         bool backup = true;
-        if (Settings.Current.PromptRegistryBackup)
+        if (Settings.Current.AllowSkippingRegistryBackup)
         {
-            var answer = Dialogs.YesNoCancel(
+            // Skipping is only ever a choice made in this prompt, and Back Up and Fix is the default (Ted, 2026-12-24).
+            var answer = Dialogs.Choose(MessageKind.Danger, "Back Up First?",
                 $"Back up the {selected.Count} registry entr{(selected.Count == 1 ? "y" : "ies")} before removing {(selected.Count == 1 ? "it" : "them")}?\n\n" +
-                "Yes is recommended: a backup lets you undo the fix by double-clicking the .reg file.");
-            if (answer is null) return;
-            backup = answer.Value;
+                "A backup lets you undo the fix by double-clicking the .reg file.",
+                ["Cancel", "Fix Without a Backup", "Back Up and Fix"], defaultButton: 2, cancelButton: 0);
+            if (answer == 0) return;
+            backup = answer == 2;
         }
         else if (!Dialogs.Delete($"Remove {selected.Count} registry entr{(selected.Count == 1 ? "y" : "ies")}? A backup is saved first."))
         {
@@ -243,7 +248,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
         try
         {
             var (backupPath, fixedCount, errors) = await Task.Run(() => RegistryScanner.Fix(selected.Select(i => i.Issue).ToList(), backup));
-            Summary = $"Fixed {TargetRun.Plural(fixedCount, "issue")}." +
+            Summary = $"Removed {Entries(fixedCount)}." +
                       (backupPath is null ? " No backup was made." : $" Backup saved to {backupPath}.") +
                       (errors.Count > 0 ? $" {errors.Count} could not be changed." : "");
             ActivityLog.Write("Registry", Summary);

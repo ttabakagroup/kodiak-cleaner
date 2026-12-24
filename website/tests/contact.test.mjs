@@ -81,14 +81,21 @@ test("a crash still answers with JSON the form can show", async () => {
   assert.equal(res.status, 200);
   const out = await res.json();
   assert.equal(out.ok, false);
-  assert.match(out.error, /network down/);
+  assert.doesNotMatch(out.error, /network down/); // the reason stays in the log (audit 2026-12-24)
+  assert.match(out.error, /couldn't be sent/);
 });
 
 test("Resend refusals are explained", async () => {
   mockFetch({ mailOk: false, mailStatus: 403, mailBody: { message: "You can only send testing emails to your own email address (someone@else.com)." } });
-  const out = await (await post(good)).json();
-  assert.match(out.error, /Sign up for Resend with the address in CONTACT_TO/);
-  assert.match(out.error, /Resend: "You can only send testing emails/);
+  const logged = [];
+  const orig = console.error;
+  console.error = (...a) => logged.push(a.join(" "));
+  let out;
+  try { out = await (await post(good)).json(); } finally { console.error = orig; }
+  // The public form gets a plain line; the explanation (which setting to fix) goes to the Cloudflare log (audit 2026-12-24).
+  assert.doesNotMatch(out.error, /CONTACT_TO|Resend/);
+  assert.match(logged.join("\n"), /Sign up for Resend with the address in CONTACT_TO/);
+  assert.match(logged.join("\n"), /Resend: "You can only send testing emails/);
   assert.match(explainMailError(401, { message: "API key is invalid" }), /RESEND_API_KEY/);
   assert.match(explainMailError(403, { message: "The kodiakcleaner.app domain is not verified." }), /CONTACT_FROM/);
 });

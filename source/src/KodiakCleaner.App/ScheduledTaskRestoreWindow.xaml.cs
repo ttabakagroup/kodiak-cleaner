@@ -29,6 +29,9 @@ public sealed class TaskBackupRow : ObservableObject
     /// <summary>The backed-up task signs in with a saved password, so only Task Scheduler's Import Task can put it back.</summary>
     public bool UsesPassword => _usesPassword ??= Read() is { } xml && ScheduledTaskBackups.UsesPassword(xml);
 
+    /// <summary>What the backed-up task runs and as whom, shown before it is restored (audit 2026-12-24).</summary>
+    public string Runs => Read() is { } xml ? ScheduledTaskBackups.Describe(xml) : "";
+
     private string? Read()
     {
         try { return System.IO.File.ReadAllText(ScheduledTaskTools.Backups.PathOf(Backup)); }
@@ -127,7 +130,8 @@ public partial class ScheduledTaskRestoreWindow : Window
         }
         var what = picked.Count == 1 ? $"the task '{picked[0].Name}'" : $"{picked.Count} tasks";
         var scheduled = picked.Count(r => r.Current is not null);
-        if (!Dialogs.Confirm($"Restore {what} from the backup?" +
+        var runs = string.Join("\n", picked.Take(5).Select(r => $"{r.Name}: runs {r.Runs}")) + (picked.Count > 5 ? $"\n...and {picked.Count - 5} more" : "");
+        if (!Dialogs.Confirm($"Restore {what} from the backup?\n\n{runs}" +
                              (scheduled == 0 ? "" : $"\n\n{(scheduled == 1 && picked.Count == 1 ? "It is" : $"{scheduled} of them are")} still scheduled. " +
                                                      "The task there now is backed up first, then replaced with the backup."), "Restore Selected"))
             return;

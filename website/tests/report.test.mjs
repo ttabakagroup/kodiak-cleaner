@@ -78,3 +78,17 @@ test("control characters are dropped and the attachment is dated", async () => {
   const mail = buildEmail(data, { from: "f", to: "t" }, new Date("2026-12-11T10:20:00Z"));
   assert.match(mail.attachments[0].filename, /2026-12-11-10-20/);
 });
+
+test("reports: the body is capped however content-length is set, and the site has a daily cap (audit 2026-12-24)", async () => {
+  const { readCapped, overDailyCap } = await import("../functions/api/report.js");
+  const big = new Request("https://x/api/report", { method: "POST", body: "x".repeat(5000) });
+  assert.equal(await readCapped(big, 1000), null);
+  const small = new Request("https://x/api/report", { method: "POST", body: "hello" });
+  assert.equal(await readCapped(small, 1000), "hello");
+  const store = new Map();
+  const env = { REPORT_DAILY_CAP: "2", REPORT_KV: { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } } };
+  assert.equal(await overDailyCap(env, "2026-12-24"), false);
+  assert.equal(await overDailyCap(env, "2026-12-24"), false);
+  assert.equal(await overDailyCap(env, "2026-12-24"), true);
+  assert.equal(await overDailyCap(env, "2026-12-25"), false);
+});
