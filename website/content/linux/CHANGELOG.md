@@ -5,6 +5,8 @@
 ### New
 - Troubleshooter's Scan Now shows how far it has got, as Windows: a ring around the button fills as it reads each log, with the percentage on the button, and the magnifier circles gently while it looks (only while scanning, and not with Animations turned off).
 - Troubleshooter's events and likely causes each have Dismiss, as Windows: Hide for Now hides one you've fixed or already know about until it happens again, and Never Show Again hides a long-standing issue for good. Advanced lists what you dismissed, with Show Again and Show All Again.
+- Check My PC, Crash and Wake History, Drive Health, Large Files, Empty Folders and Duplicate Finder are laid out like the Troubleshooter, as Windows: the question, a short answer and the big glass Scan Now (Check Now) in the middle, and the results below only after a scan. Large Files' At Least and Show Up To, Check My PC's Fix What It Can and Open Reports, and Crash and Wake History's Open Reports are in Advanced.
+- The ring around Scan Now fills as the scan goes, with the percentage on the button, on Check My PC, Crash and Wake History, Large Files and Empty Folders, and the time line under a running job starts with its percentage ("42% · 1:05 elapsed").
 - Troubleshooter is simpler, as Windows: one centered column (what's happening, a short answer, then a big Scan Now with a larger magnifier), nothing below it until it has run, and Simple shows one list of what happened. The tabs, Open Reports and the settings are in Advanced.
 - Opening a tool no longer starts its scan, as Windows: Check My PC, Drive Health and Crash and Wake History wait for their button (Troubleshooter already did). Lists such as Startup and the drive pickers still show on opening.
 - Troubleshooter's Scan Now button is glass, as Windows: a lighter top, a soft sheen and a gradient outline, worked out from each theme's own red.
@@ -15,6 +17,10 @@
 - Scan Now is a large red round button in the middle of the page, under the short answer, with the results below it.
 - Simple and Advanced: Simple shows what happened and the likely causes; Advanced adds what to try, the log entries behind each event (with the log's own words), the Timeline and the settings.
 - Advanced settings: Watch from Now (read only what happens from now on, for a problem that comes and goes), Look Back 1, 7 or 30 days, Show Routine Entries and Copy Results. Every Scan Now saves a report (Open Reports). `kodiak-cleaner --troubleshoot` does the same from a terminal.
+
+### Fixed
+- Empty Folders: a search finishes again. Since 0.8.37 the page stayed busy after the search ended, so nothing was listed.
+- Program Updates waits for Check for Updates instead of checking when the page opens, as Windows.
 
 ## [0.8.54 Dev] - 2026-12-22
 
