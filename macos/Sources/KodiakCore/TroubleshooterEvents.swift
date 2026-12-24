@@ -189,3 +189,89 @@ extension Troubleshooter {
         return parts.joined(separator: " and ") + " in \(span)."
     }
 }
+
+// MARK: - Dismissed (Ted, 2026-12-24, as Windows TroubleshooterDismiss)
+
+/// Hide for Now hides a likely cause until its area logs something new (for a program, that program), or an event until the same
+/// kind happens again; Never Show Again hides it for good. Saved in Settings.troubleshootDismissed (formatDismissed).
+extension Troubleshooter {
+    public struct Dismissal: Equatable, Sendable, Identifiable {
+        public var isEvent: Bool
+        public var key: String
+        public var name: String
+        public var always: Bool
+        public var when: Date
+        public init(isEvent: Bool, key: String, name: String, always: Bool, when: Date) {
+            self.isEvent = isEvent; self.key = key; self.name = name; self.always = always; self.when = when
+        }
+        public var id: String { (isEvent ? "e|" : "f|") + key }
+        public var kindText: String { isEvent ? "Event" : "Likely Cause" }
+        public var howText: String { always ? "Never Show Again" : "Hidden Until It Happens Again" }
+    }
+
+    public static func eventKey(_ e: Event) -> String { "\(e.title)|\(e.area.rawValue)" }
+
+    public static func hideFinding(_ f: Finding, always: Bool, now: Date = Date()) -> Dismissal {
+        Dismissal(isEvent: false, key: f.dismissKey, name: "\(f.areaText): \(f.headline)", always: always, when: now)
+    }
+
+    public static func hideEvent(_ e: Event, always: Bool) -> Dismissal {
+        Dismissal(isEvent: true, key: eventKey(e), name: e.title, always: always, when: e.when)
+    }
+
+    public static func isDismissed(_ f: Finding, signs: [Sign], _ all: [Dismissal]) -> Bool {
+        let key = f.dismissKey
+        for d in all where !d.isEvent && d.key == key {
+            if d.always { return true }
+            let program = key.hasPrefix("programs:") ? String(key.dropFirst("programs:".count)) : ""
+            let newer = signs.contains { $0.when > d.when && !$0.routine && $0.area == f.area
+                && (program.isEmpty || $0.reason.caseInsensitiveCompare(program) == .orderedSame) }
+            if !newer { return true }
+        }
+        return false
+    }
+
+    public static func isDismissed(_ e: Event, _ all: [Dismissal]) -> Bool {
+        let key = eventKey(e)
+        return all.contains { $0.isEvent && $0.key == key && ($0.always || e.when <= $0.when) }
+    }
+
+    /// The result without dismissed causes, its headline worked out again from what's left.
+    public static func withoutDismissed(_ r: Result, _ all: [Dismissal], now: Date = Date()) -> Result {
+        if all.isEmpty { return r }
+        let left = r.findings.filter { !isDismissed($0, signs: r.signs, all) }
+        if left.count == r.findings.count { return r }
+        let days = max(1, Int((now.timeIntervalSince(r.since) / 86400).rounded()))
+        var shown = r
+        shown.findings = left
+        shown.headline = headlineFor(left, days: days)
+        return shown
+    }
+
+    public static func addDismissal(_ all: [Dismissal], _ d: Dismissal) -> [Dismissal] {
+        all.filter { $0.isEvent != d.isEvent || $0.key != d.key } + [d]
+    }
+
+    private static let fieldSafe: CharacterSet = {
+        var set = CharacterSet.alphanumerics
+        set.insert(charactersIn: "-._~")
+        return set
+    }()
+
+    public static func formatDismissed(_ all: [Dismissal]) -> String {
+        all.map { d in
+            [d.isEvent ? "e" : "f", d.key.addingPercentEncoding(withAllowedCharacters: fieldSafe) ?? "",
+             d.name.addingPercentEncoding(withAllowedCharacters: fieldSafe) ?? "", d.always ? "1" : "0",
+             String(Int(d.when.timeIntervalSince1970))].joined(separator: "|")
+        }.joined(separator: ";")
+    }
+
+    public static func parseDismissed(_ text: String) -> [Dismissal] {
+        text.split(separator: ";").compactMap { entry in
+            let p = entry.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            guard p.count == 5, p[0] == "e" || p[0] == "f", p[3] == "0" || p[3] == "1", let seconds = Int(p[4]),
+                  let key = p[1].removingPercentEncoding, let name = p[2].removingPercentEncoding else { return nil }
+            return Dismissal(isEvent: p[0] == "e", key: key, name: name, always: p[3] == "1", when: Date(timeIntervalSince1970: Double(seconds)))
+        }
+    }
+}

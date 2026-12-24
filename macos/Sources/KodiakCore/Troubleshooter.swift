@@ -55,7 +55,10 @@ public enum Troubleshooter {
         public var toTry: [String] = []
         public var toolKey = ""
         public var toolName = ""
+        /// What a dismissal remembers it by: "" = the area; "programs:name" for one program.
+        public var key = ""
         public var areaText: String { Troubleshooter.areaName(area) }
+        public var dismissKey: String { key.isEmpty ? area.rawValue : key }
     }
 
     public struct SleepSettings: Equatable, Sendable {
@@ -444,7 +447,7 @@ public enum Troubleshooter {
         if let worst = programs.first, worst.value.count >= 3 {
             findings.append(Finding(area: .programs, score: min(15, worst.value.count * 2), headline: "\(worst.key) crashed \(times(worst.value.count)).",
                                     evidence: programs.prefix(3).map { "\($0.key): \(times($0.value.count)), newest \($0.value[0].whenText)" },
-                                    toTry: ["Update or reinstall \(worst.key)."], toolKey: "programs", toolName: "Programs"))
+                                    toTry: ["Update or reinstall \(worst.key)."], toolKey: "programs", toolName: "Programs", key: "programs:" + worst.key))
         }
 
         let focus: Area? = symptom == "wont_sleep" ? .sleep : symptom == "network" ? .network : nil
@@ -457,6 +460,11 @@ public enum Troubleshooter {
         if focus == .sleep && !ranked.contains(where: { $0.area == .sleep }) {
             ranked.insert(Finding(area: .sleep, score: 0, headline: sleep.verdict, toTry: sleepTips(sleep.kind), toolKey: "crashwake", toolName: "Crash and Wake History"), at: 0)
         }
+        return Result(since: since, headline: headlineFor(ranked, days: days), findings: ranked, sleep: sleep, signs: signs)
+    }
+
+    /// The page's headline for these ranked causes over `days` days (also after dismissals).
+    public static func headlineFor(_ ranked: [Finding], days: Int) -> String {
         let likely = ranked.filter { $0.score >= 10 }
         let headline: String
         if let top = likely.first {
@@ -466,12 +474,26 @@ public enum Troubleshooter {
         } else {
             headline = "Nothing stands out. macOS logged no crashes, network drops while awake, or graphics and hardware errors in \(span(days))."
         }
-        return Result(since: since, headline: headline, findings: ranked, sleep: sleep, signs: signs)
+        return headline
     }
 
-    /// The whole Scan Now: read, then work it out.
-    public static func run(since: Date, symptom: String = "not_sure") -> Result {
-        analyze(read(since: since), sleepSettings(), CrashHistory.assertions(), since: since, symptom: symptom)
+    /// The Scan Now ring's percentage after `done` of `total` reads: up to 95 while reading (the last 5 is working out the
+    /// answer), never past it, 0 for nothing done (Windows Troubleshooter.ScanPercent).
+    public static func scanPercent(_ done: Int, _ total: Int) -> Int {
+        total <= 0 || done <= 0 ? 0 : min(95, Int((95.0 * Double(done) / Double(total)).rounded()))
+    }
+
+    /// The whole Scan Now: read, then work it out. `step(percent)` follows it, for the ring around the button.
+    public static func run(since: Date, symptom: String = "not_sure", step: @Sendable (Int) -> Void = { _ in }) -> Result {
+        let signs = read(since: since)
+        step(scanPercent(1, 3))
+        let settings = sleepSettings()
+        step(scanPercent(2, 3))
+        let awake = CrashHistory.assertions()
+        step(scanPercent(3, 3))
+        let result = analyze(signs, settings, awake, since: since, symptom: symptom)
+        step(100)
+        return result
     }
 
     /// The saved report: headline, sleep answer, each finding with its evidence and what to try, then the timeline.
