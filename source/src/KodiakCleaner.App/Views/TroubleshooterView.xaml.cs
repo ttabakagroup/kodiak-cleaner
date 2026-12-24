@@ -9,6 +9,15 @@ public partial class TroubleshooterView : UserControl
 {
     public TroubleshooterView() => InitializeComponent();
 
+    /// <summary>Dismiss opens its menu (Hide for Now, Never Show Again) under the button.</summary>
+    private void Dismiss_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { ContextMenu: { } menu } button) return;
+        menu.PlacementTarget = button;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
     /// <summary>The wheel over a table scrolls the page once the table can't scroll further (as Drive Health).</summary>
     private void Inner_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {

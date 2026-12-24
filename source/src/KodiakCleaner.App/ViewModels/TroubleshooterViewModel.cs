@@ -50,6 +50,11 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
         CopyCommand = new RelayCommand(() => { if (_last is { } r) ClipboardHelper.CopyOrExplain(string.Join(Environment.NewLine, Troubleshooter.ReportLines(r, ShowRoutine))); },
             () => _last is not null);
         WatchCommand = new RelayCommand(ToggleWatch);
+        HideForNowCommand = new RelayCommand<object>(o => Dismiss(o, always: false));
+        NeverShowCommand = new RelayCommand<object>(o => Dismiss(o, always: true));
+        ShowAgainCommand = new RelayCommand<TroubleDismissal>(ShowAgain);
+        ShowAllAgainCommand = new RelayCommand(ShowAllAgain, () => Dismissed.Count > 0);
+        foreach (var d in Enumerable.Reverse(_dismissed)) Dismissed.Add(d);
         TimelineView = CollectionViewSource.GetDefaultView(Timeline);
         TimelineView.Filter = o => o is TroubleSign s && (ShowRoutine || !s.IsRoutine);
     }
@@ -61,6 +66,57 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     public ObservableCollection<TroubleSign> Timeline { get; } = new();
     /// <summary>What Happened: each event with its red (serious) or yellow (warning) mark (Ted, 2026-12-23).</summary>
     public ObservableCollection<TroubleEvent> Events { get; } = new();
+
+    // ---------- Dismissed (Ted, 2026-12-24: hide what's fixed or already known; dismiss a long-standing event for good) ----------
+
+    private List<TroubleDismissal> _dismissed = Troubleshooter.ParseDismissed(ToolMemory.Get("troubleshoot.dismissed", ""));
+    /// <summary>Advanced's Dismissed list, newest first.</summary>
+    public ObservableCollection<TroubleDismissal> Dismissed { get; } = new();
+    public ICommand HideForNowCommand { get; }
+    public ICommand NeverShowCommand { get; }
+    public ICommand ShowAgainCommand { get; }
+    public ICommand ShowAllAgainCommand { get; }
+
+    private string _dismissedNote = "";
+    /// <summary>"2 dismissed items are hidden." under the results; "" when nothing on this scan was hidden.</summary>
+    public string DismissedNote { get => _dismissedNote; private set => Set(ref _dismissedNote, value); }
+
+    private void Dismiss(object? item, bool always)
+    {
+        TroubleDismissal? d = item switch
+        {
+            TroubleEvent e => Troubleshooter.HideEvent(e, always),
+            TroubleFindingRow f => Troubleshooter.HideFinding(f.Finding, always, DateTime.Now),
+            _ => null,
+        };
+        if (d is null) return;
+        SaveDismissed(Troubleshooter.Add(_dismissed, d));
+        ActivityLog.Write(Tool, $"{(always ? "Never show again" : "Hidden for now")}: {d.Name}");
+    }
+
+    private void ShowAgain(TroubleDismissal? d)
+    {
+        if (d is null) return;
+        SaveDismissed(_dismissed.Where(x => x != d).ToList());
+        ActivityLog.Write(Tool, $"Showing again: {d.Name}");
+    }
+
+    private void ShowAllAgain()
+    {
+        if (_dismissed.Count == 0) return;
+        ActivityLog.Write(Tool, $"Showing {_dismissed.Count} dismissed items again");
+        SaveDismissed([]);
+    }
+
+    private void SaveDismissed(List<TroubleDismissal> list)
+    {
+        _dismissed = list;
+        ToolMemory.Put("troubleshoot.dismissed", Troubleshooter.Format(list));
+        Dismissed.Clear();
+        foreach (var d in Enumerable.Reverse(list)) Dismissed.Add(d);
+        if (_raw is { } r) Show(r);
+        CommandManager.InvalidateRequerySuggested();
+    }
 
     private string _eventsSummary = "";
     public string EventsSummary { get => _eventsSummary; private set => Set(ref _eventsSummary, value); }
@@ -100,7 +156,13 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     private TroubleResult? _last;
 
     private bool _isBusy;
-    public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
+    public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); OnPropertyChanged(nameof(ScanLabel)); } }
+
+    private int _scanPercent;
+    /// <summary>How far the scan is, 0 to 100: one step per log read and powercfg read (the ring around Scan Now, Ted 2026-12-24).</summary>
+    public int ScanPercent { get => _scanPercent; private set { if (Set(ref _scanPercent, value)) OnPropertyChanged(nameof(ScanLabel)); } }
+    /// <summary>The button's label: "Scan Now", or the percentage while a scan runs.</summary>
+    public string ScanLabel => IsBusy ? $"{ScanPercent}%" : "Scan Now";
 
     private string _headline = "";
     private string _fullHeadline = "";
@@ -198,6 +260,8 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
             EventsSummary = "";
             _signs = null;
             _last = null;
+            _raw = null;
+            DismissedNote = "";
             Headline = "Watching from now. Come back after the problem happens (or after the PC should have slept) and press Scan Now.";
             SleepVerdict = "";
             SleepFacts = "";
@@ -229,27 +293,38 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     private async Task LoadAsync(bool report = false)
     {
         if (IsBusy) return;
+        ScanPercent = 0;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Reading Windows' Logs");
+        var step = new Progress<int>(p => ScanPercent = p);
         try
         {
             var from = From;
             var now = DateTime.Now;
+            bool admin = Elevation.IsAdministrator;
             var (signs, settings, requests, missing) = await Task.Run(async () =>
             {
                 var all = new List<TroubleSign>();
                 int unread = 0;
-                foreach (var q in Troubleshooter.Queries(from, now))
+                var queries = Troubleshooter.Queries(from, now).ToList();
+                int total = queries.Count + 3 + (admin ? 1 : 0), done = 0;
+                void Next() => ((IProgress<int>)step).Report(Troubleshooter.ScanPercent(++done, total));
+                foreach (var q in queries)
                 {
                     var (ok, xml) = await ReadTool("wevtutil.exe", q);
+                    Next();
                     if (!ok && q[1] is "System" or "Application") unread++;
                     all.AddRange(Troubleshooter.Parse(xml));
                 }
                 var sleep = Troubleshooter.ParseTimer((await ReadTool("powercfg.exe", Troubleshooter.SleepTimerArgs)).Text);
+                Next();
                 var screen = Troubleshooter.ParseTimer((await ReadTool("powercfg.exe", Troubleshooter.ScreenTimerArgs)).Text);
+                Next();
                 var (modern, classic) = Troubleshooter.ParseSleepStates((await ReadTool("powercfg.exe", Troubleshooter.SleepStatesArgs)).Text);
+                Next();
                 var set = new SleepSettings(sleep.Ac, sleep.Dc, screen.Ac, screen.Dc, modern, classic, HasBattery());
-                List<AwakeRequest>? req = Elevation.IsAdministrator ? CrashHistory.ParseRequests((await ReadTool("powercfg.exe", ["/requests"])).Text) : null;
+                List<AwakeRequest>? req = admin ? CrashHistory.ParseRequests((await ReadTool("powercfg.exe", ["/requests"])).Text) : null;
+                if (admin) Next();
                 // Two copies of one entry (the same log read twice) count once.
                 var distinct = all.DistinctBy(s => (s.When, s.Kind, s.Source, s.Detail)).ToList();
                 return (distinct, set, req, unread);
@@ -259,6 +334,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
             _requests = requests;
             ReadNote = missing > 0 ? "Some of Windows' logs couldn't be read, so this may be missing entries. Restarting as administrator can help." : "";
             var r = Troubleshooter.Analyze(signs, settings, requests, from, Symptom);
+            ScanPercent = 100;
             Show(r);
             ActivityLog.Write(Tool, $"Read {signs.Count} log entries since {from:g}: {r.Findings.Count(f => f.Score >= 10)} likely causes");
             if (report)
@@ -267,8 +343,12 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
         finally { IsBusy = false; }
     }
 
-    private void Show(TroubleResult r)
+    private TroubleResult? _raw;
+
+    private void Show(TroubleResult all)
     {
+        _raw = all;
+        var r = Troubleshooter.WithoutDismissed(all, _dismissed, DateTime.Now);
         _last = r;
         _fullHeadline = r.Headline;
         Headline = IsSimple ? Troubleshooter.ShortHeadline(r.Headline) : r.Headline;
@@ -279,7 +359,12 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
         foreach (var f in r.Findings) Findings.Add(new TroubleFindingRow(f, key => OpenTool(key)));
         Timeline.Clear();
         foreach (var s in r.Signs) Timeline.Add(s);
-        var events = Troubleshooter.Events(r.Signs, r.Sleep);
+        var allEvents = Troubleshooter.Events(r.Signs, r.Sleep);
+        var events = allEvents.Where(e => !Troubleshooter.IsDismissed(e, _dismissed)).ToList();
+        int hidden = allEvents.Count - events.Count + all.Findings.Count - r.Findings.Count;
+        DismissedNote = hidden == 0 ? "" : hidden == 1
+            ? "1 dismissed item is hidden. Advanced lists it with Show Again."
+            : $"{hidden} dismissed items are hidden. Advanced lists them with Show Again.";
         Events.Clear();
         foreach (var e in events) Events.Add(e);
         string span = _watchSince is null ? (Days == 1 ? "the last day" : $"the last {Days} days") : "the time you've been watching";

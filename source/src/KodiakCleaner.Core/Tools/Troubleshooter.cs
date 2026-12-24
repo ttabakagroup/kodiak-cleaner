@@ -46,6 +46,9 @@ public sealed record TroubleFinding(TroubleArea Area, int Score, string Headline
                                     IReadOnlyList<string> ToTry, string ToolKey, string ToolName)
 {
     public string AreaText => Troubleshooter.AreaName(Area);
+    /// <summary>What a dismissal remembers it by (counts in the headline change between scans): the area, or "Programs:name".</summary>
+    public string Key { get; init; } = "";
+    public string DismissKey => Key.Length > 0 ? Key : Area.ToString();
     public bool HasTool => ToolKey.Length > 0;
     public string EvidenceText => string.Join("\n", Evidence.Select(e => "• " + e));
     public string ToTryText => string.Join("\n", ToTry.Select(e => "• " + e));
@@ -106,6 +109,11 @@ public static partial class Troubleshooter
         ["qe", log, $"/q:*[System[({ids}) and TimeCreated[timediff(@SystemTime) <= {Ms(since, now)}]]]", "/f:RenderedXml", "/rd:true", "/c:3000"];
 
     private static string Ids(params int[] ids) => string.Join(" or ", ids.Select(i => "EventID=" + i.ToString(CultureInfo.InvariantCulture)));
+
+    /// <summary>The Scan Now ring's percentage after <paramref name="done"/> of <paramref name="total"/> reads: up to 95 while
+    /// reading (the last 5 is working out the answer), never past it, 0 for nothing done.</summary>
+    public static int ScanPercent(int done, int total) =>
+        total <= 0 || done <= 0 ? 0 : Math.Min(95, (int)Math.Round(95.0 * done / total));
 
     /// <summary>
     /// The wevtutil runs, each kept to ten event numbers or fewer (Windows refuses long queries). The two Operational logs may be
@@ -780,7 +788,8 @@ public static partial class Troubleshooter
             findings.Add(new(TroubleArea.Programs, Math.Min(15, worst.Count() * 2), $"{worst.Key} crashed or froze {Times(worst.Count())}.",
                 programs.GroupBy(p => p.Reason, StringComparer.OrdinalIgnoreCase).OrderByDescending(g => g.Count()).Take(3)
                     .Select(g => $"{g.Key}: {Times(g.Count())}, newest {g.First().WhenText}").ToList(),
-                [$"Update or reinstall {worst.Key}. If it crashes inside a graphics file, update the graphics driver."], "programs", "Programs"));
+                [$"Update or reinstall {worst.Key}. If it crashes inside a graphics file, update the graphics driver."], "programs", "Programs")
+                { Key = "Programs:" + worst.Key });
 
         // The chosen symptom first; a clean area says so.
         var focus = symptom switch { TroubleSymptom.WontSleep => TroubleArea.Sleep, TroubleSymptom.NetworkDrops => TroubleArea.Network, _ => (TroubleArea?)null };
@@ -793,6 +802,12 @@ public static partial class Troubleshooter
         if (focus == TroubleArea.Sleep && !ranked.Any(f => f.Area == TroubleArea.Sleep))
             ranked.Insert(0, new(TroubleArea.Sleep, 0, sleep.Verdict, [], SleepTips(sleep.Kind, requests is not null), "crashwake", "Crash and Wake History"));
 
+        return new(from, HeadlineFor(ranked, days), ranked, sleep, signs);
+    }
+
+    /// <summary>The page's headline for these ranked causes over <paramref name="days"/> days (also after dismissals).</summary>
+    public static string HeadlineFor(IReadOnlyList<TroubleFinding> ranked, int days)
+    {
         var top = ranked.FirstOrDefault(f => f.Score >= 10);
         string spanText = days == 1 ? "the last day" : $"the last {days} days";
         string headlineText = top is not null
@@ -800,7 +815,7 @@ public static partial class Troubleshooter
             : ranked.Any(f => f.Score > 0)
                 ? $"Nothing stands out strongly in {spanText}. The logs show only small things, listed below; if the problem keeps happening, use Watch from Now and check again right after it does."
                 : $"Nothing stands out. Windows logged no crashes, network drops while awake, or driver and hardware errors in {spanText}.";
-        return new(from, headlineText, ranked, sleep, signs);
+        return headlineText;
     }
 
     private static string Count(int n, string one, string? many = null) => $"{n} {(n == 1 ? one : many ?? one + "s")}";
