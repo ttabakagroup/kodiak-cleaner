@@ -158,7 +158,7 @@ struct TaskManagerView: View {
     var body: some View {
         let shown = state.visible
         VStack(alignment: .leading, spacing: 12) {
-            PageHeader(title: "Task Manager", subtitle: "The programs running now and how much each one uses. Click a tile to list what uses it most. End Task asks a program to quit; Force End stops it at once. Numbers update every 2 seconds; Update Speed changes that.")
+            PageHeader(title: "Running Programs", subtitle: "The programs running now and how much each one uses. Click a tile to list what uses it most. End Task asks a program to quit; Force End stops it at once. Numbers update every 2 seconds; Update Speed changes that.")
             HStack(spacing: 10) {
                 ForEach(TaskManagerState.tiles, id: \.0) { key, title in tile(key, title) }
             }

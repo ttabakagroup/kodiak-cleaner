@@ -37,11 +37,11 @@ let features: [(String, String)] = [
     ("Programs", "Uninstall apps to the Trash, then clear the files they left in your Library. History puts an app back."),
     ("Resource Watch", "Which programs used the most processor time and memory over the last hour, day, week or month."),
     ("Right-Click Menu Cleanup", "Finder's right-click extensions and Quick Actions in one list. Turn off the ones you never use; nothing is deleted."),
+    ("Running Programs", "The programs running now with their processor and memory use. End or slow down your own."),
     ("Scheduled Cleaning", "Clean on chosen days at a set time, or each time you sign in."),
     ("Startup", "The apps that start when you log in, as on Windows: turn them off or on, remove your own, and bring them back from History."),
     ("System Information", "This Mac's model, processor, memory, drives and battery health."),
     ("System Junk", "Crash reports, logs, temporary files, Quick Look thumbnails, saved window state and the Trash."),
-    ("Task Manager", "The programs running now with their processor and memory use. End or slow down your own."),
     ("Triggers", "Every launch agent, launch daemon, cron job and shell startup file in one list, with notes on anything "
         + "worth a look."),
     ("Triggers History", "Every change is backed up first and can be restored."),

@@ -29,7 +29,7 @@ enum Page: String, CaseIterable {
         case .usbwriter: return "USB Writer"
         case .integrity: return "Integrity Check"
         case .rename: return "Mass Rename"
-        case .taskmanager: return "Task Manager"
+        case .taskmanager: return "Running Programs"
         case .updatehistory: return "Update History"
         case .resources: return "Resource Watch"
         case .extensions: return "Browser Extensions"
