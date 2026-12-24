@@ -69,6 +69,8 @@ class ToolScan: ObservableObject {
     @Published var limit = 1000 { didSet { AppModel.shared.remember("largefiles.limit", "\(limit)") } }
     @Published var files: [FoundFile] = []
     @Published var ticked: Set<String> = []
+    /// Set by Disk Analyzer's Find Large Files Here (as Windows and Linux): the page scans as soon as it shows.
+    var scanWhenShown = false
     private var folderWatch: AnyCancellable?
 
     override init() {
@@ -314,6 +316,7 @@ struct LargeFilesView: View {
                         intro: "Press Scan Now to find the biggest files in this folder. Hidden files and other drives are skipped.",
                         help: "Finds the biggest files in the folder. Changes nothing.", start: { scan() },
                         middle: { EmptyView() }, under: { EmptyView() })
+                .onAppear { if state.scanWhenShown && !state.working { state.scanWhenShown = false; scan() } }
             if state.scanned || state.working {
             HStack(spacing: 12) {
                 Spacer()
@@ -710,7 +713,7 @@ struct DiskAnalyzerView: View {
             PageHeader(title: "Disk Analyzer", subtitle: "What takes up the space in a folder. Click a folder to look inside it.")
             ScanBar(scan: state) { scan() }
             if let report = state.report {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     Text("\(formatBytes(report.total)) in \(plural(report.files, "file"))").font(theme.display(18)).foregroundStyle(theme.text)
                     if report.unreadable > 0 { Caption("\(plural(report.unreadable, "folder")) couldn't be read.") }
                     Spacer()
@@ -720,6 +723,16 @@ struct DiskAnalyzerView: View {
                             scan()
                         }
                         .kcButton(.secondary)
+                    }
+                    // Find Large Files Here (as Windows 0.9.37 and Linux, audit 2026-12-24): the biggest files anywhere in this folder.
+                    if !state.working {
+                        Button("Find Large Files Here") {
+                            LargeFilesState.shared.folder = report.root
+                            LargeFilesState.shared.scanWhenShown = true
+                            AppModel.shared.page = .large
+                        }
+                        .kcButton(.secondary)
+                        .help("Opens Large Files and searches this folder for its biggest files.")
                     }
                     Segmented(options: [("folders", "Folders"), ("largest", "Largest Files")],
                               selection: Binding(get: { state.showLargest ? "largest" : "folders" }, set: { state.showLargest = $0 == "largest" }))

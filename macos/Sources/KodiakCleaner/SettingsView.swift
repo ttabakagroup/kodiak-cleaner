@@ -774,6 +774,8 @@ private struct ToolsSettings: View {
         Card(title: "Sidebar", subtitle: "Which tools the sidebar shows, and how they're listed.") {
             SwitchRow(title: "Group the Tools", help: "Shows the tools under headings by job, such as Drives and Speed and Startup. Off lists them A to Z.",
                       isOn: $model.settings.groupTools)
+            SwitchRow(title: "Keep Less-Used Tools Under More Tools", help: "A shorter sidebar: tools like Fonts, Boot Timer and Hash Checker sit under More Tools at the bottom, folded until you open it. Off lists every tool together.",
+                      isOn: $model.settings.shortSidebar)
             Divider()
             Text("Tools Shown in the Sidebar").font(.headline)
             Caption(shownText)

@@ -63,6 +63,9 @@ public struct AppSettings: Codable, Equatable {
     public var toolsOrder: [String]? = nil
     public var hiddenTools: [String] = []
     public var groupTools = true
+    /// Keep Less-Used Tools Under More Tools (audit 2026-12-24, as Windows [Layout] ShortSidebar / MoreToolsOpen).
+    public var shortSidebar = true
+    public var moreToolsOpen = false
     /// Snap the Window to Screen Edges (Windows 0.9.69 [Layout] SnapToEdges, Ted 2026-12-11): on at first, with Snap Distance
     /// (points) and Moving to Another Screen under it (WindowSnap).
     public var snapToEdges = true
@@ -291,6 +294,8 @@ public struct AppSettings: Codable, Equatable {
         toolsOrder = (try? c.decodeIfPresent([String].self, forKey: .toolsOrder)) ?? nil
         hiddenTools = get(.hiddenTools, d.hiddenTools)
         groupTools = get(.groupTools, d.groupTools)
+        shortSidebar = get(.shortSidebar, d.shortSidebar)
+        moreToolsOpen = get(.moreToolsOpen, d.moreToolsOpen)
         snapToEdges = get(.snapToEdges, d.snapToEdges)
         snapDistance = WindowSnap.normalizeDistance(get(.snapDistance, d.snapDistance))
         snapHold = get(.snapHold, d.snapHold)

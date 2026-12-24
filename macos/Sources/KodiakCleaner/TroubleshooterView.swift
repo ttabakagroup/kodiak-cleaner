@@ -117,6 +117,15 @@ struct TroubleshooterView: View {
                 // The shared big glass Scan Now (ScanNowButton.swift): drawn magnifier, gradient outline, filling ring and percentage.
                 ScanNowButton(help: "Reads macOS's logs and works out the likely cause. Saves a report.", busy: state.reading,
                               percent: state.percent) { state.find() }
+                // Fewer tools to hunt for (audit 2026-12-24, as Windows and Linux): the tools a problem leads to, one click from here.
+                HStack(spacing: 12) {
+                    Caption("Look Closer:")
+                    Button("Crash and Wake History") { model.page = .crashwake }.kcButton(.link)
+                        .help("Every crash, sudden shutdown and wake, with what woke the Mac.")
+                    Button("Integrity Check") { model.page = .integrity }.kcButton(.link).help("Checks the system's own files.")
+                    Button("Network Repair") { model.page = .network }.kcButton(.link).help("Fixes a connection that stopped working.")
+                }
+                .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity)
             }
