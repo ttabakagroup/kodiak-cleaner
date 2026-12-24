@@ -8,6 +8,19 @@
 /// </summary>
 public static class ToolGroups
 {
+    /// <summary>
+    /// Shorter sidebar (audit 2026-12-24, from reviews of other cleaners: too many tools at once): the tools most people use now
+    /// and then sit under More Tools, folded at first. Find a Tool still searches every tool. The same keys on Linux and Mac.
+    /// </summary>
+    public static readonly IReadOnlySet<string> MoreTools = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "archives", "boottimer", "burner", "crashwake", "driverbackup", "emptyfolders", "extensions", "fonts", "hash", "integrity",
+        "largefiles", "movepc", "network", "optimize", "recovery", "rename", "resources", "rightclick", "sectors", "services",
+        "tasks", "updatehistory", "usbwriter", "virtualdrives", "windowsimage", "windowsupdate",
+    };
+
+    public static bool InMore(string key) => MoreTools.Contains(key);
+
     public const string Backup = "Backup and Moving";
     public const string Discs = "Discs and Images";
     public const string Drives = "Drives";

@@ -126,4 +126,12 @@ public class Audit20261224Tests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    [Fact]
+    public void More_Tools_names_real_tools_and_leaves_the_everyday_ones_out()
+    {
+        Assert.All(ToolGroups.MoreTools, k => Assert.True(ToolGroups.Keywords.ContainsKey(k), k));
+        foreach (var everyday in new[] { "cleaner", "programs", "startup", "registry", "duplicates", "disk", "troubleshoot", "checkup" })
+            Assert.False(ToolGroups.InMore(everyday), everyday);
+    }
 }

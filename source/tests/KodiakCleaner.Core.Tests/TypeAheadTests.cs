@@ -164,7 +164,7 @@ public class TypeAheadTests
     {
         var lists = XDocument.Load(Repo.File("src", "KodiakCleaner.App", "MainWindow.xaml")).Descendants(Ns + "ItemsControl")
             .Where(l => (string?)l.Attribute("ItemTemplate") == "{StaticResource NavItem}").ToList();
-        Assert.Equal(3, lists.Count);   // Favorites, Tools, and Settings/About
+        Assert.Equal(4, lists.Count);   // Favorites, Tools, More Tools, and Settings/About
         Assert.All(lists, l => Assert.Equal("Sidebar", l.Attributes().Single(a => a.Name.LocalName == "TypeAhead.Group").Value));
     }
 

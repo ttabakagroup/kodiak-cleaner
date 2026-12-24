@@ -543,6 +543,19 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public ICommand ShowAllToolsCommand { get; }
 
+    public bool ShortSidebar
+    {
+        get => S.ShortSidebar;
+        set
+        {
+            if (S.ShortSidebar == value) return;
+            S.ShortSidebar = value;
+            S.Save();
+            MainViewModel.NotifySidebarSettingsChanged();
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>The tools Show Power Tools hides (audit 2026-12-24).</summary>
     public static readonly string[] PowerTools = ["sectors", "windowsimage"];
 

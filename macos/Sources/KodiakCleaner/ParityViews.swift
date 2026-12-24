@@ -99,19 +99,31 @@ struct Sidebar: View {
                             heading("Favorites", top: 2)
                             ForEach(favorites, id: \.self) { item($0) }
                         }
-                        let tools = model.toolKeys
+                        let all = model.toolKeys
+                        let more = model.settings.shortSidebar ? all.filter(ToolGroups.inMore) : []
+                        let tools = all.filter { !more.contains($0) }
                         if !tools.isEmpty {
                             heading("Tools", top: 12)
-                            if model.settings.groupTools {
-                                ForEach(ToolGroups.grouped(tools), id: \.group) { group in
-                                    Text(group.group).font(theme.body(11)).foregroundStyle(theme.muted)
-                                        .padding(.leading, 10).padding(.top, 6)
-                                        .accessibilityAddTraits(.isHeader)
-                                    ForEach(group.keys.compactMap(Page.init(rawValue:)), id: \.self) { item($0) }
+                            toolList(tools)
+                        }
+                        // More Tools (audit 2026-12-24, as Windows and Linux): folded at first, open while one of its tools shows.
+                        if !more.isEmpty {
+                            Button {
+                                model.settings.moreToolsOpen.toggle()
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: model.settings.moreToolsOpen || more.contains(model.page.rawValue) ? "chevron.down" : "chevron.right")
+                                        .font(.system(size: 9, weight: .semibold))
+                                    Text("More Tools (\(more.count))").font(theme.body(11, weight: .semibold))
                                 }
-                            } else {
-                                ForEach(tools.compactMap(Page.init(rawValue:)), id: \.self) { item($0) }
+                                .foregroundStyle(theme.muted)
+                                .frame(minHeight: 24)
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+                            .padding(.leading, 10).padding(.top, 12)
+                            .help("Show or hide the tools most people use now and then")
+                            if model.settings.moreToolsOpen || more.contains(model.page.rawValue) { toolList(more) }
                         }
                     }
                 }
@@ -152,6 +164,19 @@ struct Sidebar: View {
         let (w, h, fill) = WindowFit.fit(areaWidth: area.width, areaHeight: area.height, scale: Double(AppModel.shared.settings.textSize) / 100)
         let frame = fill ? area : NSRect(x: area.midX - w / 2, y: area.midY - h / 2, width: w, height: h)
         window.setFrame(frame, display: true, animate: AppModel.shared.settings.animations)
+    }
+
+    @ViewBuilder private func toolList(_ tools: [String]) -> some View {
+        if model.settings.groupTools {
+            ForEach(ToolGroups.grouped(tools), id: \.group) { group in
+                Text(group.group).font(theme.body(11)).foregroundStyle(theme.muted)
+                    .padding(.leading, 10).padding(.top, 6)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(group.keys.compactMap(Page.init(rawValue:)), id: \.self) { item($0) }
+            }
+        } else {
+            ForEach(tools.compactMap(Page.init(rawValue:)), id: \.self) { item($0) }
+        }
     }
 
     private func heading(_ title: String, top: CGFloat) -> some View {

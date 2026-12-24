@@ -195,6 +195,12 @@ public sealed class Settings
     /// <summary>Whether the Tools group in the sidebar is open. Open by default since 0.8.11 (Ted), saved under a new key
     /// so copies that saved the old closed default open too.</summary>
     public bool ToolsExpanded { get; set; } = true;
+
+    /// <summary>Settings › Tools › Keep Less-Used Tools Under More Tools (audit 2026-12-24, <c>[Layout] ShortSidebar</c>).</summary>
+    public bool ShortSidebar { get; set; } = true;
+
+    /// <summary>More Tools folded open in the sidebar (<c>[Layout] MoreToolsOpen</c>), folded at first.</summary>
+    public bool MoreToolsExpanded { get; set; }
     /// <summary>Sidebar: default width 310; the paperclip locks it there, unlocked it can be dragged (0.8.11).</summary>
     public const int DefaultSidebarWidth = 310, MinSidebarWidth = 240, MaxSidebarWidth = 480;
     public int SidebarWidth { get; set; } = DefaultSidebarWidth;
@@ -774,6 +780,8 @@ public sealed class Settings
         ShowDonationPrompt = ini.GetBool("General", "ShowDonationPrompt", ShowDonationPrompt);
         LastSeenVersion = ini.Get("General", "LastSeenVersion");
         ToolsExpanded = ini.GetBool("General", "ToolsOpen", ToolsExpanded);
+        ShortSidebar = ini.GetBool("Layout", "ShortSidebar", ShortSidebar);
+        MoreToolsExpanded = ini.GetBool("Layout", "MoreToolsOpen", MoreToolsExpanded);
         SidebarWidth = Math.Clamp(ini.GetInt("General", "SidebarWidth", SidebarWidth), MinSidebarWidth, MaxSidebarWidth);
         PaneSizes = ini.Get("Layout", "Panes") ?? "";
         WindowPlacement = ini.Get("Layout", "Window") ?? "";
@@ -1023,6 +1031,8 @@ public sealed class Settings
         ini.Set("General", "ShowDonationPrompt", ShowDonationPrompt);
         ini.Set("General", "LastSeenVersion", LastSeenVersion ?? "");
         ini.Set("General", "ToolsOpen", ToolsExpanded);
+        ini.Set("Layout", "ShortSidebar", ShortSidebar);
+        ini.Set("Layout", "MoreToolsOpen", MoreToolsExpanded);
         ini.Set("General", "SidebarWidth", SidebarWidth);
         ini.Set("Layout", "Panes", PaneSizes);
         ini.Set("Layout", "Window", WindowPlacement);

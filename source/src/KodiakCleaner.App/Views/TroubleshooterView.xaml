@@ -67,6 +67,17 @@
                 <!-- The shared Scan Now (Views/ScanNowButton: glass button, filling ring, percentage, Time Guide line). -->
                 <views:ScanNowButton Command="{Binding FindCommand}" Busy="{Binding IsBusy}" Percent="{Binding ScanPercent}" Label="Scan Now"
                                      Hint="Reads Windows' logs and works out the likely cause. Saves a report." />
+                <!-- Fewer tools to hunt for (audit 2026-12-24): the tools a problem leads to, one click from here; they also sit
+                     under More Tools in the sidebar. -->
+                <views:GapWrapPanel HorizontalAlignment="Center" Margin="0,14,0,0">
+                    <TextBlock Text="Look Closer:" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <Button Style="{StaticResource LinkButton}" Content="Crash and Wake History" Command="{Binding OpenRelatedCommand}" CommandParameter="crashwake"
+                            ToolTip="Every crash, sudden shutdown and wake, with what woke the PC." />
+                    <Button Style="{StaticResource LinkButton}" Content="Integrity Check" Command="{Binding OpenRelatedCommand}" CommandParameter="integrity"
+                            ToolTip="Checks and repairs Windows' own files." />
+                    <Button Style="{StaticResource LinkButton}" Content="Network Repair" Command="{Binding OpenRelatedCommand}" CommandParameter="network"
+                            ToolTip="Fixes a connection that stopped working." />
+                </views:GapWrapPanel>
             </StackPanel>
         </Border>
 

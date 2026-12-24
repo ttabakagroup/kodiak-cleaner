@@ -288,6 +288,14 @@
                     <StackPanel x:Name="ToolsDropArea" Background="Transparent">
                         <ItemsControl x:Name="ToolsList" views:TypeAhead.Group="Sidebar" ItemsSource="{Binding ToolPages}" ItemTemplate="{StaticResource NavItem}" KeyboardNavigation.TabNavigation="Once"
                                       Visibility="{Binding ToolsVisible, Converter={StaticResource BoolToVis}}" />
+                        <!-- More Tools (audit 2026-12-24): the less-used tools, folded at first, so the sidebar starts short. Find a Tool searches them all. -->
+                        <ToggleButton Style="{StaticResource GroupToggle}" IsChecked="{Binding MoreToolsExpanded}" Margin="0,6,0,0"
+                                      Visibility="{Binding ShowMoreToolsHeading, Converter={StaticResource BoolToVis}}"
+                                      ToolTip="Show or hide the tools most people use now and then" AutomationProperties.Name="More Tools">
+                            <TextBlock Text="{Binding MoreToolsTitle}" />
+                        </ToggleButton>
+                        <ItemsControl x:Name="MoreToolsList" views:TypeAhead.Group="Sidebar" ItemsSource="{Binding MoreToolPages}" ItemTemplate="{StaticResource NavItem}" KeyboardNavigation.TabNavigation="Once"
+                                      Visibility="{Binding MoreToolsVisible, Converter={StaticResource BoolToVis}}" />
                         <!-- Reset Tools Order (Ted, 2026-10-23): last thing under the tools; Favorites back to the default four and Tools to A to Z. A small
                              centered button with the Sort icon, so it doesn't look like System Restore above it (Ted, 2026-10-24). -->
                         <Button Command="{Binding ResetToolsOrderCommand}" HorizontalAlignment="Center" Margin="0,10,0,12" Padding="10,4"

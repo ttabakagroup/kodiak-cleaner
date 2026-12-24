@@ -69,6 +69,15 @@ public enum ToolGroups {
         "virtualdrives": "mount iso dmg img virtual drive disk image",
     ]
 
+    /// Shorter sidebar (audit 2026-12-24, as Windows ToolGroups.MoreTools and Linux MORE_TOOLS): the tools most people use now and
+    /// then sit under More Tools, folded at first (settings shortSidebar, moreToolsOpen). Find a Tool still searches every tool.
+    public static let moreTools: Set<String> = [
+        "archives", "boottimer", "burner", "crashwake", "empty", "extensions", "fonts", "hash", "hosts", "integrity", "large",
+        "movepc", "network", "rename", "resources", "rightclick", "sectors", "updatehistory", "usbwriter", "virtualdrives",
+    ]
+
+    public static func inMore(_ key: String) -> Bool { moreTools.contains(key) }
+
     /// The heading for a page key ("" when it has none).
     public static func group(for key: String) -> String { byKey[key] ?? "" }
 

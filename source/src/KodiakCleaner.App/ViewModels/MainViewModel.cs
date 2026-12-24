@@ -95,6 +95,8 @@ public sealed class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(ToolsExpanded));
             OnPropertyChanged(nameof(ToolsVisible));
             OnPropertyChanged(nameof(ShowResetToolsOrder));
+            OnPropertyChanged(nameof(ShowMoreToolsHeading));
+            OnPropertyChanged(nameof(MoreToolsVisible));
             OnPropertyChanged(nameof(SidebarLocked)); // re-sizes the sidebar (MainWindow.ApplySidebar)
             ArrangeSidebar(); // Favorites Order, Restore Default Order and Reset to Default
         };
@@ -349,6 +351,34 @@ public sealed class MainViewModel : ObservableObject
     public ObservableCollection<NavPage> FavoritePages { get; } = new();
     /// <summary>Everything not in Favorites, in the scrolling list: A to Z until tools are dragged into an order of their own.</summary>
     public ObservableCollection<NavPage> ToolPages { get; } = new();
+
+    /// <summary>The less-used tools, under More Tools below Tools (audit 2026-12-24); empty while finding or with Short Sidebar off.</summary>
+    public ObservableCollection<NavPage> MoreToolPages { get; } = new();
+
+    public bool MoreToolsExpanded
+    {
+        get => Settings.Current.MoreToolsExpanded;
+        set
+        {
+            if (Settings.Current.MoreToolsExpanded == value) return;
+            Settings.Current.MoreToolsExpanded = value;
+            Settings.Current.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(MoreToolsVisible));
+        }
+    }
+
+    public bool ShowMoreToolsHeading => MoreToolPages.Count > 0 && ToolsVisible && !SidebarCollapsed;
+    public bool MoreToolsVisible => MoreToolPages.Count > 0 && ToolsVisible && (MoreToolsExpanded || SidebarCollapsed);
+    public string MoreToolsTitle => $"More Tools ({MoreToolPages.Count})";
+
+    /// <summary>Hidden tools and those under More Tools: left as they are when Tools' own order is saved.</summary>
+    private HashSet<string> NotInTools()
+    {
+        var keys = HiddenTools();
+        keys.UnionWith(MoreToolPages.Select(p => p.Key));
+        return keys;
+    }
     public ObservableCollection<NavPage> FooterPages { get; } = new();
     private IEnumerable<NavPage> AllPages => Pinnable.Concat(FooterPages);
 
@@ -400,15 +430,24 @@ public sealed class MainViewModel : ObservableObject
         // Group the Tools (0.9.42): headings A to Z, each tool under its own, keeping the Tools order inside a heading.
         var grouped = Settings.Current.GroupTools; // collapsed to icons the headings hide but the order stays
         if (grouped) tools = tools.OrderBy(p => ToolGroups.Rank(ToolGroups.For(p.Key))).ToList(); // OrderBy is stable
+        var more = Settings.Current.ShortSidebar && !IsFinding ? tools.Where(p => ToolGroups.InMore(p.Key)).ToList() : new List<NavPage>();
+        if (more.Count > 0) tools = tools.Where(p => !ToolGroups.InMore(p.Key)).ToList();
         Refill(ToolPages, _toolsWait ? new List<NavPage>() : tools);
-        string last = "";
+        Refill(MoreToolPages, _toolsWait ? new List<NavPage>() : more);
         foreach (var p in Pinnable) p.GroupHeader = "";
-        foreach (var p in tools)
+        foreach (var list in new[] { tools, more })
         {
-            var g = ToolGroups.For(p.Key);
-            if (grouped && g != last) p.GroupHeader = g;
-            last = g;
+            string last = "";
+            foreach (var p in list)
+            {
+                var g = ToolGroups.For(p.Key);
+                if (grouped && g != last) p.GroupHeader = g;
+                last = g;
+            }
         }
+        OnPropertyChanged(nameof(ShowMoreToolsHeading));
+        OnPropertyChanged(nameof(MoreToolsVisible));
+        OnPropertyChanged(nameof(MoreToolsTitle));
         foreach (var p in Pinnable) p.IsFavorite = favorites.Contains(p.Key);
         OnPropertyChanged(nameof(ShowFavoritesHint));
         OnPropertyChanged(nameof(NoToolsShown));
@@ -590,7 +629,7 @@ public sealed class MainViewModel : ObservableObject
         {
             var tools = ToolPages.Select(p => p.Key).ToList();
             tools.Insert(Math.Clamp(index, 0, tools.Count), page.Key);
-            Settings.Current.ToolsOrder = SidebarFavorites.MergeHidden(tools, before, HiddenTools());
+            Settings.Current.ToolsOrder = SidebarFavorites.MergeHidden(tools, before, NotInTools());
         }
         SaveFavorites(favorites);
     }
@@ -608,7 +647,7 @@ public sealed class MainViewModel : ObservableObject
             index = Math.Clamp(index, first, last);
         }
         if (!SidebarFavorites.Move(tools, page.Key, index)) return;
-        Settings.Current.ToolsOrder = SidebarFavorites.MergeHidden(tools, ArrangedTools(SavedFavorites()), HiddenTools());
+        Settings.Current.ToolsOrder = SidebarFavorites.MergeHidden(tools, ArrangedTools(SavedFavorites()), NotInTools());
         Settings.Current.Save();
         ArrangeSidebar();
     }
@@ -688,6 +727,8 @@ public sealed class MainViewModel : ObservableObject
             OnPropertyChanged();
             OnPropertyChanged(nameof(ToolsVisible));
             OnPropertyChanged(nameof(ShowResetToolsOrder));
+            OnPropertyChanged(nameof(ShowMoreToolsHeading));
+            OnPropertyChanged(nameof(MoreToolsVisible));
         }
     }
 
@@ -731,6 +772,8 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(ToolsVisible));
         OnPropertyChanged(nameof(ShowResetToolsOrder));
         OnPropertyChanged(nameof(ShowPaperclip));
+        OnPropertyChanged(nameof(ShowMoreToolsHeading));
+        OnPropertyChanged(nameof(MoreToolsVisible));
         OnPropertyChanged(nameof(ShowFavoritesHint));
         OnPropertyChanged(nameof(ShowNoToolsHint));
     }
@@ -1078,6 +1121,7 @@ public sealed class MainViewModel : ObservableObject
         UpdateTimeGuide();
         FollowUpdatePage();
         if (ToolPages.Contains(page)) ToolsExpanded = true; // opened from a jump list or link: show where it lives
+        if (MoreToolPages.Contains(page)) { ToolsExpanded = true; MoreToolsExpanded = true; }
         // Lists are read when their page is first shown, not at startup (unless Ready Tools read them ahead).
         if (page.Content is ILoadOnFirstVisit { LoadAfterDrawn: true } later)
             System.Windows.Application.Current.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, later.EnsureLoaded);

@@ -22,6 +22,7 @@ public class PlaceholderTests
         ["SettingsView.xaml: {Binding Guards}"] = "Fixed list of the guards under Guard My Choices.",
         ["SettingsView.xaml: {Binding LockTools}"] = "Fixed list of the tools Kodiak Lock can lock.",
         ["MainWindow.xaml: {Binding TimeGuide}"] = "Time Guide: the bar is hidden when the page has no jobs to time.",
+        ["MainWindow.xaml: {Binding MoreToolPages}"] = "More Tools: the list and its heading are hidden while it has no tools.",
         ["DueToolsWindow.xaml: List"] = "Tools That Are Due: opens only when at least one tool is due.",
         ["UnusualUseWindow.xaml: List"] = "Is This Normal?: opens only with at least one program, and closes when the last is answered.",
         ["UnusualUseWindow.xaml: {Binding Lines}"] = "Is This Normal?: a program is only listed with at least one change.",

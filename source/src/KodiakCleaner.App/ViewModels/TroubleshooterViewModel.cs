@@ -62,6 +62,10 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     /// <summary>Opens another page by key (set by MainViewModel).</summary>
     public Action<string> OpenTool { get; set; } = _ => { };
 
+    /// Look Closer links under Scan Now (audit 2026-12-24): Crash and Wake History, Integrity Check, Network Repair.
+    public ICommand OpenRelatedCommand => _openRelated ??= new RelayCommand<string>(key => OpenTool(key));
+    private ICommand? _openRelated;
+
     public ObservableCollection<TroubleFindingRow> Findings { get; } = new();
     public ObservableCollection<TroubleSign> Timeline { get; } = new();
     /// <summary>What Happened: each event with its red (serious) or yellow (warning) mark (Ted, 2026-12-23).</summary>
