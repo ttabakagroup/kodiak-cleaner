@@ -102,7 +102,13 @@
                 <Button Command="{Binding FindCommand}" Style="{StaticResource BigRoundButton}" HorizontalAlignment="Center"
                         AutomationProperties.Name="Scan Now" ToolTip="Reads Windows' logs and works out the likely cause. Saves a report.">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="50" HorizontalAlignment="Center" Foreground="{DynamicResource DangerFg}" />
+                        <!-- Drawn, not the icon font (Ted, 2026-12-24 03:46Z: "center the magnifying glass and make it look a little
+                             thicker"): the lens and handle together sit dead center, with a thicker, round-ended stroke. -->
+                        <Canvas x:Name="Magnifier" Width="48" Height="48" HorizontalAlignment="Center">
+                            <Ellipse Canvas.Left="4.25" Canvas.Top="4.25" Width="30.5" Height="30.5" Stroke="{DynamicResource DangerFg}" StrokeThickness="4.5" />
+                            <Line X1="28.7" Y1="28.7" X2="41" Y2="41" Stroke="{DynamicResource DangerFg}" StrokeThickness="5.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Canvas>
                         <TextBlock Text="Scan Now" FontWeight="SemiBold" FontSize="13" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,6,0,0"
                                    Foreground="{DynamicResource DangerFg}" />
                     </StackPanel>
