@@ -147,7 +147,7 @@ struct CleanerView: View {
                 .kcButton(model.settings.strongDangerWarnings ? .danger : .secondary).disabled(model.working != nil)
                 .help("Every item on this Mac in one list, with the recommended ones ticked.")
             Button("Analyze") { model.analyze() }.kcButton(.secondary).disabled(model.working != nil)
-            Button("Clean") { model.cleanClicked() }.kcButton(.primary).disabled(model.working != nil)
+            Button("Run Cleaner") { model.cleanClicked() }.kcButton(.primary).disabled(model.working != nil)
         }
     }
 }

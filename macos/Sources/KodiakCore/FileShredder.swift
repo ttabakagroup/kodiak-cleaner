@@ -115,6 +115,11 @@ public enum FileShredder {
             return unlink(path) == 0 ? Result(path: path, done: true, problem: "", size: 0)
                 : Result(path: path, done: false, problem: problem(errno), size: 0)
         }
+        if st.st_nlink > 1 {
+            // Other names (hard links) share these bytes: writing over them would destroy files the person never picked (audit 2026-12-24).
+            return Result(path: path, done: false, problem: "Other names (hard links) share this file's contents, so it wasn't written over. " +
+                          "Shred or delete the other names first.", size: 0)
+        }
         let size = Int64(st.st_size)
         if st.st_mode & S_IWUSR == 0 { chmod(path, (st.st_mode & 0o7777) | S_IWUSR) }
         let fd = open(path, O_WRONLY | O_NOFOLLOW)
@@ -126,7 +131,11 @@ public enum FileShredder {
             while left > 0 {
                 if stopped?() == true { close(fd); return Result(path: path, done: false, problem: "Stopped before it was finished.", size: size) }
                 let n = Int(min(Int64(block), left))
-                if let fill { for i in 0..<n { buffer[i] = fill } } else { for i in 0..<n { buffer[i] = UInt8.random(in: 0...255) } }
+                // Whole-block fills (not one byte at a time), so a big file is written over at the drive's speed (audit 2026-12-24).
+                buffer.withUnsafeMutableBytes { raw in
+                    if let fill { raw.baseAddress!.initializeMemory(as: UInt8.self, repeating: fill, count: n) }
+                    else { arc4random_buf(raw.baseAddress!, n) }
+                }
                 let wrote = buffer.withUnsafeBytes { write(fd, $0.baseAddress, n) }
                 if wrote != n { let e = errno; close(fd); return Result(path: path, done: false, problem: problem(e), size: size) }
                 left -= Int64(n)
