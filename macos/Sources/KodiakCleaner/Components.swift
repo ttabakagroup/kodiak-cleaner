@@ -53,7 +53,8 @@ private struct KCButtonBody: View {
             .lineLimit(1)
             .padding(.horizontal, isNav ? 10 : (kind == .link ? 0 : 14))
             .padding(.vertical, isNav ? 7 : (kind == .link ? 2 : 6))
-            .frame(minWidth: step ? 170 : nil, minHeight: step ? 44 : nil)
+            // Links get a 24 pt tall click area like every other button (WCAG 2.2 Target Size, audit 2026-12-24).
+            .frame(minWidth: step ? 170 : nil, minHeight: step ? 44 : (kind == .link ? 24 : nil))
             .frame(maxWidth: fullWidth || isNav ? .infinity : nil, alignment: isNav ? .leading : .center)
             .foregroundStyle(colors.fg)
             .background(RoundedRectangle(cornerRadius: theme.radius).fill(glassFill ?? AnyShapeStyle(colors.bg)))
@@ -180,6 +181,10 @@ private struct KCCheckbox: View {
             }
             .frame(width: 17, height: 17)
             .overlay(FocusRing(radius: 4, shown: focused))
+            // A 24 pt click area round the 17 pt box (WCAG 2.2 Target Size, audit 2026-12-24); the box looks the same.
+            .frame(width: 24, height: 24)
+            .contentShape(Rectangle())
+            .padding(-3.5)
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()

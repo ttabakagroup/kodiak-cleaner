@@ -162,7 +162,7 @@ enum Screenshots {
         await capture(MainLayout(), dark: false, to: "\(folder)/wiper-entire-changed.png", model: model, tall: true)
         wiper.leaveUninitialized = true
         await capture(MainLayout(), dark: false, to: "\(folder)/wiper-entire-uninitialized.png", model: model, tall: true)
-        await capture(TypedCheckView(check: TypedCheck(title: "Check 2 of 3: Confirm the Drive", message: "1 of 1 drives\n\nSanDisk Ultra (disk4)\n30.8 GB, Flash Drive, STICK\nSecure wipe: DoD 3 Passes\n\nAll data on this drive will be deleted and can't be recovered. Type its disk identifier (disk4) to confirm this is the right drive:", expected: "disk4", confirm: "Confirm") {}),
+        await capture(TypedCheckView(check: TypedCheck(title: "Check 2 of 3: Confirm the Drive", message: "1 of 1 drives\n\nSanDisk Ultra (disk4)\n30.8 GB, Flash Drive, STICK\nSecure wipe: 3 Passes\n\nAll data on this drive will be deleted and can't be recovered. Type its disk identifier (disk4) to confirm this is the right drive:", expected: "disk4", confirm: "Confirm") {}),
                       dark: false, to: "\(folder)/wiper-check.png", model: model, fit: true)
         wiper.leaveUninitialized = false
         wiper.selectAll(false)

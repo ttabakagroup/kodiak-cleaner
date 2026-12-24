@@ -121,7 +121,7 @@ struct ProgramUpdatesView: View {
                     .contextMenu {
                         Button(u.source == .macOS ? "Open Software Update" : "Update \(u.name)") { state.update([u]) }.disabled(state.busy)
                         Button("Select All") { state.ticked = Set(state.upgrades.map(\.id)) }
-                        Button("Select None") { state.ticked = [] }
+                        Button("Untick All") { state.ticked = [] }
                     }
                 }
             }

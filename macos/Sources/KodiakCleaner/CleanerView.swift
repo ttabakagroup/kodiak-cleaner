@@ -73,7 +73,7 @@ struct CleanerView: View {
             .fixedSize()
             Spacer()
             Button("Select All") { model.selectAll(true) }.kcButton(.secondary)
-            Button("Select None") { model.selectAll(false) }.kcButton(.secondary)
+            Button("Untick All") { model.selectAll(false) }.kcButton(.secondary)
             Button("Reset to Default") { model.resetToDefault() }.kcButton(.secondary)
             Button("Cleaning Reports") { model.sheet = .cleaningReports }.kcButton(.secondary)
                 .help("Every cleaning: when, where it was started from, what it freed and anything that couldn't be removed")

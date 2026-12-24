@@ -145,17 +145,33 @@ public enum DiskEraser {
         let diskutil = WipeDisks.diskutilPath
         let out = ">> " + shellQuote(log) + " 2>&1"
         func command(_ arguments: [String]) -> String { ([diskutil] + arguments).map(shellQuote).joined(separator: " ") + " " + out }
-        var lines: [String] = []
+        let stop = shellQuote(stopFile)
+        // The same drive, checked again as the administrator just before anything is erased (audit 2026-12-24): still a whole
+        // disk of the same size, or nothing is touched.
+        let info = shellQuote(diskutil) + " info -plist " + shellQuote(disk) + " 2>/dev/null"
+        var lines: [String] = [
+            "t=$(\(info) | /usr/bin/plutil -extract Size raw - 2>/dev/null || \(info) | /usr/bin/plutil -extract TotalSize raw - 2>/dev/null); "
+                + "w=$(\(info) | /usr/bin/plutil -extract WholeDisk raw - 2>/dev/null); "
+                + "if " + (size > 0 ? "[ \"$t\" != \"\(size)\" ] || " : "") + "[ \"$w\" != true ]; then echo '@@changed' \(out); exit 70; fi",
+        ]
         for index in start..<steps.count {
             let step = steps[index]
-            var line = "echo '@@step \(index)' \(out); " + command(step.arguments) + "; s=$?; echo \"@@exit \(index) $s\" \(out)"
+            var line: String
+            if step.isPass {
+                // Runs in the background so Stop ends the pass now, not after it (audit 2026-12-24); a stopped pass isn't a failure.
+                line = "echo '@@step \(index)' \(out); " + command(step.arguments) + " & pid=$!; "
+                    + "while kill -0 $pid 2>/dev/null; do if [ -e \(stop) ]; then kill $pid 2>/dev/null; fi; sleep 1; done; wait $pid; s=$?; "
+                    + "if [ -e \(stop) ]; then echo '@@stopped' \(out); s=0; else echo \"@@exit \(index) $s\" \(out); fi"
+            } else {
+                line = "echo '@@step \(index)' \(out); " + command(step.arguments) + "; s=$?; echo \"@@exit \(index) $s\" \(out)"
+            }
             if case .setup(let format) = step.kind, let mbr = fallback(for: format, size: size) {
                 line += "; if [ $s -ne 0 ]; then echo '@@fallback' \(out); " + command(setupArguments(disk: disk, format: mbr))
                     + "; s=$?; echo \"@@exit fallback $s\" \(out); fi"
             }
             line += "; [ $s -eq 0 ] || exit $s"
             if step.isPass {
-                line = "if [ -e \(shellQuote(stopFile)) ]; then echo '@@stopped' \(out); else \(line); fi"
+                line = "if [ -e \(stop) ]; then echo '@@stopped' \(out); else \(line); fi"
             }
             lines.append(line)
         }
@@ -175,6 +191,8 @@ public enum DiskEraser {
         public var fallbackExit: Int32?
         public var fellBack = false
         public var stopped = false
+        /// The drive wasn't the same one when checked again as the administrator, so nothing was erased.
+        public var changed = false
         public var current: Int?
         public var currentOutput = ""
     }
@@ -194,6 +212,8 @@ public enum DiskEraser {
             } else if line == "@@fallback" {
                 state.fellBack = true
                 state.currentOutput = ""
+            } else if line == "@@changed" {
+                state.changed = true
             } else if line == "@@stopped" {
                 state.stopped = true
             } else {
@@ -317,6 +337,10 @@ public enum DiskEraser {
         if state.exits.isEmpty && ran.code != 0 {
             result.error = ran.error == "Cancelled" ? "The administrator password prompt was cancelled, so it wasn't erased."
                 : (errorLine(ran.error) ?? "macOS didn't run the erase as the administrator.")
+            return result
+        }
+        if state.changed {
+            result.error = "The drive changed (it was unplugged, or another drive took its place), so nothing was erased. Refresh the list and pick it again."
             return result
         }
         if state.stopped { result.stopped = true }

@@ -12,7 +12,7 @@ final class WipeMethodsTests: XCTestCase {
         XCTAssertEqual(WipeMethods.passes(.dod7).count, 7)
         XCTAssertEqual(WipeMethods.passes(.pass30).count, 30)
         XCTAssertEqual(WipeMethods.passes(.pass30).filter { $0 == .one }.count, 10)
-        XCTAssertEqual(WipeMethod.allCases.map(WipeMethods.name), ["1 Pass (Zeros)", "DoD 3 Passes", "DoD 7 Passes", "30 Passes"])
+        XCTAssertEqual(WipeMethod.allCases.map(WipeMethods.name), ["1 Pass (Zeros)", "3 Passes", "7 Passes", "30 Passes"])
     }
 
     func testDrivePasses() {
@@ -26,7 +26,7 @@ final class WipeMethodsTests: XCTestCase {
         XCTAssertFalse(WipeMethods.drivePasses(.secure, kind: .hardDrive, method: .dod7)!.contains(.one))
         XCTAssertEqual(WipeMethods.methodText(.quick, kind: .ssd, method: .dod3), "Partition Map Only")
         XCTAssertEqual(WipeMethods.methodText(.secure, kind: .ssd, method: .dod3), "1 Pass (Random)")
-        XCTAssertEqual(WipeMethods.methodText(.secure, kind: .hardDrive, method: .dod7), "DoD 7 Passes")
+        XCTAssertEqual(WipeMethods.methodText(.secure, kind: .hardDrive, method: .dod7), "7 Passes")
     }
 
     func testRecommendedFormat() {
@@ -328,7 +328,13 @@ final class DiskEraserTests: XCTestCase {
         XCTAssertFalse(script.contains("\n"))
         let later = DiskEraser.administratorScript(steps, start: 1, disk: "disk4", size: gb, log: "/l", stopFile: "/s")
         XCTAssertFalse(later.contains("zeroDisk"))
-        XCTAssertTrue(later.hasPrefix("echo '@@step 1'"))
+        XCTAssertTrue(later.contains("; echo '@@step 1'"))
+        XCTAssertFalse(later.contains("@@step 0"))
+        // Checked again as the administrator before anything is erased, and Stop ends a pass mid-way.
+        XCTAssertTrue(script.hasPrefix("t=$("))
+        XCTAssertTrue(script.contains("[ \"$t\" != \"\(gb)\" ]"))
+        XCTAssertTrue(script.contains("kill $pid"))
+        XCTAssertTrue(DiskEraser.readLog("@@changed\n").changed)
     }
 
     func testReadLog() {

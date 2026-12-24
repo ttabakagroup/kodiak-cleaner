@@ -134,8 +134,8 @@ public enum WipeMethods {
     public static func name(_ method: WipeMethod) -> String {
         switch method {
         case .zeros: return "1 Pass (Zeros)"
-        case .dod3: return "DoD 3 Passes"
-        case .dod7: return "DoD 7 Passes"
+        case .dod3: return "3 Passes"
+        case .dod7: return "7 Passes"
         case .pass30: return "30 Passes"
         }
     }
