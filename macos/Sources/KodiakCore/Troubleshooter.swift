@@ -10,7 +10,7 @@ import Foundation
 /// kernel extension.
 public enum Troubleshooter {
     public static let days = [1, 7, 30]
-    public static let symptoms = [("not_sure", "Not Sure"), ("wont_sleep", "Power and Sleep"), ("network", "Network Drops"), ("crashes", "Crashes or Restarts")]
+    public static let symptoms = [("not_sure", "All"), ("wont_sleep", "Power and Sleep"), ("network", "Network Drops"), ("crashes", "Crashes or Restarts")]
 
     public enum Area: String, Sendable { case sleep, network, drivers, hardware, system, programs }
     public enum Kind: String, Sendable {

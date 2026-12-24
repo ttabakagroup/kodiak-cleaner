@@ -35,7 +35,7 @@ public sealed class TroubleFindingRow(TroubleFinding finding, Action<string> ope
 }
 
 /// <summary>
-/// Troubleshooter (Ted, 2026-12-23): pick what's happening (or Not Sure), press Scan Now, read the most likely cause with its
+/// Troubleshooter (Ted, 2026-12-23): pick what's happening (or All), press Scan Now, read the most likely cause with its
 /// evidence and what to try, plus a plain answer to "does it really go to sleep?". Reads Windows' logs and powercfg; changes nothing.
 /// Advanced: how far back, Watch from Now (read only what happens after pressing it) and routine entries in the timeline.
 /// </summary>

@@ -99,7 +99,7 @@
                 <TextBlock Text="What's Happening?" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" />
                 <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Center" Margin="0,10,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Not Sure" IsChecked="{Binding NotSure}" />
+                        <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="All" IsChecked="{Binding NotSure}" ToolTip="Scans for every kind of problem at once" />
                         <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Power and Sleep" IsChecked="{Binding WontSleep}" ToolTip="Sudden power loss, the power button held, a flat battery, or sleep trouble" />
                         <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Network Drops" IsChecked="{Binding NetworkDrops}" />
                         <RadioButton GroupName="Symptom" Style="{StaticResource Segment}" Content="Crashes or Restarts" IsChecked="{Binding Crashes}" />
