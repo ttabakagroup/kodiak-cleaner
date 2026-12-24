@@ -154,3 +154,13 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   (never WrapPanel: its wrapped rows touched), which leaves 12 between rows and none below the last, so buttons in it need no bottom
   margin. Pop-up buttons wrap the same way. A right-docked Close/main pair in a window's bottom row is `VerticalAlignment="Bottom"`
   so it never stretches when the left buttons wrap. `SpacingTests` checks all three.
+- Scan tools look like the Troubleshooter (design audit, Ted 2026-12-24 "Do all of it"): Check My PC, Crash and Wake History, Drive Health,
+  Registry, Large Files, Empty Folders and Duplicate Finder have one centered top card (the question, the short answer, the big glass
+  Scan Now or Check Now) and show their results only after a scan (`HasChecked`/`HasScanned`/`HasSearched`; `ScanNowLayoutTests`). The
+  button is the shared `Views/ScanNowButton` (glass, gradient outline, drawn magnifier, `ScanRing` with the percentage on the button, its
+  own `TaskClock`); never paste its style into a page. It follows the page's `RunningTask` percent unless the page binds `Percent`.
+  Linux `ui/scan_now.py` (ScanNowButton, ScanCard) and Mac `ScanNowButton.swift` (ScanNowButton, ScanCard, file tools' BigScanCard) match.
+- Progress bars fill (Ted, 2026-12-24): `Views/TaskProgressBar` follows the page's `RunningTask`, gliding to its percent, and slides only
+  while the task can't count; a plain `<ProgressBar IsIndeterminate="True">` in a page fails `ScanNowLayoutTests`. Give a long job a
+  percent with `task.Step(done, total)` (set `task.Rough` when it's a guess, such as top folders finished); `RunningTask.ProgressText` puts
+  it in front of the time line ("42% · 1:05 elapsed").

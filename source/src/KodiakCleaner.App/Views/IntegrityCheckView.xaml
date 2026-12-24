@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:tc="clr-namespace:KodiakCleaner.App.Views">
     <UserControl.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="DiscTabStyles.xaml" />
+        </ResourceDictionary.MergedDictionaries>
         <!-- The result chip: green for no problems or repaired, amber for worth a look, red for problems. -->
         <Style x:Key="ResultChip" TargetType="Border" BasedOn="{StaticResource Chip}">
             <Style.Triggers>
@@ -50,6 +54,7 @@
             <Setter Property="Orientation" Value="Horizontal" />
             <Setter Property="Margin" Value="30,14,0,0" />
         </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <DockPanel>
@@ -77,7 +82,7 @@
                     <TextBlock Text="Check and Repair" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Right" Command="{Binding OpenReportsCommand}" Margin="0,0,12,0"
+            <Button DockPanel.Dock="Right" Command="{Binding OpenReportsCommand}" Margin="0,0,12,0" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}"
                     ToolTip="Every check and repair saves Windows' full messages here">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
@@ -107,6 +112,12 @@
             </DockPanel>
         </Border>
 
+        <!-- Advanced (design audit, Ted 2026-12-24): each check's own buttons, Windows' own messages and Open Reports. -->
+        <ToggleButton DockPanel.Dock="Bottom" Style="{StaticResource AdvancedToggle}" IsChecked="{Binding ShowAdvanced}" AutomationProperties.Name="Advanced"
+                      Margin="0,12,0,0">
+            <TextBlock Text="Advanced" />
+        </ToggleButton>
+
         <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,4,0">
                 <!-- Checks A to Z. -->
@@ -132,7 +143,7 @@
                                 </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
-                        <StackPanel Style="{StaticResource CardButtons}">
+                        <StackPanel Style="{StaticResource CardButtons}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
                             <Button Content="Check" Command="{Binding CheckHistoryCommand}" />
                         </StackPanel>
                     </StackPanel>
@@ -171,7 +182,7 @@
                                 </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
-                        <DockPanel Margin="30,14,0,0" LastChildFill="False">
+                        <DockPanel Margin="30,14,0,0" LastChildFill="False" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
                             <Button DockPanel.Dock="Left" Content="Check" Command="{Binding CheckFileSystemCommand}" />
                             <Button DockPanel.Dock="Left" Content="Repair" Command="{Binding RepairFileSystemCommand}" />
                             <Button DockPanel.Dock="Left" Command="{Binding RefreshDrivesCommand}" ToolTip="Read the drive list again">
@@ -213,7 +224,7 @@
                                 <DataGridTextColumn Header="Powered On" Binding="{Binding PowerOnText}" SortMemberPath="PowerOnHours" Width="100" IsReadOnly="True" />
                             </DataGrid.Columns>
                         </DataGrid>
-                        <StackPanel Style="{StaticResource CardButtons}">
+                        <StackPanel Style="{StaticResource CardButtons}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
                             <Button Content="Check" Command="{Binding CheckDisksCommand}" />
                             <!-- Ted, 2026-12-06: this card is a quick look; details, tests, history and reports live in Drive Health. -->
                             <Button Command="{Binding OpenDriveHealthCommand}"
@@ -231,7 +242,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <ContentControl Content="{Binding Memory}" ContentTemplate="{StaticResource CardHead}" Tag="&#xE964;" Focusable="False" />
-                        <StackPanel Style="{StaticResource CardButtons}">
+                        <StackPanel Style="{StaticResource CardButtons}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
                             <Button Content="Check Last Result" Command="{Binding CheckMemoryCommand}" />
                             <Button Command="{Binding TestMemoryCommand}">
                                 <StackPanel Orientation="Horizontal">
@@ -247,7 +258,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <ContentControl Content="{Binding ComponentStore}" ContentTemplate="{StaticResource CardHead}" Tag="&#xE7B8;" Focusable="False" />
-                        <StackPanel Style="{StaticResource CardButtons}">
+                        <StackPanel Style="{StaticResource CardButtons}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
                             <Button Content="Check" Command="{Binding CheckComponentStoreCommand}" />
                             <Button Content="Repair" Command="{Binding RepairComponentStoreCommand}" />
                         </StackPanel>
@@ -258,7 +269,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
                         <ContentControl Content="{Binding SystemFiles}" ContentTemplate="{StaticResource CardHead}" Tag="&#xEA18;" Focusable="False" />
-                        <StackPanel Style="{StaticResource CardButtons}">
+                        <StackPanel Style="{StaticResource CardButtons}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
                             <Button Content="Check" Command="{Binding CheckSystemFilesCommand}" />
                             <Button Content="Repair" Command="{Binding RepairSystemFilesCommand}" Style="{StaticResource AccentButton}" />
                         </StackPanel>
@@ -267,7 +278,7 @@
 
                 <!-- Windows' own messages from the last run, with Open Reports beside them (Ted, 0.8.115): every run's full report
                      is saved in Reports\Integrity Check, so it's one click away after a check. -->
-                <Border Style="{StaticResource Card}">
+                <Border Style="{StaticResource Card}" Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Command="{Binding OpenReportsCommand}" Margin="12,0,0,0" VerticalAlignment="Center"

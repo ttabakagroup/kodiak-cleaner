@@ -35,6 +35,9 @@ public sealed record MoveKitMade(string Path, int Wifi, bool Passwords, int Prog
 /// </summary>
 public static class MoveKitBuilder
 {
+    /// <summary>How many parts <see cref="Make"/> reads (the product key only when asked for), for the filling progress (Ted, 2026-12-24).</summary>
+    public const int Reads = 13;
+
     /// <summary>Builds the kit and saves it to <paramref name="target"/> (written beside it first, then moved, so a half kit never shows).</summary>
     public static MoveKitMade Make(string target, MoveKitOptions o, ReportStyle? style = null, Action<string>? step = null)
     {

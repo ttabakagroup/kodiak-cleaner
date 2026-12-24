@@ -155,15 +155,21 @@ public sealed class DriveHealthViewModel : ObservableObject, ILoadOnFirstVisit, 
     public bool CanStop { get => _canStop; private set => Set(ref _canStop, value); }
 
     private double _percent;
-    public double Percent { get => _percent; private set => Set(ref _percent, value); }
+    public double Percent { get => _percent; private set { if (Set(ref _percent, value)) ShareProgress(); } }
 
     private bool _hasPercent;
-    public bool HasPercent { get => _hasPercent; private set => Set(ref _hasPercent, value); }
+    public bool HasPercent { get => _hasPercent; private set { if (Set(ref _hasPercent, value)) ShareProgress(); } }
+
+    /// <summary>Hands the percentage to the running task, so Scan Now's ring and its Time Guide line fill with it (Ted, 2026-12-24).</summary>
+    private void ShareProgress()
+    {
+        if (BackgroundTasks.For(this) is { } task) task.Percent = HasPercent ? Percent : null;
+    }
 
     private string _status = "";
     public string Status { get => _status; private set => Set(ref _status, value); }
 
-    private string _summary = "Click Scan for Drive Health to read each drive's health.";
+    private string _summary = "Press Scan Now to read each drive's health.";
     /// <summary>The line under the drive list: how many drives and the worst recommendation.</summary>
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 

@@ -83,7 +83,16 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }
 
-    private string _summary = "Finds the biggest files in a folder. Windows, program folders, and hidden or system files are skipped.";
+    private bool _hasSearched;
+    /// <summary>A search has run, so the list and Remove Selected show (nothing below Scan Now until then, as the Troubleshooter;
+    /// Ted, 2026-12-24).</summary>
+    public bool HasSearched { get => _hasSearched; private set => Set(ref _hasSearched, value); }
+
+    private bool _showAdvanced = ToolMemory.Get("largefiles.advanced", false);
+    /// <summary>Advanced: At Least and Show Up To. Simple is the folder, Scan Now and the list.</summary>
+    public bool ShowAdvanced { get => _showAdvanced; set { if (Set(ref _showAdvanced, value)) ToolMemory.Put("largefiles.advanced", value); } }
+
+    private string _summary = "Press Scan Now to find the biggest files in this folder. Windows, program folders, and hidden or system files are skipped.";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
     private CheckTally<LargeFileItem>? _tally;
@@ -158,6 +167,7 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
             return;
         }
         IsBusy = true;
+        HasSearched = true;
         using var task = BackgroundTasks.Start(this, "Searching for Large Files");
         Show(Array.Empty<LargeFile>());
         _cts = new CancellationTokenSource();
@@ -166,7 +176,8 @@ public sealed class LargeFilesViewModel : ObservableObject, ITickRows, IPausable
         try
         {
             var (root, min, token) = (Root, _minBytes, _cts.Token);
-            var list = await Task.Run(() => LargeFileFinder.Find(root, min, Limit, ProtectedFolders(), token));
+            task.Rough = true; // folders at the top searched, so the percentage is a guess (Ted, 2026-12-24: percentages)
+            var list = await Task.Run(() => LargeFileFinder.Find(root, min, Limit, ProtectedFolders(), token, (done, all) => task.Step(done, all)));
             Show(list);
             Summary = list.Count == 0
                 ? "No files that big were found."

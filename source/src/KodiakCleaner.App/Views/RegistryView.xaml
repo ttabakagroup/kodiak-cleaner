@@ -2,76 +2,92 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:KodiakCleaner.App.Views">
+    <UserControl.Resources>
+        <ResourceDictionary Source="DiscTabStyles.xaml" />
+    </UserControl.Resources>
     <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Registry" Style="{StaticResource PageTitle}" />
-            <TextBlock views:Announce.Changes="True" Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Finds registry entries that point to files or programs that no longer exist. Every fix is backed up to a .reg file first; double-click a backup to restore it." />
         </StackPanel>
 
-        <!-- Actions sit in one row above the results: backups on the left; scan and fix on the right, the filled Scan and Fix last,
-             as every tool's main button (polish audit, Ted 2026-12-22). -->
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16" LastChildFill="False">
-            <Button DockPanel.Dock="Left" Command="{Binding BackUpNowCommand}">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Back Up Now" />
+        <!-- Laid out as the Troubleshooter (Ted, 2026-12-24): one centered column, the short answer and the big Scan Now, with Scan
+             and Fix under it for one click. Nothing below until a scan has run. -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16" Padding="24,24,24,20">
+            <StackPanel HorizontalAlignment="Center" MaxWidth="760">
+                <TextBlock Text="Any Registry Problems?" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" />
+                <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" FontSize="15"
+                           TextAlignment="Center" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                <Border Height="1" Background="{DynamicResource Line}" Margin="0,20,0,8" Width="360" />
+                <views:ScanNowButton Command="{Binding ScanCommand}" Busy="{Binding IsBusy}" Label="Scan Now"
+                                     Hint="Scans for registry entries that point to files or programs that no longer exist. Changes nothing." />
+                <Button Command="{Binding ScanAndFixCommand}" Margin="0,8,0,0" HorizontalAlignment="Center"
+                        ToolTip="Scans, then fixes every issue found after one question. A backup is saved first.">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="Scan and Fix" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Advanced (Ted, 2026-12-24): Look For and the backups. -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <ToggleButton Style="{StaticResource AdvancedToggle}" IsChecked="{Binding ShowAdvanced}" AutomationProperties.Name="Advanced">
+                <TextBlock Text="Advanced" />
+            </ToggleButton>
+            <StackPanel Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}">
+            <!-- Look For: every check, A to Z down each of three columns, all ticked to start, with Select All (Ted, 0.8.30). -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock DockPanel.Dock="Left" Text="Look For" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0,0,20,0" />
+                        <CheckBox Content="Select All" IsThreeState="False" FontWeight="SemiBold" VerticalAlignment="Center"
+                                  IsChecked="{Binding AllCategoriesChecked}" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Categories}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Margin="0,4,12,4"
+                                          Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
-            </Button>
-            <Button DockPanel.Dock="Left" Command="{Binding OpenBackupsCommand}">
+            </Border>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Open Backups" />
+                    <Button Command="{Binding BackUpNowCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Back Up Now" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding OpenBackupsCommand}" Margin="12,0,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Open Backups" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-            </Button>
-            <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="120" Margin="8,0,0,0" VerticalAlignment="Center"
-                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
-            <Button DockPanel.Dock="Right" Command="{Binding ScanAndFixCommand}" Style="{StaticResource AccentButton}" Margin="0"
-                    ToolTip="Scans, then fixes every issue found after one question. A backup is saved first.">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Scan and Fix" />
-                </StackPanel>
-            </Button>
-            <Button DockPanel.Dock="Right" Command="{Binding FixCommand}">
+            </StackPanel>
+        </StackPanel>
+
+        <!-- After a scan: Fix Selected, the filled main button, last on the right (polish audit, Ted 2026-12-22). -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False" Visibility="{Binding HasScanned, Converter={StaticResource BoolToVis}}">
+            <Button DockPanel.Dock="Right" Command="{Binding FixCommand}" Style="{StaticResource AccentButton}" Margin="0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Fix Selected" />
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Right" Command="{Binding ScanCommand}">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                    <TextBlock Text="Scan for Issues" />
-                </StackPanel>
-            </Button>
         </DockPanel>
-        <!-- What it is doing now and how long that usually takes (Ted, 2026-12-09). -->
-        <views:TaskClock DockPanel.Dock="Top" Margin="0,-8,0,16" />
 
-        <!-- Look For: every check, A to Z down each of three columns, all ticked to start, with Select All (Ted, 0.8.30). -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,16">
-            <StackPanel>
-                <DockPanel Margin="0,0,0,10">
-                    <TextBlock DockPanel.Dock="Left" Text="Look For" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0,0,20,0" />
-                    <CheckBox Content="Select All" IsThreeState="False" FontWeight="SemiBold" VerticalAlignment="Center"
-                              IsChecked="{Binding AllCategoriesChecked}" />
-                </DockPanel>
-                <ItemsControl ItemsSource="{Binding Categories}" Focusable="False">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Margin="0,4,12,4"
-                                      Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </Border>
-
-        <Border Style="{StaticResource Card}" Padding="8">
-            <DataGrid views:Placeholder.Title="Nothing Scanned Yet" views:Placeholder.Action="Scan for Issues" views:Placeholder.Command="{Binding ScanCommand}" views:Placeholder.Text="Registry issues show here after you click Scan for Issues." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Issues}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
+        <Border Style="{StaticResource Card}" Padding="8" Visibility="{Binding HasScanned, Converter={StaticResource BoolToVisHidden}}">
+            <DataGrid views:Placeholder.Title="No Issues Found" views:Placeholder.Action="Scan Now" views:Placeholder.Command="{Binding ScanCommand}" views:Placeholder.Text="Registry issues show here after you click Scan Now." RowStyle="{StaticResource DetailsRow}" ItemsSource="{Binding Issues}" SelectedItem="{Binding Selected}" SelectionMode="Extended" SelectionChanged="Grid_SelectionChanged" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown">
                 <DataGrid.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="{Binding FixRowLabel}" Command="{Binding FixRowCommand}">

@@ -63,6 +63,10 @@ public sealed class ProgramUpdatesViewModel : ObservableObject
 
     public bool Allowed => Settings.Current.ProgramUpdatesAllowed;
 
+    private bool _showAdvanced = ToolMemory.Get("programupdates.advanced", false);
+    /// <summary>Advanced (design audit, Ted 2026-12-24): Open Reports. Simple is Check for Updates, the list and Update All.</summary>
+    public bool ShowAdvanced { get => _showAdvanced; set { if (Set(ref _showAdvanced, value)) ToolMemory.Put("programupdates.advanced", value); } }
+
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
 

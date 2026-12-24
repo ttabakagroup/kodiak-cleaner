@@ -10,55 +10,6 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="DiscTabStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Scan Now as a large red round button (Ted, 2026-12-23 21:24Z): the one thing to press on this page. -->
-            <Style x:Key="BigRoundButton" TargetType="Button">
-                <Setter Property="Width" Value="128" />
-                <Setter Property="Height" Value="128" />
-                <Setter Property="Cursor" Value="Hand" />
-                <Setter Property="Foreground" Value="{DynamicResource DangerFg}" />
-                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <!-- Glass with a gradient outline (Ted, 2026-12-23 22:43Z): a soft halo, the outline ring, the face (lighter at the
-                                 top), and a sheen across the top. ThemeManager.ApplyScanButton works the colors out from DangerBg. -->
-                            <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
-                                <Ellipse x:Name="Ring" Margin="-9" Stroke="{DynamicResource FocusRing}" StrokeThickness="2.5" Visibility="Collapsed" />
-                                <Ellipse x:Name="Halo" Margin="-4" Fill="{DynamicResource ScanHalo}" />
-                                <Ellipse x:Name="Outline" Fill="{DynamicResource ScanRing}" />
-                                <Ellipse x:Name="Gap" Margin="3" Fill="{DynamicResource CardBg}" />
-                                <Ellipse x:Name="Face" Margin="6" Fill="{DynamicResource ScanFace}" />
-                                <Ellipse x:Name="Sheen" Margin="24,9,24,0" Height="36" VerticalAlignment="Top" Fill="{DynamicResource ScanSheen}" IsHitTestVisible="False" />
-                                <Ellipse x:Name="Shade" Margin="6" Fill="{DynamicResource DangerFg}" Opacity="0" />
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10" />
-                            </Grid>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Shade" Property="Opacity" Value="0.08" />
-                                    <Setter TargetName="Halo" Property="Margin" Value="-7" />
-                                </Trigger>
-                                <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Root" Property="RenderTransform">
-                                        <Setter.Value><ScaleTransform ScaleX="0.96" ScaleY="0.96" /></Setter.Value>
-                                    </Setter>
-                                </Trigger>
-                                <Trigger Property="IsKeyboardFocused" Value="True">
-                                    <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                                </Trigger>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter TargetName="Root" Property="Opacity" Value="0.55" />
-                                    <Setter Property="Cursor" Value="Arrow" />
-                                </Trigger>
-                                <!-- While its own scan runs (Tag = IsBusy) it stays bright: the percentage is on it. -->
-                                <Trigger Property="Tag">
-                                    <Trigger.Value><sys:Boolean>True</sys:Boolean></Trigger.Value>
-                                    <Setter TargetName="Root" Property="Opacity" Value="1" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
             <!-- Dismiss (Ted, 2026-12-24): on each event and likely cause, from its Dismiss button or a right-click. Tag = the page's model. -->
             <ContextMenu x:Key="DismissMenu" x:Shared="False">
                 <MenuItem Header="Hide for Now" Command="{Binding PlacementTarget.Tag.HideForNowCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
@@ -113,25 +64,9 @@
                 <Border Height="1" Background="{DynamicResource Line}" Margin="0,20,0,8" Width="360" />
 
                 <!-- The ring around Scan Now fills as the scan runs, with the percentage inside the button (Ted, 2026-12-24 04:18Z). -->
-                <Grid Width="160" Height="160" HorizontalAlignment="Center">
-                <views:ScanRing x:Name="ScanProgress" Percent="{Binding ScanPercent}" Busy="{Binding IsBusy}" Searcher="{Binding ElementName=Magnifier}"
-                                Track="{DynamicResource Line}" Fill="{DynamicResource DangerBg}" Thickness="4" />
-                <Button Command="{Binding FindCommand}" Style="{StaticResource BigRoundButton}" HorizontalAlignment="Center" Tag="{Binding IsBusy}"
-                        AutomationProperties.Name="Scan Now" ToolTip="Reads Windows' logs and works out the likely cause. Saves a report.">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <!-- Drawn, not the icon font (Ted, 2026-12-24 03:46Z: "center the magnifying glass and make it look a little
-                             thicker"): the lens and handle together sit dead center, with a thicker, round-ended stroke. -->
-                        <Canvas x:Name="Magnifier" Width="48" Height="48" HorizontalAlignment="Center">
-                            <Ellipse Canvas.Left="4.25" Canvas.Top="4.25" Width="30.5" Height="30.5" Stroke="{DynamicResource DangerFg}" StrokeThickness="4.5" />
-                            <Line X1="28.7" Y1="28.7" X2="41" Y2="41" Stroke="{DynamicResource DangerFg}" StrokeThickness="5.5"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                        </Canvas>
-                        <TextBlock Text="{Binding ScanLabel}" FontWeight="SemiBold" FontSize="13" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,6,0,0"
-                                   Foreground="{DynamicResource DangerFg}" />
-                    </StackPanel>
-                </Button>
-                </Grid>
-                <views:TaskClock Margin="0,2,0,0" HorizontalAlignment="Center" />
+                <!-- The shared Scan Now (Views/ScanNowButton: glass button, filling ring, percentage, Time Guide line). -->
+                <views:ScanNowButton Command="{Binding FindCommand}" Busy="{Binding IsBusy}" Percent="{Binding ScanPercent}" Label="Scan Now"
+                                     Hint="Reads Windows' logs and works out the likely cause. Saves a report." />
             </StackPanel>
         </Border>
 

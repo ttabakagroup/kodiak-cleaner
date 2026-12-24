@@ -48,7 +48,7 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set { Set(ref _isBusy, value); CommandManager.InvalidateRequerySuggested(); } }
 
-    private string _eventsEmpty = "Crashes, shutdowns, sleeps and wakes from the chosen days show here after Check What Happened.";
+    private string _eventsEmpty = "Crashes, shutdowns, sleeps and wakes from the chosen days show here after Check Now.";
     /// <summary>The list's empty message: before a check it says how to fill it; after one, that nothing was logged (audit 2026-12-15).</summary>
     public string EventsEmpty { get => _eventsEmpty; private set => Set(ref _eventsEmpty, value); }
 
@@ -64,6 +64,10 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
 
     private bool _showAdvanced;
     public bool ShowAdvanced { get => _showAdvanced; set => Set(ref _showAdvanced, value); }
+
+    private bool _hasChecked;
+    /// <summary>A check has run, so the results show (nothing below Check Now until then, as the Troubleshooter; Ted, 2026-12-24).</summary>
+    public bool HasChecked { get => _hasChecked; private set => Set(ref _hasChecked, value); }
 
     // Crashes | Sleep and Wake | Keeping It Awake
     private string _tab = "crashes";
@@ -96,7 +100,7 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
         if (_loaded) return;
         _loaded = true;
         // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z: "only scan when you click the button").
-        if (Summary.Length == 0) Summary = "Press Check What Happened to read the PC's crashes, sudden shutdowns, sleeps and wakes.";
+        if (Summary.Length == 0) Summary = "Press Check Now to read the PC's crashes, sudden shutdowns, sleeps and wakes.";
     }
 
     /// <param name="report">Save a report (Check What Happened and a new look-back; not the read when the page opens).</param>
@@ -104,20 +108,30 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
     {
         if (IsBusy) return;
         IsBusy = true;
+        HasChecked = true;
         using var task = BackgroundTasks.Start(this, "Reading Crash and Wake History");
         try
         {
             int days = Days;
             var (events, requests, devices, timers, lastWake) = await Task.Run(async () =>
             {
-                var sys = await ReadTool("wevtutil.exe", CrashHistory.SystemQuery(days));
-                var app = await ReadTool("wevtutil.exe", CrashHistory.ApplicationQuery(days));
+                // Seven reads; each one done moves the filling progress on (Ted, 2026-12-24).
+                const int reads = 7;
+                var done = 0;
+                async Task<string> Read(string exe, string[] args)
+                {
+                    try { return await ReadTool(exe, args); }
+                    finally { task.Step(++done, reads); }
+                }
+                var sys = await Read("wevtutil.exe", CrashHistory.SystemQuery(days));
+                var app = await Read("wevtutil.exe", CrashHistory.ApplicationQuery(days));
                 var ev = CrashHistory.Parse(sys).Concat(CrashHistory.Parse(app)).OrderByDescending(e => e.When).ToList();
-                var req = Elevation.IsAdministrator ? CrashHistory.ParseRequests(await ReadTool("powercfg.exe", ["/requests"])) : [];
-                var dev = CrashHistory.Devices(CrashHistory.ParseDevices(await ReadTool("powercfg.exe", ["/devicequery", "wake_programmable"])),
-                                               CrashHistory.ParseDevices(await ReadTool("powercfg.exe", ["/devicequery", "wake_armed"])));
-                var tim = (await ReadTool("powercfg.exe", ["/waketimers"])).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
-                var last = (await ReadTool("powercfg.exe", ["/lastwake"])).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+                var req = Elevation.IsAdministrator ? CrashHistory.ParseRequests(await Read("powercfg.exe", ["/requests"])) : [];
+                if (!Elevation.IsAdministrator) task.Step(++done, reads);
+                var dev = CrashHistory.Devices(CrashHistory.ParseDevices(await Read("powercfg.exe", ["/devicequery", "wake_programmable"])),
+                                               CrashHistory.ParseDevices(await Read("powercfg.exe", ["/devicequery", "wake_armed"])));
+                var tim = (await Read("powercfg.exe", ["/waketimers"])).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+                var last = (await Read("powercfg.exe", ["/lastwake"])).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
                 return (ev, req, dev, tim, last);
             });
             Events.Clear();
@@ -135,7 +149,7 @@ public sealed class CrashWakeViewModel : ObservableObject, ILoadOnFirstVisit
                 : requests.Count == 0 ? "Nothing is keeping the PC or the screen awake right now." : "";
             CrashView.Refresh();
             if (report)
-                ToolReports.Save(Tool, "Check What Happened", CrashHistory.ReportLines($"{Summary} (last {days} days)", LastWake, events, requests, devices, timers));
+                ToolReports.Save(Tool, "Check Now", CrashHistory.ReportLines($"{Summary} (last {days} days)", LastWake, events, requests, devices, timers));
         }
         finally { IsBusy = false; }
     }

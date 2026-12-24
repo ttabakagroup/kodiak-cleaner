@@ -18,8 +18,11 @@ public static class LargeFileFinder
                       full.StartsWith(g + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
     }
 
-    public static IReadOnlyList<LargeFile> Find(string root, long minBytes, int limit, IEnumerable<string> protectedFolders, CancellationToken ct = default) =>
-        Find(root, minBytes, limit, protectedFolders, NtfsFileTable.TryListDrive, ct);
+    /// <param name="step">(folders at the top searched, folders at the top), for the filling progress (Ted, 2026-12-24); a rough
+    /// measure, since one top folder can hold far more than another.</param>
+    public static IReadOnlyList<LargeFile> Find(string root, long minBytes, int limit, IEnumerable<string> protectedFolders, CancellationToken ct = default,
+        Action<int, int>? step = null) =>
+        Find(root, minBytes, limit, protectedFolders, NtfsFileTable.TryListDrive, ct, step);
 
     /// <summary>Files Large Files never lists or opens folders with: hidden, system, links and junctions.</summary>
     private const FileAttributes Skip = FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System;
@@ -27,7 +30,8 @@ public static class LargeFileFinder
     /// <param name="fileTable">A whole NTFS drive's file list (speed review, Ted 2026-12-11: the Disk Analyzer's and Duplicate Finder's
     /// fast scan as administrator), or null when it can't be read; tests pass their own.</param>
     internal static IReadOnlyList<LargeFile> Find(string root, long minBytes, int limit, IEnumerable<string> protectedFolders,
-        Func<string, Func<string, FileAttributes, bool>, CancellationToken, List<NtfsFileTable.TableFile>?> fileTable, CancellationToken ct)
+        Func<string, Func<string, FileAttributes, bool>, CancellationToken, List<NtfsFileTable.TableFile>?> fileTable, CancellationToken ct,
+        Action<int, int>? step = null)
     {
         var guarded = protectedFolders.Where(p => !string.IsNullOrEmpty(p))
             .Select(p => Path.TrimEndingDirectorySeparator(Path.GetFullPath(p))).ToList();
@@ -65,6 +69,8 @@ public static class LargeFileFinder
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
 
         // The folders at the top are read side by side (four at a time, as the Disk Analyzer does), each walked on its own.
+        int finished = 0;
+        step?.Invoke(0, top.Count);
         Parallel.ForEach(top, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = 4 }, start =>
         {
             var pending = new Stack<DirectoryInfo>();
@@ -89,6 +95,7 @@ public static class LargeFileFinder
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
             }
+            step?.Invoke(Interlocked.Increment(ref finished), top.Count);
         });
         return Largest(found, limit);
     }

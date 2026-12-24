@@ -221,7 +221,12 @@ public sealed class MovePcViewModel : ObservableObject
         var style = SystemInfoViewModel.CurrentStyle();
         var folder = S.MoveKitFolder;
         int keep = S.MoveKitKeep;
-        void OnStep(string what) => Ui(() => Step = "Reading " + what + "…");
+        int read = 0;
+        void OnStep(string what)
+        {
+            task.Step(read++, MoveKitBuilder.Reads);
+            Ui(() => Step = "Reading " + what + "…");
+        }
         try
         {
             var made = await Task.Run(() => target is not null

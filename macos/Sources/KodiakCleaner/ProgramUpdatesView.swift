@@ -99,7 +99,8 @@ struct ProgramUpdatesView: View {
                 if !allowed {
                     Caption("Turn Program Updates on to check.").padding(20)
                 } else if !state.loaded {
-                    Caption("Checking for updates…").padding(20)
+                    // Opening a tool doesn't check; only its button does (Ted, 2026-12-23 22:43Z, as Windows).
+                    Caption(state.busy ? "Checking for updates…" : "Programs with a newer version show here after a check. Click Check for Updates to look.").padding(20)
                 } else if state.upgrades.isEmpty {
                     Caption("Everything is up to date.").padding(20)
                 }
@@ -127,6 +128,5 @@ struct ProgramUpdatesView: View {
             Caption("macOS updates open Software Update in System Settings, which installs them. Restart a program after it's updated.")
         }
         .padding(28)
-        .onAppear { if allowed && !state.loaded { state.check() } }
     }
 }

@@ -215,7 +215,7 @@ An installed copy keeps them in the Kodiak Cleaner folder in your Documents; a p
 
 ## Why Did My PC Crash, Restart or Wake Up?
 
-Open Crash and Wake History under Tools and click Check What Happened. It reads Windows' own event logs for blue screens (with the stop code in plain words and what to try), unexpected restarts and shutdowns, sleep and wake with what woke the PC, and, run as administrator, what is keeping it awake right now. Under Advanced you can look back 7, 30 or 90 days, see program crashes and choose which devices may wake the PC.
+Open Crash and Wake History under Tools and click Check Now. It reads Windows' own event logs for blue screens (with the stop code in plain words and what to try), unexpected restarts and shutdowns, sleep and wake with what woke the PC, and, run as administrator, what is keeping it awake right now. Under Advanced you can look back 7, 30 or 90 days, see program crashes and choose which devices may wake the PC.
 
 ## Will Kodiak Cleaner Pop Up While I Play a Game?
 

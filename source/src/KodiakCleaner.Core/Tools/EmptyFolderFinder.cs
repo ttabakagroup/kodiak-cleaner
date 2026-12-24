@@ -38,8 +38,9 @@ public static class EmptyFolderFinder
 
     /// <param name="keepFolders">Folders searched inside but never listed themselves, such as Desktop and Documents.</param>
     /// <param name="checkedFolders">Told how many folders have been looked in so far, now and then, for a running count.</param>
+    /// <param name="step">(folders at the top looked through, folders at the top), for the filling progress (Ted, 2026-12-24); rough.</param>
     public static IReadOnlyList<string> Find(string root, IEnumerable<string> protectedFolders, IEnumerable<string> keepFolders, CancellationToken ct = default,
-        IProgress<int>? checkedFolders = null)
+        IProgress<int>? checkedFolders = null, Action<int, int>? step = null)
     {
         var walk = new Walk(Guarded(protectedFolders), Guarded(keepFolders), checkedFolders, ct);
         var top = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
@@ -48,11 +49,14 @@ public static class EmptyFolderFinder
         var found = new List<string>();
         // The top folders are looked through side by side (speed review, Ted 2026-12-11); each keeps its own list, joined at the end.
         var each = new List<string>[subs.Count];
+        int finished = 0;
+        step?.Invoke(0, subs.Count);
         Parallel.For(0, subs.Count, new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Width }, i =>
         {
             var mine = new List<string>();
             if (walk.IsEmpty(subs[i], mine, depth: 1)) mine.Add(subs[i].Path);
             each[i] = mine;
+            step?.Invoke(Interlocked.Increment(ref finished), subs.Count);
         });
         foreach (var list in each) found.AddRange(list);
         walk.Report();

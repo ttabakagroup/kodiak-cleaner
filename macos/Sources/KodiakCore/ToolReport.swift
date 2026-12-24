@@ -122,7 +122,7 @@ extension NetworkTest {
 }
 
 extension CrashHistory {
-    /// A Check What Happened report (as Windows CrashHistory.ReportLines).
+    /// A Check Now report (as Windows CrashHistory.ReportLines).
     public static func reportLines(_ summaryLine: String, events: [Event], awake: [Assertion], timers: [String]) -> [String] {
         let f = DateFormatter()
         f.dateStyle = .medium

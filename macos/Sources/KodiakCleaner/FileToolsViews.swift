@@ -13,6 +13,8 @@ class ToolScan: ObservableObject {
     @Published var working = false
     @Published var status = "" { didSet { if status != oldValue { Announcer.say(status) } } }  // read aloud (WCAG 4.1.3)
     @Published var scanned = false
+    /// 0 to 100 while a scan that can count runs (the filling Scan Now), else nil (Ted, 2026-12-24).
+    @Published var percent: Int?
     /// Set by CloseGuard when a paused scan is resumed; the page's .resumesScan starts its scan once it shows.
     @Published var resumePending = false
     var cancel: ScanCancel?
@@ -23,6 +25,7 @@ class ToolScan: ObservableObject {
         let cancel = ScanCancel()
         self.cancel = cancel
         working = true
+        percent = nil
         status = "\(verb)…"
         let started = Date()
         Task.detached(priority: .userInitiated) {
@@ -93,7 +96,7 @@ class ToolScan: ObservableObject {
     @Published var skipHidden = true { didSet { AppModel.shared.remember("duplicates.hidden", skipHidden ? "true" : "false") } }
     @Published var groups: [DuplicateGroup] = []
     @Published var ticked: Set<String> = []
-    /// Simple (the Windows edition's one-click audit): where to look, then Find Duplicates; identical files 1 MB and up,
+    /// Simple (the Windows edition's one-click audit): where to look, then Scan Now; identical files 1 MB and up,
     /// no hidden files, the likely original kept and the rest ticked, always to the Trash.
     @Published var simple = true
     @Published var place = "home" { didSet { AppModel.shared.remember("duplicates.place", place) } }   // "home", "drives" or "folder"
@@ -153,6 +156,43 @@ struct ScanBar: View {
                 }
             }
         }
+    }
+}
+
+/// A file tool's top card, laid out as the Troubleshooter (Ted, 2026-12-24, as Windows and Linux): the question, the short answer,
+/// the folder, the big Scan Now and Stop under it while it runs.
+struct BigScanCard<Middle: View, Under: View>: View {
+    @ObservedObject var scan: ToolScan
+    var question: String
+    var intro: String
+    var help: String
+    var showFolder = true
+    var start: () -> Void
+    @ViewBuilder var middle: () -> Middle
+    @ViewBuilder var under: () -> Under
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ScanCard(question: question, headline: scan.status.isEmpty ? intro : scan.status,
+                 button: ScanNowButton(help: help, busy: scan.working, percent: scan.percent) { start() },
+                 middle: {
+                     if showFolder {
+                         HStack(spacing: 12) {
+                             Image(systemName: "folder").foregroundStyle(theme.muted).accessibilityHidden(true)
+                             Text(Paths.display(scan.folder)).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+                                 .lineLimit(1).truncationMode(.middle)
+                             Button("Choose Folder…") { scan.chooseFolder() }.kcButton(.secondary).disabled(scan.working)
+                         }
+                     }
+                     middle()
+                 },
+                 under: {
+                     if scan.working {
+                         Button("Stop") { scan.stop() }.kcButton(.danger)
+                     } else {
+                         under()
+                     }
+                 })
     }
 }
 
@@ -270,16 +310,12 @@ struct LargeFilesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Large Files", subtitle: "The biggest files in a folder, largest first. Hidden files and other drives are skipped.")
-            ScanBar(scan: state) { scan() }
+            BigScanCard(scan: state, question: "What's Taking Up Space?",
+                        intro: "Press Scan Now to find the biggest files in this folder. Hidden files and other drives are skipped.",
+                        help: "Finds the biggest files in the folder. Changes nothing.", start: { scan() },
+                        middle: { EmptyView() }, under: { EmptyView() })
+            if state.scanned || state.working {
             HStack(spacing: 12) {
-                Caption("At least:")
-                Segmented(options: LargeFilesView.sizes.map { ("\($0.0)", $0.1) },
-                          selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
-                // Show Up To (missing-settings audit, as Windows and Linux): how many of the biggest files the list shows.
-                Caption("Show up to:").padding(.leading, 8)
-                Picker("Show Up To", selection: $state.limit) {
-                    ForEach(LargeFileLimits.choices, id: \.self) { Text("\($0.formatted()) Files").tag($0) }
-                }.labelsHidden().fixedSize()
                 Spacer()
                 Button("Select All") { state.ticked = Set(state.files.prefix(state.limit).map(\.path)) }.kcButton(.secondary).disabled(state.files.isEmpty)
                 Button("Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
@@ -293,7 +329,7 @@ struct LargeFilesView: View {
                         .tickDragRow(file.path, drag: drag, isTicked: { state.ticked.contains($0) }, apply: tick)
                 }
                 if state.files.isEmpty {
-                    Caption(state.working ? "Looking for large files…" : state.scanned ? "No files that big here." : "Pick a folder and press Scan.").padding(20)
+                    Caption(state.working ? "Looking for large files…" : state.scanned ? "No files that big here." : "Press Scan Now.").padding(20)
                 }
                 if state.files.count > state.limit {
                     Caption("Showing the \(state.limit.formatted()) largest of \(state.files.count.formatted()) files.").padding(12)
@@ -310,6 +346,23 @@ struct LargeFilesView: View {
                 }
                 .kcButton(.danger).disabled(state.ticked.isEmpty || state.working)
             }
+            } else {
+                Spacer(minLength: 0)
+            }
+            // Advanced (Ted, 2026-12-24, as Windows and Linux): At Least and Show Up To.
+            AdvancedSection {
+                HStack(spacing: 12) {
+                    Caption("At least:")
+                    Segmented(options: LargeFilesView.sizes.map { ("\($0.0)", $0.1) },
+                              selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
+                    // Show Up To (missing-settings audit, as Windows and Linux): how many of the biggest files the list shows.
+                    Caption("Show up to:").padding(.leading, 8)
+                    Picker("Show Up To", selection: $state.limit) {
+                        ForEach(LargeFileLimits.choices, id: \.self) { Text("\($0.formatted()) Files").tag($0) }
+                    }.labelsHidden().fixedSize()
+                    Spacer()
+                }
+            }
         }
         .padding(28)
         .resumesScan(state) { scan() }
@@ -324,7 +377,9 @@ struct LargeFilesView: View {
         state.files = []
         state.ticked = []
         state.run("Scanning") { cancel, progress in
-            FileTools.findLargeFiles(folder, minSize: minimum, cancel: cancel, progress: progress)
+            FileTools.findLargeFiles(folder, minSize: minimum, cancel: cancel, progress: progress, fraction: { share in
+                Task { @MainActor in if LargeFilesState.shared.working { LargeFilesState.shared.percent = Int(share * 100) } }
+            })
         } done: { state.files = $0 }
     }
 }
@@ -339,16 +394,21 @@ struct EmptyFoldersView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             PageHeader(title: "Empty Folders", subtitle: "Folders with nothing in them. Your own folders, your Library, hidden folders, apps and system folders are never offered.")
-            ScanBar(scan: state, verb: "Search") { scan() }
+            BigScanCard(scan: state, question: "Any Empty Folders?",
+                        intro: "Press Scan Now to find folders with nothing in them. Your own folders, your Library, hidden folders, apps and system folders are never offered.",
+                        help: "Finds folders with nothing in them. Changes nothing.", start: { scan() },
+                        middle: { EmptyView() },
+                        under: {
+                            // Find and Remove (the Windows edition's one-click audit): search, tick every empty folder, one question.
+                            Button { scan(thenRemove: true) } label: { Label("Find and Remove", systemImage: "trash") }
+                                .kcButton(.secondary)
+                                .help("Searches, ticks every empty folder found and moves them to the Trash after one question.")
+                        })
+            if state.scanned || state.working {
             HStack(spacing: 12) {
-                // Find and Remove (the Windows edition's one-click audit): search, tick every empty folder, one question.
-                // The filled main button last on the right, as Windows (speed and design audit, 2026-12-22).
                 Spacer()
                 Button("Select All") { state.ticked = Set(state.folders.map(\.path)) }.kcButton(.secondary).disabled(state.folders.isEmpty)
                 Button("Select None") { state.ticked = [] }.kcButton(.secondary).disabled(state.ticked.isEmpty)
-                Button { scan(thenRemove: true) } label: { Label("Find and Remove", systemImage: "trash") }
-                    .kcButton(.primary).disabled(state.working)
-                    .help("Searches, ticks every empty folder found and moves them to the Trash after one question.")
             }
             ListBox {
                 ForEach(Array(state.folders.enumerated()), id: \.element.id) { index, folder in
@@ -360,13 +420,16 @@ struct EmptyFoldersView: View {
                     .tickDragRow(folder.path, drag: drag, isTicked: { state.ticked.contains($0) }, apply: tick)
                 }
                 if state.folders.isEmpty {
-                    Caption(state.working ? "Looking for empty folders…" : state.scanned ? "No empty folders here." : "Pick a folder and press Search.").padding(20)
+                    Caption(state.working ? "Looking for empty folders…" : state.scanned ? "No empty folders here." : "Press Scan Now.").padding(20)
                 }
             }
             .tickDragOutline(drag, theme: theme)
             TickFooter(text: "\(plural(state.ticked.count, "folder")) ticked") {
                 Button("Move to Trash") { remove() }
                 .kcButton(.danger).disabled(state.ticked.isEmpty || state.working)
+            }
+            } else {
+                Spacer(minLength: 0)
             }
         }
         .padding(28)
@@ -424,25 +487,29 @@ struct DuplicatesView: View {
         VStack(alignment: .leading, spacing: 12) {
             SimpleHeader(title: "Duplicate Finder", subtitle: "Files with exactly the same contents, checked byte for byte. One copy of each always stays.",
                          key: "duplicates", simple: $state.simple)
-            if state.simple {
-                simpleWhere
-            } else {
-                ScanBar(scan: state) { scan() }
-            }
-            if !state.simple {
-            HStack(spacing: 8) {
-                Caption("At least:")
-                Segmented(options: DuplicatesView.sizes.map { ("\($0.0)", $0.1) },
-                          selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
-                HStack(spacing: 6) {
-                    Toggle("Skip Hidden Files", isOn: $state.skipHidden).toggleStyle(KCCheckboxStyle())
-                    Text("Skip Hidden Files").font(theme.body(13)).foregroundStyle(theme.text)
-                        .onTapGesture { state.skipHidden.toggle() }.accessibilityHidden(true)
-                }
-                .padding(.leading, 8)
-                Spacer()
-            }
-            }
+            // Laid out as the Troubleshooter (Ted, 2026-12-24, as Windows and Linux): where to look sits in the centered card above
+            // the big Scan Now; the actions and results show once a search has run.
+            BigScanCard(scan: state, question: "Any Duplicate Files?", intro: "Choose where to look, then press Scan Now.",
+                        help: "Finds identical files where you chose. Changes nothing until you remove copies.", showFolder: !state.simple,
+                        start: { scan() },
+                        middle: {
+                            if state.simple {
+                                simpleWhere
+                            } else {
+                        HStack(spacing: 8) {
+                            Caption("At least:")
+                            Segmented(options: DuplicatesView.sizes.map { ("\($0.0)", $0.1) },
+                                      selection: Binding(get: { "\(state.minimum)" }, set: { state.minimum = Int64($0) ?? state.minimum }))
+                            HStack(spacing: 6) {
+                                Toggle("Skip Hidden Files", isOn: $state.skipHidden).toggleStyle(KCCheckboxStyle())
+                                Text("Skip Hidden Files").font(theme.body(13)).foregroundStyle(theme.text)
+                                    .onTapGesture { state.skipHidden.toggle() }.accessibilityHidden(true)
+                            }
+                            .padding(.leading, 8)
+                        }
+                            }
+                        }, under: { EmptyView() })
+            if state.scanned || state.working {
             HStack(spacing: 12) {
                 if !state.groups.isEmpty {
                     Caption("\(plural(state.groups.count, "group")), \(formatBytes(wasted)) in extra copies.")
@@ -479,7 +546,7 @@ struct DuplicatesView: View {
                 }
                 if state.groups.isEmpty {
                     Caption(state.working ? "Comparing files…" : state.scanned ? "No duplicates here."
-                            : state.simple ? "Pick where to look and press Find Duplicates." : "Pick a folder and press Scan.").padding(20)
+                            : "Press Scan Now.").padding(20)
                 }
             }
             .tickDragOutline(drag, theme: theme)
@@ -502,6 +569,9 @@ struct DuplicatesView: View {
                     confirmTrash(paths, bytes: paths.reduce(Int64(0)) { $0 + (sizes[$1] ?? 0) }, what: "file") { gone in removed(gone) }
                 }
                 .kcButton(.danger).disabled(state.ticked.isEmpty || state.working)
+            }
+            } else {
+                Spacer(minLength: 0)
             }
         }
         .padding(28)
@@ -581,40 +651,26 @@ struct DuplicatesView: View {
         })
     }
 
-    /// Simple's Where to Look: My Files, Every Drive or A Folder, then Find Duplicates.
+    /// Simple's Where to Look: My Files, Every Drive or A Folder, then Scan Now.
     private var simpleWhere: some View {
-        Card(title: "Where to Look") {
-            VStack(alignment: .leading, spacing: 10) {
-                ChoiceCard(title: "My Files", caption: "Your home folder, without hidden files.",
-                           picked: state.place == "home", pick: { state.place = "home" })
-                ChoiceCard(title: "Every Drive", caption: "Your home folder and the drives you've plugged in. System folders are never searched.",
-                           picked: state.place == "drives", pick: { state.place = "drives" })
-                ChoiceCard(title: "A Folder", caption: "Only the folder you pick, and the folders inside it.",
-                           picked: state.place == "folder", pick: {
-                               state.place = "folder"
-                               if state.simpleFolder == Paths.home { pickFolder() }
-                           }) {
-                    HStack(spacing: 10) {
-                        Caption(Paths.display(state.simpleFolder)).lineLimit(1).truncationMode(.middle)
-                        Button("Change Folder…") { pickFolder() }.kcButton(.secondary)
-                    }
-                }
-                HStack(spacing: 12) {
-                    if state.working {
-                        Button("Stop") { state.stop() }.kcButton(.danger)
-                    } else {
-                        Button("Find Duplicates") { scan() }.kcButton(.primary).keyboardShortcut(.defaultAction)
-                    }
-                    Spacer()
-                }
-                Caption("Find Duplicates finds files that are exactly the same, 1 MB and bigger, and ticks every copy except the likely original in each set. Then Remove Extra Copies sends the ticked copies to the Trash.")
-                // Keeps its space while idle so nothing jumps when a search starts.
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small).opacity(state.working ? 1 : 0)
-                    Caption(state.status.isEmpty ? " " : state.status)
+        VStack(alignment: .leading, spacing: 10) {
+            ChoiceCard(title: "My Files", caption: "Your home folder, without hidden files.",
+                       picked: state.place == "home", pick: { state.place = "home" })
+            ChoiceCard(title: "Every Drive", caption: "Your home folder and the drives you've plugged in. System folders are never searched.",
+                       picked: state.place == "drives", pick: { state.place = "drives" })
+            ChoiceCard(title: "A Folder", caption: "Only the folder you pick, and the folders inside it.",
+                       picked: state.place == "folder", pick: {
+                           state.place = "folder"
+                           if state.simpleFolder == Paths.home { pickFolder() }
+                       }) {
+                HStack(spacing: 10) {
+                    Caption(Paths.display(state.simpleFolder)).lineLimit(1).truncationMode(.middle)
+                    Button("Change Folder…") { pickFolder() }.kcButton(.secondary)
                 }
             }
+            Caption("Scan Now finds files that are exactly the same, 1 MB and bigger, and ticks every copy except the likely original in each set. Then Remove Extra Copies sends the ticked copies to the Trash.")
         }
+        .frame(maxWidth: 560)
     }
 
     private func pickFolder() {

@@ -300,7 +300,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     public string ViewHint { get; } = ToolView.Hint("duplicates");
     private bool _simple = ToolView.StartsSimple("duplicates");
     /// <summary>
-    /// Simple: pick where (your files, every drive or one folder), Find Duplicates, then Remove Extra Copies. It searches for
+    /// Simple: pick where (your files, every drive or one folder), Scan Now, then Remove Extra Copies. It searches for
     /// identical files only (same SHA-256), 1 MB and up, no hidden files, ticks every copy but the likely original and removes to
     /// the Recycle Bin. Advanced has every setting, starting from those.
     /// </summary>
@@ -311,6 +311,8 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         {
             if (!Set(ref _simple, value)) return;
             OnPropertyChanged(nameof(IsAdvanced));
+            OnPropertyChanged(nameof(ShowSimpleActions));
+            OnPropertyChanged(nameof(ShowAdvancedActions));
             OnPropertyChanged(nameof(SearchLabel));
             OnPropertyChanged(nameof(ResultsPlaceholder));
             ToolView.Remember("duplicates", value);
@@ -318,9 +320,20 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
         }
     }
     public bool IsAdvanced { get => !_simple; set => IsSimple = !value; }
-    public string SearchLabel => IsSimple ? "Find Duplicates" : "Search";
+    /// <summary>The big glass Scan Now in both views (Ted, 2026-12-24: every scan tool laid out as the Troubleshooter).</summary>
+    public string SearchLabel => "Scan Now";
 
-    /// <summary>The empty results table names the button that is on screen (Find Duplicates in Simple, Search in Advanced).</summary>
+    private bool _hasSearched;
+    /// <summary>A search has run, so the actions and results show (nothing below Scan Now until then, as the Troubleshooter).</summary>
+    public bool HasSearched
+    {
+        get => _hasSearched;
+        private set { if (Set(ref _hasSearched, value)) { OnPropertyChanged(nameof(ShowSimpleActions)); OnPropertyChanged(nameof(ShowAdvancedActions)); } }
+    }
+    public bool ShowSimpleActions => IsSimple && HasSearched;
+    public bool ShowAdvancedActions => IsAdvanced && HasSearched;
+
+    /// <summary>The empty results table names the button that is on screen.</summary>
     public string ResultsPlaceholder => $"Sets of duplicate files show here after you click {SearchLabel}.";
 
     private DuplicatePlace _simplePlace = RememberedPlace();
@@ -545,7 +558,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }
 
-    private string _summary = "Finds files with identical contents. Choose drives or folders, then click Find Duplicates.";
+    private string _summary = "Finds files with identical contents. Choose drives or folders, then click Scan Now.";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
     private string _selection = "";
@@ -695,6 +708,7 @@ public sealed class DuplicatesViewModel : ObservableObject, ILoadOnFirstVisit, I
     private async Task SearchAsync(List<string>? folders = null)
     {
         IsBusy = true;
+        HasSearched = true;
         using var task = BackgroundTasks.Start(this, "Scanning for Files");
         ShowResults(Array.Empty<DuplicateGroup>(), Array.Empty<SimilarGroup>(), inDepth: false);
         _cts = new CancellationTokenSource();

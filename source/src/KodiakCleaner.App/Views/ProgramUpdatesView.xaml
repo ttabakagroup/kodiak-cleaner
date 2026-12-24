@@ -3,7 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:KodiakCleaner.App.Views">
     <!-- Program Updates (clarity review feature, 0.9.43): winget's list of programs with a newer version, updated one by one or all. -->
+    <UserControl.Resources>
+        <ResourceDictionary Source="DiscTabStyles.xaml" />
+    </UserControl.Resources>
     <DockPanel>
+        <!-- Advanced (design audit, Ted 2026-12-24): Open Reports. -->
+        <ToggleButton DockPanel.Dock="Bottom" Style="{StaticResource AdvancedToggle}" IsChecked="{Binding ShowAdvanced}" AutomationProperties.Name="Advanced"
+                      Margin="0,12,0,0" Visibility="{Binding Allowed, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="Advanced" />
+        </ToggleButton>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Style="{StaticResource PageSubtitle}"
                        Text="See which of your programs have a newer version and update them, using Windows Package Manager, which comes with Windows." />
@@ -38,7 +46,7 @@
                 </StackPanel>
             </Button>
             <Button DockPanel.Dock="Right" Command="{Binding OpenReportsCommand}" Margin="0,0,12,0" VerticalAlignment="Center"
-                    ToolTip="Every update run saves a report here">
+                    Visibility="{Binding ShowAdvanced, Converter={StaticResource BoolToVis}}" ToolTip="Every update run saves a report here">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
                     <TextBlock Text="Open Reports" />
@@ -48,7 +56,7 @@
 
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="{Binding Allowed, Converter={StaticResource BoolToVis}}">
             <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" />
-            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+            <views:TaskProgressBar Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
             <!-- What it is doing now and how long that usually takes (Ted, 2026-12-09). -->
             <views:TaskClock Margin="0,6,0,0" />
             <Button Content="Get App Installer" Command="{Binding GetWingetCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"

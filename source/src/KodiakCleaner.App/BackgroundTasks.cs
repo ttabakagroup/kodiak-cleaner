@@ -131,14 +131,18 @@ public sealed class RunningTask : ObservableObject, IDisposable
         {
             if (!Set(ref _rough, value, nameof(Rough))) return;
             OnPropertyChanged(nameof(PercentText));
-            OnPropertyChanged(nameof(TimeText));
+            OnPropertyChanged(nameof(TimeText)); OnPropertyChanged(nameof(ProgressText));
         });
     }
 
     /// <summary>"1:05 elapsed · about 3 min left" (Ted, 2026-10-23); refreshed every second while the task runs.</summary>
     public string TimeText => _clock.Text(DateTime.UtcNow, Rough);
 
-    internal void Tick() => OnPropertyChanged(nameof(TimeText));
+    /// <summary>"42% · 1:05 elapsed · about 3 min left" under a page's own bar (Ted, 2026-12-24: "adding percentages"); the time alone
+    /// while it can't tell how far along it is.</summary>
+    public string ProgressText => PercentText.Length > 0 ? PercentText + " · " + TimeText : TimeText;
+
+    internal void Tick() { OnPropertyChanged(nameof(TimeText)); OnPropertyChanged(nameof(ProgressText)); }
 
     /// <summary>The page's view model, so the pop-up hides on that page and a click opens it.</summary>
     public object Owner { get; }
@@ -168,7 +172,7 @@ public sealed class RunningTask : ObservableObject, IDisposable
             var v = value is { } p ? Math.Clamp(p, 0, 100) : (double?)null;
             if (!Set(ref _percent, v, nameof(Percent))) return;
             _clock.Report(v, DateTime.UtcNow);
-            OnPropertyChanged(nameof(TimeText));
+            OnPropertyChanged(nameof(TimeText)); OnPropertyChanged(nameof(ProgressText));
             OnPropertyChanged(nameof(HasPercent));
             OnPropertyChanged(nameof(NoPercent));
             OnPropertyChanged(nameof(PercentValue));

@@ -69,49 +69,34 @@
         </DockPanel>
 
         <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,8" />
-        <ProgressBar DockPanel.Dock="Top" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="6" Margin="0,0,0,12"
-                     IsIndeterminate="{Binding HasPercent, Converter={StaticResource Not}}"
-                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
-        <!-- What it is doing now and how long that usually takes (Ted, 2026-12-09). -->
-        <views:TaskClock DockPanel.Dock="Top" Margin="2,-6,0,12" />
 
         <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,8,0">
-                <!-- Scan for Drive Health (Ted, 2026-12-06: "a prominent button") -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <Button Command="{Binding CheckCommand}" Style="{StaticResource StepButton}" Margin="0"
-                                    ToolTip="Reads every drive's health, details and self-monitoring values, and adds it to each drive's history. Takes a few seconds.">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE95E;" Style="{StaticResource Icon}" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Scan for Drive Health" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                </StackPanel>
-                            </Button>
-                            <Button Command="{Binding DeepScanCommand}" Margin="0,10,0,0" HorizontalAlignment="Stretch"
-                                    ToolTip="A quick scan, then every sector of each drive. Nothing is written. Can take hours on a large hard drive. Needs administrator rights.">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                                    <TextBlock Text="Deep Scan" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                        <StackPanel VerticalAlignment="Center">
-                            <DockPanel>
-                                <Border DockPanel.Dock="Right" VerticalAlignment="Center" Visibility="{Binding HasDrives, Converter={StaticResource BoolToVis}}">
-                                    <Border Style="{StaticResource OutlookChip}" DataContext="{Binding Worst}" ToolTip="The worst recommendation of all your drives">
-                                        <TextBlock Text="{Binding OutlookName}" />
-                                    </Border>
-                                </Border>
-                                <TextBlock Text="Quick Scan or Deep Scan" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
-                            </DockPanel>
-                            <TextBlock Text="Quick Scan reads what each drive reports about itself in a few seconds. Deep Scan also reads every sector, to find places that can't be read. Neither writes anything to your drives."
-                                       TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-                            <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding ScanNotice}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource WarnText}"
-                                       Visibility="{Binding HasScanNotice, Converter={StaticResource BoolToVis}}" />
-                        </StackPanel>
-                    </DockPanel>
+                <!-- Scan for Drive Health (Ted, 2026-12-06: "a prominent button"), laid out as the Troubleshooter (Ted, 2026-12-24):
+                     one centered column with the answer and the big Scan Now; Deep Scan right under it. -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16" Padding="24,24,24,20">
+                    <StackPanel HorizontalAlignment="Center" MaxWidth="760">
+                        <TextBlock Text="How Healthy Are Your Drives?" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" />
+                        <Border HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="{Binding HasDrives, Converter={StaticResource BoolToVis}}">
+                            <Border Style="{StaticResource OutlookChip}" DataContext="{Binding Worst}" ToolTip="The worst recommendation of all your drives">
+                                <TextBlock Text="{Binding OutlookName}" />
+                            </Border>
+                        </Border>
+                        <TextBlock views:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" FontSize="15"
+                                   TextAlignment="Center" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                        <TextBlock Text="{Binding ScanNotice}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource WarnText}" TextAlignment="Center"
+                                   HorizontalAlignment="Center" Visibility="{Binding HasScanNotice, Converter={StaticResource BoolToVis}}" />
+                        <Border Height="1" Background="{DynamicResource Line}" Margin="0,20,0,8" Width="360" />
+                        <views:ScanNowButton Command="{Binding CheckCommand}" Busy="{Binding IsBusy}" Label="Scan Now"
+                                             Hint="Quick Scan: reads every drive's health, details and self-monitoring values in a few seconds, and adds it to each drive's history. Nothing is written." />
+                        <Button Command="{Binding DeepScanCommand}" Margin="0,8,0,0" HorizontalAlignment="Center"
+                                ToolTip="A quick scan, then every sector of each drive, to find places that can't be read. Nothing is written. Can take hours on a large hard drive. Needs administrator rights.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                                <TextBlock Text="Deep Scan" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Border>
 
                 <!-- Scheduled scans -->
@@ -167,7 +152,7 @@
                                   SelectionChanged="Drives_SelectionChanged" PreviewMouseRightButtonDown="Drives_PreviewMouseRightButtonDown"
                                   IsReadOnly="True" AutoGenerateColumns="False" PreviewMouseWheel="Inner_PreviewMouseWheel"
                                   views:Placeholder.Title="No Drives Yet"
-                                  views:Placeholder.Text="Your drives show here after you click Scan for Drive Health.">
+                                  views:Placeholder.Text="Your drives show here after you click Scan Now.">
                             <DataGrid.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="Save Report" Command="{Binding SaveReportCommand}">

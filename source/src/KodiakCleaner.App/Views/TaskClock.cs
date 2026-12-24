@@ -11,7 +11,7 @@ namespace KodiakCleaner.App.Views;
 /// running and hides itself when there is none:
 ///   what it's doing now ("Step 4 of 4: Checking the change journal on C:"), in the text color,
 ///   what that means, and how long it usually takes with this PC's own average (Ted, 2026-12-09),
-///   "1:05 elapsed · about 3 min left" (Ted, 2026-10-23).
+///   "42% · 1:05 elapsed · about 3 min left" (Ted, 2026-10-23; the percentage, Ted 2026-12-24).
 /// </summary>
 public sealed class TaskClock : TextBlock
 {
@@ -93,7 +93,7 @@ public sealed class TaskClock : TextBlock
             Inlines.Add(new LineBreak());
         }
         var time = new Run();
-        time.SetBinding(Run.TextProperty, new Binding(nameof(RunningTask.TimeText)) { Source = task, Mode = BindingMode.OneWay });
+        time.SetBinding(Run.TextProperty, new Binding(nameof(RunningTask.ProgressText)) { Source = task, Mode = BindingMode.OneWay });
         Inlines.Add(time);
     }
 }

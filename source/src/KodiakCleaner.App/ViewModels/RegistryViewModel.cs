@@ -123,6 +123,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
 
     private void ShowIssues(IEnumerable<RegistryIssue> found)
     {
+        HasScanned = true;
         Issues.Clear();
         foreach (var issue in found)
         {
@@ -134,8 +135,17 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }
 
-    private string _summary = "Scans for registry entries that point to files or programs that no longer exist. " +
-                              "Every fix is backed up to a .reg file first; double-click a backup to restore it.";
+    private bool _hasScanned;
+    /// <summary>A scan has run, so the results and Fix Selected show (nothing below Scan Now until then, as the Troubleshooter;
+    /// Ted, 2026-12-24).</summary>
+    public bool HasScanned { get => _hasScanned; private set => Set(ref _hasScanned, value); }
+
+    private bool _showAdvanced = ToolMemory.Get("registry.advanced", false);
+    /// <summary>Advanced: Look For (the checks) and the backups. Simple is Scan Now, the results and Fix Selected.</summary>
+    public bool ShowAdvanced { get => _showAdvanced; set { if (Set(ref _showAdvanced, value)) ToolMemory.Put("registry.advanced", value); } }
+
+    // Opening a tool doesn't scan; only its button does (Ted, 2026-12-23 22:43Z).
+    private string _summary = "Press Scan Now to look for registry problems. Nothing is changed until you fix them.";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
     /// <summary>Saves every area Kodiak Cleaner can change into one .reg file, same as Settings > Backups.</summary>
@@ -203,7 +213,7 @@ public sealed class RegistryViewModel : ObservableObject, ITickRows
         try
         {
             var cats = ChosenCategories();
-            var found = await Task.Run(() => RegistryScanner.Scan(cats));
+            var found = await Task.Run(() => RegistryScanner.Scan(cats, progress: (done, total, _) => task.Step(done, total)));
             ShowIssues(found);
             Summary = found.Count == 0 ? "No issues found." : $"Found {TargetRun.Plural(found.Count, "issue")}. Review them, then click Fix Selected.";
             DueToolsWatch.Ran("registry");

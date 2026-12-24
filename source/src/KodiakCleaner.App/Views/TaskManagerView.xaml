@@ -459,7 +459,7 @@
                         <StackPanel DockPanel.Dock="Top" Margin="8,4,8,8">
                             <TextBlock Text="{Binding LockTarget}" FontFamily="Consolas" FontSize="12" TextTrimming="CharacterEllipsis" />
                             <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding LockSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+                            <views:TaskProgressBar Margin="0,8,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                             <!-- What it is doing now and how long that usually takes (Ted, 2026-12-09). -->
                             <views:TaskClock Margin="0,6,0,0" />
                         </StackPanel>

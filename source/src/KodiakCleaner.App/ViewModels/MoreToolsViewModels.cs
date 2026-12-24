@@ -25,6 +25,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
         // Your whole user folder to start (one-click audit, Ted 2026-12-06), like Large Files; AppData and your own folders are still kept.
         Places = new SearchPlaces(new[] { Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) });
         Places.Changed += System.Windows.Input.CommandManager.InvalidateRequerySuggested;
+        Places.Changed += () => OnPropertyChanged(nameof(WhereText));
         BrowseCommand = new RelayCommand(Browse, () => !IsBusy);
         SearchCommand = new RelayCommand(SearchAsync, () => !IsBusy && Places.AnyTicked);
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsBusy);
@@ -59,7 +60,23 @@ public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; private set => Set(ref _isBusy, value); }
 
-    private string _summary = "Finds folders with nothing in them. Windows, program folders and AppData are never searched, because programs can need their empty folders, and your Desktop, Documents and other Windows folders are never removed.";
+    private bool _hasSearched;
+    /// <summary>A search has run, so the list shows (nothing below Scan Now until then, as the Troubleshooter; Ted, 2026-12-24).</summary>
+    public bool HasSearched { get => _hasSearched; private set => Set(ref _hasSearched, value); }
+
+    private bool _showAdvanced = ToolMemory.Get("emptyfolders.advanced", false);
+    /// <summary>Advanced: Search In (drives and folders). Simple searches the places already ticked, your user folder to start.</summary>
+    public bool ShowAdvanced { get => _showAdvanced; set { if (Set(ref _showAdvanced, value)) ToolMemory.Put("emptyfolders.advanced", value); } }
+
+    /// <summary>Where Scan Now looks, shown under the button so Simple still says it.</summary>
+    public string WhereText => Places.Ticked switch
+    {
+        { Count: 0 } => "Nothing is ticked to search. Open Advanced to pick a drive or folder.",
+        { Count: 1 } t => $"Looks in {t[0]}",
+        var t => $"Looks in {t.Count} places",
+    };
+
+    private string _summary = "Press Scan Now to find folders with nothing in them. Windows, program folders and AppData are never searched, and your Desktop, Documents and other Windows folders are never removed.";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
     /// <summary>Folders where an empty folder can matter to Windows or a program.</summary>
@@ -117,6 +134,7 @@ public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
             }
         }
         IsBusy = true;
+        HasSearched = true;
         using var task = BackgroundTasks.Start(this, "Searching for Empty Folders");
         Found = new();
         _cts = new CancellationTokenSource();
@@ -134,11 +152,16 @@ public sealed class EmptyFoldersViewModel : ObservableObject, IPausableTask
             {
                 // A folder inside another ticked place is searched once.
                 var all = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var root in roots.Where(Directory.Exists))
+                // Filling progress (Ted, 2026-12-24): each place is an equal share, filled as its top folders are looked through.
+                var places = roots.Where(Directory.Exists).Where(root => !roots.Any(r => r != root && Core.Util.PathSafety.IsInside(root, r))).ToList();
+                task.Rough = true;
+                for (int i = 0; i < places.Count; i++)
                 {
-                    if (roots.Any(r => r != root && Core.Util.PathSafety.IsInside(root, r))) continue;
+                    var root = places[i];
                     var count = new FolderCount(counted);
-                    foreach (var p in EmptyFolderFinder.Find(root, guarded, kept, token, count)) all.Add(p);
+                    var placeIndex = i;
+                    foreach (var p in EmptyFolderFinder.Find(root, guarded, kept, token, count,
+                                 (done, of) => task.Percent = 100.0 * (placeIndex + (of == 0 ? 1 : (double)done / of)) / places.Count)) all.Add(p);
                     Interlocked.Add(ref before, count.Last);
                 }
                 return all.ToList();

@@ -234,6 +234,11 @@ public sealed class IntegrityCheckViewModel : ObservableObject, ILoadOnFirstVisi
     /// <summary>Checks can be stopped; repairs can't (stopping Windows halfway through a repair is worse than waiting).</summary>
     public bool CanStop { get => _canStop; private set => Set(ref _canStop, value); }
 
+    private bool _showAdvanced = ToolMemory.Get("integrity.advanced", false);
+    /// <summary>Advanced (design audit, Ted 2026-12-24): each check's own Check and Repair buttons, Look for Bad Sectors, Windows' own
+    /// messages and Open Reports. Simple is Check Everything or Check and Repair, and each check's answer.</summary>
+    public bool ShowAdvanced { get => _showAdvanced; set { if (Set(ref _showAdvanced, value)) ToolMemory.Put("integrity.advanced", value); } }
+
     private string _status = "";
     public string Status { get => _status; private set => Set(ref _status, value); }
 

@@ -31,10 +31,8 @@
                            Text="Finds identical files, and with In-Depth also files that are alike. Only files with the same SHA-256 can be ticked, one copy of each is always kept, and removed copies go to the Recycle Bin or a folder you choose. What to remove is always your choice." />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
-                <Button Content="Cancel" Command="{Binding CancelCommand}"
-                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
                 <!-- Simple and Advanced (one-click audit, Ted 2026-12-06), as in USB Writer. -->
-                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                <StackPanel VerticalAlignment="Center">
                     <Border Style="{StaticResource SegmentHost}">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton GroupName="DupView" Style="{StaticResource Segment}" Content="Simple" IsChecked="{Binding IsSimple}" />
@@ -43,12 +41,6 @@
                     </Border>
                     <TextBlock Text="{Binding ViewHint}" Style="{StaticResource Caption}" Margin="2,4,0,0" />
                 </StackPanel>
-                <Button Command="{Binding SearchCommand}" Style="{StaticResource AccentButton}" Margin="0">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
-                        <TextBlock Text="{Binding SearchLabel}" />
-                    </StackPanel>
-                </Button>
             </StackPanel>
         </Grid>
 
@@ -65,7 +57,7 @@
                 <!-- Space on the content, not the ScrollViewer's Padding, so focus rings at the edge aren't clipped (as in Mass Rename). -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                    <!-- Simple: where to look, then Find Duplicates. Identical files only, 1 MB and up, Recycle Bin. -->
+                    <!-- Simple: where to look, then Scan Now. Identical files only, 1 MB and up, Recycle Bin. -->
                     <StackPanel Margin="20,16" Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Where to Look" Style="{StaticResource SectionTitle}" />
                         <!-- Choice cards like Mass Rename's (Ted, 2026-12-06): the same size picked or not, and Change… is always there,
@@ -94,7 +86,7 @@
                         </UniformGrid>
                         <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,12" />
                         <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                   Text="Click Find Duplicates. It finds files that are exactly the same (same SHA-256), 1 MB and bigger, and ticks every copy except the likely original in each set. Then Remove Extra Copies sends them to the Recycle Bin. Advanced finds files that are alike too, and has every other setting." />
+                                   Text="Click Scan Now. It finds files that are exactly the same (same SHA-256), 1 MB and bigger, and ticks every copy except the likely original in each set. Then Remove Extra Copies sends them to the Recycle Bin. Advanced finds files that are alike too, and has every other setting." />
                     </StackPanel>
                     <StackPanel Margin="20,16" Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="Search Mode" Style="{StaticResource SectionTitle}" />
@@ -207,19 +199,24 @@
 
             <!-- Three cards (Ted, 2026-10-23): what happened, what to do with the results, and the results themselves. -->
             <DockPanel Grid.Column="2">
-                <!-- Summary: the search's outcome and progress. Running faster as administrator is said in the banner at the top. -->
-                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,12">
-                    <StackPanel>
-                        <TextBlock Text="Summary" Style="{StaticResource SectionTitle}" />
-                        <TextBlock tc:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                        <ProgressBar IsIndeterminate="True" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
-                        <tc:TaskClock Margin="0,6,0,0" />
+                <!-- Laid out as the Troubleshooter (Ted, 2026-12-24): the short answer and the big Scan Now, centered. The actions and
+                     results show once a search has run. Running faster as administrator is said in the banner at the top. -->
+                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="24,20,24,16" Margin="0,0,0,12">
+                    <StackPanel HorizontalAlignment="Center" MaxWidth="640">
+                        <TextBlock Text="Any Duplicate Files?" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" />
+                        <TextBlock tc:Announce.Changes="True" views:Gaps.HideWhenEmpty="True" Text="{Binding Summary}" TextWrapping="Wrap" FontSize="15"
+                                   TextAlignment="Center" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                        <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,8" Width="300" />
+                        <views:ScanNowButton Command="{Binding SearchCommand}" Busy="{Binding IsBusy}" Label="Scan Now"
+                                             Hint="Finds identical files where you chose. Changes nothing until you remove copies." />
+                        <Button Content="Cancel" Command="{Binding CancelCommand}" HorizontalAlignment="Center" Margin="0,8,0,0"
+                                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                     </StackPanel>
                 </Border>
 
                 <!-- Simple's one action: the ticked copies to the Recycle Bin. -->
                 <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,12"
-                        Visibility="{Binding IsSimple, Converter={StaticResource BoolToVis}}">
+                        Visibility="{Binding ShowSimpleActions, Converter={StaticResource BoolToVis}}">
                     <views:GapWrapPanel>
                         <Button Content="Untick All" Command="{Binding ClearSelectionCommand}" Margin="0,0,12,0" />
                         <Button Content="Tick the Extra Copies Again" Command="{Binding KeepOriginalCommand}" Margin="0,0,12,0" />
@@ -233,7 +230,7 @@
                 </Border>
                 <!-- Actions: choosing and checking copies on the first row, removing and restoring on the second. -->
                 <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,14" Margin="0,0,0,12"
-                        Visibility="{Binding IsAdvanced, Converter={StaticResource BoolToVis}}">
+                        Visibility="{Binding ShowAdvancedActions, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Actions" Style="{StaticResource SectionTitle}" />
                         <views:GapWrapPanel Margin="0,4,0,0">
@@ -287,7 +284,7 @@
                 </Border>
 
                 <!-- Results -->
-                <Border Style="{StaticResource Card}" Padding="8">
+                <Border Style="{StaticResource Card}" Padding="8" Visibility="{Binding HasSearched, Converter={StaticResource BoolToVisHidden}}">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="12,8,12,8">
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Selection}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />

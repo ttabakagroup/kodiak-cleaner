@@ -156,6 +156,12 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
     private string _summary = "";
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
 
+    private bool _showAdvanced = ToolMemory.Get("checkup.advanced", false);
+    /// <summary>Advanced (Ted, 2026-12-24, the Troubleshooter look): Fix What It Can and Open Reports; Simple keeps Check Now and
+    /// Full Tune-Up.</summary>
+    public bool ShowAdvanced { get => _showAdvanced; set { if (Set(ref _showAdvanced, value)) { ToolMemory.Put("checkup.advanced", value); OnPropertyChanged(nameof(ShowFix)); } } }
+    public bool ShowFix => ShowAdvanced && CanFix;
+
     private string _checkedAt = "";
     public string CheckedAt { get => _checkedAt; private set => Set(ref _checkedAt, value); }
 
@@ -192,12 +198,12 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
         using var task = BackgroundTasks.Start(this, "Checking Your PC");
         try
         {
-            var results = await Task.Run(Collect);
+            var results = await Task.Run(() => Collect((d, all) => task.Step(d, all)));
             Results.Clear();
             foreach (var r in PcCheckup.Order(results)) Results.Add(new CheckRow(r, _navigate));
             Summary = PcCheckup.Summary(results);
             _fixes = Elevation.IsAdministrator ? PcCheckup.Fixes(results) : PcCheckup.Fixes(results).Where(f => f != CheckFix.RestorePoint).ToList();
-            OnPropertyChanged(nameof(CanFix));
+            OnPropertyChanged(nameof(CanFix)); OnPropertyChanged(nameof(ShowFix));
             CheckedAt = $"Checked at {DateTime.Now:t}. Nothing was changed.";
             DueToolsWatch.Ran("checkup");
             ActivityLog.Write("Check My PC", Summary + " " + string.Join("; ", results.Where(r => r.Level != CheckLevel.Good).Select(r => r.Title)));
@@ -212,13 +218,17 @@ public sealed class CheckupViewModel : ObservableObject, ILoadOnFirstVisit
     }
 
     /// <summary>Each check on its own, so one that fails (or needs administrator rights) is just left out.</summary>
-    internal static List<CheckResult> Collect()
+    /// <param name="step">Called after each check with (checks done, checks in all), for the filling progress (Ted, 2026-12-24).</param>
+    internal static List<CheckResult> Collect(Action<int, int>? step = null)
     {
+        const int checks = 7;
+        var done = 0;
         var list = new List<CheckResult>();
         void Try(string what, Func<CheckResult?> read)
         {
             try { if (read() is { } r) list.Add(r); }
             catch (Exception e) { ActivityLog.Write("Check My PC", $"{what} couldn't be checked: {e.GetType().Name}: {e.Message}"); }
+            finally { step?.Invoke(++done, checks); }
         }
 
         Try("Free space", () =>

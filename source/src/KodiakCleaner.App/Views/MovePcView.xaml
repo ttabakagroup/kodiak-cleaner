@@ -46,7 +46,7 @@
                             <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding SaveToText}" />
                         </StackPanel>
                     </DockPanel>
-                    <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+                    <views:TaskProgressBar Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                     <TextBlock Style="{StaticResource Caption}" Text="{Binding Step}" Margin="0,4,0,0" MinHeight="18" />
                     <views:TaskClock Margin="0,6,0,0" />
                     <DockPanel Margin="0,4,0,0" MinHeight="24">
@@ -150,7 +150,7 @@
                             <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding KitSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
                     </DockPanel>
-                    <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
+                    <views:TaskProgressBar Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisHidden}}" />
                     <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding RestoreResult}" TextWrapping="Wrap" Margin="0,4,0,0" MinHeight="20" />
                     <views:GapWrapPanel Margin="0,8,0,0">
                         <Button Command="{Binding OpenRecordCommand}" Margin="0,0,12,0" ToolTip="Everything the old PC had, in your browser">
