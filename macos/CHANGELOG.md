@@ -3,6 +3,8 @@
 ## [0.8.48 Dev] - 2026-12-23
 
 ### New
+- Troubleshooter's Scan Now shows how far it has got, as Windows: a ring around the button fills as it reads each log, with the percentage on the button, and the magnifier circles gently while it looks (only while scanning, and not with Animations turned off).
+- Troubleshooter's events and likely causes each have Dismiss, as Windows: Hide for Now hides one you've fixed or already know about until it happens again, and Never Show Again hides a long-standing issue for good. Advanced lists what you dismissed, with Show Again and Show All Again.
 - Troubleshooter is simpler, as Windows: one centered column (what's happening, a short answer, then a big Scan Now with a larger magnifier), nothing below it until it has run, and Simple shows one list of what happened. The tabs, Open Reports and the settings are in Advanced.
 - Opening a tool no longer starts its scan, as Windows: Drive Health and Crash and Wake History wait for their button (Troubleshooter already did).
 - Troubleshooter's Scan Now button is glass, as Windows: a lighter top, a soft sheen and a gradient outline, worked out from each theme's own red.
