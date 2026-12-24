@@ -7,6 +7,7 @@
             <TextBlock Text="Scheduled Tasks" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}"
                        Text="Programs Windows runs on a schedule, like updaters that check in the background. Turning one off can be undone any time. A task you delete is backed up first, and Restore puts it back." />
+                <views:StartsSwitcher Current="tasks" />
         </StackPanel>
 
         <!-- Batch actions, like Startup: tick tasks (or the header box for all), then turn them on or off, back them up or delete them

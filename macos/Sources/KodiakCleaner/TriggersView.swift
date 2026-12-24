@@ -18,6 +18,15 @@ struct TriggersView: View {
             } else {
                 PageHeader(title: "Triggers", subtitle: "Everything that starts by itself on this Mac. Every change is backed up first.")
             }
+            // Everything That Starts (audit 2026-12-24, as Windows' Startup / Services / Scheduled Tasks switcher): on a Mac the
+            // daemons, cron jobs and shell files are all under Triggers, so the switcher has two places.
+            HStack(spacing: 10) {
+                Caption("Everything That Starts:")
+                Segmented(options: [("startup", "Startup"), ("triggers", "Triggers")],
+                          selection: Binding(get: { startup ? "startup" : "triggers" },
+                                             set: { model.page = $0 == "startup" ? .startup : .triggers }))
+                    .fixedSize()
+            }
             HStack(spacing: 12) {
                 SearchField(text: $model.triggerSearch, focusRequest: model.findRequest)
                 Segmented(options: [("all", "All"), ("look", "Needs a Look"), ("off", "Turned Off")], selection: $model.triggerFilter)
