@@ -31,8 +31,9 @@ public enum Changelog {
                 let heading = String(line[line.index(line.startIndex, offsetBy: 4)..<close])
                 let rest = line[line.index(after: close)...]
                 let date = rest.trimmingCharacters(in: CharacterSet(charactersIn: " -"))
-                current = Release(version: String(heading.split(separator: " ").first ?? ""), heading: heading,
-                                  date: date, text: "")
+                // An [Unreleased] section (work waiting for the next version, as Windows) is skipped.
+                current = heading == "Unreleased" ? nil
+                    : Release(version: String(heading.split(separator: " ").first ?? ""), heading: heading, date: date, text: "")
             } else if current != nil {
                 lines.append(line)
             }
