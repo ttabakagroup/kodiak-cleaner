@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 <img src="../website/github/images/kodiak-cleaner-logo-512.png" alt="Kodiak Cleaner logo" width="128">
 
@@ -77,7 +77,7 @@ Get the newest build from the **[download page](https://www.kodiakcleaner.app/do
 
 | Download | File | Best for |
 |----------|------|----------|
-| **Installer** | `KodiakCleaner-<Channel>-Setup.msi`, for example `KodiakCleaner-Beta-Setup.msi` | Most people. Adds Start menu shortcuts, installs updates for you, and can skip the administrator prompt. |
+| **Installer** | `KodiakCleaner-<Channel>-Setup.msi`, for example `KodiakCleaner-Beta-Setup.msi` | Most people. Adds Start menu shortcuts, installs updates for you with a Supporter code, and can skip the administrator prompt. |
 | **Portable** | `KodiakCleaner-<Channel>-Portable.zip`, for example `KodiakCleaner-Beta-Portable.zip` | Running without installing, from any folder or a USB drive. Leaves no trace outside its own folder. |
 
 Both are a single self-contained program, so there's nothing else to install. The file names stay the same every release (the version is in the release name), and the Portable ZIP has a `Docs` folder with the changelog, read me, license, privacy policy, Terms of Use and links to the website and the newest download, as plain text. Beside the program it also has a file named after the exact version, such as `0.9.13.txt` (the version and every change), a `Kodiak Cleaner Homepage` shortcut and a `Download Kodiak Cleaner` shortcut that downloads the newest Portable ZIP (`KodiakCleanerPortable.zip`). The installer puts the same Docs folder in `Program Files\Kodiak Cleaner\Docs`.
@@ -110,8 +110,8 @@ The installer isn't code-signed yet, so Windows SmartScreen may warn you the fir
 
 ### Update
 
-- **Installed:** click **Check for Updates** on the **About** page or **Check Now** under **Settings > Updates**, or turn on Check for Updates Automatically there (it tells you when a new version is out) and, if you like, Download and Install Updates Automatically. You can also run a newer MSI over the old one. Your settings and backups are kept either way.
-- **Portable:** from 0.9.15 Beta the portable copy updates itself with the same switches under **Settings > Updates**: it downloads the new Portable ZIP, checks its SHA-256, and when you close Kodiak Cleaner puts the new files in place of its own (keeping `KodiakCleaner.ini` and the `Backups`, `Logs` and `Reports` folders) and opens again. For an older copy, replace `KodiakCleaner.exe`, the version `.txt` file, the two shortcuts and the `Docs` folder with the new ones, and keep `KodiakCleaner.ini` and the `Backups` and `Logs` folders next to it.
+- **Installed:** click **Check for Updates** on the **About** page or **Check Now** under **Settings > Updates**, or turn on Check for Updates Automatically there (it tells you when a new version is out). Every copy checks for free; installing the update inside the app (Get the Update, Download and Install Updates Automatically) comes with a Supporter code, and without one Get the Update opens the website's download page. You can always run a newer MSI over the old one. Your settings and backups are kept either way.
+- **Portable:** with a Supporter code, the portable copy updates itself with the same switches under **Settings > Updates**: it downloads the new Portable ZIP, checks its SHA-256, and when you close Kodiak Cleaner puts the new files in place of its own (keeping `KodiakCleaner.ini` and the `Backups`, `Logs` and `Reports` folders) and opens again. For an older copy, replace `KodiakCleaner.exe`, the version `.txt` file, the two shortcuts and the `Docs` folder with the new ones, and keep `KodiakCleaner.ini` and the `Backups` and `Logs` folders next to it.
 
 To be extra safe, use **Settings > Backups > Back Up Settings** before updating.
 
@@ -209,7 +209,7 @@ Kodiak Cleaner sets these up in Windows by itself (they work typed by hand too):
 |---|---|
 | `KodiakCleaner.exe /autoclean` | Cleans the ticked items with no window: what **Clean When Windows Starts** and the jump list's **Run Cleaner** run. Each item goes in a run log, and a moving icon by the clock shows while it works. |
 | `KodiakCleaner.exe /drivehealthscan:quick`<br>`KodiakCleaner.exe /drivehealthscan:deep` | Drive Health's scheduled scan with no window: what **Drive Health > Scheduled Scans** runs. It adds each drive to its log and speaks up from the system tray only when a drive needs attention. To scan from a script, use `/drivehealth`. |
-| `KodiakCleaner.exe /kcupdate` | Kodiak Cleaner update: checks the website for a new version of Kodiak Cleaner itself with no window, then closes, or says from the system tray that one is ready (and installs it when Install Updates Found by the Scheduled Check is on): what **Settings > Updates > Scheduled Update Check** runs. Other programs' and Windows updates are `/updatehistory`. |
+| `KodiakCleaner.exe /kcupdate` | Kodiak Cleaner update: checks the website for a new version of Kodiak Cleaner itself with no window, then closes, or says from the system tray that one is ready (and, with a Supporter code, installs it when Install Updates the Scheduled Check Finds is on): what **Settings > Updates > Scheduled Update Check** runs. Other programs' and Windows updates are `/updatehistory`. |
 | `KodiakCleaner.exe /schedule:ID` | Runs one scheduled cleaning, as Windows Task Scheduler does at the time you picked, with a run log and the moving icon like `/autoclean`. Make schedules on the Cleaner page with **Schedule**. |
 | `KodiakCleaner.exe /updatehistory` | Looks for program and Windows updates for **Update History** with no window: what its **Check Once a Day** task runs. |
 
@@ -525,7 +525,7 @@ Every setting is a switch and is saved straight away. Pages are A to Z under eac
 | **General** | What's New after updates, the Beta notice, minimize or close to the system tray, the page it opens to (Open To) and the Running Tasks window when you come back from the tray, starting with Windows (and Start as Administrator Without Asking), the sidebar width and paperclip lock, the Recycle Bin menu and Jump List tasks. |
 | **Protect** | Back Up Now saves the registry areas Kodiak Cleaner can change into one `.reg` file (the very large ones are backed up with each fix instead), with an optional prompt before each registry fix. Back up, open or reset the settings file. |
 | **Tools** | Every tool A to Z with a switch. Turn one off to hide it from Favorites and Tools in the sidebar; turn it back on and it returns to the same place. **Show Every Tool** brings them all back, and so does Reset to Default. A hidden tool leaves the jump list too, but still opens with `--page=`. |
-| **Updates** | Check Now (also on the About page as Check for Updates). Check for Updates Automatically (off by default) looks for a new version as often as you pick (On Startup, Every Hour, Every 4 Hours, Daily, Every 3 Days, Weekly, Twice a Month or Monthly) and tells you when one is out. Download and Install Updates Automatically (off by default) also downloads it and installs it silently when you close Kodiak Cleaner (no installer window; only Windows' permission prompt when not running as administrator), then starts Kodiak Cleaner again in the system tray. Under it, Install Right Away When Running as Administrator (off by default) installs it on its own, without a permission prompt, when Kodiak Cleaner runs as administrator and nothing is running and the window is in the tray, minimized or unused for 10 minutes; it then opens again the way it was. |
+| **Updates** | Check Now (also on the About page as Check for Updates). Check for Updates Automatically (off by default) looks for a new version as often as you pick (On Startup, Every Hour, Every 4 Hours, Daily, Every 3 Days, Weekly, Twice a Month or Monthly) and tells you when one is out. With a Supporter code (a free copy shows these switches greyed out with a Supporter Perk chip and downloads new versions from the website), Download and Install Updates Automatically (off by default) also downloads it and installs it silently when you close Kodiak Cleaner (no installer window; only Windows' permission prompt when not running as administrator), then starts Kodiak Cleaner again in the system tray. Under it, Install Right Away When Running as Administrator (off by default) installs it on its own, without a permission prompt, when Kodiak Cleaner runs as administrator and nothing is running and the window is in the tray, minimized or unused for 10 minutes; it then opens again the way it was. |
 
 The sidebar can be widened, locked with the paperclip, or collapsed to icons only. Right-click a tool and pick **Hide from Sidebar**, or use **Settings > Tools**, to hide the tools you don't use.
 
@@ -600,7 +600,7 @@ It's designed to be careful (see [Built-In Safety](#built-in-safety)), but it's 
 No. There's no service and nothing running unless you open it. Scheduled cleanings are started by Windows Task Scheduler and close when they're done.
 
 **Is it really free?**
-Yes, with every feature. If it helps you, an optional one-time thank-you of $10 or more on [Ko-fi](https://ko-fi.com/s/aabd61b988) gets a supporter code that unlocks the Classic, Glacier and Lagoon color schemes and a Supporter badge. When it starts, Kodiak Cleaner shows a short, optional reminder that you can support it on Ko-fi, and a small banner on every 10th start. The pop-up can be turned off after 10 starts (in the pop-up or in **Settings > General**), and supporters never see either.
+Yes, with every cleaning tool and feature. If it helps you, an optional one-time thank-you of $10 or more on [Ko-fi](https://ko-fi.com/s/aabd61b988) gets a supporter code that unlocks updates that download and install inside the app, the Classic, Glacier and Lagoon color schemes and a Supporter badge. Without one, Kodiak Cleaner still checks for updates and tells you when one is out; you download it from the website. When it starts, Kodiak Cleaner shows a short, optional reminder that you can support it on Ko-fi, and a small banner on every 10th start. The pop-up can be turned off after 10 starts (in the pop-up or in **Settings > General**), and supporters never see either.
 
 **Why does Windows show a SmartScreen warning?**
 The installer isn't code-signed yet. Click **More info**, then **Run anyway**. You can check the source in this repository and build it yourself.

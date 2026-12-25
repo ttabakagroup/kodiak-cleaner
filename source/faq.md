@@ -1,4 +1,4 @@
-﻿# Frequently Asked Questions
+# Frequently Asked Questions
 
 ## Can I Burn a CD, DVD or Blu-ray?
 
@@ -167,11 +167,11 @@ Files the Cleaner deletes, wiped free space and erased drives can't be brought b
 
 ## How Do Supporter Codes Work?
 
-Kodiak Cleaner is free, with every tool included. If you support it on Ko-fi with $10 or more, you receive a Supporter code by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/. Enter it under Settings, Supporter and click Apply Code. The code is checked on this PC only and is never sent anywhere. It unlocks the Classic, Glacier and Lagoon themes and a Supporter badge you can hide, and the Support link and startup reminders go away.
+Every cleaning tool in Kodiak Cleaner is free. If you support it on Ko-fi with $10 or more, you receive a Supporter code by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/. Enter it under Settings, Supporter and click Apply Code. The code is checked on this PC only and is never sent anywhere. It unlocks updates that download and install inside the app (by themselves if you like), the Classic, Glacier and Lagoon themes and a Supporter badge you can hide, and the Support link and startup reminders go away.
 
 ## How Do Updates Work?
 
-Click Check for Updates on About, or in Settings, Updates. If a newer version is out, Kodiak Cleaner downloads it, checks the file is exactly the one the website lists, and installs it; your settings, backups and Supporter code are kept. The portable version swaps in its new files when you close it. While it works, a banner at the top of the window says what it's doing, with a thin progress bar, and Restart to Update installs the update right away (Dismiss only hides the banner). Automatic checks and automatic installs are off until you turn them on, and Scheduled Update Check can check at set times even while Kodiak Cleaner is closed.
+Click Check for Updates on About, or in Settings, Updates. Every copy checks for free and tells you when a newer version is out; without a Supporter code, Get the Update opens the website so you can download and install it yourself (your settings, backups and Supporter code are kept). With a Supporter code, Kodiak Cleaner downloads the update inside the app, checks the file is exactly the one the website lists, and installs it; the portable version swaps in its new files when you close it. While it works, a banner at the top of the window says what it's doing, with a thin progress bar, and Restart to Update installs the update right away (Dismiss only hides the banner). Automatic checks are off until you turn them on, and Scheduled Update Check can check at set times even while Kodiak Cleaner is closed. Download and Install Updates Automatically, Install Right Away When Running as Administrator and Install Updates the Scheduled Check Finds come with a Supporter code. Copies from the Microsoft Store are updated by the Store.
 
 ## How Long Does Each Tool Take?
 

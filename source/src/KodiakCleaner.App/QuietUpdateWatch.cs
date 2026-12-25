@@ -25,7 +25,7 @@ public static class QuietUpdateWatch
         get
         {
             var s = Settings.Current;
-            return QuietInstall.Allowed(s.AutoUpdate, s.AutoInstall, s.InstallWhenAdmin, Elevation.IsAdministrator, Integration.Kind);
+            return QuietInstall.Allowed(s.AutoUpdate, s.AutoInstall, s.InstallWhenAdmin, Elevation.IsAdministrator, Integration.Kind, Supporter.IsSupporter);
         }
     }
 
@@ -69,11 +69,29 @@ public static class QuietUpdateWatch
     public static void NoticeAfterStart(TrayIcon tray)
     {
         var s = Settings.Current;
+        PerkNoticeAfterStart(tray);
         if (s.QuietUpdateTo is not { } to) return;
         s.QuietUpdateTo = null;
         try { s.Save(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         if (to != AppInfo.Version.ToString(3)) return; // the install didn't happen (declined or failed): say nothing
         tray.Notify(AppInfo.Name, QuietInstall.UpdatedNotice(AppInfo.Name, AppInfo.VersionName), null, NoticeTopic.Updates, NoticeKind.Good);
+    }
+
+    /// <summary>
+    /// Once, for a free copy whose saved settings had updates installing themselves: they are a Supporter perk now (Ted, 2026-12-25),
+    /// so the person knows to download new versions from the website. The saved switches stay as they were for when a code is entered.
+    /// </summary>
+    private static void PerkNoticeAfterStart(TrayIcon tray)
+    {
+        var s = Settings.Current;
+        bool show = UpdatePerk.ShowChangeNotice(Integration.Kind, Supporter.IsSupporter, s.PerkNoticeShown,
+            s.AutoUpdate && s.AutoInstall, s.ScheduledUpdateCheck && s.ScheduledUpdateInstall, s.AutoUpdate && s.AutoInstall && s.InstallWhenAdmin);
+        if (!show) return;
+        s.PerkNoticeShown = true;
+        try { s.Save(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        ActivityLog.Write("Updates", "Told the person that updates installing themselves are now a Supporter perk");
+        tray.Notify(AppInfo.Name, UpdatePerk.ChangeNotice(AppInfo.Name), null, NoticeTopic.Updates, NoticeKind.Info);
+        (Application.Current?.MainWindow as MainWindow)?.ShowNotice(UpdatePerk.ChangeNotice(AppInfo.Name), NoticeKind.Info);
     }
 
     private static OpenMode WindowNow()

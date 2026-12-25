@@ -417,6 +417,8 @@ public sealed class Settings
     public bool InstallWhenAdmin { get; set; }
     /// <summary>The version an on-its-own install went to; the next start shows a tray notice when that's this version, then clears it.</summary>
     public string? QuietUpdateTo { get; set; }
+    /// <summary>The one-time notice that updates installing themselves became a Supporter perk (Ted, 2026-12-25) was shown.</summary>
+    public bool PerkNoticeShown { get; set; }
     /// <summary>How often automatic updates check (Ted, 0.8.44); On Startup was the only behavior in 0.8.43.</summary>
     public KodiakCleaner.Core.Updates.UpdateInterval UpdateInterval { get; set; } = KodiakCleaner.Core.Updates.UpdateInterval.OnStartup;
     public DateTime? LastUpdateCheckUtc { get; set; }
@@ -886,6 +888,7 @@ public sealed class Settings
         // Before 0.8.51 automatic updates always downloaded and installed, so anyone who had them on keeps that.
         AutoInstall = ini.GetBool("Updates", "AutoInstall", AutoUpdate);
         InstallWhenAdmin = ini.GetBool("Updates", "InstallWhenAdmin", InstallWhenAdmin);
+        PerkNoticeShown = ini.GetBool("Updates", "PerkNoticeShown", PerkNoticeShown);
         QuietUpdateTo = ini.Get("Updates", "QuietUpdateTo") is { Length: > 0 } quietTo ? quietTo : null;
         UpdateInterval = Enum.TryParse<KodiakCleaner.Core.Updates.UpdateInterval>(ini.Get("Updates", "Interval"), ignoreCase: true, out var every) ? every : UpdateInterval;
         LastUpdateCheckUtc = DateTime.TryParse(ini.Get("Updates", "LastCheckUtc"), System.Globalization.CultureInfo.InvariantCulture,
@@ -1121,6 +1124,7 @@ public sealed class Settings
         ini.Set("Updates", "AutoInstall", AutoInstall);
         ini.Set("Updates", "InstallWhenAdmin", InstallWhenAdmin);
         ini.Set("Updates", "QuietUpdateTo", QuietUpdateTo ?? "");
+        ini.Set("Updates", "PerkNoticeShown", PerkNoticeShown);
         ini.Set("Updates", "Interval", UpdateInterval.ToString());
         ini.Set("Updates", "LastCheckUtc", LastUpdateCheckUtc?.ToString("o") ?? "");
         ini.Set("Updates", "ScheduledCheck", ScheduledUpdateCheck);

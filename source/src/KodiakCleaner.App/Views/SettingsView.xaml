@@ -706,7 +706,18 @@
                             <TextBlock Text="Check the Kodiak Cleaner website for a new version as often as you choose below, and tell you when one is available. Nothing is downloaded unless the switch below is on." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
-                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding AutoUpdate}">
+                    <!-- A Supporter perk (Ted, 2026-12-25): a free copy shows these switches off and greyed out with the chip and a Supporter link. -->
+                    <Border Background="{DynamicResource SurfaceAlt}" CornerRadius="{DynamicResource Radius}" Padding="12,10" Margin="0,12,0,0"
+                            Visibility="{Binding UpdatesNeedSupporter, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Become a Supporter" Command="{Binding LockedPaletteCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            <Border DockPanel.Dock="Left" Style="{StaticResource Chip}" VerticalAlignment="Top" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding UpdatesPerkChip}" />
+                            </Border>
+                            <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding UpdatesPerkNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding CanAutoInstall}">
                         <Path Style="{StaticResource SubSettingArrow}" />
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoInstall}" />
                         <StackPanel Margin="0,0,24,0">
@@ -801,7 +812,7 @@
                             </TextBlock>
                         </StackPanel>
                     </DockPanel>
-                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding ScheduledUpdateCheck}">
+                    <DockPanel Style="{StaticResource SubSettingRow}" IsEnabled="{Binding CanScheduledUpdateInstall}">
                         <Path Style="{StaticResource SubSettingArrow}" />
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ScheduledUpdateInstall}"
                                   AutomationProperties.Name="Install Updates the Scheduled Check Finds" />

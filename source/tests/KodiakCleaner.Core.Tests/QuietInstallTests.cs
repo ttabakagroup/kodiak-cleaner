@@ -16,7 +16,13 @@ public class QuietInstallTests
     [InlineData(false, true, true, true, InstallKind.Installed, false)] // Check for Updates Automatically is off
     [InlineData(true, true, true, true, InstallKind.Store, false)]      // the Store updates its own copy
     public void Only_with_every_switch_on_and_as_administrator(bool check, bool install, bool rightAway, bool admin, InstallKind kind, bool expected) =>
-        Assert.Equal(expected, QuietInstall.Allowed(check, install, rightAway, admin, kind));
+        Assert.Equal(expected, QuietInstall.Allowed(check, install, rightAway, admin, kind, isSupporter: true));
+
+    [Theory]
+    [InlineData(InstallKind.Installed)]
+    [InlineData(InstallKind.Portable)]
+    public void A_free_copy_never_installs_on_its_own(InstallKind kind) =>
+        Assert.False(QuietInstall.Allowed(true, true, true, true, kind, isSupporter: false));
 
     [Fact]
     public void Never_while_something_runs() =>

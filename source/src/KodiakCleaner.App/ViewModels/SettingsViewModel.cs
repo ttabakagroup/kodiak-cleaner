@@ -154,6 +154,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowDonationPrompt));
             OnPropertyChanged(nameof(CanTurnOffDonationPrompt));
             OnPropertyChanged(nameof(DonationPromptCaption));
+            foreach (var n in new[] { nameof(AutoInstall), nameof(CanAutoInstall), nameof(CanInstallWhenAdmin), nameof(ScheduledUpdateInstall),
+                         nameof(CanScheduledUpdateInstall), nameof(UpdatesNeedSupporter), nameof(UpdateButtonText) })
+                OnPropertyChanged(n);
             BuildChoices();
         };
         ThemeManager.Applied += () =>
@@ -1183,15 +1186,25 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool AutoUpdate
     {
         get => S.AutoUpdate;
-        set { Apply(value, v => S.AutoUpdate = v); OnPropertyChanged(nameof(CanInstallWhenAdmin)); }
+        set { Apply(value, v => S.AutoUpdate = v); OnPropertyChanged(nameof(CanInstallWhenAdmin)); OnPropertyChanged(nameof(CanAutoInstall)); }
     }
 
-    /// <summary>Download and install found updates by themselves (Ted, 0.8.51); greyed out while checking is off.</summary>
+    /// <summary>
+    /// Download and install found updates by themselves (Ted, 0.8.51); greyed out while checking is off. A Supporter perk since
+    /// 2026-12-25: a free copy shows it off and greyed out, with the Supporter Perk chip, and keeps the saved choice so it comes
+    /// back once a code is entered.
+    /// </summary>
     public bool AutoInstall
     {
-        get => S.AutoInstall;
-        set { Apply(value, v => S.AutoInstall = v); OnPropertyChanged(nameof(CanInstallWhenAdmin)); }
+        get => S.AutoInstall && !UpdateService.NeedsSupporter;
+        set { if (UpdateService.NeedsSupporter) return; Apply(value, v => S.AutoInstall = v); OnPropertyChanged(nameof(CanInstallWhenAdmin)); }
     }
+
+    /// <summary>A free copy: the install switches are a Supporter perk (Ted, 2026-12-25). Checking stays free.</summary>
+    public bool UpdatesNeedSupporter => UpdateService.NeedsSupporter;
+    public string UpdatesPerkNote => UpdatePerk.FreeNote(AppInfo.Name);
+    public string UpdatesPerkChip => UpdatePerk.Chip;
+    public bool CanAutoInstall => S.AutoUpdate && !UpdateService.NeedsSupporter;
 
     /// <summary>
     /// Install Right Away When Running as Administrator (Ted, 2026-12-14; off by default), under Download and Install Updates
@@ -1209,7 +1222,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         });
     }
 
-    public bool CanInstallWhenAdmin => S.AutoUpdate && S.AutoInstall;
+    public bool CanInstallWhenAdmin => S.AutoUpdate && S.AutoInstall && !UpdateService.NeedsSupporter;
 
     /// <summary>Shown under the switch when this copy isn't running as administrator, so it's clear why nothing installs on its own.</summary>
     public bool ShowInstallWhenAdminNote => !Elevation.IsAdministrator;
@@ -1253,6 +1266,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             }
             OnPropertyChanged();
             OnPropertyChanged(nameof(NextScheduledCheck));
+            OnPropertyChanged(nameof(CanScheduledUpdateInstall));
         }
     }
 
@@ -1290,9 +1304,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Also download and install what the scheduled check finds (off: a notice in the system tray instead).</summary>
     public bool ScheduledUpdateInstall
     {
-        get => S.ScheduledUpdateInstall;
-        set => Apply(value, v => S.ScheduledUpdateInstall = v);
+        get => S.ScheduledUpdateInstall && !UpdateService.NeedsSupporter;
+        set { if (!UpdateService.NeedsSupporter) Apply(value, v => S.ScheduledUpdateInstall = v); }
     }
+
+    public bool CanScheduledUpdateInstall => S.ScheduledUpdateCheck && !UpdateService.NeedsSupporter;
 
     public string NextScheduledCheck => S.ScheduledUpdateCheck && S.ScheduledUpdateStart is { } start
         ? UpdateTaskSchedule.NextText(start, S.ScheduledUpdateEvery, DateTime.Now) : "";

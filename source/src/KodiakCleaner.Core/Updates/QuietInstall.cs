@@ -18,9 +18,10 @@ public static class QuietInstall
     /// <summary>How often a waiting update looks again whether now is a good time.</summary>
     public static readonly TimeSpan CheckEvery = TimeSpan.FromMinutes(1);
 
-    /// <summary>Whether this copy may install a downloaded update on its own: all three switches on and running as administrator.</summary>
-    public static bool Allowed(bool autoUpdate, bool autoInstall, bool installWhenAdmin, bool isAdministrator, InstallKind kind) =>
-        autoUpdate && autoInstall && installWhenAdmin && isAdministrator && InstallKinds.InstallsUpdates(kind);
+    /// <summary>Whether this copy may install a downloaded update on its own: all three switches on, running as administrator,
+    /// and a Supporter copy (updates inside the app are a Supporter perk, Ted 2026-12-25).</summary>
+    public static bool Allowed(bool autoUpdate, bool autoInstall, bool installWhenAdmin, bool isAdministrator, InstallKind kind, bool isSupporter) =>
+        autoUpdate && autoInstall && installWhenAdmin && isAdministrator && UpdatePerk.InstallsInApp(kind, isSupporter);
 
     /// <summary>Whether to install now: allowed, nothing running, and the window away (tray or minimized) or the PC idle long enough.</summary>
     public static bool InstallNow(bool allowed, bool toolsRunning, OpenMode window, TimeSpan idle) =>

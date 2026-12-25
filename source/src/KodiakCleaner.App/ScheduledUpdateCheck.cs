@@ -140,7 +140,9 @@ public static class ScheduledUpdateCheck
                 ? $"{result.Message} Click here to install it from Settings > Updates."
                 : $"{result.Message} Download it from the Kodiak Cleaner website.";
         if (!UpdateService.CanInstall(info))
-            return $"{result.Message} This portable copy can't update itself in its folder, so download it from the Kodiak Cleaner website.";
+            return UpdateService.NeedsSupporter
+                ? UpdatePerk.FreeAvailable(result.Message, AppInfo.Name)
+                : $"{result.Message} This portable copy can't update itself in its folder, so download it from the Kodiak Cleaner website.";
         try
         {
             Task.Run(() => UpdateService.DownloadAsync(info)).GetAwaiter().GetResult();

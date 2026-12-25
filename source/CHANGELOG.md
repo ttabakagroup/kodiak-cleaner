@@ -3,6 +3,11 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [Unreleased]
+
+### Changed
+- Updates that download and install inside Kodiak Cleaner are now a Supporter perk. Every copy still checks for free and tells you when a new version is out; without a Supporter code, Get the Update opens the website's download page so you can install it yourself. Download and Install Updates Automatically, Install Right Away When Running as Administrator and Install Updates the Scheduled Check Finds show a Supporter Perk chip and stay greyed out without a code. If one of them was on, Kodiak Cleaner says so once, and your choice comes back as soon as you enter a Supporter code. Microsoft Store copies are still updated by the Store.
+
 ## [0.9.81 Beta] - 2026-12-25
 
 ### New

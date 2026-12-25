@@ -46,10 +46,16 @@ public static class UpdateService
     /// person downloads the new version from the website.
     /// </summary>
     public static bool CanInstall(UpdateInfo info) =>
-        InstallKinds.InstallsUpdates(Integration.Kind) &&
+        UpdatePerk.InstallsInApp(Integration.Kind, Supporter.IsSupporter) &&
         (!IsPortable || (info.PortableUrl is not null && info.PortableSha256 is not null && PortableUpdate.CanWrite(PortableFolder)));
 
     public static string? PendingVersion { get; private set; }
+
+    /// <summary>
+    /// The only thing between this copy and installing updates itself is a Supporter code (Ted, 2026-12-25: updates inside the app
+    /// are a Supporter perk). Free copies still check and say a new version is out, and send the person to the website.
+    /// </summary>
+    public static bool NeedsSupporter => UpdatePerk.NeedsSupporter(Integration.Kind, Supporter.IsSupporter);
 
     /// <summary>Ted's update key (keys/update-public.pem), or null in a build made before it existed.</summary>
     private static readonly string? UpdatePublicKey = AppInfo.ReadResource("update-public.pem");
@@ -144,7 +150,9 @@ public static class UpdateService
         IProgress<(long Done, long Total)>? bytes = null, Action? verifying = null)
     {
         if (!CanInstall(info))
-            throw new InvalidOperationException(IsPortable
+            throw new InvalidOperationException(NeedsSupporter
+                ? $"Updates that install inside {AppInfo.ShortName} come with a Supporter code. Download the new version from the website."
+                : IsPortable
                 ? "This portable copy can't update itself here (its folder can't be changed, or the website doesn't offer the portable download yet). Download the new ZIP from the website."
                 : "This copy of Kodiak Cleaner can't install updates from the website.");
 

@@ -78,3 +78,11 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   last 15 s (Ted 2026-12-11: banners must go after 2 minutes and when minimized to the tray; Clear When Away is on by default); the update status line
   on About/Settings › Updates clears itself (SettingsViewModel `_statusCountdown`); tray balloons are taken down (`TrayIcon.TakeDownLater`).
   Clear When Away: MainWindow calls `AutoHideNotice.WindowWentAway()` on minimize/hide. A new notice of any kind needs the same. The tray menu's Check for Updates answers in `TrayNoticeWindow` (Kodiak Cleaner's own pop-up above the clock, NoticeBadge + `TrayUpdate.ResultTitle`, AutoHideNotice; Ted 2026-12-10), never a Windows balloon, so it shows even with notifications off.
+- Updates inside the app are a Supporter perk (Ted, 2026-12-25, card "Limit all in-app updates"; Core `UpdatePerk`). Checking, the
+  new-version banner and What's New stay free; downloading and installing (Install/Get the Update, the banner's Download Update, tray
+  Check for Updates, AutoInstall, InstallWhenAdmin, ScheduledInstall) need `Supporter.IsSupporter`. The one gate is
+  `UpdateService.CanInstall` (via `UpdatePerk.InstallsInApp`) plus `QuietInstall.Allowed(..., isSupporter)`; a free copy falls back to the
+  website path that already existed for copies that can't install. The saved switches are never changed: the view model shows them off
+  and greyed out with the Supporter Perk chip and a Become a Supporter button, and they work again once a code is entered. A free copy
+  whose saved settings had any install switch on gets `UpdatePerk.ChangeNotice` once at start (`[Updates] PerkNoticeShown`). Store and
+  Steam copies are updated by their store. Linux (core/update_perk.py) and Mac (UpdatePerk.swift) follow the same rule.
