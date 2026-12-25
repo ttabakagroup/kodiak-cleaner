@@ -1,5 +1,23 @@
 # Kodiak Cleaner for Linux Changelog
 
+## [0.8.56 Dev] - 2026-12-25
+
+### New
+- A shorter sidebar, as Windows: the tools most people use now and then sit under More Tools at the bottom, folded until you open it. Settings > Sidebar > Keep Less-Used Tools Under More Tools turns it off.
+- Check My PC shows Your Results So Far, as Windows: the space every cleaning has freed, how many programs start at sign-in now against your first check, and the last start against the first one Boot Timer saw.
+- Everything That Starts, as Windows: Startup and Triggers share a switcher at the top (services, timers and cron jobs are all under Triggers on Linux).
+- Troubleshooter's Look Closer line under Scan Now opens Crash and Wake History, Integrity Check and Network Repair, and Disk Analyzer has Find Large Files Here.
+- Settings > Advanced > Background Work: Pause All Background Work stops every timer and autostart entry of Kodiak Cleaner's at once, and turning it off puts them back.
+- Right-click the grip between two panes for set widths, as Windows.
+
+### Changed
+- Task Manager is now Running Programs, as Windows.
+- Clearer words: Untick All, Open File Location, 3 Passes and 7 Passes in Drive Wiper.
+- Drive Wiper uses an NVMe drive's built-in erase only when it can't reach other namespaces on the same drive.
+
+### Fixed
+- Shredder refuses files with more than one link, the bootable USB writer mounts with nosuid, nodev and noexec and never removes folders as root, and the settings file is written safely (a damaged one is set aside).
+
 ## [0.8.55 Dev] - 2026-12-23
 
 ### New

@@ -3,6 +3,32 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.81 Beta] - 2026-12-25
+
+### New
+- A shorter sidebar: the tools most people use now and then (Fonts, Boot Timer, Hash Checker, Archives and Discs and others) sit under More Tools at the bottom, folded until you open it, and it opens by itself while one of its tools is showing. Find a Tool still searches every tool. Settings > Sidebar > Keep Less-Used Tools Under More Tools turns it off.
+- Check My PC shows Your Results So Far, measured on this PC: the space every cleaning has freed, how many programs start with Windows now against your first check, and Boot Timer's last timed start against the first one.
+- Everything That Starts: Startup, Services and Scheduled Tasks share a switcher at the top, so one click moves between the three ways a program starts on its own.
+- Troubleshooter's Look Closer line under Scan Now opens Crash and Wake History, Integrity Check and Network Repair.
+- Settings > Advanced > Background Work: Pause All Background Work stops every schedule, watch and startup task of Kodiak Cleaner's at once, and turning it off puts them all back.
+- Settings > Sidebar > Show Power Tools: turn it off to hide the tools for experts (Sector Viewer, Windows Image) and the Product Code column in Programs.
+- Uninstall leftovers say how sure each match is (Sure, Likely or Check First); Check First ones start unticked.
+- Registry: Settings > Advanced > Let Me Skip the Registry Backup. With it on, Fix asks whether to back up first; it never skips the backup without asking.
+- Right-click a divider between two panes, the sidebar's edge or a column heading for set widths, Fit Column to Contents and Put Column Widths Back, for anyone who can't drag.
+
+### Changed
+- Task Manager is now Running Programs and System Restore is now Restore Points, so they aren't mistaken for Windows' own tools. Their command line keys and settings are unchanged.
+- Clearer words: Untick All (was Select None or Uncheck All), Open File Location, Remove from List, 3 Passes and 7 Passes in Drive Wiper, shorter page subtitles, and Fonts, Extensions and Right-Click Menu each have one filled main button.
+- Tick boxes and switches have a larger click area (24 px), and the corner task card moves out of the way when the keyboard focus would be under it.
+- Settings are kept safe from a crash or power cut while saving: a last good copy is kept, and a cut-off settings file is put back from it.
+- Restoring a scheduled task that runs with high rights (as SYSTEM or highest privileges) checks its backup wasn't changed, and the confirmation says what each task runs.
+- As administrator, Also Clean folders can't point into ProgramData or another person's profile.
+- New Startup Watch tells Kodiak Cleaner's own entries apart by their full path.
+
+### Fixed
+- Shredder refuses the root of a linked folder, Drive Wiper's Stop checks it's still the same disk, and drives without a Recycle Bin get a caution before files are removed.
+- Scheduled task changes read both of Windows' output streams and give up after a minute instead of hanging; Startup's Refresh no longer freezes the window.
+
 ## [0.9.80 Beta] - 2026-12-23
 
 ### New

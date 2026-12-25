@@ -1,5 +1,22 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.49 Dev] - 2026-12-25
+
+### New
+- A shorter sidebar, as Windows: the tools most people use now and then sit under More Tools, folded until you open it. Settings > Sidebar > Keep Less-Used Tools Under More Tools turns it off.
+- Check My Mac shows Your Results So Far, as Windows: the space every cleaning has freed, how many programs start at login now against your first check, and the last start against the first one Boot Timer saw.
+- Everything That Starts, as Windows: Startup and Triggers share a switcher at the top.
+- Troubleshooter's Look Closer line under Scan Now opens Crash and Wake History, Integrity Check and Network Repair, and Disk Analyzer has Find Large Files Here.
+- Settings > Advanced > Background Work: Pause All Background Work sets every launch agent of Kodiak Cleaner's aside at once, and turning it off puts them back.
+
+### Changed
+- Task Manager is now Running Programs, as Windows.
+- Untick All everywhere, and links and tick boxes have a larger click area.
+- Drive Wiper checks again as administrator that it's the same whole drive before erasing, and Stop ends a pass right away.
+
+### Fixed
+- Shredder refuses files with more than one link, and USB Writer checks the drive can be wiped again before writing.
+
 ## [0.8.48 Dev] - 2026-12-23
 
 ### New
