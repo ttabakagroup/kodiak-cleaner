@@ -412,7 +412,8 @@ final class DiskEraserTests: XCTestCase {
                                      format: DiskFormat(.fat32, gpt: false, label: "Wiped"))
         let result = DiskEraser.erase(disk: stick, steps: steps, runner: runner, stop: WipeStop(), workFolder: folder) { _ in }
         XCTAssertEqual(runner.adminScripts.count, 1, "one password prompt for the whole job")
-        XCTAssertTrue(runner.adminScripts[0].hasPrefix("if [ -e "))
+        XCTAssertTrue(runner.adminScripts[0].hasPrefix("t=$("), "the drive is checked again first")
+        XCTAssertTrue(runner.adminScripts[0].contains("; if [ -e "))
         XCTAssertTrue(runner.adminScripts[0].contains("@@step 1"))
         XCTAssertFalse(runner.adminScripts[0].contains("@@step 0"))
         XCTAssertTrue(result.asAdministrator)
