@@ -1,0 +1,91 @@
+ZIP contents:
+Archive:  dist/KodiakCleaner-Dev-Mac.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  12-25-2026 16:54   Docs/
+     4179  12-25-2026 16:54   Docs/TermsOfUse.txt
+      127  12-25-2026 16:54   Docs/Download.url
+    78385  12-25-2026 16:54   Docs/Changelog.txt
+     3789  12-25-2026 16:54   Docs/ReadMe.txt
+    10181  12-25-2026 16:54   Docs/Privacy.txt
+       56  12-25-2026 16:54   Docs/Homepage.url
+     1067  12-25-2026 16:54   Docs/License.txt
+        0  12-25-2026 16:54   Kodiak Cleaner.app/
+        0  12-25-2026 16:54   Kodiak Cleaner.app/Contents/
+        0  12-25-2026 16:54   Kodiak Cleaner.app/Contents/_CodeSignature/
+     4632  12-25-2026 16:54   Kodiak Cleaner.app/Contents/_CodeSignature/CodeResources
+        0  12-25-2026 16:54   Kodiak Cleaner.app/Contents/MacOS/
+ 19116896  12-25-2026 16:54   Kodiak Cleaner.app/Contents/MacOS/KodiakCleaner
+        0  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/
+     3962  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/terms-of-use.md
+    78240  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/CHANGELOG.md
+    10005  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/PRIVACY.md
+   180225  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/AppIcon.icns
+    56335  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/logo.png
+        0  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/keys/
+      178  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/keys/supporter-public.pem
+      148  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/keys/withdrawn-codes.txt
+        0  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/Fonts/
+     4388  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/Fonts/Fredoka-OFL.txt
+    69832  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/Fonts/Fredoka-Regular.ttf
+    75488  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Resources/Fonts/Fredoka-SemiBold.ttf
+     1194  12-25-2026 16:54   Kodiak Cleaner.app/Contents/Info.plist
+---------                     -------
+ 19699307                     28 files
+
+Disk image:
+Format Description: UDIF read-only compressed (zlib)
+Checksum Type: CRC32
+		Checksum Type: CRC32
+		Checksum Type: CRC32
+		Checksum Type: CRC32
+		Checksum Type: CRC32
+		Checksum Type: CRC32
+		Checksum Type: CRC32
+		Checksum Type: CRC32
+		Checksum Type: CRC32
+Format: UDZO
+/Users/runner/work/_temp/dmg:
+total 0
+drwxr-xr-x   5 runner  staff  160 Dec 25 16:54 .
+drwxr-xr-x  11 runner  staff  352 Dec 25 16:54 ..
+lrwxr-xr-x   1 runner  staff   13 Dec 25 16:54 Applications -> /Applications
+drwxr-xr-x   9 runner  staff  288 Dec 25 16:54 Docs
+drwxr-xr-x   3 runner  staff   96 Dec 25 16:54 Kodiak Cleaner.app
+
+/Users/runner/work/_temp/dmg/Docs:
+total 232
+drwxr-xr-x  9 runner  staff    288 Dec 25 16:54 .
+drwxr-xr-x  5 runner  staff    160 Dec 25 16:54 ..
+-rw-r--r--  1 runner  staff  78385 Dec 25 16:54 Changelog.txt
+-rw-r--r--  1 runner  staff    127 Dec 25 16:54 Download.url
+-rw-r--r--  1 runner  staff     56 Dec 25 16:54 Homepage.url
+-rw-r--r--  1 runner  staff   1067 Dec 25 16:54 License.txt
+-rw-r--r--  1 runner  staff  10181 Dec 25 16:54 Privacy.txt
+-rw-r--r--  1 runner  staff   3789 Dec 25 16:54 ReadMe.txt
+-rw-r--r--  1 runner  staff   4179 Dec 25 16:54 TermsOfUse.txt
+
+Signature:
+Executable=/Users/runner/work/kodiak-cleaner/kodiak-cleaner/macos/dist/Kodiak Cleaner.app/Contents/MacOS/KodiakCleaner
+Identifier=app.kodiakcleaner.Mac
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=17774 flags=0x2(adhoc) hashes=549+3 location=embedded
+Signature=adhoc
+Info.plist entries=16
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=10
+Internal requirements count=0 size=12
+
+Architectures:
+x86_64 arm64
+
+Gatekeeper's view (unsigned Dev build, expected to be rejected):
+dist/Kodiak Cleaner.app: rejected
+
+total 37416
+drwxr-xr-x   6 runner  staff       192 Dec 25 16:54 .
+drwxr-xr-x  20 runner  staff       640 Dec 25 16:54 ..
+drwxr-xr-x   9 runner  staff       288 Dec 25 16:54 Docs
+drwxr-xr-x   3 runner  staff        96 Dec 25 16:54 Kodiak Cleaner.app
+-rw-r--r--@  1 runner  staff  10006154 Dec 25 16:54 KodiakCleaner-Dev-Mac.dmg
+-rw-r--r--   1 runner  staff   9079474 Dec 25 16:54 KodiakCleaner-Dev-Mac.zip
