@@ -15,7 +15,7 @@ before(async () => {
 const env = () => ({ KOFI_VERIFICATION_TOKEN: "tok-123", KODIAK_PRIVATE_KEY: privatePem, RESEND_API_KEY: "re_key", NOTIFY_TO: "ted@example.com", CONTACT_TO: "ted@example.com" });
 const payment = (extra = {}) => ({
   verification_token: "tok-123", message_id: "m1", timestamp: "2026-10-11T05:00:00Z", type: "Donation", is_public: true,
-  from_name: "Pat Bear", message: "Love it", amount: "10.00", email: "pat@example.com", currency: "USD",
+  from_name: "Pat Bear", message: "Love it", amount: "20.00", email: "pat@example.com", currency: "USD",
   is_subscription_payment: false, is_first_subscription_payment: false, kofi_transaction_id: "tx-0001", ...extra,
 });
 const post = (data, e = env()) => {
@@ -86,7 +86,7 @@ test("a small payment sends Ted a note and no code", async () => {
   await post(payment({ amount: "3.00" }));
   assert.equal(mails.length, 1);
   assert.deepEqual(mails[0].to, ["ted@example.com"]);
-  assert.match(mails[0].text, /No supporter code was sent: 3 USD is below the 10 USD minimum/);
+  assert.match(mails[0].text, /No supporter code was sent: 3 USD is below the 20 USD minimum/);
 });
 
 test("when the supporter email fails, Ted gets the code to send by hand", async () => {
@@ -177,4 +177,11 @@ test("every product is complete and nothing is shared between products", () => {
 test("a product's own minimum overrides SUPPORTER_MIN", () => {
   assert.equal(whyNot(payment({ amount: "4.99" }), 4.99), null);
   assert.match(whyNot(payment({ amount: "4.99" }), 10), /below/);
+});
+
+test("Kodiak Cleaner's own minimum is $20, the Steam price (Ted 2026-12-25)", () => {
+  const kodiak = PRODUCTS.find((p) => p.id === "kodiak");
+  assert.equal(kodiak.min, 20);
+  assert.match(whyNot(payment({ amount: "15.00" }), kodiak.min), /below the 20 USD/);
+  assert.equal(whyNot(payment({ amount: "20.00" }), kodiak.min), null);
 });

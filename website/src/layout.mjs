@@ -135,7 +135,7 @@ ${page.body}
   <span class="icon">${icons.heart}</span>
   <h2 id="thanks-title">Thanks for Downloading!</h2>
   <p>Your download is on its way. Kodiak Cleaner is free and open source, with no ads, no tracking and no upsells, and it's built by one person, Ted Tabaka, in his spare time.</p>
-  <p>If it helps you, please consider supporting Kodiak Cleaner on Ko-fi. No pressure: every feature stays free either way. As a thank-you, supporting with $10 or more gets you a code that unlocks the Classic, Glacier and Lagoon color schemes.</p>
+  <p>If it helps you, please consider supporting Kodiak Cleaner on Ko-fi. No pressure: every feature stays free either way. As a thank-you, supporting with $20 gets you a code that unlocks the Classic, Glacier and Lagoon color schemes.</p>
   <div class="btn-row centered">
     <a class="btn primary" href="${cfg.kofi}" target="_blank" rel="noopener" data-thanks-close>${icons.heart}Support on Ko-fi</a>
     <button class="btn" type="button" data-thanks-close>Maybe Later</button>

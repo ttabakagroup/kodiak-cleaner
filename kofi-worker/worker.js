@@ -35,6 +35,8 @@ export const PRODUCTS = [
     tiers: [],
     howTo: "Open Kodiak Cleaner, go to Settings > Supporter, paste the code and click Apply. It works in the Windows, Linux and Mac editions and is checked on your computer only; nothing is sent anywhere. Your code covers up to 10 of your computers. Need more? Use the contact form below.",
     contact: "https://www.kodiakcleaner.app/contact/",
+    // $20, the same as the Steam edition (Ted 2026-12-25). Codes already sent for less keep working: apps never check the amount.
+    min: 20,
   },
 ];
 

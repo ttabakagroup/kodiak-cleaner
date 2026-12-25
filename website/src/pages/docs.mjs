@@ -66,7 +66,7 @@ ${pageHead("Refund Policy", "Changed your mind about supporting Kodiak Cleaner? 
 <section class="tight"><div class="wrap narrow prose"><div class="card pad">
   <p class="muted">Effective date: October 26, 2026</p>
   <h2>What You Pay For</h2>
-  <p>Kodiak Cleaner is free, and every cleaning feature stays free. Paying is optional: you can support Kodiak Cleaner on <a href="${cfg.kofi}" target="_blank" rel="noopener">Ko-fi</a>, one time or monthly. Supporting with $10 or more gets you a supporter code that unlocks the Classic, Glacier and Lagoon color schemes.</p>
+  <p>Kodiak Cleaner is free, and every cleaning feature stays free. Paying is optional: you can support Kodiak Cleaner on <a href="${cfg.kofi}" target="_blank" rel="noopener">Ko-fi</a>, one time or monthly. Supporting with $20 gets you a supporter code that unlocks updates inside the app and the Classic, Glacier and Lagoon color schemes.</p>
   <h2>Full Refund Within 14 Days</h2>
   <p>You can get a full refund within 14 days of a payment, with no questions asked. Use the <a href="/contact/">Contact Us</a> form and include the email address you used on Ko-fi or your Ko-fi transaction number.</p>
   <p>The refund goes back to the way you paid, through Ko-fi's payment provider (PayPal or Stripe). How long it takes to show up depends on them and your bank.</p>
