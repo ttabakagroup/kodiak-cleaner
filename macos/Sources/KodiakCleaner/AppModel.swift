@@ -505,6 +505,13 @@ final class AppModel: ObservableObject {
                     return
                 }
                 let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
+                guard installsUpdatesInApp else {
+                    // A Supporter perk (Ted 2026-12-25): a free copy says it's out and opens the download page.
+                    updateInfo = info
+                    setUpdateStage(.available, UpdatePerk.freeAvailable("\(name) is available. You have \(AppInfo.versionName).", app: AppInfo.name))
+                    tellFromMenuBar(UpdatePerk.freeAvailable("\(name) is available.", app: AppInfo.name))
+                    return
+                }
                 tellFromMenuBar(TrayUpdate.downloading(AppInfo.name, name))
                 installUpdate(info, then: { self.openUpdate() })
             } catch {
@@ -550,7 +557,9 @@ final class AppModel: ObservableObject {
                 // The automatic check (quiet) follows the Updates notification switch (Ted 2026-12-14); Settings > Updates and About
                 // still show the update.
                 if !quiet || settings.notices.shows(.updates) {
-                    setUpdateStage(.available, UpdateBanner.available("\(name) is available. You have \(AppInfo.versionName).", app: AppInfo.name))
+                    let found = "\(name) is available. You have \(AppInfo.versionName)."
+                    setUpdateStage(.available, installsUpdatesInApp ? UpdateBanner.available(found, app: AppInfo.name)
+                                                                   : UpdatePerk.freeAvailable(found, app: AppInfo.name))
                 }
                 if !quiet { offerUpdate(info) }
             } catch {
@@ -566,6 +575,13 @@ final class AppModel: ObservableObject {
 
     func offerUpdate(_ info: UpdateCheck.Info) {
         let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
+        guard installsUpdatesInApp else {
+            ask(DialogRequest(title: "\(name) Is Available", message: UpdatePerk.freeOffer(AppInfo.name, have: AppInfo.versionName),
+                              confirm: "Open Download Page", cancel: "Not Now",
+                              action: { NSWorkspace.shared.open(UpdateCheck.changesURL) },
+                              other: "See What's New", otherPlain: true, otherAction: { NSWorkspace.shared.open(UpdateCheck.changesURL) }))
+            return
+        }
         // Install Update does it all: downloads, checks, closes, replaces this copy and opens the new one (Windows 0.9.76, Ted
         // 2026-12-15: "close out the application automatically and update it silently"). A copy that can't replace itself
         // (on a disk image, translocated or in a folder it can't write) keeps Download and Open.
@@ -582,6 +598,7 @@ final class AppModel: ObservableObject {
     /// Downloads the update with its progress in the banner and on the Check for Updates buttons (Windows 0.9.61).
     func installUpdate(_ info: UpdateCheck.Info, then: (() -> Void)? = nil) {
         guard !updateDownloading else { return }
+        guard installsUpdatesInApp else { NSWorkspace.shared.open(UpdateCheck.changesURL); return }
         let name = AppInfo.versionName(info.version, channel: AppInfo.channel)
         updateInfo = info
         updateProgress = 0
@@ -619,6 +636,10 @@ final class AppModel: ObservableObject {
             }
         }
     }
+
+    /// Updates inside the app are a Supporter perk (Ted 2026-12-25, as Windows): checking stays free, downloading and installing
+    /// needs a Supporter code. Without one, Install Update, Download Update and the menu bar open the download page.
+    var installsUpdatesInApp: Bool { UpdatePerk.installsInApp(isSupporter: plan.isSupporter) }
 
     /// Whether this copy can replace itself (SelfUpdate.canReplace): Restart to Update instead of Open the Update.
     var canSelfUpdate: Bool {

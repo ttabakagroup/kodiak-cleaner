@@ -23,7 +23,9 @@ struct UpdateBannerView: View {
                 Spacer(minLength: 8)
                 switch model.updateStage {
                 case .available:
-                    Button("Download Update") { if let info = model.updateInfo { model.installUpdate(info) } }.kcButton(.primary)
+                    Button(model.installsUpdatesInApp ? "Download Update" : "Open Download Page") {
+                        if let info = model.updateInfo { model.installUpdate(info) }
+                    }.kcButton(.primary)
                 case .failed:
                     Button("Try Again") { if let info = model.updateInfo { model.installUpdate(info) } }.kcButton(.secondary)
                 case .ready:

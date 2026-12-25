@@ -1,5 +1,10 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [Unreleased]
+
+### Changed
+- Updates that download and install inside Kodiak Cleaner are now a Supporter perk, as Windows. Every copy still checks for free and says when a new version is out; without a Supporter code, Install Update becomes Open Download Page. Settings > Updates says so, with a Supporter Perk chip and Become a Supporter.
+
 ## [0.8.49 Dev] - 2026-12-25
 
 ### New

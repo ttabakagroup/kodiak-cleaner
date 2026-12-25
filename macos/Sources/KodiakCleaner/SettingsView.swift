@@ -1137,20 +1137,21 @@ private struct SupporterSettings: View {
         HStack(alignment: .top, spacing: 14) {
             Card(title: "Free") {
                 Text("Free Forever").font(theme.body(13, weight: .medium)).foregroundStyle(theme.accentText)
-                ForEach(["Every cleaning feature", "Every Triggers feature", "The Honey color scheme", "All accent colors"], id: \.self) {
+                ForEach(["Every cleaning feature", "Every Triggers feature", "Update checks that say when a new version is out",
+                         "The Honey color scheme", "All accent colors"], id: \.self) {
                     Label($0, systemImage: "checkmark").foregroundStyle(theme.text)
                 }
             }
             Card(title: "Supporter") {
                 Text("One-time thank-you. Yours to keep.").font(theme.body(13, weight: .medium)).foregroundStyle(theme.accentText)
-                ForEach(["Everything in Free", "The Classic, Glacier and Lagoon color schemes", "A Supporter Badge (you can hide it)",
+                ForEach(["Everything in Free", "Updates that download and install inside the app", "The Classic, Glacier and Lagoon color schemes", "A Supporter Badge (you can hide it)",
                          "The support link and support reminder hidden"], id: \.self) {
                     Label($0, systemImage: "checkmark").foregroundStyle(theme.text)
                 }
             }
         }
         if !model.plan.isSupporter {
-            Card(title: "Support Kodiak Cleaner", subtitle: "Supporting is optional. Every cleaning feature works without it. A one-time $10 or more unlocks the Supporter color schemes; your code arrives by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/.") {
+            Card(title: "Support Kodiak Cleaner", subtitle: "Supporting is optional. Every cleaning feature works without it. A one-time $10 or more unlocks updates inside the app and the Supporter color schemes; your code arrives by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/.") {
                 Button("Support on Ko-fi ♥") { openLink(AppInfo.kofiURL) }.kcButton(.secondary)
             }
         }
@@ -1212,6 +1213,15 @@ private struct UpdatesSettings: View {
             }
             .subSetting()
             .disabled(!model.settings.checkUpdatesAutomatically)
+            if !model.installsUpdatesInApp {
+                // A Supporter perk (Ted 2026-12-25, as Windows): the chip, the reason and a way to the Supporter page.
+                HStack(alignment: .center, spacing: 10) {
+                    Chip(text: UpdatePerk.chip, icon: "lock.fill")
+                    Caption(UpdatePerk.freeNote(AppInfo.name))
+                    Spacer(minLength: 8)
+                    Button("Become a Supporter") { model.showSettings(.supporter) }.kcButton(.secondary)
+                }
+            }
         }
     }
 }
