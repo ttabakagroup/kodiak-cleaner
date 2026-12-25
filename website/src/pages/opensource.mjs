@@ -8,7 +8,7 @@ export default function openSource(ctx) {
   // A to Z.
   const freedoms = [
     ["code", "Read and Change the Code", "Every line of Kodiak Cleaner for Windows, Mac and Linux is published under the MIT License. Anyone may read it, learn from it, change it and build their own copy."],
-    ["gift", "Free for Everyone", "Use it at home or at work, on as many computers as you like. No account, no trial and no paid version. Supporter codes only unlock two extra color schemes and a badge."],
+    ["gift", "Free for Everyone", "Use it at home or at work, on as many computers as you like. No account, no trial and no paid version. Supporter codes only unlock updates inside the app, extra color schemes and a badge."],
     ["shield", "Nothing Hidden", "No telemetry, ads or tracking code, in the app or on this website. What the code does is what the app does."],
     ["globe", "Share It", "Pass Kodiak Cleaner on, put it on a USB drive for a friend, or include it in your own project. Just keep the copyright and license notice with it."],
   ];

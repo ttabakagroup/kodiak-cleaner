@@ -25,8 +25,8 @@ ${pageHead("Support Kodiak Cleaner", "Kodiak Cleaner is free and always will be.
 <section>
   <div class="wrap">
     <div class="grid cols-3">
-      <div class="card reveal"><span class="icon">${icons.check}</span><h3>Everything Stays Free</h3><p>Every feature is free for everyone, with no ads, no upsells, no trials and no telemetry. Supporting never unlocks cleaning features, and not supporting never takes anything away.</p></div>
-      <div class="card reveal"><span class="icon">${icons.gift}</span><h3>A Thank-You</h3><p>Supporting with $10 or more gets you a supporter code by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/. Enter it in Kodiak Cleaner to unlock the Classic, Glacier and Lagoon color schemes, and it works in the Windows, Mac and Linux editions. <a href="/features/list/">See what's free and what's Supporter</a>.</p></div>
+      <div class="card reveal"><span class="icon">${icons.check}</span><h3>Everything Stays Free</h3><p>Every cleaning feature and tool is free for everyone, with no ads, no trials and no telemetry. Supporting never unlocks cleaning features; free copies still check for updates and download them from this website.</p></div>
+      <div class="card reveal"><span class="icon">${icons.gift}</span><h3>A Thank-You</h3><p>Supporting with $10 or more gets you a supporter code by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/. Enter it in Kodiak Cleaner to unlock updates that install inside the app and the Classic, Glacier and Lagoon color schemes, and it works in the Windows, Mac and Linux editions. <a href="/features/list/">See what's free and what's Supporter</a>.</p></div>
       <div class="card reveal"><span class="icon">${icons.github}</span><h3>Other Ways to Help</h3><p><a href="/contact/?topic=Bug%20Report">Report a bug</a>, <a href="/contact/?topic=Feature%20Request">request a feature</a>, star the project on <a href="${cfg.repo}" rel="noopener">GitHub</a>, or tell a friend who needs a cleaner without the junk.</p></div>
     </div>
   </div>
@@ -36,7 +36,7 @@ ${pageHead("Support Kodiak Cleaner", "Kodiak Cleaner is free and always will be.
     path: "/donate/",
     out: "donate/index.html",
     title: "Support",
-    description: "Kodiak Cleaner is free with no ads or upsells. If it helps you, support it on Ko-fi and get a code for the Classic, Glacier and Lagoon color schemes.",
+    description: "Kodiak Cleaner is free with no ads. If it helps you, support it on Ko-fi for a code that unlocks updates inside the app and the Supporter color schemes.",
     body,
   };
 }

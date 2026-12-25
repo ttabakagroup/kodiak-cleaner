@@ -242,7 +242,7 @@ test("Support is in the main menu and footer on every page, and its page (still 
   assert.match(d, /<h1>Support Kodiak Cleaner<\/h1>/);
 });
 
-test("Full Feature List marks every feature Free or Supporter, sorted A to Z, and only themes and the badge are Supporter", async () => {
+test("Full Feature List marks every feature Free or Supporter, sorted A to Z, and only updates inside the app, themes and the badge are Supporter", async () => {
   const { featureGroups } = await import("../src/pages/featurelist.mjs");
   const names = featureGroups.map(([g]) => g);
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b)), "groups A to Z");
@@ -252,7 +252,7 @@ test("Full Feature List marks every feature Free or Supporter, sorted A to Z, an
     for (const f of list) assert.match(f[2], /^W?M?L?$/, `${f[0]} editions`);
   }
   const supporter = featureGroups.flatMap(([, l]) => l).filter((f) => f[3] === "Supporter").map((f) => f[0]).sort();
-  assert.deepEqual(supporter, ["Classic Color Scheme", "Glacier Color Scheme", "Lagoon Color Scheme", "Support Link Hidden", "Supporter Badge"]);
+  assert.deepEqual(supporter, ["Classic Color Scheme", "Glacier Color Scheme", "Lagoon Color Scheme", "Support Link Hidden", "Supporter Badge", "Updates Inside the App"]);
   const html = pages.find((p) => p.file === "/features/list/index.html").html;
   const rows = (html.match(/<tr><th scope="row">/g) || []).length;
   assert.equal(rows, featureGroups.flatMap(([, l]) => l).length);

@@ -102,7 +102,7 @@ export default function features(ctx) {
     ["Contact and Feedback", "Send Feedback, Report a Problem (copies a short report with recent errors), Request a Feature and Security, each opening the Contact Us form on this website."],
     ["General", "What's New after updates, the beta notice, minimize or close to the system tray, the sidebar width and paperclip lock, the Recycle Bin menu and Jump List tasks."],
     ["Protect", "Back Up Now saves every registry area Kodiak Cleaner can change into one .reg file, including fonts, help files, installer folders, sounds and Start menu ordering. Back up, open or reset the settings file."],
-    ["Updates", "Check Now, or keep Kodiak Cleaner updated automatically (off by default). Installed and portable copies both update themselves, and downloads are checked against their SHA-256 checksum."],
+    ["Updates", "Check Now, or check automatically (off by default) and be told when a new version is out. With a supporter code, installed and portable copies update themselves, and downloads are checked against their SHA-256 checksum."],
   ];
 
   const safety = [

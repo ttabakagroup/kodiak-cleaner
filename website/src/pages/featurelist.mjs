@@ -50,7 +50,8 @@ const GROUPS = [
     ["Recycle Bin Menu and Jump List", "Clean from the Recycle Bin's right-click menu or the taskbar.", "W"],
     ["Settings Search", "Type to find any setting.", "W"],
     ["Snaps Back Where You Left It", "Restore the window after maximizing and it goes right back to the half, quarter or screen edge you snapped it to, on any screen.", "W"],
-    ["Updates", "Check for new versions as often as you like, and optionally download and install them when you close Kodiak Cleaner. The portable version updates itself too. Checked against SHA-256.", "W"],
+    ["Update Checks", "Check for new versions as often as you like and be told when one is out, to download from this website.", "WML"],
+    ["Updates Inside the App", "Download and install new versions inside Kodiak Cleaner, by themselves if you like (installed and portable copies). Checked against SHA-256.", "WML", S],
     ["What's New", "Shows what changed after each update.", "WML"],
   ]],
   ["Startup and Triggers", [
@@ -135,7 +136,7 @@ ${pageHead("Full Feature List", `Every feature in Kodiak Cleaner, and which edit
     path: "/features/list/",
     out: "features/list/index.html",
     title: "Full Feature List",
-    description: "Every Kodiak Cleaner feature for Windows, Mac and Linux, marked Free or Supporter. No paid version: supporter codes only unlock color schemes and a badge.",
+    description: "Every Kodiak Cleaner feature for Windows, Mac and Linux, marked Free or Supporter. No paid version: codes unlock in-app updates, color schemes and a badge.",
     body,
   };
 }

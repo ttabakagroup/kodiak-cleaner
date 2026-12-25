@@ -235,7 +235,7 @@ export default function home(ctx) {
       ${themes.map(([id, label]) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${id === defaultTheme}" tabindex="${id === defaultTheme ? 0 : -1}">${label}</button>`).join("")}
     </div>
     ${themes.map(([id, label, file, alt]) => `<div class="tab-panel" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}"${id === defaultTheme ? "" : " hidden"}>${shot(ctx, file, alt)}</div>`).join("\n    ")}
-    <p class="muted mt">Honey is free for everyone. Classic, Glacier and Lagoon are a thank-you for supporters. Every feature is free for everyone.</p>
+    <p class="muted mt">Honey is free for everyone. Classic, Glacier and Lagoon are a thank-you for supporters. Every cleaning feature and tool is free for everyone.</p>
   </div>
 </section>
 
