@@ -3,6 +3,11 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.83 Beta] - 2026-12-25
+
+### Fixed
+- Some antivirus programs could wrongly flag Kodiak Cleaner as a crypto miner, because the names and pool addresses Hidden Activity uses to recognize crypto miners were stored as plain text in the program. They're now stored so scanners don't mistake them for a miner; Hidden Activity finds miners just as before.
+
 ## [0.9.82 Beta] - 2026-12-25
 
 ### Changed
