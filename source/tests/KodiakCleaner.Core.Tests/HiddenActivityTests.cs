@@ -304,4 +304,18 @@ public class HiddenActivityTests
     [Fact]
     public void NothingFoundSaysSo() =>
         Assert.StartsWith("Nothing hidden found.", new HiddenActivityResult { CheckedUtc = Now, Days = 30 }.Headline);
+
+    [Fact]
+    public void PackedMinerListsUnpackToTheSameWords()
+    {
+        // The lists are packed so KodiakCleaner.exe holds no plain miner names or pool addresses (antivirus false alarms).
+        Assert.Equal(37, MinerCheck.KnownNames.Count);
+        Assert.Contains("xmrig", MinerCheck.KnownNames);
+        Assert.Contains("phoenixminer", MinerCheck.KnownNames);
+        Assert.Equal(32, MinerCheck.CommandSigns.Length);
+        Assert.Equal("stratum+tcp://", MinerCheck.CommandSigns[0]);
+        Assert.Contains("--coin ", MinerCheck.CommandSigns);
+        Assert.Equal("flexpool.io", MinerCheck.CommandSigns[^1]);
+        Assert.All(MinerCheck.CommandSigns, w => Assert.Equal(w.ToLowerInvariant(), w));
+    }
 }
