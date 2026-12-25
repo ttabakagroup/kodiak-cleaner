@@ -106,7 +106,7 @@ enum SettingsIndex {
         (.appearance, false, "Glass Backdrop", "What shows through the glass styles. Mica (the usual choice) is soft and tinted by your wallpaper; Acrylic blurs whatever is behind the window."),
         (.supporter, true, "Free", ""),
         (.supporter, true, "Supporter", ""),
-        (.supporter, true, "Support Kodiak Cleaner", "Supporting is optional. Every cleaning feature works without it. A one-time $10 or more unlocks updates inside the app and the Supporter color schemes; your code arrives by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/."),
+        (.supporter, true, "Support Kodiak Cleaner", "Supporting is optional. Every cleaning feature works without it. A one-time $20 unlocks updates inside the app and the Supporter color schemes; your code arrives by email. One supporter code covers up to 10 of your computers. Need more? Use the contact form at kodiakcleaner.app/contact/."),
         (.supporter, true, "Supporter Code", "Codes are checked on this Mac; nothing is sent anywhere. The same code works in the Windows and Linux editions."),
         (.supporter, false, "Show Supporter Badge", "Shows the badge in the sidebar."),
         (.updates, true, "Updates", "Kodiak Cleaner only goes online when you click Check for Updates, or as often as you pick when Check for Updates Automatically is on. It reads one small file from kodiakcleaner.app; downloads are checked against their SHA-256 and Ted's signature before they're used."),
