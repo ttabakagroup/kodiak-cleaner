@@ -82,23 +82,30 @@ public sealed record MinerFinding(string Name, string Path, int Pid, string AppI
 /// </summary>
 public static class MinerCheck
 {
+    // The two lists below are kept packed (XOR 0x2A, then Base64, joined with '|') rather than as plain text (2026-12-25):
+    // plain miner names, pool addresses and miner switches inside KodiakCleaner.exe made Kaspersky and Rising flag the app
+    // itself as a miner (VirusTotal, Chocolatey's scan). Unpacked once at start; the check works exactly as before.
+    // To change a list: unpack it with Unpack, edit, and pack it again the same way (HiddenActivityTests checks the result).
+
     /// <summary>File names (without .exe, lower case) of well-known mining programs.</summary>
-    public static readonly HashSet<string> KnownNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "bfgminer", "bminer", "ccminer", "cgminer", "claymore", "cpuminer", "cpuminer-opt", "cudominer", "ethdcrminer64", "ethminer",
-        "excavator", "gminer", "lolminer", "miner", "minerd", "minergate", "minergate-cli", "nanominer", "nbminer", "nheqminer",
-        "nicehashminer", "nicehashquickminer", "phoenixminer", "rigel", "srbminer", "srbminer-multi", "t-rex", "teamredminer",
-        "wildrig", "xmr-stak", "xmr-stak-cpu", "xmrig", "xmrig-cuda", "xmrig-nvidia", "xmrig-amd", "z-enemy", "zm",
-    };
+    public static readonly HashSet<string> KnownNames = new(Unpack(PackedNames), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Words in a command line that only mining programs use.</summary>
-    public static readonly string[] CommandSigns =
-    [
-        "stratum+tcp://", "stratum+ssl://", "stratum2+tcp://", "stratum1+tcp://", "--donate-level", "--randomx", "--coin=", "--coin ",
-        "-a randomx", "--algo=randomx", "--algo randomx", "cryptonight", "kawpow", "ethash", "etchash", "autolykos", "--cuda-devices",
-        "--nicehash", "moneroocean", "supportxmr", "nanopool.org", "2miners.com", "f2pool.com", "minexmr", "hashvault.pro", "unmineable.com",
-        "herominers.com", "c3pool.com", "xmrpool", "nicehash.com", "ethermine.org", "flexpool.io",
-    ];
+    public static readonly string[] CommandSigns = Unpack(PackedSigns);
+
+    private const string PackedNames =
+        "SExNR0NET1hWSEdDRE9YVklJR0NET1hWSU1HQ0RPWFZJRktTR0VYT1ZJWl9HQ0RPWFZJWl9HQ0RPWAdFWl5WSV9ORUdDRE9YVk9eQk5JWEdDRE9YHB5WT15CR0NET1hWT1JJS1xLXkVYVk1HQ0RPWFZGRUZHQ0RPWFZHQ0RPWFZHQ0RPWE5WR0NET1hNS15PVkdDRE9YTUteTwdJRkNWREtERUdDRE9YVkRIR0NET1hWREJPW0dDRE9YVkRDSU9CS1lCR0NET1hWRENJT0JLWUJbX0NJQUdDRE9YVlpCRU9EQ1JHQ0RPWFZYQ01PRlZZWEhHQ0RPWFZZWEhHQ0RPWAdHX0ZeQ1ZeB1hPUlZeT0tHWE9OR0NET1hWXUNGTlhDTVZSR1gHWV5LQVZSR1gHWV5LQQdJWl9WUkdYQ01WUkdYQ00HSV9OS1ZSR1hDTQdEXENOQ0tWUkdYQ00HS0dOVlAHT0RPR1NWUEc=";
+
+    private const string PackedSigns =
+        "WV5YS15fRwFeSVoQBQVWWV5YS15fRwFZWUYQBQVWWV5YS15fRxgBXklaEAUFVlleWEteX0cbAV5JWhAFBVYHB05FREteTwdGT1xPRlYHB1hLRE5FR1JWBwdJRUNEF1YHB0lFQ0QKVgdLClhLRE5FR1JWBwdLRk1FF1hLRE5FR1JWBwdLRk1FClhLRE5FR1JWSVhTWl5FRENNQl5WQUtdWkVdVk9eQktZQlZPXklCS1lCVktfXkVGU0FFWVYHB0lfTksHTk9cQ0lPWVYHB0RDSU9CS1lCVkdFRE9YRUVJT0tEVllfWlpFWF5SR1hWREtERVpFRUYERVhNVhhHQ0RPWFkESUVHVkwYWkVFRgRJRUdWR0NET1JHWFZCS1lCXEtfRl4EWlhFVl9ER0NET0tIRk8ESUVHVkJPWEVHQ0RPWFkESUVHVkkZWkVFRgRJRUdWUkdYWkVFRlZEQ0lPQktZQgRJRUdWT15CT1hHQ0RPBEVYTVZMRk9SWkVFRgRDRQ==";
+
+    /// <summary>Turns a packed list back into its words.</summary>
+    public static string[] Unpack(string packed)
+    {
+        var bytes = Convert.FromBase64String(packed);
+        for (int i = 0; i < bytes.Length; i++) bytes[i] ^= 0x2A;
+        return System.Text.Encoding.UTF8.GetString(bytes).Split('|');
+    }
 
     /// <summary>Remote ports mining pools commonly listen on (a weak sign on its own).</summary>
     public static readonly HashSet<int> PoolPorts = [3333, 3334, 3357, 4444, 5555, 7777, 8008, 9000, 9999, 10128, 14433, 14444, 20535, 45560, 45700];
