@@ -26,7 +26,7 @@ Swift, C#). A product can set its own `min`.
 | `RESEND_API_KEY` | Resend API key (Sending access) |
 | `NOTIFY_TO` | where Ted's notes go; kept out of the code so it never shows in the repo |
 | `KODIAK_PRIVATE_KEY` | all of Kodiak Cleaner's `keys/supporter-private.pem` |
-| `SUPPORTER_MIN` | optional, smallest payment in US dollars (default 10; Kodiak Cleaner has its own min of 20, the Steam price) |
+| `SUPPORTER_MIN` | optional, smallest payment in US dollars (default 10; Kodiak Cleaner has its own min of 20, the Steam price, and membershipMin 10 for a first Kodiak Cubs payment) |
 
 Each product's `from` address must be on a domain verified in Resend (Kodiak Cleaner: kodiakcleaner.app).
 

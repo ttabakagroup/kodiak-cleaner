@@ -2,7 +2,7 @@
 import { test, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { onPost, whyNot, cleanName, codeId, makeCode, sameToken, productFor, PRODUCTS, MIN_PER_5_USD } from "../worker.js";
+import { onPost, whyNot, minFor, cleanName, codeId, makeCode, sameToken, productFor, PRODUCTS, MIN_PER_5_USD } from "../worker.js";
 
 let privatePem, publicKey;
 before(async () => {
@@ -184,4 +184,14 @@ test("Kodiak Cleaner's own minimum is $20, the Steam price (Ted 2026-12-25)", ()
   assert.equal(kodiak.min, 20);
   assert.match(whyNot(payment({ amount: "15.00" }), kodiak.min), /below the 20 USD/);
   assert.equal(whyNot(payment({ amount: "20.00" }), kodiak.min), null);
+});
+
+test("a first Kodiak Cubs membership payment still earns a code at $10, whatever the tier is called", () => {
+  const kodiak = PRODUCTS.find((p) => p.id === "kodiak");
+  const first = payment({ type: "Subscription", amount: "10.00", is_first_subscription_payment: true, tier_name: "Any Name" });
+  assert.equal(minFor(kodiak, first, 10), 10);
+  assert.equal(whyNot(first, minFor(kodiak, first, 10)), null);
+  const once = payment({ type: "Donation", amount: "10.00" });
+  assert.match(whyNot(once, minFor(kodiak, once, 10)), /below the 20 USD/);
+  assert.equal(minFor({ min: 0 }, once, 10), 10);
 });

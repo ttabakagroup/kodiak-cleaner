@@ -37,6 +37,9 @@ export const PRODUCTS = [
     contact: "https://www.kodiakcleaner.app/contact/",
     // $20, the same as the Steam edition (Ted 2026-12-25). Codes already sent for less keep working: apps never check the amount.
     min: 20,
+    // A first monthly membership payment (Kodiak Cubs, $10 a month) still earns a code at $10 (Ted 2026-12-25). Any first
+    // membership payment counts, whatever the tier is called, so renaming the tier changes nothing.
+    membershipMin: 10,
   },
 ];
 
@@ -83,6 +86,13 @@ export function productFor(payment, products = PRODUCTS) {
   const byTier = tier && products.find((p) => p.tiers.some((t) => t.toLowerCase() === tier));
   if (byTier) return byTier;
   return products.find((p) => p.default) || null;
+}
+
+// The smallest amount this payment needs: a first membership payment uses the product's membershipMin when it has one,
+// everything else the product's min, else SUPPORTER_MIN.
+export function minFor(product, payment, fallback) {
+  if (String(payment.type || "") === "Subscription" && product.membershipMin) return product.membershipMin;
+  return product.min || fallback;
 }
 
 // Returns null when the payment earns a code, or the reason it doesn't (for Ted's note).
@@ -180,7 +190,7 @@ async function readPayment(request) {
 
 async function handle(payment, cfg) {
   const product = productFor(payment);
-  const reason = product ? whyNot(payment, product.min || cfg.min) : "no product matched this payment";
+  const reason = product ? whyNot(payment, minFor(product, payment, cfg.min)) : "no product matched this payment";
   if (reason) return sendTed(payment, product, { summary: "no code sent", detail: `No supporter code was sent: ${reason}.` }, cfg);
 
   const privateKey = cfg.key(product);
