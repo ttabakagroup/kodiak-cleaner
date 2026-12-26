@@ -42,6 +42,17 @@ public enum DueTools {
              why: "Adds a check to each drive's history, so growing problems and the Failure Forecast stay up to date.", defaultDays: 30),
     ]
 
+    /// One job, one owner (Ted, 2026-12-26): a tool that runs on its own schedule isn't watched here too (Windows DueToolsWatch.OwnSchedules).
+    public static func ownSchedule(_ settings: AppSettings) -> Set<String> {
+        settings.driveHealthQuick != "off" ? ["drivehealth"] : []
+    }
+
+    public static func ownScheduleNote(_ tool: Tool, _ settings: AppSettings) -> String? {
+        guard ownSchedule(settings).contains(tool.key) else { return nil }
+        let when = DriveHealthSchedule.choices.first { $0.0 == settings.driveHealthQuick }?.1 ?? settings.driveHealthQuick
+        return "\(tool.name) runs on its own schedule (Quick Scan \(when.lowercased())), so it isn't watched here. Change it in \(tool.name)."
+    }
+
     public static func normalizeDays(_ days: Int, fallback: Int) -> Int {
         days <= 0 ? 0 : dayChoices.contains(days) ? days : fallback
     }
@@ -96,7 +107,8 @@ public enum DueTools {
     public static func find(_ settings: AppSettings, runs: Runs, now: Date = Date(), includeNew: Bool = false) -> [DueNow] {
         let since = runs.trackingSince.map { Date(timeIntervalSince1970: $0) } ?? now
         var due: [DueNow] = []
-        for tool in all {
+        let own = ownSchedule(settings)
+        for tool in all where !own.contains(tool.key) {
             let days = days(for: tool, in: settings)
             if days <= 0 { continue }
             if let last = runs.lastRuns[tool.key].map({ Date(timeIntervalSince1970: $0) }) {

@@ -336,7 +336,7 @@ struct UndoView: View {
                  MassRenameState.shared.undo()
              }),
             ("Programs", "Every app Kodiak Cleaner uninstalled. Put Back moves it from the Trash to where it was.",
-             Programs.historyFile, "app", "Open Programs History", {
+             Programs.historyFile, "app", "Open Changes Made Here", {
                  ProgramsState.shared.history = Programs.history()
                  model.page = .programs
                  ProgramsState.shared.showHistory = true

@@ -24,7 +24,7 @@ final class CrashWakeState: ObservableObject {
         reading = true
         percent = 0
         status = "Reading the logs…"
-        let days = AppModel.shared.settings.crashDays
+        let days = AppModel.shared.settings.troubleshootDays
         Task.detached(priority: .userInitiated) {
             let events = CrashHistory.read(days: days)
             await MainActor.run { CrashWakeState.shared.percent = 33 }
@@ -38,7 +38,7 @@ final class CrashWakeState: ObservableObject {
                 s.timers = timers
                 s.status = CrashHistory.summary(events)
                 if report {
-                    ToolReport.save("Crash and Wake History", "Check Now",
+                    ToolReport.save("Troubleshooter", "Crash and Wake Check Now",
                                     CrashHistory.reportLines("\(s.status) (last \(days) days)", events: s.events, awake: awake, timers: timers))
                 }
                 s.loaded = true
@@ -72,6 +72,13 @@ struct CrashWakeView: View {
                      headline: state.status.isEmpty ? "Press Check Now to read the Mac's crashes, sudden shutdowns, sleeps and wakes." : state.status,
                      button: ScanNowButton(label: "Check Now", help: "Reads macOS's logs for crashes, sudden shutdowns, sleeps and wakes. Saves a report.",
                                            busy: state.reading, percent: state.percent) { state.load(report: true) })
+            // One job, one owner (Ted, 2026-12-26): finding the cause is the Troubleshooter's job; this page shows what happened.
+            HStack(spacing: 4) {
+                Spacer()
+                Caption("Want to know why it happened?")
+                Button("Find the Cause in the Troubleshooter") { model.page = .troubleshoot }.kcButton(.link)
+                Spacer()
+            }
             if state.loaded || state.reading {
             HStack {
                 Text("What Happened").font(theme.display(17)).foregroundStyle(theme.text)
@@ -102,9 +109,9 @@ struct CrashWakeView: View {
             }
             }
             AdvancedSection {
-                PickerRow(title: "Look Back", help: "How many days of macOS's logs to read. macOS keeps its power log for only a few days.") {
-                    Segmented(options: CrashHistory.days.map { ("\($0)", "\($0) Days") },
-                              selection: Binding(get: { "\(model.settings.crashDays)" }, set: { model.settings.crashDays = Int($0) ?? 30; state.load(report: true) }))
+                PickerRow(title: "Look Back", help: "How many days of macOS's logs to read. macOS keeps its power log for only a few days. The Troubleshooter uses the same choice.") {
+                    Segmented(options: CrashHistory.days.map { ("\($0)", $0 == 1 ? "1 Day" : "\($0) Days") },
+                              selection: Binding(get: { "\(model.settings.troubleshootDays)" }, set: { model.settings.troubleshootDays = Int($0) ?? 7; state.load(report: true) }))
                 }
                 SwitchRow(title: "Show Program Crashes", help: "Apps that crashed, beside macOS's own crashes.", isOn: $model.settings.crashShowPrograms)
                 Text("Wake Timers").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
@@ -113,7 +120,7 @@ struct CrashWakeView: View {
                         empty: "Timers set to wake the Mac show here.", selection: .constant([]))
                     .frame(minHeight: 70, maxHeight: 140)
                 PickerRow(title: "Reports", help: "Every Check Now saves a report you can open later.") {
-                    OpenReportsButton(tool: "Crash and Wake History", help: "Every check saves a report here")
+                    OpenReportsButton(tool: "Troubleshooter", help: "Every check saves a report here, with the Troubleshooter's")
                 }
             }
         }

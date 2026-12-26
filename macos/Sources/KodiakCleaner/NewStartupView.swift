@@ -26,9 +26,14 @@ final class NewStartupState: ObservableObject {
             let fresh = NewStartup.fresh(KeepList.candidates(found, publishers: programs))
             guard !fresh.isEmpty else { return }
             let keep = KeepList.load()
+            // One job, one owner (Ted 2026-12-26): a program Startup Guard keeps off is Startup Guard's, so it never asks here.
+            let guarded = StartupGuard.blockedKeys(found, StartupGuard.Blocks.load())
+            let guardedIds = Set(found.filter { guarded.contains(StartupGuard.key($0)) }.map { $0.program })
             var ask: [KeepList.Candidate] = []
             for c in fresh {
-                if let why = NewStartup.allowedWithoutAsking(c, keep: keep) {
+                if guardedIds.contains(c.program) {
+                    ActivityLog.log("Triggers", "New in startup, left to Startup Guard: \(c.name)")
+                } else if let why = NewStartup.allowedWithoutAsking(c, keep: keep) {
                     ActivityLog.log("Triggers", "New in startup, allowed without asking (\(why)): \(c.name)")
                 } else {
                     ask.append(c)

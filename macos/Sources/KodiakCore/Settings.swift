@@ -351,6 +351,9 @@ public struct AppSettings: Codable, Equatable {
         crashShowPrograms = get(.crashShowPrograms, d.crashShowPrograms)
         troubleshootSymptom = get(.troubleshootSymptom, d.troubleshootSymptom)
         troubleshootDays = Troubleshooter.days.contains(get(.troubleshootDays, d.troubleshootDays)) ? get(.troubleshootDays, d.troubleshootDays) : d.troubleshootDays
+        // One Look Back for both log readers (Ted 2026-12-26): a Crash and Wake choice from before carries over once.
+        if (try? c.decodeIfPresent(Int.self, forKey: .troubleshootDays)) == nil, let old = try? c.decodeIfPresent(Int.self, forKey: .crashDays),
+           Troubleshooter.days.contains(old) { troubleshootDays = old }
         troubleshootRoutine = get(.troubleshootRoutine, d.troubleshootRoutine)
         troubleshootWatch = get(.troubleshootWatch, d.troubleshootWatch)
         troubleshootDismissed = get(.troubleshootDismissed, d.troubleshootDismissed)

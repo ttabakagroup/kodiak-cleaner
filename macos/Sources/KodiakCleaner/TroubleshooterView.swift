@@ -159,7 +159,7 @@ struct TroubleshooterView: View {
                 if watching {
                     Caption("Watching since \(Date(timeIntervalSince1970: model.settings.troubleshootWatch).formatted(date: .abbreviated, time: .shortened)).")
                 }
-                PickerRow(title: "Look Back", help: "How many days of macOS's logs to read when not watching. Fewer days point more clearly at a problem that just started. macOS keeps its power log for only a few days.") {
+                PickerRow(title: "Look Back", help: "How many days of macOS's logs to read when not watching. Fewer days point more clearly at a problem that just started. macOS keeps its power log for only a few days. Crash and Wake History uses the same choice.") {
                     Segmented(options: Troubleshooter.days.map { ("\($0)", $0 == 1 ? "1 Day" : "\($0) Days") },
                               selection: Binding(get: { "\(model.settings.troubleshootDays)" }, set: { model.settings.troubleshootDays = Int($0) ?? 7 }))
                 }

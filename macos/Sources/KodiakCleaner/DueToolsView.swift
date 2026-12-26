@@ -190,6 +190,12 @@ struct DueToolsCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(tool.name).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                         Caption("\(tool.action). \(DueTools.describe(runs.lastRuns[tool.key].map { Date(timeIntervalSince1970: $0) })).")
+                        if let note = DueTools.ownScheduleNote(tool, model.settings) {
+                            HStack(spacing: 4) {
+                                Caption(note)
+                                Button("Open \(tool.name)") { if let page = Page(rawValue: tool.key) { model.page = page } }.kcButton(.link)
+                            }
+                        }
                     }
                     Spacer()
                     Picker("How Often \(tool.name) Should Run", selection: Binding(
@@ -198,6 +204,7 @@ struct DueToolsCard: View {
                         ForEach([0] + DueTools.dayChoices, id: \.self) { Text(DueTools.periodLabel($0)).tag($0) }
                     }
                     .labelsHidden().fixedSize()
+                    .disabled(DueTools.ownScheduleNote(tool, model.settings) != nil)
                 }
                 .contentShape(Rectangle())
                 .contextMenu {

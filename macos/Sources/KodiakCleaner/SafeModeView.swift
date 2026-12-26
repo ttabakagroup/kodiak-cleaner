@@ -23,14 +23,14 @@ enum SafeModeApp {
         }
         let why = run.begin(startInSafeMode: settings.startInSafeMode, asked: asked, automaticAfterCrashes: settings.safeModeAfterCrashes)
         if run.lastUnclean {
-            ActivityLog.log("Safe Mode", run.lastCrashedWhileStarting
+            ActivityLog.log("Safe Start", run.lastCrashedWhileStarting
                 ? "The last start closed unexpectedly while starting (\(run.state.startCrashesInARow) in a row)."
                 : "The last start closed unexpectedly.")
         }
         guard why != .none else { return }
         let list = SafeMode.pause(&settings, worked: run.worked())
         SafeMode.begin(why, list)
-        ActivityLog.log("Safe Mode", "Started in Safe Mode (\(why.rawValue)); paused: "
+        ActivityLog.log("Safe Start", "Started with Safe Start (\(why.rawValue)); paused: "
             + (list.isEmpty ? "nothing" : list.map { $0.item.name + ($0.changedRecently ? " (changed just before)" : "") }.joined(separator: ", ")))
     }
 
@@ -47,7 +47,7 @@ enum SafeModeApp {
     }
 
     static func restartInSafeMode() {
-        ActivityLog.log("Safe Mode", "Restarting in Safe Mode.")
+        ActivityLog.log("Safe Start", "Restarting with Safe Start.")
         quitAndStart(SafeMode.args[0], safe: true)
     }
 
@@ -57,7 +57,7 @@ enum SafeModeApp {
         let kept = SafeMode.paused.filter { $0.keepOff && !$0.released }.map(\.item.name)
         model.settings.startInSafeMode = false
         SafeMode.saveable(model.settings).save()
-        ActivityLog.log("Safe Mode", "Restarting normally" + (kept.isEmpty ? "." : "; kept off: " + kept.joined(separator: ", ")))
+        ActivityLog.log("Safe Start", "Restarting normally" + (kept.isEmpty ? "." : "; kept off: " + kept.joined(separator: ", ")))
         quitAndStart(nil, safe: false)
     }
 
@@ -93,10 +93,10 @@ enum SafeModeApp {
         model.ask(DialogRequest(title: "Kodiak Cleaner Closed Unexpectedly",
                                 message: "Kodiak Cleaner closed unexpectedly while it was starting last time. Nothing else was changed.\n\n" + offerLine
                                     + " Nothing is lost.",
-                                confirm: "Restart in Safe Mode", cancel: "Keep Going") { restartInSafeMode() })
+                                confirm: "Restart with Safe Start", cancel: "Keep Going") { restartInSafeMode() })
     }
 
-    static let offerLine = "Restart in Safe Mode pauses the settings that draw effects or run in the background, for one run, so you can see whether one of them is the cause."
+    static let offerLine = "Restart with Safe Start pauses the settings that draw effects or run in the background, for one run, so you can see whether one of them is the cause."
 }
 
 /// The bar along the top of the window while in Safe Mode: why, how many settings are paused, Paused Settings and Restart Normally.
@@ -134,19 +134,19 @@ struct SafeModeView: View {
             HStack(spacing: 12) {
                 Image(systemName: "shield.lefthalf.filled").font(.system(size: 22)).foregroundStyle(theme.accentText)
                     .accessibilityHidden(true)
-                Text("Safe Mode").font(theme.display(20)).foregroundStyle(theme.text)
+                Text("Safe Start").font(theme.display(20)).foregroundStyle(theme.text)
             }
             Text(SafeMode.active
                  ? SafeMode.bannerText(SafeMode.reason, paused: SafeMode.stillPaused.count,
                                        likely: SafeMode.stillPaused.filter(\.changedRecently).count)
                     + " Tick Keep It Off for any you want to stay off after Restart Normally."
-                 : "Kodiak Cleaner isn't in Safe Mode now. Restart in Safe Mode (Settings > Advanced) pauses the settings that draw effects or run in the background for one run.")
+                 : "Kodiak Cleaner isn't using Safe Start now. Restart with Safe Start (Settings > Advanced) pauses the settings that draw effects or run in the background for one run.")
                 .font(theme.body(13)).foregroundStyle(theme.text).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if paused.isEmpty {
                         Text("Nothing Is Paused").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
-                        Text("Your effects and background features were already off, so Safe Mode had nothing to pause.")
+                        Text("Your effects and background features were already off, so Safe Start had nothing to pause.")
                             .font(theme.body(12)).foregroundStyle(theme.muted)
                     }
                     ForEach(paused) { p in
@@ -156,7 +156,7 @@ struct SafeModeView: View {
                                     Text(p.item.name).font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
                                     if p.changedRecently { Chip(text: "Changed Just Before") }
                                 }
-                                Text(p.released ? "\(p.item.place). You changed it in Safe Mode, so your choice stays." : SafeMode.detail(p))
+                                Text(p.released ? "\(p.item.place). You changed it in Safe Start, so your choice stays." : SafeMode.detail(p))
                                     .font(theme.body(12)).foregroundStyle(theme.muted).fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 8)
