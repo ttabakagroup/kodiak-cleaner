@@ -1,5 +1,15 @@
 # Kodiak Cleaner for Mac Changelog
 
+## [0.8.51 Dev] - 2026-12-26
+
+### Changed
+- Every tool now has one job, as Windows: where two tools did the same thing, one hands off to the other.
+- Tools That Are Due no longer watches Drive Health while Drive Health has its own scan schedule on. Its row says so, with a link to Drive Health.
+- The new startup program pop-up no longer asks about programs Startup Guard already keeps off. Its switch is now also in Triggers > Choose What Starts.
+- The Troubleshooter and Crash and Wake History share one Look Back choice (1, 7, 30 or 90 days) and one Reports folder. Crash and Wake has a Find the Cause in the Troubleshooter link.
+- Settings > Advanced > Background Work lists Everything on a Timer: what runs by itself, whether it's on, and where to change it.
+- Kodiak Cleaner's own Safe Mode is now called Safe Start. Programs History is now called Changes Made Here.
+
 ## [0.8.50 Dev] - 2026-12-25
 
 ### Changed

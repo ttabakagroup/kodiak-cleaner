@@ -3,6 +3,20 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.85 Beta] - 2026-12-26
+
+### Changed
+- Every tool now has one job, and where two tools did the same thing, one hands off to the other instead of doing it twice.
+- Drive Wiper's Check Drive now saves its result in Drive Health's history and reports, so a wiped drive's health shows in one place.
+- Tools That Are Due no longer watches Drive Health while Drive Health has its own Quick or Deep Scan schedule on. Its row says so, with a link to change it in Drive Health.
+- The new startup program pop-up no longer asks about programs Startup Guard already keeps off. Its switch, Tell Me About New Startup Programs, is now also in Startup > Choose What Starts.
+- Resource Watch's End Program opens Running Programs on that program, where you can end it.
+- Programs now lists the Store apps you added yourself, beside desktop programs. Uninstalling one hands it to Built-In Apps.
+- The Troubleshooter and Crash and Wake History share one Look Back choice (1, 7, 30 or 90 days) and one Reports folder. Crash and Wake has a Find the Cause in the Troubleshooter link.
+- Settings > Advanced > Background Work lists Everything on a Timer: what runs by itself, whether it's on, and where to change it.
+- Windows Image's Make One WIM File asks Smallest File or Fast Compression, the same as USB Writer.
+- Kodiak Cleaner's own Safe Mode is now called Safe Start, so it isn't confused with Windows Safe Mode (Driver Cleaner still uses that one). Programs History is now called Changes Made Here.
+
 ## [0.9.84 Beta] - 2026-12-26
 
 ### Fixed
