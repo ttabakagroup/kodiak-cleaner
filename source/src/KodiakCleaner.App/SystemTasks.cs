@@ -11,8 +11,8 @@ using Microsoft.Win32;
 namespace KodiakCleaner.App;
 
 /// <summary>
-/// The Windows tasks under Advanced Cleaning. Each uses Windows' own tool for the job (DISM, powercfg, compact, vssadmin,
-/// wevtutil, netsh, and Disk Cleanup's own item handlers) from System32, so nothing is done in a way Windows doesn't support.
+/// The Windows tasks under Advanced Cleaning. Each uses Windows' own tool for the job (DISM, powercfg, compact, the shadow copy
+/// and event log services, netsh, and Disk Cleanup's own item handlers) from System32, so nothing is done in a way Windows doesn't support.
 /// </summary>
 public static class SystemTasks
 {
@@ -78,7 +78,7 @@ public static class SystemTasks
                 return Measured(() => Tool(Sys("powercfg.exe"), "/hibernate off", TimeSpan.FromMinutes(2), ct),
                     "Hibernation turned off", "powercfg reported a problem (code {0})");
             case "task.shadows":
-                return Measured(() => DeleteOlderShadows(ct), "Older shadow copies deleted", "vssadmin reported a problem (code {0})");
+                return Measured(() => DeleteOlderShadows(ct), "Older shadow copies deleted", "Windows reported a problem deleting a shadow copy (code {0})");
             case "task.eventlogs":
                 return ClearEventLogs(ct);
             case "task.traynotify":
@@ -250,25 +250,10 @@ public static class SystemTasks
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    private static int? ShadowCount()
-    {
-        if (Tool(Sys("vssadmin.exe"), $"list shadows /for={SystemDrive}", TimeSpan.FromMinutes(1), CancellationToken.None, out var text) is not (0 or 1))
-            return null;
-        return Regex.Matches(text, @"Shadow Copy ID:", RegexOptions.IgnoreCase).Count;
-    }
+    private static int? ShadowCount() => ShadowCopies.List(SystemDrive)?.Count;
 
-    /// <summary>Deletes the oldest shadow copy until one is left. Never deletes the newest.</summary>
-    private static int DeleteOlderShadows(CancellationToken ct)
-    {
-        for (var guard = 0; guard < 64; guard++)
-        {
-            if (ShadowCount() is not { } n) return -1;
-            if (n <= 1) return 0;
-            var code = Tool(Sys("vssadmin.exe"), $"delete shadows /for={SystemDrive} /oldest /quiet", TimeSpan.FromMinutes(5), ct);
-            if (code != 0) return code;
-        }
-        return 0;
-    }
+    /// <summary>Deletes every shadow copy but the newest, oldest first, through Windows' own shadow copy provider. Never the newest.</summary>
+    private static int DeleteOlderShadows(CancellationToken ct) => ShadowCopies.DeleteAllButNewest(SystemDrive, ct);
 
     private static readonly string[] EventLogs = { "Application", "System", "Setup" };
 
@@ -281,20 +266,30 @@ public static class SystemTasks
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
     }
 
-    /// <summary>Clears each log with wevtutil after exporting it to Backups\Event Logs. A log whose copy fails is left alone.</summary>
+    /// <summary>Clears each log through Windows' own event log service after exporting it to Backups\Event Logs. A log whose copy
+    /// fails is left alone. (Not wevtutil since 0.9.84: its clear command is what malware runs to hide, and a virus scanner flagged it.)</summary>
     private static (long, string) ClearEventLogs(CancellationToken ct)
     {
         var folder = Settings.Data.EventLogs;
         Directory.CreateDirectory(folder);
         var before = EventLogFiles().Sum(SafeLength);
         var failed = new List<string>();
+        using var session = new System.Diagnostics.Eventing.Reader.EventLogSession();
         foreach (var log in EventLogs)
         {
+            ct.ThrowIfCancellationRequested();
             // Export first and check the copy exists; only then clear. No copy, no clear.
             var backup = Path.Combine(folder, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{log}.evtx");
-            if (Tool(Sys("wevtutil.exe"), $"epl {log} \"{backup}\"", TimeSpan.FromMinutes(5), ct) != 0 || !File.Exists(backup) ||
-                Tool(Sys("wevtutil.exe"), $"cl {log}", TimeSpan.FromMinutes(5), ct) != 0)
+            try
+            {
+                session.ExportLog(log, System.Diagnostics.Eventing.Reader.PathType.LogName, "*", backup);
+                if (!File.Exists(backup)) { failed.Add(log); continue; }
+                session.ClearLog(log);
+            }
+            catch (Exception e) when (e is System.Diagnostics.Eventing.Reader.EventLogException or UnauthorizedAccessException or IOException)
+            {
                 failed.Add(log);
+            }
         }
         var freed = Math.Max(0, before - EventLogFiles().Sum(SafeLength));
         return failed.Count == 0

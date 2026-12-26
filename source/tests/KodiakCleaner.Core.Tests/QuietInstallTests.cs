@@ -109,10 +109,12 @@ public class SilentUpdateTests
     }
 
     [Fact]
-    public void PowerShell_runs_hidden_and_encoded()
+    public void PowerShell_runs_encoded_without_a_window_switch()
     {
+        // No window comes from CreateNoWindow in UpdateService; -WindowStyle Hidden is left out because virus scanners count it.
         var args = UpdateCommand.PowerShellArgs("Write-Output 1");
-        Assert.StartsWith("-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand ", args);
+        Assert.StartsWith("-NoProfile -NonInteractive -EncodedCommand ", args);
+        Assert.DoesNotContain("Hidden", args);
         Assert.Equal("Write-Output 1", Decode(args));
     }
 

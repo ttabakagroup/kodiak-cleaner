@@ -3,6 +3,11 @@
 Every change to Kodiak Cleaner, newest first. After an update, Kodiak Cleaner's What's New window shows
 the changes since your previous version, and About > See All Changes shows the full list.
 
+## [0.9.84 Beta] - 2026-12-26
+
+### Fixed
+- One antivirus program (VBA32) could wrongly flag Kodiak Cleaner as ransomware. Advanced Cleaning's Windows Shadow Copies and Windows Event Logs tasks now use Windows' own shadow copy and event log services instead of running Windows' command-line tools, and the update installer no longer passes a hidden-window switch it didn't need. They work just as before: the newest shadow copy is always kept, and each log is still copied to Backups\Event Logs before it's cleared.
+
 ## [0.9.83 Beta] - 2026-12-25
 
 ### Fixed

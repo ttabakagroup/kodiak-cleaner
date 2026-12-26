@@ -51,8 +51,9 @@ public static class UpdateCommand
         return string.Join("\n", lines);
     }
 
-    /// <summary>powershell.exe arguments that run <paramref name="script"/> hidden, with no profile, sent encoded so no quoting can break it.</summary>
+    /// <summary>powershell.exe arguments that run <paramref name="script"/> with no profile, sent encoded so no quoting can break it. The
+    /// caller starts it with CreateNoWindow, so no window shows (no -WindowStyle Hidden since 0.9.84: virus scanners count it against an app).</summary>
     public static string PowerShellArgs(string script) =>
-        "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand " +
+        "-NoProfile -NonInteractive -EncodedCommand " +
         Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script));
 }
