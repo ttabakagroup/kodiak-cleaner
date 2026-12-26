@@ -96,7 +96,7 @@ struct ProgramsView: View {
             HStack(spacing: 12) {
                 SearchField(text: $state.search, focusRequest: model.findRequest)
                 Spacer()
-                Button("History") { state.history = Programs.history(); state.showHistory = true }.kcButton(.secondary)
+                Button("Changes Made Here") { state.history = Programs.history(); state.showHistory = true }.kcButton(.secondary)
                     .help("Every app uninstalled here, with Put Back")
                 Button("Refresh") { state.load() }.kcButton(.secondary).disabled(state.working)
             }
@@ -223,7 +223,7 @@ struct ProgramsHistoryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Programs History").font(theme.display(22)).foregroundStyle(theme.text)
+            Text("Changes Made Here").font(theme.display(22)).foregroundStyle(theme.text)
             Caption("Every app Kodiak Cleaner uninstalled, newest first. Put Back moves it from the Trash to where it was.")
             ListBox {
                 ForEach(state.history) { entry in

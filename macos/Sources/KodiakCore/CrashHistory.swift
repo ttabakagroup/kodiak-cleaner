@@ -6,7 +6,7 @@ import Foundation
 /// `pmset -g log` (sleep and wake with their reasons), `pmset -g assertions` and `pmset -g sched`. Nothing is changed.
 /// macOS doesn't let apps turn off a device's wake, so that part of the Windows page is left out.
 public enum CrashHistory {
-    public static let days = [7, 30, 90]
+    public static let days = Troubleshooter.days   // one shared Look Back with the Troubleshooter (Ted 2026-12-26)
     public static let crash = "Crash", shutdown = "Sudden Shutdown", program = "Program Crash", sleep = "Sleep", wake = "Wake"
 
     public struct Event: Equatable, Sendable {

@@ -299,7 +299,7 @@ private struct GeneralSettings: View {
             }
             SwitchRow(title: "Show What's New After Updates", help: "Opens the list of changes the first time a new version starts.",
                       isOn: $model.settings.showWhatsNew)
-            SwitchRow(title: "Tell Me About New Startup Programs", help: "If a program has added itself to startup, a pop-up lists it so you can allow it, allow its publisher, turn it off or delete it. Kodiak apps and programs from an allowed publisher don't ask.",
+            SwitchRow(title: "Tell Me About New Startup Programs", help: "If a program has added itself to startup, a pop-up lists it so you can allow it, allow its publisher, turn it off or delete it. Kodiak apps, programs from an allowed publisher and programs Startup Guard keeps off don't ask. Also in Triggers › Choose What Starts.",
                       isOn: $model.settings.notifyNewStartup)
             PickerRow(title: "Warn Me When a Drive Is Almost Full", help: "If a drive drops below the amount you pick here, a notification says so once; click it to open the Cleaner. A small drive is warned about when less than a fifth of it is free.") {
                 Picker("Warn Me When a Drive Is Almost Full", selection: Binding(get: { LowSpace.normalize(model.settings.lowSpaceGB) },
@@ -430,6 +430,18 @@ private struct ApplicationSettings: View {
     // Background Work (audit 2026-12-24, as Windows Settings > Advanced > Background Work): one switch for all of it.
     private var backgroundCard: some View {
         Card(title: "Background Work", subtitle: "Everything Kodiak Cleaner does while it's closed: opening when you sign in, scheduled cleanings, Drive Health scans and Startup Guard.") {
+            // Everything on a Timer (one job, one owner, Ted 2026-12-26, as Windows): each timer stays with its tool; this lists them, A to Z.
+            Text("Everything on a Timer").font(theme.body(13, weight: .semibold)).foregroundStyle(theme.text)
+            Caption("What runs by itself, and where to change it. Each one is set in its own tool.")
+            ForEach(TimedJobs.read(model.settings, schedules: Schedules.load(), guarded: StartupGuard.Blocks.load().programs.count), id: \.name) { job in
+                HStack(spacing: 10) {
+                    Text(job.name).font(theme.body(13)).foregroundStyle(theme.text)
+                    Spacer()
+                    Caption(job.state)
+                    Button(job.openLabel) { if job.owner == "Choose What Starts" { model.sheet = .keepList } else if let page = Page(rawValue: job.page) { model.page = page } }.kcButton(.link)
+                }
+            }
+            Divider()
             SwitchRow(title: "Pause All Background Work", help: "Turns all of it off in one step and keeps each of your choices, so turning this off again puts everything back as it was.",
                       isOn: Binding(get: { model.settings.pauseBackground }, set: { on in
                           model.settings.pauseBackground = on
@@ -486,19 +498,19 @@ private struct ApplicationSettings: View {
     // Safe Mode (Ted, 2026-12-20, as Windows 0.9.78 Settings > Advanced and Linux 0.8.52): one touch to restart with the risky settings
     // paused, the Start in Safe Mode switch, and Safe Mode by itself after start-up crashes. Rules in KodiakCore/SafeMode.swift.
     private var safeModeCard: some View {
-        Card(title: "Safe Mode", subtitle: "Kodiak Cleaner's own Safe Mode, not the Mac's. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first.") {
+        Card(title: "Safe Start", subtitle: "Kodiak Cleaner's own Safe Start, not the Mac's Safe Mode. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first.") {
             HStack(spacing: 12) {
                 if SafeMode.active {
                     Button("Restart Normally") { SafeModeApp.restartNormally(model) }.kcButton(.primary)
                 } else {
-                    Button("Restart in Safe Mode") { SafeModeApp.restartInSafeMode() }.kcButton(.primary)
+                    Button("Restart with Safe Start") { SafeModeApp.restartInSafeMode() }.kcButton(.primary)
                 }
                 Button("Paused Settings") { model.sheet = .safeMode }.kcButton(.secondary)
                     .disabled(!SafeMode.active)
             }
-            SwitchRow(title: "Start in Safe Mode", help: "Every start is in Safe Mode until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts.",
+            SwitchRow(title: "Always Use Safe Start", help: "Every start uses Safe Start until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts.",
                       isOn: $model.settings.startInSafeMode)
-            SwitchRow(title: "Turn On Safe Mode After Crashes", help: "When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start is in Safe Mode by itself. After any other unexpected close it asks first.",
+            SwitchRow(title: "Use Safe Start After Crashes", help: "When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start uses Safe Start by itself. After any other unexpected close it asks first.",
                       isOn: $model.settings.safeModeAfterCrashes)
         }
     }

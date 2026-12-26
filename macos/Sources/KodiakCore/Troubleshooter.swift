@@ -9,7 +9,7 @@ import Foundation
 /// says so then. A Mac has no drivers to update one by one, so the Drivers area covers graphics restarts and panics in a
 /// kernel extension.
 public enum Troubleshooter {
-    public static let days = [1, 7, 30]
+    public static let days = [1, 7, 30, 90]   // shared with Crash and Wake History (one job, one owner, Ted 2026-12-26)
     public static let symptoms = [("not_sure", "All"), ("wont_sleep", "Power and Sleep"), ("network", "Network Drops"), ("crashes", "Crashes or Restarts")]
 
     public enum Area: String, Sendable { case sleep, network, drivers, hardware, system, programs }

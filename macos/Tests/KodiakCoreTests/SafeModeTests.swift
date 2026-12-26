@@ -124,8 +124,8 @@ final class SafeModeTests: XCTestCase {
 
     func testBannerWords() {
         XCTAssertEqual(SafeMode.bannerText(.alwaysOn, paused: 3, likely: 1),
-                       "Safe Mode, because Start in Safe Mode is on. 3 settings are paused for now, 1 of them changed just before the problem.")
-        XCTAssertEqual(SafeMode.bannerText(.asked, paused: 1, likely: 0), "Safe Mode, because you asked for it. 1 setting is paused for now. Nothing is lost.")
+                       "Safe Start, because Always Use Safe Start is on. 3 settings are paused for now, 1 of them changed just before the problem.")
+        XCTAssertEqual(SafeMode.bannerText(.asked, paused: 1, likely: 0), "Safe Start, because you asked for it. 1 setting is paused for now. Nothing is lost.")
         XCTAssertEqual(SafeMode.valueText("150"), "150%")
         XCTAssertEqual(SafeMode.valueText("liquid-glass"), "Liquid Glass")
     }

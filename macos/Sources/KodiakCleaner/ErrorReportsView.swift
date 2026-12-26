@@ -98,7 +98,7 @@ struct ErrorOfferView: View {
             Text(status).font(theme.body(12)).foregroundStyle(theme.text).frame(height: 18, alignment: .leading)
             HStack(spacing: 12) {
                 if offerSafeMode {
-                    Button("Restart in Safe Mode") { model.sheet = nil; SafeModeApp.restartInSafeMode() }.kcButton(.secondary)
+                    Button("Restart with Safe Start") { model.sheet = nil; SafeModeApp.restartInSafeMode() }.kcButton(.secondary)
                 }
                 Spacer()
                 Button("Close") { model.sheet = nil }.kcButton(.secondary).keyboardShortcut(.cancelAction)

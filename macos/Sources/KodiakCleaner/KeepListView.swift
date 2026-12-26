@@ -212,6 +212,10 @@ struct KeepListView: View {
                 Spacer()
             }
             AdvancedSection {
+                // Same switch as Settings > General (one job, one owner, Ted 2026-12-26).
+                SwitchRow(title: "Tell Me About New Startup Programs",
+                          help: "A pop-up lists a program that added itself to startup. Programs Startup Guard keeps off don't ask. Also in Settings.",
+                          isOn: Binding(get: { AppModel.shared.settings.notifyNewStartup }, set: { AppModel.shared.settings.notifyNewStartup = $0 }))
                 SwitchRow(title: "Tell Me When Startup Guard Stops Something",
                           help: "A notification names the program that put itself back. Every stop is also in the report.",
                           isOn: Binding(get: { guardState.blocks.tell }, set: { guardState.blocks.tell = $0; guardState.saveChoices() }))

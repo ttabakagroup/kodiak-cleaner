@@ -126,7 +126,7 @@ public enum SafeMode {
     public static func bannerText(_ why: Reason, paused count: Int, likely: Int) -> String {
         let because: String
         switch why {
-        case .alwaysOn: because = "Start in Safe Mode is on"
+        case .alwaysOn: because = "Always Use Safe Start is on"
         case .crashedWhileStarting: because = "Kodiak Cleaner closed unexpectedly while starting, \(crashesBeforeAutomatic) times in a row"
         default: because = "you asked for it"
         }
@@ -137,7 +137,7 @@ public enum SafeMode {
             what = "\(count == 1 ? "1 setting is" : "\(count) settings are") paused for now"
                 + (likely > 0 ? ", \(likely) of \(count == 1 ? "it" : "them") changed just before the problem." : ". Nothing is lost.")
         }
-        return "Safe Mode, because \(because). \(what)"
+        return "Safe Start, because \(because). \(what)"
     }
 
     public static func valueText(_ v: String) -> String {

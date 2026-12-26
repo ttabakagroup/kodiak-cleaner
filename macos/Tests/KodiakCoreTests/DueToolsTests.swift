@@ -7,7 +7,8 @@ final class DueToolsTests: XCTestCase {
     func testNewInstallWaitsADay() {
         var runs = DueTools.Runs()
         runs.trackingSince = now.timeIntervalSince1970
-        let settings = AppSettings()
+        var settings = AppSettings()
+        settings.driveHealthQuick = "off"   // Drive Health's own schedule off, so it's watched here
         XCTAssertTrue(DueTools.find(settings, runs: runs, now: now).isEmpty)
         XCTAssertEqual(DueTools.find(settings, runs: runs, now: now, includeNew: true).map(\.tool.key), ["checkup", "drivehealth"])
         XCTAssertEqual(DueTools.find(settings, runs: runs, now: now.addingTimeInterval(86400)).count, 2)
@@ -18,6 +19,7 @@ final class DueToolsTests: XCTestCase {
         runs.trackingSince = now.timeIntervalSince1970 - 90 * 86400
         runs.lastRuns = ["checkup": now.timeIntervalSince1970 - 13 * 86400, "drivehealth": now.timeIntervalSince1970 - 31 * 86400]
         var settings = AppSettings()
+        settings.driveHealthQuick = "off"
         XCTAssertEqual(DueTools.find(settings, runs: runs, now: now).map(\.tool.key), ["drivehealth"])
         settings.dueDays["drivehealth"] = 0
         XCTAssertTrue(DueTools.find(settings, runs: runs, now: now).isEmpty)
