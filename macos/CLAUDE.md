@@ -104,6 +104,12 @@ A plain Swift package (no .xcodeproj) builds the same way from Terminal and on G
   `zeroDisk short`. Setup is `eraseDisk <FS> <name> GPT|MBR`, falling back from GPT to MBR once.
 
 ## Interface
+- One job, one owner; every action is also a reaction (Ted, 2026-12-26). Each job (a scan, a fix, a schedule, a history, a
+  report) has one owning tool, engine, setting and history. Another tool that offers the same job either hands off (its button
+  runs the owner's action or opens the owner's page, and the result lands in the owner's history) or steps aside (when the owner
+  already does it, it turns its copy off or gray and says why, with a link). Nothing is removed from the user: the second way
+  stays as a shortcut or an option switch, never as a second, separate way of doing it. Check every new tool or setting against
+  the existing ones before adding it. Overlap list: Claude Doc "Kodiak Cleaner: one job per feature".
 - Lists (Ted, 2026-10-23/24, same as Windows and Linux): rows with tick boxes take `.tickDragRow` and their LazyVStack
   `.tickDragOutline` (Components.swift `TickDrag`): drag paints ticks under an accent outline. Ticks change in one step per
   batch (`AppModel.paint`, `selectAll`, Set operations), never by re-reading every row per tick; new tools do the same.

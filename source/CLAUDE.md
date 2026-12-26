@@ -75,6 +75,12 @@ start a new file for a new area and list it here). The always-on rules:
 
 - Every tool is simple and one-touch first, with an Advanced section for the details; Linux and Mac get the same change in the
   same release wherever the system allows (Ted, 2026-12-06). Same layout, labels and Simple/Advanced split on all three.
+- One job, one owner; every action is also a reaction (Ted, 2026-12-26). Each job (a scan, a fix, a schedule, a history, a
+  report) has one owning tool, engine, setting and history. Another tool that offers the same job either hands off (its button
+  runs the owner's action or opens the owner's page, and the result lands in the owner's history) or steps aside (when the owner
+  already does it, it turns its copy off or gray and says why, with a link). Nothing is removed from the user: the second way
+  stays as a shortcut or an option switch, never as a second, separate way of doing it. Check every new tool or setting against
+  the existing ones before adding it. Overlap list: Claude Doc "Kodiak Cleaner: one job per feature".
 - Colors only from the theme dictionaries and accent shades (a test enforces it). Title Case for names, titles, buttons,
   switches, columns and chips; help text in sentence case (a test checks it). Every setting is a switch; checkmarks only for batch selections.
 - Lists A to Z; ticking uses running totals (never re-reading every row); every list says what it shows while empty.
