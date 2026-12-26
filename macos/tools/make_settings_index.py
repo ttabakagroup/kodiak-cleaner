@@ -19,7 +19,7 @@ PAGE_TITLES = [("general", "General"), ("cleaning", "Cleaning"), ("triggers", "T
                ("guards", "Guards and Lock")]
 STRING = r'"((?:[^"\\]|\\.)*)"'
 # ApplicationSettings draws two pages (polish audit, 2026-12-22, as Windows): these cards and switches are on Advanced, the rest on Backups.
-ADVANCED = {"Safe Mode", "Start in Safe Mode", "Turn On Safe Mode After Crashes", "Reset to Default"}
+ADVANCED = {"Safe Start", "Always Use Safe Start", "Use Safe Start After Crashes", "Reset to Default"}
 
 
 def entries():
