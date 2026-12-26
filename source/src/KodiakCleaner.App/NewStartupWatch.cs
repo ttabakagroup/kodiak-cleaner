@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using KodiakCleaner.Core.Startup;
@@ -61,6 +61,16 @@ public static class NewStartupWatch
             foreach (var (item, why) in quiet.Where(q => q.Why is not null))
                 ActivityLog.Write("Startup", $"New in startup, allowed without asking ({why}): {item.Name} ({item.Location})");
             fresh = quiet.Where(q => q.Why is null).Select(q => q.Item).ToList();
+            // Programs Startup Guard already keeps off step aside here: the guard stops them again (and tells you, if its
+            // Tell Me switch is on) instead of a second pop-up asking the same question (one job, one owner: Ted, 2026-12-26).
+            var guarded = await Task.Run(() => fresh.Where(i => StartupGuard.BlockFor(i) is not null).ToList());
+            if (guarded.Count > 0)
+            {
+                ActivityLog.Write("Startup", $"Put back by a program Startup Guard keeps off, stopped again: {string.Join(", ", guarded.Select(g => $"{g.Name} ({g.Location})"))}");
+                fresh = fresh.Except(guarded).ToList();
+                var notice = await StartupGuard.EnforceAsync(signIn: false, items);
+                if (notice is not null) (Application.Current as App)?.Notify(notice, "startup", KodiakCleaner.Core.Util.NoticeTopic.StartupReview);
+            }
             if (fresh.Count == 0) return;
 
             ActivityLog.Write("Startup", $"New in startup: {string.Join(", ", fresh.Select(f => $"{f.Name} ({f.Location})"))}");

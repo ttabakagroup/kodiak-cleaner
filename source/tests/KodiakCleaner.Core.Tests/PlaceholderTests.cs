@@ -1,4 +1,4 @@
-using System.Xml.Linq;
+﻿using System.Xml.Linq;
 
 namespace KodiakCleaner.Core.Tests;
 
@@ -19,6 +19,7 @@ public class PlaceholderTests
         ["LargeFilesView.xaml: {Binding Limits}"] = "Fixed choices: Show Up To 500, 1,000 or 5,000.",
         ["TaskManagerView.xaml: {Binding Columns}"] = "Fixed list of the process table's columns.",
         ["SettingsView.xaml: {Binding AppSizeChoices}"] = "Fixed choices: Compact, Medium, Large.",
+        ["SettingsView.xaml: {Binding TimedJobRows}"] = "Fixed list of Kodiak Cleaner's timed jobs under Everything on a Timer.",
         ["SettingsView.xaml: {Binding Guards}"] = "Fixed list of the guards under Guard My Choices.",
         ["SettingsView.xaml: {Binding LockTools}"] = "Fixed list of the tools Kodiak Lock can lock.",
         ["MainWindow.xaml: {Binding TimeGuide}"] = "Time Guide: the bar is hidden when the page has no jobs to time.",

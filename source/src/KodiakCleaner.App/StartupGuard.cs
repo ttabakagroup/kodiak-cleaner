@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Security;
 using System.Security.Principal;
@@ -107,6 +107,13 @@ public static class StartupGuard
         var current = await ReadCurrentAsync();
         return StartupGroups.Group(current, StartupHistoryStore.Current.Records);
     }
+
+    /// <summary>
+    /// The block that covers a startup entry, or null. Tell Me About New Startup Programs asks this first, so a program Startup Guard
+    /// already keeps off is stopped again quietly instead of popping up as new (one job, one owner: Ted, 2026-12-26).
+    /// </summary>
+    public static BlockedProgram? BlockFor(StartupItem item) =>
+        Current.Programs.Count == 0 ? null : Current.Match(StartupRecord.KeyOf(item), ProgramOf(item));
 
     private static string ProgramOf(StartupItem item)
     {

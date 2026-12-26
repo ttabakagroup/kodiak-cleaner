@@ -289,7 +289,7 @@
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotifyNewStartup}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Tell Me About New Startup Programs" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="If a program has added itself to startup, a pop-up lists it so you can allow it, allow its publisher, turn it off or delete it. Kodiak apps and programs from an allowed publisher don't ask." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="If a program has added itself to startup, a pop-up lists it so you can allow it, allow its publisher, turn it off or delete it. Kodiak apps, programs from an allowed publisher and programs Startup Guard keeps off don't ask. Also in Startup › Choose What Starts." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <Border Style="{StaticResource RowDivider}" />
@@ -868,7 +868,27 @@
                 <StackPanel>
                     <TextBlock Text="Background Work" Style="{StaticResource SectionTitle}" />
                     <TextBlock Text="Everything Kodiak Cleaner does while it's closed: starting with Windows, cleaning at sign-in, scheduled cleanings, update checks, Drive Health scans and the other tasks it adds to Task Scheduler." Style="{StaticResource IntroText}" />
-                    <DockPanel Style="{StaticResource FirstSettingRow}">
+                    <!-- Everything on a Timer (one job, one owner: Ted, 2026-12-26): every timed job in one list, A to Z. Each row shows the owner's
+                         own setting and opens the owner to change it, so there's still one switch per job. -->
+                    <TextBlock Text="Everything on a Timer" Style="{StaticResource SettingTitle}" Margin="0,4,0,0" />
+                    <TextBlock Text="Every job Kodiak Cleaner runs by itself. Each is set where it lives; Open takes you there." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding TimedJobRows}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Style="{StaticResource SubSettingRow}">
+                                    <Path Style="{StaticResource SubSettingArrow}" />
+                                    <Button DockPanel.Dock="Right" Command="{Binding OpenCommand}" Content="{Binding OpenLabel}" VerticalAlignment="Center"
+                                            AutomationProperties.Name="{Binding OpenLabel}" />
+                                    <StackPanel Margin="0,0,24,0">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource SubSettingTitle}" />
+                                        <TextBlock Text="{Binding State}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Style="{StaticResource RowDivider}" />
+                    <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding PauseBackground}" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="Pause All Background Work" Style="{StaticResource SettingTitle}" />
@@ -882,14 +902,14 @@
                  automatic start after crashes. Core SafeMode lists what it pauses. -->
             <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>
-                    <TextBlock Text="Safe Mode" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Safe Start" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource IntroText}"
-                               Text="Kodiak Cleaner's own Safe Mode, not Windows Safe Mode. It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first." />
+                               Text="Kodiak Cleaner's own Safe Start, not Windows Safe Mode (Driver Cleaner restarts Windows in that one). It pauses the settings that draw effects or run in the background, such as Window Style, Animations, Game Mode and Resource Watch, so you can find what makes Kodiak Cleaner close unexpectedly. Your settings are kept, and the ones changed just before a problem are named first." />
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                         <Button Style="{StaticResource AccentButton}" Margin="0" Command="{Binding RestartInSafeModeCommand}" Visibility="{Binding InSafeMode, Converter={StaticResource NotVis}}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" Foreground="{DynamicResource OnPrimary}" />
-                                <TextBlock Text="Restart in Safe Mode" />
+                                <TextBlock Text="Restart with Safe Start" />
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource AccentButton}" Margin="0" Command="{Binding RestartNormallyCommand}" Visibility="{Binding InSafeMode, Converter={StaticResource BoolToVis}}">
@@ -904,15 +924,15 @@
                     <DockPanel Style="{StaticResource FirstSettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartInSafeMode}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Start in Safe Mode" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="Every start is in Safe Mode until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Always Use Safe Start" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="Every start uses Safe Start until you turn this off or press Restart Normally. Takes effect the next time Kodiak Cleaner starts." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SafeModeAfterCrashes}" />
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Turn On Safe Mode After Crashes" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start is in Safe Mode by itself. After any other unexpected close it asks first." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="Use Safe Start After Crashes" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="When Kodiak Cleaner closes unexpectedly while starting two times in a row, the next start uses Safe Start by itself. After any other unexpected close it asks first." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
@@ -1573,11 +1593,17 @@
                                     <Path Style="{StaticResource SubSettingArrow}" />
                                     <ComboBox DockPanel.Dock="Right" Style="{StaticResource SettingChoice}" ItemsSource="{Binding DataContext.DueDayChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                               DisplayMemberPath="Label" SelectedValuePath="Days" SelectedValue="{Binding Days}"
+                                              IsEnabled="{Binding CanPick}"
                                               AutomationProperties.Name="{Binding PickerName}" />
                                     <StackPanel Margin="0,0,24,0">
                                         <TextBlock Text="{Binding Name}" Style="{StaticResource SubSettingTitle}" />
                                         <TextBlock views:Gaps.HideWhenEmpty="True" Text="{Binding Detail}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding LastRun}" Style="{StaticResource Caption}" Foreground="{DynamicResource AccentText}" />
+                                        <!-- One job, one owner (Ted, 2026-12-26): a tool on its own schedule steps aside here and says where it's set. -->
+                                        <TextBlock Visibility="{Binding OwnSchedule, Converter={StaticResource BoolToVis}}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0">
+                                            <Run Text="{Binding OwnScheduleNote, Mode=OneWay}" />
+                                            <Hyperlink Command="{Binding OpenCommand}"><Run Text="{Binding OpenLabel, Mode=OneWay}" /></Hyperlink>
+                                        </TextBlock>
                                     </StackPanel>
                                 </DockPanel>
                             </DataTemplate>

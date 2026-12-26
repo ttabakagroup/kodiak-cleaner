@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace KodiakCleaner.Core.Programs;
 
@@ -47,6 +47,16 @@ public static class BuiltInApps
         }
         return list.OrderBy(a => a.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
+
+    /// <summary>
+    /// A Store app you added rather than one that came with Windows: not in <see cref="Known"/> (Windows' own apps, with their plain
+    /// names and advice) and not published by Microsoft. Programs lists these beside the desktop programs (Ted, 2026-12-26).
+    /// </summary>
+    public static bool IsAddedByYou(StoreApp a) =>
+        !Known.ContainsKey(a.Name) && !a.Name.StartsWith("Microsoft.", StringComparison.OrdinalIgnoreCase) &&
+        !a.Name.StartsWith("MicrosoftWindows.", StringComparison.OrdinalIgnoreCase) &&
+        !a.Name.StartsWith("Windows.", StringComparison.OrdinalIgnoreCase) &&
+        !a.Publisher.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>"Clipchamp.Clipchamp" -> "Clipchamp"; "5319275A.WhatsAppDesktop" -> "WhatsAppDesktop" (the publisher prefix dropped).
     /// Version parts at the end stay with the name ("Contoso.Viewer.2.8" -> "Viewer 2.8"), never shown on their own: names

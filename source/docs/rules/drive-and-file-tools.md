@@ -1,4 +1,4 @@
-# Drive and File Tools
+﻿# Drive and File Tools
 
 Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: Drive Wiper, Defrag and TRIM, Driver Cleaner, Integrity Check, Boot Timer, Disk Analyzer, System Restore, Duplicate Finder, Mass Rename, Hash Checker.
 
@@ -31,7 +31,8 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   (`ParseDriveEvents(xml, disk)`, 30 days), and a read-only scan of \\.\PhysicalDriveN (GenericRead only, 1 MB aligned reads, failed
   blocks re-read in 64 KB pieces, slow = 1 s or 10x typical and 200 ms, gives up at 100 areas or 64 MB). A wipe that verified its last
   pass skips the scan (the read-back counts). Verdict Healthy/Warning/Failing with plain reasons, shown in the progress card, logged and
-  saved to Reports\Integrity Check. Never write during a check; a test keeps GenericWrite and writes out of DriveHealthCheck.cs.
+  handed to Drive Health (`DriveHealthScanner.RecordWiperCheck`, Ted 2026-12-26 one job, one owner): the check is added to the
+  drive's Drive Health history and its report goes to Reports\Drive Health. Never write during a check; a test keeps GenericWrite and writes out of DriveHealthCheck.cs.
   Drive Health page (Ted 2026-12-06, key `drivehealth`; Core `DriveHealthTool.cs`, `DriveHealthReader.cs`, `DriveHealthInsights.cs`,
   `DriveHealthLog.cs`): per-drive log `<root>\<Model Serial>\History.jsonl` in %ProgramData%\Kodiak Cleaner\Drive Health (portable:
   data folder\Drive Health Logs). Folder ACL is protected: SYSTEM full, Administrators/Users read + create + AppendData, nobody Delete;
@@ -45,7 +46,7 @@ Part of the project rules ([CLAUDE.md](../../CLAUDE.md)). Read before changing: 
   Layout (Ted, 0.8.115; Step 4 0.8.119): Entire Drive is four numbered step cards (1 Select the Drive, 2 Wipe and Format, 3 After the
   Wipe, 4 Actions: warning, Wipe, Open Reports); Free Space Only keeps one card. Users see `WipeMethod.Firmware` as "Built-In Secure Erase", never
   "firmware erase" (people read it as erasing the firmware); say it wipes the data and the drive keeps working. Open Reports opens
-  Reports\Integrity Check (progress card after a check, Step 4: Actions, and Integrity Check's details card). A PaneRows divider ("wiper")
+  Reports\Drive Health (progress card after a check, Step 4: Actions, and Integrity Check's details card). A PaneRows divider ("wiper")
   sits between the progress card and the settings; it and the card hide together and the settings then span all rows.
   Ted, 0.8.118: the progress card has an X (only when nothing is running) that hides the card and the divider; Step 2 has a
   "Giving This Drive Away or Selling It?" tip per drive type, and a Quick confirmation ends with the give-away warning.

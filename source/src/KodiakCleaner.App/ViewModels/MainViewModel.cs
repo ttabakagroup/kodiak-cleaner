@@ -220,6 +220,7 @@ public sealed class MainViewModel : ObservableObject
     {
         var a = new ProgramsViewModel();
         a.ShowUpdateHistory = name => { Navigate("updatehistory"); UpdateHistory.ShowProgram(name); };
+        a.RemoveStoreApps = apps => BuiltInApps.RemoveAsync(apps);
         return Made("programs", a);
     }
     public DuplicatesViewModel Duplicates => _duplicates ??= Made("duplicates", new DuplicatesViewModel());
@@ -250,7 +251,13 @@ public sealed class MainViewModel : ObservableObject
     private LargeFilesViewModel? _largeFiles;
     public MassRenameViewModel MassRename => _massRename ??= Made("rename", new MassRenameViewModel());
     private MassRenameViewModel? _massRename;
-    public ResourceWatchViewModel ResourceWatch => _resourceWatch ??= Made("resources", new ResourceWatchViewModel());
+    public ResourceWatchViewModel ResourceWatch => _resourceWatch ??= MakeResourceWatch();
+
+    /// <summary>Resource Watch's End Program hands off to Running Programs (one job, one owner: Ted, 2026-12-26).</summary>
+    private ResourceWatchViewModel MakeResourceWatch() => Made("resources", new ResourceWatchViewModel
+    {
+        ShowInRunningPrograms = name => { Navigate("taskmanager"); TaskManager.ShowProgram(name); },
+    });
     private ResourceWatchViewModel? _resourceWatch;
     public UpdateHistoryViewModel UpdateHistory => _updateHistory ??= Made("updatehistory", new UpdateHistoryViewModel());
     private UpdateHistoryViewModel? _updateHistory;

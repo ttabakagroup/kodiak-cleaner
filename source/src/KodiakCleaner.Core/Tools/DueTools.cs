@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.Core.Tools;
@@ -121,12 +121,14 @@ public static class DueTools
     /// The watched tools that haven't run within their period, oldest first. A tool that has never run counts only once tracking
     /// is <see cref="NewInstallGrace"/> old, unless <paramref name="includeNew"/> (Settings' Check Now).
     /// </summary>
-    public static List<DueNow> Find(DueToolSettings s, DateTime nowUtc, bool includeNew = false)
+    public static List<DueNow> Find(DueToolSettings s, DateTime nowUtc, bool includeNew = false, IReadOnlySet<string>? ownSchedule = null)
     {
         var since = s.TrackingSinceUtc ?? nowUtc;
         var list = new List<DueNow>();
         foreach (var t in All)
         {
+            // A tool that runs on its own schedule (Drive Health's Quick or Deep Scan) steps aside here: one job, one owner (Ted, 2026-12-26).
+            if (ownSchedule?.Contains(t.Key) == true) continue;
             var days = s.DaysFor(t);
             if (days <= 0) continue;
             if (s.LastRuns.TryGetValue(t.Key, out var last))

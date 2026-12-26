@@ -1,4 +1,4 @@
-using KodiakCleaner.Core.Util;
+﻿using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.Core.Tests;
 
@@ -131,7 +131,7 @@ public class SafeModeTests : IDisposable
     [Fact]
     public void Words_say_why_and_how_many()
     {
-        Assert.Equal("Safe Mode, because Start in Safe Mode is on. 3 settings are paused for now, 1 of them changed just before the problem.",
+        Assert.Equal("Safe Start, because Always Use Safe Start is on. 3 settings are paused for now, 1 of them changed just before the problem.",
             SafeMode.BannerText(SafeReason.AlwaysOn, 3, 1));
         Assert.Contains("2 times in a row", SafeMode.BannerText(SafeReason.CrashedWhileStarting, 1, 0));
         Assert.Contains("Nothing needed pausing", SafeMode.BannerText(SafeReason.Asked, 0, 0));

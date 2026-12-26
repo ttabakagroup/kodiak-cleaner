@@ -47,6 +47,7 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     {
         FindCommand = new RelayCommand(() => LoadAsync(report: true), () => !IsBusy);
         OpenReportsCommand = new RelayCommand(() => ToolReports.Open(Tool));
+        LogLookBack.Changed += OnLookBackChanged;
         CopyCommand = new RelayCommand(() => { if (_last is { } r) ClipboardHelper.CopyOrExplain(string.Join(Environment.NewLine, Troubleshooter.ReportLines(r, ShowRoutine))); },
             () => _last is not null);
         WatchCommand = new RelayCommand(ToggleWatch);
@@ -221,21 +222,22 @@ public sealed class TroubleshooterViewModel : ObservableObject, ILoadOnFirstVisi
     }
 
     // Advanced: Look Back, remembered.
-    private int _days = ToolMemory.Get("troubleshoot.days", 7) is 1 or 7 or 30 ? ToolMemory.Get("troubleshoot.days", 7) : 7;
+    // Shared with Crash and Wake History, which reads the same logs (LogLookBack, one job, one owner: Ted, 2026-12-26).
     public int Days
     {
-        get => _days;
+        get => LogLookBack.Days;
         set
         {
-            if (!Set(ref _days, value)) return;
-            ToolMemory.Put("troubleshoot.days", value);
-            foreach (var p in new[] { nameof(Days1), nameof(Days7), nameof(Days30) }) OnPropertyChanged(p);
+            if (value == Days) return;
+            LogLookBack.Days = value;
             if (_watchSince is null) _ = LoadAsync(report: true);
         }
     }
     public bool Days1 { get => Days == 1; set { if (value) Days = 1; } }
     public bool Days7 { get => Days == 7; set { if (value) Days = 7; } }
     public bool Days30 { get => Days == 30; set { if (value) Days = 30; } }
+    public bool Days90 { get => Days == 90; set { if (value) Days = 90; } }
+    private void OnLookBackChanged() { foreach (var p in new[] { nameof(Days), nameof(Days1), nameof(Days7), nameof(Days30), nameof(Days90) }) OnPropertyChanged(p); }
 
     // Advanced: Watch from Now. Kept in Tool Choices so it survives a restart (the PC may restart during the test).
     private DateTime? _watchSince = ReadWatch();

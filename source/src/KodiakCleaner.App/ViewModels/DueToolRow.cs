@@ -1,4 +1,4 @@
-using KodiakCleaner.Core.Tools;
+﻿using KodiakCleaner.Core.Tools;
 
 namespace KodiakCleaner.App.ViewModels;
 
@@ -21,6 +21,17 @@ public sealed class DueToolRow : ObservableObject, IRowMenu
 
     /// <summary>"Last run 3 days ago" or "Not run yet".</summary>
     public string LastRun => DueTools.Describe(Settings.Current.DueTools.LastRuns.TryGetValue(Tool.Key, out var t) ? t : null, DateTime.UtcNow);
+
+    /// <summary>True when the tool runs on its own schedule (Drive Health's Quick or Deep Scan): this row steps aside and says so
+    /// (one job, one owner: Ted, 2026-12-26). The period picker is grayed out; the tool's own schedule is the one that counts.</summary>
+    public bool OwnSchedule => DueToolsWatch.OwnSchedules().Contains(Tool.Key);
+    public bool CanPick => !OwnSchedule;
+    public string OwnScheduleNote => OwnSchedule
+        ? $"{Name} runs on its own schedule ({DriveHealthScanner.ScheduleText()}), so it isn't watched here. Change it in {Name}."
+        : "";
+    public string OpenLabel => $"Open {Name}";
+    public System.Windows.Input.ICommand OpenCommand => _open ??= new RelayCommand(() => (System.Windows.Application.Current as App)?.ShowPage(Tool.Key));
+    private System.Windows.Input.ICommand? _open;
 
     public int Days
     {
@@ -47,5 +58,8 @@ public sealed class DueToolRow : ObservableObject, IRowMenu
     {
         OnPropertyChanged(nameof(LastRun));
         OnPropertyChanged(nameof(Days));
+        OnPropertyChanged(nameof(OwnSchedule));
+        OnPropertyChanged(nameof(CanPick));
+        OnPropertyChanged(nameof(OwnScheduleNote));
     }
 }

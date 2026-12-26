@@ -346,7 +346,7 @@
             <!-- Safe Mode (Ted, 2026-12-20): while it's on, why and how many settings are paused; Restart Normally is the one touch out. -->
             <Border x:Name="SafeModeBar" DockPanel.Dock="Top" Background="{DynamicResource AccentTint}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
                     Padding="20,10" DataContext="{Binding Source={x:Static app:SafeModeBanner.Current}}"
-                    Visibility="{Binding Show, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Safe Mode">
+                    Visibility="{Binding Show, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Safe Start">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Margin="16,0,0,0" VerticalAlignment="Center"
                             Command="{Binding RestartNormallyCommand}" ToolTip="Close Kodiak Cleaner and open it again with your settings." AutomationProperties.Name="Restart Normally">

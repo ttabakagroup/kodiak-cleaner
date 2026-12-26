@@ -284,11 +284,12 @@
                             <RadioButton GroupName="TroubleDays" Style="{StaticResource Segment}" Content="1 Day" IsChecked="{Binding Days1}" />
                             <RadioButton GroupName="TroubleDays" Style="{StaticResource Segment}" Content="7 Days" IsChecked="{Binding Days7}" />
                             <RadioButton GroupName="TroubleDays" Style="{StaticResource Segment}" Content="30 Days" IsChecked="{Binding Days30}" />
+                            <RadioButton GroupName="TroubleDays" Style="{StaticResource Segment}" Content="90 Days" IsChecked="{Binding Days90}" />
                         </StackPanel>
                     </Border>
                     <StackPanel>
                         <TextBlock Text="Look Back" Style="{StaticResource SettingTitle}" />
-                        <TextBlock Text="How many days of Windows' logs to read when not watching. Fewer days point more clearly at a problem that just started." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        <TextBlock Text="How many days of Windows' logs to read when not watching. Fewer days point more clearly at a problem that just started. Crash and Wake History uses the same choice." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                     </StackPanel>
                 </DockPanel>
                 <DockPanel Margin="0,0,0,12">

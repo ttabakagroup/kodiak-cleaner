@@ -12,6 +12,22 @@ namespace KodiakCleaner.App.ViewModels;
 public sealed class ProgramItem : ObservableObject
 {
     public ProgramItem(InstalledProgram p) => Program = p;
+
+    /// <summary>
+    /// A Store app you added, listed with the programs so every uninstall starts here (one job, one owner: Ted, 2026-12-26). Removing it
+    /// is handed to Apps and Updates' Built-In Apps, the owner of Store app removal, so it lands in its Removed Apps with Get It Again.
+    /// </summary>
+    public static ProgramItem FromStore(StoreApp a) => new(new InstalledProgram
+    {
+        Name = a.Title, Publisher = a.Publisher, Version = a.Version, PerUser = true,
+        Location = new KodiakCleaner.Core.RegistryTools.RegistryLocation(Microsoft.Win32.RegistryHive.CurrentUser, Microsoft.Win32.RegistryView.Default, @"Store App\" + a.FamilyName),
+    }) { Store = a };
+
+    /// <summary>The Store app behind this row, or null for a desktop program.</summary>
+    public StoreApp? Store { get; private init; }
+    public bool IsStoreApp => Store is not null;
+    /// <summary>Uninstall can act on it: a desktop program with an uninstaller, or a Store app (removed through Built-In Apps).</summary>
+    public bool CanRemove => IsStoreApp || Program.CanUninstall;
     private bool _isChecked;
     public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
     private System.Windows.Media.ImageSource? _icon;
@@ -25,7 +41,7 @@ public sealed class ProgramItem : ObservableObject
     public DateTime? InstallDate => Program.InstallDate;
     public long SizeBytes => Program.SizeBytes;
     public string Size => Program.SizeBytes > 0 ? ByteSize.Format(Program.SizeBytes) : "";
-    public string Scope => Program.PerUser ? "You" : "All Users";
+    public string Scope => IsStoreApp ? "Store App" : Program.PerUser ? "You" : "All Users";
     /// <summary>The uninstall entry's GUID, which is the Windows Installer ProductCode for MSI installs (msiexec /x {GUID}).</summary>
     public string ProductCode => Program.IsProductCode ? Program.KeyName.ToUpperInvariant() : "";
     public bool HasProductCode => ProductCode.Length > 0;
@@ -36,7 +52,8 @@ public sealed class ProgramItem : ObservableObject
         ("Name", Name), ("Publisher", Publisher), ("Version", Version),
         ("Installed", InstallDate?.ToString("d") ?? ""), ("Size", Size), ("For", Scope),
         ("Install Folder", Program.InstallLocation), ("Uninstall Command", Program.UninstallString),
-        ("Product Code", ProductCode), ("Registry Key", Program.Location.ToString()));
+        ("Product Code", ProductCode), ("Store Package", Store?.FullName ?? ""),
+        ("Registry Key", IsStoreApp ? "" : Program.Location.ToString()));
 }
 
 public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITickRows
@@ -52,13 +69,13 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
             p.Name.Contains(Filter, StringComparison.CurrentCultureIgnoreCase) ||
             p.Publisher.Contains(Filter, StringComparison.CurrentCultureIgnoreCase) ||
             p.ProductCode.Contains(Filter, StringComparison.OrdinalIgnoreCase));
-        RefreshCommand = new RelayCommand(Refresh);
+        RefreshCommand = new RelayCommand(() => { Refresh(); _ = LoadStoreAppsAsync(); });
         UninstallCommand = new RelayCommand(UninstallAsync, () => !IsBusy && Targets().Count > 0);
-        UninstallSelectedCommand = new RelayCommand(UninstallSelectedAsync, () => !IsBusy && Highlighted.Any(p => p.Program.CanUninstall));
+        UninstallSelectedCommand = new RelayCommand(UninstallSelectedAsync, () => !IsBusy && Highlighted.Any(p => p.CanRemove));
         // Repair and Rename work on one program, so they wait until only one row is highlighted.
         RepairCommand = new RelayCommand(RepairAsync, () => Highlighted.Count == 1 && Selected?.Program.CanRepair == true);
-        RenameCommand = new RelayCommand(Rename, () => Highlighted.Count == 1 && Selected is not null);
-        DeleteCommand = new RelayCommand(DeleteEntries, () => !IsBusy && Highlighted.Count > 0);
+        RenameCommand = new RelayCommand(Rename, () => Highlighted.Count == 1 && Selected is { IsStoreApp: false });
+        DeleteCommand = new RelayCommand(DeleteEntries, () => !IsBusy && Highlighted.Any(p => !p.IsStoreApp));
         HistoryCommand = new RelayCommand(() => { if (ProgramHistoryWindow.Show(null)) Refresh(); });
         ShowUpdateHistoryCommand = new RelayCommand(() => ShowUpdateHistory?.Invoke(Selected!.Name), () => Highlighted.Count == 1 && Selected is not null);
         CopyProductCodeCommand = new RelayCommand(() => CopyLines(p => p.ProductCode), () => Highlighted.Any(p => p.ProductCode.Length > 0));
@@ -81,7 +98,30 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
         _reading = true;
         try { Fill(await Task.Run(ProgramInventory.List)); }
         finally { _reading = false; }
+        await LoadStoreAppsAsync();
     }
+
+    /// <summary>
+    /// Store apps you added (not the ones that came with Windows, which stay in Apps and Updates' Built-In Apps), read once in the
+    /// background after the programs, so Programs is the one place to uninstall anything (Ted, 2026-12-26). Skipped quietly when
+    /// PowerShell can't list them.
+    /// </summary>
+    private async Task LoadStoreAppsAsync()
+    {
+        try
+        {
+            var apps = BuiltInApps.Parse(await PowerShellRunner.RunAsync(BuiltInApps.ListScript));
+            _store = apps.Where(BuiltInApps.IsAddedByYou).ToList();
+        }
+        catch (Exception e) when (e is PowerShellRunner.Failed or System.Text.Json.JsonException) { _store = new(); }
+        if (_loaded) Fill(_desktop);
+    }
+
+    private List<StoreApp> _store = new();
+    private List<InstalledProgram> _desktop = new();
+
+    /// <summary>Set by the window: Built-In Apps' removal, which Programs hands its Store apps to.</summary>
+    public Func<List<StoreApp>, Task<List<StoreApp>>>? RemoveStoreApps { get; set; }
 
     private bool _reading;
 
@@ -162,14 +202,23 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
 
     private void Fill(List<InstalledProgram> list)
     {
+        _desktop = list;
         var ticked = Programs.Where(p => p.IsChecked).Select(p => p.Program.Location).ToHashSet();
         Programs.Clear();
         foreach (var p in list)
         {
             Programs.Add(new ProgramItem(p) { IsChecked = ticked.Contains(p.Location) });
         }
+        foreach (var a in _store.Where(a => !list.Any(p => p.Name.Equals(a.Title, StringComparison.CurrentCultureIgnoreCase))))
+        {
+            var item = ProgramItem.FromStore(a);
+            item.IsChecked = ticked.Contains(item.Program.Location);
+            Programs.Add(item);
+        }
         OnPropertyChanged(nameof(AllChecked));
-        Summary = $"{Programs.Count} programs installed, {ByteSize.Format(Programs.Sum(p => p.SizeBytes))} reported size.";
+        var stores = Programs.Count(p => p.IsStoreApp);
+        Summary = $"{Programs.Count - stores} programs installed, {ByteSize.Format(Programs.Sum(p => p.SizeBytes))} reported size" +
+                  (stores > 0 ? $", and {TargetRun.Plural(stores, "Store app")} you added." : ".");
         ProgramIcons.LoadInto(Programs.ToList());
         // Every time the programs are read (opening the page, Refresh, after an uninstall), Update History looks for changes
         // too, when its check while open is on (Ted, 2026-12-01).
@@ -199,7 +248,7 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
 
     private void Rename()
     {
-        if (Selected is not { } s) return;
+        if (Selected is not { IsStoreApp: false } s) return;
         var name = TextPrompt.Ask("Rename Program",
             "The new name shows here and in Windows' Apps list. The program itself isn't changed, and the old entry is backed up first.",
             s.Name);
@@ -225,7 +274,7 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
     /// <summary>Remove from List (was Delete Entry): every highlighted program, after one confirm, each backed up first.</summary>
     private void DeleteEntries()
     {
-        var items = Highlighted.ToList();
+        var items = Highlighted.Where(i => !i.IsStoreApp).ToList(); // a Store app has no entry to remove: Uninstall removes it
         if (items.Count == 0) return;
         if (items.FirstOrDefault(i => SelfGuard.IsKodiakCleaner(i.Program)) is { } self)
         {
@@ -272,18 +321,29 @@ public sealed class ProgramsViewModel : ObservableObject, IUnloadWhenIdle, ITick
 
     /// <summary>The Uninstall button: every ticked program, or the highlighted ones when none are ticked.</summary>
     private List<ProgramItem> Targets() =>
-        Programs.Any(p => p.IsChecked) ? Programs.Where(p => p.IsChecked && p.Program.CanUninstall).ToList()
-        : Highlighted.Where(p => p.Program.CanUninstall).ToList();
+        Programs.Any(p => p.IsChecked) ? Programs.Where(p => p.IsChecked && p.CanRemove).ToList()
+        : Highlighted.Where(p => p.CanRemove).ToList();
 
     private Task UninstallAsync() => UninstallManyAsync(Targets());
 
     /// <summary>Right-click Uninstall: the highlighted programs, whatever is ticked.</summary>
-    private Task UninstallSelectedAsync() => UninstallManyAsync(Highlighted.Where(p => p.Program.CanUninstall).ToList());
+    private Task UninstallSelectedAsync() => UninstallManyAsync(Highlighted.Where(p => p.CanRemove).ToList());
 
     /// <summary>Uninstalls the programs strictly one after another, each with the full backup, uninstall and leftovers steps.</summary>
     private async Task UninstallManyAsync(List<ProgramItem> items)
     {
         if (items.Count == 0 || IsBusy) return;
+        // Store apps go to Built-In Apps' removal, which asks, removes and keeps them under Removed Apps (Ted, 2026-12-26).
+        if (items.Where(i => i.IsStoreApp).Select(i => i.Store!).ToList() is { Count: > 0 } stores && RemoveStoreApps is { } remove)
+        {
+            items = items.Where(i => !i.IsStoreApp).ToList();
+            // Built-In Apps shows its own progress card and busy state while it removes them.
+            var gone = await remove(stores);
+            _store = _store.Where(a => !gone.Any(g => g.FullName == a.FullName)).ToList();
+            foreach (var g in gone) ActivityLog.Write("Programs", $"Removed the Store app {g.Title} through Built-In Apps.");
+            Fill(_desktop);
+            if (items.Count == 0) return;
+        }
         // Kodiak Cleaner never uninstalls itself (Ted, 0.8.54): it's left out, and Control Panel is suggested.
         if (items.FirstOrDefault(i => SelfGuard.IsKodiakCleaner(i.Program)) is { } self)
         {

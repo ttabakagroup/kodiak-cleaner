@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -574,6 +574,13 @@ public sealed class TaskManagerViewModel : ObservableObject, ILoadOnFirstVisit, 
         UsageFocus.Gpu => "using the graphics processor now, busiest first",
         _ => (Elevation.IsAdministrator ? "sending or receiving now" : "with network connections open") + ", busiest first",
     };
+
+    /// <summary>Opens on one program (Resource Watch's End Program hands off here, Ted 2026-12-26): the Programs list, searched for it.</summary>
+    public void ShowProgram(string name)
+    {
+        Segment = 0;
+        Filter = name;
+    }
 
     private string _filter = "";
     public string Filter { get => _filter; set { if (Set(ref _filter, value ?? "")) Arrange(); } }

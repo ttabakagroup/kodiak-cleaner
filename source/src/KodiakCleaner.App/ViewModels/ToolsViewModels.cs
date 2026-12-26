@@ -787,12 +787,13 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
     public ICommand RefreshCommand { get; }
     public ICommand WipeCommand { get; }
     public ICommand CancelCommand { get; }
-    /// <summary>Opens Reports\Integrity Check in File Explorer, where each drive check's report is saved (Ted, 0.8.115).</summary>
+    /// <summary>Opens Drive Health's Reports folder, where each drive check's report is saved with the drive's history (Ted, 0.8.115; Drive
+    /// Health since 2026-12-26).</summary>
     public ICommand OpenReportsCommand { get; }
     /// <summary>Opens Drive Details for a row: model, serial number, layout, health report and logged errors (Ted, 0.8.116).</summary>
     public ICommand DetailsCommand { get; }
 
-    private static string ReportsFolder => Path.Combine(Settings.Data.Reports, "Integrity Check");
+    private static string ReportsFolder => DriveHealthScanner.ReportsFolder;
 
     private WipeableDrive? _selectedDrive;
     public WipeableDrive? SelectedDrive { get => _selectedDrive; set { Set(ref _selectedDrive, value); OnPropertyChanged(nameof(DriveNote)); } }
@@ -1230,7 +1231,7 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
 
     /// <summary>
     /// Checks one drive with the progress card showing the scan; adds its verdict to <see cref="HealthResults"/>, logs it and saves a
-    /// report under Reports\Integrity Check. Null when it was stopped.
+    /// report with Drive Health (the drive's history). Null when it was stopped.
     /// </summary>
     private async Task<DriveCheckResult?> RunCheckAsync(WipeDiskRow row, WipeReadBack? readBack, int index, int count, RunningTask task, CancellationToken ct)
     {
@@ -1264,15 +1265,10 @@ public sealed class WiperViewModel : ObservableObject, ILoadOnFirstVisit
             row.Status = result.VerdictName;
             ActivityLog.Write("Drive Wiper", $"Checked {name}: {result.VerdictName}" +
                 (result.Reasons.Count > 0 ? " (" + string.Join(" ", result.Reasons) + ")" : "") + (readBack is null ? "" : ", surface from the wipe's read-back"));
-            var verdict = result.Verdict switch
-            {
-                DriveVerdict.Healthy => IntegrityResult.Healthy,
-                DriveVerdict.Warning => IntegrityResult.Attention,
-                DriveVerdict.Failing => IntegrityResult.ProblemsFound,
-                _ => IntegrityResult.CouldNotCheck,
-            };
-            try { IntegrityCheck.SaveReport(Settings.Data.Reports, $"Drive Check Disk {d.Number}", name, DriveHealthCheck.ReportLines(name, result), verdict, DateTime.Now); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            // Drive Health owns drive checks (one job, one owner: Ted, 2026-12-26): the check lands in the drive's own history and
+            // Drive Health report, so its Failure Forecast and history include every check, wherever it was started.
+            var withReadBack = readBack is not null;
+            await Task.Run(() => DriveHealthScanner.RecordWiperCheck(d.Number, result, withReadBack));
             return result;
         }
         catch (OperationCanceledException)

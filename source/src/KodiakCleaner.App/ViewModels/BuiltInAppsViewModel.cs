@@ -107,13 +107,16 @@ public sealed class BuiltInAppsViewModel : ObservableObject, ILoadOnFirstVisit, 
         finally { IsBusy = false; }
     }
 
-    private async Task RemoveAsync(List<StoreApp> apps)
+    /// <summary>Removes Store apps, asking first. Also how Programs removes the Store apps it lists (one job, one owner: Ted,
+    /// 2026-12-26). Returns the apps that were removed.</summary>
+    public async Task<List<StoreApp>> RemoveAsync(List<StoreApp> apps)
     {
-        if (apps.Count == 0) { Summary = "Tick an app first, then click Remove Selected."; return; }
+        var removed = new List<StoreApp>();
+        if (apps.Count == 0) { Summary = "Tick an app first, then click Remove Selected."; return removed; }
         var names = string.Join(", ", apps.Select(a => a.Title));
-        if (!Dialogs.Delete($"Remove {names}? You can get {(apps.Count == 1 ? "it" : "them")} again from the Microsoft Store (Removed Apps on this page links there).")) return;
+        if (!Dialogs.Delete($"Remove {names}? You can get {(apps.Count == 1 ? "it" : "them")} again from the Microsoft Store (Removed Apps on this page links there).")) return removed;
         var keep = apps.Where(a => a.Keep).ToList();
-        if (keep.Count > 0 && !Dialogs.Delete($"{string.Join(", ", keep.Select(a => a.Title))}: {keep[0].Advice} Remove anyway?")) return;
+        if (keep.Count > 0 && !Dialogs.Delete($"{string.Join(", ", keep.Select(a => a.Title))}: {keep[0].Advice} Remove anyway?")) return removed;
         IsBusy = true;
         using var task = BackgroundTasks.Start(this, "Removing Apps");
         int done = 0, ok = 0;
@@ -126,6 +129,7 @@ public sealed class BuiltInAppsViewModel : ObservableObject, ILoadOnFirstVisit, 
             {
                 await PowerShellRunner.RunAsync(BuiltInApps.RemoveScript(a.FullName));
                 ok++;
+                removed.Add(a);
                 if (Apps.FirstOrDefault(r => ReferenceEquals(r.App, a)) is { } row) Apps.Remove(row);
                 var record = new RemovedApp(a.Title, a.FamilyName, DateTime.Now);
                 Settings.Current.RemovedApps.RemoveAll(r => r.FamilyName == a.FamilyName);
@@ -143,6 +147,7 @@ public sealed class BuiltInAppsViewModel : ObservableObject, ILoadOnFirstVisit, 
         OnPropertyChanged(nameof(HasRemoved));
         Summary = failures.Count == 0 ? $"Removed {ok} app{(ok == 1 ? "" : "s")}." : $"Removed {ok} of {apps.Count}. " + string.Join(" ", failures);
         IsBusy = false;
+        return removed;
     }
 }
 

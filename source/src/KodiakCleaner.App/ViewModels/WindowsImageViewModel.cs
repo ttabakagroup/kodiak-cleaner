@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 using KodiakCleaner.Core.Tools.Archives;
@@ -184,6 +184,14 @@ public sealed class WindowsImageViewModel : DiscTabViewModel
         var editions = Editions.ToList();
         var pattern = IsSplit ? WimParts.DismPattern(source) : null;
         long bytes = IsSplit ? Directory.GetFiles(Path.GetDirectoryName(source)!, Path.GetFileName(pattern!)).Sum(f => new FileInfo(f).Length) : new FileInfo(source).Length;
+        // The same choice USB Writer asks when it converts an install.esd (one job, one owner: Ted, 2026-12-26): fast compression is
+        // recommended, Smallest File packs like Microsoft's own install.wim and takes about twice as long.
+        var how = Dialogs.Choose(MessageKind.Question, "Make One WIM File",
+            "Fast Compression (Recommended) takes about half as long, and the install.wim comes out bigger. Setup reads it just the same.\n\n"
+            + "Smallest File uses maximum compression, like Microsoft's own install.wim. USB Writer offers the same two choices.",
+            null, ["Cancel", "Smallest File", "Fast Compression (Recommended)"], 2, 0);
+        if (how == 0) return;
+        var fast = how == 2;
         await RunAsync("Make One WIM File", async (log, p, ct) =>
         {
             // An ESD's LZMS packs smaller than a WIM's LZX: the WIM is about 1.45 times as big (as UsbPlans.EstimatedWimBytes).
@@ -197,7 +205,7 @@ public sealed class WindowsImageViewModel : DiscTabViewModel
                     var e = editions[n];
                     int done = n;
                     await Task.Run(() => Dism.ExportImage(source, e.Index, part, log, ct,
-                        pct => p.Report(new UsbProgress($"Adding {e.Name} ({done + 1} of {editions.Count})… {pct:0}%", (done + pct / 100) / editions.Count)), pattern), ct);
+                        pct => p.Report(new UsbProgress($"Adding {e.Name} ({done + 1} of {editions.Count})… {pct:0}%", (done + pct / 100) / editions.Count)), pattern, fast), ct);
                 }
                 File.Move(part, target, overwrite: true);
             }

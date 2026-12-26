@@ -1,4 +1,4 @@
-<Window x:Class="KodiakCleaner.App.KeepListWindow"
+﻿<Window x:Class="KodiakCleaner.App.KeepListWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:KodiakCleaner.App.Views"
@@ -60,6 +60,17 @@
             </ToggleButton>
             <Border x:Name="AdvancedCard" Style="{StaticResource Card}" Padding="20,4,20,16" Visibility="Collapsed">
                 <StackPanel>
+                    <!-- The same setting as Settings › General › Pop-Ups and Alerts (one job, one owner: Ted, 2026-12-26), so everything
+                         about what starts is set here too. A program Startup Guard keeps off never pops up as new. -->
+                    <DockPanel Style="{StaticResource SettingRow}">
+                        <CheckBox x:Name="NewSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Checked="New_Changed" Unchecked="New_Changed"
+                                  AutomationProperties.Name="Tell Me About New Startup Programs" />
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Text="Tell Me About New Startup Programs" Style="{StaticResource SettingTitle}" />
+                            <TextBlock Text="A pop-up lists a program that added itself to startup, so you can allow it or turn it off. A program Startup Guard keeps off is stopped again without asking. Also in Settings › General."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
                     <DockPanel Style="{StaticResource SettingRow}">
                         <CheckBox x:Name="TellSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Checked="Tell_Changed" Unchecked="Tell_Changed"
                                   AutomationProperties.Name="Tell Me When Startup Guard Stops Something" />

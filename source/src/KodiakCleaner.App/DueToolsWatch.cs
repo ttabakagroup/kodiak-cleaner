@@ -56,6 +56,17 @@ public static class DueToolsWatch
         Changed?.Invoke();
     }
 
+    /// <summary>
+    /// The watched tools that already run on their own schedule, so Tools That Are Due steps aside for them (one job, one owner: Ted,
+    /// 2026-12-26). Today that's Drive Health while its Quick Scan or Deep Scan schedule is on.
+    /// </summary>
+    public static IReadOnlySet<string> OwnSchedules()
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (Settings.Current.DriveScanQuick || Settings.Current.DriveScanDeep) set.Add("drivehealth");
+        return set;
+    }
+
     private static bool WindowShown =>
         Application.Current?.MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized };
 
@@ -65,7 +76,7 @@ public static class DueToolsWatch
         if (GameModeWatch.Playing is not null) return; // Game Mode: neither asks nor runs during a game; the next hourly look does
         var s = Settings.Current.DueTools;
         var now = DateTime.UtcNow;
-        var due = DueTools.Find(s, now);
+        var due = DueTools.Find(s, now, ownSchedule: OwnSchedules());
         if (due.Count == 0) return;
         if (s.AutoRun)
         {
@@ -80,13 +91,13 @@ public static class DueToolsWatch
         if (WindowShown) DueToolsWindow.Ask(due);
         else (Application.Current as App)?.NotifyFromTray(
             (due.Count == 1 ? $"{due[0].Tool.Name} hasn't run" : $"{due.Count} tools haven't run") + " for a while. Click to see them.",
-            () => DueToolsWindow.Ask(DueTools.Find(Settings.Current.DueTools, DateTime.UtcNow)), KodiakCleaner.Core.Util.NoticeTopic.DueTools);
+            () => DueToolsWindow.Ask(DueTools.Find(Settings.Current.DueTools, DateTime.UtcNow, ownSchedule: OwnSchedules())), KodiakCleaner.Core.Util.NoticeTopic.DueTools);
     }
 
     /// <summary>Settings' Check Now: the tools that are due now, including any that haven't run yet.</summary>
     public static void ShowNow()
     {
-        var due = DueTools.Find(Settings.Current.DueTools, DateTime.UtcNow, includeNew: true);
+        var due = DueTools.Find(Settings.Current.DueTools, DateTime.UtcNow, includeNew: true, ownSchedule: OwnSchedules());
         if (due.Count == 0) Dialogs.Info("Every watched tool has run within its time. Nothing is due.", "Tools That Are Due");
         else DueToolsWindow.Ask(due);
     }

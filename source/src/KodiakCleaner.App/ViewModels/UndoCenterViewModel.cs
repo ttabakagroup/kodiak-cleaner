@@ -78,7 +78,7 @@ public sealed class UndoCenterViewModel : ObservableObject, ILoadOnFirstVisit
             new("Hosts File", "", "The hosts file as it was before each change saved on Privacy Switches' Hosts File tab. Copy one back over the hosts file to undo.",
                 Status(Settings.Data.HostsFile, "*.txt"), "Open Hosts File Backups", () => Elevation.OpenFolder(Settings.Data.HostsFile)),
             new("Programs", "", "Program entries you deleted, renamed or cleaned up. Uninstalled programs are only recorded: install them again to get them back.",
-                Status(Settings.Data.ProgramsHistory, "*", "file"), "Open Programs History", () => ProgramHistoryWindow.Show(owner)),
+                Status(Settings.Data.ProgramsHistory, "*", "file"), "Open Changes Made Here", () => ProgramHistoryWindow.Show(owner)),
             new("Recycle Bin", "", "Files Duplicate Finder, Large Files, Empty Folders and uninstall leftovers removed go to the Recycle Bin.",
                 "Open it to restore files.", "Open the Recycle Bin", () => Process.Start(new ProcessStartInfo("explorer.exe", "shell:RecycleBinFolder") { UseShellExecute = true })),
             new("Registry", "", "Every registry fix is saved as a .reg file first. Double-click one to put those keys back.",

@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using KodiakCleaner.App.ViewModels;
 using KodiakCleaner.Core.Util;
 
@@ -29,7 +29,7 @@ public partial class SafeModeWindow : Window
     private SafeModeWindow()
     {
         InitializeComponent();
-        Subheading.Text = SafeModeBanner.Current.Text + " This is Kodiak Cleaner's own Safe Mode; Windows isn't affected. " +
+        Subheading.Text = SafeModeBanner.Current.Text + " This is Kodiak Cleaner's own Safe Start; Windows isn't affected. " +
                           "Restart Normally turns every setting below back on, except the ones you tick Keep It Off.";
         _rows = SafeMode.StillPaused.Select(p => new PausedRow(p)).ToList();
         foreach (var r in _rows) r.Changed += UpdateKept;

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -49,7 +49,7 @@ public static class SafeModeRun
             IniFile? worked = File.Exists(WorkedPath) ? IniFile.Parse(File.ReadAllText(WorkedPath)) : null;
             var paused = Settings.LoadSafe(worked);
             SafeMode.Begin(decided.Reason, paused);
-            ActivityLog.Write("Safe Mode", $"Started in Safe Mode ({decided.Reason}); paused: " +
+            ActivityLog.Write("Safe Mode", $"Started with Safe Start ({decided.Reason}); paused: " +
                 (paused.Count == 0 ? "nothing" : string.Join(", ", paused.Select(p => p.Item.Name + (p.ChangedRecently ? " (changed recently)" : "")))));
             SafeModeBanner.Current.Refresh();
         }
@@ -89,7 +89,7 @@ public static class SafeModeRun
         if (!MainWindow.ConfirmExit("Restart")) return;
         _state = _state with { NextStartSafe = true };
         TrySave();
-        ActivityLog.Write("Safe Mode", "Restarting in Safe Mode.");
+        ActivityLog.Write("Safe Mode", "Restarting with Safe Start.");
         Restart(SafeMode.Args[0]);
     }
 

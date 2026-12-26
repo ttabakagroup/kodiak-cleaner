@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace KodiakCleaner.Core.Util;
 
@@ -66,7 +66,7 @@ public sealed record SafeRunState(bool Open, bool Settled, int StartCrashesInARo
         ini.Set("Run", "StartCrashesInARow", StartCrashesInARow);
         ini.Set("Run", "NextStartSafe", NextStartSafe);
         ini.Set("Run", "StartedUtc", StartedUtc == DateTime.MinValue ? "" : StartedUtc.ToString("o", CultureInfo.InvariantCulture));
-        return ini.Serialize("Kodiak Cleaner Safe Mode: how the last start went. Safe to delete.");
+        return ini.Serialize("Kodiak Cleaner Safe Start: how the last start went. Safe to delete.");
     }
 }
 
@@ -218,7 +218,7 @@ public static class SafeMode
     {
         var why = reason switch
         {
-            SafeReason.AlwaysOn => "Start in Safe Mode is on",
+            SafeReason.AlwaysOn => "Always Use Safe Start is on",
             SafeReason.CrashedWhileStarting => $"Kodiak Cleaner closed unexpectedly while starting, {CrashesBeforeAutomatic} times in a row",
             _ => "you asked for it",
         };
@@ -226,7 +226,7 @@ public static class SafeMode
             ? "Nothing needed pausing: your effects and background features were already off."
             : $"{Count(paused, "setting")} {(paused == 1 ? "is" : "are")} paused for now" +
               (likely > 0 ? $", {likely} of {(paused == 1 ? "it" : "them")} changed just before the problem." : ". Nothing is lost.");
-        return $"Safe Mode, because {why}. {what}";
+        return $"Safe Start, because {why}. {what}";
     }
 
     /// <summary>One paused setting's line in the Safe Mode window.</summary>

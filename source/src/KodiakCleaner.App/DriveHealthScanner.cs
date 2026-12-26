@@ -95,15 +95,42 @@ public static class DriveHealthScanner
     public static DriveHealthSnapshot SurfaceTest(DriveHealthSnapshot s, IProgress<SurfaceProgress>? progress, CancellationToken ct, Action<string>? saved = null)
     {
         var scan = DriveHealthCheck.ScanDisk(s.Disk, progress, ct);
+        return Record(s.Disk, scan, null, "Surface Test", saved, s)!;
+    }
+
+    /// <summary>
+    /// Drive Wiper's Check Drive (and Check the Drive Afterwards) hands its result to Drive Health, the owner of drive checks (one job,
+    /// one owner: Ted, 2026-12-26): the drive's health is read again, the surface scan (or the wipe's read-back) is added, and the
+    /// check lands in the drive's own history and report like Drive Health's own Surface Test. Returns the report's path.
+    /// </summary>
+    public static string? RecordWiperCheck(int disk, DriveCheckResult result, bool readBack)
+    {
+        try
+        {
+            var s = Record(disk, result.Scan, readBack ? "Every Sector Written and Read Back by Drive Wiper" : null, "Drive Wiper's Check Drive", null, null);
+            return SaveReport(s);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    private static DriveHealthSnapshot? Record(int disk, SurfaceScanResult? scan, string? surfaceText, string who, Action<string>? saved, DriveHealthSnapshot? fallback)
+    {
+        var fresh = DriveHealthReader.ReadOne(disk, true, DateTime.Now) ?? (fallback is null ? null : fallback with { When = DateTime.Now });
+        if (fresh is null) return null;
+        if (scan is null)
+        {
+            if (surfaceText is not null) fresh = fresh with { Surface = surfaceText, UnreadableAreas = 0, SlowAreas = 0 };
+            ActivityLog.Write("Drive Health", $"{who} of {fresh.Name}" + (surfaceText is null ? "." : $": {surfaceText}."));
+            return Judge(fresh, record: true, saved);
+        }
         var surface = (scan.Finished ? "Every Sector Read" : $"Stopped after {ByteSize.Format(scan.Read)} of {ByteSize.Format(scan.Total)}")
                       + $": {scan.Unreadable.Count} unreadable, {scan.Slow.Count} slow" + (scan.TypicalMegabytesPerSecond is { } mbs ? $", about {mbs:0} MB/s" : "");
-        var fresh = DriveHealthReader.ReadOne(s.Disk, true, DateTime.Now) ?? s with { When = DateTime.Now };
         fresh = fresh with
         {
             Surface = surface, UnreadableAreas = scan.Unreadable.Count, SlowAreas = scan.Slow.Count,
             BadBlocks = (fresh.BadBlocks ?? []).Concat(DriveLogs.FromScan(scan.Unreadable)).ToList() is { Count: > 0 } all ? all : null,
         };
-        ActivityLog.Write("Drive Health", $"Surface Test of {s.Name}: {surface}.");
+        ActivityLog.Write("Drive Health", $"{who} of {fresh.Name}: {surface}.");
         return Judge(fresh, record: true, saved);
     }
 
@@ -189,6 +216,16 @@ public static class DriveHealthScanner
     }
 
     /// <summary>"Every Week at 12:00 PM".</summary>
+    /// <summary>"Quick Scan every week at 12:00 PM", both scans when both are on, "" when neither is.</summary>
+    public static string ScheduleText()
+    {
+        var s = Settings.Current;
+        var parts = new List<string>();
+        if (s.DriveScanQuick) parts.Add("Quick Scan " + Describe(DriveScanKind.Quick).ToLowerInvariant());
+        if (s.DriveScanDeep) parts.Add("Deep Scan " + Describe(DriveScanKind.Deep).ToLowerInvariant());
+        return string.Join(", ", parts);
+    }
+
     public static string Describe(DriveScanKind kind)
     {
         var s = Settings.Current;

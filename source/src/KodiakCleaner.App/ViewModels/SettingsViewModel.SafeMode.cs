@@ -1,4 +1,4 @@
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using KodiakCleaner.Core.Util;
 
 namespace KodiakCleaner.App.ViewModels;
@@ -14,7 +14,7 @@ public sealed partial class SettingsViewModel
         set
         {
             Apply(value, v => S.StartInSafeMode = v);
-            ActivityLog.Write("Safe Mode", value ? "Start in Safe Mode turned on." : "Start in Safe Mode turned off.");
+            ActivityLog.Write("Safe Mode", value ? "Always Use Safe Start turned on." : "Always Use Safe Start turned off.");
         }
     }
 

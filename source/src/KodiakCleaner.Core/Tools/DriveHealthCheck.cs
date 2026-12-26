@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -263,6 +263,9 @@ public sealed record DriveCheckResult(DriveVerdict Verdict, string Summary, IRea
     public string Tone => DriveVerdictText.Tone(Verdict);
     public string ReasonsText => string.Join("\n", Reasons.Select(r => "•  " + r));
     public string FactsText => string.Join(" · ", Facts);
+    /// <summary>The surface scan behind the verdict (null when the wipe's read-back stood in, or the scan couldn't run), so Drive Health can
+    /// add the check to the drive's own history (one job, one owner: Ted, 2026-12-26).</summary>
+    public SurfaceScanResult? Scan { get; init; }
 }
 
 /// <summary>
@@ -504,7 +507,7 @@ public static class DriveHealthCheck
                 return r with { Reasons = r.Reasons.Append("The surface scan couldn't run: " + e.Message).ToList() };
             }
         }
-        return Judge(report, events, scan, readBack);
+        return Judge(report, events, scan, readBack) with { Scan = scan };
     }
 
     /// <summary>The disk opened for reading only (no write access is ever asked for) and scanned.</summary>

@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -488,10 +488,21 @@ public sealed partial class ResourceWatchViewModel : ObservableObject, ILoadOnFi
         catch (System.ComponentModel.Win32Exception e) { Dialogs.Error(e.Message); }
     }
 
+    /// <summary>
+    /// Running Programs owns ending programs (one job, one owner: Ted, 2026-12-26). Set by the window: End Program opens Running Programs
+    /// on this program, where its copies, what started them and End Process are. Null (tests) ends it here as before.
+    /// </summary>
+    public Action<string>? ShowInRunningPrograms { get; set; }
+
     /// <summary>Ends every running copy of the program, after asking. Unsaved work in it is lost, so the question says so.</summary>
     private void EndProgram()
     {
         if (Selected is not { HasPath: true } row) return;
+        if (ShowInRunningPrograms is { } show)
+        {
+            show(System.IO.Path.GetFileNameWithoutExtension(row.Path));
+            return;
+        }
         var running = new List<Process>();
         foreach (var p in Process.GetProcessesByName(System.IO.Path.GetFileNameWithoutExtension(row.Path)))
         {

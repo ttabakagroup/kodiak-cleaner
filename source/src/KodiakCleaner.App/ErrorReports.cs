@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
@@ -112,13 +112,13 @@ public static class ErrorReports
         Offer("Kodiak Cleaner Closed Unexpectedly", message, closings, offerSafeMode: !SafeMode.Active);
     }
 
-    /// <summary>The last start closed while starting and nothing was recorded: Restart in Safe Mode or Keep Going (Ted, 2026-12-20).</summary>
+    /// <summary>The last start closed while starting and nothing was recorded: Restart with Safe Start or Keep Going (Ted, 2026-12-20).</summary>
     private static void OfferSafeModeOnly()
     {
         int pick = Dialogs.Choose(MessageKind.Question, "Kodiak Cleaner Closed Unexpectedly",
             $"{AppInfo.Name} closed unexpectedly while it was starting last time. Nothing else was changed.\n\n" +
-            "Restart in Safe Mode pauses the settings that draw effects or run in the background, for one run, so you can see whether one of them is the cause. Nothing is lost.",
-            null, ["Restart in Safe Mode", "Keep Going"], 0, 1);
+            "Restart with Safe Start pauses the settings that draw effects or run in the background, for one run, so you can see whether one of them is the cause. Nothing is lost.",
+            null, ["Restart with Safe Start", "Keep Going"], 0, 1);
         if (pick == 0) SafeModeRun.RestartInSafeMode();
     }
 
@@ -136,11 +136,11 @@ public static class ErrorReports
         var buttons = canSend
             ? new[] { "Send Error Report", "Copy Error Report", "Save as ZIP", "Close" }
             : new[] { "Copy Error Report", "Save as ZIP", "Close" };
-        // After a crash (Ted, 2026-12-20): Restart in Safe Mode comes first, for one run with the risky settings paused.
+        // After a crash (Ted, 2026-12-20): Restart with Safe Start comes first, for one run with the risky settings paused.
         if (offerSafeMode)
         {
-            message += "\n\nRestart in Safe Mode pauses the settings that draw effects or run in the background, for one run, so you can see whether one of them is the cause.";
-            buttons = ["Restart in Safe Mode", .. buttons];
+            message += "\n\nRestart with Safe Start pauses the settings that draw effects or run in the background, for one run, so you can see whether one of them is the cause.";
+            buttons = ["Restart with Safe Start", .. buttons];
         }
         int pick = Dialogs.Choose(MessageKind.Problem, heading, message, null, buttons, 0, buttons.Length - 1);
         if (offerSafeMode)

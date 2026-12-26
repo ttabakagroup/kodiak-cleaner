@@ -25,6 +25,12 @@
                 <Border Height="1" Background="{DynamicResource Line}" Margin="0,20,0,8" Width="360" />
                 <views:ScanNowButton Command="{Binding CheckCommand}" Busy="{Binding IsBusy}" Label="Check Now"
                                      Hint="Reads Windows' logs for crashes, sudden shutdowns, sleeps and wakes. Saves a report." />
+                <!-- One job, one owner (Ted, 2026-12-26): finding the cause is the Troubleshooter's job; this page shows what happened
+                     and stops wakes. -->
+                <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0">
+                    <Run Text="Want to know why it happened?" />
+                    <Hyperlink Command="{Binding FindCauseCommand}"><Run Text="Find the Cause in the Troubleshooter" /></Hyperlink>
+                </TextBlock>
             </StackPanel>
         </Border>
 
@@ -49,6 +55,7 @@
                     <DockPanel Margin="0,0,0,12">
                         <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}">
                             <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="CrashDays" Style="{StaticResource Segment}" Content="1 Day" IsChecked="{Binding Days1}" />
                                 <RadioButton GroupName="CrashDays" Style="{StaticResource Segment}" Content="7 Days" IsChecked="{Binding Days7}" />
                                 <RadioButton GroupName="CrashDays" Style="{StaticResource Segment}" Content="30 Days" IsChecked="{Binding Days30}" />
                                 <RadioButton GroupName="CrashDays" Style="{StaticResource Segment}" Content="90 Days" IsChecked="{Binding Days90}" />
@@ -56,7 +63,7 @@
                         </Border>
                         <StackPanel>
                             <TextBlock Text="Look Back" Style="{StaticResource SettingTitle}" />
-                            <TextBlock Text="How many days of Windows' logs to read. Windows keeps older entries only until its logs fill up." Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <TextBlock Text="How many days of Windows' logs to read. Windows keeps older entries only until its logs fill up. The Troubleshooter uses the same choice." Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Margin="0,0,0,12">

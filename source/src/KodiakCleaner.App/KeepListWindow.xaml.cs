@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using KodiakCleaner.App.ViewModels;
@@ -96,6 +96,7 @@ public partial class KeepListWindow : Window
             ReviewDays.Items.Add(new ComboBoxItem { Content = d == 0 ? "Never Ask" : $"{d} Days", Tag = d });
         ReviewDays.SelectedItem = ReviewDays.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == KeepListTools.Current.ReviewDays);
         TellSwitch.IsChecked = StartupGuard.Current.Tell;
+        NewSwitch.IsChecked = Settings.Current.NotifyNewStartup;
         _filling = false;
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
         Loaded += async (_, _) => await FillAsync();
@@ -329,6 +330,13 @@ public partial class KeepListWindow : Window
         if (_filling || ReviewDays.SelectedItem is not ComboBoxItem { Tag: int days }) return;
         KeepListTools.Current.ReviewDays = days;
         KeepListTools.Save();
+    }
+
+    private void New_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_filling) return;
+        Settings.Current.NotifyNewStartup = NewSwitch.IsChecked == true;
+        Settings.Current.Save();
     }
 
     private void Tell_Changed(object sender, RoutedEventArgs e)

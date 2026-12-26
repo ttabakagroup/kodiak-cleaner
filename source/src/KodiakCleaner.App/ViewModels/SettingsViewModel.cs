@@ -314,6 +314,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             if (s != section) s.IsSelected = false;
         CurrentSection = section;
         (section.Context as ILoadOnFirstVisit)?.EnsureLoaded();
+        if (section.Key == "advanced") OnPropertyChanged(nameof(TimedJobRows));
     }
 
     public ICommand OpenBackupsCommand { get; }
@@ -1423,6 +1424,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     public string PauseBackgroundNote { get; private set; } = "";
+
+    /// <summary>Everything on a Timer (Ted, 2026-12-26): every job Kodiak Cleaner runs by itself, read fresh each time the page shows.</summary>
+    public IReadOnlyList<TimedJobRow> TimedJobRows =>
+        TimedJobs.Read(key => (System.Windows.Application.Current as App)?.ShowPage(key), Open);
 
     public bool AllowSkippingRegistryBackup
     {
